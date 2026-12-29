@@ -102,3 +102,18 @@ attempts not included. No claim about general model quality from synthetic fixtu
    GPU-native train/actual inference; actual available resources only.
 5. Preserve failed controls, incomplete runs and strict non-regression
    before any production integration. Ask-to-Test issue22 monitored.
+
+## 03:57 UTC additional result — conditional neurotransmitter context transfers
+[Identity × actual ACh](architecture-ach-identity-binding) fixes the prior
+global-state residual's unseen-wording failure on the same fixtures:
+both-context trained4/4 each, heldout paired4/4 and2/4 vs 0/4 all controls
+and prior global color. Actual exact16/16 and14/16, all eventful, learned
+source identity fitted only from paired trained inputs; no output label in
+the feature. This is the strongest current direct contextual-perception
+mechanism, conditional on known source identities and these seen fixture
+seeds; next fresh lexical type/context and more complex role/trajectory
+transfer tests. Not universal or biological proof.
+Updated verified ledger: 40 packages, 6332 native complete free observations,
+47860 physical eval ticks, 67086 train ticks, 12706 scored updates (includes
+actual120 GPU acquisition ticks before subsequent failure). No user-facing
+final until scheduled end.
