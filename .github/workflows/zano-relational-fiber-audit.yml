@@ -12,7 +12,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
@@ -33,6 +33,8 @@ jobs:
       - run: python experiments/relational_fiber/epistemic_audit.py --out rfc08-audit.json
       - run: python experiments/relational_fiber/return_audit.py --out rfc09-audit.json
       - run: python experiments/relational_fiber/mission_audit.py --out rfc10-audit.json
+      - run: python experiments/relational_fiber/event_audit.py --out rfc11-audit.json --checkpoints-dir rfc11-checkpoints
+      - run: python experiments/relational_fiber/event_audit.py --deferred --out rfc11-deferred-audit.json --checkpoints-dir rfc11-checkpoints
       - uses: actions/upload-artifact@v4
         with:
           name: rfc-audit
@@ -47,3 +49,6 @@ jobs:
             rfc08-audit.json
             rfc09-audit.json
             rfc10-audit.json
+            rfc11-audit.json
+            rfc11-deferred-audit.json
+            rfc11-checkpoints/*.json

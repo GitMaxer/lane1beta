@@ -182,3 +182,13 @@ prequential world-balanced failure correction and observed post-goal
 nonreturn feedback. Run `mission_audit.py` with RFC-01–09. The extra search
 and deliberate route changes are separately measured; neither greater
 coverage nor improved mission success is guaranteed. Research only.
+
+## RFC-11
+
+[Event-Triggered Epistemic Intelligence & Persistent Connectome Memory](RFC11.md)
+adds a bounded pre-search local event gate and baseline-first deferred
+secondary search under remaining compute budgets, along with versioned
+atomic checkpoint/restore of the protected expert bank, receipt replay,
+world-balanced tournaments, risk memory and replay-prevention state.
+Two independent paired audits check event/compute trade-offs and exact
+continuation across real disk restores. No native or in-flight trainer change.
