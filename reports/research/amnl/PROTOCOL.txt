@@ -135,5 +135,23 @@ tests/test_amnl_flat_shadow_native.py exercises real Integrated.present and
 the physical tick counter on a tiny hand-built Flat test fixture using its
 stand-in encoder and synthetic input. Its null comparison does not represent
 GPT-2, learned memory, pretrained Flat, generalization or production results.
-The focused GitHub Actions run (if available) is the authoritative place to
-check whether that test actually ran; this entry is not itself a measurement.
+GitHub Actions run 52596705866 on commit 6ccb3bf68f111f21b2f55c700a7a3f566d356832:
+11 tests passed. Direct and shadow arms both used native fixture IDs (0, 1),
+2 chemistry ticks, and frame counts [1, 1]. This is a deliberately equivalent
+input-path control, not a comparison of native learned lexical representations.
+Run: https://github.com/GitMaxer/lane1beta/actions/runs/52596705866
+
+8. Synthetic intrinsic pilot (not a native experiment)
+Reproduce: python tools/probes/amnl_intrinsic_pilot.py
+Four synthetic train documents and eight heldout documents, 171 heldout bytes.
+Byte baseline: 171 tokens, vocabulary 256. Small byte BPE trained from the
+four train documents: 118 tokens, vocabulary 272. Frequency-only greedy AMNL:
+128 tokens, vocabulary 272. All three decoded 8/8 heldout documents and had
+0/28 exact collisions between distinct full token streams; the latter follows
+from injective round-trip on these cases and is not a CA3/Mesh collision rate.
+After one AMNL expansion, 8/8 previously encoded streams still decoded and
+the old byte definitions remained equal. This measures lexical persistence,
+not neuronal memory retention. The tiny corpus has overlapping names and
+sentences and is not a strong out-of-distribution or statistical evaluation.
+No GPT-2 BPE, Unigram, physical traces, equal compute, generalization, speed,
+actual learning or free generation were measured.
