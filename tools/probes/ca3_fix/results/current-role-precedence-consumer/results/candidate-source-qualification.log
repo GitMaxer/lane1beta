@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/candidate/tools/probes/prepare_wave42_release_source_qualification.py", line 89, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/candidate/tools/probes/prepare_wave42_release_source_qualification.py", line 86, in main
+    root=Path(__file__).resolve().parents[2];out=prepare(root,a.record)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/candidate/tools/probes/prepare_wave42_release_source_qualification.py", line 54, in prepare
+    _read_exact(root/'ziwago/cortex/moe_cortex.py',QUALIFIED_SOURCE_SHA256)
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/candidate/tools/probes/prepare_wave42_release_source_qualification.py", line 34, in _read_exact
+    if _sha(raw)!=expected:raise ValueError(f'unreviewed qualified input bytes: {path.name}')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: unreviewed qualified input bytes: moe_cortex.py
