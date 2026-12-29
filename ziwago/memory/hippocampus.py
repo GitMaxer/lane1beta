@@ -2132,6 +2132,9 @@ class SBCVSAShardedHippocampus:
         # A stale allocator in a legacy/corrupt snapshot must not overwrite a
         # living address (or silently reuse an earlier ID after eviction).
         # Check before eviction and before the enclosing replay-buffer append.
+        from ..research.cam_dht_write_index import allocator_if_scoped
+        if allocator_if_scoped(self):
+            return
         nxt = self.next_ep_id
         if (type(nxt) is not int or nxt < 0
                 or (self.episodes_vsa and nxt <= max(self.episodes_vsa))
@@ -2290,13 +2293,15 @@ class SBCVSAShardedHippocampus:
         neighbors = self.ppr_adj.pop(ep_id, {})
         for neighbor_id in neighbors:
             incoming.get(neighbor_id, set()).discard(ep_id)
-        self.episode_to_concepts.pop(ep_id, None)
-        for concept, episode_ids in list(self.concept_to_episodes.items()):
-            remaining_ids = [item for item in episode_ids if item != ep_id]
-            if remaining_ids:
-                self.concept_to_episodes[concept] = remaining_ids
-            else:
-                del self.concept_to_episodes[concept]
+        from ..research.cam_dht_write_index import evict_postings_if_scoped
+        if not evict_postings_if_scoped(self, ep_id):
+            self.episode_to_concepts.pop(ep_id, None)
+            for concept, episode_ids in list(self.concept_to_episodes.items()):
+                remaining_ids = [item for item in episode_ids if item != ep_id]
+                if remaining_ids:
+                    self.concept_to_episodes[concept] = remaining_ids
+                else:
+                    del self.concept_to_episodes[concept]
         if self._last_stored_ep_id == ep_id:
             self._last_stored_ep_id = None
 
