@@ -9,9 +9,9 @@ import relation_writer as rw
 import relation_query as rq
 from acquired_position_runner import available
 from pilot_scope import capture_bank
-from apical import Query,ANGLE,RecoveryQuery
+from apical import Query,ANGLE,RecoveryQuery,ContinuationQuery
 SEED=3137
-ARMS=('shared_fact','apical_context','apical_sham')
+ARMS=('shared_fact','apical_context','apical_sham','continuation_only')
 def req(v,m):
  if not v:raise RuntimeError(m)
 def run(a,emit):
@@ -26,9 +26,9 @@ def run(a,emit):
   events=rp.source_panel();facts=rp.observed_facts();rows=prior.freeze(core,events,facts);mapping={r['key']:r for r in rows};pin=nr.digest(core)
   train=[r for r in rows if r['split']=='train'];held=[r for r in rows if r['split']in ('held_wrapper','held_inverse_combo')];negative=[r for r in rows if r['split']=='negative']
   req(len(train)==24 and len(held)==16 and len(negative)==6,'exact task panel')
-  emit(dict(stage='start',seed=SEED,arm=a.arm,owner=pin,source=orig.ar.RUNTIME,shared_source='85c3a62fb86fd8e985120e0de0a80045d339a35f',cases=rows,source_declaration=[e.declare()for e in events],mesh_angle=.125,apical_angle=0. if a.arm=='shared_fact'else ANGLE,trace_withheld=False))
+  emit(dict(stage='start',seed=SEED,arm=a.arm,owner=pin,source=orig.ar.RUNTIME,shared_source='85c3a62fb86fd8e985120e0de0a80045d339a35f',cases=rows,source_declaration=[e.declare()for e in events],mesh_angle=.125,apical_angle=ANGLE if a.arm.startswith('apical_')else 0.,trace_withheld=False))
   writer=rw.RelationWriter(core,events,facts)
-  query=RecoveryQuery(core,writer,'fact',emit)if a.arm=='shared_fact'else Query(core,writer,a.arm,emit)
+  query=RecoveryQuery(core,writer,'fact',emit)if a.arm=='shared_fact'else ContinuationQuery(core,writer,'fact',emit)if a.arm=='continuation_only'else Query(core,writer,a.arm,emit)
   def panel(ls,tag,mode=a.arm,ctrl=query,max_tokens=2):
    return orig.panel(core,Flat,ls,ids,nr,observe,GenerationCase,score_raw,tag,mode,ctrl,emit,guard,max_tokens=max_tokens)
   initial=panel(held,'stock-initial','stock',None)

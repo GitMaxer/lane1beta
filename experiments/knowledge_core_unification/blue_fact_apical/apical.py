@@ -53,3 +53,13 @@ class Query(rq.RelationQuery):
   class RTProxy:
    def NativeTokenScope(_,core,controller,mode,emit):return Token(core,controller,mode,emit,self.arm)
   return clone(rq.RelationQuery.scope,{'rt':RTProxy()})(self,training=training)
+
+class ContinuationQuery(RecoveryQuery):
+ """Native fact trace only after an actual committed predecessor, never onset."""
+ def fact_context(self,core,proposal,syntax_query,prefix,pos):
+  rt.req(core is self.core and self.source_scope is not None and self.source_scope.validate_current(core,proposal),'current actual source before phase gate')
+  if pos==0:
+   rt.req(tuple(prefix)==(),'actual onset prefix')
+   self.emit(dict(stage='blue_apical_phase_gate',source=proposal.cue.source_id,pos=pos,trace_withheld=True,target_input=False))
+   return rt.no_trace('prospective_onset_fact_trace_withheld')
+  return super().fact_context(core,proposal,syntax_query,prefix,pos)

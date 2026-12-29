@@ -11,7 +11,7 @@ x=torch.randn(64);a,i=rotate(x,'north archive',False);b,j=rotate(x,'east archive
 assert i!=j and torch.equal(a,z) and torch.allclose(a.norm(),x.norm(),atol=2e-6)
 print('apical geometry PASS')
 PYTEST
-for arm in shared_fact apical_context apical_sham; do
+for arm in shared_fact apical_context apical_sham continuation_only; do
  mkdir -p "$W/cache-$arm"
  (set +e; TMPDIR="$W/cache-$arm" "$PY" "$H/blue_learning/linux_guard_1800.py" "$PY" "$P/run.py" --repo "$S" --assets "$A" --out "$W/results/$arm.jsonl" --arm "$arm" >"$W/results/$arm.stdout" 2>"$W/results/$arm.guard"; echo $? >"$W/results/$arm.exit") &
 done

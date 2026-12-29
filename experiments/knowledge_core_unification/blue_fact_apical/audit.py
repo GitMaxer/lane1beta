@@ -71,7 +71,7 @@ def one(path):
 def main():
  p=argparse.ArgumentParser();p.add_argument('directory',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
  d={}
- for arm in ('shared_fact','apical_context','apical_sham'):
+ for arm in ('shared_fact','apical_context','apical_sham','continuation_only'):
   paths=[a.directory/(arm+'.jsonl.gz'),a.directory/(arm+'.jsonl')]
   path=next((x for x in paths if x.exists()),None)
   if path:d[arm]=one(path)
