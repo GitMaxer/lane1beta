@@ -5,7 +5,7 @@ from ziwago.cortex.spiking_language import SpikingLanguageLoop,_update_projector
 from ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE
 from ziwago.organism.trainer_handoff import data_sha256
 from live_credit import LiveScope
-from audit import teacher_inventory,paired_snapshot,verify_sidecar_snapshot
+from sidecar_audit_contract import teacher_inventory,paired_snapshot,verify_sidecar_snapshot
 
 def fixture():
  torch.manual_seed(19)
@@ -120,7 +120,7 @@ class LiveTests(unittest.TestCase):
  def test_sidecar_snapshot_rehash_actual_source_rows(self):
   import numpy as np
   from types import SimpleNamespace
-  from run import all_sources,sidecar_snapshot,sw
+  from run_native import all_sources,sidecar_snapshot,sw
   from pilot_scope import Registry,PoleRow
   A,B,truth=all_sources();train=[x for x in A if x.split=='train'];self.assertEqual(len(train),16)
   cases=[dict(key=x.source_id,split=x.split,prompt=x.prompt,source_role=x.requested_role)for x in A+B]
