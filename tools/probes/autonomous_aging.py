@@ -81,7 +81,7 @@ def _compare(core, a, b, *, drives=False):
             "drives": compare_drives(a["recall"], b["recall"]) if matched and drives else None}
 
 
-def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False, selective_clearance=False, cue_excitability=False,dendritic_cue=False,origin_cue=False):
+def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False, selective_clearance=False, cue_excitability=False,dendritic_cue=False,origin_cue=False,transport_origin=False):
     threshold_probe=threshold_gain or threshold_observe
     import torch
     from ziwago.organism.native_slot_bundle import export_native_bundle
@@ -115,6 +115,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
     _require(not cue_excitability or clearance_plan is not None,"Wave74 needs certified Wave73 endpoint")
     _require(not dendritic_cue or cue_excitability,"Wave75 needs Wave74 native plan")
     _require(not origin_cue or dendritic_cue,"Wave76 needs Wave75 native plan")
+    _require(not transport_origin or origin_cue,"Wave77 needs Wave76 origin certificate")
     if cue_excitability:
         from ziwago.organism.replay_excitability import ReplayCuePlan
         cue_plan=ReplayCuePlan(clearance_plan,dendritic=dendritic_cue,origin_journal=journal if origin_cue else None)
@@ -137,18 +138,29 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                 _require(start == anchor, "Wave68 unmatched factorial endpoint")
                 if edits:
                     _reverse(core, edits)
+                transport=None
+                transport_receipt=None
+                read_plan=cue_plan
+                if transport_origin and mode=="selective_ff":
+                    from ziwago.organism.origin_transport import SlowOriginTransport
+                    transport=SlowOriginTransport(cue_plan.origin_plan,clearance_plan)
                 before = reservoir_snapshot(core, journal)
                 with torch.no_grad():
                     v0 = _snapshot_pairs(core, pairs)
                 try:
                     core.life.cfg.replay_interval_ms = DELAY_REPLAY_INTERVAL_MS
                     with aging_scope(core, mode, ticks=DELAY_TICKS,
-                                     clearance_plan=clearance_plan if mode=="selective_ff" else None) as scope:
+                                     clearance_plan=clearance_plan if mode=="selective_ff" else None,
+                                     origin_transport=transport) as scope:
                         wait = _retention_wait(core, sleep=False, ticks=DELAY_TICKS, check_time=check_time)
                     clocks = scope.summary()
                 finally:
                     core.life.cfg.replay_interval_ms = previous
                 _require(wait["replay_attempts"] == 0, "Additional replay escaped Wave68 hold")
+                if transport is not None:
+                    import copy
+                    read_plan=copy.copy(cue_plan)
+                    read_plan.origin_plan,transport_receipt=transport.seal()
                 after = reservoir_snapshot(core, journal)
                 with torch.no_grad():
                     v1 = _snapshot_pairs(core, pairs)
@@ -182,7 +194,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                     modes_to_read=("cue_instant",*ORIGIN_MODES) if origin_cue else (*CUE_MODES,*(DENDRITIC_MODES if dendritic_cue else ()))
                     for cue_mode in ("observe",*modes_to_read):
                         check_time()
-                        cue_reads[cue_mode]=observe(drive_journal=journal,threshold_mode=cue_mode,cue_plan=cue_plan)
+                        cue_reads[cue_mode]=observe(drive_journal=journal,threshold_mode=cue_mode,cue_plan=read_plan)
                         _require(export_native_bundle(core)["export_sha256"]==read_anchor,
                                  "Wave74 read changed native endpoint")
                     cue_repeat=strip_cue(cue_reads["observe"])==recall
@@ -197,7 +209,8 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                     "slow_l1_delta": after["slow_l1"]-before["slow_l1"],
                     "recall": recall, "delta_from_cycle6": retention_delta(intact, recall) if recall is not None else None,
                     **({"gain_reads":gain_reads,"observer_repeat":observer_repeat} if threshold_probe else {}),
-                    **({"cue_reads":cue_reads,"cue_repeat":cue_repeat} if cue_plan is not None else {})}
+                    **({"cue_reads":cue_reads,"cue_repeat":cue_repeat} if cue_plan is not None else {}),
+                    **({"origin_transport":transport_receipt} if transport is not None else {})}
             _require(export_native_bundle(core)["export_sha256"] == anchor,
                      "Wave68 factorial failed exact rollback")
     comparison = {"aging_intact": _compare(core, arms["stock_intact"], arms["autonomous_ff_intact"],
@@ -290,6 +303,11 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
         from tools.probes.cue_excitability import summarize_origin,strip_cue
         active_modes=("cue_instant",*ORIGIN_MODES) if origin_cue else (*CUE_MODES,*(DENDRITIC_MODES if dendritic_cue else ()))
         cu,co,paired={},{},{}
+        transport_match=None
+        if transport_origin:
+            from ziwago.organism.origin_transport import clock_match
+            transport_match=clock_match(arms["selective_ff_intact"].get("origin_transport"),
+                                        arms["selective_ff_pair_reversed"].get("origin_transport"))
         for suffix in ("intact","pair_reversed"):
             a=arms["selective_ff_"+suffix]
             if not a["wait"]["awake_control_valid"] or not a["cue_reads"]:
@@ -301,6 +319,8 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
             co[suffix]={k:compare(p["observe"],p[k]) for k in active_modes}
             if origin_cue:
                 cu[suffix]["origin_summaries"]={k:summarize_origin(v) for k,v in p.items()}
+                if transport_origin:
+                    cu[suffix]["transport"]=a["origin_transport"]
                 co[suffix]["competition_vs_matched"]=compare(p["cue_origin_matched"],p["cue_origin_compete"])
                 co[suffix]["origin_vs_instant"]=compare(p["cue_instant"],p["cue_origin_pool"])
                 if suffix=="pair_reversed":
@@ -319,11 +339,15 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                 co[suffix]["dendritic_vs_diffuse"]=compare(p["cue_dendritic_diffuse"],p["cue_dendritic"])
         if set(cu)=={"intact","pair_reversed"}:
             a,b=(arms["selective_ff_"+k] for k in ("pair_reversed","intact"))
-            if _match(a,b):
+            if _match(a,b) and transport_match is not False:
                 paired={k:compare(a["cue_reads"][k],b["cue_reads"][k]) for k in ("observe",*active_modes)}
         cue_report={"plan":cue_plan.receipt,"histories":cu,"within_history":co,"paired":paired,
                     "matched_awake":bool(paired),"release_permitted":False,
-                    "status":"MATCHED_CUE_FACTORIAL" if paired else "INCONCLUSIVE_PHASE_TRANSITION"}
+                    "status":("MATCHED_TRANSPORTED_CUE_FACTORIAL" if transport_origin else "MATCHED_CUE_FACTORIAL") if paired else
+                             "INCONCLUSIVE_CLOCK_TRANSPORT_MISMATCH" if transport_match is False else "INCONCLUSIVE_PHASE_TRANSITION",
+                    **({"matched_transport_law":transport_match,
+                        "positive_competition_exercised":{h:any(z["actual_l1_mv"]>0 for z in v["summaries"]["cue_origin_compete"].values())
+                            for h,v in cu.items()}} if transport_origin else {})}
     origin_report=None
     if origin_match:
         origin_report={"plan":origin_receipt,"comparisons":{},"physical_ticks":len(origin_edits)*2*DELAY_TICKS,

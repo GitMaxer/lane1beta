@@ -26,10 +26,11 @@ def _durable(core):
 
 
 class _AgingScope:
-    def __init__(self, core, mode, ticks, max_cells, clearance_plan):
+    def __init__(self, core, mode, ticks, max_cells, clearance_plan, origin_transport):
         self.core, self.mode, self.ticks = core, mode, ticks
         self.start = int(core.chemistry.tick)
         self.clearance_plan = clearance_plan
+        self.origin_transport = origin_transport
         self.extra_fast_l1 = 0.
         self.by_syn = {}
         self.rows = []
@@ -66,7 +67,7 @@ class _AgingScope:
 
 
 @contextmanager
-def aging_scope(core, mode, *, ticks, max_cells=262144, clearance_plan=None):
+def aging_scope(core, mode, *, ticks, max_cells=262144, clearance_plan=None, origin_transport=None):
     _require(_SCOPE.get() is None and _durable(core)
              and core.chemistry.is_awake and mode in ("stock", "autonomous_ff", "selective_ff")
              and type(ticks) is int and 1 <= ticks <= 4096
@@ -79,7 +80,13 @@ def aging_scope(core, mode, *, ticks, max_cells=262144, clearance_plan=None):
                  "Wave73 requires a same-endpoint owner-bound clearance plan")
     else:
         _require(clearance_plan is None, "Unexpected Wave73 plan in stock clock")
-    scope = _AgingScope(core, mode, ticks, max_cells, clearance_plan)
+    if origin_transport is not None:
+        from .origin_transport import SlowOriginTransport
+        _require(mode=="selective_ff" and isinstance(origin_transport,SlowOriginTransport)
+                 and origin_transport.core is core and origin_transport.clearance is clearance_plan
+                 and origin_transport.start==int(core.chemistry.tick) and origin_transport.ticks==ticks
+                 and not origin_transport.sealed,"Wave77 invalid owner-bound transport")
+    scope = _AgingScope(core, mode, ticks, max_cells, clearance_plan, origin_transport)
     if clearance_plan is not None:
         _require(all(sid in scope.by_syn and scope.by_syn[sid][:2] == entry[:2]
                      for sid,entry in clearance_plan.columns.items()),
@@ -117,23 +124,19 @@ def before_aging(syn, *, clock_tick, dt_ms, decay_weights, plasticity_enabled, p
         fast, slow = syn.w_fast.clone(), syn.w_slow.clone()
         expected_fast, expected_slow = fast.clone(), slow.clone()
         mask = torch.ones_like(syn.mask)
-        if syn._has_weight_protection():
+        protected=syn._has_weight_protection()
+        protection_mode="scaffold" if protected and syn.enable_scaffold else "protected" if protected else "scalar"
+        if protected:
             mask = ~syn._protected_weight_mask()
             if syn.enable_scaffold:
                 mask &= syn.scaffold_state == SCAFFOLD_PLASTIC
         rate = float(syn.cfg.decay)
         _require(math.isfinite(rate) and 0 <= rate <= 1, "Invalid native slow decay rate")
         if enabled:
-            # Mirror the native exact dtype/rounding solely for an audit.
-            if syn._has_weight_protection() and syn.enable_scaffold:
-                expected_fast.mul_(torch.where(mask, 0.9995 ** dt_ms, 1.0))
-                expected_slow.mul_(torch.where(mask, rate ** dt_ms, 1.0))
-            elif syn._has_weight_protection():
-                expected_fast.mul_(torch.where(mask, torch.full_like(fast, 0.9995 ** dt_ms), torch.ones_like(fast)))
-                expected_slow.mul_(torch.where(mask, torch.full_like(slow, rate ** dt_ms), torch.ones_like(slow)))
-            else:
-                expected_fast.mul_(0.9995 ** dt_ms)
-                expected_slow.mul_(rate ** dt_ms)
+            # Shared exact dtype/rounding law for the audit and both Wave77 references.
+            from .origin_transport import decay_reference
+            decay_reference(expected_fast,mask,.9995,dt_ms,protection_mode)
+            decay_reference(expected_slow,mask,rate,dt_ms,protection_mode)
         # First audit the exact native baseline. A targeted adjustment uses
         # only its remaining fast reservoir and current mutable support.
         base_fast = expected_fast
@@ -150,6 +153,8 @@ def before_aging(syn, *, clock_tick, dt_ms, decay_weights, plasticity_enabled, p
                    "protected_contacts": int((~mask & syn.mask).sum())}
         if scope.clearance_plan is not None:
             receipt.update(clearance=clearance, clearance_committed=False)
+        if scope.origin_transport is not None:
+            receipt["origin_protection_mode"]=protection_mode
         payload = (receipt, fast, slow, expected_fast, expected_slow, mask,
                    syn.tag.clone(), syn.eligibility.clone(), base_fast)
     scope.pending[cid] = payload
@@ -216,6 +221,8 @@ def after_aging(payload, syn):
                    eligibility_unchanged=torch.equal(eligibility, syn.eligibility))
         _require(row["protected_change_count"] == 0 and row["tags_unchanged"]
                  and row["eligibility_unchanged"], "Wave68 teaching/protection invariant violated")
+        if scope.origin_transport is not None:
+            row["origin_transport"]=scope.origin_transport.advance(syn,row,slow,syn.w_slow,mask,row["origin_protection_mode"])
     scope.rows.append(row)
     scope.last[cid] = row["tick"]
     del scope.pending[cid]

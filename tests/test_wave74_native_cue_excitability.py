@@ -23,7 +23,8 @@ from ziwago.scco.replay_pacing import released_mass
 from ziwago.scco.specificity_consolidation import SUPPORT_FRACTION,LEDGER_TOL
 
 
-def _run(tiny,tmp_path,replication,*,dendritic=False,origin=False):
+def _run(tiny,tmp_path,replication,*,dendritic=False,origin=False,transported=False):
+    origin=origin or transported
     dendritic=dendritic or origin
     if replication:
         from ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE
@@ -48,14 +49,14 @@ def _run(tiny,tmp_path,replication,*,dendritic=False,origin=False):
     result=run_context_learning(tiny,corpus,keys,protected,
         expected_corpus_sha256=corpus.manifest["records_sha256"],
         expected_panel_sha256=panel_sha256(protected),anchor_path=path,
-        anchor_receipt=anchor,disposable=True,max_tokens=4,compare_cue_excitability=not dendritic,compare_dendritic_cue=dendritic and not origin,compare_origin_cue=origin,
+        anchor_receipt=anchor,disposable=True,max_tokens=4,compare_cue_excitability=not dendritic,compare_dendritic_cue=dendritic and not origin,compare_origin_cue=origin and not transported,compare_origin_transport=transported,
         max_train_ticks=8192,max_eval_ticks=49152,max_seconds=1800.)
     assert export_native_bundle(tiny)["export_sha256"]==initial
     assert current_training_scope(tiny) is None and current_probe(tiny) is None and current_fresh_replay(tiny) is None
-    assert result["schema"]==("ziwago.native_origin_cue.v1" if origin else "ziwago.native_dendritic_cue.v1" if dendritic else "ziwago.native_cue_excitability.v1")
+    assert result["schema"]==("ziwago.native_origin_transport.v1" if transported else "ziwago.native_origin_cue.v1" if origin else "ziwago.native_dendritic_cue.v1" if dendritic else "ziwago.native_cue_excitability.v1")
     exp=result["arms"]["fixed"]["cue_excitability"]
     assert result["source_restored"] and exp["source_restored"]
-    assert exp["protocol"]==("native_origin_cue_competition" if origin else "native_dendritic_cue_allocation" if dendritic else "native_replay_cue_excitability")
+    assert exp["protocol"]==("native_clock_transported_origin" if transported else "native_origin_cue_competition" if origin else "native_dendritic_cue_allocation" if dendritic else "native_replay_cue_excitability")
     assert exp["contact_allocation"]=="post_priority_actual_fresh_fraction"
     assert not result["release_permitted"] and not exp["release_permitted"]
     assert exp["matched_retention_cycles"]
@@ -198,6 +199,26 @@ def _run(tiny,tmp_path,replication,*,dendritic=False,origin=False):
         assert sum(r["contacts"] for r in cert["columns"])==plan["eligible_contacts"]
         assert all(r["contacts"]==r["qualified_contacts"]+r["opposing_episode_contacts"] and
                    r["qualified_fresh_slow_l1"]<=r["fresh_slow_l1"] for r in cert["columns"])
+    if transported:
+        from ziwago.organism.origin_transport import clock_match
+        i,r=(focused["arms"]["selective_ff_"+k]["origin_transport"] for k in ("intact","pair_reversed"))
+        assert cue["matched_transport_law"]==clock_match(i,r)
+        assert i["contacts"]==r["contacts"]==plan["eligible_contacts"]
+        for suffix,t in (("intact",i),("pair_reversed",r)):
+            assert t["end_tick"]-t["start_tick"]==512
+            assert t["intact"]+t["reversed"]+t["collapsed"]+t["unrecognized"]==t["contacts"]
+            assert t["qualified_intact"]+t["qualified_reversed"]<=t["qualified_distinct"]<=cert["qualified_contacts"]
+            assert t["initial_contrast_l1"]>=0 and t["aged_contrast_l1"]>=0
+            assert all(c["calls"]==512 for c in t["columns"])
+            assert t["reversed" if suffix=="intact" else "intact"]==0
+            assert t["drift_contact_calls"]==0 and t["unrecognized"]==0
+            arm=focused["arms"]["selective_ff_"+suffix]
+            clock=arm["clock"]
+            actual=[x["origin_transport"] for x in clock["rows"] if x.get("origin_transport") is not None]
+            assert len(actual)==512*len(t["columns"])
+            assert all(x["contacts"]==x["intact"]+x["reversed"]+x["collapsed"]+x["unrecognized"] for x in actual)
+            assert t["drift_contact_calls"]==sum(x["unrecognized"] for x in actual)
+            assert t["collapsed_contact_calls"]==sum(x["collapsed"] for x in actual)
     for name,d in focused["arms"].items():
         if not name.startswith("selective_ff") or d["recall"] is None:
             assert not d["cue_reads"]
@@ -278,6 +299,11 @@ def _run(tiny,tmp_path,replication,*,dendritic=False,origin=False):
             if origin:
                 assert report["dose_comparison"]==compare_dose(p["cue_origin_compete"],p["cue_origin_matched"])
                 assert report["origin_summaries"]=={k:summarize_origin(v) for k,v in p.items()}
+                if transported:
+                    assert report["transport"]==d["origin_transport"]
+                    assert cue["positive_competition_exercised"][suffix]==any(z["actual_l1_mv"]>0 for z in report["summaries"]["cue_origin_compete"].values())
+                    if suffix=="intact" and report["transport"]["qualified_intact"]:
+                        assert sum(z["origin_retained_contacts"] for z in report["origin_summaries"]["observe"].values())>0
                 if suffix=="pair_reversed":
                     for mode in ORIGIN_MODES:
                         assert all(v["wave69_threshold"].get("cue_dose",{}).get("actual_l1_mv",0.)==0. for v in p[mode].values())
@@ -291,7 +317,7 @@ def _run(tiny,tmp_path,replication,*,dendritic=False,origin=False):
             for mode in active_modes:
                 assert cue["within_history"][suffix][mode]["threshold"]==compare_threshold(p["observe"],p[mode])
     if cue["matched_awake"]:
-        assert cue["status"]=="MATCHED_CUE_FACTORIAL"
+        assert cue["status"]==("MATCHED_TRANSPORTED_CUE_FACTORIAL" if transported else "MATCHED_CUE_FACTORIAL")
         assert set(cue["paired"])=={"observe",*active_modes}
         for mode in ("observe",*active_modes):
             x,y=(focused["arms"]["selective_ff_"+k]["cue_reads"][mode] for k in ("pair_reversed","intact"))
@@ -316,17 +342,19 @@ def _run(tiny,tmp_path,replication,*,dendritic=False,origin=False):
         result["fixture"]["host_seed"]=290030 if replication else 190020
         result["fixture"]["torch_threads"]=torch.get_num_threads()
         result["fixture"]["python_hashseed"]=os.environ.get("PYTHONHASHSEED")
-    directory=Path(os.environ.get("WAVE76_REPORT_DIR" if origin else "WAVE75_REPORT_DIR" if dendritic else "WAVE74_REPORT_DIR",str(tmp_path))); directory.mkdir(parents=True,exist_ok=True)
+    directory=Path(os.environ.get("WAVE77_REPORT_DIR" if transported else "WAVE76_REPORT_DIR" if origin else "WAVE75_REPORT_DIR" if dendritic else "WAVE74_REPORT_DIR",str(tmp_path))); directory.mkdir(parents=True,exist_ok=True)
     label="replication" if replication else "primary"
     (directory/f"{label}.json").write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     def compact(c):
         return {k:{"threshold":v["threshold"]["counts"],"readout":v["readout"]["counts"],
                    "retention":v["retention"]} for k,v in c.items()}
-    print(("WAVE76_" if origin else "WAVE75_" if dendritic else "WAVE74_")+label.upper()+" "+json.dumps({"physical_ticks":exp["total_physical_ticks"],
+    print(("WAVE77_" if transported else "WAVE76_" if origin else "WAVE75_" if dendritic else "WAVE74_")+label.upper()+" "+json.dumps({"physical_ticks":exp["total_physical_ticks"],
         "eval_ticks":result["eval_executed_ticks"],"same_prewrite":local,"clearance":clearance,
         "cue_status":cue["status"],"cue_plan":cue["plan"],"histories":cue["histories"],
         "within_history":{k:compact(v) for k,v in cue["within_history"].items()},
-        "paired":compact(cue["paired"])},ensure_ascii=False))
+        "paired":compact(cue["paired"]),
+        **({"matched_transport_law":cue["matched_transport_law"],"positive_competition_exercised":cue["positive_competition_exercised"],
+            "fixture":result["fixture"],"anchor_sha256":result["anchor_sha256"]} if transported else {})},ensure_ascii=False))
 
 
 def test_native_primary(tiny,tmp_path): _run(tiny,tmp_path,False)

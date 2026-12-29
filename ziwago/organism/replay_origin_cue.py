@@ -29,6 +29,8 @@ class EpisodeOriginPlan:
         _require(journal.presentation_cells==sum(r["post_contacts"] for r in journal.writes if r["cohort"]=="fresh")
                  and journal.presentation_ids=={pid for _,pid,_,_ in journal.presentation_writes},
                  "Wave76 incomplete capture occurrence ledger")
+        self.clearance=clearance
+        self.transport_valid=None
         self.entries={}
         rows=[]
         for sid,(cid,syn,mask,*_) in clearance.columns.items():
@@ -85,6 +87,10 @@ class EpisodeOriginPlan:
         current=syn.w_slow[ri,ci]
         retained=current==after
         reversed_=current==first
+        if self.transport_valid is not None:
+            va,vb=self.transport_valid[id(syn)]
+            retained &= va
+            reversed_ &= vb
         weighted=term[:,None,:]*parts[None,:,:]*retained[None,None,:]
         pos=raw.new_zeros((raw.shape[0],parts.shape[0],raw.shape[1]),dtype=torch.float64)
         pos.index_add_(2,ri,weighted)
