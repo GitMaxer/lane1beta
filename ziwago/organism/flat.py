@@ -66,7 +66,7 @@ from ziwago.app.tokenizer import (
 )
 import ziwago.app.tokenizer as _gpt2_mod
 from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
-from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
+from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder, merge_role_bindings_for_utterance
 from ziwago.cognition.dialogue import ConversationalDialogueState
 
 
@@ -6024,6 +6024,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
         if type(release_adaptation) is not bool:
             raise TypeError("release_adaptation must be boolean")
+        # Validate explicit source ownership before online teaching or physical state changes.
+        merge_role_bindings_for_utterance(user_utterance, {}, role_filler_bindings)
         with generation_snapshot_scope(self, beam_width, branch_factor):
             started_at = time.perf_counter()
             imprinted = self._online_dopamine_imprint_from_user(user_utterance)
@@ -6179,8 +6181,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                    if release_adaptation else
                                    {"applied": False, "mechanism": "preserve_continuous_alif"})
 
-        slot_bindings = self.role_filler_binder.extract_slot_bindings(user_utterance)
-        slot_bindings.update(role_filler_bindings or {})
+        slot_bindings = merge_role_bindings_for_utterance(
+            user_utterance, self.role_filler_binder.extract_slot_bindings(user_utterance),
+            role_filler_bindings)
         # Role/filler bindings remain part of query/context preparation. They
         # no longer replace decoder-selected canonical tokens in the motor
         # buffer; the mesh decoder owns every emitted surface token.

@@ -34,6 +34,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from ziwago.cognition.language.content_form import ContentFormComposer, RoleFiller
+from ziwago.cognition.memory.role_filler import merge_role_bindings_for_utterance
 from ziwago.cortex.genesis_engine import (
     BA10CounterfactualInterventionSimulator,
     BidirectionalMeaningClosureVerifier,
@@ -794,7 +795,7 @@ class ZiwagoOrganism:
         if role_filler_bindings is not None:
             if not isinstance(role_filler_bindings, dict):
                 raise TypeError("role_filler_bindings must be a dict[str, str]")
-            bindings.update(role_filler_bindings)
+            bindings = merge_role_bindings_for_utterance(prompt, bindings, role_filler_bindings)
         result = self.core_organism.pure_neural_generate_response(
             prompt, max_tokens=max_tokens, use_ngrams=False,
             enable_multi_hop=bool(enable_multi_hop),
