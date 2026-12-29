@@ -1,0 +1,43 @@
+# V668 — physically observed STOP attribution by owner and readout columns
+
+## Protocol, fixed before result
+
+V667 (seed 6661, six disjoint verified chemical facts) preserved 12/12 previously positive source positions, but all 14 relocated/unknown prompts terminated with an eventful first EOS after two U lessons. Repeat exactly that source-fit/replay protocol and source-only decision. Record both original pre/post free behavior diagonals and pin each complete native owner and W. The non-W owner includes physiology, representation, counters, RNG and caches: the experiment does **not** isolate each one of these.
+
+For **each** of the two restored non-W owners, evaluate four fixed full-vocabulary weight matrices: pre W, post W, post content columns with pre EOS, and pre content columns with post EOS. No selected output, target, inferred source answer, or STOP decision is supplied to generation. No post-logit bias or mask. Mixed weights are experimental interventions, not a trained or deployed rejector. For each of 20 declared prompts, native unforced rollout is evaluated at the same 8-token budget and phase/recovery/release policy. For all actual decoder reads record the input feature hash, full logit hash, EOS logit, best non-EOS rival identity and score, actual physical frame IDs, event status and reconstruction error; bind to validated raw rollout and check exact owner/weight/source rollback. First-event comparison is matched; later events may have different generated histories and must not be interpreted as matched causal rows. Verify diagonal raw behavior exactly within run. Record baseline and cross W owner digests, including restoration of the candidate and then the original fitted root. Neither behavior nor column interventions are used for fitting or admission.
+
+Let m(x,W) = s_EOS − max_{j ≠ EOS} s_j, with s=xW. On a fixed feature, changing EOS alone changes only s_EOS, and changing content alone changes the strongest rival (including its identity). Across non-W owners the read may change. The 2×4 full-native factorial differentiates these effects without assuming the physical trajectory is fixed when W is changed. Distinguish immediate EOS from learned refusal and count genuine correct EOS after content. All comparisons are on one previously exposed panel; never present this as independent skill acquisition or production qualification. Independent owner and same-lesson no-write sham remain follow-ups.
+
+## Literature and separate controls
+
+- [Kim et al., ICML 2025, Measuring Representational Shifts](https://proceedings.mlr.press/v267/kim25p.html): representation change can be an important dimension of continual forgetting; not a claim that the Lane 1 owner intervention isolates a linear representation map.
+- [Ma et al., NAACL 2019, Learning to Stop in Structured Prediction](https://aclanthology.org/N19-1187/): early sequence completion is a distinct training issue; motivates separately testing early continuation and correct later stopping, not borrowing beam-search corrections into the native mesh.
+- [Continual Learning for Neural Machine Translation, NAACL 2021](https://aclanthology.org/2021.naacl-main.310/): output projection bias in a different continual sequence model motivates column-specific attribution; no external decoder or reproduced NMT result.
+- Separate Lane1 `ca3-fix` [Stage113](https://github.com/GitMaxer/lane1beta/tree/46268c9e/tools/probes/ca3_fix/results/architecture-relational-code-recovery-matched-margin) reports W-only teacher STOP improvement 3→4/4 but heldout 6→0/12, while matched norm sham preserves 6/12. [Stage102](https://github.com/GitMaxer/lane1beta/tree/954da2f8/tools/probes/ca3_fix/results/architecture-chronological-path-capacity-margin) is a separate positive control retaining the EOS column. These motivate the assay, not pooled evidence or V667 replications.
+
+## Completed result (seed 6661; same previously exposed owner panel)
+
+Reconstructed and preserved the substantive V667/V666 source evidence: exact W/source pins, source features/labels, gaps, non-prefill raw fields and native U lesson receipts (43 replay ticks, 12 actual updates). Independently reconstructed whole-owner and prefill hashes differ; within-run snapshots and all rollbacks are exact. All 12 protected source positions retained. Both diagonal free rollouts match the newly reconstructed native baseline byte-for-byte, and their metrics reproduce V667. All eight arms completed, 160 actual free rollouts, 272 decoder distribution reads, 1,136 free physical ticks (not including source prep/fit/replay or the previously run diagonal behavior evaluations). All actual full scores exactly reconstructed from the observed feature and current native W (maximum observed absolute error 0). Both owners had 20/20 identical first-read feature hashes across their four W interventions; with W fixed, all 20 feature hashes changed across owners. At matched features all 40/40 EOS/non-EOS column score identities were exact. The complete fitted root was restored. The `AGGREGATE.json` verifier recomputes these numbers; archived source receipts separately pass the V667 verifier.
+
+| Non-W owner | Content W | EOS W | K exact /6 | R exact /6 | T exact /2 | U exact /6 | Immediate EOS on R+T+U /14 | Later EOS on correct K /6 |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| pre | pre | pre | 6 | 1 | 0 | 0 | 0 | 6 |
+| pre | post | post | 6 | 0 | 0 | 0 | 12 | 6 |
+| pre | post | pre | 6 | 0 | 0 | 0 | 0 | 6 |
+| pre | pre | post | 6 | 0 | 0 | 0 | 14 | 6 |
+| post | pre | pre | 6 | 1 | 0 | 0 | 0 | 6 |
+| post | post | post | 6 | 0 | 0 | 0 | 14 | 6 |
+| post | post | pre | 6 | 0 | 0 | 0 | 0 | 6 |
+| post | pre | post | 6 | 0 | 0 | 0 | 14 | 6 |
+
+**Causal localization on this panel:** the learned EOS column alone is sufficient to trigger 14/14 immediate EOS on either non-W owner. On the true post owner, restoring only the old EOS column removes all 14 premature EOS while retaining 6/6 correct canonical content plus legitimate STOP; restoring only the old content columns does not. This is not a functioning refusal policy. Old EOS with post content still leaves R 0/6, T 0/2, U 0/6, and one taught T no longer finishes with learned EOS within the eight-token budget. Reverting the entire W yields the old R 1/6 on both owners. Therefore non-EOS learning is a distinct unresolved loss, and restoring old EOS is not proposed as a production fix. The non-W owner did change 20/20 first-read hashes and shifts margins; it is not sufficient by itself to reproduce the categorical collapse in this panel.
+
+At fixed post owner, median paired EOS increment from old to new W is K +0.783, R +0.793, T +0.976, U +0.731. Corresponding median winning non-EOS rival increments are K −0.000114, R +0.151, T +0.472, U +0.129. Rival identity changes 14/14 outside canonical K; the strongest competing content score generally **increases**, not decreases. Thus simply blaming a collapse of content scores is incorrect for the first-event STOP shift; separately, the content identity is often wrong. All six canonical correct later STOPs remain intact in all eight arms. This attribution concerns actual native first reads, not forced EOS, a learned threshold, hidden answer retrieval, or a full-scale/independent-owner result.
+
+### Next selected research
+
+1. Same actual two-lesson wave with no-projector-write sham and exact owner rollback; log local credit receipts as actually generated and verify what sham preserves rather than presupposing identical physiology.
+2. Test a train-only intervention on EOS update geometry. For actual eventful CONTINUE rows x and STOP rows z, compare native local update against bounded delta with x·Δw_E constrained by current positive continuation floor and z·Δw_E allowed to preserve valid stopping. Fit on declared teacher observations only (include actual first and later reads), not the evaluation R/T/U reserves. Require source role margins, legitimate later STOP and genuine refusal continuation under independent free generation. Match visits/norm/compute and include stock and same-norm sham. Do not mask EOS or globally freeze it as the solution.
+3. Evaluate content role acquisition separately, because old EOS alone revives content generation but not correct refusal/relocated recall. Replicate on independent owner/source roles before any opt-in policy proposal. V658 complete corrected root-storage rerun remains open.
+
+Validation: 23 targeted tests passed; the selected V667 archive verifier reproduced prior substantive source evidence and all eight new cells passed the standalone aggregate verifier. No changes to native runtime or main; no full native/G3/GPU/energy qualification.
