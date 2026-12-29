@@ -1,5 +1,7 @@
 # Frontier 03.3.1 · Sparse event geometry
 
+[Results and decision](RESULTS.md) · [Measured panels](MEASUREMENTS.md) · [Methods](METHODS.md) · [Raw outputs](decisions.csv)
+
 Research draft on top of 03.2 (b8c54fa98c9e4f2badfa46558b828b97c7977809).
 Native runtime pinned to 7a30b5f6a17fd754ae465d53cf2972f32e7eccf7 for
 comparability. No runtime, master, private data, persistent weights or GPU changes.
