@@ -126,3 +126,24 @@ jobs:
             rfc14-morphogenesis.json
             rfc14-kernel.json
             rfc14-checkpoints/*.json
+  rfc15:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - run: python experiments/relational_fiber/genome_audit.py --out rfc15-genome.json --checkpoint-dir rfc15-checkpoints
+      - run: python experiments/relational_fiber/genome_scale_audit.py --out rfc15-scale.json --checkpoint-dir rfc15-checkpoints
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rfc15-evidence
+          path: |
+            rfc15-genome.json
+            rfc15-scale.json
+            rfc15-checkpoints/*.json

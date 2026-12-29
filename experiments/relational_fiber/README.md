@@ -221,3 +221,11 @@ probing, independently calibrated new pair/wedge/triangle topologies,
 immutable sparse versions and receipts, explicit multi-filler projection,
 and a matched fixed-topology / linear-only / actual RFC13 audit. Opt-in
 research only; no native wiring or trainer changes.
+
+## RFC-15 — contextual semantic genome
+
+See [RFC15.md](RFC15.md). Exact migration of quiescent RFC14 charts into
+content-addressed functional genes, frozen-module recombination with
+independent calibration and matched free-coordinate refit, compact-to-dense
+mutation fallback, bounded archive/resident separation, and past-only
+noisy-context retrieval. Opt-in research; no native wiring or trainer changes.
