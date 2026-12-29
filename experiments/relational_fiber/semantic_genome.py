@@ -498,6 +498,11 @@ class SemanticGenome:
                     gene_rows=ticket.full_gene_rows+ticket.probe_gene_rows,proposal=proposal,
                     buffer=len(self.buffer))
 
+    def _refine_proposal(self,candidate,selection,new_genes,tr,sv,flat,flat_selection,mode):
+        # Optional research policy. Only fit/selection worlds have been
+        # exposed here; the independent calibration gate stays below.
+        return candidate,selection,new_genes,None
+
     def _propose(self,mode):
         rows=self.buffer
         if len(rows)!=BLOCK or len({r.world for r in rows})!=BLOCK or any(r.cols!=rows[0].cols for r in rows):
@@ -515,6 +520,8 @@ class SemanticGenome:
             candidate=Chart(self.schema,self.pin,keys,np.ones(len(keys)),flat.target,0.,0.,(parent,),
                             "mutation" if mode=="dense" else "flat")
             selection=flat_selection
+        candidate,selection,new_genes,abstraction=self._refine_proposal(
+            candidate,selection,new_genes,tr,sv,flat,flat_selection,mode)
         combined={**self.genes,**{g.id:g for g in new_genes}}
         validate_chart(candidate,combined)
         cal_features=tuple(sorted(set(old_features)|set(flat.features)|set(chart_features(candidate,combined))))
@@ -534,7 +541,7 @@ class SemanticGenome:
         capacity=len(combined)<=capacity_limits(self.archive_limits)[1] and len(self.charts)<capacity_limits(self.archive_limits)[0]
         # Frozen-module transfer must be competitive with a freshly fitted
         # free coordinate model on the SAME measured geometry and worlds.
-        transfer_ok=candidate.kind!="recombine" or new<=flat_loss+.03*null
+        transfer_ok=(candidate.kind!="recombine" and abstraction is None) or new<=flat_loss+.03*null
         candidate=Chart(self.schema,self.pin,candidate.genes,candidate.gains,candidate.bias,new,null,candidate.parents,candidate.kind)
         accepted=bool(capacity and transfer_ok and candidate.id not in self.by_id
                       and new<(1-MARGIN)*min(old,null) and all(l<(1-MARGIN)*n for l,n in per))
@@ -552,6 +559,9 @@ class SemanticGenome:
                                        else sum(g.weights.size for g in new_genes)+len(candidate.bias)),
                      new_parameters=(len(candidate.genes)+len(candidate.bias) if candidate.kind=="recombine"
                                      else sum(g.weights.size+g.center.size+g.scale.size for g in new_genes)+len(candidate.bias)+len(candidate.genes)))
+        if abstraction is not None:
+            receipt["abstraction"]=abstraction
+            receipt["fit_coefficients"]=abstraction["coefficients"]
         return (candidate if accepted else None),new_genes,receipt
 
     def checkpoint(self):
@@ -665,7 +675,7 @@ def restore(blob,*,expected_digest,role_snapshot,archive_limits=None):
         old,flat=r.get("old_loss"),r.get("flat_loss");per=r.get("per_world")
         if (not all(type(v) in (int,float) and math.isfinite(v) and v>=0 for v in (old,flat))
                 or c.cal_loss>=(1-MARGIN)*min(old,c.cal_null)
-                or (c.kind=="recombine" and c.cal_loss>flat+.03*c.cal_null)
+                or ((c.kind=="recombine" or "abstraction" in r) and c.cal_loss>flat+.03*c.cal_null)
                 or type(per) is not list or len(per)!=CAL or any(type(v) is not list or len(v)!=2
                    or not all(type(a) in (int,float) and math.isfinite(a) and a>=0 for a in v)
                    or v[0]>=(1-MARGIN)*v[1] for v in per)):
