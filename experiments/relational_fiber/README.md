@@ -151,3 +151,13 @@ shared geometric features, local witnessed topology repair, region cover
 birth/merge and a recurrent confirmed-only adapter. Run
 plasticity_audit.py after RFC-01–06. All retained edge evidence stays
 scope-pinned; no native wiring or biochemical/language claim.
+
+## RFC-08
+
+[Active Epistemic Geometry & Autonomous Experience Acquisition](RFC08.md)
+adds pooled prequential evidence, world-grouped fit/selection/calibration
+from actual traversal receipts, leverage/disagreement/cell-coverage ranked
+frontiers and adaptive optional experience quotas. One recurrent ledger,
+no remote sensing or reset after goal arrival. Run `epistemic_audit.py` with
+all previous audits. Returnability is evaluated, not guaranteed; research
+only, no native wiring or training change.
