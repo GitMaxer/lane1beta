@@ -1,0 +1,42 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_fact_anchor/run.py", line 72, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_fact_anchor/run.py", line 70, in main
+    try:run(a,emit)
+        ^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_fact_anchor/run.py", line 45, in run
+    result=panel(train+held,'final');bad=panel(negative,'negative',max_tokens=1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_fact_anchor/run.py", line 33, in panel
+    return orig.panel(core,Flat,ls,ids,nr,observe,GenerationCase,score_raw,tag,mode,ctrl,emit,guard,max_tokens=max_tokens)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-shared-md/experiments/knowledge_core_unification/native_pilot/role_native_pilot.py", line 53, in panel
+    gen=core.pure_neural_generate_response(x["prompt"],max_tokens=max_tokens,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=1,release_adaptation=True,query_preparation_mode="native",enable_multi_hop=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 81, in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/stock/ziwago/organism/flat.py", line 6032, in pure_neural_generate_response
+    result = self._pure_neural_generate_response_impl(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/stock/ziwago/organism/flat.py", line 6283, in _pure_neural_generate_response_impl
+    neural_beams = self._synthesize_neural_beam_search(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/stock/ziwago/organism/flat.py", line 5189, in _synthesize_neural_beam_search
+    token_ids, logits, token_moe, l5_vec = self._language_token_distribution(
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<exact native variable response rank observer>", line 13, in observer
+  File "/workspace/scratch/e0e95cdc6630/lane1-stage123/stock/ziwago/organism/flat.py", line 3638, in _language_token_distribution
+    components, out, l5, _ = self._language_token_components(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-shared-md/experiments/knowledge_core_unification/next_native/fresh_source_alias_capture.py", line 71, in f
+    try:result=original(q,prefix,pos,*a,**kw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-shared-md/experiments/knowledge_core_unification/relation_native/relation_token.py", line 136, in components
+    req(frames and [z.tick_id for z in frames]==list(range(f.clock+1,end+1)),"actual token physical frames/clock")
+  File "/workspace/scratch/e0e95cdc6630/lane1-shared-md/experiments/knowledge_core_unification/relation_native/relation_token.py", line 19, in req
+    if not x:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: actual token physical frames/clock
+GUARD peak RSS MiB 779.1 exit 1
