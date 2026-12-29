@@ -1,0 +1,3660 @@
+{
+  "source": {
+    "sha256": "3bae43c9b14e387f76a61b6d82bf98a4fb5d3ef99ef7e7075ff2ccbcf59f9d30",
+    "total": 21578,
+    "official_train": 9603,
+    "official_test": 3299,
+    "retained": 12581,
+    "empty": 68,
+    "cross_date_removed": 12,
+    "conflict_removed": 108,
+    "duplicates_removed": 133,
+    "axis_label_counts": [
+      117,
+      136,
+      91,
+      27,
+      22,
+      0
+    ],
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5"
+  },
+  "rows": [
+    {
+      "seed": 443,
+      "split": {
+        "train": 5217,
+        "cal": 3865,
+        "test": 2496,
+        "reserved_unknown_val": 2101,
+        "rare_attempted": 2
+      },
+      "panels": {
+        "known_only": {
+          "base_calibrated": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 822,
+                  "exclusive_class_n": [
+                    250,
+                    263,
+                    292
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.3961038961038961
+                },
+                "threshold": 3.213696358120559,
+                "metrics": {
+                  "micro_f1": 0.8470133218736571,
+                  "rare_f1": 0.42857142857142855,
+                  "unknown_only_n": 10,
+                  "unknown_only_fa": 0.3,
+                  "mixed_n": 10,
+                  "mixed_recall": 0.5428571428571428
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    449,
+                    169,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.4793926247288503
+                },
+                "threshold": 2.6373924144099092,
+                "metrics": {
+                  "micro_f1": 0.7191937700412276,
+                  "rare_f1": 0.29213483146067415,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.25,
+                  "mixed_n": 3,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 6.832382591479858,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 111,
+                  "exclusive_class_n": [
+                    45,
+                    38,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 5.492029987040654,
+                "metrics": {
+                  "micro_f1": 0.6041666666666666,
+                  "rare_f1": null,
+                  "unknown_only_n": 26,
+                  "unknown_only_fa": 0.11538461538461539,
+                  "mixed_n": 1,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 2.518408755959969,
+                "metrics": {
+                  "micro_f1": 0.11764705882352941,
+                  "rare_f1": null,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.7819993430417168,
+            "macro_f1": 0.630688595092396,
+            "multi_axis_two": 0.6207792207792208,
+            "multi_axis_n": 1925,
+            "false_extra": 0.3125,
+            "any_known_correct": 0.8885245901639345,
+            "payload": 1739408,
+            "old_anchor_total": 3546,
+            "old_retained": 3546
+          },
+          "cross_axis": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 822,
+                  "exclusive_class_n": [
+                    250,
+                    263,
+                    292
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.4318181818181818
+                },
+                "threshold": 3.6165636267014083,
+                "metrics": {
+                  "micro_f1": 0.8268276903170153,
+                  "rare_f1": 0.36666666666666664,
+                  "unknown_only_n": 10,
+                  "unknown_only_fa": 0.3,
+                  "mixed_n": 10,
+                  "mixed_recall": 0.42857142857142855
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    449,
+                    169,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.6355748373101953
+                },
+                "threshold": 1.9278303227880638,
+                "metrics": {
+                  "micro_f1": 0.7349348534201955,
+                  "rare_f1": 0.26666666666666666,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.25,
+                  "mixed_n": 3,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 5.365870090265946,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 111,
+                  "exclusive_class_n": [
+                    45,
+                    38,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 5.265170614941349,
+                "metrics": {
+                  "micro_f1": 0.5869565217391305,
+                  "rare_f1": null,
+                  "unknown_only_n": 26,
+                  "unknown_only_fa": 0.07692307692307693,
+                  "mixed_n": 1,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 0.7528725926806102,
+                "metrics": {
+                  "micro_f1": 0.041666666666666664,
+                  "rare_f1": null,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.7740736918154608,
+            "macro_f1": 0.5662596965337093,
+            "multi_axis_two": 0.6955844155844156,
+            "multi_axis_n": 1925,
+            "false_extra": 0.4635416666666667,
+            "any_known_correct": 0.8987704918032787,
+            "payload": 1759376,
+            "old_anchor_total": 3546,
+            "old_retained": 3477
+          },
+          "random_context": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 822,
+                  "exclusive_class_n": [
+                    250,
+                    263,
+                    292
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.4448051948051948
+                },
+                "threshold": 3.653079519741776,
+                "metrics": {
+                  "micro_f1": 0.8267070008643043,
+                  "rare_f1": 0.36666666666666664,
+                  "unknown_only_n": 10,
+                  "unknown_only_fa": 0.2,
+                  "mixed_n": 10,
+                  "mixed_recall": 0.4
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    449,
+                    169,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.5878524945770065
+                },
+                "threshold": 2.004562770438699,
+                "metrics": {
+                  "micro_f1": 0.721324717285945,
+                  "rare_f1": 0.23423423423423423,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.25,
+                  "mixed_n": 3,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 3.757658332479302,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.25,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 111,
+                  "exclusive_class_n": [
+                    45,
+                    38,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 5.831698374655008,
+                "metrics": {
+                  "micro_f1": 0.6021505376344086,
+                  "rare_f1": null,
+                  "unknown_only_n": 26,
+                  "unknown_only_fa": 0.07692307692307693,
+                  "mixed_n": 1,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 1.3921301919491882,
+                "metrics": {
+                  "micro_f1": 0.044444444444444446,
+                  "rare_f1": null,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.7671571149295195,
+            "macro_f1": 0.559014972024794,
+            "multi_axis_two": 0.6909090909090909,
+            "multi_axis_n": 1925,
+            "false_extra": 0.484375,
+            "any_known_correct": 0.8950819672131147,
+            "payload": 1759376,
+            "old_anchor_total": 3546,
+            "old_retained": 3478
+          },
+          "flat_svm": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 822,
+                  "exclusive_class_n": [
+                    250,
+                    263,
+                    292
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.33116883116883117
+                },
+                "threshold": -0.22871233810290448,
+                "metrics": {
+                  "micro_f1": 0.8991330090928314,
+                  "rare_f1": 0.35294117647058826,
+                  "unknown_only_n": 10,
+                  "unknown_only_fa": 0.2,
+                  "mixed_n": 10,
+                  "mixed_recall": 0.5142857142857142
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    449,
+                    169,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.7765726681127982
+                },
+                "threshold": 0.002920849621999145,
+                "metrics": {
+                  "micro_f1": 0.8680079593190361,
+                  "rare_f1": 0.0,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.25,
+                  "mixed_n": 3,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": -0.32303837456424567,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 111,
+                  "exclusive_class_n": [
+                    45,
+                    38,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": -0.2336622000524247,
+                "metrics": {
+                  "micro_f1": 0.6428571428571429,
+                  "rare_f1": null,
+                  "unknown_only_n": 26,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": -0.8132942975462076,
+                "metrics": {
+                  "micro_f1": 0.11764705882352941,
+                  "rare_f1": null,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.8803592430236288,
+            "macro_f1": 0.6140164578981028,
+            "multi_axis_two": 0.8587012987012987,
+            "multi_axis_n": 1925,
+            "false_extra": 0.18189102564102563,
+            "any_known_correct": 0.9377049180327869,
+            "payload": 1737640,
+            "old_anchor_total": 3546,
+            "old_retained": 3362
+          }
+        },
+        "supported_unknown": {
+          "base_calibrated": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 822,
+                  "exclusive_class_n": [
+                    250,
+                    263,
+                    292
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.03571428571428571
+                },
+                "threshold": 10.246988907066644,
+                "metrics": {
+                  "micro_f1": 0.5368258859784284,
+                  "rare_f1": 0.47619047619047616,
+                  "unknown_only_n": 10,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 10,
+                  "mixed_recall": 0.08571428571428572
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    449,
+                    169,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.06179775280898876
+                },
+                "threshold": 6.089029489089543,
+                "metrics": {
+                  "micro_f1": 0.3247058823529412,
+                  "rare_f1": 0.3673469387755102,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 3,
+                  "mixed_recall": 0.6666666666666666
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 6.832382591479858,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 111,
+                  "exclusive_class_n": [
+                    45,
+                    38,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 5.492029987040654,
+                "metrics": {
+                  "micro_f1": 0.6041666666666666,
+                  "rare_f1": null,
+                  "unknown_only_n": 26,
+                  "unknown_only_fa": 0.11538461538461539,
+                  "mixed_n": 1,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.4378660756688301,
+            "macro_f1": 0.5799695811108986,
+            "multi_axis_two": 0.08675324675324675,
+            "multi_axis_n": 1925,
+            "false_extra": 0.060897435897435896,
+            "any_known_correct": 0.4610655737704918,
+            "payload": 1739408,
+            "old_anchor_total": 1369,
+            "old_retained": 1369
+          },
+          "cross_axis": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 822,
+                  "exclusive_class_n": [
+                    250,
+                    263,
+                    292
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.04220779220779221
+                },
+                "threshold": 10.509168438240799,
+                "metrics": {
+                  "micro_f1": 0.5293028994447871,
+                  "rare_f1": 0.5384615384615384,
+                  "unknown_only_n": 10,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 10,
+                  "mixed_recall": 0.08571428571428572
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    449,
+                    169,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.09090909090909091
+                },
+                "threshold": 6.455497854816232,
+                "metrics": {
+                  "micro_f1": 0.29243353783231085,
+                  "rare_f1": 0.375,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 3,
+                  "mixed_recall": 0.6666666666666666
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 5.365870090265946,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 111,
+                  "exclusive_class_n": [
+                    45,
+                    38,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 5.265170614941349,
+                "metrics": {
+                  "micro_f1": 0.5869565217391305,
+                  "rare_f1": null,
+                  "unknown_only_n": 26,
+                  "unknown_only_fa": 0.07692307692307693,
+                  "mixed_n": 1,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.4192056149306109,
+            "macro_f1": 0.5711906514649238,
+            "multi_axis_two": 0.0722077922077922,
+            "multi_axis_n": 1925,
+            "false_extra": 0.06931089743589744,
+            "any_known_correct": 0.44795081967213113,
+            "payload": 1759376,
+            "old_anchor_total": 1369,
+            "old_retained": 1260
+          },
+          "random_context": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 822,
+                  "exclusive_class_n": [
+                    250,
+                    263,
+                    292
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.06168831168831169
+                },
+                "threshold": 10.61006321986666,
+                "metrics": {
+                  "micro_f1": 0.5183571873055383,
+                  "rare_f1": 0.47619047619047616,
+                  "unknown_only_n": 10,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 10,
+                  "mixed_recall": 0.08571428571428572
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    449,
+                    169,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.07303370786516854
+                },
+                "threshold": 6.542264796800526,
+                "metrics": {
+                  "micro_f1": 0.2888209310227659,
+                  "rare_f1": 0.40816326530612246,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 3,
+                  "mixed_recall": 0.6666666666666666
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 3.757658332479302,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.25,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 111,
+                  "exclusive_class_n": [
+                    45,
+                    38,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 5.831698374655008,
+                "metrics": {
+                  "micro_f1": 0.6021505376344086,
+                  "rare_f1": null,
+                  "unknown_only_n": 26,
+                  "unknown_only_fa": 0.07692307692307693,
+                  "mixed_n": 1,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.4113883557261676,
+            "macro_f1": 0.5774172183374638,
+            "multi_axis_two": 0.07584415584415584,
+            "multi_axis_n": 1925,
+            "false_extra": 0.07371794871794872,
+            "any_known_correct": 0.42868852459016393,
+            "payload": 1759376,
+            "old_anchor_total": 1369,
+            "old_retained": 1227
+          },
+          "flat_svm": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 822,
+                  "exclusive_class_n": [
+                    250,
+                    263,
+                    292
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.04220779220779221
+                },
+                "threshold": 0.28330535034887594,
+                "metrics": {
+                  "micro_f1": 0.8680851063829788,
+                  "rare_f1": 0.0,
+                  "unknown_only_n": 10,
+                  "unknown_only_fa": 0.1,
+                  "mixed_n": 10,
+                  "mixed_recall": 0.05714285714285714
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    449,
+                    169,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 2.6658305792091155,
+                "metrics": {
+                  "micro_f1": 0.0016632016632016633,
+                  "rare_f1": 0.0,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 3,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": -0.32303837456424567,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 111,
+                  "exclusive_class_n": [
+                    45,
+                    38,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": -0.2336622000524247,
+                "metrics": {
+                  "micro_f1": 0.6428571428571429,
+                  "rare_f1": null,
+                  "unknown_only_n": 26,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 1,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.5550595238095238,
+            "macro_f1": 0.28464442871921025,
+            "multi_axis_two": 0.008831168831168832,
+            "multi_axis_n": 1925,
+            "false_extra": 0.029246794871794872,
+            "any_known_correct": 0.7213114754098361,
+            "payload": 1737640,
+            "old_anchor_total": 1369,
+            "old_retained": 853
+          }
+        }
+      },
+      "svm_fit_score_s": 14.211125074999984,
+      "stack_fit_score_s": 1.542940912000006,
+      "constant_oof_heads": 0
+    },
+    {
+      "seed": 449,
+      "split": {
+        "train": 5207,
+        "cal": 3856,
+        "test": 2496,
+        "reserved_unknown_val": 2110,
+        "rare_attempted": 4
+      },
+      "panels": {
+        "known_only": {
+          "base_calibrated": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 801,
+                  "exclusive_class_n": [
+                    260,
+                    225,
+                    298
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.5102880658436214
+                },
+                "threshold": 3.8381982266814934,
+                "metrics": {
+                  "micro_f1": 0.8456014362657092,
+                  "rare_f1": 0.2222222222222222,
+                  "unknown_only_n": 29,
+                  "unknown_only_fa": 0.2413793103448276,
+                  "mixed_n": 17,
+                  "mixed_recall": 0.3269230769230769
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    451,
+                    170,
+                    157
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.5161987041036717
+                },
+                "threshold": 2.558841263115106,
+                "metrics": {
+                  "micro_f1": 0.7334093500570126,
+                  "rare_f1": 0.7368421052631579,
+                  "unknown_only_n": 9,
+                  "unknown_only_fa": 0.4444444444444444,
+                  "mixed_n": 6,
+                  "mixed_recall": 0.3333333333333333
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.07142857142857142
+                },
+                "threshold": 2.924515193047428,
+                "metrics": {
+                  "micro_f1": 0.1875,
+                  "rare_f1": 0.18181818181818182,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.25,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 116,
+                  "exclusive_class_n": [
+                    42,
+                    47,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 7.010412335963632,
+                "metrics": {
+                  "micro_f1": 0.6412213740458015,
+                  "rare_f1": 0.2564102564102564,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 55.25362409312061,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.7853891417786166,
+            "macro_f1": 0.6023266100053533,
+            "multi_axis_two": 0.6206357477853048,
+            "multi_axis_n": 1919,
+            "false_extra": 0.27163461538461536,
+            "any_known_correct": 0.8758169934640523,
+            "payload": 1903508,
+            "old_anchor_total": 3518,
+            "old_retained": 3518
+          },
+          "cross_axis": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 801,
+                  "exclusive_class_n": [
+                    260,
+                    225,
+                    298
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.4279835390946502
+                },
+                "threshold": 4.097760176432871,
+                "metrics": {
+                  "micro_f1": 0.8189712758851035,
+                  "rare_f1": 0.14634146341463414,
+                  "unknown_only_n": 29,
+                  "unknown_only_fa": 0.2413793103448276,
+                  "mixed_n": 17,
+                  "mixed_recall": 0.25
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    451,
+                    170,
+                    157
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.6220302375809935
+                },
+                "threshold": 1.9459329070697913,
+                "metrics": {
+                  "micro_f1": 0.7216619604679306,
+                  "rare_f1": 0.7,
+                  "unknown_only_n": 9,
+                  "unknown_only_fa": 0.4444444444444444,
+                  "mixed_n": 6,
+                  "mixed_recall": 0.5
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.07142857142857142
+                },
+                "threshold": -0.47703315352025694,
+                "metrics": {
+                  "micro_f1": 0.17647058823529413,
+                  "rare_f1": 0.19047619047619047,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.5,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 116,
+                  "exclusive_class_n": [
+                    42,
+                    47,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 7.261626376538554,
+                "metrics": {
+                  "micro_f1": 0.6299212598425197,
+                  "rare_f1": 0.2564102564102564,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 70.40383672371571,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.7637574118381358,
+            "macro_f1": 0.5329031384499698,
+            "multi_axis_two": 0.6769150599270454,
+            "multi_axis_n": 1919,
+            "false_extra": 0.46073717948717946,
+            "any_known_correct": 0.883578431372549,
+            "payload": 1925396,
+            "old_anchor_total": 3518,
+            "old_retained": 3442
+          },
+          "random_context": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 801,
+                  "exclusive_class_n": [
+                    260,
+                    225,
+                    298
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.5185185185185185
+                },
+                "threshold": 4.181666420019984,
+                "metrics": {
+                  "micro_f1": 0.8200089325591782,
+                  "rare_f1": 0.09375,
+                  "unknown_only_n": 29,
+                  "unknown_only_fa": 0.1724137931034483,
+                  "mixed_n": 17,
+                  "mixed_recall": 0.25
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    451,
+                    170,
+                    157
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.6069114470842333
+                },
+                "threshold": 2.0916091871515805,
+                "metrics": {
+                  "micro_f1": 0.7209927611168563,
+                  "rare_f1": 0.7,
+                  "unknown_only_n": 9,
+                  "unknown_only_fa": 0.6666666666666666,
+                  "mixed_n": 6,
+                  "mixed_recall": 0.6666666666666666
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.08695652173913043
+                },
+                "threshold": 0.5222235197035876,
+                "metrics": {
+                  "micro_f1": 0.1935483870967742,
+                  "rare_f1": 0.21052631578947367,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.5,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 116,
+                  "exclusive_class_n": [
+                    42,
+                    47,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 7.162499102614621,
+                "metrics": {
+                  "micro_f1": 0.6153846153846154,
+                  "rare_f1": 0.20512820512820512,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 64.0609887020173,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.7643769125250607,
+            "macro_f1": 0.5389284983965222,
+            "multi_axis_two": 0.6571130797290256,
+            "multi_axis_n": 1919,
+            "false_extra": 0.42588141025641024,
+            "any_known_correct": 0.8811274509803921,
+            "payload": 1925396,
+            "old_anchor_total": 3518,
+            "old_retained": 3441
+          },
+          "flat_svm": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 801,
+                  "exclusive_class_n": [
+                    260,
+                    225,
+                    298
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.30158730158730157
+                },
+                "threshold": -0.20749375724573982,
+                "metrics": {
+                  "micro_f1": 0.8967146231479494,
+                  "rare_f1": 0.1111111111111111,
+                  "unknown_only_n": 29,
+                  "unknown_only_fa": 0.4482758620689655,
+                  "mixed_n": 17,
+                  "mixed_recall": 0.34615384615384615
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    451,
+                    170,
+                    157
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.7408207343412527
+                },
+                "threshold": -0.028017782382617564,
+                "metrics": {
+                  "micro_f1": 0.8669017188188629,
+                  "rare_f1": 0.4,
+                  "unknown_only_n": 9,
+                  "unknown_only_fa": 0.1111111111111111,
+                  "mixed_n": 6,
+                  "mixed_recall": 0.6666666666666666
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.03571428571428571
+                },
+                "threshold": -0.7395365483467632,
+                "metrics": {
+                  "micro_f1": 0.21621621621621623,
+                  "rare_f1": 0.4,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.5,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 116,
+                  "exclusive_class_n": [
+                    42,
+                    47,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": -0.45450735194025305,
+                "metrics": {
+                  "micro_f1": 0.6190476190476191,
+                  "rare_f1": 0.18181818181818182,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 1.0353291806343699,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.8755474842431364,
+            "macro_f1": 0.575199512112982,
+            "multi_axis_two": 0.853048462741011,
+            "multi_axis_n": 1919,
+            "false_extra": 0.18870192307692307,
+            "any_known_correct": 0.9358660130718954,
+            "payload": 1901570,
+            "old_anchor_total": 3518,
+            "old_retained": 3329
+          }
+        },
+        "supported_unknown": {
+          "base_calibrated": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 801,
+                  "exclusive_class_n": [
+                    260,
+                    225,
+                    298
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.11522633744855967
+                },
+                "threshold": 10.608426967723261,
+                "metrics": {
+                  "micro_f1": 0.5127719962157048,
+                  "rare_f1": 0.10526315789473684,
+                  "unknown_only_n": 29,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 17,
+                  "mixed_recall": 0.057692307692307696
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    451,
+                    170,
+                    157
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.09503239740820735
+                },
+                "threshold": 6.2936085346962045,
+                "metrics": {
+                  "micro_f1": 0.3234301147873059,
+                  "rare_f1": 0.7368421052631579,
+                  "unknown_only_n": 9,
+                  "unknown_only_fa": 0.1111111111111111,
+                  "mixed_n": 6,
+                  "mixed_recall": 0.3333333333333333
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.07142857142857142
+                },
+                "threshold": 2.924515193047428,
+                "metrics": {
+                  "micro_f1": 0.1875,
+                  "rare_f1": 0.18181818181818182,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.25,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 116,
+                  "exclusive_class_n": [
+                    42,
+                    47,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 7.010412335963632,
+                "metrics": {
+                  "micro_f1": 0.6412213740458015,
+                  "rare_f1": 0.2564102564102564,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.42451182727417053,
+            "macro_f1": 0.5311325288665273,
+            "multi_axis_two": 0.09536216779572694,
+            "multi_axis_n": 1919,
+            "false_extra": 0.06810897435897435,
+            "any_known_correct": 0.4362745098039216,
+            "payload": 1903508,
+            "old_anchor_total": 1322,
+            "old_retained": 1322
+          },
+          "cross_axis": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 801,
+                  "exclusive_class_n": [
+                    260,
+                    225,
+                    298
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.05761316872427984
+                },
+                "threshold": 10.579991907730477,
+                "metrics": {
+                  "micro_f1": 0.5190268247036806,
+                  "rare_f1": 0.13793103448275862,
+                  "unknown_only_n": 29,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 17,
+                  "mixed_recall": 0.057692307692307696
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    451,
+                    170,
+                    157
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0893854748603352
+                },
+                "threshold": 6.699208562276869,
+                "metrics": {
+                  "micro_f1": 0.28698630136986303,
+                  "rare_f1": 0.7368421052631579,
+                  "unknown_only_n": 9,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 6,
+                  "mixed_recall": 0.16666666666666666
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.07142857142857142
+                },
+                "threshold": -0.47703315352025694,
+                "metrics": {
+                  "micro_f1": 0.17647058823529413,
+                  "rare_f1": 0.19047619047619047,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.5,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 116,
+                  "exclusive_class_n": [
+                    42,
+                    47,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 7.261626376538554,
+                "metrics": {
+                  "micro_f1": 0.6299212598425197,
+                  "rare_f1": 0.2564102564102564,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.4114467408585056,
+            "macro_f1": 0.5095466233167859,
+            "multi_axis_two": 0.08546117769671704,
+            "multi_axis_n": 1919,
+            "false_extra": 0.08173076923076923,
+            "any_known_correct": 0.42892156862745096,
+            "payload": 1925396,
+            "old_anchor_total": 1322,
+            "old_retained": 1213
+          },
+          "random_context": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 801,
+                  "exclusive_class_n": [
+                    260,
+                    225,
+                    298
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.12757201646090535
+                },
+                "threshold": 10.962765504549514,
+                "metrics": {
+                  "micro_f1": 0.48064,
+                  "rare_f1": 0.14285714285714285,
+                  "unknown_only_n": 29,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 17,
+                  "mixed_recall": 0.038461538461538464
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    451,
+                    170,
+                    157
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0755939524838013
+                },
+                "threshold": 6.810122244625931,
+                "metrics": {
+                  "micro_f1": 0.2743210725335167,
+                  "rare_f1": 0.7777777777777778,
+                  "unknown_only_n": 9,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 6,
+                  "mixed_recall": 0.3333333333333333
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.08695652173913043
+                },
+                "threshold": 0.5222235197035876,
+                "metrics": {
+                  "micro_f1": 0.1935483870967742,
+                  "rare_f1": 0.21052631578947367,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.5,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 116,
+                  "exclusive_class_n": [
+                    42,
+                    47,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 7.162499102614621,
+                "metrics": {
+                  "micro_f1": 0.6153846153846154,
+                  "rare_f1": 0.20512820512820512,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.38496289125524363,
+            "macro_f1": 0.5142252412188533,
+            "multi_axis_two": 0.0760812923397603,
+            "multi_axis_n": 1919,
+            "false_extra": 0.08533653846153846,
+            "any_known_correct": 0.3917483660130719,
+            "payload": 1925396,
+            "old_anchor_total": 1322,
+            "old_retained": 1140
+          },
+          "flat_svm": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 801,
+                  "exclusive_class_n": [
+                    260,
+                    225,
+                    298
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.044444444444444446
+                },
+                "threshold": 0.3213988683261258,
+                "metrics": {
+                  "micro_f1": 0.8668893129770993,
+                  "rare_f1": 0.0,
+                  "unknown_only_n": 29,
+                  "unknown_only_fa": 0.10344827586206896,
+                  "mixed_n": 17,
+                  "mixed_recall": 0.057692307692307696
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 791,
+                  "exclusive_class_n": [
+                    451,
+                    170,
+                    157
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 3.0740867720127234,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": 0.0,
+                  "unknown_only_n": 9,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 6,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 68,
+                  "exclusive_class_n": [
+                    27,
+                    23,
+                    17
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.03571428571428571
+                },
+                "threshold": -0.7395365483467632,
+                "metrics": {
+                  "micro_f1": 0.21621621621621623,
+                  "rare_f1": 0.4,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.5,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 116,
+                  "exclusive_class_n": [
+                    42,
+                    47,
+                    27
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": -0.45450735194025305,
+                "metrics": {
+                  "micro_f1": 0.6190476190476191,
+                  "rare_f1": 0.18181818181818182,
+                  "unknown_only_n": 5,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 1,
+                  "mixed_recall": 1.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 2,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 4,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.5506216696269982,
+            "macro_f1": 0.2859267195851026,
+            "multi_axis_two": 0.008337675872850442,
+            "multi_axis_n": 1919,
+            "false_extra": 0.041666666666666664,
+            "any_known_correct": 0.7173202614379085,
+            "payload": 1901570,
+            "old_anchor_total": 1322,
+            "old_retained": 806
+          }
+        }
+      },
+      "svm_fit_score_s": 13.970665129999986,
+      "stack_fit_score_s": 1.7713513489999855,
+      "constant_oof_heads": 0
+    },
+    {
+      "seed": 457,
+      "split": {
+        "train": 5216,
+        "cal": 3816,
+        "test": 2502,
+        "reserved_unknown_val": 2068,
+        "rare_attempted": 3
+      },
+      "panels": {
+        "known_only": {
+          "base_calibrated": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 867,
+                  "exclusive_class_n": [
+                    291,
+                    257,
+                    299
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.3890784982935154
+                },
+                "threshold": 2.936940918041903,
+                "metrics": {
+                  "micro_f1": 0.8422631804543507,
+                  "rare_f1": 0.4489795918367347,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 20,
+                  "mixed_recall": 0.2982456140350877
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 799,
+                  "exclusive_class_n": [
+                    451,
+                    175,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.5053995680345572
+                },
+                "threshold": 2.487608298692156,
+                "metrics": {
+                  "micro_f1": 0.730195177956372,
+                  "rare_f1": 0.4,
+                  "unknown_only_n": 31,
+                  "unknown_only_fa": 0.41935483870967744,
+                  "mixed_n": 7,
+                  "mixed_recall": 0.5714285714285714
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 63,
+                  "exclusive_class_n": [
+                    25,
+                    22,
+                    16
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.08
+                },
+                "threshold": 2.2104365054384623,
+                "metrics": {
+                  "micro_f1": 0.17647058823529413,
+                  "rare_f1": null,
+                  "unknown_only_n": 3,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 117,
+                  "exclusive_class_n": [
+                    45,
+                    46,
+                    26
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.11538461538461539
+                },
+                "threshold": 3.437067641285989,
+                "metrics": {
+                  "micro_f1": 0.6126126126126126,
+                  "rare_f1": 0.16216216216216217,
+                  "unknown_only_n": 21,
+                  "unknown_only_fa": 0.14285714285714285,
+                  "mixed_n": 2,
+                  "mixed_recall": 0.5
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 3,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 48.84265613725999,
+                "metrics": {
+                  "micro_f1": 0.2857142857142857,
+                  "rare_f1": null,
+                  "unknown_only_n": 1,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.7833860242014609,
+            "macro_f1": 0.5824938376985559,
+            "multi_axis_two": 0.6353126642143984,
+            "multi_axis_n": 1903,
+            "false_extra": 0.32533972821742607,
+            "any_known_correct": 0.8883435582822086,
+            "payload": 1936328,
+            "old_anchor_total": 3568,
+            "old_retained": 3568
+          },
+          "cross_axis": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 867,
+                  "exclusive_class_n": [
+                    291,
+                    257,
+                    299
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.3212996389891697
+                },
+                "threshold": 3.2124013358699774,
+                "metrics": {
+                  "micro_f1": 0.825938566552901,
+                  "rare_f1": 0.24299065420560748,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 20,
+                  "mixed_recall": 0.2631578947368421
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 799,
+                  "exclusive_class_n": [
+                    451,
+                    175,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.652267818574514
+                },
+                "threshold": 1.8606647579355804,
+                "metrics": {
+                  "micro_f1": 0.709042444125487,
+                  "rare_f1": 0.46808510638297873,
+                  "unknown_only_n": 31,
+                  "unknown_only_fa": 0.6129032258064516,
+                  "mixed_n": 7,
+                  "mixed_recall": 0.5714285714285714
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 63,
+                  "exclusive_class_n": [
+                    25,
+                    22,
+                    16
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.045454545454545456
+                },
+                "threshold": 0.2050980319550288,
+                "metrics": {
+                  "micro_f1": 0.1702127659574468,
+                  "rare_f1": null,
+                  "unknown_only_n": 3,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 117,
+                  "exclusive_class_n": [
+                    45,
+                    46,
+                    26
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.11538461538461539
+                },
+                "threshold": 3.398285133615666,
+                "metrics": {
+                  "micro_f1": 0.6666666666666666,
+                  "rare_f1": 0.17647058823529413,
+                  "unknown_only_n": 21,
+                  "unknown_only_fa": 0.14285714285714285,
+                  "mixed_n": 2,
+                  "mixed_recall": 0.5
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 3,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 51.67434301036588,
+                "metrics": {
+                  "micro_f1": 0.2857142857142857,
+                  "rare_f1": null,
+                  "unknown_only_n": 1,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.7620026729721394,
+            "macro_f1": 0.5429054936056923,
+            "multi_axis_two": 0.6810299527062533,
+            "multi_axis_n": 1903,
+            "false_extra": 0.5015987210231815,
+            "any_known_correct": 0.8977505112474438,
+            "payload": 1958600,
+            "old_anchor_total": 3568,
+            "old_retained": 3519
+          },
+          "random_context": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 867,
+                  "exclusive_class_n": [
+                    291,
+                    257,
+                    299
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.3971119133574007
+                },
+                "threshold": 3.5138325818421214,
+                "metrics": {
+                  "micro_f1": 0.8241119483315393,
+                  "rare_f1": 0.36363636363636365,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 20,
+                  "mixed_recall": 0.2982456140350877
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 799,
+                  "exclusive_class_n": [
+                    451,
+                    175,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.6436285097192225
+                },
+                "threshold": 1.902226094662509,
+                "metrics": {
+                  "micro_f1": 0.7068895230330208,
+                  "rare_f1": 0.41025641025641024,
+                  "unknown_only_n": 31,
+                  "unknown_only_fa": 0.7096774193548387,
+                  "mixed_n": 7,
+                  "mixed_recall": 0.5714285714285714
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 63,
+                  "exclusive_class_n": [
+                    25,
+                    22,
+                    16
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.045454545454545456
+                },
+                "threshold": -1.5340086679478198,
+                "metrics": {
+                  "micro_f1": 0.13953488372093023,
+                  "rare_f1": null,
+                  "unknown_only_n": 3,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 117,
+                  "exclusive_class_n": [
+                    45,
+                    46,
+                    26
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.07692307692307693
+                },
+                "threshold": 3.3268294591821634,
+                "metrics": {
+                  "micro_f1": 0.6306306306306306,
+                  "rare_f1": 0.16216216216216217,
+                  "unknown_only_n": 21,
+                  "unknown_only_fa": 0.14285714285714285,
+                  "mixed_n": 2,
+                  "mixed_recall": 0.5
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 3,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 48.21473584219929,
+                "metrics": {
+                  "micro_f1": 0.2857142857142857,
+                  "rare_f1": null,
+                  "unknown_only_n": 1,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.7592668863261944,
+            "macro_f1": 0.518214081356872,
+            "multi_axis_two": 0.675249605885444,
+            "multi_axis_n": 1903,
+            "false_extra": 0.503197442046363,
+            "any_known_correct": 0.8940695296523518,
+            "payload": 1958600,
+            "old_anchor_total": 3568,
+            "old_retained": 3503
+          },
+          "flat_svm": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 867,
+                  "exclusive_class_n": [
+                    291,
+                    257,
+                    299
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.33753943217665616
+                },
+                "threshold": -0.24686892088199225,
+                "metrics": {
+                  "micro_f1": 0.8910932883073026,
+                  "rare_f1": 0.6086956521739131,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 20,
+                  "mixed_recall": 0.2982456140350877
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 799,
+                  "exclusive_class_n": [
+                    451,
+                    175,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.7537796976241901
+                },
+                "threshold": 0.014771909943882132,
+                "metrics": {
+                  "micro_f1": 0.8689995513683266,
+                  "rare_f1": 0.0,
+                  "unknown_only_n": 31,
+                  "unknown_only_fa": 0.41935483870967744,
+                  "mixed_n": 7,
+                  "mixed_recall": 0.7142857142857143
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 63,
+                  "exclusive_class_n": [
+                    25,
+                    22,
+                    16
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": -0.7792100578793316,
+                "metrics": {
+                  "micro_f1": 0.18604651162790697,
+                  "rare_f1": null,
+                  "unknown_only_n": 3,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 117,
+                  "exclusive_class_n": [
+                    45,
+                    46,
+                    26
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.15384615384615385
+                },
+                "threshold": -0.4083012725130375,
+                "metrics": {
+                  "micro_f1": 0.6666666666666666,
+                  "rare_f1": 0.1935483870967742,
+                  "unknown_only_n": 21,
+                  "unknown_only_fa": 0.09523809523809523,
+                  "mixed_n": 2,
+                  "mixed_recall": 0.5
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 3,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": 1.0602550300665003,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 1,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.8741580241633701,
+            "macro_f1": 0.5671150919245428,
+            "multi_axis_two": 0.8617971623751971,
+            "multi_axis_n": 1903,
+            "false_extra": 0.19944044764188648,
+            "any_known_correct": 0.9304703476482618,
+            "payload": 1934356,
+            "old_anchor_total": 3568,
+            "old_retained": 3392
+          }
+        },
+        "supported_unknown": {
+          "base_calibrated": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 867,
+                  "exclusive_class_n": [
+                    291,
+                    257,
+                    299
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.13651877133105803
+                },
+                "threshold": 5.218995236763566,
+                "metrics": {
+                  "micro_f1": 0.8014580801944107,
+                  "rare_f1": 0.6451612903225806,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 20,
+                  "mixed_recall": 0.14035087719298245
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 799,
+                  "exclusive_class_n": [
+                    451,
+                    175,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.07775377969762419
+                },
+                "threshold": 5.932563341224499,
+                "metrics": {
+                  "micro_f1": 0.34797184042909823,
+                  "rare_f1": 0.6666666666666666,
+                  "unknown_only_n": 31,
+                  "unknown_only_fa": 0.03225806451612903,
+                  "mixed_n": 7,
+                  "mixed_recall": 0.2857142857142857
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 63,
+                  "exclusive_class_n": [
+                    25,
+                    22,
+                    16
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.08
+                },
+                "threshold": 2.2104365054384623,
+                "metrics": {
+                  "micro_f1": 0.17647058823529413,
+                  "rare_f1": null,
+                  "unknown_only_n": 3,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 117,
+                  "exclusive_class_n": [
+                    45,
+                    46,
+                    26
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.11538461538461539
+                },
+                "threshold": 3.437067641285989,
+                "metrics": {
+                  "micro_f1": 0.6126126126126126,
+                  "rare_f1": 0.16216216216216217,
+                  "unknown_only_n": 21,
+                  "unknown_only_fa": 0.14285714285714285,
+                  "mixed_n": 2,
+                  "mixed_recall": 0.5
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 3,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 1,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.6083597737618982,
+            "macro_f1": 0.6026928110662536,
+            "multi_axis_two": 0.16500262743037308,
+            "multi_axis_n": 1903,
+            "false_extra": 0.1111111111111111,
+            "any_known_correct": 0.710838445807771,
+            "payload": 1936328,
+            "old_anchor_total": 2182,
+            "old_retained": 2182
+          },
+          "cross_axis": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 867,
+                  "exclusive_class_n": [
+                    291,
+                    257,
+                    299
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.148014440433213
+                },
+                "threshold": 5.564814165428634,
+                "metrics": {
+                  "micro_f1": 0.7803214807598636,
+                  "rare_f1": 0.38235294117647056,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 20,
+                  "mixed_recall": 0.10526315789473684
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 799,
+                  "exclusive_class_n": [
+                    451,
+                    175,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.07991360691144708
+                },
+                "threshold": 6.2726540282715675,
+                "metrics": {
+                  "micro_f1": 0.29614466052541794,
+                  "rare_f1": 0.5714285714285714,
+                  "unknown_only_n": 31,
+                  "unknown_only_fa": 0.06451612903225806,
+                  "mixed_n": 7,
+                  "mixed_recall": 0.2857142857142857
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 63,
+                  "exclusive_class_n": [
+                    25,
+                    22,
+                    16
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.045454545454545456
+                },
+                "threshold": 0.2050980319550288,
+                "metrics": {
+                  "micro_f1": 0.1702127659574468,
+                  "rare_f1": null,
+                  "unknown_only_n": 3,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 117,
+                  "exclusive_class_n": [
+                    45,
+                    46,
+                    26
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.11538461538461539
+                },
+                "threshold": 3.398285133615666,
+                "metrics": {
+                  "micro_f1": 0.6666666666666666,
+                  "rare_f1": 0.17647058823529413,
+                  "unknown_only_n": 21,
+                  "unknown_only_fa": 0.14285714285714285,
+                  "mixed_n": 2,
+                  "mixed_recall": 0.5
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 3,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 1,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.5768268963601,
+            "macro_f1": 0.577250468747904,
+            "multi_axis_two": 0.13399894902785076,
+            "multi_axis_n": 1903,
+            "false_extra": 0.14228617106314947,
+            "any_known_correct": 0.6846625766871166,
+            "payload": 1958600,
+            "old_anchor_total": 2182,
+            "old_retained": 2029
+          },
+          "random_context": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 867,
+                  "exclusive_class_n": [
+                    291,
+                    257,
+                    299
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.04100946372239748
+                },
+                "threshold": 9.869830601599459,
+                "metrics": {
+                  "micro_f1": 0.5546472903421132,
+                  "rare_f1": 0.5641025641025641,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 20,
+                  "mixed_recall": 0.05263157894736842
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 799,
+                  "exclusive_class_n": [
+                    451,
+                    175,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.09239130434782608
+                },
+                "threshold": 6.448438782804526,
+                "metrics": {
+                  "micro_f1": 0.276566757493188,
+                  "rare_f1": 0.48,
+                  "unknown_only_n": 31,
+                  "unknown_only_fa": 0.12903225806451613,
+                  "mixed_n": 7,
+                  "mixed_recall": 0.2857142857142857
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 63,
+                  "exclusive_class_n": [
+                    25,
+                    22,
+                    16
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.045454545454545456
+                },
+                "threshold": -1.5340086679478198,
+                "metrics": {
+                  "micro_f1": 0.13953488372093023,
+                  "rare_f1": null,
+                  "unknown_only_n": 3,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 117,
+                  "exclusive_class_n": [
+                    45,
+                    46,
+                    26
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.07692307692307693
+                },
+                "threshold": 3.3268294591821634,
+                "metrics": {
+                  "micro_f1": 0.6306306306306306,
+                  "rare_f1": 0.16216216216216217,
+                  "unknown_only_n": 21,
+                  "unknown_only_fa": 0.14285714285714285,
+                  "mixed_n": 2,
+                  "mixed_recall": 0.5
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 3,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 1,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.4250664166275981,
+            "macro_f1": 0.5184618842231232,
+            "multi_axis_two": 0.08512874408828167,
+            "multi_axis_n": 1903,
+            "false_extra": 0.1091127098321343,
+            "any_known_correct": 0.45194274028629855,
+            "payload": 1958600,
+            "old_anchor_total": 2182,
+            "old_retained": 1328
+          },
+          "flat_svm": {
+            "axes": [
+              {
+                "axis": "TOPICS",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 867,
+                  "exclusive_class_n": [
+                    291,
+                    257,
+                    299
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.05460750853242321
+                },
+                "threshold": 0.2246799288576124,
+                "metrics": {
+                  "micro_f1": 0.87687265917603,
+                  "rare_f1": 0.3157894736842105,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 20,
+                  "mixed_recall": 0.07017543859649122
+                }
+              },
+              {
+                "axis": "PLACES",
+                "known_labels": 24,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 799,
+                  "exclusive_class_n": [
+                    451,
+                    175,
+                    160
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 2.9623667917635483,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": 0.0,
+                  "unknown_only_n": 31,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 7,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "PEOPLE",
+                "known_labels": 4,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 63,
+                  "exclusive_class_n": [
+                    25,
+                    22,
+                    16
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": -0.7792100578793316,
+                "metrics": {
+                  "micro_f1": 0.18604651162790697,
+                  "rare_f1": null,
+                  "unknown_only_n": 3,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "ORGS",
+                "known_labels": 3,
+                "rare_support": 8,
+                "calibration": {
+                  "unknown_only_n": 117,
+                  "exclusive_class_n": [
+                    45,
+                    46,
+                    26
+                  ],
+                  "supported": true,
+                  "val_maxfa": 0.0
+                },
+                "threshold": 1.6942343700942692,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": 0.0,
+                  "unknown_only_n": 21,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 2,
+                  "mixed_recall": 0.0
+                }
+              },
+              {
+                "axis": "EXCHANGES",
+                "known_labels": 3,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 1,
+                  "unknown_only_fa": 0.0,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              },
+              {
+                "axis": "COMPANIES",
+                "known_labels": 0,
+                "rare_support": null,
+                "calibration": {
+                  "unknown_only_n": 0,
+                  "exclusive_class_n": [],
+                  "supported": false,
+                  "val_maxfa": null
+                },
+                "threshold": null,
+                "metrics": {
+                  "micro_f1": 0.0,
+                  "rare_f1": null,
+                  "unknown_only_n": 0,
+                  "unknown_only_fa": null,
+                  "mixed_n": 0,
+                  "mixed_recall": null
+                }
+              }
+            ],
+            "micro_f1": 0.5574695574695575,
+            "macro_f1": 0.2712940507049548,
+            "multi_axis_two": 0.0005254860746190226,
+            "multi_axis_n": 1903,
+            "false_extra": 0.036370903277378096,
+            "any_known_correct": 0.7276073619631902,
+            "payload": 1934356,
+            "old_anchor_total": 2182,
+            "old_retained": 1536
+          }
+        }
+      },
+      "svm_fit_score_s": 13.886422218000007,
+      "stack_fit_score_s": 1.482091464000007,
+      "constant_oof_heads": 0
+    }
+  ],
+  "runtime_s": 55.32259333000002,
+  "peak_rss_kib": 265152
+}
