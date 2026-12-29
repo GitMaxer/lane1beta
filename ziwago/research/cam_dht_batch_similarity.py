@@ -148,7 +148,7 @@ def csr_propagate_if_scoped(dht,p0,alpha,n_iters,allowed,temporal,*,kind):
     return result[:2]
 
 
-def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=False):
+def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=False,fingerprint_implementation="streamed"):
     """Synchronous bounded read-only native direct+PPR queries; exact exit pin."""
     from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
     from ziwago.organism.trainer_handoff import runtime_source_sha256
@@ -156,9 +156,10 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
     from .cam_dht_version import _SCOPE as version
     from .cam_compiled_block_similarity import _SCOPE as block
     from .cam_compiled_ppr import _SCOPE as ppr
-    def digest():return owner_sha(dht,scheme="canonical_json_v2",implementation="streamed")
+    def digest():return owner_sha(dht,scheme="canonical_json_v2",implementation=fingerprint_implementation)
     t0=perf_counter()
     if (type(dht) is not SBCVSAShardedHippocampus or disposable is not True or mode not in _ALL_MODES
+            or fingerprint_implementation not in ("streamed","streamed_grouped")
             or _SCOPE.get() is not None or any(x.get() is not None for x in (version,block,ppr))
             or not 1<=len(dht.episodes_vsa)<=9600 or not 8<=dht.n_blocks<=256 or not 1<=dht.block_len<=65536
             or type(queries) is not tuple or not 1<=len(queries)<=256 or any(type(q) is not Query for q in queries)):
@@ -203,6 +204,7 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
         matrix_bytes=0 if compiled is None else compiled[0].nbytes,
         compiled_identities=0 if compiled is None else len(compiled[1]),
         compile_ms=compile_ms,direct_ms=direct_ms,graph_ms=graph_ms,kernel_ms=kernel_ms,total_ms=(perf_counter()-t0)*1000)
+    if fingerprint_implementation=="streamed_grouped":receipt["fingerprint_implementation"]=fingerprint_implementation
     if mode in ("csr_mixed_both","csr_mixed_verify"):
         receipt["csr_strategy_by_kind"]={"episode":"first_scatter","concept":"first_sort"}
     return results,receipt

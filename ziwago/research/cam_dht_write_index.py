@@ -68,10 +68,13 @@ def owner_sha(dht,*,scheme="framed_v1",implementation="buffered"):
     if scheme=="canonical_json_v2":
         if implementation=="buffered":
             return hashlib.sha256(b"ziwago.cam.dht-owner.canonical-json.v2\0"+canonical_owner_bytes(dht)).hexdigest()
-        if implementation=="streamed":
-            from .cam_dht_stream_fingerprint import iter_canonical_owner_chunks
+        if implementation in ("streamed","streamed_grouped"):
+            if implementation=="streamed":
+                from .cam_dht_stream_fingerprint import iter_canonical_owner_chunks as chunks
+            else:
+                from .cam_dht_grouped_fingerprint import iter_grouped_owner_chunks as chunks
             h=hashlib.sha256(b"ziwago.cam.dht-owner.canonical-json.v2\0")
-            for part in iter_canonical_owner_chunks(dht):h.update(part)
+            for part in chunks(dht):h.update(part)
             return h.hexdigest()
         raise ValueError("Unknown canonical JSON fingerprint implementation")
     if scheme!="framed_v1" or implementation!="buffered":raise ValueError("Unknown exact DHT fingerprint scheme")
@@ -146,9 +149,9 @@ def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposab
     start=perf_counter()
     if (type(dht) is not SBCVSAShardedHippocampus or disposable is not True
             or mode not in ("native","indexed") or fingerprint_scheme not in FINGERPRINT_SCHEMES
-            or fingerprint_implementation not in ("buffered","streamed")
+            or fingerprint_implementation not in ("buffered","streamed","streamed_grouped")
             or copy_implementation not in ("deepcopy","data_only")
-            or (fingerprint_implementation=="streamed" and fingerprint_scheme!="canonical_json_v2") or _SCOPE.get() is not None
+            or (fingerprint_implementation in ("streamed","streamed_grouped") and fingerprint_scheme!="canonical_json_v2") or _SCOPE.get() is not None
             or any(scope.get() is not None for scope in (chronology,version,block))
             or not 0<=len(dht.episodes_vsa)<=MAX_OWNER
             or not 1<=dht.shard_capacity<=MAX_OWNER
