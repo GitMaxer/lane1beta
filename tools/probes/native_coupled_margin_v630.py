@@ -23,7 +23,8 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full",replication_test=False,coordination_canary_test=False,canary_cases=(),owner_crossover_test=False,owner_crossover_arm="stock",retention_dynamic_test=False):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full",replication_test=False,coordination_canary_test=False,canary_cases=(),owner_crossover_test=False,owner_crossover_arm="stock",retention_dynamic_test=False,retention_admission_test=False):
+    if retention_admission_test and not retention_dynamic_test:raise ValueError("state-transition admission requires dynamic source fork")
     if retention_dynamic_test and (not retain_b4 or retention_scope_test or retention_order_test or retention_evidence_test or replication_test):raise ValueError("isolated split-state source guard required")
     if owner_crossover_test and (not retention_scope_test or replication_test or coordination_canary_test or owner_crossover_arm not in ("stock","canonical","scope")):raise ValueError("isolated owner crossover arm required")
     if coordination_canary_test and (not retention_scope_test or replication_test or not canary_cases):raise ValueError("coordination canary needs isolated scope arm and explicit cases")
@@ -273,6 +274,61 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
                 if require and max(c,r)>current_floor.tol:raise RuntimeError("current physical source floor lost")
                 return dict(content_shortfall=c,role_shortfall=r)
             save()
+            if retention_admission_test:
+                from tools.probes.deep_research.native_source_state_admission import eventful_keys,full_source_gaps,source_state_admission
+                restore_AB()
+                row["state_admission_protocol"]=dict(policy="full_then_first_half_then_second_half_only_if_prior_admitted",
+                    gate="preserve_all_previously_positive_paired_source_positions",heldout_used_for_choice=False,
+                    source_prompt_inventory=[f.prompt for _,f in current_which],
+                    full_visits=len(Upairs),half_visits=len(Upairs)//2,maximum_attempted_visits=len(Upairs)*2)
+                row["state_admission_candidates"]={}
+                def attempt(label,lessons,Xpre,Ypre,pretrace):
+                    start_snapshot=core.export_runtime_state();sp=data_sha256(start_snapshot);sa=digest(core)
+                    sw=weight_pins(core);sm=memory_pin(core);Wbefore=loop.w_projector.detach().clone()
+                    def restore_attempt():
+                        core.load_runtime_state(start_snapshot,remove_missing_attributes=True)
+                        if (digest(core)!=sa or data_sha256(start_snapshot)!=sp or weight_pins(core)!=sw or
+                            memory_pin(core)!=sm or not torch.equal(loop.w_projector,Wbefore)):
+                            raise RuntimeError("rejected physical state transition rollback failed")
+                    prekeys=eventful_keys(pretrace["receipts"])
+                    pc,pr=full_source_gaps(Wbefore,Xpre,Ypre,loop.token_to_col[core.eos_token_id])
+                    summary={}
+                    with scope(summary,torch.cat([oldZ,Xpre]),torch.cat([oldY,Ypre])) as rec:
+                        r=wave(lessons);rr=list(rec)
+                    row["state_admission_candidates"][label]=v=dict(result={},replay=[r],local_receipts=rr,certificate=summary,
+                        audit=audit(rr,Wbefore),original_floor=floor_audit(),original_score_drift=full_score_drift(wide,loop.w_projector,W0),
+                        final_W_sha256=data_sha256(loop.w_projector),B4_source_floor=source_B_floor_audit(require=True),
+                        pre_owner=sa,pre_snapshot_sha=sp,pre_weights=sw,pre_source=sm,pre_W_sha=data_sha256(Wbefore),
+                        pre_trace_sha=pretrace["archive"]["sha256"],pre_keys=prekeys,pre_content=pc.tolist(),pre_role=pr.tolist())
+                    Xpost,Ypost,posttrace=capture(current_which,f"{name}-state-admit-{label}")
+                    postkeys=eventful_keys(posttrace["receipts"])
+                    if Xpost is None:
+                        cc=torch.empty(0,dtype=torch.float64);cr=cc
+                    else:cc,cr=full_source_gaps(loop.w_projector,Xpost,Ypost,loop.token_to_col[core.eos_token_id])
+                    decision=source_state_admission(prekeys,pc,pr,postkeys,cc,cr,eos_token=core.eos_token_id)
+                    v.update(post_trace=posttrace,post_keys=postkeys,post_content=cc.tolist(),post_role=cr.tolist(),
+                        gate=decision,post_owner=digest(core),post_weights=weight_pins(core),post_source=memory_pin(core))
+                    if not decision["admitted"]:
+                        restore_attempt();v["rejected_exact_owner_restored"]=True
+                    else:v["admitted_owner_retained"]=True
+                    save()
+                    return decision["admitted"],Xpost,Ypost,posttrace
+                decisions=[]
+                ok,Xnext,Ynext,nexttrace=attempt("full",Upairs,XC,YC,row["post_AB_current_trace"])
+                if ok:decisions.append("full")
+                else:
+                    n=len(Upairs)//2
+                    ok,Xnext,Ynext,nexttrace=attempt("first_half",Upairs[:n],XC,YC,row["post_AB_current_trace"])
+                    if ok:
+                        decisions.append("first_half")
+                        ok,_,_,_=attempt("second_half",Upairs[n:],Xnext,Ynext,nexttrace)
+                        if ok:decisions.append("second_half")
+                selected=evaluate_all()
+                row["state_admission_final"]=dict(admitted_candidates=decisions,result=selected,
+                    role_crossover=role_crossover(selected),W_sha=data_sha256(loop.w_projector),owner=digest(core),
+                    source=memory_pin(core),original_floor=floor_audit(),B4_source_floor=source_B_floor_audit(require=True))
+                restore_AB();row["state_admission_final"]["AB_anchor_restored"]=True
+                restore_B4();row["B4_anchor_restored"]=True;row["status"]="complete";restore();row["anchor_restored"]=True;save();continue
             for variant in ("fixed","dynamic"):
                 restore_AB();ss={}
                 XX=torch.cat([oldZ,XC]) if variant=="dynamic" else oldZ
