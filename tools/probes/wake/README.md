@@ -4,6 +4,8 @@ This opt-in CPU experiment extends the [SWR probe](../swr/README.md).
 It keeps the two training orders, seed 1877, original physical gate and
 selective replay. No production default or checkpoint changes.
 
+[Results, verbatim answers and both complete logs](../../../reports/research/wake_stability/README.md)
+
 ## Design
 
 1. Ask the same 16 questions after each family and before sleep. The model
@@ -73,4 +75,17 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m tools.probes.wake.run --assets ROOT --order AB --out wake-ab.jsonl
 python -m tools.probes.wake.run --assets ROOT --order BA --out wake-ba.jsonl
 python -m pytest -q tests/test_wake_stability.py
+```
+
+## Offline audit
+
+The audit uses only the Python standard library. It accepts a fresh JSONL
+log or a gzip archive and fails on interrupted experiments. The output
+includes the identities of items correct at both post-sleep boundaries,
+new losses, recovery among confirmed writes, and mean deployed distances
+for the training and heldout groups.
+
+```bash
+python -m tools.probes.wake.audit reports/research/wake_stability/ab.jsonl.gz
+python -m tools.probes.wake.audit reports/research/wake_stability/ba.jsonl.gz
 ```

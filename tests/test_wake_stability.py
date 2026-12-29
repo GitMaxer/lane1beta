@@ -1,9 +1,14 @@
 """Small CPU controls for the waking-state experiment."""
+import gzip
+import hashlib
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 import torch
 
+from tools.probes.wake.audit import audit
 from tools.probes.wake.consolidate import consolidate, nuisance_axis, samples
 from tools.probes.wake.run import drift
 from ziwago.cortex.spiking_language import SpikingLanguageLoop
@@ -74,7 +79,10 @@ def test_axis_and_multi_state_fit_install_identical_columns_and_restore():
         fit = consolidate(loop, banks, ["a"], mode)
         assert not fit["skip"] and 0 < fit["movement"] <= fit["cap"] + 1e-5
         assert torch.equal(loop.w_projector[:, 3:], before[:, 3:])
-        assert fit["axis"] is None if mode != "stable" else fit["axis"]["pairs"] == 4
+        if mode == "stable":
+            assert fit["axis"]["pairs"] == 4
+        else:
+            assert fit["axis"] is None
         for a, b in zip(fit["original"], fit["installed"]):
             if a > 0:
                 assert b >= a/2
@@ -98,3 +106,50 @@ def test_rejects_unconfirmed_or_unsafe_change_before_installing():
             consolidate(loop, banks, ["a"], "stable")
     assert torch.equal(before, loop.w_projector)
     assert getattr(loop, "decoder_axis", None) is None
+
+
+def ledger(order):
+    root = Path(__file__).resolve().parents[1] / "reports" / "research" / "wake_stability"
+    raw = gzip.decompress((root / f"{order.lower()}.jsonl.gz").read_bytes())
+    assert hashlib.sha256(raw).hexdigest() in (root / "README.md").read_text(encoding="utf-8")
+    return [json.loads(row) for row in raw.splitlines()]
+
+
+@pytest.mark.parametrize("order", ["AB", "BA"])
+def test_published_wake_and_delayed_comparisons(order):
+    records = ledger(order)
+    pin = records[0]["source"]
+    assert pin["source_checkout_sha"] == "bcc169a14c03b1cdd56652f209445fac04bc0788"
+    assert pin["source_checkout_tracked_dirty"] is False
+    result = audit(records)
+    assert result["order"] == order and result["seed"] == 1877
+    scores = result["scores"]
+    for mode in ("native", "single", "multi", "stable"):
+        awake = scores[mode]
+        late = scores[mode+"_late"]
+        both = set(awake["exact"]).intersection(late["exact"])
+        assert late["persisted"] == sorted(both)
+        assert late["replayed_and_kept"] == sorted(both.intersection(result["forgotten"], result["replayed"]))
+        assert awake["train_measured"] + awake["heldout_measured"] == awake["measured"]
+
+
+@pytest.mark.parametrize("stage,name,path,value,reason", [
+    ("capture", None, ("records", "A-train-0-tan", "split"), "heldout", "training pair"),
+    ("capture", None, ("complete",), [], "incomplete pair"),
+    ("entry", None, ("risks", "A-train-0-red", "risk"), 0., "priority"),
+    ("window", None, ("write", "locators", 0, "pair_id"), "other", "episode"),
+    ("wake", "single", ("change", "fit", "mass"), 60., "dose"),
+    ("wake", "multi", ("change", "fit", "installed", 1), -3., "installed fit"),
+    ("wake", "stable", ("change", "fit", "axis", "max_overlap"), .01, "unprotected"),
+    ("panel", "multi", ("features", "A-train-0-tan", "distance", "deployed"), 0., "distance"),
+    ("delay", "multi", ("owner", "projector"), "other", "waking interval"),
+    ("complete", None, ("restored", "state"), "bad", "rollback"),
+])
+def test_offline_audit_rejects_mismatched_evidence(stage, name, path, value, reason):
+    rows = ledger("AB")
+    node = next(r for r in rows if r["stage"] == stage and r.get("name") == name)
+    for k in path[:-1]:
+        node = node[k]
+    node[path[-1]] = value
+    with pytest.raises(ValueError, match=reason):
+        audit(rows)
