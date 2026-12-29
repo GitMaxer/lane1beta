@@ -171,8 +171,8 @@ def test_published_runs_reconcile_selection_and_free_answers(order):
     assert pin["source_checkout_tracked_dirty"] is False
     result = audit(records)
     assert result["order"] == order and result["seed"] == 1877
-    assert result["bouts"]["selective"]["expected_forgotten"] == pytest.approx(4.)
-    assert result["bouts"]["selective"]["all_forgotten_probability"] == pytest.approx(1.)
+    assert result["bouts"]["selective"]["expected_forgotten"] == 4.
+    assert result["bouts"]["selective"]["all_forgotten_probability"] == 1.
     assert 0 < result["bouts"]["native"]["all_forgotten_probability"] < 1
     scores = result["scores"]
     for label, bout in result["bouts"].items():

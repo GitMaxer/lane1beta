@@ -310,11 +310,15 @@ def audit(records):
         plan = log["plan"]
         counts = [sum(log["bank"][i]["case_id"] in forgotten for i in path)
                   for path in plan["windows"]]
+        # The sampler accepts FP32 weights. Normalize the logged values before
+        # aggregating probabilities, even when their sum rounds to 1 in FP32.
+        joint = list(zip(plan["probabilities"], counts))
+        total = math.fsum(p for p, _ in joint)
         bouts[label] = dict(written=written, plan=plan, at=log["at"],
                             forgotten_written=sorted(forgotten.intersection(written)),
-                            expected_forgotten=sum(p*n for p, n in zip(plan["probabilities"], counts)),
-                            all_forgotten_probability=sum(p for p, n in zip(plan["probabilities"], counts)
-                                                          if n == plan["width"]),
+                            expected_forgotten=math.fsum(p*n for p, n in joint)/total,
+                            all_forgotten_probability=math.fsum(
+                                p for p, n in joint if n == plan["width"])/total,
                             l1=sum(r["l1"] for r in log["writes"]))
     last = take("complete")
     require(last["source"] == header["source"] and last["restored"] == rest["end"]
