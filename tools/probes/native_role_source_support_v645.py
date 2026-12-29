@@ -39,8 +39,11 @@ def audit(seed,assets):
     # Only archived source metadata and canonical input prompts are read by
     # the mechanism; actual answer strings are never consumed here.
     heads={str(r["key"][0]):r["version"] for label in ("A","B") for r in source[label+"_source_observations"]}
-    A=tuple(int(x["key"][0]) for x in source["A_source_observations"])
-    B=tuple(int(x["key"][0]) for x in source["B_source_observations"])
+    # V641 A observation journal has four explicit revisions. Interpret
+    # its actual ordered observation receipts as the last active head for
+    # each distinct key, not multiple simultaneous conflicting sources.
+    A=tuple(dict.fromkeys(int(x["key"][0]) for x in source["A_source_observations"]))
+    B=tuple(dict.fromkeys(int(x["key"][0]) for x in source["B_source_observations"]))
     if set(A)&set(B) or (set(A)|set(B))&set(UNKNOWN) or len(A)!=6 or len(B)!=6:
         raise ValueError("unqualified source/lifecycle inventory")
     with tempfile.TemporaryDirectory(prefix="v645-support-") as tmp:

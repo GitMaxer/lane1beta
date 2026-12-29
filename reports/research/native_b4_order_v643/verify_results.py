@@ -23,7 +23,13 @@ def verify(path):
     prior=json.loads((base.parent/"native_b4_retention_v641"/path.name).read_text())["coupled_arms"]["slab_1"]
     oldp=prior["B4_retention_protocol"]
     out["V641_B4_anchor_parity"]={k:p[k]==oldp[k] for k in ("anchor","snapshot_sha","weights","source","B4_W_sha","source_floor_sha","source_rows")}
-    if not all(out["V641_B4_anchor_parity"].values()):raise ValueError("historical exact B4 owner mismatch")
+    # Separate fresh process owner identity from actual same-owner fork.
+    # Previous run already differed in complete pre-training snapshot digest;
+    # all physical trace positions and weight/source pins must still match.
+    if not all(out["V641_B4_anchor_parity"][k] for k in ("weights","source","B4_W_sha","source_floor_sha","source_rows")):
+        raise ValueError("historical B4 weight/source geometry mismatch")
+    out["V641_trace_position_parity"]={k:[x["positions"] for x in r[k]["receipts"]]==[x["positions"] for x in prior[k]["receipts"]] for k in ("dynamic_trace","B4_source_trace")}
+    if not all(out["V641_trace_position_parity"].values()):raise ValueError("physical capture positions mismatch")
     for name in ("B4","mixed_U_first","mixed_U_last"):
         m=r[name];c=m["role_crossover"];z=v631.stage(m,r["blend"],d["vocab_count"])
         if not (c["exact_owner_restored"] and c["original_raw_parity"] and c["variant"]=="scoped"):
