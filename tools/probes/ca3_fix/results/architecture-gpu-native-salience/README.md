@@ -23,3 +23,14 @@ No production/main change. Further full16 sample after GPU acquisition
 and larger geometry necessary before broad performance/reproducibility
 claims. User's hardware-dependent numeric differences remain observable,
 not evidence of an explicit hardware-adaptive agent.
+
+Engineering handoff: candidate-salience-allocation.patch contains the two
+allocation expressions tested in the disposable GPU runtime. It is not
+applied to the source repository. git apply --check succeeded on the
+verified current source. cpu_boundary_check.py runs the actual native
+ReadoutBanks imprint method on CPU (new row, merge, new row), and the
+two-line candidate on a matched small bank: all three pole IDs, dense,
+sparse, salience and usage hashes exact. This is a source-level CPU no-op
+unit check, not new full native generation. GPU acquired-owner salience
+placement migration was actually qualified separately; applying candidate
+from initial allocation to full GPU acquisition needs direct verification.
