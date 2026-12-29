@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 import math
 
-PAIR_MODES=("pair_observe","pair_admit")
+PAIR_MODES=("pair_observe","pair_admit","pair_energy_observe","pair_energy_admit")
 PAIR_KINDS=("first_only","second_only","mean","consensus")
 
 
@@ -72,6 +72,8 @@ def pair_snapshot(s,owner,raw_input):
               first=first,second=current,pooled_ranks=pooled,pooled_geometry=pg,pooled_radial=pr,
               agreement=agreement,min_view_score=min(d1[top],d2[top]) if top is not None else None,
               same_top=same_top,valid=bool(first["geometry"]["valid"] and g["valid"] and pg["valid"]))
+    if s.get("energy_index") is not None:
+        pair["energy"]=s["energy_index"].observe(q1,raw_input,pair)
     return current,pair
 
 
