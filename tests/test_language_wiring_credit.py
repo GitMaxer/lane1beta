@@ -51,12 +51,18 @@ def test_stored_episode_with_nonpositional_id_votes_in_real_decoder():
     assert recovery_diag["prefix_mismatch_total"] == 1
     recall.recalled_episode_ids = [0]
     assert not dual.language_evidence(recall, q, [])[0]
-    dual._language_recall = (dual.tick_n, [17], recall.recall_scores)
+    prior_scores = list(recall.recall_scores)
+    dual._language_recall = (dual.tick_n, [17], prior_scores)
     recall.recalled_episode_ids = []
+    # The current-tick receipt must be coherent before consulting retained recall.
+    # A stale score without a matching ID must never fall back to older evidence.
+    assert dual.language_evidence(recall, q, [7]) == ({}, "invalid_recall_receipt")
+    recall.recall_scores = []
     assert dual.language_evidence(recall, q, [7])[1] == "supported_previous_tick"
     dual.tick_n += 8
     assert not dual.language_evidence(recall, q, [7])[0]
     recall.recalled_episode_ids = [17]
+    recall.recall_scores = prior_scores
     for token in range(8):
         core.dendritic_plateau_readout._ensure_token_col(token)
     core.spiking_language_loop.ensure_tokens(range(8))
