@@ -30,6 +30,7 @@ import torch
 
 from ..config import DEFAULT_TARGET_SPIKE_RATE, USNeuronCfg
 from .local_rng import randn_like
+from ..organism.threshold_recall import before_comparator, after_comparator
 
 
 def mg_block(v: torch.Tensor, mg: float = 1.0) -> torch.Tensor:
@@ -558,6 +559,7 @@ class USNeuronPool:
                 refractory_dwell_finite & (self.v_s > theta_eff))
             refractory_dwell_ref_blocked = (
                 refractory_dwell_raw_supra & (self.refr > 0.0))
+        before_comparator(self, self.v_s, theta_eff)
         s = (self.v_s > theta_eff).float() * (self.refr <= 0).float()
 
         # --- Lab.html F#20, F#16, F#17, F#22: eLIF / mAdExp Metabolic Down-Phase Hysteresis Latch ---
@@ -587,6 +589,7 @@ class USNeuronPool:
         # Calibrate the next threshold from the membrane value that was
         # actually tested for a spike. The reset below must not make a
         # high-firing population look artificially hyperpolarized.
+        after_comparator(self, s)
         v_s_pre_reset = self.v_s
         v_s_for_homeostasis = v_s_pre_reset.detach()
         # The partial reset is defined relative to rest. Homeostatic adaptation

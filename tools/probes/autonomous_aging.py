@@ -81,7 +81,7 @@ def _compare(core, a, b, *, drives=False):
             "drives": compare_drives(a["recall"], b["recall"]) if matched and drives else None}
 
 
-def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time):
+def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False):
     import torch
     from ziwago.organism.native_slot_bundle import export_native_bundle
     from ziwago.organism.trainer_handoff import data_sha256
@@ -124,14 +124,33 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                 after = reservoir_snapshot(core, journal)
                 with torch.no_grad():
                     v1 = _snapshot_pairs(core, pairs)
-                recall = observe(drive_journal=journal) if core.chemistry.is_awake else None
+                recall = None
+                gain_reads = {}
+                observer_repeat = None
+                if core.chemistry.is_awake:
+                    recall = observe(drive_journal=journal, **({"threshold_mode":"observe"} if threshold_gain else {}))
+                    if threshold_gain and mode == "autonomous_ff":
+                        from ziwago.organism.threshold_recall import MODES
+                        # Exact source and clock must stay unchanged between every read.
+                        read_anchor=export_native_bundle(core)["export_sha256"]
+                        if journal is not None and not reverse:
+                            check_time()
+                            plain=observe(drive_journal=journal)
+                            observer_repeat=plain=={k:{f:v for f,v in r.items() if f!="wave69_threshold"} for k,r in recall.items()}
+                            _require(observer_repeat,"Wave69 passive comparator observer altered baseline recall")
+                        for gain in MODES[1:]:
+                            check_time()
+                            gain_reads[gain]=observe(drive_journal=journal,threshold_mode=gain)
+                            _require(export_native_bundle(core)["export_sha256"]==read_anchor,
+                                     "Wave69 gain read altered durable endpoint")
                 vectors[name] = (v0, v1)
                 arms[name] = {"start_sha256": start, "paired_reversed": reverse,
                     "mode": mode, "wait": wait, "clock": clocks,
                     "reservoir_before": before, "reservoir_after": after,
                     "fast_l1_delta": after["fast_l1"]-before["fast_l1"],
                     "slow_l1_delta": after["slow_l1"]-before["slow_l1"],
-                    "recall": recall, "delta_from_cycle6": retention_delta(intact, recall) if recall is not None else None}
+                    "recall": recall, "delta_from_cycle6": retention_delta(intact, recall) if recall is not None else None,
+                    **({"gain_reads":gain_reads,"observer_repeat":observer_repeat} if threshold_gain else {})}
             _require(export_native_bundle(core)["export_sha256"] == anchor,
                      "Wave68 factorial failed exact rollback")
     comparison = {"aging_intact": _compare(core, arms["stock_intact"], arms["autonomous_ff_intact"],
@@ -157,12 +176,33 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
         interaction = {k: mass["autonomous_ff"]["after"][k]["intact_minus_reversed_abs_l1"]
                           - mass["stock"]["after"][k]["intact_minus_reversed_abs_l1"]
                        for k in ("slow", "fast", "sum", "effective")}
+    threshold_comparisons={}
+    if threshold_gain:
+        from ziwago.organism.threshold_recall import compare_threshold, MODES
+        def compare(a,b):
+            return {"threshold":compare_threshold(a,b),"readout":compare_readouts(a,b,core.eos_token_id),
+                    "margin":compare_margins(a,b),
+                    "drives":compare_drives(a,b) if journal is not None else None,
+                    "retention":retention_delta(a,b)}
+        for name,arm in arms.items():
+            if arm["wait"]["awake_control_valid"] and arm["recall"] is not None:
+                for mode,panel in arm["gain_reads"].items():
+                    threshold_comparisons[name+"_"+mode]=compare(arm["recall"],panel)
+        if journal is not None:
+            for age in ("stock","autonomous_ff"):
+                a,b=arms[age+"_pair_reversed"],arms[age+"_intact"]
+                if _match(a,b):
+                    threshold_comparisons[age+"_pair_observe"]=compare(a["recall"],b["recall"])
+                    for mode in MODES[1:]:
+                        if mode in a["gain_reads"] and mode in b["gain_reads"]:
+                            threshold_comparisons[age+"_pair_"+mode]=compare(a["gain_reads"][mode],b["gain_reads"][mode])
     return {"anchor_sha256": anchor, "source_restored": True, "release_permitted": False,
             "delay_ticks": DELAY_TICKS, "replay_interval_hold_ms": DELAY_REPLAY_INTERVAL_MS,
             "original_replay_interval_ms": previous, "certificate": certificate,
             "paired_support": support, "paired_contacts": sum(r["contacts"] for r in support),
             "arms": arms, "comparisons": comparison, "paired_mass": mass,
             "matched_awake": matched, "mass_interaction": interaction,
+            **({"threshold_comparisons":threshold_comparisons} if threshold_gain else {}),
             "status": "MATCHED_NATIVE_FACTORIAL_ONLY" if matched else "INCONCLUSIVE_PHASE_TRANSITION"}
 
 

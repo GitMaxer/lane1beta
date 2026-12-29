@@ -27,6 +27,7 @@ from .lfp import EphapticLFP
 from . import afferent_delivery
 from ..organism.compartment_probe import observe_ff_drive
 from ..organism.retention_aging import before_aging, after_aging
+from ..organism.threshold_recall import start_ff, record_basal
 
 
 def _column_drive(syn, signal, hint):
@@ -845,6 +846,7 @@ class CorticalColumn:
         g_ampa = ff_drive.clamp(0.0, None) * 4.0 * nic_ff_gain * self.ff_layer_gain
         observe_ff_drive(self.w_ff, x_ff, self._last_ff_transmission_gate, ff_drive, g_ampa)
         delivery = afferent_delivery.current_delivery()
+        g_ampa = start_ff(self, g_ampa, exclusive=delivery is None and integration_trace is None and not capture_cell_contacts)
         if delivery is not None:
             direct_ff = g_ampa
         # Stochastic basal tone gives silent columns a sparse, chemically
@@ -1069,6 +1071,7 @@ class CorticalColumn:
             # Keep pathology and the hierarchy's afferent activity in sync
             # with the current reaching the soma, without adding recurrence.
             g_ampa = g_ampa + ff_delta
+        record_basal(self, basal, g_nmda, g_gaba_pv)
         factors = {} if integration_trace is not None else None
         out = self.pyr.step(basal, g_nmda, g_gaba_pv, i_ext,
                             ach=ach_val,
