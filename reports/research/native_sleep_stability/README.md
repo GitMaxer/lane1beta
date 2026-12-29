@@ -5,6 +5,27 @@ retain both families. The apparent decrease in drift with a common axis
 reversed when measured at the actual decoder input. Keep these interventions
 in the research harness.
 
+## What changed after calibration?
+
+| Order | Condition | Correct /16 | Heldout /8 | Kept from before | Gained | Lost | Mean deployed L2 |
+|---|---|---|---|---|---|---|---|
+| AB | Native sleep | 9 | 5 | 8/9 | 1 | 1 | 0.39716 |
+| AB | Ordinary wake | 9 | 5 | 8/9 | 1 | 1 | 0.39728 |
+| AB | Calibrated joint sleep | **13** | **6** | 9/9 | 4 | 0 | 0.39226 |
+| AB | Calibrated joint wake | **13** | **6** | 9/9 | 4 | 0 | 0.39104 |
+| BA | Native sleep | 10 | **6** | **10/10** | 0 | 0 | 0.34155 |
+| BA | Ordinary wake | 9 | 5 | 9/10 | 0 | 1 | 0.44948 |
+| BA | Calibrated joint sleep | **12** | 4 | 8/10 | 4 | 2 | 0.33542 |
+| BA | Calibrated joint wake | 10 | 4 | 8/10 | 2 | 2 | 0.43940 |
+
+**Decision.** Leave the default organism unchanged. The calibrated axis
+slightly reduced drift at the decoder input in both orders. Calibration
+plus supervised replay improved total accuracy, but the benefit of sleep
+over matched wake depended on task order. None of the four runs passed
+the per-family screen. A second seed, genuinely fresh questions and
+subsequent learning are still needed before treating this as a durable
+retention or generalization gain.
+
 ## Original design
 
 All 32 free rows per order at the first and pre-sleep boundaries, including
@@ -63,6 +84,27 @@ compared with 34.68 for the uncapped FP64 proposal. All 50,252 unsupported
 columns retained their byte hashes. The native tagged replay log marks
 all 50 locators `legacy_or_missing`, which prevents attribution of that
 transfer to particular lessons.
+
+### Reversing the order
+
+With B first, calibrated replay reached 6/8 on each family. It gained four
+training answers but lost both `A-heldout-0-tan` and `A-heldout-1-tan`
+(`tan` → `red` in both cases). Thus joint sleep scored 4/8 on heldout
+questions compared with 6/8 after native sleep. Alternate wording also
+fell from 6/16 to 5/16. Anchoring reduced actual input drift from 0.34155
+to 0.33542 (1.80%). This small within-sleep effect is distinct from the
+larger difference between native sleep and ordinary wake.
+
+The matched joint update used identical projector hashes, timing and
+intervention settings in sleep and ordinary wake. The two extra successes had different causes in the decision ledger.
+On `A-train-1-red` the outputs were `blue` before, `red` after joint sleep
+and `pink` after joint wake. On `A-train-1-tan` both branches emitted
+`tan`. Sleep produced learned EOS, whereas wake returned `no_mesh_event`
+on the next decision. Both joint branches kept exactly the same four heldout answers.
+Native sleep already exceeded ordinary wake by one correct answer without
+a fit. The joint difference was two. This single paired observation cannot
+establish a general sleep mechanism or show that a particular replay
+event caused either answer.
 
 ## How to read the measurements
 
@@ -230,6 +272,64 @@ There were 16/16 eventful calibration positions at an extra 118 physical ticks, 
 | wake end | 3600 | awake | 0.72177 | 0.46351 | 0.67729 | 0.25965 |
 
 Uncompressed SHA-256 `58467c0288d207af482f3d9f67e48ddb2c032d098f7329aab5086ddea81669d7`.
+
+## B first, calibrated reversal
+
+[Raw log](anchored-ba.jsonl.gz) · [source](https://github.com/GitMaxer/lane1beta/commit/d743bce635a007b2e3f7ebc323ccec16b9a37f44) · flat.sleep.v2 · 1501.6 s on CPU
+
+| Condition | A /8 | Held A /4 | B /8 | Held B /4 | Both colors /8 | Silent onset | Immediate EOS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| first | 0 | 0 | 8 | 4 | 4 | 0 | 0 |
+| before | 5 | 4 | 5 | 2 | 3 | 0 | 1 |
+| native | 5 | 4 | 5 | 2 | 3 | 0 | 1 |
+| axis | 5 | 4 | 5 | 2 | 3 | 0 | 1 |
+| replay | 6 | 2 | 6 | 2 | 4 | 0 | 0 |
+| joint | 6 | 2 | 6 | 2 | 4 | 0 | 0 |
+| ordinary | 4 | 3 | 5 | 2 | 2 | 0 | 2 |
+| ordinary_joint | 4 | 2 | 6 | 2 | 3 | 0 | 0 |
+| quiet | 4 | 3 | 5 | 2 | 2 | 0 | 2 |
+| quiet_joint | 4 | 2 | 6 | 2 | 3 | 0 | 0 |
+
+### Which pre-sleep answers survived?
+
+| Condition | Kept | Lost | Gained | STOP after wrong prefix | Mean raw L2 | Deployed L2 | Heldout deployed L2 | Common-axis L2 |
+|---|---|---|---|---|---|---|---|---|
+| native | 10 | 0 | 0 | 4 | 0.34155 | 0.34155 | 0.32576 | 0.34155 |
+| axis | 10 | 0 | 0 | 4 | 0.34155 | 0.33542 | 0.32312 | 0.33240 |
+| replay | 8 | 2 | 4 | 4 | 0.34155 | 0.34155 | 0.32576 | 0.34155 |
+| joint | 8 | 2 | 4 | 4 | 0.34155 | 0.33542 | 0.32312 | 0.33240 |
+| ordinary | 9 | 1 | 0 | 4 | 0.44948 | 0.44948 | 0.44215 | 0.44948 |
+| ordinary_joint | 8 | 2 | 2 | 5 | 0.44948 | 0.43940 | 0.43565 | 0.43704 |
+| quiet | 9 | 1 | 0 | 4 | 0.44948 | 0.44948 | 0.44215 | 0.44948 |
+| quiet_joint | 8 | 2 | 2 | 5 | 0.44948 | 0.43940 | 0.43565 | 0.43704 |
+
+Distances use 16/16 joint onsets, including 8/8 heldout. The bank kept 64/111 eligible training reads. The direction spans 9.43% of within-group training variance. Its largest absolute dot product with a protected vector was 3.7e-09.
+
+| Alternate wording | A /8 | B /8 | Pairs /8 | Immediate EOS | Wrong-prefix EOS | Silent onset |
+|---|---|---|---|---|---|---|
+| native_transfer | 4 | 2 | 2 | 4 | 5 | 0 |
+| joint_transfer | 4 | 1 | 1 | 0 | 11 | 0 |
+
+There were 16/16 eventful calibration positions at an extra 148 physical ticks, with rollback. Tagged replay recorded 50 events, 950 transfers, applied L1 1.231543. Locator status counts were `{"legacy_or_missing": 50}`.
+
+| Condition | Protected / eventful | Step fraction after cap | Move / cap | Fit loss before | FP64 proposal | Installed loss | Min slack |
+|---|---|---|---|---|---|---|---|
+| replay | 12/16 | 1.0 | 7.4727 / 7.4727 | 216.41154 | 22.09493 | 46.68807 | 1.00926 |
+| joint | 12/16 | 1.0 | 7.4727 / 7.4727 | 216.47131 | 22.26137 | 46.91235 | 1.00851 |
+| ordinary_joint | 12/16 | 1.0 | 7.4727 / 7.4727 | 216.47131 | 22.26137 | 46.91235 | 1.00851 |
+| quiet_joint | 12/16 | 1.0 | 7.4727 / 7.4727 | 216.47131 | 22.26137 | 46.91235 | 1.00851 |
+
+| Boundary | Tick | Phase | ATP | Zonal Ado | ACh | Load |
+|---|---|---|---|---|---|---|
+| baseline | 600 | awake | 0.89639 | 0.19602 | 0.71983 | 0.39483 |
+| sleep fork | 2599 | nrem | 0.82209 | 0.31119 | 0.39990 | 0.58424 |
+| sleep update | 2600 | rem | 0.82211 | 0.31115 | 0.39990 | 0.32227 |
+| sleep end | 3600 | awake | 0.80790 | 0.32912 | 0.76347 | 0.33092 |
+| wake fork | 2599 | awake | 0.76096 | 0.41223 | 0.74778 | 0.28989 |
+| wake update | 2600 | awake | 0.76094 | 0.41225 | 0.74769 | 0.28782 |
+| wake end | 3600 | awake | 0.72027 | 0.46583 | 0.68016 | 0.28903 |
+
+Uncompressed SHA-256 `f97edb4531d6f46cf0010d60560977776f850ec8cd4ff52a1b5afbee88fbfd0a`.
 
 ## Reproduce the tables and inspect the free answers
 

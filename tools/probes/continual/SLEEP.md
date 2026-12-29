@@ -95,6 +95,10 @@ correct-prefix STOP. It keeps free onset and eligible STOP margins. A
 failed first-family 8/8 acquisition screen cannot become a retention
 success later. The order reversal is a stress test, not a second seed.
 
+The [measurement report](../../../reports/research/native_sleep_stability/README.md)
+contains both orders and the four complete logs. The reverse-order v2
+check used the same settings, without changing the dose, thresholds or seed.
+
 ## Run
 
 Allow one heavy process at a time under the repository resource limits.
@@ -104,6 +108,7 @@ Use a fresh output path and a public asset root as in the parent protocol.
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m tools.probes.continual.sleep --assets ROOT --order AB --seed 1877 --out sleep-ab.jsonl
 python -m tools.probes.continual.sleep --assets ROOT --order AB --seed 1877 --calibrate --out sleep-ab-calibrated.jsonl
+python -m tools.probes.continual.sleep --assets ROOT --order BA --seed 1877 --calibrate --out sleep-ba-calibrated.jsonl
 ```
 
 The runner writes only measurements. It requires the complete native cycle,
@@ -123,6 +128,13 @@ python -m tools.probes.continual.sleep_audit --table sleep-ab.jsonl
 python -m tools.probes.continual.sleep_audit sleep-ab.jsonl
 python -m pytest -q tests/test_continual_sleep.py
 ```
+
+When both matched wake controls complete, `paired` reports common and
+exclusive successes, changes in text and the number of matching raw onset
+hashes for each sleep–wake comparison. The `same_intervention` flag checks
+tick, type, axis and both projector hashes. Match the complete decisions
+when interpreting these contrasts. Identical text can hide a missing EOS.
+The field is null if only frozen controls are available or the runner abstains.
 
 The JSON includes membership of the common eventful subset. For an onset
 vector x before sleep, y at wake and projection P, the three L2 distances

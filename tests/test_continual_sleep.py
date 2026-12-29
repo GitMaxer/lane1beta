@@ -284,23 +284,27 @@ def evidence(tag):
         return [json.loads(line) for line in f]
 
 
-@pytest.mark.parametrize("tag", ["ab", "ba", "anchored"])
+@pytest.mark.parametrize("tag", ["ab", "ba", "anchored", "anchored-ba"])
 def test_complete_native_receipts_and_free_trajectory(tag):
     from tools.probes.continual.sleep_audit import audit
     rows = evidence(tag)
     report = audit(rows)
     assert report["duration"] == 3000 and report["training_ticks"] == 600
-    assert report["matched_awake_complete"] == (tag == "anchored")
+    calibrated = tag.startswith("anchored")
+    assert report["matched_awake_complete"] == calibrated
+    assert (report["paired"] is not None) == calibrated
     assert report["release_permitted"] is False
     assert report["seed"] == 1877
     assert not report["source"]["source_checkout_tracked_dirty"]
     first = report["panels"]["first"]["families"][report["order"][0]]
     assert len(first["exact"]) == 8 and len(first["heldout"]) == 4
-    if tag == "anchored":
+    if calibrated:
+        assert all(pair["same_intervention"] for pair in report["paired"].values())
+
         def early(records):
             return [r["row"] for r in records if r["stage"] == "free"
                     and r["label"] in ("first", "before")]
-        assert early(rows) == early(evidence("ab"))
+        assert early(rows) == early(evidence(report["order"].lower()))
 
 
 def test_rejects_relabelled_calibration_and_advanced_wake_clock():

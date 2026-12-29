@@ -172,6 +172,24 @@ def check_wake(row, mode, split, bank):
         check_bout(row, split)
 
 
+def paired_outcomes(panels, wakes, ordinary):
+    """Report differences by item. Never infer a pair from a frozen or missing control."""
+    result = {}
+    for mode, awake in (("native", "ordinary"), ("joint", "ordinary_joint")):
+        x, y = wakes[mode]["change"], ordinary[awake]["change"]
+        matched = all(x[k] == y[k] for k in ("tick", "mode", "axis_sha256", "before", "after"))
+        first, second = panels[mode]["rows"], panels[awake]["rows"]
+        sleep_ok = {k for k, v in first.items() if v["status"] == "exact"}
+        awake_ok = {k for k, v in second.items() if v["status"] == "exact"}
+        result[mode] = dict(awake_control=awake, same_intervention=matched,
+                            correct_both=sorted(sleep_ok & awake_ok),
+                            correct_sleep_only=sorted(sleep_ok - awake_ok),
+                            correct_awake_only=sorted(awake_ok - sleep_ok),
+                            changed_text=sorted(k for k in first if first[k]["answer"] != second[k]["answer"]),
+                            same_raw_onsets=sum(first[k]["raw"] == second[k]["raw"] for k in first))
+    return result
+
+
 def audit(records):
     stream = iter(records)
 
@@ -376,6 +394,7 @@ def audit(records):
     return dict(order=order, seed=start["seed"], source=start["source"], panels=panels,
                 schema=start["schema"], ordinary=ordinary, abstain=abstain,
                 matched_awake_complete=v2 and abstain is None,
+                paired=paired_outcomes(panels, wakes, ordinary) if v2 and abstain is None else None,
                 common_eventful=common, memory=bank, sleep=wakes, duration=duration,
                 calibration_ticks=sum(r["physical_ticks"] for r in calibration["records"])
                 if calibration else 0,
