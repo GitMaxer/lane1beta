@@ -105,6 +105,15 @@ def check_shared(shared, first, new, prompts):
 
 
 def audit(records):
+    return _audit(records, interrupted=False)
+
+
+def interrupted_run(records):
+    """Audit the recorded prefix only, never issue a third or delayed score."""
+    return _audit(records, interrupted=True)
+
+
+def _audit(records, *, interrupted):
     stream = iter(records)
 
     def take(stage):
@@ -116,8 +125,11 @@ def audit(records):
     order, carry = header["order"], header["owner"]
     cases = {q["key"]: q for q in header["cases"]}
     prompts = {q["prompt"] for q in cases.values()}
-    daytime = header["schema"] == "flat.cycles.day.v2"
-    require((daytime or header["schema"] == "flat.cycles.v2") and sorted(order) == list("ABC")
+    legacy = header["schema"] == "flat.cycles.v1"
+    daytime = header["schema"] in ("flat.cycles.day.v2", "flat.cycles.day.v3")
+    valid = (header["schema"] in ("flat.cycles.v1", "flat.cycles.day.v2") if interrupted else
+             header["schema"] in ("flat.cycles.v3", "flat.cycles.day.v3"))
+    require(valid and sorted(order) == list("ABC")
             and carry["tick"] == 0 and len(cases) == len(header["cases"]) == len(prompts) == 24
             and len({q["target"] for q in cases.values()}) == 6 and all(
                 sum(q["family"] == f and q["split"] == s for q in cases.values()) == 4
@@ -215,16 +227,44 @@ def audit(records):
                 and fork["regulation"] == "phase" and fork["from_tick"] == window["state"]["tick"] == tick+500
                 and window["state"]["phase"] == "nrem" and fork["owner"]["tick"] == tick+1999
                 and fork["owner"]["projector"] == current["projector"], "unmatched fork")
-        state = fork["state"]
-        require(state["tick"] == fork["owner"]["tick"] and state["phase"] == "nrem"
-                and fork["threshold"] == .8 and 0 <= state["atp"] <= 1
-                and fork["recovery"] == ("calcium" if state["atp"] < .8 else "phase"),
-                "unmatched recovery policy")
+        if not legacy:
+            state = fork["state"]
+            policy = "phase" if state["atp"] >= .8 else ("calcium" if interrupted else "attenuate")
+            require(state["tick"] == fork["owner"]["tick"] and state["phase"] == "nrem"
+                    and fork["threshold"] == .8 and 0 <= state["atp"] <= 1
+                    and fork["recovery"] == policy, "unmatched recovery policy")
+        if interrupted and i == 2:
+            if not legacy:
+                failure = take("failure")
+                require(failure["name"] == "native" and failure["state"]["tick"] == tick+4096
+                        and failure["state"]["phase"] == "nrem"
+                        and failure["reason"] == "missing REM boundary", "invalid termination")
+            require(next(stream, None) is None, "unexpected continuation in interrupted log")
+            return dict(order=order, cycles=cycles, complete=False, pre=sorted(pre),
+                        replay=replay, acquired=sorted(learned), baseline=sorted(baseline))
         control = None
         scores = {}
         for mode in (["native", "recent", "history"] if i == 2 else ["native", "history"]):
-            wake = take("wake")
+            wake = next(stream, None)
+            if wake and wake["stage"] == "retry":
+                require(not interrupted and mode == "native" and policy == "attenuate"
+                        and wake["recovery"]["mode"] == policy and wake["state"]["tick"] == tick+4096
+                        and wake["state"]["phase"] != "awake"
+                        and wake["reason"] in ("missing REM boundary", "incomplete sleep bout"),
+                        "unjustified recovery retry")
+                policy = "inhibit"
+                wake = take("wake")
+            require(wake and wake["stage"] == "wake", "expected wake")
             end, sleep = wake["end"], wake["sleep"]
+            if not interrupted:
+                r = sleep["recovery"]
+                elapsed = end["tick"] - fork["owner"]["tick"]
+                require(r["mode"] == policy and r["bypass"] >= 1
+                        and (r["changed"] == 0 if policy == "phase" else r["changed"] > 0)
+                        and r["bypass"] + r["changed"] == elapsed
+                        and [s["tick"] for s in r["observations"]] ==
+                        list(range(fork["owner"]["tick"]+200, end["tick"]+1, 200)),
+                        "unmatched recovery dose")
             check_sleep(sleep, tick, obs)
             require(wake["name"] == mode and wake["fork"] == fork["owner"]
                     and wake["change"]["tick"] == sleep["events"][1]["tick"]

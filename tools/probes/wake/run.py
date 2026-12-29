@@ -109,9 +109,7 @@ def advance(core, steps):
             raise RuntimeError("ordinary wake interval interrupted")
 
 
-def finish(runtime, mode, samples, replay, limit, protections=None, *, regulation="phase"):
-    if regulation not in ("phase", "calcium"):
-        raise ValueError("unrecognized recovery policy")
+def finish(runtime, mode, samples, replay, limit, protections=None):
     core = runtime.core_organism
     original = core.external_sleep_phase_fn
     changes = []
@@ -133,7 +131,7 @@ def finish(runtime, mode, samples, replay, limit, protections=None, *, regulatio
             changes.append(dict(tick=int(core.chemistry.tick), fit=change))
 
     with patch.object(core, "external_sleep_phase_fn", boundary), \
-         patch.object(core, "scco_metabolic_mode", regulation, create=True):
+         patch.object(core, "scco_metabolic_mode", "phase", create=True):
         result = runtime.sleep_cycle(requested=False, max_ticks=limit)
     if len(changes) != 1:
         raise RuntimeError("missing REM boundary")

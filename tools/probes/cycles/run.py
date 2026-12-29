@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from dataclasses import asdict
 import hashlib
 from itertools import permutations
@@ -76,10 +77,41 @@ def correct_early_stop(runtime, memory, new, acquired, emit):
 
 
 def recovery_mode(atp, threshold):
-    """The physiological wake threshold is read only. Extra pump work is charged."""
+    """Read the existing wake threshold without changing physiology."""
     if not 0 <= atp <= 1 or not 0 < threshold <= 1:
         raise ValueError("invalid ATP observation or wake threshold")
-    return "calcium" if atp < threshold else "phase"
+    return "attenuate" if atp < threshold else "phase"
+
+
+def reduce_excitation(ctx, mode):
+    """Scale transient receptors on ordinary sleep ticks only, never on a replay."""
+    if mode not in ("phase", "attenuate", "inhibit"):
+        raise ValueError("unrecognized recovery policy")
+    if mode == "phase" or not ctx["is_sleep_tick"] or ctx["scco_rate_scale"] == 1.:
+        return ctx
+    gains = tuple((.25*a, .25*b) for a, b in ctx["scco_sleep_gains"])
+    out = dict(ctx, scco_rate_scale=.25*ctx["scco_rate_scale"], scco_sleep_gains=gains)
+    if mode == "inhibit":
+        out["vth_shift"] = ctx.get("vth_shift", 0.)-6.
+    return out
+
+
+@contextmanager
+def recovery(core, mode):
+    """Observe actual ticks including unmodified replay and final waking step."""
+    stats = dict(mode=mode, changed=0, bypass=0, observations=[])
+    original = core.moe_cortex.step
+
+    def step(*args, **kwargs):
+        ctx = kwargs["organism_context"]
+        kwargs["organism_context"] = reduce_excitation(ctx, mode)
+        stats["bypass" if kwargs["organism_context"] is ctx else "changed"] += 1
+        if (stats["changed"] + stats["bypass"]) % 200 == 0:
+            stats["observations"].append(physiology(core))
+        return original(*args, **kwargs)
+
+    with patch.object(core.moe_cortex, "step", step):
+        yield stats
 
 
 def night(runtime, train, seen, ids, risks, memory, final, emit):
@@ -120,13 +152,25 @@ def night(runtime, train, seen, ids, risks, memory, final, emit):
             fork.restore()
         samples = [{}, {}, banks[-1]] if mode == "recent" else banks
         intervention = mode != "native" and not skip
-        try:
-            change, sleep = finish(runtime, "guard" if intervention else "native", samples, replay,
-                                   limit, {"cross": {}} if intervention else None, regulation=regulation)
-        except RuntimeError as exc:
-            emit("failure", name=mode, reason=str(exc), state=physiology(c),
-                 events=c.chemistry.phase_events[-3:])
-            raise
+        # Retry only an incomplete physical control, from the exact same
+        # fork and before any response or fitted continuation is observed.
+        while True:
+            try:
+                with recovery(c, regulation) as stats:
+                    change, sleep = finish(runtime, "guard" if intervention else "native",
+                                           samples, replay, limit, {"cross": {}} if intervention else None)
+                break
+            except RuntimeError as exc:
+                retry = (mode == "native" and regulation == "attenuate"
+                         and str(exc) in ("missing REM boundary", "incomplete sleep bout")
+                         and not c.chemistry.is_awake and c.chemistry.tick == entry["tick"]+4096)
+                emit("retry" if retry else "failure", name=mode, reason=str(exc), state=physiology(c),
+                     events=c.chemistry.phase_events[-3:], recovery=stats)
+                if not retry:
+                    raise
+                fork.restore()
+                regulation = "inhibit"
+        sleep["recovery"] = stats
         if reference is None:
             reference = sleep
         if sleep != reference or sleep["write"] != window["hippocampus_swr_cortical_write"]:
@@ -149,7 +193,7 @@ def run(runtime, args, pin, emit):
         raise RuntimeError("expected public BPE vocabulary")
     cases = lessons(core)
     initial = Snapshot(runtime)
-    schema = "flat.cycles.day.v2" if args.day else "flat.cycles.v2"
+    schema = "flat.cycles.day.v3" if args.day else "flat.cycles.v3"
     emit("start", schema=schema, owner=initial.entry, order=args.order,
          seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
          source=pin, cases=[asdict(q) for q in cases])

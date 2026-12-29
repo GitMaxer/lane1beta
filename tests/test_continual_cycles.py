@@ -112,7 +112,23 @@ def test_recovery_switch_uses_existing_threshold_and_rejects_bad_readings():
     from tools.probes.cycles.run import recovery_mode
 
     assert recovery_mode(.8, .8) == "phase"
-    assert recovery_mode(.7999, .8) == "calcium"
+    assert recovery_mode(.7999, .8) == "attenuate"
     for value in (float("nan"), -.1, 1.1):
         with pytest.raises(ValueError):
             recovery_mode(value, .8)
+
+
+def test_recovery_only_changes_sleep_receptors_and_leaves_load_and_replay_alone():
+    from tools.probes.cycles.run import reduce_excitation
+
+    ctx = dict(is_sleep_tick=True, scco_rate_scale=.1, scco_sleep_gains=((.4, .8),),
+               vth_shift=1., zone_load=torch.tensor([.5]), zone_atp=torch.tensor([.77]))
+    assert reduce_excitation(ctx, "phase") is ctx
+    for mode in ("attenuate", "inhibit"):
+        for bypass in (dict(ctx, is_sleep_tick=False), dict(ctx, scco_rate_scale=1.)):
+            assert reduce_excitation(bypass, mode) is bypass
+        out = reduce_excitation(ctx, mode)
+        assert out["scco_sleep_gains"] == ((.1, .2),) and out["scco_rate_scale"] == .025
+        assert out["zone_load"] is ctx["zone_load"] and out["zone_atp"] is ctx["zone_atp"]
+        assert out["vth_shift"] == (1. if mode == "attenuate" else -5.)
+    assert ctx["vth_shift"] == 1. and ctx["scco_rate_scale"] == .1

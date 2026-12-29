@@ -87,10 +87,17 @@ target identities but must be rescored against the current projector.
 
 ## Recovery after the shared fork
 
-In version 2, inspect mean zonal ATP at NREM tick 1,999. If it is below
-the existing physiological wake threshold, use the built-in SCCO
-`calcium` mode for the remaining sleep budget in all continuations.
-Otherwise keep `phase`. The extra calcium clearance incurs the model's
-pump cost. This is a simulation intervention. It leaves the original
-4,096-tick limit, SWR admission, ATP threshold and native transitions in
-place. An incomplete night invalidates the run.
+At tick 1,999 of NREM, compare mean ATP to the existing wake threshold.
+If below it, reduce the current phase regulator's excitatory conductance
+multipliers and firing-rate target to a quarter during ordinary sleep.
+This changes inputs to the cortical step. All spikes, currents and calcium
+costs are still measured. Explicit replay and wake ticks are exempt.
+The earlier calcium-pump trial failed to reach REM.
+
+If and only if this attenuated native control runs out of sleep ticks
+without waking, log the failed state and retry once from the same fork
+with an additional transient −6 mV excitability shift. Freeze the chosen
+policy before measuring any answers. The three branches must agree on
+the recovery trajectory. Every continuation has the original 4,096-tick
+budget including its shared prefix. No direct energy, transmitter, clock
+or phase writes are used.
