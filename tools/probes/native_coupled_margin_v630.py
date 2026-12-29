@@ -23,7 +23,7 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False):
     learn(False)
     loop=core.spiking_language_loop
     old_flags=(loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled)
@@ -125,6 +125,24 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
         return dict(content_shortfall=c,role_shortfall=r)
     conditions=[("exact",None)]+[(f"coupled_{blend:g}",blend) for blend in blends]
     if slab:conditions.append(("slab_1",1.))
+    if crossover_only:
+        if role_switch is None or not slab:raise ValueError("role crossover requires slab and input-only variant")
+        conditions=[("slab_1",1.)]
+    def role_crossover(baseline):
+        if role_switch is None:return None
+        owner=digest(core);p=weight_pins(core);m=memory_pin(core)
+        role_switch("guarded")
+        try:guarded=evaluate_all()
+        finally:role_switch("original")
+        if digest(core)!=owner or weight_pins(core)!=p or memory_pin(core)!=m:
+            raise RuntimeError("fixed-W role crossover altered owner")
+        # Repeat baseline under restored map, including all raw rollout rows.
+        repeat=evaluate_all()
+        if any(baseline[k]["rows"]!=repeat[k]["rows"] for k in baseline):
+            raise RuntimeError("role crossover restore raw parity failure")
+        if digest(core)!=owner or weight_pins(core)!=p or memory_pin(core)!=m:raise RuntimeError("repeat owner changed")
+        return dict(guarded=guarded,original_repeat=repeat,owner=owner,weights=p,source= m,exact_owner_restored=True,
+                    original_raw_parity=True)
     for name,blend in conditions:
         restore();row=dict(status="in_progress",blend=blend,recovered_anchor=ranchor,wide_feature_sha=data_sha256(wide))
         state["coupled_arms"][name]=row;save()
@@ -144,6 +162,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
         row["B4"]=dict(result=evaluate_all(),replay=waves,local_receipts=b_rows,certificate=bsum,
                  audit=audit(b_rows,W0),original_floor=floor_audit(),original_score_drift=full_score_drift(wide,loop.w_projector,W0),
                  final_W_sha256=data_sha256(loop.w_projector));save()
+        if role_switch is not None:row["B4"]["role_crossover"]=role_crossover(row["B4"]["result"]);save()
         Z,zy,row["dynamic_trace"]=capture(train_A,f"{name}-B4")
         W4=loop.w_projector.detach().clone();summary={}
         if Z is None:
@@ -156,6 +175,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             row["mixed"]=dict(result=evaluate_all(),replay=[r],local_receipts=rr,certificate=summary,
                 audit=audit(rr,W4),original_floor=floor_audit(),original_score_drift=drift,
                 final_W_sha256=data_sha256(loop.w_projector))
+            if role_switch is not None:row["mixed"]["role_crossover"]=role_crossover(row["mixed"]["result"]);save()
             row["status"]="complete"
         del W4
         restore();row["anchor_restored"]=True;save()

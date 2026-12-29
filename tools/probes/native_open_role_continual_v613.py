@@ -47,7 +47,7 @@ def held_B():
     return tuple(GenerationCase(f"B-{n}-{i}",f"B-{i}",B_reserves[i].format(n=n),(sym,))
                  for n,sym in B.items() for i in (0,1,3))
 
-def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None):
+def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None,role_variant=False):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,
                                    A_gate_required=12,B_preexisting_behavior="measure_before_learning",priority_protocol=priority,B_training_module_policy="hippocampus_only" if b_hippocampus_only else "hippocampus_spiking",eos_factor_protocol=eos_factor)
@@ -73,14 +73,19 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
             prompts=[f.prompt for key,f in train_A if key.endswith("-0")]
             vec=np.stack([torch.stack([core.get_vec64(t) for t in core.encode_text(p)]).numpy() for p in prompts])
             slot,known=fit_role_vectors(vec,core.voice_phase_map);phase_sha=data_sha256(core.voice_phase_map)
-            control=dict(anchors=None,counts={})
+            control=dict(anchors=None,counts={},variant="original")
             def wrapper(token_vectors,phase):
                 if data_sha256(phase)!=phase_sha:raise RuntimeError("phase calibration pin drift")
                 resolved,info=resolve_role_phase(token_vectors,phase,slot,known)
                 status="known_"+info["status"]
                 if resolved is None and info["status"]=="missing" and control["anchors"] is not None:
-                    resolved,info=crossform_role_phase(token_vectors,phase,control["anchors"])
-                    status="open_"+info["status"]
+                    if control["variant"]=="guarded":
+                        from tools.probes.deep_research.native_role_context_guard import guarded_crossform_phase
+                        resolved,info=guarded_crossform_phase(token_vectors,phase,control["guarded_anchors"],control["context_guard"])
+                        status="guarded_open_"+info["status"]
+                    else:
+                        resolved,info=crossform_role_phase(token_vectors,phase,control["anchors"])
+                        status="open_"+info["status"]
                 control["counts"][status]=control["counts"].get(status,0)+1
                 return resolved if resolved is not None else original(token_vectors,phase)
             qp.phase_innovations=wrapper
@@ -143,6 +148,24 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                     control["anchors"]=fit_role_anchors(forms,slot)
                 if digest(core)!=pin:raise RuntimeError("context calibration altered acquired owner")
                 state["open_anchor_calibration"]=dict(forms=FORMS,train_values=TRAIN,model=str(control["anchors"]),answer_used=False,B_filler_used=False)
+                if role_variant:
+                    from tools.probes.native_role_context_audit_v632 import EXPANDED_FORMS,NEGATIVE_TRAIN
+                    from tools.probes.deep_research.native_role_context_guard import fit_context_guard
+                    pin=digest(core)
+                    with core.evaluation_context(external_backup_cache=cache):
+                        def vec(p):return torch.stack([core.get_vec64(t) for t in core.encode_text(p)]).numpy()
+                        expanded=[[vec(f.format(n=n)) for n in TRAIN] for f in EXPANDED_FORMS]
+                        negative=[vec(f.format(n=n)) for f in NEGATIVE_TRAIN for n in TRAIN]
+                        control["guarded_anchors"]=fit_role_anchors(expanded,slot)
+                        control["context_guard"]=fit_context_guard([v for form in expanded for v in form],negative)
+                    if digest(core)!=pin:raise RuntimeError("guarded context calibration altered acquired owner")
+                    state["role_variant_calibration"]=dict(forms=EXPANDED_FORMS,negative_forms=NEGATIVE_TRAIN,
+                       train_values=TRAIN,answer_used=False,B_filler_used=False,marker_count=len(control["context_guard"].markers),
+                       guarded_model=str(control["guarded_anchors"]),guard=str(control["context_guard"]))
+                def role_switch(name):
+                    if not role_variant or name not in ("original","guarded"):raise ValueError("unapproved role intervention")
+                    pin=digest(core);control["variant"]=name
+                    if digest(core)!=pin:raise RuntimeError("role intervention altered physical owner")
                 state["A_pre_open"]=evaluate(Aheld,cache);state["B_pre"]=evaluate(Bheld,cache);save()
                 acquiredW=loop.w_projector.detach().clone() if priority else None
                 if state["A_pre_open"]["completed_correct"]!=len(Aheld):
@@ -162,7 +185,8 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                 pair("native_B")
                 if local_protocol is not None:
                     local_protocol(core=core,ids=ids,train_A=train_A,Bfacts=Bfacts,Aheld=Aheld,Bheld=Bheld,
-                                   learn=learn,evaluate=evaluate,cache=cache,state=state,save=save)
+                                   learn=learn,evaluate=evaluate,cache=cache,state=state,save=save,**({"role_switch":role_switch} if role_variant else {}))
+                    if control["variant"]!="original":raise RuntimeError("role variant not restored")
                     state.update(status="complete",post_B_anchor_restored=True,seconds=time.monotonic()-t0);save()
                     return
                 if priority:

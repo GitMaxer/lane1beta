@@ -30,3 +30,15 @@ def guarded_crossform(vectors,model,guard,*,policy="direct"):
     if not matched:return None,dict(status="context_declined",marker_matches=0,candidates=[])
     pos,receipt=(locate_role_crossform if policy=="direct" else locate_role)(vectors,model)
     return pos,dict(receipt,marker_matches=len(matched))
+
+def guarded_crossform_phase(vectors,phase,model,guard):
+    """Same physical residual as crossform phase, only guarded localization."""
+    import numpy as np
+    from ziwago.cognition.language.query_preparation import _unit_np
+    j,receipt=guarded_crossform(vectors,model,guard)
+    if j is None:return None,receipt
+    slot=model.reference_slot
+    center=phase["center"].detach().cpu().numpy();rms=phase["rms"].detach().cpu().numpy()
+    if not 0<=slot<len(rms) or rms[slot]<=0:raise ValueError("role calibration mismatch")
+    residual=np.zeros_like(center);residual[slot]=(_unit_np(np.asarray(vectors)[j])-center[slot])*rms[slot]
+    return (residual,j-slot),receipt
