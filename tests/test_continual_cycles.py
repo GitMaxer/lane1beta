@@ -106,3 +106,13 @@ def test_daytime_update_requires_no_swr_credit_and_preserves_uniform_mass():
     assert result["proposal"]["mass"] == pytest.approx(4.)
     assert result["proposal"]["replay"] == []
     assert result["movement"] > 0 and torch.equal(loop.w_projector[:, 3:], before[:, 3:])
+
+
+def test_recovery_switch_uses_existing_threshold_and_rejects_bad_readings():
+    from tools.probes.cycles.run import recovery_mode
+
+    assert recovery_mode(.8, .8) == "phase"
+    assert recovery_mode(.7999, .8) == "calcium"
+    for value in (float("nan"), -.1, 1.1):
+        with pytest.raises(ValueError):
+            recovery_mode(value, .8)

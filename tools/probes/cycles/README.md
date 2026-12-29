@@ -84,3 +84,13 @@ replay windows, callbacks, accepted pairs, active vocabulary, weight
 budgets, reported decisions and final rollback. It cannot recompute
 neural activations from digests. Older traces keep their feature and
 target identities but must be rescored against the current projector.
+
+## Recovery after the shared fork
+
+In version 2, inspect mean zonal ATP at NREM tick 1,999. If it is below
+the existing physiological wake threshold, use the built-in SCCO
+`calcium` mode for the remaining sleep budget in all continuations.
+Otherwise keep `phase`. The extra calcium clearance incurs the model's
+pump cost. This is a simulation intervention. It leaves the original
+4,096-tick limit, SWR admission, ATP threshold and native transitions in
+place. An incomplete night invalidates the run.

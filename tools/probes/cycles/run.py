@@ -75,6 +75,13 @@ def correct_early_stop(runtime, memory, new, acquired, emit):
     emit("day", name="day", stop=stop, skip=skip, before=entry, end=end, trace=trace, fit=fit)
 
 
+def recovery_mode(atp, threshold):
+    """The physiological wake threshold is read only. Extra pump work is charged."""
+    if not 0 <= atp <= 1 or not 0 < threshold <= 1:
+        raise ValueError("invalid ATP observation or wake threshold")
+    return "calcium" if atp < threshold else "phase"
+
+
 def night(runtime, train, seen, ids, risks, memory, final, emit):
     c = runtime.core_organism
     banks, trace = memory.snapshot()
@@ -98,7 +105,11 @@ def night(runtime, train, seen, ids, risks, memory, final, emit):
     absent = [q.key for q in train if q.key not in banks[-1]]
     skip = ("incomplete_swr" if len(replay) != 4 else
             "missing_training_trace" if absent else None)
+    state = physiology(c)
+    threshold = c.chemistry.physiology_cfg.atp_wake_threshold
+    regulation = recovery_mode(state["atp"], threshold)
     emit("fork", owner=fork.entry, replay=replay, missing=absent, skip=skip,
+         state=state, threshold=threshold, recovery=regulation,
          regulation="phase", from_tick=entry["tick"]+500)
     reference = None
     limit = c.life.cfg.max_sleep_ticks-prefix
@@ -109,8 +120,13 @@ def night(runtime, train, seen, ids, risks, memory, final, emit):
             fork.restore()
         samples = [{}, {}, banks[-1]] if mode == "recent" else banks
         intervention = mode != "native" and not skip
-        change, sleep = finish(runtime, "guard" if intervention else "native", samples, replay,
-                               limit, {"cross": {}} if intervention else None)
+        try:
+            change, sleep = finish(runtime, "guard" if intervention else "native", samples, replay,
+                                   limit, {"cross": {}} if intervention else None, regulation=regulation)
+        except RuntimeError as exc:
+            emit("failure", name=mode, reason=str(exc), state=physiology(c),
+                 events=c.chemistry.phase_events[-3:])
+            raise
         if reference is None:
             reference = sleep
         if sleep != reference or sleep["write"] != window["hippocampus_swr_cortical_write"]:
@@ -133,7 +149,7 @@ def run(runtime, args, pin, emit):
         raise RuntimeError("expected public BPE vocabulary")
     cases = lessons(core)
     initial = Snapshot(runtime)
-    schema = "flat.cycles.day.v1" if args.day else "flat.cycles.v1"
+    schema = "flat.cycles.day.v2" if args.day else "flat.cycles.v2"
     emit("start", schema=schema, owner=initial.entry, order=args.order,
          seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
          source=pin, cases=[asdict(q) for q in cases])

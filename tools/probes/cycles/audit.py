@@ -116,8 +116,8 @@ def audit(records):
     order, carry = header["order"], header["owner"]
     cases = {q["key"]: q for q in header["cases"]}
     prompts = {q["prompt"] for q in cases.values()}
-    daytime = header["schema"] == "flat.cycles.day.v1"
-    require((daytime or header["schema"] == "flat.cycles.v1") and sorted(order) == list("ABC")
+    daytime = header["schema"] == "flat.cycles.day.v2"
+    require((daytime or header["schema"] == "flat.cycles.v2") and sorted(order) == list("ABC")
             and carry["tick"] == 0 and len(cases) == len(header["cases"]) == len(prompts) == 24
             and len({q["target"] for q in cases.values()}) == 6 and all(
                 sum(q["family"] == f and q["split"] == s for q in cases.values()) == 4
@@ -215,6 +215,11 @@ def audit(records):
                 and fork["regulation"] == "phase" and fork["from_tick"] == window["state"]["tick"] == tick+500
                 and window["state"]["phase"] == "nrem" and fork["owner"]["tick"] == tick+1999
                 and fork["owner"]["projector"] == current["projector"], "unmatched fork")
+        state = fork["state"]
+        require(state["tick"] == fork["owner"]["tick"] and state["phase"] == "nrem"
+                and fork["threshold"] == .8 and 0 <= state["atp"] <= 1
+                and fork["recovery"] == ("calcium" if state["atp"] < .8 else "phase"),
+                "unmatched recovery policy")
         control = None
         scores = {}
         for mode in (["native", "recent", "history"] if i == 2 else ["native", "history"]):
