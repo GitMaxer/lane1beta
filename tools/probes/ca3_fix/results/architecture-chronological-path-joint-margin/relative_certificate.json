@@ -1,0 +1,90 @@
+{
+  "floors": {
+    "0.0": {
+      "minimum_actor_difference_norm": 0.23234178674188916,
+      "max_possible_under_individual_caps": 8.801971169007448,
+      "infeasible_certificate": false,
+      "min_slack": -5.405398351143731e-15,
+      "active_train": [
+        "A-train-0-0-Alice",
+        "A-train-0-0-Bob"
+      ],
+      "primal_dual_gap": 1.5681900222830336e-15
+    },
+    "0.1": {
+      "minimum_actor_difference_norm": 5.328148012083722,
+      "max_possible_under_individual_caps": 8.801971169007448,
+      "infeasible_certificate": false,
+      "min_slack": -2.556288514199423e-14,
+      "active_train": [
+        "A-train-0-0-Bob",
+        "A-train-0-1-Alice",
+        "A-train-0-1-Bob"
+      ],
+      "primal_dual_gap": 8.212097668547358e-11
+    },
+    "0.2": {
+      "minimum_actor_difference_norm": 10.721653283445654,
+      "max_possible_under_individual_caps": 8.801971169007448,
+      "infeasible_certificate": true,
+      "min_slack": -1.6581180872776713e-13,
+      "active_train": [
+        "A-train-0-0-Bob",
+        "A-train-0-1-Alice",
+        "A-train-0-1-Bob"
+      ],
+      "primal_dual_gap": 3.3352876016579103e-10
+    }
+  },
+  "opposite_actor_train_pairs": [
+    {
+      "cases": [
+        "A-train-0-0-Alice",
+        "A-train-0-0-Bob"
+      ],
+      "L2": 0.08988669864907227,
+      "cosine": 0.9989906697371248,
+      "old_target_margins": [
+        -0.07299327850341797,
+        0.05229949951171875
+      ]
+    },
+    {
+      "cases": [
+        "A-train-0-0-Alice",
+        "A-train-0-1-Bob"
+      ],
+      "L2": 0.1324721859454601,
+      "cosine": 0.9978077405037952,
+      "old_target_margins": [
+        -0.07299327850341797,
+        0.0647430419921875
+      ]
+    },
+    {
+      "cases": [
+        "A-train-0-0-Bob",
+        "A-train-0-1-Alice"
+      ],
+      "L2": 0.11806165127368319,
+      "cosine": 0.9982587540227539,
+      "old_target_margins": [
+        0.05229949951171875,
+        -0.061598777770996094
+      ]
+    },
+    {
+      "cases": [
+        "A-train-0-1-Alice",
+        "A-train-0-1-Bob"
+      ],
+      "L2": 0.037612644753999225,
+      "cosine": 0.9998232699975323,
+      "old_target_margins": [
+        -0.061598777770996094,
+        0.0647430419921875
+      ]
+    }
+  ],
+  "scope": "train-only detached lower bound, even without any STOP or other vocabulary constraints"
+}
