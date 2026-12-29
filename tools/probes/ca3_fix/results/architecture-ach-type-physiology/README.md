@@ -1,0 +1,16 @@
+# Stage56 — physiological access gates learned type × neuromodulator context
+
+Completed all four original guarded native owner acquisitions; uninterrupted across the wake boundary, no reruns or synthetic merging. Exact runtime c91c016e, fixed Stage50 seeds2237/2239, genuine full-vocabulary free generation, identical historical native raw gate64/64 per owner and all 4×8 training waves. Direct actual pyramidal activity during the first physical distribution (not a detached proxy). Same-owner conditional retry only on a native first event missing, never wrong-but-eventful; all 55 selected stock cases have zero observed pyr spikes. Three reversible interventions separately, same actual ACh context and same chosen query hash for **165/165** retry observations. Actual durable W/CA3/representation witnesses and owner restore exact, no hard masks, no training or target during the retry.
+
+| Owner | Stock available / exact | quiet2 hybrid available / exact | Ado×.75 hybrid available / exact | theta2 hybrid available / exact |
+|---|---|---|---|---|
+|2237 neutral |13/7|32/8|32/16|32/12|
+|2237 color |10/10|31/28|32/32|31/31|
+|2239 neutral |32/16|32/16|32/16|32/16|
+|2239 color |18/11|32/23|32/23|32/23|
+
+Each panel has 32 cases, including 8 train and 24 heldout (novel wording, unseen inflection, both novel). Hybrid means native stock eventful results plus **actual** conditional retry rows; it is not an unconditional replay. On seed2237 color/Ado all 16 opposite-context pairs become jointly exact (12 heldout, including all 4 both-novel), train8/8. Seed2239 color reaches train8/8 and 15/24 heldout for all interventions, but only 3/12 heldout opposite pairs (unseen inflection, no new-wording pairs). Neutral controls have no jointly exact opposite pairs. Thus a genuine context-conditioned type representation transfers perfectly in one fixed seed after physical admission correction, partially in the other. Prior Stage50 negative result concealed a real access defect; do not claim a robust general solution or unconditional activation.
+
+55/55 stock failed cases direct pyr zero; actual rescue 163/165 eventful, 112/165 exact. Ado×.75 is the only intervention to restore all55/55 access (43/55 exact). Two failures both high-context colored2237: quiet2 and theta2 one each. State context and chosen cue exact165/165; Ado local and threshold/quiet probes are physical, not output read substitution. Low-context2237 neutral median actual peak margin −1.00493 before → +1.11337 Ado; color −0.11514 → +1.21999. This isolates physical admission and learned discrimination separately. Quiet2 neutral can restore16/16 low-state event availability but 0/16 content, whereas colored13/16, showing admission alone insufficient. Moderate ACh range and fresh identity/role studies next, not automatic default change.
+
+Actual total 421 complete native free observations / 3511 eval ticks / 3840 native train ticks / 686 scored updates. All four guards exit0. Two initial import-only failures emitted no native observations and were fixed before this run. `pyr_audit.py`/`pyr-summary.json` directly verify per-mode actual spikes, margins, same-context/cue and qualified receipts. `summary.json` main counts; checkpoint package is intentionally excluded from ledger (no double count). No main/default mutation.

@@ -1,0 +1,571 @@
+{
+  "2237-neutral": {
+    "status": "complete",
+    "free": 121,
+    "eval_ticks": 1146,
+    "train_ticks": 960,
+    "updates": 173,
+    "base": {
+      "train": {
+        "exact": 0,
+        "available": 1,
+        "both": 0
+      },
+      "heldout-wording": {
+        "exact": 3,
+        "available": 4,
+        "both": 0
+      },
+      "heldout-form": {
+        "exact": 1,
+        "available": 4,
+        "both": 0
+      },
+      "heldout-both": {
+        "exact": 3,
+        "available": 4,
+        "both": 0
+      }
+    },
+    "scope": [
+      {
+        "stage": "retry_scope",
+        "ctx": 0,
+        "cases": [
+          "train-0-0-0",
+          "train-0-1-0",
+          "train-1-0-0",
+          "train-1-1-0",
+          "heldout-wording-0-0-0",
+          "heldout-wording-0-1-0",
+          "heldout-wording-1-0-0",
+          "heldout-wording-1-1-0",
+          "heldout-form-2-0-0",
+          "heldout-form-2-1-0",
+          "heldout-form-3-0-0",
+          "heldout-form-3-1-0",
+          "heldout-both-2-0-0",
+          "heldout-both-2-1-0",
+          "heldout-both-3-0-0",
+          "heldout-both-3-1-0"
+        ],
+        "stock_zero_pyr": 16
+      },
+      {
+        "stage": "retry_scope",
+        "ctx": 1,
+        "cases": [
+          "train-0-1-1",
+          "train-1-0-1",
+          "train-1-1-1"
+        ],
+        "stock_zero_pyr": 3
+      }
+    ],
+    "arms": {
+      "quiet2": {
+        "retries": 19,
+        "available": 19,
+        "exact": 1,
+        "hybrid": {
+          "train": {
+            "exact": 1,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-wording": {
+            "exact": 3,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-form": {
+            "exact": 1,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-both": {
+            "exact": 3,
+            "available": 8,
+            "both": 0
+          }
+        }
+      },
+      "ado75": {
+        "retries": 19,
+        "available": 19,
+        "exact": 9,
+        "hybrid": {
+          "train": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-wording": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-form": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-both": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          }
+        }
+      },
+      "theta2": {
+        "retries": 19,
+        "available": 19,
+        "exact": 5,
+        "hybrid": {
+          "train": {
+            "exact": 3,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-wording": {
+            "exact": 3,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-form": {
+            "exact": 3,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-both": {
+            "exact": 3,
+            "available": 8,
+            "both": 0
+          }
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 1166.4 exit 0\n"
+  },
+  "2237-color": {
+    "status": "complete",
+    "free": 130,
+    "eval_ticks": 1030,
+    "train_ticks": 960,
+    "updates": 167,
+    "base": {
+      "train": {
+        "exact": 0,
+        "available": 0,
+        "both": 0
+      },
+      "heldout-wording": {
+        "exact": 4,
+        "available": 4,
+        "both": 0
+      },
+      "heldout-form": {
+        "exact": 2,
+        "available": 2,
+        "both": 0
+      },
+      "heldout-both": {
+        "exact": 4,
+        "available": 4,
+        "both": 0
+      }
+    },
+    "scope": [
+      {
+        "stage": "retry_scope",
+        "ctx": 0,
+        "cases": [
+          "train-0-0-0",
+          "train-0-1-0",
+          "train-1-0-0",
+          "train-1-1-0",
+          "heldout-wording-0-0-0",
+          "heldout-wording-0-1-0",
+          "heldout-wording-1-0-0",
+          "heldout-wording-1-1-0",
+          "heldout-form-2-0-0",
+          "heldout-form-2-1-0",
+          "heldout-form-3-0-0",
+          "heldout-form-3-1-0",
+          "heldout-both-2-0-0",
+          "heldout-both-2-1-0",
+          "heldout-both-3-0-0",
+          "heldout-both-3-1-0"
+        ],
+        "stock_zero_pyr": 16
+      },
+      {
+        "stage": "retry_scope",
+        "ctx": 1,
+        "cases": [
+          "train-0-0-1",
+          "train-0-1-1",
+          "train-1-0-1",
+          "train-1-1-1",
+          "heldout-form-2-0-1",
+          "heldout-form-3-0-1"
+        ],
+        "stock_zero_pyr": 6
+      }
+    ],
+    "arms": {
+      "quiet2": {
+        "retries": 22,
+        "available": 21,
+        "exact": 18,
+        "hybrid": {
+          "train": {
+            "exact": 5,
+            "available": 7,
+            "both": 2
+          },
+          "heldout-wording": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          },
+          "heldout-form": {
+            "exact": 7,
+            "available": 8,
+            "both": 3
+          },
+          "heldout-both": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          }
+        }
+      },
+      "ado75": {
+        "retries": 22,
+        "available": 22,
+        "exact": 22,
+        "hybrid": {
+          "train": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          },
+          "heldout-wording": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          },
+          "heldout-form": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          },
+          "heldout-both": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          }
+        }
+      },
+      "theta2": {
+        "retries": 22,
+        "available": 21,
+        "exact": 21,
+        "hybrid": {
+          "train": {
+            "exact": 7,
+            "available": 7,
+            "both": 3
+          },
+          "heldout-wording": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          },
+          "heldout-form": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          },
+          "heldout-both": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          }
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 1165.1 exit 0\n"
+  },
+  "2239-neutral": {
+    "status": "complete",
+    "free": 64,
+    "eval_ticks": 482,
+    "train_ticks": 960,
+    "updates": 170,
+    "base": {
+      "train": {
+        "exact": 4,
+        "available": 8,
+        "both": 0
+      },
+      "heldout-wording": {
+        "exact": 4,
+        "available": 8,
+        "both": 0
+      },
+      "heldout-form": {
+        "exact": 4,
+        "available": 8,
+        "both": 0
+      },
+      "heldout-both": {
+        "exact": 4,
+        "available": 8,
+        "both": 0
+      }
+    },
+    "scope": [
+      {
+        "stage": "retry_scope",
+        "ctx": 0,
+        "cases": [],
+        "stock_zero_pyr": 0
+      },
+      {
+        "stage": "retry_scope",
+        "ctx": 1,
+        "cases": [],
+        "stock_zero_pyr": 0
+      }
+    ],
+    "arms": {
+      "quiet2": {
+        "retries": 0,
+        "available": 0,
+        "exact": 0,
+        "hybrid": {
+          "train": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-wording": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-form": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-both": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          }
+        }
+      },
+      "ado75": {
+        "retries": 0,
+        "available": 0,
+        "exact": 0,
+        "hybrid": {
+          "train": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-wording": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-form": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-both": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          }
+        }
+      },
+      "theta2": {
+        "retries": 0,
+        "available": 0,
+        "exact": 0,
+        "hybrid": {
+          "train": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-wording": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-form": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-both": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          }
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 876.2 exit 0\n"
+  },
+  "2239-color": {
+    "status": "complete",
+    "free": 106,
+    "eval_ticks": 853,
+    "train_ticks": 960,
+    "updates": 176,
+    "base": {
+      "train": {
+        "exact": 0,
+        "available": 0,
+        "both": 0
+      },
+      "heldout-wording": {
+        "exact": 4,
+        "available": 6,
+        "both": 0
+      },
+      "heldout-form": {
+        "exact": 4,
+        "available": 5,
+        "both": 1
+      },
+      "heldout-both": {
+        "exact": 3,
+        "available": 7,
+        "both": 0
+      }
+    },
+    "scope": [
+      {
+        "stage": "retry_scope",
+        "ctx": 0,
+        "cases": [
+          "train-0-0-0",
+          "train-0-1-0",
+          "train-1-0-0",
+          "train-1-1-0",
+          "heldout-wording-0-1-0",
+          "heldout-wording-1-1-0",
+          "heldout-form-2-0-0",
+          "heldout-form-3-0-0",
+          "heldout-form-3-1-0",
+          "heldout-both-2-0-0"
+        ],
+        "stock_zero_pyr": 10
+      },
+      {
+        "stage": "retry_scope",
+        "ctx": 1,
+        "cases": [
+          "train-0-0-1",
+          "train-0-1-1",
+          "train-1-0-1",
+          "train-1-1-1"
+        ],
+        "stock_zero_pyr": 4
+      }
+    ],
+    "arms": {
+      "quiet2": {
+        "retries": 14,
+        "available": 14,
+        "exact": 12,
+        "hybrid": {
+          "train": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          },
+          "heldout-wording": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-form": {
+            "exact": 7,
+            "available": 8,
+            "both": 3
+          },
+          "heldout-both": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          }
+        }
+      },
+      "ado75": {
+        "retries": 14,
+        "available": 14,
+        "exact": 12,
+        "hybrid": {
+          "train": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          },
+          "heldout-wording": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-form": {
+            "exact": 7,
+            "available": 8,
+            "both": 3
+          },
+          "heldout-both": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          }
+        }
+      },
+      "theta2": {
+        "retries": 14,
+        "available": 14,
+        "exact": 12,
+        "hybrid": {
+          "train": {
+            "exact": 8,
+            "available": 8,
+            "both": 4
+          },
+          "heldout-wording": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          },
+          "heldout-form": {
+            "exact": 7,
+            "available": 8,
+            "both": 3
+          },
+          "heldout-both": {
+            "exact": 4,
+            "available": 8,
+            "both": 0
+          }
+        }
+      }
+    },
+    "guard": "GUARD peak RSS MiB 1162.5 exit 0\n"
+  }
+}
