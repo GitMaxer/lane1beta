@@ -1,0 +1,111 @@
+{
+  "seed": 2959,
+  "exact_initial_owner": "71018b79d7eca57bce2514bf518f8ae5d231d56d994b04ca441489c2f0481ce9",
+  "same_pristine_stock": true,
+  "same_cold_read_owner": true,
+  "cold": {
+    "train-0-0-giver-0": {
+      "stock_bound": false,
+      "candidate_bound": true,
+      "retained_positions": [
+        10
+      ],
+      "cold_stock_cue": false,
+      "cold_candidate_cue": false,
+      "actual_input_distinct": true,
+      "winner_distinct": true
+    },
+    "train-1-0-giver-0": {
+      "stock_bound": false,
+      "candidate_bound": true,
+      "retained_positions": [
+        10
+      ],
+      "cold_stock_cue": false,
+      "cold_candidate_cue": false,
+      "actual_input_distinct": true,
+      "winner_distinct": true
+    },
+    "train-0-1-giver-0": {
+      "stock_bound": false,
+      "candidate_bound": true,
+      "retained_positions": [
+        10
+      ],
+      "cold_stock_cue": false,
+      "cold_candidate_cue": false,
+      "actual_input_distinct": true,
+      "winner_distinct": true
+    },
+    "train-1-1-giver-0": {
+      "stock_bound": false,
+      "candidate_bound": true,
+      "retained_positions": [
+        10
+      ],
+      "cold_stock_cue": false,
+      "cold_candidate_cue": false,
+      "actual_input_distinct": true,
+      "winner_distinct": true
+    }
+  },
+  "stock_cold_bound": 0,
+  "candidate_cold_bound": 4,
+  "stock_acquisition": "controlled_fixture_only",
+  "candidate_acquisition": "source_fallback",
+  "stock_known_unique": 8,
+  "candidate_known_unique": 8,
+  "stock_false_negative_cues": 0,
+  "candidate_false_negative_cues": 0,
+  "candidate_independent_revocations": {
+    "cue": {
+      "revoked": "held-0-1-giver",
+      "affected_bound": false,
+      "affected_transport": false,
+      "affected_cue": false,
+      "affected_status": "no_authority",
+      "sibling": "held-0-0-giver",
+      "sibling_cue": true,
+      "sibling_exact": true
+    },
+    "context": {
+      "revoked": "held-1-1-giver",
+      "affected_bound": false,
+      "affected_transport": false,
+      "affected_cue": false,
+      "affected_status": "no_authority",
+      "sibling": "held-0-0-giver",
+      "sibling_cue": true,
+      "sibling_exact": true
+    },
+    "fact": {
+      "revoked": "fact-north archive-0-0",
+      "affected_bound": false,
+      "affected_transport": false,
+      "affected_cue": false,
+      "affected_status": "no_authority",
+      "sibling": "held-1-0-giver",
+      "sibling_cue": true,
+      "sibling_exact": true
+    }
+  },
+  "candidate_revision": {
+    "baseline_cue": true,
+    "stale_cue": false,
+    "fresh_cue": true,
+    "fresh_exact": true
+  },
+  "candidate_post_register_fault": {
+    "ticks_rewound": 8,
+    "root_restored": true,
+    "sidecar_discarded": true
+  },
+  "actual_train_ticks": [
+    32,
+    32
+  ],
+  "actual_read_ticks": [
+    150,
+    165
+  ]
+}
