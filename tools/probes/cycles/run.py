@@ -1,0 +1,208 @@
+"""Interleave three real lessons with three complete nights on one owner."""
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict
+import hashlib
+from itertools import permutations
+import json
+from pathlib import Path
+import random
+import time
+from unittest.mock import patch
+
+import numpy as np
+import torch
+
+from tools.probes.native_full_vocab_retention import LOCAL_ASSET_SHA, VOCAB_SIZE, check_vocab
+from tools.probes.swr.priority import forgetting
+from tools.probes.swr.replay import observe_bout, physiology
+from tools.probes.swr.run import Snapshot, measure, owner, teach
+from tools.probes.swr.transfer import confirmed
+from tools.probes.wake.protection import observe_successes
+from tools.probes.wake.run import advance, finish, provenance, record
+from ziwago.organism.trainer_handoff import data_sha256
+from ziwago.organism_core import ZiwagoOrganism
+from .memory import TraceBank, lessons, reference, shared_context
+
+
+def source():
+    return dict(provenance(True), cycles={
+        name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+        for name in ("run.py", "memory.py")})
+
+
+def wait_for_sleep(core):
+    """Sample after ordinary wake blocks. No direct writes to chemistry."""
+    states = []
+    for _ in range(32):
+        advance(core, 100)
+        states.append(physiology(core))
+        if states[-1]["ado"] >= .39:
+            break
+    return states
+
+
+def monitor(runtime, questions, ids, name, emit):
+    rows = {}
+
+    def report(stage, **panel):
+        rows.update(panel["rows"])
+        emit(stage, **panel)
+
+    successful = observe_successes(runtime, questions, ids, name, report)
+    return rows, successful
+
+
+def night(runtime, train, seen, ids, risks, memory, final, emit):
+    c = runtime.core_organism
+    banks, trace = memory.snapshot()
+    entry = owner(runtime)
+    hip = getattr(c.life.hippo, "episodic", c.life.hippo)
+    emit("entry", risks=risks, state=physiology(c), owner=entry, trace=trace,
+         epochs=list(hip.episode_epochs), interleaved_replays=hip.interleaved_replays)
+    prefix = int(c.chemistry.physiology_cfg.nrem_min_ms)-1
+    with observe_bout(runtime, train, risks, True) as obs:
+        window = runtime.sleep_cycle(requested=True, max_ticks=500)
+    emit("window", gate=window["hippocampus_swr_gate"], write=window["hippocampus_swr_cortical_write"],
+         observation=obs, state=physiology(c))
+    replay = confirmed(obs)
+    if c.chemistry.tick != entry["tick"]+500 or len(set(replay)) != len(replay):
+        raise RuntimeError("unmatched physical window")
+    with patch.object(c, "scco_metabolic_mode", "phase", create=True):
+        runtime.sleep_cycle(requested=False, max_ticks=prefix-500)
+    fork = Snapshot(runtime)
+    if c.chemistry.phase != "nrem" or fork.entry["tick"] != entry["tick"]+prefix:
+        raise RuntimeError("invalid NREM fork")
+    absent = [q.key for q in train if q.key not in banks[-1]]
+    skip = ("incomplete_swr" if len(replay) != 4 else
+            "missing_training_trace" if absent else None)
+    emit("fork", owner=fork.entry, replay=replay, missing=absent, skip=skip,
+         regulation="phase", from_tick=entry["tick"]+500)
+    reference = None
+    limit = c.life.cfg.max_sleep_ticks-prefix
+    modes = ["native", "recent", "history"] if final else ["native", "history"]
+    for mode in modes:
+        # Only the last continuation lives into the next lesson.
+        if reference is not None:
+            fork.restore()
+        samples = [{}, {}, banks[-1]] if mode == "recent" else banks
+        intervention = mode != "native" and not skip
+        change, sleep = finish(runtime, "guard" if intervention else "native", samples, replay,
+                               limit, {"cross": {}} if intervention else None)
+        if reference is None:
+            reference = sleep
+        if sleep != reference or sleep["write"] != window["hippocampus_swr_cortical_write"]:
+            raise RuntimeError("unmatched SWR or sleep trajectory")
+        end = owner(runtime)
+        emit("wake", name=mode, fork=fork.entry, change=change, sleep=sleep, end=end)
+        if mode != "history":
+            measure(runtime, seen, ids, mode, emit)
+    if data_sha256(banks) != trace["digest"] or memory.snapshot()[1] != trace:
+        raise RuntimeError("an intervention changed the evidence bank")
+    return end
+
+
+def run(runtime, args, pin, emit):
+    core = runtime.core_organism
+    ids = list(range(VOCAB_SIZE))
+    core.spiking_language_loop.ensure_tokens(ids)
+    check_vocab(core, ids)
+    if core.eos_token_id != 50256 or set(core._id_to_token_raw) != set(ids):
+        raise RuntimeError("expected public BPE vocabulary")
+    cases = lessons(core)
+    initial = Snapshot(runtime)
+    emit("start", schema="flat.cycles.v1", owner=initial.entry, order=args.order,
+         seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
+         source=pin, cases=[asdict(q) for q in cases])
+    memory, past = TraceBank(), {}
+    seen, train, shared = [], [], []
+    previous = initial.entry
+    for i, family in enumerate(args.order):
+        fresh = [q for q in cases if q.family == family]
+        new = [q for q in fresh if q.split == "train"]
+        seen.extend(fresh)
+        train.extend(new)
+        hold = [q for q in seen if q.split == "heldout"]
+        aug = shared_context(train[:4], new)
+        shared.extend(aug)
+        if len({tuple(core.encode_text(q.prompt)) for q in shared+cases}) != len(shared)+len(cases):
+            raise RuntimeError("contaminated shared context")
+        if owner(runtime) != previous:
+            raise RuntimeError("lesson did not inherit the previous wake")
+        emit("lesson", family=family, entry=previous, shared=[asdict(q) for q in aug])
+        measure(runtime, fresh, ids, "baseline", emit)
+        teach(core, new, family, i*3, emit)
+        acquired, correct = monitor(runtime, new, ids, "acquired", emit)
+        errors = [q for q in new if q.key not in correct]
+        if errors:
+            correct.update(record(runtime, errors, ids, emit, acquired))
+        memory.add(new, correct, int(core.chemistry.tick))
+        for q in new:
+            past[q.key] = acquired[q.key]
+        emit("rest", samples=wait_for_sleep(core))
+        before, correct = monitor(runtime, train, ids, "pre", emit)
+        measure(runtime, hold, ids, "pre_hold", emit)
+        risks = {q.key: forgetting([past[q.key]], before[q.key], core.eos_token_id) for q in train}
+        # Only training errors / ties need a teacher path. Shared cues are
+        # labelled once when a family arrives and never enter the SWR ledger.
+        refresh = [q for q in train if q.key not in correct] + aug
+
+        def checked(stage, **data):
+            for key, rec in data["records"].items():
+                if key in before:
+                    onset = before[key]["full_rank"][0]
+                    if any(onset[k] != rec["positions"][0][k]
+                           for k in ("feature_sha256", "eventful", "target")):
+                        raise RuntimeError("unmatched teacher onset")
+            emit(stage, **data)
+
+        captured = record(runtime, refresh, ids, checked)
+        memory.add(train+aug, {**correct, **captured}, int(core.chemistry.tick))
+        previous = night(runtime, train, seen, ids, risks, memory, i == 2, emit)
+        awake, correct = monitor(runtime, train, ids, "history", emit)
+        measure(runtime, hold, ids, "history_hold", emit)
+        memory.add(train, correct, previous["tick"])
+        for q in train:
+            past[q.key] = reference([past[q.key], before[q.key], awake[q.key]], core.eos_token_id)
+        emit("carry", owner=owner(runtime), trace=memory.snapshot()[1])
+    advance(core, 600)
+    emit("delay", owner=owner(runtime), state=physiology(core))
+    measure(runtime, seen, ids, "late", emit)
+    if source() != pin:
+        raise RuntimeError("source changed")
+    initial.restore()
+    emit("complete", source=pin, restored=owner(runtime))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--assets", required=True, type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--order", choices=["".join(p) for p in permutations("ABC")], required=True)
+    parser.add_argument("--seed", type=int, default=1877)
+    args = parser.parse_args()
+    if not 0 <= args.seed < 2**32:
+        parser.error("invalid seed")
+    for name, digest in LOCAL_ASSET_SHA.items():
+        if hashlib.sha256((args.assets/"data/gpt2"/name).read_bytes()).hexdigest() != digest:
+            parser.error("unexpected tokenizer assets")
+    pin = source()
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    torch.set_num_threads(1)
+    start = time.monotonic()
+    with args.out.open("x", encoding="utf-8") as out:
+        def emit(stage, **data):
+            print(json.dumps(dict(stage=stage, seconds=time.monotonic()-start, **data),
+                             allow_nan=False, separators=(",", ":")), file=out, flush=True)
+
+        with ZiwagoOrganism(root=args.assets, workers=1, cpu_threads=1, seed=args.seed,
+                            auto_load_checkpoint=False, cortical_shape=(4, 256),
+                            speech_representation="coincidence") as runtime:
+            run(runtime, args, pin, emit)
+
+
+if __name__ == "__main__":
+    main()
