@@ -117,3 +117,35 @@ Updated verified ledger: 40 packages, 6332 native complete free observations,
 47860 physical eval ticks, 67086 train ticks, 12706 scored updates (includes
 actual120 GPU acquisition ticks before subsequent failure). No user-facing
 final until scheduled end.
+
+## 04:27 UTC additional checkpoint — native GPU acquisition and new limitations
+- [GPU salience repair](architecture-gpu-native-salience): actual post-imprint
+  CPU salience vs CUDA dense verified; move metadata with exact hashes and
+  allocate new salience on actual query device. Actual T4 completes 360
+  native train ticks/70 updates. [Full independently trained GPU panel](architecture-gpu-native-full-panel):
+  CPU-trained vs GPU-trained 16/16 decisions, recorded target ranks and
+  ticks match at4×256; both10/16 exact+EOS. W/dense hashes and 32/32 position
+  feature hashes differ; finite margin drift .23191, not bitwise parity.
+  This is actual native learning (unlike transfer-after-CPU acquisition).
+- [Fresh adaptive lexical-type × ACh](architecture-ach-lexical-type):
+  severe first-event admission regression: colored owners have 0/8 train
+  events, despite 16/16 source qualification. In neutral2237, 13/16
+  identical chosen cue pairs have different actual accessibility across
+  ACh states; color2237 high available10/10 exact but low0/16 events.
+  Second colored seed one heldout both pair only. No robust type/context
+  transfer: distinguish physiology and learned content. Direct pyr and
+  same-context rescue, moderate bracket, independent identity replication
+  and role-conditioned context tests queued.
+- [Same-owner distinct-pole retention](architecture-chronological-dedup):
+  all128 actual active queries source-qualified, no immediate chronology
+  improvement on acquired owner, second seed harmed despite all events.
+  [Online test](architecture-chronological-online) actual physical
+  training clocks384/owner and native free panels remain weak. Teacher
+  instrumentation used wrong call site (native components vs distribution);
+  direct train-support count is missing/unqualified, corrected repeat
+  prepared. Do not equate missing train observations with zero support.
+Verified aggregate at04:27: **45 packages, 7120 complete native free
+observations, 54435 evaluation ticks, 76593 train ticks, 14416 updates**.
+No new GPU sessions active; all local jobs terminal at this checkpoint.
+Next intermediate 8×512 matched actual CPU/GPU, fresh type/conditional
+physiology and source-qualified chronology probes.
