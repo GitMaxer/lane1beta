@@ -9,8 +9,12 @@ on:
       - tools/probes/frontier_bidirectional.py
       - tools/probes/frontier_bidirectional_panel.py
       - tests/test_frontier_bidirectional.py
-      - .github/workflows/frontier0333-native.yml
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      echo:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 74
     env:
+      PROBE_MODULE: ${{ inputs.echo && 'tools.probes.frontier_echo_native' || 'tools.probes.frontier_bidirectional_native' }}
       OMP_NUM_THREADS: "1"
       MKL_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
@@ -56,6 +61,9 @@ jobs:
           git rev-parse HEAD
       - name: Geometry, role-index and native receipt contracts
         run: python -m pytest -q tests/test_frontier_bidirectional.py tests/test_frontier_factor.py tests/test_frontier_sparse_events.py tests/test_frontier_role_index_contract.py tests/test_frontier_geometry_contract.py tests/test_frontier_geometry_audit.py tests/test_native_full_vocab_retention_probe.py tests/test_role_alignment.py
+      - name: Late ablation contracts
+        if: inputs.echo
+        run: python -m pytest -q tests/test_frontier_echo.py
       - name: Prepare isolated resource guard
         run: |
           mkdir -p frontier0333-evidence
@@ -88,14 +96,14 @@ jobs:
           curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/vocab.json -o vocab.json
           curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/merges.txt -o merges.txt
           printf '%s\n' '196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783  vocab.json' '1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5  merges.txt' | sha256sum --check
-      - name: Two curricula with full-vocabulary bidirectional retrieval
+      - name: Run isolated full-vocabulary study
         run: |
           set -o pipefail
-          python "$RUNNER_TEMP/frontier0333_guard.py" 3900 python -m tools.probes.frontier_bidirectional_native --assets "$RUNNER_TEMP/frontier0333-assets" --seed '${{ matrix.seed }}' 2>&1 | tee frontier0333-evidence/geometry.log
+          python "$RUNNER_TEMP/frontier0333_guard.py" 3900 python -m "$PROBE_MODULE" --assets "$RUNNER_TEMP/frontier0333-assets" --seed '${{ matrix.seed }}' 2>&1 | tee frontier0333-evidence/geometry.log
       - name: Upload aggregate evidence including negative results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: frontier0333-${{ matrix.seed }}-native-evidence
+          name: frontier0333-${{ matrix.seed }}-${{ inputs.echo && 'echo' || 'native' }}-evidence
           path: frontier0333-evidence/
           if-no-files-found: warn
