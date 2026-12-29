@@ -1,0 +1,469 @@
+{
+ "old_training": {
+  "examples": 4,
+  "source_bytes": 52,
+  "ticks": 40,
+  "seconds": 1.0401304099999606,
+  "eventless": 0,
+  "updates": {
+   "dendritic_pairs": 0,
+   "spiking_tokens": 8,
+   "ba44_connectors": 0,
+   "onset_pairs": 0,
+   "hippocampal_episodes": 2
+  },
+  "spikes": 1028,
+  "blocked": 0,
+  "status": {
+   "observed": 0,
+   "partially_trained": 2,
+   "fully_trained": 2
+  }
+ },
+ "candidate": {
+  "raw": "amber fox",
+  "level": "phrase",
+  "count": 24,
+  "gain": 4.470332129087395,
+  "saving": 182
+ },
+ "gate": {
+  "stages": {
+   "input": {
+    "within": [
+     0.7312323097431639,
+     0.7364873959292083
+    ],
+    "against": [
+     -0.06858731829528127,
+     0.07733871418632492,
+     0.3204898536642097
+    ],
+    "passes": false
+   },
+   "ca3": {
+    "within": [
+     0.9813067629253164,
+     0.9905211130872971
+    ],
+    "against": [
+     0.9952267030562387,
+     0.9906974722292781,
+     1.0
+    ],
+    "passes": false
+   },
+   "mesh": {
+    "within": [
+     0.9999158759099469,
+     0.9999992513583342
+    ],
+    "against": [
+     0.9995374968056542,
+     0.9993884065504619,
+     0.9933147931458529
+    ],
+    "passes": false
+   },
+   "decoder": {
+    "within": [
+     0.9778679248085114,
+     0.9802510836755257
+    ],
+    "against": [
+     0.9202574418661058,
+     0.9332866750823693,
+     0.9497103789148427
+    ],
+    "passes": true
+   }
+  },
+  "accepted": false,
+  "train_probes": [
+   {
+    "prompt": "amber fox",
+    "raw_hex": "",
+    "text": "",
+    "ids": [],
+    "finish": "learned_eos",
+    "ticks": 6,
+    "windows": [
+     [
+      4,
+      213,
+      133
+     ]
+    ]
+   },
+   {
+    "prompt": "silver fox",
+    "raw_hex": "",
+    "text": "",
+    "ids": [],
+    "finish": "learned_eos",
+    "ticks": 6,
+    "windows": [
+     [
+      4,
+      212,
+      133
+     ]
+    ]
+   },
+   {
+    "prompt": "see amber fox",
+    "raw_hex": "",
+    "text": "",
+    "ids": [],
+    "finish": "learned_eos",
+    "ticks": 6,
+    "windows": [
+     [
+      4,
+      213,
+      133
+     ]
+    ]
+   },
+   {
+    "prompt": "see silver fox",
+    "raw_hex": "",
+    "text": "",
+    "ids": [],
+    "finish": "learned_eos",
+    "ticks": 6,
+    "windows": [
+     [
+      4,
+      212,
+      133
+     ]
+    ]
+   },
+   {
+    "prompt": "not see amber fox",
+    "raw_hex": "",
+    "text": "",
+    "ids": [],
+    "finish": "learned_eos",
+    "ticks": 6,
+    "windows": [
+     [
+      4,
+      213,
+      133
+     ]
+    ]
+   },
+   {
+    "prompt": "not see silver fox",
+    "raw_hex": "",
+    "text": "",
+    "ids": [],
+    "finish": "learned_eos",
+    "ticks": 6,
+    "windows": [
+     [
+      4,
+      207,
+      133
+     ]
+    ]
+   }
+  ]
+ },
+ "before": [
+  {
+   "prompt": "amber fox",
+   "raw_hex": "",
+   "text": "",
+   "ids": [],
+   "finish": "learned_eos",
+   "ticks": 6,
+   "windows": [
+    [
+     4,
+     213,
+     133
+    ]
+   ],
+   "target": "red",
+   "exact": false,
+   "first_rank": 2,
+   "first_margin": -0.12396669387817383
+  },
+  {
+   "prompt": "silver fox",
+   "raw_hex": "",
+   "text": "",
+   "ids": [],
+   "finish": "learned_eos",
+   "ticks": 6,
+   "windows": [
+    [
+     4,
+     212,
+     133
+    ]
+   ],
+   "target": "blue",
+   "exact": false,
+   "first_rank": 2,
+   "first_margin": -0.051003098487854004
+  }
+ ],
+ "before_state": {
+  "clock": 40,
+  "mapping": "7e46f27636e006910877c63f5c2993f36a620e0694f9e6afe517ac0ed5b42083",
+  "codec": "4f2cc4fcfa1198ce76192d6ccc9c37aee1e98f9ab492e9db9999295b6b430381",
+  "projector": "12b66ac10dc2f87954e84c7d010b13dc0e8a0253df4f65b00862cb97209f1e03",
+  "columns": "e1648d7ddeda7614f1084c51f9a8e068f001bf0d8a0bfa2bfa19b2e9c7a029f7"
+ },
+ "routes": [
+  {
+   "prompt": "amber fox",
+   "old": [
+    300,
+    32,
+    306
+   ],
+   "new": [
+    384
+   ]
+  },
+  {
+   "prompt": "silver fox",
+   "old": [
+    380
+   ],
+   "new": [
+    380
+   ]
+  }
+ ],
+ "forced_state": {
+  "clock": 40,
+  "mapping": "b3d8142659ff028ef9cda1ae451806f17be00d91657d82f5f8a22682193020db",
+  "codec": "0bbd791f9d8ad1332ed86896f780b712102d7bd5fccd9a8f89fe435a9ac01510",
+  "projector": "8a4114cf12b23da2c3f8ca1a3541c840a031bd5df73b07abc83987e40c48b5c8",
+  "columns": "ede1932574db95b61905e1701ed3ca2dabf0ce60b964bcef01d716e454279065"
+ },
+ "max_old_column_drift": 0.16161546111106873,
+ "forced": [
+  {
+   "prompt": "amber fox",
+   "raw_hex": "",
+   "text": "",
+   "ids": [],
+   "finish": "learned_eos",
+   "ticks": 6,
+   "windows": [
+    [
+     4,
+     207,
+     133
+    ]
+   ],
+   "target": "red",
+   "exact": false,
+   "first_rank": 3,
+   "first_margin": -0.14290857315063477
+  },
+  {
+   "prompt": "silver fox",
+   "raw_hex": "626c7565",
+   "text": "blue",
+   "ids": [
+    17585
+   ],
+   "finish": "learned_eos",
+   "ticks": 10,
+   "windows": [
+    [
+     4,
+     212,
+     133
+    ],
+    [
+     4,
+     163,
+     75
+    ]
+   ],
+   "target": "blue",
+   "exact": true,
+   "first_rank": 1,
+   "first_margin": 0.18101000785827637
+  }
+ ],
+ "new_training": {
+  "examples": 2,
+  "source_bytes": 29,
+  "ticks": 20,
+  "seconds": 0.4783497130000569,
+  "eventless": 0,
+  "updates": {
+   "dendritic_pairs": 0,
+   "spiking_tokens": 4,
+   "ba44_connectors": 0,
+   "onset_pairs": 0,
+   "hippocampal_episodes": 2
+  },
+  "spikes": 353,
+  "blocked": 0,
+  "status": {
+   "observed": 0,
+   "partially_trained": 0,
+   "fully_trained": 2
+  }
+ },
+ "after_new": [
+  {
+   "prompt": "amber fox",
+   "raw_hex": "",
+   "text": "",
+   "ids": [],
+   "finish": "learned_eos",
+   "ticks": 6,
+   "windows": [
+    [
+     4,
+     155,
+     74
+    ]
+   ],
+   "target": "red",
+   "exact": false,
+   "first_rank": 3,
+   "first_margin": -0.3001405596733093
+  },
+  {
+   "prompt": "silver fox",
+   "raw_hex": "",
+   "text": "",
+   "ids": [],
+   "finish": "learned_eos",
+   "ticks": 6,
+   "windows": [
+    [
+     4,
+     155,
+     73
+    ]
+   ],
+   "target": "blue",
+   "exact": false,
+   "first_rank": 2,
+   "first_margin": -0.008320808410644531
+  }
+ ],
+ "new_recall": [
+  {
+   "prompt": "winter rain",
+   "raw_hex": "",
+   "text": "",
+   "ids": [],
+   "finish": "learned_eos",
+   "ticks": 6,
+   "windows": [
+    [
+     4,
+     155,
+     73
+    ]
+   ],
+   "target": "red",
+   "exact": false,
+   "first_rank": 2,
+   "first_margin": -0.31703221797943115
+  },
+  {
+   "prompt": "summer rain",
+   "raw_hex": "",
+   "text": "",
+   "ids": [],
+   "finish": "learned_eos",
+   "ticks": 6,
+   "windows": [
+    [
+     4,
+     155,
+     73
+    ]
+   ],
+   "target": "blue",
+   "exact": false,
+   "first_rank": 2,
+   "first_margin": -0.09607362747192383
+  }
+ ],
+ "restored_state": {
+  "clock": 40,
+  "mapping": "7e46f27636e006910877c63f5c2993f36a620e0694f9e6afe517ac0ed5b42083",
+  "codec": "4f2cc4fcfa1198ce76192d6ccc9c37aee1e98f9ab492e9db9999295b6b430381",
+  "projector": "12b66ac10dc2f87954e84c7d010b13dc0e8a0253df4f65b00862cb97209f1e03",
+  "columns": "e1648d7ddeda7614f1084c51f9a8e068f001bf0d8a0bfa2bfa19b2e9c7a029f7"
+ },
+ "control_training": {
+  "examples": 2,
+  "source_bytes": 29,
+  "ticks": 20,
+  "seconds": 0.46967056000005414,
+  "eventless": 0,
+  "updates": {
+   "dendritic_pairs": 0,
+   "spiking_tokens": 4,
+   "ba44_connectors": 0,
+   "onset_pairs": 0,
+   "hippocampal_episodes": 2
+  },
+  "spikes": 353,
+  "blocked": 0,
+  "status": {
+   "observed": 0,
+   "partially_trained": 0,
+   "fully_trained": 2
+  }
+ },
+ "control": [
+  {
+   "prompt": "amber fox",
+   "raw_hex": "",
+   "text": "",
+   "ids": [],
+   "finish": "learned_eos",
+   "ticks": 6,
+   "windows": [
+    [
+     4,
+     155,
+     73
+    ]
+   ],
+   "target": "red",
+   "exact": false,
+   "first_rank": 2,
+   "first_margin": -0.35284423828125
+  },
+  {
+   "prompt": "silver fox",
+   "raw_hex": "",
+   "text": "",
+   "ids": [],
+   "finish": "learned_eos",
+   "ticks": 6,
+   "windows": [
+    [
+     4,
+     155,
+     73
+    ]
+   ],
+   "target": "blue",
+   "exact": false,
+   "first_rank": 2,
+   "first_margin": -0.22820591926574707
+  }
+ ],
+ "seed": 71
+}

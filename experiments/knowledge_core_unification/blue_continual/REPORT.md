@@ -1,0 +1,26 @@
+# Blue03A/B/C — source authority, relational geometry and continual learning
+## Native result, seed3013
+Replayed strict A24 (Blue02 identity queries) and prospectively trained B96 new badge-property lessons on the **same observed person + role**. B labels are arbitrary balanced learned color values, not in raw input; code depends on identity once facet is known. Each six-arm owner receives 96 A + 96 B lessons and 1920 native physical train ticks. All A24 gates passed. Exact paired initial full-native anchor; A train states match across scope strategies within each transport mode. No B heldout update, no master checkpoint, no outside W fit, no replay, no default/main/shared changes.
+
+| Scope and physical geometry | Context transport | Final A24 retained | Final B24 learned | Held A8/B8 | Both A/B exact for same case (24 pairs) |
+|---|---|---:|---:|---:|---:|
+| Original same stable role key | OFF | 0 | 24 | 0/8, 8/8 | 0 |
+| Original same stable role key | True | 0 | 24 | 0/8, 8/8 | 0 |
+| Separate observed facet key, unchanged anchor arithmetic | OFF | 0 | 24 | 0/8, 8/8 | 0 |
+| Separate observed facet key, unchanged anchor arithmetic | True | 0 | 24 | 0/8, 8/8 | 0 |
+| Separate facet key + orthogonal relation binding | OFF | 9 | 24 | 3/8, 8/8 | 9 |
+| Separate facet key + orthogonal relation binding | True | **20** | **20** | **6/8, 6/8** | **17** |
+
+All are actual free full GPT-2 BPE vocabulary name/color + natural learned EOS (not forced-prefix text). 1152 genuine lessons, 11520 native train ticks, 2053 actual scored SLL updates, 594 native free evaluations, 4652 native evaluation ticks. Six independent fresh processes completed; guards exited 0. Retention and acquisition remain below the joint strict A24/B24 gate in every arm. One seed, not yet independent replication or evidence of true context necessity within the same facet.
+
+## Causal distinctions
+- Same source key: 8 rows, all 96 B writes merge into A rows and make previously unique native traces ambiguous. Context OFF gives **24/24 A vs B matched cases physically identical first presented tensors, features and full score vectors**; every old A query is eventful but chooses B's learned answer. True transport separates all 24/24 physical first distributions yet A still 0/24. Context movement by itself cannot preserve learned knowledge.
+- Source-key-only facet: 16 rows (8 new B), no cross-scope merges, all A and B traces unique, actual matching row and apical available 48/48. Physical first features and full scores differ between A/B on all 24 case pairs; **still A0/B24** in both transport modes. Correct source routing/trace is not the same as robust learned readout; merely adding a categorical key does not solve forgetting.
+- Relational binding: fixed 90° orthogonal paired-coordinate map within existing 24D role block applies only to badge facet. A uses unchanged address, .0625-rad bounded context residual unchanged. No target ID enters classification, write admission or geometry. Physical typed facet plus true context gives best joint score (40/48), at cost of four B availability failures vs facet OFF. In best arm 23/24 old A first events, 20/24 correct; 20/24 B first events and all 20 classified correctly with natural EOS. All 48 source-row/unique apical receipts were correct. At least one A error is availability, remaining three are eventful first errors; B errors are eventless at first distribution. Do not equate loss/silence with wrong class selection. Typed geometry helps markedly at this seed without adding learning budget, but a decoder/physiology retention problem remains. 
+- Native teacher-credit receipts include genuine correct prefix STOP during training; held-out free generation EOS is actual decoder decision. No held-out forced teacher-prefix test. Negative source authority refused in every arm, no execution claim from free text answers. All final observations restore exact owner state.
+
+## Architectural implication
+Separate three mechanisms: **source authority and typed relation identity; geometry of the relation-bound address; context-dependent physical input**. A stable identity address should be reusable, relation facets bind independently and should not simply consume separate tiny subspaces; physical context should preserve controlled variation without destroying event availability. Blue02 showed context residual compatible with learning; these six arms show the extra orthogonal relation binding is necessary for the observed retention gain above key separation and small context transport alone. This is not a general claim of necessity beyond this fixture.
+
+## Evidence/reproduction
+Exact source runtime 87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71, same public tokenizer and helper pins as Blue02. A/B baseline run.py here, candidate and scope-only in ../blue_facet/run.py and run_key.py, pre-registered code commit bbc8c8e19924966cfdc81d3f3c97262363cf3ad1. Actual raw JSONL per arm compressed; audit.py verifies full scores, tensor receipt bytes, source/teacher and write/trace lineage, actual context→native presentation, same initial anchor and evaluation rollback. Compare independent seed/other identities and matched read-time/W crossover before recommending integration. True intra-facet contextual task separately under Blue03H. 

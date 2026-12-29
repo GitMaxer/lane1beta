@@ -1,0 +1,116 @@
+AMNL research pilot — status: NOT ACCEPTED, no Flat integration
+Base: GitMaxer/lane1beta main 3d230e2ccb419d8a165e19933b7151db8dc1cfb9
+
+1. Research question and prior evidence
+Test whether lexical segmentation designed around actual Flat dynamics improves
+native learning and retention compared with equal-budget alternatives. Token
+compression alone is not evidence of this: Schmidt et al. found minimum-token
+segmentation did not guarantee improved downstream outcomes
+(https://arxiv.org/abs/2402.18376). Bostrom and Durrett compared Unigram and
+BPE in transformer masked LMs, not Flat
+(https://aclanthology.org/2020.findings-emnlp.414/). SPEAK investigates
+entropy-conditioned tokenizer state with spiking neurons in LMs, not this
+organism (https://aclanthology.org/2026.acl-long.451/). Mundra et al. study
+embedding initialization during vocabulary expansion in RoBERTa and LLaMA 2;
+this does not establish a safe migration for Flat
+(https://aclanthology.org/2024.conll-1.8/).
+
+2. Current state and limits
+The sidecar stores an append-only byte alphabet and composites with immutable
+IDs and earlier-ID decompositions. Exact bytes, including non-UTF-8, round-trip.
+It supports byte and greedy composite segmentation and a measured-evidence
+admission function. Arbitrary substrings are candidates, not identified
+morphemes; there is no trained boundary controller or physical learning rule.
+The 0.8 stability threshold is a placeholder for experiments, not calibrated.
+Selection by frequency in amnl_smoke.py is a deliberately weaker ablation;
+it never invents or passes physical evidence. Greedy encoding scans all units
+and candidate mining is bounded but not scalable. Normalization is never
+applied. There is no model-facing adapter, no role or answer metadata and no
+claim of new knowledge, protected representations or saved physical ticks.
+
+Flat uses GPT-2 assets and digest (ziwago/app/tokenizer.py;
+ziwago/organism/flat.py), EOS 50256, VSA codes and SLL token mappings. Sidecar
+IDs 0.. are a separate namespace and cannot be passed to Flat. In particular,
+byte decomposition does not imply compatible native VSA codes, trajectories,
+or embeddings. Stable old IDs ensure old stream decodability, not that new
+segmentation leaves old recollections or behavior unchanged. No checkpoint is
+loaded or modified. Snapshots must be paired with exact Flat state, vocabulary
+mapping and code revision; reject mismatches, restore all atomically on failure.
+
+3. Controlled experiment design — proposed, not executed
+Freeze a written manifest before the reserve evaluation: source license,
+document bytes and hashes, languages, deduplication and grouped document/entity/
+template splits, dataset sizes, seeds, hardware, software, stop rules, budgets,
+confidence intervals, acceptance bounds, and all hyperparameter selection.
+Keep corpus, candidate discovery, thresholds, trace statistics and mapping fit
+strictly train-only. Dev may select hyperparameters, reserve is touched once.
+Keep fresh names, edit-distance neighbors, numbers, negations, punctuation,
+Unicode normalization variants, unseen constructions and paraphrases in the
+heldout suite. Split near-duplicate families and record their coverage.
+
+Arms: (A) actual existing GPT-2 BPE; (B) trained byte BPE; (C) raw bytes;
+(D) byte-fallback Unigram with normalization disabled; (E) AMNL. B/D/E train
+on the identical training text with matched total vocabulary including byte
+symbols and special IDs. GPT-2 has its fixed 50,257 size: report it separately
+and repeat B/D/E at that capacity where feasible. Report actual vocabulary,
+model/adapter parameters and memory; also compare matched total memory/compute.
+Train each from comparable initial state under multiple predeclared paired
+seeds; do not compare a pretrained GPT-2 native checkpoint to random new arms
+as if initial competence were identical. Also include unchanged-checkpoint
+and byte-decomposition controls and frequency-only vs evidence-gated AMNL.
+Two distinct regimes: same input source bytes and training presentations; and
+same full measured compute budget (actual ticks, wall time, energy if available,
+preprocessing/training/inference costs). Specify how each arm spends the budget,
+including resets, eventless windows and recovery ticks. Record actual bytes seen;
+do not equate tick count and token count. Report quality-vs-cost curves.
+
+Each arm must deliver identical original bytes through a tested adapter and
+resolve EOS/special IDs, VSA projections, CA3 addresses, SLL output columns,
+input/output decoding and snapshot versioning, without injecting target labels,
+answers or external semantic role labels. Adaptive candidates must be evaluated
+in shadow using train-only evidence; activation and migration are a separate
+experiment. Establish mapping and replay vs compositional initialization as
+explicit ablations, with transaction rollback and old/new state digests. Never
+modify the protected master checkpoint.
+
+4. Measurements and denominators
+At common byte-aligned spans and matched time windows capture: input VSA code,
+CA3 retrieval and activity, Mesh event state and SLL decoder features/logits.
+Exact collisions: distinct source byte spans with identical representation /
+all distinct eligible pairs. Near collisions: predeclared fixed cosine or
+Jaccard threshold; report full similarity distributions, negatives matched for
+length and frequency, zero/silent states separately, no-event counts and stage
+coverage. A pair with missing activity is missing, never a successful separation.
+Use same/different lexical identity across different contexts and neighbors;
+identity retrieval top-1 and hard-negative confusion with per-family counts.
+
+Use teacher-forced continuation measured on identical source bytes (bits per
+byte only if the byte-string probability properly sums alternative tokenization
+paths; otherwise label the fixed segmentation score), exact byte reconstruction,
+native task acquisition and raw autonomous generations without answer hints;
+show raw outputs, all failures, EOS and truncation. For retention measure
+paired old-task performance before and after each expansion, followed by new
+learning and a second old-task probe; include no-expansion/time controls.
+Log token counts, vocabulary bytes, peak RAM/VRAM, initialization and total
+time, physical chemistry clock delta, actual event frames, recovery windows,
+spikes and unobserved zones. Provide numerator, denominator and confidence
+interval for each metric; pair seed and case, use bootstrap by document family.
+
+5. Suggested decision gates
+Before accessing reserve data, agree numerical non-inferiority bounds for exact
+identity, negation, numbers, old-task retention, native loss and generation;
+and a minimum practically useful gain in at least one measured end-to-end
+cost or quality endpoint. Require 100% byte round-trip in all evaluated cases,
+unchanged old ID meanings, validated rollback and disjoint reserve, no silent
+failures, and confidence intervals satisfying the registered bounds. A smaller
+token count, lexical round-trip, synthetic experiment, or surrogate alone is
+insufficient. Any failure or unmeasurable endpoint blocks acceptance into main.
+
+6. Executed smoke only
+python tests/test_amnl_lexicon.py -> 7 passed on this environment.
+python tools/probes/amnl_smoke.py -> 2 synthetic training and 2 heldout
+documents, 68 heldout bytes; byte arm 68 tokens, frequency-only sidecar 39;
+both round-tripped 2/2; vocabulary 280. One local run measured roughly 7 us vs
+78 us respectively; such tiny timings are noisy and not a performance result.
+These are not GPT-2/BPE/Unigram comparisons, Flat ticks, CA3/Mesh collisions,
+learning, generation, generalization, memory retention, or evidence of benefit.
