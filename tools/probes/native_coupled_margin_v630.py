@@ -23,7 +23,8 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full"):
+    if retention_scope_test and (not retain_b4 or retention_order_test or retention_evidence_test):raise ValueError("scope retention requires isolated B4 fork")
     if retention_evidence_test and (not retain_b4 or retention_order_test):raise ValueError("evidence test requires a separate B4 retention fork")
     if retention_order_test and not retain_b4:raise ValueError("ordering requires B4 retention")
     if retain_b4 and (not crossover_only or not slab or crossover_variant!="scoped" or role_switch is None):
@@ -40,7 +41,13 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     extra=[(key+"-wide-"+str(i),replace(f,prompt=form.format(n=f.key[0]))) for key,f in canonical for i,form in enumerate(forms)]
     u_train,u_held=refusal_inventory(fresh) if refusal_sets is None else refusal_sets
     held={tuple(core.encode_text(c.prompt)) for c in Aheld+Bheld+u_held}
-    all_train={tuple(core.encode_text(p)) for p in [f.prompt for _,f in list(train_A)+extra]+[f.prompt for f in Bfacts]+list(u_train)}
+    scope_B=[]
+    if retention_scope_test:
+        for i,(f,(_,a)) in enumerate(zip(Bfacts,canonical,strict=True)):
+            n=f.key[0];m=a.key[0]
+            scope_B.extend(((n+"-source-alt",replace(f,prompt=f"Element {n}: state its chemical symbol.")),
+                            (n+"-source-scope",replace(f,prompt=f"Please give the symbol for element {n}; mention the mass of element {m}."))))
+    all_train={tuple(core.encode_text(p)) for p in [f.prompt for _,f in list(train_A)+extra+scope_B]+[f.prompt for f in Bfacts]+list(u_train)}
     if held&all_train:raise RuntimeError("training/heldout overlap")
     if crossover_variant=="scoped":
         from collections import Counter
@@ -76,7 +83,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     state["coupled_protocol"]=dict(anchor=anchor,source_pin=mem,weight_pins=weights,prompts=prompts,
         selected_dose=selected,candidates=candidates,search_physical_ticks=sum(v["physical_ticks"] for v in candidates.values()),
         target_used_for_choice=False,heldout_used_for_choice=False,actual_training_visits=[len(Bpairs)]*4+[len(mixed)],
-        fresh_source_inventory=fresh,blends=blends,source_radius_cap=1.25,reference="exact_wide_score",preview_mode=preview_mode)
+        fresh_source_inventory=fresh,blends=blends,source_radius_cap=1.25,reference="exact_wide_score",preview_mode=preview_mode,transaction_mode=transaction_mode)
     state["coupled_arms"]={};save()
     if selected is None:
         state["coupled_protocol"]["status"]="held_no_event_admission";restore_storage()
@@ -168,7 +175,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             x=wide if Z is None else torch.cat([wide,Z],dim=0)
             y=yt if zy is None else torch.cat([yt,zy],dim=0)
             return scoped_coupled_projector(loop,core.eos_token_id,features=x,targets=y,reference_features=wide,
-                source_norms=norms,summary=summary,blend=blend,direction_policy="slab" if name=="slab_1" else "raw",preview_mode=preview_mode)
+                source_norms=norms,summary=summary,blend=blend,direction_policy="slab" if name=="slab_1" else "raw",preview_mode=preview_mode,transaction_mode=transaction_mode)
         bsum={};waves=[]
         with scope(bsum) as rec:
             for _ in range(4):waves.append(wave(Bpairs))
@@ -181,6 +188,11 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
         W4=loop.w_projector.detach().clone();summary={}
         if retain_b4:
             ZB,zyB,row["B4_source_trace"]=capture([(f.key[0]+"-source",f) for f in Bfacts],f"{name}-B4-B")
+            if retention_scope_test:
+                c0=role_switch("scoped")
+                try:ZS,zsY,row["B4_scope_source_trace"]=capture(scope_B,f"{name}-B4-Bscope")
+                finally:c1=role_switch("original")
+                row["B4_scope_source_trace"]["role_counts"]={k:c1[k]-c0.get(k,0) for k in c1 if c1[k]!=c0.get(k,0)}
             b4snapshot=core.export_runtime_state();b4pin=data_sha256(b4snapshot)
             b4anchor=digest(core);b4weights=weight_pins(core);b4mem=memory_pin(core)
             row["B4_retention_protocol"]=dict(anchor=b4anchor,snapshot_sha=b4pin,weights=b4weights,source=b4mem,
@@ -194,6 +206,19 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             row["B4_retention_protocol"]["source_rows"]=len(ZB)
             row["B4_retention_protocol"]["source_positive_role_rows"]=int((floorB.role_floor>0).sum())
             row["B4_retention_protocol"]["source_positive_content_rows"]=int(((floorB.content_floor>0)&floorB.cont).sum())
+            if retention_scope_test:
+                if ZS is None:
+                    row["status"]="held_no_scope_rows";restore();row["anchor_restored"]=True;save();continue
+                floorS=CoupledMarginGuard(W4,ZS,zsY,loop.token_to_col[core.eos_token_id])
+                row["B4_retention_protocol"]["scope_source_prompt_inventory"]=[f.prompt for _,f in scope_B]
+                row["B4_retention_protocol"]["scope_source_floor_sha"]=data_sha256((floorS.content_floor,floorS.role_floor))
+                row["B4_retention_protocol"]["scope_source_rows"]=len(ZS)
+                row["B4_retention_protocol"]["scope_positive_content_rows"]=int(((floorS.content_floor>0)&floorS.cont).sum())
+                row["B4_retention_protocol"]["scope_positive_role_rows"]=int((floorS.role_floor>0).sum())
+                def scope_B_floor_audit(require=False):
+                    c,r=floorS._shortfalls(floorS._table(loop.w_projector))
+                    if require and max(c,r)>floorS.tol:raise RuntimeError("role-conditioned B source floor lost")
+                    return dict(content_shortfall=c,role_shortfall=r)
             def restore_B4():
                 core.load_runtime_state(b4snapshot,remove_missing_attributes=True)
                 if (digest(core)!=b4anchor or data_sha256(b4snapshot)!=b4pin or
@@ -206,6 +231,27 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             save()
         if Z is None:
             row["status"]="held_no_dynamic_rows"
+        elif retention_scope_test:
+            row["B4_retention_protocol"]["scope_test"]=True
+            for variant in ("canonical","scope"):
+                restore_B4();ss={}
+                counts0=role_switch("evidence_training")
+                try:
+                    X=torch.cat([Z,ZB,ZS]) if variant=="scope" else torch.cat([Z,ZB])
+                    Y=torch.cat([zy,zyB,zsY]) if variant=="scope" else torch.cat([zy,zyB])
+                    with scope(ss,X,Y) as rec:r=wave(ab_mixed+Upairs);rr=list(rec)
+                finally:counts1=role_switch("original")
+                name2="mixed_"+variant
+                row[name2]=dict(result=evaluate_all(),replay=[r],local_receipts=rr,certificate=ss,
+                    audit=audit(rr,W4),original_floor=floor_audit(),
+                    original_score_drift=full_score_drift(wide,loop.w_projector,W0),
+                    final_W_sha256=data_sha256(loop.w_projector),B4_source_floor=source_B_floor_audit(require=True),
+                    B4_scope_floor=scope_B_floor_audit(require=variant=="scope"),
+                    training_evidence_counts={k:v-counts0.get(k,0) for k,v in counts1.items() if k.startswith("epistemic_") and v!=counts0.get(k,0)})
+                row[name2]["role_crossover"]=role_crossover(row[name2]["result"])
+                row[name2]["evidence_crossover"]=role_crossover(row[name2]["result"],"evidence")
+                restore_B4();row[name2]["B4_anchor_restored"]=True;save()
+            row["status"]="complete"
         elif retention_evidence_test:
             row["B4_retention_protocol"]["evidence_test"]=True
             for variant in ("stock","cue"):

@@ -101,15 +101,18 @@ def coupled_local_delta(weights,read,scores,target,eos,*,gain,anchor_norms,guard
                           score_slope=float(xd@d),direction_policy=direction_policy)
         if selection is not None:
             rollback_cols={c:weights[:,c].clone() for c in coefs}
-            rollback_scores=guard.scores
+            rollback_checkpoint=guard.score_checkpoint(coefs) if hasattr(guard,"score_checkpoint") else None
+            rollback_scores=guard.scores if rollback_checkpoint is None else None
             rollback_counts=(guard.writes,guard.transactions)
         receipt=guard.apply(weights,{c:v*d for c,v in coefs.items()},radii)
         if selection is not None:
             expected=selection["preview"][selection["chosen"]]
             if abs(expected["scale"]-receipt["scale"])>1e-10 or abs(expected["rounded_delta_norm"]-receipt["actual_delta_norm"])>1e-6:
                 for c,old in rollback_cols.items():weights[:,c].copy_(old)
-                guard.scores=rollback_scores
-                guard.writes,guard.transactions=rollback_counts
+                if rollback_checkpoint is not None:guard.restore_score_checkpoint(weights,rollback_checkpoint)
+                else:
+                    guard.scores=rollback_scores
+                    guard.writes,guard.transactions=rollback_counts
                 raise RuntimeError("slab preview/rounded write divergence")
     else:
         receipt=dict(columns=[],requested_columns=[],scale=0.,margin_scale=1.,norm_scale=1.,
@@ -138,7 +141,7 @@ def coupled_local_delta(weights,read,scores,target,eos,*,gain,anchor_norms,guard
 
 @contextmanager
 def scoped_coupled_projector(loop,eos_token_id,*,features,targets,reference_features=None,
-                             source_norms,summary,cap=1.25,blend=1.,content_margin=.1,stop_margin=.1,direction_policy="raw",preview_mode="full"):
+                             source_norms,summary,cap=1.25,blend=1.,content_margin=.1,stop_margin=.1,direction_policy="raw",preview_mode="full",transaction_mode="full"):
     """Own only the native _update_projector call for actual/latest predictions."""
     if eos_token_id not in loop.token_to_col or len(loop.token_ids)!=len(loop.token_to_col):
         raise ValueError("registered full vocabulary required")
@@ -149,7 +152,12 @@ def scoped_coupled_projector(loop,eos_token_id,*,features,targets,reference_feat
     norms=source_norms.detach().clone().cpu()
     if norms.shape!=(len(ids),):raise ValueError("source norm shape mismatch")
     q=reference_basis((features if reference_features is None else reference_features).to(weights.device))
-    guard=CoupledMarginGuard(weights,features,targets,eos)
+    if transaction_mode=="compact":
+        if preview_mode!="exact_summary":raise ValueError("compact transaction requires exact summary")
+        from .native_compact_margin_transaction import CompactMarginTransaction
+        guard=CompactMarginTransaction(weights,features,targets,eos)
+    elif transaction_mode=="full":guard=CoupledMarginGuard(weights,features,targets,eos)
+    else:raise ValueError("unapproved score transaction mode")
     guard_q=reference_basis(guard.x) if direction_policy=="slab" else None
     original_learn=sl.SpikingLanguageLoop.learn;original_update=sl._update_projector
     rows=[];active=None

@@ -44,3 +44,23 @@ def test_foreign_touch_and_whole_table_check():
     with pytest.raises(RuntimeError):g.apply(W,{2:torch.zeros(3)},{2:5.})
     assert torch.equal(s,g.scores)
     with pytest.raises(RuntimeError):g.check(W)
+
+def test_native_preview_mismatch_restores_compact_cache_and_W(monkeypatch):
+    from tools.probes.deep_research.native_coupled_margin_projector import coupled_local_delta,reference_basis
+    from tools.probes.deep_research import native_margin_slab_candidate as candidate
+    w=torch.tensor([[.3,.2,-.7,.1],[0.,0.,0.,0.],[0.,0.,0.,0.]],dtype=torch.float64)
+    wide=torch.tensor([[1.,0.,0.]],dtype=w.dtype)
+    X=torch.cat([wide,torch.tensor([[0.,1.,0.]],dtype=w.dtype)])
+    g=CompactMarginTransaction(w,X,torch.tensor([0,0]),3)
+    read=torch.tensor([1.,2.,1.],dtype=w.dtype);q=reference_basis(wide)
+    old=w.clone();scores=g.scores.clone()
+    original=candidate.select_slab_candidate
+    def false_preview(*args,**kw):
+        d,r=original(*args,**kw)
+        r["preview"][r["chosen"]]["scale"]+=.01
+        return d,r
+    monkeypatch.setattr(candidate,"select_slab_candidate",false_preview)
+    with pytest.raises(RuntimeError,match="preview/rounded"):
+        coupled_local_delta(w,read,read@w,2,3,gain=.2,anchor_norms=w.norm(dim=0).clamp_min(.1),
+                            guard=g,q=q,direction_policy="slab",preview_mode="exact_summary")
+    assert torch.equal(w,old) and torch.equal(g.scores,scores) and g.check(w)["transactions"]==0
