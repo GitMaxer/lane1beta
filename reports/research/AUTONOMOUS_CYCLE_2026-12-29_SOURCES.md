@@ -1,0 +1,81 @@
+# Реестр источников автономного цикла 29 декабря 2026
+
+База 381f960bfdb0d8831f33953f9edba8ff7b1faa08, последний результативный коммит ef504195ace33db0ae97b49610599d598c1cf941. **61 разных внешних URL**, впервые добавленных в Markdown-отчёты цикла относительно базы. Это не число уникальных научных статей: ссылки на код, препринт и финальную публикацию могут относиться к одной работе. Источники используются как обоснование гипотез и сравнений; внешние модели не объявляются воспроизведёнными. Сопоставление с реализацией и отрицательными результатами — в [хронологии](AUTONOMOUS_CYCLE_2026-12-29.md) и [карте интеграции](AUTONOMOUS_CYCLE_2026-12-29_INTEGRATION_MATRIX.md).
+
+Метод: git diff --unified=0 от базового до указанного результативного коммита, только добавленные строки Markdown под reports/research; извлечены точные http(s)-URL, исключены собственный GitHub-проект и ChatGPT. Индекс отражает задокументированные ссылки, не весь поисковый вывод. Категории по адресу публикации, не гарантия peer review.
+
+## Исследовательские лаборатории / tech giants (2)
+
+- [https://ai.meta.com/research/publications/gradient-episodic-memory-for-continual-learning/](https://ai.meta.com/research/publications/gradient-episodic-memory-for-continual-learning/) — [NEXT_RESEARCH.md](native_coupled_margin_v630/NEXT_RESEARCH.md)
+- [https://research.ibm.com/publications/a-survey-on-hyperdimensional-computing-aka-vector-symbolic-architectures-part-ii-applications-cognitive-models-and-challenges](https://research.ibm.com/publications/a-survey-on-hyperdimensional-computing-aka-vector-symbolic-architectures-part-ii-applications-cognitive-models-and-challenges) — [native_role_context_v632](native_role_context_v632/README.md)
+
+## Научные публикации, архивы журналов и конференций (45)
+
+- [https://aclanthology.org/2020.emnlp-main.731/](https://aclanthology.org/2020.emnlp-main.731/) — [native_role_scope_contrast_v636](native_role_scope_contrast_v636/README.md)
+- [https://aclanthology.org/2020.findings-emnlp.117/](https://aclanthology.org/2020.findings-emnlp.117/) — [native_role_scope_contrast_v636](native_role_scope_contrast_v636/README.md)
+- [https://aclanthology.org/2023.acl-short.154/](https://aclanthology.org/2023.acl-short.154/) — [FOLLOWUP_RESEARCH.md](native_scope_role_crossover_v639/FOLLOWUP_RESEARCH.md)
+- [https://aclanthology.org/2024.eacl-long.139/](https://aclanthology.org/2024.eacl-long.139/) — [FOLLOWUP_RESEARCH.md](native_scope_role_crossover_v639/FOLLOWUP_RESEARCH.md)
+- [https://aclanthology.org/2024.eacl-long.71/](https://aclanthology.org/2024.eacl-long.71/) — [RESEARCH_NOTES.md](native_form_replay_v632/RESEARCH_NOTES.md)
+- [https://aclanthology.org/2024.lrec-main.348/](https://aclanthology.org/2024.lrec-main.348/) — [RESEARCH_NOTES.md](native_form_replay_v632/RESEARCH_NOTES.md)
+- [https://aclanthology.org/2024.naacl-long.25/](https://aclanthology.org/2024.naacl-long.25/) — [RESEARCH_NOTES.md](native_form_replay_v632/RESEARCH_NOTES.md)
+- [https://aclanthology.org/2025.findings-emnlp.839/](https://aclanthology.org/2025.findings-emnlp.839/) — [FOLLOWUP_RESEARCH.md](native_scope_role_crossover_v639/FOLLOWUP_RESEARCH.md)
+- [https://aclanthology.org/2026.brigap-1.12/](https://aclanthology.org/2026.brigap-1.12/) — [AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md](AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md)
+- [https://aclanthology.org/2026.inlg-short.12/](https://aclanthology.org/2026.inlg-short.12/) — [RESEARCH_NOTES.md](native_form_replay_v632/RESEARCH_NOTES.md)
+- [https://aclanthology.org/2026.lrec-1.942/](https://aclanthology.org/2026.lrec-1.942/) — [AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md](AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md)
+- [https://digitalcommons.unl.edu/csearticles/9/](https://digitalcommons.unl.edu/csearticles/9/) — [AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md](AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md), [native_source_reject_priority_v664](native_source_reject_priority_v664/README.md)
+- [https://ieeexplore.ieee.org/abstract/document/919106](https://ieeexplore.ieee.org/abstract/document/919106) — [AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md](AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md), [native_source_reject_priority_v664](native_source_reject_priority_v664/README.md)
+- [https://ieeexplore.ieee.org/abstract/document/962562](https://ieeexplore.ieee.org/abstract/document/962562) — [native_reject_only_capture_cost_v661](native_reject_only_capture_cost_v661/README.md)
+- [https://iopscience.iop.org/article/10.1088/2634-4386/ada851](https://iopscience.iop.org/article/10.1088/2634-4386/ada851) — [FOLLOWUP_RESEARCH.md](native_scope_role_crossover_v639/FOLLOWUP_RESEARCH.md)
+- [https://openaccess.thecvf.com/content/CVPR2024/papers/Goswami_Resurrecting_Old_Classes_with_New_Data_for_Exemplar-Free_Continual_Learning_CVPR_2024_paper.pdf](https://openaccess.thecvf.com/content/CVPR2024/papers/Goswami_Resurrecting_Old_Classes_with_New_Data_for_Exemplar-Free_Continual_Learning_CVPR_2024_paper.pdf) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://openaccess.thecvf.com/content_CVPR_2020/papers/Yu_Semantic_Drift_Compensation_for_Class-Incremental_Learning_CVPR_2020_paper.pdf](https://openaccess.thecvf.com/content_CVPR_2020/papers/Yu_Semantic_Drift_Compensation_for_Class-Incremental_Learning_CVPR_2020_paper.pdf) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://papers.neurips.cc/paper_files/paper/2025/hash/b3c2854d9e94282a373d8fa58b567b27-Abstract-Conference.html](https://papers.neurips.cc/paper_files/paper/2025/hash/b3c2854d9e94282a373d8fa58b567b27-Abstract-Conference.html) — [native_exact_rival_summary_v642](native_exact_rival_summary_v642/README.md)
+- [https://pmc.ncbi.nlm.nih.gov/articles/PMC11655797/](https://pmc.ncbi.nlm.nih.gov/articles/PMC11655797/) — [FOLLOWUP_RESEARCH.md](native_scope_role_crossover_v639/FOLLOWUP_RESEARCH.md)
+- [https://pmc.ncbi.nlm.nih.gov/articles/PMC2852534/](https://pmc.ncbi.nlm.nih.gov/articles/PMC2852534/) — [native_observable_episode_v640](native_observable_episode_v640/README.md)
+- [https://pmc.ncbi.nlm.nih.gov/articles/PMC8851551/](https://pmc.ncbi.nlm.nih.gov/articles/PMC8851551/) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://proceedings.mlr.press/v108/farajtabar20a.html](https://proceedings.mlr.press/v108/farajtabar20a.html) — [native_coupled_margin_v630](native_coupled_margin_v630/README.md), [native_exact_rival_summary_v642](native_exact_rival_summary_v642/README.md)
+- [https://proceedings.mlr.press/v267/kim25p.html](https://proceedings.mlr.press/v267/kim25p.html) — [AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md](AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md)
+- [https://proceedings.mlr.press/v306/behnia26a.html](https://proceedings.mlr.press/v306/behnia26a.html) — [RESEARCH_NOTES.md](native_form_replay_v632/RESEARCH_NOTES.md)
+- [https://proceedings.mlr.press/v306/de-haan26a.html](https://proceedings.mlr.press/v306/de-haan26a.html) — [AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md](AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md)
+- [https://proceedings.mlr.press/v306/gu26i.html](https://proceedings.mlr.press/v306/gu26i.html) — [AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md](AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md)
+- [https://proceedings.mlr.press/v306/luo26ag.html](https://proceedings.mlr.press/v306/luo26ag.html) — [AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md](AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md)
+- [https://proceedings.mlr.press/v70/achiam17a.html](https://proceedings.mlr.press/v70/achiam17a.html) — [NEXT_RESEARCH.md](native_coupled_margin_v630/NEXT_RESEARCH.md)
+- [https://proceedings.mlr.press/v80/lake18a.html](https://proceedings.mlr.press/v80/lake18a.html) — [RESEARCH_NOTES.md](native_form_replay_v632/RESEARCH_NOTES.md)
+- [https://proceedings.mlr.press/v97/geifman19a.html](https://proceedings.mlr.press/v97/geifman19a.html) — [native_stop_confidence_v644](native_stop_confidence_v644/README.md)
+- [https://proceedings.neurips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html](https://proceedings.neurips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html) — [native_stop_confidence_v644](native_stop_confidence_v644/README.md)
+- [https://proceedings.neurips.cc/paper/2017/hash/f87522788a2be2d171666752f97ddebb-Abstract.html](https://proceedings.neurips.cc/paper/2017/hash/f87522788a2be2d171666752f97ddebb-Abstract.html) — [NEXT_RESEARCH.md](native_coupled_margin_v630/NEXT_RESEARCH.md), [native_coupled_margin_v630](native_coupled_margin_v630/README.md), [native_exact_rival_summary_v642](native_exact_rival_summary_v642/README.md)
+- [https://proceedings.neurips.cc/paper/2019/hash/15825aee15eb335cc13f9b559f166ee8-Abstract.html](https://proceedings.neurips.cc/paper/2019/hash/15825aee15eb335cc13f9b559f166ee8-Abstract.html) — [native_exact_rival_summary_v642](native_exact_rival_summary_v642/README.md)
+- [https://proceedings.neurips.cc/paper_files/paper/2019/hash/e562cd9c0768d5464b64cf61da7fc6bb-Abstract.html](https://proceedings.neurips.cc/paper_files/paper/2019/hash/e562cd9c0768d5464b64cf61da7fc6bb-Abstract.html) — [FOLLOWUP_RESEARCH.md](native_scope_source_retention_v648/FOLLOWUP_RESEARCH.md)
+- [https://proceedings.neurips.cc/paper_files/paper/2020/hash/3fe78a8acf5fda99de95303940a2420c-Abstract.html](https://proceedings.neurips.cc/paper_files/paper/2020/hash/3fe78a8acf5fda99de95303940a2420c-Abstract.html) — [NEXT_RESEARCH.md](native_coupled_margin_v630/NEXT_RESEARCH.md)
+- [https://pubmed.ncbi.nlm.nih.gov/21635310/](https://pubmed.ncbi.nlm.nih.gov/21635310/) — [native_observable_episode_v640](native_observable_episode_v640/README.md)
+- [https://pubmed.ncbi.nlm.nih.gov/36273097/](https://pubmed.ncbi.nlm.nih.gov/36273097/) — [FOLLOWUP_RESEARCH.md](native_scope_source_retention_v648/FOLLOWUP_RESEARCH.md)
+- [https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/1192_ECCV_2024_paper.php](https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/1192_ECCV_2024_paper.php) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://www.nature.com/articles/s41467-026-80046-1](https://www.nature.com/articles/s41467-026-80046-1) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://www.nature.com/articles/s41586-025-09245-y](https://www.nature.com/articles/s41586-025-09245-y) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://www.nature.com/articles/s41593-022-01225-z](https://www.nature.com/articles/s41593-022-01225-z) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://www.research-collection.ethz.ch/entities/publication/30a0e101-9c1b-4a12-be4c-875c693b2df6](https://www.research-collection.ethz.ch/entities/publication/30a0e101-9c1b-4a12-be4c-875c693b2df6) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://www.research-collection.ethz.ch/items/ce0d1978-b668-482c-aa5f-3082b8026c84](https://www.research-collection.ethz.ch/items/ce0d1978-b668-482c-aa5f-3082b8026c84) — [FOLLOWUP_RESEARCH.md](native_scope_role_crossover_v639/FOLLOWUP_RESEARCH.md)
+- [https://www.sciencedirect.com/science/article/pii/S0004370224001735](https://www.sciencedirect.com/science/article/pii/S0004370224001735) — [native_stop_confidence_v644](native_stop_confidence_v644/README.md)
+- [https://www.sciencedirect.com/science/article/pii/S0893608024009663](https://www.sciencedirect.com/science/article/pii/S0893608024009663) — [FOLLOWUP_RESEARCH.md](native_scope_source_retention_v648/FOLLOWUP_RESEARCH.md)
+
+## Первичные справочники данных (4)
+
+- [https://list.iupac.org/reports/periodic_table/IUPAC_Periodic_Table-1May13.pdf](https://list.iupac.org/reports/periodic_table/IUPAC_Periodic_Table-1May13.pdf) — [native_role_crossover_v635](native_role_crossover_v635/README.md), [native_source_cue_replication_v650](native_source_cue_replication_v650/README.md), [native_source_early_reject_v666](native_source_early_reject_v666/README.md)
+- [https://publications.iupac.org/pac/pdf/2013/pdf/8505x1047.pdf](https://publications.iupac.org/pac/pdf/2013/pdf/8505x1047.pdf) — [native_source_cue_replication_v650](native_source_cue_replication_v650/README.md)
+- [https://publications.iupac.org/publications/books/principles/principles_of_nomenclature.pdf#page=14](https://publications.iupac.org/publications/books/principles/principles_of_nomenclature.pdf#page=14) — [native_role_crossover_v635](native_role_crossover_v635/README.md)
+- [https://unstats.un.org/unsd/methodology/m49/overview](https://unstats.un.org/unsd/methodology/m49/overview) — [native_variable_role_span_v653](native_variable_role_span_v653/README.md)
+
+## Препринты / OpenReview (отдельно проверять статус) (5)
+
+- [https://arxiv.org/abs/2111.06077](https://arxiv.org/abs/2111.06077) — [native_role_context_v632](native_role_context_v632/README.md)
+- [https://arxiv.org/abs/2507.02901](https://arxiv.org/abs/2507.02901) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://arxiv.org/abs/2604.27914](https://arxiv.org/abs/2604.27914) — [native_stop_confidence_v644](native_stop_confidence_v644/README.md)
+- [https://openreview.net/pdf/68b34388f383ea8919ffc158ee58a351da811add.pdf](https://openreview.net/pdf/68b34388f383ea8919ffc158ee58a351da811add.pdf) — [NEXT_RESEARCH.md](native_coupled_margin_v630/NEXT_RESEARCH.md)
+- [https://openreview.net/pdf?id=3AOj0RCNC2](https://openreview.net/pdf?id=3AOj0RCNC2) — [FOLLOWUP_RESEARCH.md](native_scope_source_retention_v648/FOLLOWUP_RESEARCH.md)
+
+## Репозитории/артефакты кода (5)
+
+- [https://github.com/Dequino/Spiking-Compressed-Continual-Learning](https://github.com/Dequino/Spiking-Compressed-Continual-Learning) — [native_source_drift_geometry_v656](native_source_drift_geometry_v656/README.md)
+- [https://github.com/facebookresearch/agem](https://github.com/facebookresearch/agem) — [NEXT_RESEARCH.md](native_coupled_margin_v630/NEXT_RESEARCH.md)
+- [https://github.com/s-de-haan/Equilibrium-Fisher-Control](https://github.com/s-de-haan/Equilibrium-Fisher-Control) — [AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md](AUTONOMOUS_CYCLE_2026-12-29_NEXT_RESEARCH.md)
+- [https://github.com/sahagobinda/GPM](https://github.com/sahagobinda/GPM) — [FOLLOWUP_RESEARCH.md](native_scope_source_retention_v648/FOLLOWUP_RESEARCH.md)
+- [https://github.com/tianheyu927/PCGrad](https://github.com/tianheyu927/PCGrad) — [NEXT_RESEARCH.md](native_coupled_margin_v630/NEXT_RESEARCH.md)
