@@ -153,3 +153,5 @@ Follow-up: [Orange-03 — scoped native Flat CA3/trace transaction and apical ca
 [Orange-04 — reusable full-wave transaction and physical CA3 causal qualification](ORANGE04.md): three exact native rollback boundaries and eight fixed-owner causal pairs; no winner change, no native default activation.
 
 [Orange-05 — actual full-vocabulary local margin plasticity](ORANGE05.md): independent two-seed acquisition/forgetting and fixed-margin protection; no release-qualified free speech.
+
+[Orange-06 — shared stable CA3/fact-slot source compatibility](ORANGE06.md): exact shared peer pins; 40/40 direct slots, 14 refusals, revision proof and 80 BPE spans. Physical admission is a separate gate.
