@@ -23,7 +23,7 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded"):
     learn(False)
     loop=core.spiking_language_loop
     old_flags=(loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled)
@@ -38,6 +38,14 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     held={tuple(core.encode_text(c.prompt)) for c in Aheld+Bheld+u_held}
     all_train={tuple(core.encode_text(p)) for p in [f.prompt for _,f in list(train_A)+extra]+[f.prompt for f in Bfacts]+list(u_train)}
     if held&all_train:raise RuntimeError("training/heldout overlap")
+    if crossover_variant=="scoped":
+        from collections import Counter
+        groups={}
+        for c in Bheld:
+            if c.case_id.startswith(("scopeA-","scopeB-")):
+                groups.setdefault(c.case_id.rsplit("-",1)[0],[]).append(list(core.encode_text(c.prompt)))
+        if not groups or any(len(v)!=2 for v in groups.values()):raise RuntimeError("unpaired scope contrast inventory")
+        state["scope_bag_audit"]={k:dict(equal=Counter(v[0])==Counter(v[1]),token_ids=v) for k,v in groups.items()}
     def pair(src,prompt,answer):return TokenizedDialogPair(src,core.encode_text(prompt),core.encode_text(answer))
     Bpairs=[pair("IUPAC:replay",f.prompt,f.answer) for f in Bfacts]
     Apairs=[pair("IUPAC:replay",f.prompt,f.answer) for _,f in canonical]
@@ -131,7 +139,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     def role_crossover(baseline):
         if role_switch is None:return None
         owner=digest(core);p=weight_pins(core);m=memory_pin(core)
-        role_switch("guarded")
+        role_switch(crossover_variant)
         try:guarded=evaluate_all()
         finally:role_switch("original")
         if digest(core)!=owner or weight_pins(core)!=p or memory_pin(core)!=m:
@@ -142,7 +150,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             raise RuntimeError("role crossover restore raw parity failure")
         if digest(core)!=owner or weight_pins(core)!=p or memory_pin(core)!=m:raise RuntimeError("repeat owner changed")
         return dict(guarded=guarded,original_repeat=repeat,owner=owner,weights=p,source= m,exact_owner_restored=True,
-                    original_raw_parity=True)
+                    original_raw_parity=True,variant=crossover_variant)
     for name,blend in conditions:
         restore();row=dict(status="in_progress",blend=blend,recovered_anchor=ranchor,wide_feature_sha=data_sha256(wide))
         state["coupled_arms"][name]=row;save()

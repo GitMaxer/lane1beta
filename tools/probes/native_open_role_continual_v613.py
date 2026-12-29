@@ -47,7 +47,7 @@ def held_B():
     return tuple(GenerationCase(f"B-{n}-{i}",f"B-{i}",B_reserves[i].format(n=n),(sym,))
                  for n,sym in B.items() for i in (0,1,3))
 
-def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None,role_variant=False):
+def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None,role_variant=False,scope_variant=False):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,
                                    A_gate_required=12,B_preexisting_behavior="measure_before_learning",priority_protocol=priority,B_training_module_policy="hippocampus_only" if b_hippocampus_only else "hippocampus_spiking",eos_factor_protocol=eos_factor)
@@ -78,6 +78,21 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
             control=dict(anchors=None,counts={},variant="original")
             def wrapper(token_vectors,phase):
                 if data_sha256(phase)!=phase_sha:raise RuntimeError("phase calibration pin drift")
+                if control["variant"]=="scoped":
+                    from tools.probes.deep_research.native_contextual_role import _fingerprints
+                    from tools.probes.deep_research.native_scope_signed_intent import locate_signed_scope
+                    from ziwago.cognition.language.query_preparation import _unit_np
+                    tok=_fingerprints(token_vectors)
+                    if any(t in control["scope_boundaries"] for t in tok[:-1]):
+                        j,info=locate_signed_scope(token_vectors,control["scope_anchors"],control["scope_guard"],
+                           control["scope_boundaries"],control["scope_intent"])
+                        status="scoped_"+info["status"]
+                        control["counts"][status]=control["counts"].get(status,0)+1
+                        if j is None:return original(token_vectors,phase)
+                        center=phase["center"].detach().cpu().numpy();rms=phase["rms"].detach().cpu().numpy()
+                        if not 0<=slot<len(rms) or rms[slot]<=0:raise ValueError("scope calibration mismatch")
+                        residual=np.zeros_like(center);residual[slot]=(_unit_np(np.asarray(token_vectors)[j])-center[slot])*rms[slot]
+                        return residual,j-slot
                 resolved,info=resolve_role_phase(token_vectors,phase,slot,known)
                 status="known_"+info["status"]
                 if resolved is None and info["status"]=="missing" and control["anchors"] is not None:
@@ -164,8 +179,37 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                     state["role_variant_calibration"]=dict(forms=EXPANDED_FORMS,negative_forms=NEGATIVE_TRAIN,
                        train_values=TRAIN,answer_used=False,B_filler_used=False,marker_count=len(control["context_guard"].markers),
                        guarded_model=str(control["guarded_anchors"]),guard=str(control["context_guard"]))
+                if scope_variant:
+                    if not role_variant:raise ValueError("scoped intervention needs role variant admission")
+                    from tools.probes.native_role_scope_contrast_v636 import SCOPE_FORMS
+                    from tools.probes.native_scope_signed_intent_audit_v638 import POS,NEG,split
+                    from tools.probes.deep_research.native_contextual_role import _fingerprints
+                    from tools.probes.deep_research.native_scope_signed_intent import fit_signed_scope_intent
+                    pin=digest(core)
+                    with core.evaluation_context(external_backup_cache=cache):
+                        def scope_vec(p):return torch.stack([core.get_vec64(t) for t in core.encode_text(p)]).numpy()
+                        scope_forms=EXPANDED_FORMS+SCOPE_FORMS
+                        scoped=[[scope_vec(f.format(n=n)) for n in TRAIN] for f in scope_forms]
+                        boundaries=sorted({_fingerprints(group[0])[-1] for group in scoped})
+                        negatives=[scope_vec(f.format(n=n)) for f in NEGATIVE_TRAIN for n in TRAIN]
+                        scope_guard=fit_context_guard([v for group in scoped for v in group],negatives)
+                        def family(f,idx):
+                            out=[]
+                            for i,n in enumerate(TRAIN):
+                                m=TRAIN[(i+1)%len(TRAIN)]
+                                clauses=split(scope_vec(f.format(n=n,m=m)),boundaries)
+                                if idx>=len(clauses):raise RuntimeError("observed training boundary mismatch")
+                                out.append(clauses[idx])
+                            return out
+                        signed=fit_signed_scope_intent([family(f,i) for f,i in POS],[family(f,i) for f,i in NEG])
+                        control.update(scope_anchors=fit_role_anchors(scoped,slot),scope_guard=scope_guard,
+                            scope_boundaries=boundaries,scope_intent=signed)
+                    if digest(core)!=pin:raise RuntimeError("scope calibration altered acquired owner")
+                    state["scope_variant_calibration"]=dict(forms=scope_forms,positive_scope_forms=POS,negative_scope_forms=NEG,
+                        train_values=TRAIN,answer_used=False,B_filler_used=False,observed_boundaries=boundaries,
+                        context_guard=str(scope_guard),signed_intent=str(signed),model=str(control["scope_anchors"]))
                 def role_switch(name):
-                    if not role_variant or name not in ("original","guarded"):raise ValueError("unapproved role intervention")
+                    if not role_variant or name not in (("original","guarded","scoped") if scope_variant else ("original","guarded")):raise ValueError("unapproved role intervention")
                     pin=digest(core);control["variant"]=name
                     if digest(core)!=pin:raise RuntimeError("role intervention altered physical owner")
                 state["A_pre_open"]=evaluate(Aheld,cache);state["B_pre"]=evaluate(Bheld,cache);save()

@@ -9,7 +9,7 @@ from __future__ import annotations
 from .native_contextual_role import _fingerprints
 from .native_role_context_guard import guarded_crossform
 
-def locate_scoped_role(vectors,model,guard,boundaries):
+def locate_scoped_role(vectors,model,guard,boundaries,*,intent_guard=None):
     if not isinstance(boundaries,(tuple,list,set)) or not boundaries or len(boundaries)>16:
         raise ValueError("bounded observed delimiter inventory required")
     if any(type(x) is not str or len(x)!=64 for x in boundaries):
@@ -25,6 +25,11 @@ def locate_scoped_role(vectors,model,guard,boundaries):
     for start,stop in segments:
         if stop-start<3:
             receipts.append(dict(start=start,stop=stop,status="short_scope"));continue
+        if intent_guard is not None:
+            from .native_scope_intent_guard import intent_admitted
+            admitted,intent_receipt=intent_admitted(vectors[start:stop],intent_guard)
+            if not admitted:
+                receipts.append(dict(start=start,stop=stop,status="intent_declined",intent=intent_receipt));continue
         pos,r=guarded_crossform(vectors[start:stop],model,guard)
         receipts.append(dict(start=start,stop=stop,local_position=pos,receipt=r,status=r["status"]))
         if pos is not None:eligible.append(start+pos)

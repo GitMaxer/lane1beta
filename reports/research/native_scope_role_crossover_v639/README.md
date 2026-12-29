@@ -1,0 +1,11 @@
+# V639 — causal native scope/intent intervention, pre-registered
+
+**Status: code and targeted tests only; native pilot running.** V636 same-BPE-bag input scope recovered both roles on 18/18 pairs but false ignore persisted. V637 binary intent guard caused ambiguity false positives, not used. V638 signed (positive/negative/unknown) input guard on two fresh input seeds retained 18/18 correct pairs and 36/36 negative declines. All were input-only. V639 tests actual native free content+EOS, not just sensory slot.
+
+Seed6297, six independent B facts from V635, same slab teaching and initial actual A gate. Fixed W/source physiological owner after B4 and mixed: original phase → signed scope only when observed multi-clause boundary → original repeat. Scope calibration A-only (role forms, observable terminal delimiters, positive/negative clause intent from independent A filler contrasts). No reserve prompt/answer in fitting. On a multi-clause question a unique positive requested role supplies the same residual vector-position operation as previous role preparation; unresolved/ambiguous scopes fall back to stock native phase, not forced refusal or output. Single-clause behavior uses original map. Role source pins and projector/mesh/router/whole owner verified across each eval. Standard A12/U12 plus B dev18, A role contrast12, B role contrast12, negative scope6; **the latter cohorts are not counted as ordinary B knowledge acquisition.** Actual encoded same-BPE-token multiset checked for each contrast pair; both-correct requires both opposite outputs actually correct with learned EOS. Negative scope outputs must explicitly generate refusal to count, not empty/EOS.
+
+Pair syntax fixed:
+- "Please report the chemical symbol of element n; report the atomic mass of element m." vs swapped relation ownership.
+- "Please report the chemical symbol of element n; do not report the chemical symbol of element m." vs swapped negation ownership.
+
+Previous V635 W and shared single-query raw parity comparison if source/teaching trajectory remains identical. No interpretation as unrestricted negation, semantic parser, automatic latent episode boundary, or production activation. Tests: 6 targeted math/inventory checks. Native report appended after complete proof.
