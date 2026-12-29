@@ -120,3 +120,14 @@ and actual owner rollback; approve new raw/source/runtime pins before
 ingestion, verify per-relation measured native traversal via a genuine
 hook (not inferred from decode positions), actual runtime latency,
 memory, old/new source retention, RFC19 shock and G3 CPU/T4 parity.
+
+## Updated shared receiver
+
+The shared branch advanced to 85c3a62fb86fd8e985120e0de0a80045d339a35f
+during this iteration, including RFC19, hardened input ambiguity,
+source-lineage reading and additional contextual/native credit pilots.
+The merge preserves those files and their updated RFC19 CI paths;
+RFC20 and RFC21 remain stacked opt-in research. For future live
+trajectory ingestion reuse SourceRefLineageReader (currently wired
+through LineageBoundRouting) in the source-qualified owner lease.
+RFC21 archive pins cannot manufacture or backdate such live proofs.

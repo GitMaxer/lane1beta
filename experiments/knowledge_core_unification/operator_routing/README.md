@@ -8,7 +8,15 @@ source witness claims are externally supplied and not authenticated.
 Actual current Witness object references, current observed Cue
 registrations, occurrence/role/revision/epoch and anchor digest pin
 the input. Other participant roles not examined. Query/target lookup
-is not called. Caller supplies trusted observed role-bound state and
+is not called. Each declared INPUT role has its own explicit observed
+occurrence and current witness inventory (up to 64 indexed witness IDs).
+Contradicting active positive evidence for that input role/occurrence
+refuses qualification, even when the caller supplied an agreeing pair.
+Negative whole-relation and other-participant claims do not imply a
+contradicting input identity. Different input occurrences may compose
+as independently observed contextual inputs when the trusted observation
+caller supplies that composition; their digest distinguishes each source
+scope, not a proof of joint co-occurrence, learned fact or trace authority. Caller supplies trusted observed role-bound state and
 tick; this is a measured-observation interface, not proof of physics.
 
 Prediction receipt has immutable forecast and authority, execution

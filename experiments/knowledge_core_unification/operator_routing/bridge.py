@@ -23,6 +23,7 @@ from semantic_genome import digest
 CORE_SHA="c96a45a15f265ae4cc5ee1e676390fcc96760e818d629e1983e7529c0802b8d2"
 WITNESS_SHA="f8b603468ce59ec184923302e2e46db298712ef8ea8379163d5b340fd1a3ced9"
 MAX_WITNESSES=8
+MAX_CURRENT_WITNESSES=64
 
 
 def _owner():
@@ -106,6 +107,24 @@ class SourceBoundRouting:
                 refs.append((w.witness,w.group,w.rev,w.event))
             if len({r[0] for r in refs})!=len(refs) or len({r[1] for r in refs})<2 or len({r[3] for r in refs})<2:
                 raise ValueError("distinct declared source groups required")
+            # Source scopes are explicit per INPUT role. Do not select an
+            # agreeing witness subset while contradicting positive claims
+            # for this same observed input-role occurrence remain current.
+            # Negative whole-relation or other-participant claims do not
+            # establish a contradictory INPUT identity.
+            fabric=self._core.witnesses
+            current=fabric.by_subject.get((self.scope,b.occurrence),())
+            if len(current)>MAX_CURRENT_WITNESSES or not all(w.witness in current for w in b.witnesses):
+                raise ValueError("bounded current input witness inventory required")
+            for wid in current:
+                w=fabric.latest.get((self.scope,b.occurrence,wid))
+                if type(w) is not Witness or (w.scope,w.subject,w.witness)!=(self.scope,b.occurrence,wid):
+                    raise ValueError("invalid current input witness inventory")
+                if w.active:
+                    observed=next((v for k,v in w.claims if k==role),None)
+                    positive=next((v for k,v in w.claims if k=="__polarity__"),None)
+                    if positive==1 and observed!=anchor:
+                        raise ValueError("conflicting current input-role observation")
             pins.append((role,b.cue.identity,b.cue.query_id,b.occurrence,
                          tuple(b.cue.witnesses),tuple(sorted(refs)),self._core.anchors.digest(b.cue.identity)))
         if len(query_ids)!=1:

@@ -278,3 +278,9 @@ paired evidence, with indexed vs shared-power hypothesis selection.
 Blue archived projections + constructed labels; detached candidate only.
 Actual UKC source-only capture bridge in
 `../knowledge_core_unification/operator_position/`.
+
+### RFC21 — native trajectory-grounded semantic operator plasticity
+[Research implementation](../knowledge_core_unification/native_trajectory/README.md)
+Strict pinned native archive frame ingestion and detached source-conditioned
+physical residual learning, independent wrapper/entity hold and protected
+shadow updates; no native authority. Dedicated RFC21 raw archive CI job.

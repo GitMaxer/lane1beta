@@ -233,7 +233,7 @@ jobs:
       - name: Current-source common core bridge
         run: |
           E="$PWD/experiments"
-          export PYTHONPATH="$E/knowledge_core_unification/vendored_frontier:$E/knowledge_core_unification/core:$E/relational_fiber:$E/multidimensional_knowledge/fabric:$E/multidimensional_knowledge/fabric/integrated"
+          export PYTHONPATH="$E/knowledge_core_unification/vendored_frontier:$E/knowledge_core_unification/core:$E/knowledge_core_unification/next_index:$E/knowledge_core_unification/source_lineage:$E/relational_fiber:$E/multidimensional_knowledge/fabric:$E/multidimensional_knowledge/fabric/integrated"
           python -P -m unittest discover -s "$E/knowledge_core_unification/operator_routing" -p 'test_*.py' -v
       - run: python experiments/relational_fiber/routing_audit.py --out rfc19-normal.json --checkpoint-dir rfc19-normal
       - run: python experiments/relational_fiber/routing_audit.py --shock --seeds 2221 2237 2239 --out rfc19-shock.json --checkpoint-dir rfc19-shock

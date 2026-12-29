@@ -68,8 +68,11 @@ A single ambiguous action group admits a second forecast. With the
 two full recurrent terminal predictions p0,p1 in canonical version
 order, learn an interpolation coefficient from prior endpoints:
 
-    alpha* = clip(dot(y-p0,p1-p0)/||p1-p0||^2, 0, 1)
-    p = (1-alpha) * p0 + alpha * p1
+    alpha* = clip(dot(y-p1,p0-p1)/||p0-p1||^2, 0, 1)
+    p = alpha * p0 + (1-alpha) * p1
+
+Here alpha weights the canonical FIRST endpoint p0, as in the actual
+issue/observe code; this convention does not change arithmetic or evidence.
 
 Apply decayed contextual/global evidence with shrinkage (decay 0.88);
 ordinary signed version credit remains separately tracked (0.78).
