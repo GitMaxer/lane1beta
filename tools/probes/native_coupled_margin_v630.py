@@ -23,7 +23,8 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full",replication_test=False,coordination_canary_test=False,canary_cases=(),owner_crossover_test=False,owner_crossover_arm="stock"):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full",replication_test=False,coordination_canary_test=False,canary_cases=(),owner_crossover_test=False,owner_crossover_arm="stock",retention_dynamic_test=False):
+    if retention_dynamic_test and (not retain_b4 or retention_scope_test or retention_order_test or retention_evidence_test or replication_test):raise ValueError("isolated split-state source guard required")
     if owner_crossover_test and (not retention_scope_test or replication_test or coordination_canary_test or owner_crossover_arm not in ("stock","canonical","scope")):raise ValueError("isolated owner crossover arm required")
     if coordination_canary_test and (not retention_scope_test or replication_test or not canary_cases):raise ValueError("coordination canary needs isolated scope arm and explicit cases")
     if replication_test and not retention_scope_test:raise ValueError("replication requires scope fork")
@@ -238,6 +239,54 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             save()
         if Z is None:
             row["status"]="held_no_dynamic_rows"
+        elif retention_dynamic_test:
+            restore_B4();ss={}
+            oldZ=torch.cat([Z,ZB]);oldY=torch.cat([zy,zyB])
+            with scope(ss,oldZ,oldY) as rec:r=wave(ab_mixed);rr=list(rec)
+            row["split_AB"]=dict(result=evaluate_all(),replay=[r],local_receipts=rr,certificate=ss,
+                audit=audit(rr,W4),original_floor=floor_audit(),original_score_drift=full_score_drift(wide,loop.w_projector,W0),
+                final_W_sha256=data_sha256(loop.w_projector),B4_source_floor=source_B_floor_audit(require=True))
+            row["split_AB"]["role_crossover"]=role_crossover(row["split_AB"]["result"]);save()
+            # Same source prompt inventory already seen by the old guard,
+            # now read under the actual shared post-AB physiological owner.
+            current_which=[("A-current-"+k,f) for k,f in list(train_A)+extra]+[("B-current-"+f.key[0],f) for f in Bfacts]
+            XC,YC,row["post_AB_current_trace"]=capture(current_which,f"{name}-postAB-current")
+            if XC is None:
+                row["status"]="held_no_current_rows";restore_B4();restore();row["anchor_restored"]=True;save();continue
+            Wab=loop.w_projector.detach().clone()
+            current_floor=CoupledMarginGuard(Wab,XC,YC,loop.token_to_col[core.eos_token_id])
+            postAB=core.export_runtime_state();abpin=data_sha256(postAB);abanchor=digest(core);abweights=weight_pins(core);abmem=memory_pin(core)
+            row["dynamic_post_AB_protocol"]=dict(anchor=abanchor,snapshot_sha=abpin,weights=abweights,source=abmem,
+                W_sha=data_sha256(Wab),source_prompts=[f.prompt for _,f in current_which],source_only=True,
+                actual_rows=len(XC),positive_content_rows=int(((current_floor.content_floor>0)&current_floor.cont).sum()),
+                positive_role_rows=int((current_floor.role_floor>0).sum()),
+                floor_sha=data_sha256((current_floor.content_floor,current_floor.role_floor)),
+                heldout_used_for_choice=False,shared_AB_visits=len(ab_mixed),matched_U_visits=len(Upairs),
+                reference="old_wide",same_source_inventory_new_physiological_state=True)
+            def restore_AB():
+                core.load_runtime_state(postAB,remove_missing_attributes=True)
+                if (digest(core)!=abanchor or data_sha256(postAB)!=abpin or weight_pins(core)!=abweights or
+                    memory_pin(core)!=abmem or not torch.equal(loop.w_projector,Wab)):
+                    raise RuntimeError("shared actual AB owner restore failed")
+            def current_audit(require=False):
+                c,r=current_floor._shortfalls(current_floor._table(loop.w_projector))
+                if require and max(c,r)>current_floor.tol:raise RuntimeError("current physical source floor lost")
+                return dict(content_shortfall=c,role_shortfall=r)
+            save()
+            for variant in ("fixed","dynamic"):
+                restore_AB();ss={}
+                XX=torch.cat([oldZ,XC]) if variant=="dynamic" else oldZ
+                YY=torch.cat([oldY,YC]) if variant=="dynamic" else oldY
+                with scope(ss,XX,YY) as rec:r=wave(Upairs);rr=list(rec)
+                name2="U_"+variant
+                row[name2]=dict(result=evaluate_all(),replay=[r],local_receipts=rr,certificate=ss,
+                    audit=audit(rr,Wab),original_floor=floor_audit(),original_score_drift=full_score_drift(wide,loop.w_projector,W0),
+                    final_W_sha256=data_sha256(loop.w_projector),B4_source_floor=source_B_floor_audit(require=True),
+                    post_AB_current_floor=current_audit(require=variant=="dynamic"))
+                row[name2]["role_crossover"]=role_crossover(row[name2]["result"])
+                restore_AB();row[name2]["AB_anchor_restored"]=True;save()
+            restore_B4();row["B4_anchor_restored"]=True
+            row["status"]="complete";save()
         elif retention_scope_test:
             row["B4_retention_protocol"]["scope_test"]=True
             variants=(owner_crossover_arm,) if owner_crossover_test else ("scope",) if coordination_canary_test else ("stock","canonical","scope") if replication_test else ("canonical","scope")
