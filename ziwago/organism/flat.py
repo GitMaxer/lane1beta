@@ -4878,6 +4878,17 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         from ziwago.cognition.language.operator_stream import observe_stream
         return observe_stream(self, chunk, final=final, max_delay=max_delay)
 
+    def observe_active_stream(self, chunk: str, *, final: bool = False, budget: int = 11,
+                              policy: str = "gain", seed: int = 0) -> dict:
+        """Buffer a transcript, then ask for clarification before writing."""
+        from ziwago.cognition.language.clarification import observe_active_stream
+        return observe_active_stream(self, chunk, final=final, budget=budget, policy=policy, seed=seed)
+
+    def answer_clarification(self, question: dict, same: bool | None) -> dict:
+        """True means the same outcome, False a different one, None no answer."""
+        from ziwago.cognition.language.clarification import answer_clarification
+        return answer_clarification(self, question, same)
+
     def observe_predictive_stream(self, chunk: str, *, final: bool = False) -> dict:
         """Resolve unordered statements by consensus over competing predictions."""
         from ziwago.cognition.language.predictive import observe_predictive_stream

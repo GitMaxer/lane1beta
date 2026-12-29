@@ -7,7 +7,7 @@ All evidence is local to one explicitly finished, bounded transcript.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from itertools import product
 
 import torch
@@ -75,8 +75,17 @@ def _tracks(visits):
     return {}, skipped, {}
 
 
-def reconstruct(visits, memory):
-    """Intersect all exact count constraints. Only unanimous signs can write."""
+@dataclass(frozen=True)
+class Hypotheses:
+    tracks: dict
+    key_at: dict
+    keys: list
+    pool: list
+    report: dict
+
+
+def prepare(visits):
+    """Intersect the observations without changing operator memory."""
     tracks, skipped, key_at = _tracks(visits)
     keys = sorted(set(key_at.values()))
     report = dict(keys=[list(k) for k in keys], tested=0, survivors=0, constraints=[],
@@ -84,7 +93,7 @@ def reconstruct(visits, memory):
                   positive=[], predictions=[], writes=[])
     if not keys or len(keys) > MAX_KEYS:
         report["status"] = "capacity" if keys else "no_evidence"
-        return memory, report
+        return Hypotheses(tracks, key_at, keys, [], report)
 
     index = {k: i for i, k in enumerate(keys)}
     # For equal cardinalities and two outcomes, equality of signed sums
@@ -106,8 +115,16 @@ def reconstruct(visits, memory):
     report["survivors"] = len(pool)
     if not pool:
         report["status"] = "inconsistent"
-        return memory, report
+    return Hypotheses(tracks, key_at, keys, pool, report)
 
+
+def consolidate(space, pool, memory):
+    """Publish only consensus, using each original description at most once."""
+    if not pool:
+        return memory, space.report
+    tracks, key_at, keys = space.tracks, space.key_at, space.keys
+    index = {k: i for i, k in enumerate(keys)}
+    report = dict(space.report, survivors=len(pool), predictions=[], writes=[])
     counts = [sum(x > 0 for x in column) for column in zip(*pool)]
     report["positive"] = counts
     report["status"] = "resolved" if len(pool) == 1 else "ambiguous"
@@ -132,6 +149,11 @@ def reconstruct(visits, memory):
     return memory, report
 
 
+def reconstruct(visits, memory):
+    space = prepare(visits)
+    return consolidate(space, space.pool, memory)
+
+
 @torch.no_grad()
 def observe_predictive_stream(core, chunk, *, final=False):
     """Consume raw unpaired text. Atomically consolidate on finalization."""
@@ -139,7 +161,7 @@ def observe_predictive_stream(core, chunk, *, final=False):
     if not isinstance(chunk, str) or type(final) is not bool:
         raise TypeError("Expected text and a boolean final flag")
     live = getattr(core, "external_operator_stream", None)
-    if live is not None and not isinstance(live, PredictiveSession):
+    if live is not None and type(live) is not PredictiveSession:
         raise ValueError("Finish the current stream before switching modes")
     session = (replace(live, visits=live.visits.copy(), batches=[])
                if live else PredictiveSession(revise=False))

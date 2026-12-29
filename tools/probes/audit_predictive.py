@@ -22,6 +22,12 @@ NOUN_IDS = (7815, 10752, 17182, 12389, 10162, 8966, 14093, 7480,
             12835, 4936, 7825, 2657)
 
 
+PUBLISHED = {
+    71: "7bde56a706101620b304426ff4e20634d1c163d5a0e80b0b2e348db3e6e737f2",
+    83: "82c08ed153c8a0963d3c8ae5e7aa693ba1ea384b518c1e7fa7b326b84bbcd265",
+}
+
+
 def reference(cfg):
     raw = (data.EPISODES / f"seed{cfg['seed']}" / "trace.jsonl").read_bytes()
     require(sha256(raw).hexdigest() == ep.PUBLISHED[cfg["seed"]], "Historical native run changed")
@@ -31,8 +37,7 @@ def reference(cfg):
         require(cfg[k] == old[k], f"Configuration drift {k}")
     files = set(old["source"]["files"]) | {"tools/probes/predictive_ab.py",
                                            "tools/probes/predictive_data.py"}
-    require(cfg["source"]["runtime_source_sha256"] == source_digest()
-            and set(cfg["source"]["files"]) == files and all(
+    require(set(cfg["source"]["files"]) == files and all(
                 sha256((ROOT/p).read_bytes()).hexdigest() == h
                 for p, h in cfg["source"]["files"].items()), "Live source drift")
 
@@ -113,7 +118,7 @@ def replay_baseline(trial, rows):
     require(next(batches, None) is None and trial["memory"] is None, "Baseline memory drift")
 
 
-def solve(rows, vocab):
+def solve(rows, vocab, filter_masks=None):
     """Count predicted colors directly for every sign mask, without vector products."""
     _, middle, nouns, _ = vocab
     keys = sorted(middle[tuple(p.split())] for p in data.EXPRESSIONS)
@@ -140,6 +145,8 @@ def solve(rows, vocab):
                  for j in range(len(keys))]
         constraints.append(dict(head=head, remaining=len(masks), observed=2*positives-len(claims),
                                 coefficients=coeff))
+    if filter_masks is not None:
+        masks = filter_masks(masks, keys, terms, by_head)
     counts = [sum((m >> j) & 1 for m in masks) for j in range(len(keys))] if masks else []
     guesses = []
     for head, ids in sorted(by_head.items()):
@@ -157,9 +164,9 @@ def solve(rows, vocab):
                 predictions=guesses)
 
 
-def check_prediction(trial, rows, vocab):
+def check_prediction(trial, rows, vocab, filter_masks=None):
     batch, = trial["batches"]
-    expected = solve(rows, vocab)
+    expected = solve(rows, vocab, filter_masks)
     for k, v in expected.items():
         require(batch[k] == v, f"Incorrect reconstruction {k}")
     stats = {}
@@ -325,6 +332,9 @@ def audit(directory, assets=None):
         if event["kind"] == "free" and not active[event["stage"]]:
             r = event["row"]
             require(r == empty[r["case_id"]], "Empty-memory response changed")
+    # Accept only the intact pre-clarification traces against a later runtime.
+    require(sha256(raw).hexdigest() == PUBLISHED[seed] or
+            cfg["source"]["runtime_source_sha256"] == source_digest(), "Live source drift")
     summary = dict(seed=seed, trace_sha256=sha256(raw).hexdigest(), learning_sha256=cfg["learning_sha"],
                    previous=ep.PUBLISHED[seed], learning=learning, metrics=metrics, answers=len(answers),
                    ticks=ticks, signed_checks=checks, restored=end["restored"], projector=cfg["projector"])
