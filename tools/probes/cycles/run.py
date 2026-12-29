@@ -19,7 +19,7 @@ from tools.probes.swr.priority import forgetting
 from tools.probes.swr.replay import observe_bout, physiology
 from tools.probes.swr.run import Snapshot, measure, owner, teach
 from tools.probes.swr.transfer import confirmed
-from tools.probes.wake.protection import observe_successes
+from tools.probes.wake.protection import observe_successes, protected_fit
 from tools.probes.wake.run import advance, finish, provenance, record
 from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism_core import ZiwagoOrganism
@@ -52,6 +52,27 @@ def monitor(runtime, questions, ids, name, emit):
 
     successful = observe_successes(runtime, questions, ids, name, report)
     return rows, successful
+
+
+def correct_early_stop(runtime, memory, new, acquired, emit):
+    """Respond to premature first-token EOS using already collected training pairs."""
+    c = runtime.core_organism
+    entry = owner(runtime)
+    if (runtime.evaluation_depth or not c.chemistry.is_awake
+            or not c.learning_enabled or not c.life.learning_enabled):
+        raise RuntimeError("expected an active waking lesson")
+    banks, trace = memory.snapshot()
+    covered = {q.target for q in new if q.key in banks[-1]}
+    stop = [q.key for q in new if acquired[q.key]["decision_ids"] == [c.eos_token_id]]
+    skip = ("no_early_stop" if not stop else
+            "missing_target" if covered != {q.target for q in new} else None)
+    fit = None
+    if not skip:
+        fit = protected_fit(c.spiking_language_loop, banks, [], {"cross": {}}, daytime=True)
+    end = owner(runtime)
+    if entry["tick"] != end["tick"] or entry["outer"] != end["outer"] or memory.snapshot()[1] != trace:
+        raise RuntimeError("waking correction changed clock, outer state or memory")
+    emit("day", name="day", stop=stop, skip=skip, before=entry, end=end, trace=trace, fit=fit)
 
 
 def night(runtime, train, seen, ids, risks, memory, final, emit):
@@ -112,7 +133,8 @@ def run(runtime, args, pin, emit):
         raise RuntimeError("expected public BPE vocabulary")
     cases = lessons(core)
     initial = Snapshot(runtime)
-    emit("start", schema="flat.cycles.v1", owner=initial.entry, order=args.order,
+    schema = "flat.cycles.day.v1" if args.day else "flat.cycles.v1"
+    emit("start", schema=schema, owner=initial.entry, order=args.order,
          seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
          source=pin, cases=[asdict(q) for q in cases])
     memory, past = TraceBank(), {}
@@ -138,6 +160,8 @@ def run(runtime, args, pin, emit):
         if errors:
             correct.update(record(runtime, errors, ids, emit, acquired))
         memory.add(new, correct, int(core.chemistry.tick))
+        if args.day:
+            correct_early_stop(runtime, memory, new, acquired, emit)
         for q in new:
             past[q.key] = acquired[q.key]
         emit("rest", samples=wait_for_sleep(core))
@@ -181,6 +205,7 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--order", choices=["".join(p) for p in permutations("ABC")], required=True)
     parser.add_argument("--seed", type=int, default=1877)
+    parser.add_argument("--day", action="store_true", help="correct premature EOS after an active lesson")
     args = parser.parse_args()
     if not 0 <= args.seed < 2**32:
         parser.error("invalid seed")

@@ -89,3 +89,20 @@ def test_compressed_priority_is_identical_to_full_history():
     assert kept is rows[2]
     with pytest.raises(ValueError):
         reference([kept, dict(rows[0], family="B")], 2)
+
+
+def test_daytime_update_requires_no_swr_credit_and_preserves_uniform_mass():
+    from test_wake_stability import history, make_loop
+    from tools.probes.wake.protection import protected_fit
+
+    loop = make_loop()
+    banks = history(loop)
+    before = loop.w_projector.clone()
+    with pytest.raises(ValueError):
+        protected_fit(loop, banks, [], {"cross": {}})
+    with pytest.raises(ValueError):
+        protected_fit(loop, banks, ["a"], {"cross": {}}, daytime=True)
+    result = protected_fit(loop, banks, [], {"cross": {}}, daytime=True)
+    assert result["proposal"]["mass"] == pytest.approx(4.)
+    assert result["proposal"]["replay"] == []
+    assert result["movement"] > 0 and torch.equal(loop.w_projector[:, 3:], before[:, 3:])

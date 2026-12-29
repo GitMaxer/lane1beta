@@ -71,7 +71,7 @@ def check_protection(panel, name, cases, owner):
     return admitted
 
 
-def check_guard(fit, proposal, end, samples, extra):
+def check_guard(fit, proposal, end, samples, extra, *, rescored=()):
     require(fit["proposal"] == proposal and end == fit["after"]
             and 0 <= fit["movement"] <= proposal["movement"]+1e-5
             and (fit["movement"] == 0) == (end == proposal["before"])
@@ -92,7 +92,9 @@ def check_guard(fit, proposal, end, samples, extra):
                 r = next(checks, None)
                 require(r and (r["source"], r["key"], r["position"]) == (source, key, pos)
                         and r["target"] == ref["target"] and r["feature"] == ref["feature_sha256"]
-                        and math.isclose(r["before"], ref["margin"], abs_tol=2e-6)
+                        # A prior night's features use today's projector.
+                        and ((source, key) in rescored or
+                             math.isclose(r["before"], ref["margin"], abs_tol=2e-6))
                         and all(math.isfinite(r[k]) for k in ("before", "proposed", "installed"))
                         and 0 <= r["rival"] < 50257 and r["rival"] != r["target"],
                         "wrong guard receipt")

@@ -52,7 +52,7 @@ def check_rollout(row, case, tick):
     return chosen == expected
 
 
-def check_plan(log, risks, selective):
+def check_plan(log, risks, selective, *, epochs=None, interleaved_replays=0):
     cases = [r["case_id"] for r in log["bank"]]
     require(len(set(cases)) == len(cases) == len(risks)
             and set(cases) == set(risks) and log["selective"] is selective
@@ -65,16 +65,24 @@ def check_plan(log, risks, selective):
     require(at["phase"] == "nrem" and at["ado"] >= .35 and at["ach"] <= .4,
             "invalid SWR chemistry")
     k = plan["width"]
-    require(k == 4 and len(cases) == 8 and all(len(w) == k for w in plan["windows"]),
+    if epochs is None:
+        epochs = [0]*8
+    require(k == 4 and len(cases) == len(epochs) >= k
+            and all(type(age) is int and age >= 0 for age in epochs)
+            and all(len(w) == k for w in plan["windows"]),
             "replay dose changed")
     errors = plan["errors"]
     require(len(errors) == len(cases) and all(0 <= v < math.inf for v in errors),
             "invalid SWR seed errors")
-    # All eight episodes are fresh. Native selection uses normalized FP32 errors.
-    total = math.fsum(v + 1e-6 for v in errors)
-    require(plan["interleaved"] is False and len(plan["prior"]) == len(errors)
-            and all(math.isclose(p, (v+1e-6)/total, rel_tol=1e-6)
-                    for p, v in zip(plan["prior"], errors)), "wrong native prior")
+    # Mixed epochs alternate the 1.0 / 0.15 preference before risk conditioning.
+    mixed = any(epochs) and not all(epochs)
+    old = bool(interleaved_replays % 2)
+    weights = [(v+1e-6) * (1. if not mixed or bool(age) == old else .15)
+               for v, age in zip(errors, epochs)]
+    total = math.fsum(weights)
+    require(plan["interleaved"] is mixed and len(plan["prior"]) == len(errors)
+            and all(math.isclose(p, w/total, rel_tol=1e-6)
+                    for p, w in zip(plan["prior"], weights)), "wrong native prior")
     # Allow for FP32 reduction order at the auto-direction boundary.
     cutoff = 1.25 * math.fsum(errors) / len(errors)
     for i, path in enumerate(plan["windows"]):

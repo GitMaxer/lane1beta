@@ -1,0 +1,275 @@
+"""Reconstruct the carried trajectory and its per-night controls without PyTorch."""
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import math
+from pathlib import Path
+
+from tools.probes.swr.audit import check_plan, check_rollout, check_sleep, require
+from tools.probes.swr.priority import forgetting
+from tools.probes.wake.audit import check_guard
+
+
+def retain(bank, pairs, owner):
+    for key, positions in pairs.items():
+        history = bank.setdefault(key, [])
+        identity = [p["feature_sha256"] for p in positions]
+        if history and identity == [p["feature_sha256"] for p in history[-1][1]]:
+            continue
+        history.append((owner, positions))
+        if len(history) > 3:
+            history.pop(1)
+
+
+def check_memory(info, bank):
+    ticks = {k: [r[0]["tick"] for r in v] for k, v in bank.items()}
+    require(info["ticks"] == ticks and len(info["digest"]) == 64
+            and info["feature_bytes"] == sum(map(len, ticks.values())) * 2 * 516 * 4,
+            "wrong physical memory")
+
+
+def check_update(fit, bank, name, start, end, replay, skip):
+    before, after = start["projector"], end["projector"]
+    if name == "native" or skip:
+        require(fit is None and before == after, "unexpected projector change")
+        return
+    samples = [dict(complete=[], records={}) for _ in range(3)]
+    rescored = set()
+    for key, rows in bank.items():
+        use = rows[-1:] if name == "recent" else rows
+        for i, (owner, positions) in enumerate(use, start=3-len(use)):
+            samples[i]["complete"].append(key)
+            samples[i]["records"][key] = dict(positions=positions)
+            if owner["projector"] != before:
+                rescored.add((("first", "middle", "last")[i], key))
+    proposal = fit["proposal"]
+    counts = {k: sum(k in b["complete"] for b in samples) for k in bank}
+    latest = [r for r in fit["checks"] if r["source"] == "last"]
+    require(proposal["before"] == before and proposal["axis"] is None
+            and proposal["original"] == [r["before"] for r in latest]
+            and proposal["installed"] == [r["proposed"] for r in latest]
+            and proposal["replay"] == replay and proposal["counts"] == counts
+            and proposal["anchors"] == [k for k in bank if k not in replay]
+            and proposal["columns"] == sorted({p["target"] for v in bank.values() for p in v[-1][1]})
+            and proposal["frozen_before"] == proposal["frozen_after"]
+            and math.isclose(proposal["mass"], 2*len(bank)+len(replay))
+            and all(r["before"] <= 0 or r["proposed"] >= .5*r["before"] for r in latest)
+            and 0 <= proposal["movement"] <= proposal["cap"] + 1e-5
+            and 0 < proposal["scale"] <= 1
+            and proposal["fraction"] in (1., .5, .25, .125, .0625, .03125, 0.)
+            and (proposal["movement"] == 0) == (before == proposal["after"])
+            and proposal["skip"] == (None if proposal["movement"] else "no_safe_step"),
+            "invalid proposal or replay mass")
+    check_guard(fit, proposal, after, samples, {}, rescored=rescored)
+
+
+def check_capture(row, questions, free, owner):
+    require(row["entry"] == owner and list(row["records"]) == list(questions), "wrong capture panel")
+    complete = {}
+    for key, q in questions.items():
+        rec = row["records"][key]
+        pair = rec["positions"]
+        require(rec["key"] == key and rec["split"] == q["split"] == "train"
+                and rec["family"] == q["family"] and [p["position"] for p in pair] == [0, 1]
+                and [p["target"] for p in pair] == [q["target"], 50256]
+                and all(len(p["feature_sha256"]) == 64 for p in pair)
+                and rec["physical_ticks"] == rec["teacher_path_ticks"] + rec["scout_discarded_ticks"]
+                and rec["teacher_path_ticks"] > 0, "wrong supervised trajectory")
+        if key in free:
+            onset = free[key]["full_rank"][0]
+            require(all(onset[k] == pair[0][k] for k in ("feature_sha256", "eventful", "target")),
+                    "wrong teacher onset")
+        if all(p["eventful"] for p in pair):
+            complete[key] = pair
+    require(row["complete"] == list(complete), "incomplete pair admitted")
+    return complete
+
+
+def check_shared(shared, first, new, prompts):
+    nouns = {}
+    for i in (0, 1):
+        nouns[i], = {q["prompt"].split()[i+1] for q in first if q["pair"].endswith(f"-{i}")}
+    expected = []
+    for q in new.values():
+        idx = int(q["pair"][-1])
+        words = q["prompt"].split()
+        words[idx+1] = nouns[1-idx]
+        expected.append(dict(q, key=q["key"]+"-shared", pair=q["pair"]+"-shared",
+                             prompt=" ".join(words), contrast="shared"))
+    require(shared == expected and not any(q["prompt"] in prompts for q in shared),
+            "unassigned shared context")
+    prompts.update(q["prompt"] for q in shared)
+    return {q["key"]: q for q in shared}
+
+
+def audit(records):
+    stream = iter(records)
+
+    def take(stage):
+        r = next(stream, None)
+        require(r and r["stage"] == stage, f"expected {stage}")
+        return r
+
+    header = take("start")
+    order, carry = header["order"], header["owner"]
+    cases = {q["key"]: q for q in header["cases"]}
+    prompts = {q["prompt"] for q in cases.values()}
+    daytime = header["schema"] == "flat.cycles.day.v1"
+    require((daytime or header["schema"] == "flat.cycles.v1") and sorted(order) == list("ABC")
+            and carry["tick"] == 0 and len(cases) == len(header["cases"]) == len(prompts) == 24
+            and len({q["target"] for q in cases.values()}) == 6 and all(
+                sum(q["family"] == f and q["split"] == s for q in cases.values()) == 4
+                for f in order for s in ("train", "heldout")), "invalid curriculum")
+    bank, past, seen, train, episodes = {}, {}, {}, {}, {}
+    cycles, interleaved = [], 0
+    prior = set()
+
+    def panel(name, keys, tick, entry=None, observe=False):
+        p = take("protection" if observe else "panel")
+        owner, rows = p["before"], p["rows"]
+        require(p["name"] == name and owner == p["after"] and owner["tick"] == tick
+                and (entry is None or entry == owner) and list(rows) == list(keys),
+                "unmatched evaluation panel")
+        correct = {k for k in keys if check_rollout(rows[k], cases[k], tick)}
+        if not observe:
+            return correct
+        valid = {k: rows[k]["full_rank"] for k in keys if k in correct and
+                 all(r["margin"] > 0 for r in rows[k]["full_rank"])}
+        require(p["cases"] == [cases[k] for k in keys] and p["admitted"] == list(valid),
+                "unverified free memory")
+        return correct, rows, valid, owner
+
+    for i, family in enumerate(order):
+        lesson = take("lesson")
+        require(lesson["entry"] == carry and lesson["family"] == family, "broken wake continuity")
+        fresh = {k: q for k, q in cases.items() if q["family"] == family}
+        new = {k: q for k, q in fresh.items() if q["split"] == "train"}
+        train.update(new)
+        seen.update(fresh)
+        hold = [k for k in seen if k not in train]
+        aug = check_shared(lesson["shared"], list(train.values())[:4], new, prompts)
+        tick = carry["tick"]
+        baseline = panel("baseline", fresh, tick, carry)
+        for wave in range(1, 4):
+            t = take("train")
+            tick += 120
+            require(t["family"] == family and t["wave"] == wave and t["state"]["tick"] == tick
+                    and t["state"]["phase"] == "awake" and len(t["items"]) == 12
+                    and all(t["items"].count(k) == 3 for k in new)
+                    and t["attempts"] == 12 and t["stored"] == (4 if wave == 1 else 0)
+                    and t["updates"] + t["eventless"] == 24 and 0 <= t["eventless"] <= 24,
+                    "invalid training dose")
+        learned, rows, good, current = panel("acquired", new, tick, observe=True)
+        errors = {k: q for k, q in new.items() if k not in good}
+        if errors:
+            good.update(check_capture(take("capture"), errors, rows, current))
+        retain(bank, good, current)
+        past.update({k: [rows[k]] for k in new})
+        if daytime:
+            day = take("day")
+            eos = [k for k in new if rows[k]["decision_ids"] == [50256]]
+            covered = {q["target"] for k, q in new.items() if k in bank}
+            skip = ("no_early_stop" if not eos else
+                    "missing_target" if covered != {q["target"] for q in new.values()} else None)
+            require(day["name"] == "day" and day["before"] == current and day["stop"] == eos
+                    and day["skip"] == skip and day["end"]["tick"] == tick
+                    and day["end"]["outer"] == current["outer"]
+                    and (not skip or day["end"] == current), "wrong waking intervention")
+            check_memory(day["trace"], bank)
+            check_update(day["fit"], bank, "day", current, day["end"], [], skip)
+        projector = (day["end"] if daytime else current)["projector"]
+        samples = take("rest")["samples"]
+        require(1 <= len(samples) <= 32 and all(
+            s["phase"] == "awake" and s["tick"] == tick+100*(j+1) for j, s in enumerate(samples))
+            and all(s["ado"] < .39 for s in samples[:-1])
+            and (len(samples) == 32 or samples[-1]["ado"] >= .39), "wrong waking dose")
+        tick = samples[-1]["tick"]
+        pre, rows, good, current = panel("pre", train, tick, observe=True)
+        require(current["projector"] == projector, "unlogged waking fit")
+        pre |= panel("pre_hold", hold, tick, current)
+        risk = {k: forgetting(past[k], rows[k], 50256) for k in train}
+        refresh = {k: q for k, q in train.items() if k not in good}
+        good.update(check_capture(take("capture"), {**refresh, **aug}, rows, current))
+        retain(bank, good, current)
+        entry = take("entry")
+        require(entry["owner"] == current and entry["state"] == samples[-1] and entry["risks"] == risk,
+                "entry or forgetting history mismatch")
+        check_memory(entry["trace"], bank)
+        window = take("window")
+        obs = window["observation"]
+        ages = [i-order.index(train[r["case_id"]]["family"]) for r in obs["bank"]]
+        require(entry["epochs"] == ages and entry["interleaved_replays"] == interleaved
+                and all(r["targets"] == [train[r["case_id"]]["target"], 50256]
+                        and r == episodes.get(r["case_id"], r) for r in obs["bank"]),
+                "altered episode or age")
+        episodes.update({r["case_id"]: r for r in obs["bank"]})
+        replay = check_plan(obs, risk, True, epochs=ages, interleaved_replays=interleaved)
+        if obs["plan"] and obs["plan"]["interleaved"]:
+            interleaved += 1
+        fork = take("fork")
+        missing = [k for k in train if k not in bank]
+        skip = "incomplete_swr" if len(replay) != 4 else "missing_training_trace" if missing else None
+        require(fork["replay"] == replay and fork["skip"] == skip and fork["missing"] == missing
+                and fork["regulation"] == "phase" and fork["from_tick"] == window["state"]["tick"] == tick+500
+                and window["state"]["phase"] == "nrem" and fork["owner"]["tick"] == tick+1999
+                and fork["owner"]["projector"] == current["projector"], "unmatched fork")
+        control = None
+        scores = {}
+        for mode in (["native", "recent", "history"] if i == 2 else ["native", "history"]):
+            wake = take("wake")
+            end, sleep = wake["end"], wake["sleep"]
+            check_sleep(sleep, tick, obs)
+            require(wake["name"] == mode and wake["fork"] == fork["owner"]
+                    and wake["change"]["tick"] == sleep["events"][1]["tick"]
+                    and sleep["write"] == window["write"]
+                    and sleep["gate_open"] == bool(obs["plan"])
+                    and sleep["gate"]["first_joint_gate_ms"] == window["gate"]["first_joint_gate_ms"]
+                    and (control is None or control == sleep)
+                    and end["tick"] == sleep["state"]["tick"] <= tick + 4096,
+                    "unmatched sleep control")
+            check_update(wake["change"]["fit"], bank, mode, fork["owner"], end, replay, skip)
+            control = sleep
+            if mode != "history":
+                scores[mode] = sorted(panel(mode, seen, end["tick"], end))
+        carry = end
+        correct, awake, good, current = panel("history", train, end["tick"], end, observe=True)
+        correct |= panel("history_hold", hold, end["tick"], end)
+        retain(bank, good, current)
+        for k in train:
+            past[k].extend([rows[k], awake[k]])
+        saved = take("carry")
+        require(saved["owner"] == carry, "wake state changed")
+        check_memory(saved["trace"], bank)
+        lost = {k for k in replay if risk[k]["reason"].startswith("lost_")}
+        cycles.append(dict(family=family, baseline=sorted(baseline), acquired=sorted(learned),
+                           pre=sorted(pre), replay=replay, lost_replayed=sorted(lost),
+                           restored_replayed=sorted(correct & lost), history=sorted(correct),
+                           retained=sorted(prior & correct), lost=sorted(prior-correct),
+                           new=sorted(correct & fresh.keys()), **scores))
+        prior = correct
+
+    delay = take("delay")
+    end = delay["owner"]
+    require(end["tick"] == delay["state"]["tick"] == carry["tick"]+600
+            and delay["state"]["phase"] == "awake" and end["projector"] == carry["projector"],
+            "unmatched delayed wake")
+    late = panel("late", seen, end["tick"], end)
+    done = take("complete")
+    require(done["source"] == header["source"] and done["restored"] == header["owner"]
+            and next(stream, None) is None, "invalid source or final rollback")
+    return dict(order=order, daytime=daytime, seed=header["seed"], seconds=done["seconds"], cycles=cycles,
+                late=sorted(late), retained_late=sorted(prior & late), lost_late=sorted(prior-late))
+
+
+def load(path):
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as f:
+        return audit(json.loads(line) for line in f)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("log", type=Path)
+    print(json.dumps(load(parser.parse_args().log), indent=2, allow_nan=False))

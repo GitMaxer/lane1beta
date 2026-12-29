@@ -156,7 +156,7 @@ def floor_for(source, pos, before, proposal):
 
 
 @torch.no_grad()
-def protected_fit(loop, banks, replay, extras):
+def protected_fit(loop, banks, replay, extras, *, daytime=False):
     require_quiescent_prediction_credit(loop, "conflict protection")
     if set(extras) not in ({"cross"}, {"cross", "preview"}):
         raise ValueError("unrecognized protection source")
@@ -164,7 +164,7 @@ def protected_fit(loop, banks, replay, extras):
     # The original candidate never touches the live owner before certification.
     detached = copy(loop)
     detached.w_projector = w.clone()
-    fit = consolidate(detached, banks, replay, "multi")
+    fit = consolidate(detached, banks, replay, "day" if daytime else "multi")
     proposal, cols = detached.w_projector, fit["columns"]
     rows = []
     for name, bank in [*zip(("first", "middle", "last"), banks), *extras.items()]:

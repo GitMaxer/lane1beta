@@ -63,3 +63,24 @@ jobs sequentially and separately from tests.
 ```powershell
 python tools/limited_run.py --ram-pct 45 --ram-free-pct 55 --cpu-pct 50 --log cycles.log -- python -m tools.probes.cycles.run --assets X:\public --order ABC --seed 1877 --out abc.jsonl
 ```
+
+## Optional waking correction
+
+Add `--day` and use a separate output file. When the measured first
+decision on at least one new training item is EOS, apply a single
+supervised correction before the ordinary awake interval. Require a
+complete physical pair for each new target color. A silent onset alone
+does not trigger this. Use only the bank already collected at that point,
+including prior training traces and excluding the new shared contexts,
+which are still in the future. Assign uniform per-prompt mass. Daytime
+correction cannot claim replay credit. Evaluate on all seen questions at
+the usual pre-sleep point. Earlier correction can change later native
+training, selective replay and how many teacher captures are needed.
+
+For a standard-library audit, run `python -m tools.probes.cycles.audit abc.jsonl`.
+The reader also accepts gzip logs. It reconstructs risks using the whole
+training history, checks the previous wake, episode ages, automatic
+replay windows, callbacks, accepted pairs, active vocabulary, weight
+budgets, reported decisions and final rollback. It cannot recompute
+neural activations from digests. Older traces keep their feature and
+target identities but must be rescored against the current projector.
