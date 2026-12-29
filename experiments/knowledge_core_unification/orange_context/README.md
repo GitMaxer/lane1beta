@@ -155,3 +155,5 @@ Follow-up: [Orange-03 — scoped native Flat CA3/trace transaction and apical ca
 [Orange-05 — actual full-vocabulary local margin plasticity](ORANGE05.md): independent two-seed acquisition/forgetting and fixed-margin protection; no release-qualified free speech.
 
 [Orange-06 — shared stable CA3/fact-slot source compatibility](ORANGE06.md): exact shared peer pins; 40/40 direct slots, 14 refusals, revision proof and 80 BPE spans. Physical admission is a separate gate.
+
+[Orange-07 — actual shared stable CA3/fact-trace pilot](ORANGE07.md): 2 stable rows per arm, 4 real fact traces each, 16/16 known correct trace reads; free speech remains unqualified.

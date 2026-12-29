@@ -32,3 +32,5 @@ A separate small actual-Flat controlled context versus matched-angle sham pilot 
 ## Reproduction
 
 Fetch the two exact commits into the research clone before running the extraction script. Create an empty temp directory, run `prepare_shared_sources.sh "$tmp"`, put that directory first in PYTHONPATH after dependencies, then the Orange, source-role, UKC, pole writer/witness and native repository paths (as in Orange-04). Run `python shared_source_compat.py --assets PATH_TO_GPT2` and compare against `SHARED_SOURCE_COMPAT.json`. All BPE spans and peer source pins are qualified independently on every run. The two exact source commits are pinned, not fetched by the reproduction script. No release authorization arises from these results.
+
+Verified follow-up: [Orange-07 — actual stable-row fact-trace pilot](ORANGE07.md).

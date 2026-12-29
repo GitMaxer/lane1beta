@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 cd "$(dirname "$0")/../../.."
-assets=$(realpath "${1:?usage: run_shared_checks.sh GPT2_ASSETS}")
+assets=$(realpath "${1:?usage: run_shared_checks.sh GPT2_ASSETS [NEW_OUTPUT_JSON]}")
 B="$PWD/experiments/knowledge_core_unification"; O="$B/orange_context"; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 "$O/prepare_shared_sources.sh" "$tmp"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
@@ -11,3 +11,8 @@ sha256sum -c "$O/NATIVE_CYCLE_PINS.sha256"
 python "$O/shared_source_compat.py" --assets "$assets" > "$tmp/repeat.json"
 cmp "$O/SHARED_SOURCE_COMPAT.json" "$tmp/repeat.json"
 sha256sum "$O/SHARED_SOURCE_COMPAT.json"
+if [[ $# == 2 ]]; then
+  [[ ! -e "$2" ]] || { echo 'refusing to overwrite result' >&2; exit 1; }
+  python "$O/shared_stable_probe.py" --assets "$assets" --seed 7601 --out "$2"
+  python "$O/verify_shared_stable.py" "$2"
+fi
