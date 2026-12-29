@@ -25,3 +25,18 @@ reference raw SDR collisions. 128 completed native free, 984 evaluation ticks,
 2880 training ticks / 544 scored updates, eight exact restore groups,
 all four guards exit0. No automatic migration/default; test larger
 competing memory sets, stability and compatibility before adoption.
+
+## Provenance-only migration addendum
+`PYTHONPATH=. python tools/probes/ca3_fix/results/architecture-sdr-fourway/replay_sparse.py`
+replays each 72 recorded **native TRAIN imprint** decisions from stock owner
+with original and new sparse laws. Actual pole creation/merge indices,
+full stimulus and response content, q hash, dense and episode-trace hashes
+match between previously acquired arms after every imprint. Beginning at
+exact zero-row sparse bank and unit IDF counts, reproduces stock and mixed
+sparse **before and after each of 72 imprints, both seeds** (288 qualified
+after-hash receipts, 288 before checks). Computes new column usage from the
+same train-only imprint history; no heldout lookup or relabeling.
+This supports reversible migration with complete provenance rather than
+retraining W/identity, but is detached reconstruction only; the actual
+same-owner migration and native free parity test must still verify the
+reconstructed stock usage against the live acquired owner before switching.
