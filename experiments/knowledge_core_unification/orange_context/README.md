@@ -161,3 +161,5 @@ Follow-up: [Orange-03 — scoped native Flat CA3/trace transaction and apical ca
 [Orange-08 — fixed acquired-owner context causality plus source-only revocation](ORANGE08.md): independent seed 7603, 2/2 exact-repeat physical comparisons and selective fact cue revocation with exact unaffected sibling.
 
 [Русская сводка часового цикла](CYCLE_2026-12-29_ORANGE_RU.md).
+
+[Orange-09 — proposed next gate, not executed](ORANGE09_GATE.md): align with shared stock clause preflight; current physical witness credit after qualification.
