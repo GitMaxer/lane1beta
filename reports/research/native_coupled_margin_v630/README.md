@@ -38,3 +38,11 @@ Coupled B4: 38 proposal transactions, 4 нулевые шкалы, median scale 
 - 14 passed branch math/local suite, включая 4 slab checks.
 - 368 passed + 11 subtests, 1 pytest/AnyIO warning на detached main d8bce5d с research overlay; native runtime untouched.
 - [AGGREGATE.json](AGGREGATE.json) пересчитан верификатором из сырых JSON/NPZ текущего завершённого прогона. Exact control и coupled сравниваются в одном восстановленном владельце; не объединять прерванные измерения.
+
+## Независимая репликация 6291 (01:31:45–01:44:38 UTC)
+
+Target-blind admission 0; 52/52 source rows; новый набор B (14/22/24/25/27/34). Exact B4 A12 B0 U0, mixed A12 B3 U0; coupled B4 A12 B1 U0, mixed **A12 B6 U0**. 46 visits/arm, 548 vs 542 replay ticks. V629 stock exact W hashes after B4/mixed and all raw A/B/U evaluation rows reproduced exactly. Original margin floor shortfall 0 in both stages. Coupled B4 0/28 zero proposals, median 1.0; mixed 21/59 zero, median 0.18025. Across two seeds mixed B 4/36 → 9/36, A 24/24 → 24/24, U 0/24 → 0/24. No claim beyond these two small source panels.
+
+**Important form limitation:** 6273 coupled B3 = three identities on heldout form index 2; 6291 coupled B6 = six identities **all on form index 2**, while exact B3 included two identities and one form index 0. Thus the improvement does not establish form-invariant acquisition. 6273 coupled mixed B immediate EOS 6/18 vs exact 0; 6291 coupled B immediate EOS 0 vs exact 3. Native generation not silently replaced or suppressed. This motivates (a) active slab direction on mixed credit to recover same-budget feasible displacement, (b) later training-only open-role/semantic form invariance, holding a new reserve.
+
+Two additional synthetic preview tests passed: raw/slab/reference choice only by current actual supervised credit, no mutation during previews, actual rounded proposal/guard parity. Not yet native-integrated. Independent V630 replication complete; next V631 will compare raw vs slab under a same recovered owner, then test new forms/seed as evidence warrants.
