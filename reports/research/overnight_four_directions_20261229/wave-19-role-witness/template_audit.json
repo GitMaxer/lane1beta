@@ -1,0 +1,928 @@
+{
+  "role_193.json": {
+    "templates": [
+      {
+        "skeleton": [
+          "",
+          " follows ",
+          ""
+        ],
+        "status": "supported_restricted_template",
+        "mappings": [
+          [
+            "follow",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 2,
+        "observations": 4,
+        "distinct_literals": 3
+      },
+      {
+        "skeleton": [
+          "",
+          " greets ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "greet",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "",
+          " helps ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "help",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "",
+          " is helped by ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "help",
+            "patient",
+            "agent"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "",
+          " visits ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "visit",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=follow|agent=",
+          "|patient=",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "follow",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      }
+    ],
+    "heldout": [
+      {
+        "source": "Ada follows Boris",
+        "declared": [
+          "follow",
+          "Ada",
+          "Boris"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Boris follows Ada",
+        "declared": [
+          "follow",
+          "Boris",
+          "Ada"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Cora greets Daryl",
+        "declared": [
+          "greet",
+          "Cora",
+          "Daryl"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Cora visits Daryl",
+        "declared": [
+          "visit",
+          "Cora",
+          "Daryl"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Ada follows Boris",
+        "declared": [
+          "follow",
+          "Ada",
+          "Boris"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Ada helps Daryl",
+        "declared": [
+          "help",
+          "Ada",
+          "Daryl"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Daryl is helped by Ada",
+        "declared": [
+          "help",
+          "Ada",
+          "Daryl"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Cora follows Ada",
+        "declared": [
+          "follow",
+          "Cora",
+          "Ada"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=follow|agent=Cora|patient=Ada",
+        "declared": [
+          "follow",
+          "Cora",
+          "Ada"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      }
+    ],
+    "template_status": {
+      "supported_restricted_template": 1,
+      "insufficient_independent_filler_sets": 5
+    },
+    "heldout_correct": 0,
+    "heldout_deferred": 9,
+    "heldout_wrong": 0
+  },
+  "role_194.json": {
+    "templates": [
+      {
+        "skeleton": [
+          "",
+          " follows ",
+          ""
+        ],
+        "status": "supported_restricted_template",
+        "mappings": [
+          [
+            "follow",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 2,
+        "observations": 4,
+        "distinct_literals": 3
+      },
+      {
+        "skeleton": [
+          "",
+          " greets ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "greet",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "",
+          " helps ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "help",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "",
+          " is helped by ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "help",
+            "patient",
+            "agent"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "",
+          " visits ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "visit",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=follow|agent=",
+          "|patient=",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "follow",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      }
+    ],
+    "heldout": [
+      {
+        "source": "Ира follows Лев",
+        "declared": [
+          "follow",
+          "Ира",
+          "Лев"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Лев follows Ира",
+        "declared": [
+          "follow",
+          "Лев",
+          "Ира"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Mina greets 李",
+        "declared": [
+          "greet",
+          "Mina",
+          "李"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Mina visits 李",
+        "declared": [
+          "visit",
+          "Mina",
+          "李"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Ира follows Лев",
+        "declared": [
+          "follow",
+          "Ира",
+          "Лев"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Ира helps 李",
+        "declared": [
+          "help",
+          "Ира",
+          "李"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "李 is helped by Ира",
+        "declared": [
+          "help",
+          "Ира",
+          "李"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Mina follows Ира",
+        "declared": [
+          "follow",
+          "Mina",
+          "Ира"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=follow|agent=Mina|patient=Ира",
+        "declared": [
+          "follow",
+          "Mina",
+          "Ира"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      }
+    ],
+    "template_status": {
+      "supported_restricted_template": 1,
+      "insufficient_independent_filler_sets": 5
+    },
+    "heldout_correct": 0,
+    "heldout_deferred": 9,
+    "heldout_wrong": 0
+  },
+  "history_193.json": {
+    "templates": [
+      {
+        "skeleton": [
+          "",
+          " greets ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "greet",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 2,
+        "distinct_literals": 2
+      },
+      {
+        "skeleton": [
+          "",
+          " helps ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "help",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=follow|participants=",
+          ",",
+          ""
+        ],
+        "status": "conflicting_observed_role_assignment",
+        "mappings": [
+          [
+            "follow",
+            "agent",
+            "patient"
+          ],
+          [
+            "follow",
+            "patient",
+            "agent"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 2,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=greet|agent=",
+          "|patient=",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "greet",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=greet|participants=",
+          ",",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "greet",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=help|participants=",
+          ",",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "help",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=visit|participants=",
+          ",",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "visit",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      }
+    ],
+    "heldout": [
+      {
+        "source": "relation=follow|participants=Rina,Oleg",
+        "declared": [
+          "follow",
+          "Rina",
+          "Oleg"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=follow|participants=Rina,Oleg",
+        "declared": [
+          "follow",
+          "Oleg",
+          "Rina"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Svet greets Ivo",
+        "declared": [
+          "greet",
+          "Svet",
+          "Ivo"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Ivo greets Svet",
+        "declared": [
+          "greet",
+          "Ivo",
+          "Svet"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=visit|participants=Rina,Oleg",
+        "declared": [
+          "visit",
+          "Rina",
+          "Oleg"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=help|participants=Rina,Ivo",
+        "declared": [
+          "help",
+          "Rina",
+          "Ivo"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Rina helps Ivo",
+        "declared": [
+          "help",
+          "Rina",
+          "Ivo"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=greet|participants=Rina,Svet",
+        "declared": [
+          "greet",
+          "Rina",
+          "Svet"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=greet|agent=Rina|patient=Svet",
+        "declared": [
+          "greet",
+          "Rina",
+          "Svet"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      }
+    ],
+    "template_status": {
+      "insufficient_independent_filler_sets": 6,
+      "conflicting_observed_role_assignment": 1
+    },
+    "heldout_correct": 0,
+    "heldout_deferred": 9,
+    "heldout_wrong": 0
+  },
+  "history_180_public.json": {
+    "templates": [
+      {
+        "skeleton": [
+          "",
+          " greets ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "greet",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 2,
+        "distinct_literals": 2
+      },
+      {
+        "skeleton": [
+          "",
+          " helps ",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "help",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=follow|participants=",
+          ",",
+          ""
+        ],
+        "status": "conflicting_observed_role_assignment",
+        "mappings": [
+          [
+            "follow",
+            "agent",
+            "patient"
+          ],
+          [
+            "follow",
+            "patient",
+            "agent"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 2,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=greet|agent=",
+          "|patient=",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "greet",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=greet|participants=",
+          ",",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "greet",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=help|participants=",
+          ",",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "help",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      },
+      {
+        "skeleton": [
+          "relation=visit|participants=",
+          ",",
+          ""
+        ],
+        "status": "insufficient_independent_filler_sets",
+        "mappings": [
+          [
+            "visit",
+            "agent",
+            "patient"
+          ]
+        ],
+        "independent_filler_sets": 1,
+        "observations": 1,
+        "distinct_literals": 1
+      }
+    ],
+    "heldout": [
+      {
+        "source": "relation=follow|participants=Mira,Петър",
+        "declared": [
+          "follow",
+          "Mira",
+          "Петър"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=follow|participants=Mira,Петър",
+        "declared": [
+          "follow",
+          "Петър",
+          "Mira"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Nils greets 花",
+        "declared": [
+          "greet",
+          "Nils",
+          "花"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "花 greets Nils",
+        "declared": [
+          "greet",
+          "花",
+          "Nils"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=visit|participants=Mira,Петър",
+        "declared": [
+          "visit",
+          "Mira",
+          "Петър"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=help|participants=Mira,花",
+        "declared": [
+          "help",
+          "Mira",
+          "花"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "Mira helps 花",
+        "declared": [
+          "help",
+          "Mira",
+          "花"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=greet|participants=Mira,Nils",
+        "declared": [
+          "greet",
+          "Mira",
+          "Nils"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      },
+      {
+        "source": "relation=greet|agent=Mira|patient=Nils",
+        "declared": [
+          "greet",
+          "Mira",
+          "Nils"
+        ],
+        "predicted": null,
+        "correct": false,
+        "deferred": true
+      }
+    ],
+    "template_status": {
+      "insufficient_independent_filler_sets": 6,
+      "conflicting_observed_role_assignment": 1
+    },
+    "heldout_correct": 0,
+    "heldout_deferred": 9,
+    "heldout_wrong": 0
+  }
+}
