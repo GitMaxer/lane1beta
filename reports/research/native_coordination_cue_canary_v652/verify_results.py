@@ -39,6 +39,16 @@ def verify(path):
         out["coordination"][label]=dict(aggregate=v631.outcome(rows),U=v648.cohort(rows["U"]["rows"]),
               B=v639.summarize(rows["B"]["rows"],d["scope_bag_audit"]),C=groups(rows["C"]["rows"]),
               counts={g:v["role_resolution_counts"] for g,v in rows.items()})
+    out["negative_scope_budget_repair"]={}
+    for label in ("off","on"):
+        short={x["case_id"]:x for x in c[label]["B"]["rows"] if x["case_id"].startswith("scopeNeg-")}
+        long={x["case_id"].removeprefix("long-"):x for x in c[label]["C"]["rows"] if x["case_id"].startswith("long-scopeNeg-")}
+        if set(short)!=set(long) or len(short)!=6:raise ValueError("unpaired refusal-budget control")
+        out["negative_scope_budget_repair"][label]=[dict(case_id=k,
+             short_finish=short[k]["finish_reason"],long_finish=long[k]["finish_reason"],
+             short_ids=short[k]["decision_ids"],long_ids=long[k]["decision_ids"],
+             exact_observed_decision_prefix=short[k]["raw_decisions"]==long[k]["raw_decisions"][:len(short[k]["raw_decisions"])],
+             short_completed_correct=short[k]["completed_correct"],long_completed_correct=long[k]["completed_correct"]) for k in sorted(short)]
     for g,v in c["off"].items():
         if v["rows"]!=c["off_repeat"][g]["rows"] or [x["case_id"] for x in v["rows"]]!=[x["case_id"] for x in c["on"][g]["rows"]]:
             raise ValueError("fixed-W canary inventory/parity failure")
