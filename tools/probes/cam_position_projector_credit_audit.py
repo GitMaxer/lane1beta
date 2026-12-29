@@ -90,14 +90,14 @@ def outcomes(rows,eos,halt,next_id):
         totals[name]=m
     return totals
 
-def audit(raw,*,portable=False):
-    assert raw["status"]=="ACTUAL_NATIVE_POSITION_PROJECTOR_CREDIT" and not raw["G3_tested"] and not raw["release_permitted"]
+def audit(raw,*,portable=False,modes=MODES,training_checker=training_audit,raw_status="ACTUAL_NATIVE_POSITION_PROJECTOR_CREDIT"):
+    assert raw["status"]==raw_status and not raw["G3_tested"] and not raw["release_permitted"]
     output=[]
     for f in raw["fixtures"]:
-        assert f["initial_restored"] and f["geometry"]==[4,256,2] and set(f["arms"])==set(MODES)
+        assert f["initial_restored"] and f["geometry"]==[4,256,2] and set(f["arms"])==set(modes)
         eos,halt,next_id=(f[k] for k in ("eos_id","halt_id","retry_id"));results={};base_protected=None;base_selected=None;base_margins=None
-        for mode in MODES:
-            a=f["arms"][mode];t=a["training"];summary=training_audit(f,t,mode,portable=portable);assert t["W"]==a["start_projector"]
+        for mode in modes:
+            a=f["arms"][mode];t=a["training"];summary=training_checker(f,t,mode,portable=portable);assert t["W"]==a["start_projector"]
             assert len(a["bindings"])==40 and len({b["episode_id"] for b in a["bindings"]})==40
             for j,b in enumerate(a["bindings"]):
                 assert b["record_id"]==f"k{j//5}v{j%5}" and b["chronology"]==t["chronology"][j]["chronology"]

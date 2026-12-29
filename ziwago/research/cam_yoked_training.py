@@ -18,6 +18,8 @@ _SCOPE=ContextVar('cam_yoked_training_scope',default=None)
 # Explicit research-only projector gains. Every native target still receives
 # positive local credit. No score, timing, memory, or inference override.
 PROJECTOR_MODES=('projector_native','projector_half_eos','projector_uniform')
+from .cam_paired_terminal_credit import MODES as PAIRED_PROJECTOR_MODES
+_ALL_PROJECTOR_MODES=PROJECTOR_MODES+PAIRED_PROJECTOR_MODES
 
 
 
@@ -51,7 +53,7 @@ def yoked_training_trial(core,*,mode,positions,training_sha256,anchor_sha256,sou
     from ziwago.organism.trainer_handoff import runtime_source_sha256
     from ziwago.cortex.spiking_language import require_quiescent_prediction_credit
     positions=tuple(positions)
-    if (disposable is not True or _SCOPE.get() is not None or mode not in ('observe','active','sham','hold_eos','hold_content',*PROJECTOR_MODES)
+    if (disposable is not True or _SCOPE.get() is not None or mode not in ('observe','active','sham','hold_eos','hold_content',*_ALL_PROJECTOR_MODES)
             or not positions or len(positions)>256 or any(type(p) is not int or p<0 for p in positions)
             or not isinstance(training_sha256,str) or len(training_sha256)!=64
             or any(c not in '0123456789abcdef' for c in training_sha256)
@@ -62,8 +64,12 @@ def yoked_training_trial(core,*,mode,positions,training_sha256,anchor_sha256,sou
     if _identity(core)!=anchor_sha256 or runtime_source_sha256()!=source_sha256:
         raise ValueError('Exact training source or starting state mismatch')
     require_quiescent_prediction_credit(core.spiking_language_loop,'yoked training')
-    if mode in PROJECTOR_MODES:
+    if mode in _ALL_PROJECTOR_MODES:
         _projector_preflight(core.spiking_language_loop)
+    if mode in PAIRED_PROJECTOR_MODES:
+        W=core.spiking_language_loop.w_projector
+        if W.device.type!='cpu' or W.dtype!=torch.float32 or W.numel()>1_000_000 or W.ndim!=2:
+            raise ValueError('Paired projector requires bounded CPU FP32 SGD')
     state={'core':core,'mode':mode,'plan':plan,'positions':positions,'rows':[],'pending':None,'training_sha256':training_sha256,'admitted':False,'targets':None}
     token=_SCOPE.set(state)
     try:
@@ -104,6 +110,9 @@ def admit_wave(core,pairs,training_modules,wave_idx,query_mode):
         target=list(p.response_ids)+([core.eos_token_id] if p.is_final else [])
         positions.extend(range(len(target)));targets.extend(target)
     if tuple(positions)!=s['positions']:raise ValueError('Native target inventory differs from declared positions')
+    if s['mode'] in PAIRED_PROJECTOR_MODES and (
+        len(pairs)>128 or any(not p.is_final or len(p.response_ids)!=1 or p.response_ids[0]==core.eos_token_id for p in pairs)):
+        raise ValueError('Paired projector scope requires single-content final TRAIN pairs')
     s['admitted']=True;s['targets']=tuple(targets)
 
 
@@ -196,7 +205,7 @@ def finish_credit(core,control,update):
         if updated or update.get('loss') is not None or _credit_weights(loop)!=before:
             raise ValueError('Held recovery credit nevertheless changed decoder learning')
         update['skip_reason']='cam_yoked_direct_recovery_credit_held'
-    if s['mode'] in PROJECTOR_MODES:
+    if s['mode'] in _ALL_PROJECTOR_MODES:
         if bool(row.get('projector_credit')) is not updated:
             raise ValueError('Scoped projector ledger differs from native learning')
     row.update(learning_observed=True,updated=updated,loss=update.get('loss'),skip_reason=update.get('skip_reason'),
@@ -225,7 +234,7 @@ def projector_update_if_scoped(loop,read,error,out,target,gain):
     operators and apply gain after the local transpose credit has been formed.
     """
     s=_SCOPE.get()
-    if s is None or s['mode'] not in PROJECTOR_MODES or s['core'].spiking_language_loop is not loop:
+    if s is None or s['mode'] not in _ALL_PROJECTOR_MODES or s['core'].spiking_language_loop is not loop:
         return None
     from ziwago.organism.trainer_handoff import data_sha256
     from ziwago.cortex.spiking_language import _update_projector
@@ -240,6 +249,9 @@ def projector_update_if_scoped(loop,read,error,out,target,gain):
     factor=(.5 if row['target_is_eos'] else 1.) if s['mode']=='projector_half_eos' else (.75 if s['mode']=='projector_uniform' else 1.)
     W=loop.w_projector
     x,e=read.detach().to(W),error.detach().to(W)
+    if s['mode'] in PAIRED_PROJECTOR_MODES:
+        from .cam_paired_terminal_credit import scoped_step
+        return scoped_step(s,loop,row,x,e,gain)
     before=data_sha256(W)
     result=_update_projector(W,x,e,gain*factor,optimizer='sgd',weight_decay=0.)
     row['projector_credit']=dict(factor=factor,requested_gain=gain,applied_gain=gain*factor,

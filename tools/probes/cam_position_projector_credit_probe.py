@@ -31,7 +31,7 @@ def margins(rows,eos):
     return result
 
 
-def run(seed,variant):
+def run(seed,variant,*,modes=PROJECTOR_MODES):
     c,_=build_scaled(seed);keys,pairs,dec,line,specs=fixture(c,seed,variant)
     origin=c.export_runtime_state();init=data_sha256(origin);source=runtime_source_sha256()
     m=training_manifest(pairs,MODULES,1,MODE);positions=tuple(p for x in pairs for p in range(len(x.response_ids)+1))
@@ -48,7 +48,7 @@ def run(seed,variant):
     try:
         pilot=wave("observe");plan=plan_from_pilot(pilot["physical"],m);restore()
         arms={};states={};base_protected=None;base_selected=None;base_margins=None
-        for mode in PROJECTOR_MODES:
+        for mode in modes:
             training=wave(mode,plan);anchor=_identity(c);end=int(c.chemistry.tick)
             assert training["ticks"]==pilot["ticks"]
             assert [r["frame_tick_ids"] for r in training["physical"]]==[r["frame_tick_ids"] for r in pilot["physical"]]
