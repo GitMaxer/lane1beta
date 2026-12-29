@@ -1,0 +1,44 @@
+name: ZANO RFC21 Native Trajectory Audit
+on:
+  pull_request:
+    paths:
+      - 'experiments/knowledge_core_unification/native_trajectory/**'
+      - '.github/workflows/zano-native-trajectory-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-trajectory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - name: Mechanical fixture and provenance tests
+        run: |
+          set -o pipefail
+          python -m unittest discover -s experiments/knowledge_core_unification/native_trajectory -p 'test_*.py' -v 2>&1 | tee rfc21-tests.log
+      - name: Pinned actual native aggregate preflight
+        run: |
+          python experiments/knowledge_core_unification/native_trajectory/trajectory_audit.py             --blue-root experiments/knowledge_core_unification/blue_path_native             --summary-only --out rfc21-summary.json
+      - name: Pinned native physical frames and detached operator fit
+        run: |
+          set -o pipefail
+          python experiments/knowledge_core_unification/native_trajectory/trajectory_audit.py             --blue-root experiments/knowledge_core_unification/blue_path_native             --out rfc21-native.json --checkpoint-dir rfc21-checkpoints 2>&1 | tee rfc21-native.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rfc21-native-trajectory-evidence
+          path: |
+            rfc21-tests.log
+            rfc21-summary.json
+            rfc21-native.json
+            rfc21-native.log
+            rfc21-checkpoints/*.json
