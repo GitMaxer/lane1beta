@@ -75,7 +75,7 @@ def evidence(core, lex, candidate):
             for p in ("", "see ", "not see ")
         ]
         accepted = lex.qualify(candidate, within, against) is not lex
-        result[stage] = dict(within=within, against=against, passes=accepted)
+        result[stage] = {"within": within, "against": against, "passes": accepted}
     return {
         "stages": result,
         "accepted": all(result[k]["passes"] for k in ("ca3", "mesh")),
@@ -85,13 +85,13 @@ def evidence(core, lex, candidate):
 
 def stamp(core):
     loop = core.spiking_language_loop
-    return dict(
-        clock=int(core.chemistry.tick),
-        mapping=core.tokenizer_sha256,
-        codec=core.external_codec.fingerprint,
-        projector=digest(loop.w_projector.detach().numpy().tobytes()),
-        columns=digest(json.dumps(loop.token_ids).encode()),
-    )
+    return {
+        "clock": int(core.chemistry.tick),
+        "mapping": core.tokenizer_sha256,
+        "codec": core.external_codec.fingerprint,
+        "projector": digest(loop.w_projector.detach().numpy().tobytes()),
+        "columns": digest(json.dumps(loop.token_ids).encode()),
+    }
 
 
 def grow(core, lex):
@@ -117,7 +117,7 @@ def grow(core, lex):
     ):
         raise ValueError("failed old stream")
     report["routes"] = [
-        dict(prompt=x, old=p.ids, new=trial.encode(x.encode()))
+        {"prompt": x, "old": p.ids, "new": trial.encode(x.encode())}
         for p, (x, _) in zip(pins, OLD, strict=True)
     ]
     core.install(trial)

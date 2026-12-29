@@ -119,3 +119,20 @@ def test_utf8_identity_and_no_hidden_casefold(lex):
     forms = ["Mira", "mira", "Mila", "не", "нет", "1", "01", "café", "cafe\u0301"]
     assert len({tuple(lex.encode(s.encode())) for s in forms}) == len(forms)
     assert all(lex.replay(lex.freeze(s.encode())) == s.encode() for s in forms)
+
+
+def test_feedback_uses_only_previous_events(lex):
+    raw = b"silver fox"
+    fine = lex.route(
+        raw, last_windows=[[4, 0, 20]], remaining_ticks=80, ticks_per_unit=4
+    )
+    compact = lex.route(
+        raw, last_windows=[[4, 3, 20]], remaining_ticks=80, ticks_per_unit=4
+    )
+    tight = lex.route(
+        raw, last_windows=[[4, 0, 20]], remaining_ticks=1, ticks_per_unit=4
+    )
+    assert len(fine) > len(compact) == len(tight) == 1
+    assert lex.decode(fine) == lex.decode(compact) == lex.decode(tight) == raw
+    with pytest.raises(ValueError):
+        lex.route(raw, last_windows=[[4, -1, 20]], remaining_ticks=80, ticks_per_unit=4)

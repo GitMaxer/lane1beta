@@ -13,9 +13,23 @@ from tools.probes.amnl_lexicon import Lexicon
 
 # Boundary policy only. No polarities, roles or expected continuations go to the model.
 NEG = frozenset(
-    "не ни нет без no not never neither nor don't doesn't won't can't".split()
+    [
+        "не",
+        "ни",
+        "нет",
+        "без",
+        "no",
+        "not",
+        "never",
+        "neither",
+        "nor",
+        "don't",
+        "doesn't",
+        "won't",
+        "can't",
+    ]
 )
-SCAN = re.compile(r"[^\W_]+(?:['’][^\W_]+)*|\s+|.", re.S)
+SCAN = re.compile(r"[^\W_]+(?:['’][^\W_]+)*|\s+|.", re.DOTALL)
 LEVELS = ("byte", "fragment", "word", "phrase")
 
 
@@ -284,6 +298,35 @@ class Lattice:
             parts.append(self.units[t])
         return b"".join(parts)
 
+    def route(self, raw, *, last_windows, remaining_ticks, ticks_per_unit):
+        """Use only the *previous* observation. Never read a target or current rollout.
+
+        No Mesh contact favours constituent detail. When even a word-level pass
+        would exceed a caller's transport budget, prefer shorter admissible paths.
+        Cost is a scheduling estimate, not the Flat clock or a hard budget.
+        """
+        if (
+            type(remaining_ticks) is not int
+            or remaining_ticks < 0
+            or type(ticks_per_unit) is not int
+            or ticks_per_unit < 1
+        ):
+            raise ValueError("invalid transport budget")
+        wins = []
+        for ticks, winners, spikes in last_windows:
+            if (
+                any(type(x) is not int or x < 0 for x in (ticks, winners, spikes))
+                or not ticks
+            ):
+                raise ValueError("invalid observation")
+            wins.append(winners > 0)
+        uncertainty = 1 - sum(wins) / len(wins) if wins else 1.0
+        detail = self.encode(raw, max_level="word")
+        if not detail:
+            return []
+        pressure = max(0.0, 1 - remaining_ticks / (len(detail) * ticks_per_unit))
+        return self.encode(raw, pressure=pressure, uncertainty=uncertainty)
+
     def encode(self, raw, *, max_level="phrase", uncertainty=0.0, pressure=0.0):
         """DP over observed spans. Uncertainty opens phrases, pressure favors shorter routes."""
         if not isinstance(raw, bytes):
@@ -291,7 +334,7 @@ class Lattice:
         if not (0 <= uncertainty <= 1 and 0 <= pressure <= 1):
             raise ValueError("controls must lie in [0,1]")
         ceiling = LEVELS.index(max_level)
-        if ceiling == 0:
+        if ceiling == 0 or len(self.units) == 256:
             return list(raw)
         allowed = set(boundaries(raw))
         n = len(raw)

@@ -93,9 +93,9 @@ class Codec:
         self.units = tuple(units)
         self.encode = encode
         self.model = model
-        if len(set(units)) != len(units) or not set(
-            bytes([i]) for i in range(256)
-        ) <= set(units):
+        if len(set(units)) != len(units) or not {bytes([i]) for i in range(256)} <= set(
+            units
+        ):
             raise ValueError("invalid or incomplete byte alphabet")
 
     def decode(self, ids):
@@ -173,23 +173,23 @@ def evaluate(folder):
             raise ValueError("overlap")
     report = {"sets": {}, "arms": {}}
     for group, docs in groups.items():
-        report["sets"][group] = dict(
-            n=len(docs),
-            bytes=sum(map(len, docs)),
-            sha=digest(json.dumps([d.hex() for d in docs]).encode()),
-        )
+        report["sets"][group] = {
+            "n": len(docs),
+            "bytes": sum(map(len, docs)),
+            "sha": digest(json.dumps([d.hex() for d in docs]).encode()),
+        }
     for name, m in models.items():
         artifact = m.model if isinstance(m, Codec) else m.dumps().encode()
         if name in ("BPE", "Unigram", "amnl"):
             (folder / (name + ".json")).write_bytes(artifact)
-        stats = report["arms"][name] = dict(
-            setup_s=times[name],
-            vocab_with_eos=len(m.units) + 1,
-            unit_bytes=sum(map(len, m.units)),
-            artifact_bytes=len(artifact),
-            sha=digest(artifact),
-            groups={},
-        )
+        stats = report["arms"][name] = {
+            "setup_s": times[name],
+            "vocab_with_eos": len(m.units) + 1,
+            "unit_bytes": sum(map(len, m.units)),
+            "artifact_bytes": len(artifact),
+            "sha": digest(artifact),
+            "groups": {},
+        }
         for group, docs in groups.items():
             batch = [m.encode(s) for s in docs]
             ok = sum(m.decode(ids) == s for ids, s in zip(batch, docs, strict=True))
@@ -201,11 +201,11 @@ def evaluate(folder):
                 for s in docs:
                     m.encode(s)
                 elapsed.append(time.perf_counter_ns() - start)
-            row = stats["groups"][group] = dict(
-                ok=ok,
-                tokens=list(map(len, batch)),
-                median_encode_ns=statistics.median(elapsed),
-            )
+            row = stats["groups"][group] = {
+                "ok": ok,
+                "tokens": list(map(len, batch)),
+                "median_encode_ns": statistics.median(elapsed),
+            }
             if name == "amnl":
                 row["levels"] = dict(Counter(m.levels[t] for ids in batch for t in ids))
                 row["word_ceiling_tokens"] = sum(

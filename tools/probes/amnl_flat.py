@@ -142,6 +142,24 @@ class Probe(Flat):
             self._vec64_cache[i] = self.vsa_encoder.w_proj[:, self.indices(i)].sum(-1)
         return self._vec64_cache[i].clone()
 
+    def compute_clause_attractor_poles(self, user_utterance, *args, **kwargs):
+        poles = super().compute_clause_attractor_poles(user_utterance, *args, **kwargs)
+        if not getattr(self, "external_anchor_mode", False):
+            return poles
+        if len(poles) != 1:
+            raise ValueError("the anchor trial only covers single-pole cues")
+        from tools.probes.amnl_geometry import anchors, dual_projection
+        from ziwago.cognition.language.query_preparation import finish_ordered_residual
+
+        ids = self.encode_text(user_utterance)
+        raw = b"".join(self.external_surface[i] for i in ids)
+        axes = dual_projection(anchors(raw), self.vsa_encoder.w_proj.numpy())
+        # Same native single transmission and additive residual as consistent.
+        chosen, _ = finish_ordered_residual(
+            self, poles[0], torch.from_numpy(axes["dual"])
+        )
+        return [chosen]
+
     def _language_token_components(self, q_vec, prefix, pos, *args, **kw):
         first = self.capture and pos == 0 and self.external_observation is None
         if first:
@@ -176,12 +194,12 @@ class Probe(Flat):
                 if "mesh_decoder" in scores
                 else scores["spiking"]
             )
-            self.external_observation = dict(
-                input=q_vec.detach().clone().flatten(),
-                ca3=ca3,
-                mesh=field if winners else None,
-                decoder=logits.detach().clone().flatten() if winners else None,
-            )
+            self.external_observation = {
+                "input": q_vec.detach().clone().flatten(),
+                "ca3": ca3,
+                "mesh": field if winners else None,
+                "decoder": logits.detach().clone().flatten() if winners else None,
+            }
         return result
 
 
@@ -208,15 +226,15 @@ def generate(core, prompt, mode, cap=5):
         raise RuntimeError("evaluation rollback or unobserved decoder")
     ids = out["selected_surface_token_ids"]
     raw = b"".join(core.external_surface[t] for t in ids)
-    return dict(
-        prompt=prompt,
-        raw_hex=raw.hex(),
-        text=raw.decode(errors="backslashreplace"),
-        ids=ids,
-        finish=out["generation_finish_reason"],
-        ticks=elapsed,
-        windows=core.external_windows,
-    ), core.external_observation
+    return {
+        "prompt": prompt,
+        "raw_hex": raw.hex(),
+        "text": raw.decode(errors="backslashreplace"),
+        "ids": ids,
+        "finish": out["generation_finish_reason"],
+        "ticks": elapsed,
+        "windows": core.external_windows,
+    }, core.external_observation
 
 
 def score(core, examples, mode):
@@ -246,9 +264,9 @@ def contrasts(core, mode):
             row[stage] = (
                 None
                 if c is None
-                else dict(exact=torch.equal(a, b), cosine=c, near=c >= 0.98)
+                else {"exact": torch.equal(a, b), "cosine": c, "near": c >= 0.98}
             )
-    return dict(pairs=pairs, outputs=[row for row, _ in data.values()])
+    return {"pairs": pairs, "outputs": [row for row, _ in data.values()]}
 
 
 def training(core, examples, mode):
@@ -261,17 +279,17 @@ def training(core, examples, mode):
     report = core.train_wave_with_neuromodulator_reward(
         pairs, training_modules=["spiking", "hippocampus"], query_preparation_mode=mode
     )
-    return dict(
-        examples=len(pairs),
-        source_bytes=sum(len((x + y).encode()) for x, y in examples),
-        ticks=int(core.chemistry.tick - before),
-        seconds=time.perf_counter() - start,
-        eventless=report["spiking_eventless_tokens"],
-        updates=report["module_updates"],
-        spikes=report["spiking_zonal_spike_count"],
-        blocked=report["physiology_blocked_pairs"],
-        status=report["pair_training_status_counts"],
-    )
+    return {
+        "examples": len(pairs),
+        "source_bytes": sum(len((x + y).encode()) for x, y in examples),
+        "ticks": int(core.chemistry.tick - before),
+        "seconds": time.perf_counter() - start,
+        "eventless": report["spiking_eventless_tokens"],
+        "updates": report["module_updates"],
+        "spikes": report["spiking_zonal_spike_count"],
+        "blocked": report["physiology_blocked_pairs"],
+        "status": report["pair_training_status_counts"],
+    }
 
 
 def schedule(codec):
@@ -289,12 +307,15 @@ def schedule(codec):
 
 def pilot(core, codec, mode):
     core.install(codec)
+    core.external_anchor_mode = mode == "anchors"
     examples = schedule(codec)
     row = {
         "transport": core.tokenizer_sha256,
         "mode": mode,
         "columns": len(core.external_surface) + 1,
     }
+    if core.external_anchor_mode:
+        mode = "native"
     row["same_text"] = training(core, TEACH, mode)
     row["after_text"] = score(core, TEACH, mode)
     row["remaining"] = training(core, examples[len(TEACH) :], mode)
@@ -331,7 +352,7 @@ def main():
     parser.add_argument("arm", choices=["amnl", "bytes", "BPE", "Unigram", "GPT2"])
     parser.add_argument("seed", type=int, choices=SEEDS)
     parser.add_argument(
-        "--mode", choices=["consistent", "native"], default="consistent"
+        "--mode", choices=["consistent", "native", "anchors"], default="consistent"
     )
     args = parser.parse_args()
     start = time.perf_counter()

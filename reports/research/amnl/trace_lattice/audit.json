@@ -1,0 +1,928 @@
+{
+  "lexical": {
+    "GPT2": {
+      "tokens": {
+        "names": 76,
+        "context": 72,
+        "syntax": 64,
+        "morphology": 61,
+        "contrast": 59,
+        "README.md": 4603,
+        "docs/ARCHITECTURE.md": 2680,
+        "train": 4520
+      },
+      "median_ms_docs": 1.56794,
+      "synthetic": 332,
+      "repo": 7283,
+      "budget_n": 16
+    },
+    "BPE": {
+      "tokens": {
+        "names": 84,
+        "context": 140,
+        "syntax": 148,
+        "morphology": 55,
+        "contrast": 68,
+        "README.md": 14051,
+        "docs/ARCHITECTURE.md": 3736,
+        "train": 2764
+      },
+      "median_ms_docs": 8.112526,
+      "synthetic": 495,
+      "repo": 17787,
+      "budget_n": 10
+    },
+    "bytes": {
+      "tokens": {
+        "names": 212,
+        "context": 290,
+        "syntax": 226,
+        "morphology": 126,
+        "contrast": 132,
+        "README.md": 15987,
+        "docs/ARCHITECTURE.md": 4993,
+        "train": 11734
+      },
+      "median_ms_docs": 0.098506,
+      "synthetic": 986,
+      "repo": 20980,
+      "budget_n": 8
+    },
+    "Unigram": {
+      "tokens": {
+        "names": 96,
+        "context": 116,
+        "syntax": 204,
+        "morphology": 96,
+        "contrast": 110,
+        "README.md": 15299,
+        "docs/ARCHITECTURE.md": 4791,
+        "train": 1948
+      },
+      "median_ms_docs": 9.960883,
+      "synthetic": 622,
+      "repo": 20090,
+      "budget_n": 8
+    },
+    "amnl": {
+      "tokens": {
+        "names": 122,
+        "context": 136,
+        "syntax": 124,
+        "morphology": 51,
+        "contrast": 73,
+        "README.md": 15250,
+        "docs/ARCHITECTURE.md": 4540,
+        "train": 3461
+      },
+      "median_ms_docs": 12.545404,
+      "synthetic": 506,
+      "repo": 19790,
+      "budget_n": 16
+    }
+  },
+  "geometry": {
+    "GPT2": {
+      "identity": {
+        "per_seed": [
+          110,
+          101
+        ],
+        "n": 288,
+        "hits": 211
+      },
+      "ordered": {
+        "per_seed": [
+          92,
+          90
+        ],
+        "n": 288,
+        "hits": 182
+      },
+      "dual": {
+        "per_seed": [
+          98,
+          99
+        ],
+        "n": 288,
+        "hits": 197
+      }
+    },
+    "BPE": {
+      "identity": {
+        "per_seed": [
+          95,
+          84
+        ],
+        "n": 288,
+        "hits": 179
+      },
+      "ordered": {
+        "per_seed": [
+          90,
+          86
+        ],
+        "n": 288,
+        "hits": 176
+      },
+      "dual": {
+        "per_seed": [
+          105,
+          93
+        ],
+        "n": 288,
+        "hits": 198
+      }
+    },
+    "bytes": {
+      "identity": {
+        "per_seed": [
+          96,
+          89
+        ],
+        "n": 288,
+        "hits": 185
+      },
+      "ordered": {
+        "per_seed": [
+          83,
+          85
+        ],
+        "n": 288,
+        "hits": 168
+      },
+      "dual": {
+        "per_seed": [
+          91,
+          105
+        ],
+        "n": 288,
+        "hits": 196
+      }
+    },
+    "Unigram": {
+      "identity": {
+        "per_seed": [
+          97,
+          93
+        ],
+        "n": 288,
+        "hits": 190
+      },
+      "ordered": {
+        "per_seed": [
+          81,
+          79
+        ],
+        "n": 288,
+        "hits": 160
+      },
+      "dual": {
+        "per_seed": [
+          87,
+          98
+        ],
+        "n": 288,
+        "hits": 185
+      }
+    },
+    "amnl": {
+      "identity": {
+        "per_seed": [
+          92,
+          95
+        ],
+        "n": 288,
+        "hits": 187
+      },
+      "ordered": {
+        "per_seed": [
+          94,
+          88
+        ],
+        "n": 288,
+        "hits": 182
+      },
+      "dual": {
+        "per_seed": [
+          97,
+          98
+        ],
+        "n": 288,
+        "hits": 195
+      }
+    },
+    "anchors": {
+      "identity": {
+        "per_seed": [
+          144,
+          144
+        ],
+        "n": 288,
+        "hits": 288
+      },
+      "ordered": {
+        "per_seed": [
+          91,
+          92
+        ],
+        "n": 288,
+        "hits": 183
+      },
+      "dual": {
+        "per_seed": [
+          128,
+          137
+        ],
+        "n": 288,
+        "hits": 265
+      }
+    },
+    "paired_fraction_gain": {
+      "mean": 0.24305555555555555,
+      "cluster_percentile_95": [
+        0.19791666666666666,
+        0.2916666666666667
+      ],
+      "clusters": 18
+    }
+  },
+  "native": {
+    "GPT2_consistent": {
+      "ticks": [
+        40,
+        40
+      ],
+      "budget_bytes": [
+        248,
+        248
+      ],
+      "peak_MiB": [
+        801.23,
+        800.79
+      ],
+      "same_text_s": [
+        5.919843181000033,
+        6.698936435000064
+      ],
+      "budget_s": [
+        9.422954220000065,
+        10.420764822000024
+      ],
+      "eventless_train": [
+        1,
+        2
+      ],
+      "blocked": [
+        0,
+        0
+      ],
+      "after_text": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "after_ticks": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "transfer": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "input": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 0
+      },
+      "ca3": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 14,
+        "near": 14
+      },
+      "mesh": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 6
+      },
+      "decoder": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 4
+      }
+    },
+    "BPE_consistent": {
+      "ticks": [
+        64,
+        64
+      ],
+      "budget_bytes": [
+        147,
+        147
+      ],
+      "peak_MiB": [
+        412.43,
+        413.89
+      ],
+      "same_text_s": [
+        1.660438652000039,
+        1.6502743700000337
+      ],
+      "budget_s": [
+        4.117534338000041,
+        4.145203810999988
+      ],
+      "eventless_train": [
+        4,
+        0
+      ],
+      "blocked": [
+        0,
+        0
+      ],
+      "after_text": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "after_ticks": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "transfer": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "input": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 0
+      },
+      "ca3": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 13,
+        "near": 14
+      },
+      "mesh": {
+        "total": 14,
+        "observed": 7,
+        "missing": 7,
+        "exact": 0,
+        "near": 5
+      },
+      "decoder": {
+        "total": 14,
+        "observed": 7,
+        "missing": 7,
+        "exact": 0,
+        "near": 3
+      }
+    },
+    "bytes_consistent": {
+      "ticks": [
+        80,
+        80
+      ],
+      "budget_bytes": [
+        124,
+        124
+      ],
+      "peak_MiB": [
+        408.04,
+        408.16
+      ],
+      "same_text_s": [
+        2.0114908880000257,
+        2.1262855979999813
+      ],
+      "budget_s": [
+        4.094636064000042,
+        4.028251276999981
+      ],
+      "eventless_train": [
+        4,
+        2
+      ],
+      "blocked": [
+        0,
+        0
+      ],
+      "after_text": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "after_ticks": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "65": 1,
+          "": 3,
+          "6565": 4
+        },
+        "ticks": 84
+      },
+      "transfer": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 4,
+          "6565": 4
+        },
+        "ticks": 80
+      },
+      "input": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 0
+      },
+      "ca3": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 14,
+        "near": 14
+      },
+      "mesh": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 12
+      },
+      "decoder": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 13
+      }
+    },
+    "Unigram_consistent": {
+      "ticks": [
+        80,
+        80
+      ],
+      "budget_bytes": [
+        124,
+        124
+      ],
+      "peak_MiB": [
+        414.56,
+        413.51
+      ],
+      "same_text_s": [
+        2.7206326369999942,
+        1.9677100090000295
+      ],
+      "budget_s": [
+        4.880252466000002,
+        3.945049068000003
+      ],
+      "eventless_train": [
+        3,
+        5
+      ],
+      "blocked": [
+        0,
+        0
+      ],
+      "after_text": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "65": 1,
+          "": 7
+        },
+        "ticks": 52
+      },
+      "after_ticks": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "65": 3,
+          "": 5
+        },
+        "ticks": 60
+      },
+      "transfer": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "65": 4,
+          "": 4
+        },
+        "ticks": 64
+      },
+      "input": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 0
+      },
+      "ca3": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 9,
+        "near": 11
+      },
+      "mesh": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 10
+      },
+      "decoder": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 11
+      }
+    },
+    "amnl_consistent": {
+      "ticks": [
+        40,
+        40
+      ],
+      "budget_bytes": [
+        248,
+        248
+      ],
+      "peak_MiB": [
+        408.47,
+        408.5
+      ],
+      "same_text_s": [
+        0.971267312000009,
+        0.966333572999929
+      ],
+      "budget_s": [
+        3.840926636000006,
+        3.8327335749999065
+      ],
+      "eventless_train": [
+        2,
+        1
+      ],
+      "blocked": [
+        0,
+        0
+      ],
+      "after_text": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "after_ticks": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "transfer": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "input": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 0
+      },
+      "ca3": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 7,
+        "near": 14
+      },
+      "mesh": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 4
+      },
+      "decoder": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 10
+      }
+    },
+    "amnl_native": {
+      "ticks": [
+        40,
+        40
+      ],
+      "budget_bytes": [
+        248,
+        248
+      ],
+      "peak_MiB": [
+        406.88,
+        406.7
+      ],
+      "same_text_s": [
+        0.9893178890000627,
+        1.0454728099999784
+      ],
+      "budget_s": [
+        3.8863005740000744,
+        4.071423106999987
+      ],
+      "eventless_train": [
+        4,
+        0
+      ],
+      "blocked": [
+        0,
+        0
+      ],
+      "after_text": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "after_ticks": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "transfer": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "input": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 4,
+        "near": 6
+      },
+      "ca3": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 14,
+        "near": 14
+      },
+      "mesh": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 4,
+        "near": 13
+      },
+      "decoder": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 4,
+        "near": 11
+      }
+    },
+    "amnl_anchors": {
+      "ticks": [
+        40,
+        40
+      ],
+      "budget_bytes": [
+        248,
+        248
+      ],
+      "peak_MiB": [
+        407.41,
+        409.57
+      ],
+      "same_text_s": [
+        0.9615069640000229,
+        0.9991848810000192
+      ],
+      "budget_s": [
+        3.677510161999976,
+        3.894114691000027
+      ],
+      "eventless_train": [
+        2,
+        4
+      ],
+      "blocked": [
+        0,
+        0
+      ],
+      "after_text": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "after_ticks": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "transfer": {
+        "correct": 0,
+        "total": 8,
+        "raw": {
+          "": 8
+        },
+        "ticks": 48
+      },
+      "input": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 0
+      },
+      "ca3": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 14,
+        "near": 14
+      },
+      "mesh": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 9
+      },
+      "decoder": {
+        "total": 14,
+        "observed": 14,
+        "missing": 0,
+        "exact": 0,
+        "near": 9
+      }
+    }
+  },
+  "growth": {
+    "71": {
+      "fixed_drift": 0.0,
+      "same_old_answers": true,
+      "same_as_control": true,
+      "migration_scores": {
+        "after_append": [
+          false,
+          false
+        ],
+        "old_route": [
+          false,
+          false
+        ],
+        "after_new": [
+          false,
+          false
+        ],
+        "after_new_old_route": [
+          false,
+          false
+        ]
+      },
+      "admitted": false,
+      "max_drift": 0.16161546111106873,
+      "scores": {
+        "before": [
+          false,
+          false
+        ],
+        "forced": [
+          false,
+          true
+        ],
+        "after_new": [
+          false,
+          false
+        ],
+        "control": [
+          false,
+          false
+        ],
+        "new_recall": [
+          false,
+          false
+        ]
+      }
+    },
+    "173": {
+      "fixed_drift": 0.0,
+      "same_old_answers": true,
+      "same_as_control": true,
+      "migration_scores": {
+        "after_append": [
+          false,
+          false
+        ],
+        "old_route": [
+          true,
+          false
+        ],
+        "after_new": [
+          false,
+          false
+        ],
+        "after_new_old_route": [
+          true,
+          false
+        ]
+      },
+      "admitted": false,
+      "max_drift": 0.14767804741859436,
+      "scores": {
+        "before": [
+          true,
+          false
+        ],
+        "forced": [
+          false,
+          true
+        ],
+        "after_new": [
+          false,
+          true
+        ],
+        "control": [
+          true,
+          false
+        ],
+        "new_recall": [
+          false,
+          false
+        ]
+      }
+    }
+  }
+}
