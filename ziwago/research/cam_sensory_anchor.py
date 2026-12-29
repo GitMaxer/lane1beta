@@ -24,8 +24,11 @@ class SensoryPolicy:
     margin:float=.1
     fallback:str="centered"
     projection_fraction:float=.5
+    modal_weights:tuple=(1.,0.,0.,0.)
     def __post_init__(self):
-        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw","certified_raw","raw_scan_only")
+        from .cam_sensory_modal_fusion import valid_weights
+        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw","certified_raw","raw_scan_only","modal_observe","modal_fusion")
+            or not valid_weights(self.modal_weights)
             or self.fallback not in ("centered","native")
             or type(self.threshold) not in (int,float) or not math.isfinite(self.threshold) or not 0<=self.threshold<=1
             or type(self.margin) not in (int,float) or not math.isfinite(self.margin) or not 0<=self.margin<=2
@@ -185,8 +188,14 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
     from .cam_context import capture_dht_address
     s=scope[0];policy=s["policy"];active=s["active"]
     raw_bits=(owner._binarize(ca3)>0).float().reshape(native_output.shape)
-    certificate=None
-    if policy.mode=="certified_raw":
+    certificate=None;modalities=None
+    if policy.mode in ("modal_observe","modal_fusion"):
+        from .cam_sensory_modal_fusion import observed_modal_scores,rank_modal
+        modalities=observed_modal_scores(raw_input,ec,dg,ca3,active,owner.episodes)
+        ranks={policy.mode:rank_modal(modalities,policy.modal_weights)}
+        dht=None
+        chosen=select_ranked(ranks[policy.mode],policy) if policy.mode=="modal_fusion" else None
+    elif policy.mode=="certified_raw":
         # The certified path actually bypasses the exhaustive raw/grid and
         # native DHT diagnostic scans. It evaluates exact cosine only for
         # candidates the conservative decision bounds do not exclude.
@@ -222,7 +231,7 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
         dht_ids=[eid for eid in dht["top_episode_ids"] if eid in active]
         ranks=dict(raw_scan=_rank(raw_scores,active),grid_scan=_rank(grid_scores,active),dht_raw=_rank(raw_scores,dht_ids))
         chosen=select_ranked(ranks[policy.mode],policy) if policy.mode in ranks else None
-    output=native_output if policy.mode in ("native","observe") or policy.fallback=="native" else raw_bits
+    output=native_output if policy.mode in ("native","observe","modal_observe") or policy.fallback=="native" else raw_bits
     source="native" if output is native_output else "centered_cue"
     if policy.mode=="centered":output=raw_bits;source="centered_cue"
     if chosen is not None:
@@ -239,5 +248,8 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
         raw_bits=raw_bits.flatten().int().tolist(),returned_bits=output.flatten().int().tolist(),
         output_sha256=data_sha256(output),target_blind=True)
     if certificate is not None:row["certificate"]=certificate
+    if modalities is not None:
+        row["modalities"]=modalities
+        row["modal_witness"]={k:v.detach().flatten().cpu().tolist() for k,v in (("input",raw_input),("ec",ec),("dg",dg),("ca3",ca3))}
     s["report"].append(row)
     return output
