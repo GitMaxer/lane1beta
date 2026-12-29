@@ -68,7 +68,7 @@ def run(a,emit):
  torch,Flat,Pair,GenerationCase,score_raw,nr,observe=orig.ar.source(a.repo,a.assets)
  torch.set_num_threads(1);torch.set_num_interop_threads(1);random.seed(SEED);np.random.seed(SEED);torch.manual_seed(SEED)
  start=time.monotonic();req(available()>=4194304,'resource start')
- def guard():req(time.monotonic()-start<2860 and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=2936012 and available()>=1572864,'bounded fresh owner')
+ def guard():req(time.monotonic()-start<1660 and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=2936012 and available()>=1572864,'bounded fresh owner')
  core=Flat(root=a.assets,workers=1,cpu_threads=1,seed=SEED,cortical_shape=(4,256),speech_representation='coincidence',collect_telemetry=False);writer=None
  try:
   ids=list(range(50257));core.spiking_language_loop.ensure_tokens(ids);nr.check_vocab(core,ids)
@@ -178,7 +178,7 @@ def run(a,emit):
       req(z['available'] and z['token_count']==1 and z['termination']['available'] and z['termination']['position']==1,'native teacher prefix STOP inventory')
       log(dict(stage='teacher_prefix',key=x['key'],split=x['split'],reference=x['response'],actual=z,scoped=scoped,owner_after=before))
      except Exception as e:
-      log(dict(stage='teacher_prefix_failure',key=x['key'],error_type=type(e).__name__,error=str(e)));break
+      log(dict(stage='teacher_prefix_failure',key=x['key'],error_type=type(e).__name__,error=str(e)));raise
      finally:
       query.emit=log
       req(nr.digest(core)==before and writer._digest_rows()==side and query.lease is None,'exact teacher diagnostic rollback')
