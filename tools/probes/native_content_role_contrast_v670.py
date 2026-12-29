@@ -48,7 +48,7 @@ def inventory():
 
 def run(seed,assets,out,*,study=None):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic()
-    facts,alternate,cases,lessons=(study.inventory() if study is not None and hasattr(study,"inventory") else inventory());state=dict(seed=seed,status='in_progress',release_permitted=False,source_url=SOURCE,declared_cases={g:[asdict(c) for c in v] for g,v in cases.items()},lessons=lessons,heldout_used=False,capture={},arms={})
+    facts,alternate,cases,lessons=(study.inventory() if study is not None and hasattr(study,"inventory") else inventory());state=dict(seed=seed,status='in_progress',release_permitted=False,source_url=(facts[0][1].url if len({f.url for _,f in facts})==1 else None),declared_cases={g:[asdict(c) for c in v] for g,v in cases.items()},lessons=lessons,heldout_used=False,capture={},arms={})
     def save():out.write_text(json.dumps(state,indent=2)+'\n')
     save()
     with tempfile.TemporaryDirectory(prefix='v670-content-role-') as tmp:

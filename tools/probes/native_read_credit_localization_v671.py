@@ -37,7 +37,7 @@ def token_scores(tokens,logits,tracked,eos):
 
 
 @contextlib.contextmanager
-def observe(core):
+def observe(core,tracked_ids=TRACKED):
     name='_language_token_distribution';original=getattr(core,name);had=name in vars(core);prior=vars(core).get(name);rows=[]
     @wraps(original)
     def observer(*args,**kwargs):
@@ -47,7 +47,7 @@ def observe(core):
         err=float((projected-logits).abs().max())
         if eventful and not torch.allclose(projected,logits,rtol=1e-5,atol=2e-6):raise RuntimeError('native readout reconstruction mismatch')
         rows.append(dict(position=pos,prefix=prefix,eventful=eventful,query=q.tolist(),query_sha256=data_sha256(q),feature=x.cpu().tolist(),feature_sha256=data_sha256(x),score_sha256=data_sha256(logits),physical_tick_ids=[f.tick_id for f in out.zone_event_frames],reconstruct_max_abs=err,
-                         parts=score_parts(tokens,logits,core.eos_token_id),tracked=token_scores(tokens,logits,TRACKED,core.eos_token_id)))
+                         parts=score_parts(tokens,logits,core.eos_token_id),tracked=token_scores(tokens,logits,tracked_ids,core.eos_token_id)))
         return tokens,logits,out,l5
     setattr(core,name,observer)
     try:yield rows
@@ -56,11 +56,11 @@ def observe(core):
         else:delattr(core,name)
 
 
-def evaluate(core,cases,mode,pins):
+def evaluate(core,cases,mode,pins,*,tracked_ids=TRACKED):
     p=pins();reports={};reads={}
     with ExternalEvaluationBackupCache() as cache:
         for g,items in cases.items():
-            with observe(core) as observed:
+            with observe(core,tracked_ids) as observed:
                 res=evaluate_mode(core,items,mode,cache=cache,max_tokens=8,max_seconds=180)
             reports[g]=res;at=0;rows=[]
             for r in res['rows']:

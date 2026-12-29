@@ -42,8 +42,16 @@ def scoped_transport(core,model,enabled,*,inventory=None,cue_enabled=False,shado
         ids=list(token_ids if token_ids is not None else owner.encode_text(prompt));j,status,count=locate(ids,model,lambda t:owner.decode_tokens([int(t)]))
         veto=None
         if shadow:
-            from tools.probes.deep_research.native_context_slot_transport import shadow_context_veto
-            veto=shadow_context_veto(prompt,model,lambda t:owner.decode_tokens([int(t)]),j)
+            if shadow=='bpe':
+                from tools.probes.deep_research.native_context_slot_transport import shadow_bpe_context_veto
+                from ziwago.app.tokenizer import _worker_bpe_state,_bpe_encode_piece,_GPT2_PAT
+                vocab,merges,_=_worker_bpe_state();private_cache={}
+                def detached_encode(text):return [i for piece in _GPT2_PAT.findall(' '+text.strip()) for i in _bpe_encode_piece(piece,vocab,merges,private_cache)]
+                veto=shadow_bpe_context_veto(prompt,model,detached_encode,lambda t:owner.decode_tokens([int(t)]),j)
+            elif shadow is True:
+                from tools.probes.deep_research.native_context_slot_transport import shadow_context_veto
+                veto=shadow_context_veto(prompt,model,lambda t:owner.decode_tokens([int(t)]),j)
+            else:raise ValueError('unknown shadow intervention')
             if veto['veto']:j=None;status='shadow_veto'
         entry=dict(prompt=prompt,prompt_ids=ids,enabled=enabled,status=status,match_count=count,resolved_position=j,reference_slot=model.reference_slot,actual_token=(ids[j] if j is not None else None))
         if veto is not None:entry['shadow']=veto
