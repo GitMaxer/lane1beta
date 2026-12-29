@@ -111,6 +111,7 @@ class FreshReplay:
         self.write_journal=write_journal
         self.selected_masks={}
         self.allocation_actual=[]
+        self.concentrated_masks={}
         self.allocation_seen=set()
         self.fresh_post_mass=0.
         self.fresh_support_mass=0.
@@ -358,7 +359,7 @@ class FreshReplay:
             from .contact_allocation import plan_split
             from .specificity_consolidation import MODE as SPECIFICITY_MODE, plan_specificity_split
             synapses=[(columns[item["id"]].w_ff,item["pre"]) for item in items]
-            if {id(syn) for syn,_ in synapses}!=set(self.selected_masks) or self.allocation_actual or self.allocation_seen:
+            if {id(syn) for syn,_ in synapses}!=set(self.selected_masks) or self.allocation_actual or self.allocation_seen or self.concentrated_masks:
                 raise RuntimeError("Missing exact fresh post masks at prewrite")
             def preview_partition(f,post):
                 return sum(preview_capture(syn,cue,f,contact_mask=self.selected_masks[id(syn)] if post
@@ -370,10 +371,18 @@ class FreshReplay:
                     prior_post=self.fresh_post_mass,prior_support=self.fresh_support_mass)
             else:
                 plan=plan_split(post_preview,support_preview,native_factor,remaining,self.contact_policy.support_share)
+            if self.contact_policy.concentrate_post:
+                from .replay_concentration import plan_post_concentration
+                self.concentrated_masks,receipt=plan_post_concentration(
+                    [(item["id"],columns[item["id"]].w_ff,item["pre"]) for item in items],
+                    self.selected_masks,plan["post_factor"],plan["post_predicted_l1"])
+                plan={**plan,"concentration":receipt,"post_predicted_l1":receipt["predicted_post_l1"],
+                      "predicted_l1":receipt["predicted_post_l1"]+plan["support_predicted_l1"]}
             self.mass_plan={"cap":self.mass_cap,"before":self.applied_mass,"factor":plan["factor"],
                             "native_factor":native_factor,"predicted_l1":plan["predicted_l1"],
                             "cycle":self.cycle,"released_cap":self.released_cap,
-                            "factor_semantics":"max_of_disjoint_partition_factors",
+                            "factor_semantics":("native_partition_authorization_with_bounded_post_concentration"
+                                                if "concentration" in plan else "max_of_disjoint_partition_factors"),
                             "allocation":{**plan,"expected_columns":len(synapses)}}
             return plan["factor"]
         def preview(f):
@@ -417,7 +426,9 @@ class FreshReplay:
                 if factor!=allocation["factor"] or sid not in self.selected_masks or sid in self.allocation_seen:
                     raise RuntimeError("Invalid allocated capture write")
                 mask=self.selected_masks[sid]
-                p=guarded_capture(syn,cue,allocation["post_factor"],mask,reserve)
+                focus=allocation.get("concentration")
+                p=guarded_capture(syn,cue,focus["factor"] if focus else allocation["post_factor"],
+                                  self.concentrated_masks[sid] if focus else mask,reserve)
                 s=guarded_capture(syn,cue,allocation["support_factor"],~mask,reserve)
                 result={k:p[k]+s[k] for k in p}
                 self.allocation_seen.add(sid)
@@ -462,6 +473,10 @@ class FreshReplay:
                         or abs(s-allocation["support_predicted_l1"])>MASS_TOL or abs(p+s-applied)>MASS_TOL
                         or s>allocation["support_cap_l1"]+MASS_TOL):
                     raise RuntimeError("Actual partition transfer disagrees with authorized split")
+                focus=allocation.get("concentration")
+                if focus is not None and (sum(r["post_contacts"] for r in rows)!=focus["planned_nonzero_contacts"]
+                        or p>focus["target_post_l1"]+MASS_TOL):
+                    raise RuntimeError("Concentration write disagrees with exact prewrite plan")
                 self.mass_plan["allocation"]={**allocation,"actual_post_l1":p,"actual_support_l1":s,
                                                "actual_by_column":list(rows)}
                 if "specificity" in allocation:
@@ -473,6 +488,7 @@ class FreshReplay:
                     self.fresh_post_mass=ledger["post_after_l1"]
                     self.fresh_support_mass=ledger["support_after_l1"]
                     self.mass_plan["allocation"]["specificity"]=ledger
+                self.concentrated_masks.clear()
                 self.allocation_actual.clear()
                 self.allocation_seen.clear()
             self.applied_mass+=applied

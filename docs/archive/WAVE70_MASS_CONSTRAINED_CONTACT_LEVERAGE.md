@@ -1,0 +1,18 @@
+# Wave70 — Cue-Aligned Sparse Replay Concentration & Mass-Constrained Contact Leverage
+
+Research only, opt-in. The Wave69 paired comparator effect was real but orders below the threshold gap. Hypothesis: the same authorized consolidation mass distributed over fewer physically admitted high-capacity, cue-aligned post contacts can produce a larger local retention signal after native aging. Cue-weighted capacity is a heuristic, not a measured derivative of somatic voltage or a guarantee of higher readout sensitivity.
+
+## Native prewrite planning
+
+- Preserve Wave65 post-only competition, the selected record, the Wave63 actual post mask, native energy/pace admission, and the 0.20 cumulative L1 cap. Carried records and all existing arms keep their previous behavior.
+- Compute the exact native uniform post allowance using the original split. Candidate capacity is representable native slow movement at the search ceiling, subject to tags, mutable masks, actual cue and native clamping. Rank by capacity times absolute admitted cue amplitude, breaking ties by column/post/pre index. Bounded deterministic prefix and native bisection; at most 262144 dense cells per plan, otherwise revert.
+- Internal candidate factor ceiling min(1, 4 times the authorized uniform post factor). This is an experimental local transfer concentration (not a new global transfer allowance). Accept only if prewrite post L1 does not exceed native post allowance, differs by at most 1e-6, and the number of actually moved post contacts strictly decreases. Otherwise retain the original mask/factor. No writes in planning, no additional queue or tick operations.
+- Support always uses the complement of the original admitted post mask, not the complement of the sparse mask. Existing per-capture and cumulative support <=25% of actual fresh total, native disjoint write guards, energy, tag reserve, scaffold and protected masks remain. Actual partition counts and masses must reconcile with the prewrite ledger.
+
+## Native matched protocol
+
+Three capacity branches (strict post, baseline specificity, concentration specificity), three prior teacher arms, six natural eight-tick cycles, common trained source. For baseline and concentration preserve exact Wave68 endpoint journal, same-anchor intact versus certified paired reversal and stock versus 512-tick autonomous FF-only aging. Awake control has both aging modes with no reversal; no extra replay admitted. Wave69 comparator passive observe only, no read-time conductance gain. Budget 5728 physical ticks, max train 8192, max eval 49152, wall 1500s. Seed pairs 19/20 and 29/30. Tests validate masks, native signed writes, no writes outside qualified support, post-mass constraint, fallback, clock, protection, exact rollback, and every capture receipt.
+
+## Evaluation / decision rule
+
+Report focused contact count versus that capture's uniform counterfactual, per-write mass, actual total/fresh post/support L1, capture schedule, certified paired contact counts and paired mass interactions, exact matched cell boundaries, margin change and threshold/spike/readout differences. Match trained anchor, actual cycle history, actual capture schedule and actual partition masses before describing a matched-dose comparison; even then post-sleep histories need not match. Within each arm only the certified paired reversal supplies the same-endpoint counterfactual. No claim of recall promotion from unmatched trajectories, null effects or two small seed fixtures. Positive physical concentration is a feasibility target, not a required increase in quality. Release remains false.

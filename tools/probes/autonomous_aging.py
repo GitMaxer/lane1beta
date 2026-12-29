@@ -81,7 +81,8 @@ def _compare(core, a, b, *, drives=False):
             "drives": compare_drives(a["recall"], b["recall"]) if matched and drives else None}
 
 
-def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False):
+def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False):
+    threshold_probe=threshold_gain or threshold_observe
     import torch
     from ziwago.organism.native_slot_bundle import export_native_bundle
     from ziwago.organism.trainer_handoff import data_sha256
@@ -128,8 +129,8 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                 gain_reads = {}
                 observer_repeat = None
                 if core.chemistry.is_awake:
-                    recall = observe(drive_journal=journal, **({"threshold_mode":"observe"} if threshold_gain else {}))
-                    if threshold_gain and mode == "autonomous_ff":
+                    recall = observe(drive_journal=journal, **({"threshold_mode":"observe"} if threshold_probe else {}))
+                    if threshold_probe and mode == "autonomous_ff":
                         from ziwago.organism.threshold_recall import MODES
                         # Exact source and clock must stay unchanged between every read.
                         read_anchor=export_native_bundle(core)["export_sha256"]
@@ -138,7 +139,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                             plain=observe(drive_journal=journal)
                             observer_repeat=plain=={k:{f:v for f,v in r.items() if f!="wave69_threshold"} for k,r in recall.items()}
                             _require(observer_repeat,"Wave69 passive comparator observer altered baseline recall")
-                        for gain in MODES[1:]:
+                        for gain in (MODES[1:] if threshold_gain else ()):
                             check_time()
                             gain_reads[gain]=observe(drive_journal=journal,threshold_mode=gain)
                             _require(export_native_bundle(core)["export_sha256"]==read_anchor,
@@ -150,7 +151,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                     "fast_l1_delta": after["fast_l1"]-before["fast_l1"],
                     "slow_l1_delta": after["slow_l1"]-before["slow_l1"],
                     "recall": recall, "delta_from_cycle6": retention_delta(intact, recall) if recall is not None else None,
-                    **({"gain_reads":gain_reads,"observer_repeat":observer_repeat} if threshold_gain else {})}
+                    **({"gain_reads":gain_reads,"observer_repeat":observer_repeat} if threshold_probe else {})}
             _require(export_native_bundle(core)["export_sha256"] == anchor,
                      "Wave68 factorial failed exact rollback")
     comparison = {"aging_intact": _compare(core, arms["stock_intact"], arms["autonomous_ff_intact"],
@@ -177,7 +178,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                           - mass["stock"]["after"][k]["intact_minus_reversed_abs_l1"]
                        for k in ("slow", "fast", "sum", "effective")}
     threshold_comparisons={}
-    if threshold_gain:
+    if threshold_probe:
         from ziwago.organism.threshold_recall import compare_threshold, MODES
         def compare(a,b):
             return {"threshold":compare_threshold(a,b),"readout":compare_readouts(a,b,core.eos_token_id),
@@ -202,7 +203,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
             "paired_support": support, "paired_contacts": sum(r["contacts"] for r in support),
             "arms": arms, "comparisons": comparison, "paired_mass": mass,
             "matched_awake": matched, "mass_interaction": interaction,
-            **({"threshold_comparisons":threshold_comparisons} if threshold_gain else {}),
+            **({"threshold_comparisons":threshold_comparisons} if threshold_probe else {}),
             "status": "MATCHED_NATIVE_FACTORIAL_ONLY" if matched else "INCONCLUSIVE_PHASE_TRANSITION"}
 
 
