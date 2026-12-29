@@ -47,7 +47,8 @@ def held_B():
     return tuple(GenerationCase(f"B-{n}-{i}",f"B-{i}",B_reserves[i].format(n=n),(sym,))
                  for n,sym in B.items() for i in (0,1,3))
 
-def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None,role_variant=False,scope_variant=False,evidence_variant=False,coordination_variant=False):
+def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None,role_variant=False,scope_variant=False,evidence_variant=False,coordination_variant=False,polarity_variant=False):
+    if polarity_variant and not coordination_variant:raise ValueError("polarity transport requires coordination evidence")
     if coordination_variant and not evidence_variant:raise ValueError("coordination cue requires source evidence")
     if evidence_variant and not scope_variant:raise ValueError("source evidence needs scope admission")
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
@@ -108,12 +109,22 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                 control["counts"][status]=control["counts"].get(status,0)+1
                 return resolved if resolved is not None else original(token_vectors,phase)
             def evidence_wrapper(token_vectors,phase):
-                if control["variant"] not in ("evidence","evidence_training","evidence_coordination"):
+                if control["variant"] not in ("evidence","evidence_training","evidence_coordination","evidence_polarity"):
                     return wrapper(token_vectors,phase)
                 from tools.probes.deep_research.native_evidence_phase import evidence_status,inject_evidence
                 info=evidence_status(token_vectors,role=control["scope_anchors"],guard=control["scope_guard"],
                     boundaries=control["scope_boundaries"],intent=control["scope_intent"],inventory=control["source_inventory"],
-                    coordination=control["coordination"] if control["variant"]=="evidence_coordination" else None)
+                    coordination=control["coordination"] if control["variant"] in ("evidence_coordination","evidence_polarity") else None)
+                polarity_position=None
+                if control["variant"]=="evidence_polarity" and not info["multiclause"]:
+                    from tools.probes.deep_research.native_guarded_role_polarity import locate_guarded_polarity
+                    jp,pr=locate_guarded_polarity(token_vectors,control["polarity"],control["scope_guard"])
+                    k="polarity_"+pr["status"];control["counts"][k]=control["counts"].get(k,0)+1
+                    if jp is not None:
+                        polarity_position=jp
+                        supported=control["source_inventory"].observe_role(token_vectors,jp,local_status="unique")
+                        info=dict(info,support=supported,role=dict(status="unique",polarity=pr),position=jp,
+                            admitted=supported["status"] in ("unobserved","conflicting"))
                 label="epistemic_"+info["support"]["status"]+"_"+info["role"]["status"]+("_cue" if info["admitted"] else "_stock")
                 control["counts"][label]=control["counts"].get(label,0)+1
                 if info["coordination"] is not None:
@@ -123,7 +134,14 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                 # During matched training keep ordinary original path; during
                 # evidence free-generation preserve V639 scoped baseline.
                 control["variant"]="original" if variant=="evidence_training" else "scoped"
-                try:r,shift=wrapper(token_vectors,phase)
+                try:
+                    if polarity_position is None:r,shift=wrapper(token_vectors,phase)
+                    else:
+                        from ziwago.cognition.language.query_preparation import _unit_np
+                        if data_sha256(phase)!=phase_sha:raise RuntimeError("polarity phase calibration pin drift")
+                        center=phase["center"].detach().cpu().numpy();rms=phase["rms"].detach().cpu().numpy()
+                        r=np.zeros_like(center);r[slot]=(_unit_np(np.asarray(token_vectors)[polarity_position])-center[slot])*rms[slot]
+                        shift=polarity_position-slot
                 finally:control["variant"]=variant
                 return inject_evidence(r,shift,phase,slot,admitted=info["admitted"])
             qp.phase_innovations=evidence_wrapper if evidence_variant else wrapper
@@ -240,10 +258,20 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                     if digest(core)!=pin:raise RuntimeError("coordination calibration changed native owner")
                     state["coordination_calibration"]=dict(positive=COORD_POS,negative=COORD_NEG,train_values=TRAIN,train_combinations=combos,
                         answer_used=False,B_filler_used=False,heldout_used=False,model=str(control["coordination"]))
+                if polarity_variant:
+                    from tools.probes.native_role_coordination_polarity_v651 import AMB as POL_AMB,FIRST as POL_FIRST,SECOND as POL_SECOND
+                    from tools.probes.deep_research.native_guarded_role_polarity import fit_guarded_polarity
+                    pin=digest(core)
+                    with core.evaluation_context(external_backup_cache=cache):
+                        control["polarity"]=fit_guarded_polarity([coord_group(f) for f in POL_AMB],[coord_group(f) for f in POL_FIRST],[coord_group(f) for f in POL_SECOND])
+                    if digest(core)!=pin:raise RuntimeError("polarity calibration changed native owner")
+                    state["polarity_calibration"]=dict(ambiguous=POL_AMB,first_live=POL_FIRST,second_live=POL_SECOND,train_values=TRAIN,
+                        train_combinations=combos,answer_used=False,B_filler_used=False,heldout_used=False,model=str(control["polarity"]))
                 def role_switch(name):
                     names=(("original","guarded","scoped") if scope_variant else ("original","guarded"))
                     if evidence_variant:names+=("evidence","evidence_training")
                     if coordination_variant:names+=("evidence_coordination",)
+                    if polarity_variant:names+=("evidence_polarity",)
                     if not role_variant or name not in names:raise ValueError("unapproved role intervention")
                     if name.startswith("evidence") and "source_inventory" not in control:raise RuntimeError("unobserved source evidence inventory")
                     pin=digest(core);control["variant"]=name

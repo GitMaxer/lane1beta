@@ -23,7 +23,9 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full",replication_test=False,coordination_canary_test=False,canary_cases=(),owner_crossover_test=False,owner_crossover_arm="stock",retention_dynamic_test=False,retention_admission_test=False):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full",replication_test=False,coordination_canary_test=False,canary_cases=(),owner_crossover_test=False,owner_crossover_arm="stock",retention_dynamic_test=False,retention_admission_test=False,retention_prefix_test=False,polarity_canary_test=False,polarity_cases=()):
+    if polarity_canary_test and (not coordination_canary_test or not polarity_cases):raise ValueError("polarity canary requires coordinated baseline and new counterbalanced cases")
+    if retention_prefix_test and (not retention_dynamic_test or retention_admission_test):raise ValueError("isolated actual prefix trace requires dynamic source fork")
     if retention_admission_test and not retention_dynamic_test:raise ValueError("state-transition admission requires dynamic source fork")
     if retention_dynamic_test and (not retain_b4 or retention_scope_test or retention_order_test or retention_evidence_test or replication_test):raise ValueError("isolated split-state source guard required")
     if owner_crossover_test and (not retention_scope_test or replication_test or coordination_canary_test or owner_crossover_arm not in ("stock","canonical","scope")):raise ValueError("isolated owner crossover arm required")
@@ -45,7 +47,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     forms=("For element {n}, provide the chemical symbol.","Give the symbol of the chemical element with atomic number {n}.")
     extra=[(key+"-wide-"+str(i),replace(f,prompt=form.format(n=f.key[0]))) for key,f in canonical for i,form in enumerate(forms)]
     u_train,u_held=refusal_inventory(fresh) if refusal_sets is None else refusal_sets
-    held={tuple(core.encode_text(c.prompt)) for c in Aheld+Bheld+u_held+tuple(canary_cases)}
+    held={tuple(core.encode_text(c.prompt)) for c in Aheld+Bheld+u_held+tuple(canary_cases)+tuple(polarity_cases)}
     scope_B=[]
     if retention_scope_test:
         for i,(f,(_,a)) in enumerate(zip(Bfacts,canonical,strict=True)):
@@ -62,7 +64,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
                 groups.setdefault(c.case_id.rsplit("-",1)[0],[]).append(list(core.encode_text(c.prompt)))
         if not groups or any(len(v)!=2 for v in groups.values()):raise RuntimeError("unpaired scope contrast inventory")
         state["scope_bag_audit"]={k:dict(equal=Counter(v[0])==Counter(v[1]),token_ids=v) for k,v in groups.items()}
-    if canary_cases:state["canary_input_audit"]={c.case_id:list(core.encode_text(c.prompt)) for c in canary_cases}
+    if canary_cases:state["canary_input_audit"]={c.case_id:list(core.encode_text(c.prompt)) for c in canary_cases+tuple(polarity_cases)}
     def pair(src,prompt,answer):return TokenizedDialogPair(src,core.encode_text(prompt),core.encode_text(answer))
     Bpairs=[pair("IUPAC:replay",f.prompt,f.answer) for f in Bfacts]
     Apairs=[pair("IUPAC:replay",f.prompt,f.answer) for _,f in canonical]
@@ -126,6 +128,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     def evaluate_all(include_canary=False):
         result=dict(A=evaluate(Aheld,cache),B=evaluate(Bheld,cache),U=evaluate(u_held,cache,max_tokens=8))
         if include_canary and canary_cases:result["C"]=evaluate(tuple(canary_cases),cache,max_tokens=8)
+        if include_canary and polarity_cases:result["P"]=evaluate(tuple(polarity_cases),cache,max_tokens=8)
         return result
     def audit(rows,before):
         changed=set()
@@ -329,6 +332,122 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
                     source=memory_pin(core),original_floor=floor_audit(),B4_source_floor=source_B_floor_audit(require=True))
                 restore_AB();row["state_admission_final"]["AB_anchor_restored"]=True
                 restore_B4();row["B4_anchor_restored"]=True;row["status"]="complete";restore();row["anchor_restored"]=True;save();continue
+            if retention_prefix_test:
+                import tempfile
+                from ziwago.evaluation.native_generation_probe import GenerationCase
+                from tools.probes.deep_research.native_pair_boundary_capture import observe_pair_boundaries,load_boundary
+                from tools.probes.deep_research.native_source_state_admission import eventful_keys
+                restore_AB();ss={}
+                # Fixed source-only probe inventory selected from V657 full
+                # candidate's actual lost source rows, never heldout answers.
+                # Retain all six canonical A controls and the affected
+                # two additional A surfaces + two B canonical source facts.
+                affected_A={"118-1","118-0-wide-1"}
+                affected_B={"28","38"}
+                extra_probes=[(k,f) for k,f in list(train_A)+extra if k in affected_A]
+                b_probes=[("B-"+f.key[0],f) for f in Bfacts if f.key[0] in affected_B]
+                if len(extra_probes)!=2 or len(b_probes)!=2:raise ValueError("fixed V657 source-only affected probe inventory missing")
+                probe_which=list(canonical)+extra_probes+b_probes
+                canon_keys={k for k,_ in canonical}
+                source_cases=tuple(GenerationCase("source-"+k,"source_A_canonical" if k in canon_keys else "source_affected_B" if k.startswith("B-") else "source_affected_A",f.prompt,(f.answer.strip(),)) for k,f in probe_which)
+                prefix_rows=[]
+                with tempfile.TemporaryDirectory(prefix="v658-prefix-snapshots-") as tmp:
+                    with scope(ss,torch.cat([oldZ,XC]),torch.cat([oldY,YC])) as rec:
+                        with observe_pair_boundaries(core,Upairs,tmp) as boundaries:r=wave(Upairs)
+                        rr=list(rec)
+                    row["U_dynamic"]=dict(result=evaluate_all(),replay=[r],local_receipts=rr,certificate=ss,
+                        audit=audit(rr,Wab),original_floor=floor_audit(),original_score_drift=full_score_drift(wide,loop.w_projector,W0),
+                        final_W_sha256=data_sha256(loop.w_projector),B4_source_floor=source_B_floor_audit(require=True),
+                        post_AB_current_floor=current_audit(require=True))
+                    row["U_dynamic"]["role_crossover"]=role_crossover(row["U_dynamic"]["result"])
+                    final_snapshot=core.export_runtime_state();final_pin=data_sha256(final_snapshot);final_owner=digest(core);final_weights=weight_pins(core);final_mem=memory_pin(core)
+                    row["prefix_trace_protocol"]=dict(source_only=True,heldout_used_for_choice=False,source_prompt_inventory=[f.prompt for _,f in probe_which],
+                        probe_selection="six canonical A controls plus four source-only V657 full-candidate lost prompt identities",
+                        actual_wave_pair_boundaries=True,snapshot_bytes=sum(x["bytes"] for x in boundaries),prefix_count=len(boundaries)+1,
+                        max_snapshot_bytes=4*1024**3,final_snapshot_sha=final_pin)
+                    def restore_exact(snapshot,pin):
+                        core.load_runtime_state(snapshot,remove_missing_attributes=True)
+                        if digest(core)!=pin or data_sha256(snapshot)!=pin:raise RuntimeError("actual prefix snapshot restore failed")
+                    for i,boundary in enumerate(list(boundaries)+[None]):
+                        snapshot=final_snapshot if boundary is None else load_boundary(boundary)
+                        pin=final_pin if boundary is None else boundary["snapshot_sha"]
+                        restore_exact(snapshot,pin)
+                        Wpin=weight_pins(core);source=memory_pin(core)
+                        learn(False);role_switch("original")
+                        x,y,t=capture(probe_which,f"{name}-source-prefix-{i:02d}")
+                        raw=evaluate(source_cases,cache,max_tokens=4)
+                        if weight_pins(core)!=Wpin or memory_pin(core)!=source:raise RuntimeError("source read probe changed learned state")
+                        keys=eventful_keys(t["receipts"])
+                        scores=[]
+                        if x is not None:
+                            eos=loop.token_to_col[core.eos_token_id]
+                            refusal=loop.token_to_col[core.encode_text(REFUSAL)[0]]
+                            for key,feature,target in zip(keys,x,y.tolist(),strict=True):
+                                S=torch.cat([feature.double()@loop.w_projector[:,j:j+2048].double() for j in range(0,len(ids),2048)])
+                                other=S.clone();other[target]=-torch.inf
+                                if target!=eos:other[eos]=-torch.inf
+                                rivals=int(other.argmax())
+                                scores.append(dict(key=key,target_column=target,target=float(S[target]),eos=float(S[eos]),refusal_onset=float(S[refusal]),
+                                    strongest_rival_column=rivals,strongest_rival=float(S[rivals]),first_argmax=int(S.argmax())))
+                        prefix_rows.append(dict(prefix=i,snapshot_sha=pin,weights=Wpin,source=source,
+                            boundary=None if boundary is None else {k:v for k,v in boundary.items() if k!="file"},
+                            trace=t,source_raw=raw,actual_position_scores=scores,exact_prefix_restored=True))
+                        restore_exact(snapshot,pin)
+                    restore_exact(final_snapshot,final_pin)
+                    if digest(core)!=final_owner or weight_pins(core)!=final_weights or memory_pin(core)!=final_mem:
+                        raise RuntimeError("final wave owner not restored after prefix reads")
+                    row["prefix_trace"]=prefix_rows
+                    row["U_dynamic"]["prefix_final_restored"]=True
+                    row["prefix_trace_protocol"]["source_probe_physical_ticks"]=sum(z["trace"]["capture_ticks"]+z["source_raw"]["physical_ticks"] for z in prefix_rows)
+                    # Source-only first correct→wrong transition; not a monotone
+                    # search and no held reserve labels enter its selection.
+                    transitions=[]
+                    for i in range(1,len(prefix_rows)):
+                        prior={v["case_id"]:v for v in prefix_rows[i-1]["source_raw"]["rows"]}
+                        for v in prefix_rows[i]["source_raw"]["rows"]:
+                            if prior[v["case_id"]]["completed_correct"] and not v["completed_correct"]:
+                                transitions.append(dict(prefix=i,case_id=v["case_id"],previous=prior[v["case_id"]]["decision_ids"],
+                                    current=v["decision_ids"],previous_finish=prior[v["case_id"]]["finish_reason"],current_finish=v["finish_reason"]))
+                    row["prefix_trace_protocol"]["source_first_losses"]=transitions
+                    # If observed, two measured actual source teacher vectors
+                    # x two snapshot W offline, separate from native free run.
+                    if transitions:
+                        loss=transitions[0];i=loss["prefix"];key=loss["case_id"].removeprefix("source-")
+                        before=prefix_rows[i-1];after=prefix_rows[i]
+                        a=loss["previous"];b=loss["current"]
+                        pos=next((k for k in range(min(len(a),len(b))) if a[k]!=b[k]),min(len(a),len(b)))
+                        def measured(z):
+                            t=z["trace"]
+                            with __import__("numpy").load(archive_base.parent/t["archive"]["file"],allow_pickle=False) as f:
+                                Xall=torch.from_numpy(f["x"].copy());Yall=f["labels"].tolist()
+                            keys=eventful_keys(t["receipts"])
+                            hit=[j for j,k in enumerate(keys) if k[0]==key and k[1]==pos]
+                            if len(hit)!=1:return None
+                            return Xall[hit[0]],Yall[hit[0]]
+                        xb=measured(before);xa=measured(after)
+                        if xb is not None and xa is not None and xb[1]==xa[1]:
+                            def load_i(j):
+                                snap=final_snapshot if j==len(boundaries) else load_boundary(boundaries[j])
+                                restore_exact(snap,prefix_rows[j]["snapshot_sha"])
+                                return loop.w_projector.detach().clone()
+                            Wa=load_i(i-1);Wb=load_i(i)
+                            target=loop.token_to_col[xb[1]];eos=loop.token_to_col[core.eos_token_id]
+                            refusal=loop.token_to_col[core.encode_text(REFUSAL)[0]]
+                            matrix={}
+                            for namex,(v,_) in (("before_read",xb),("after_read",xa)):
+                                for namew,W in (("before_W",Wa),("after_W",Wb)):
+                                    S=torch.cat([v.double()@W[:,j:j+2048].double() for j in range(0,len(ids),2048)])
+                                    other=S.clone();other[target]=-torch.inf
+                                    if target!=eos:other[eos]=-torch.inf
+                                    rival=int(other.argmax())
+                                    matrix[namex+"_"+namew]=dict(target=float(S[target]),eos=float(S[eos]),refusal_onset=float(S[refusal]),
+                                        strongest_rival=float(S[rival]),rival_column=rival,winner=int(S.argmax()))
+                            row["prefix_trace_protocol"]["offline_first_loss_score_matrix"]=dict(case_id=loss["case_id"],prefix=i,position=pos,
+                                actual_measured_reads=True,not_native_generation=True,score_matrix=matrix)
+                            restore_exact(final_snapshot,final_pin)
+                    save()
+                restore_AB();row["U_dynamic"]["AB_anchor_restored"]=True
+                restore_B4();row["B4_anchor_restored"]=True;row["status"]="complete";restore();row["anchor_restored"]=True;save();continue
             for variant in ("fixed","dynamic"):
                 restore_AB();ss={}
                 XX=torch.cat([oldZ,XC]) if variant=="dynamic" else oldZ
@@ -352,6 +471,8 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             if coordination_canary_test:
                 row["B4_retention_protocol"]["canary_budget"]=8
                 row["B4_retention_protocol"]["canary_prompts"]=[dict(case_id=c.case_id,prompt=c.prompt) for c in canary_cases]
+                row["B4_retention_protocol"]["polarity_canary_test"]=polarity_canary_test
+                if polarity_canary_test:row["B4_retention_protocol"]["polarity_prompts"]=[dict(case_id=c.case_id,prompt=c.prompt) for c in polarity_cases]
             for variant in variants:
                 restore_B4();ss={}
                 counts0=role_switch("original" if variant=="stock" else "evidence_training")
@@ -402,17 +523,21 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
                         B4_snapshot_sha=b4pin,mixed_snapshot_sha=mixed_pin)
                 if coordination_canary_test:
                     owner=digest(core);wp=weight_pins(core);mp=memory_pin(core)
+                    base_variant="evidence_coordination" if polarity_canary_test else "evidence"
+                    on_variant="evidence_polarity" if polarity_canary_test else "evidence_coordination"
                     try:
-                        role_switch("evidence");off=evaluate_all(True)
-                        role_switch("evidence_coordination");on=evaluate_all(True)
-                        role_switch("evidence");repeat=evaluate_all(True)
+                        role_switch(base_variant);off=evaluate_all(True)
+                        role_switch(on_variant);on=evaluate_all(True)
+                        role_switch(base_variant);repeat=evaluate_all(True)
                     finally:role_switch("original")
                     if digest(core)!=owner or weight_pins(core)!=wp or memory_pin(core)!=mp:
-                        raise RuntimeError("coordination canary altered native owner")
-                    if any(off[g]["rows"]!=repeat[g]["rows"] for g in off) or any(off[g]["rows"]!=v["rows"] for g,v in row[name2]["evidence_crossover"]["guarded"].items()):
-                        raise RuntimeError("coordination off rerun mismatch")
-                    row[name2]["coordination_crossover"]=dict(off=off,on=on,off_repeat=repeat,owner=owner,weights=wp,source=mp,
-                        exact_owner_restored=True,off_raw_parity=True)
+                        raise RuntimeError("coordination/polarity canary altered native owner")
+                    if any(off[g]["rows"]!=repeat[g]["rows"] for g in off):
+                        raise RuntimeError("coordination/polarity off rerun mismatch")
+                    if not polarity_canary_test and any(off[g]["rows"]!=v["rows"] for g,v in row[name2]["evidence_crossover"]["guarded"].items()):
+                        raise RuntimeError("coordination baseline rerun mismatch")
+                    row[name2]["polarity_crossover" if polarity_canary_test else "coordination_crossover"]=dict(off=off,on=on,off_repeat=repeat,owner=owner,weights=wp,source=mp,
+                        baseline_variant=base_variant,intervention_variant=on_variant,exact_owner_restored=True,off_raw_parity=True)
                 restore_B4();row[name2]["B4_anchor_restored"]=True;save()
             row["status"]="complete"
         elif retention_evidence_test:
