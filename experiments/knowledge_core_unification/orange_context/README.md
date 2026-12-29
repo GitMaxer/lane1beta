@@ -149,3 +149,5 @@ Follow-up: [Orange-02 — reversible BPE grounding and exact native row-to-trace
 The default Orange-01 literal-only contract and its evidence remain exact.
 
 Follow-up: [Orange-03 — scoped native Flat CA3/trace transaction and apical cache test](ORANGE03.md), including two actual acquired-owner experiments and fail-closed source-only revocation. No runtime default activation.
+
+[Orange-04 — reusable full-wave transaction and physical CA3 causal qualification](ORANGE04.md): three exact native rollback boundaries and eight fixed-owner causal pairs; no winner change, no native default activation.

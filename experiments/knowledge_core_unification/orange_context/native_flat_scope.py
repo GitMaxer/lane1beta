@@ -163,11 +163,12 @@ class NativeScope:
 
         def register(row,ids):
             require(writing and len(p.writes)==1 and p.writes[0]["row"]==row,"trace not linked to actual scoped write")
-            if inject_failure:raise InjectedFailure("after actual CA3 write before trace registration")
+            if inject_failure is True or inject_failure=="before_trace":raise InjectedFailure("after actual CA3 write before trace registration")
             status=old_register(row,ids)
             p.writes[0].update(trace_status=status,trace=tuple(ro.episode_trace(row)),
                               native_teacher_trace=list(ids),trace_after=trace_pin(ro))
             require(status=="unique" and list(ro.episode_trace(row))==list(ids[:ro.max_pos]),"native trace not unique")
+            if inject_failure=="after_trace":raise InjectedFailure("after actual native trace registration")
             return status
 
         def apical(q):
