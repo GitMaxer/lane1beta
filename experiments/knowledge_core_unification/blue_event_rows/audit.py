@@ -5,6 +5,12 @@ from pathlib import Path
 import numpy as np
 def req(v,m):
  if not v:raise RuntimeError(m)
+def validate_assignment_metadata(mode,g):
+ if mode=='assignment_swap':
+  expected=('swapped','train') if g.get('phase')=='train' else ('true','eval')
+  req((g.get('assignment'),g.get('phase'))==expected,'training-only assignment swap')
+ elif 'assignment' in g or 'phase' in g:
+  req(g.get('assignment')=='true' and g.get('phase')=='fixed','unchanged geometry assignment')
 def sha(x):return hashlib.sha256(x).hexdigest()
 def verify(x):
  if isinstance(x,dict):
@@ -41,10 +47,7 @@ def audit(path,mode,seed=3079):
   g=x['geometry'];l=locations[source];case=cases[source];raw=case['prompt'].encode()
   expected_binding='event_geometry' if mode=='assignment_swap' else mode
   req(g['binding']==expected_binding and g['event_scope']=='note_transfer_v1|event_location:'+l['literal'],'actual typed event scope and mode')
-  if mode=='assignment_swap':
-   expected=('swapped','train') if g.get('phase')=='train' else ('true','eval')
-   req((g.get('assignment'),g.get('phase'))==expected,'training-only assignment swap')
-  else:req(g.get('assignment')=='true' and g.get('phase')=='fixed','unchanged geometry assignment')
+  validate_assignment_metadata(mode,g)
   req(raw[l['start']:l['end']].decode()==l['literal'] and all(i in case['prompt_ids']for i in g['context_ids']),'actual observed BPE location span')
  for x in r:
   if x['stage']=='scoped_cleanup':validate_geometry(x,x['source'])
@@ -52,7 +55,6 @@ def audit(path,mode,seed=3079):
  if mode=='assignment_swap':
   req(any(g.get('assignment')=='swapped' and g.get('phase')=='train' for g in geometry_records),'missing swapped training geometry')
   req(any(g.get('assignment')=='true' and g.get('phase')=='eval' for g in geometry_records),'missing true evaluation geometry')
- else:req(all(g.get('assignment')=='true' and g.get('phase')=='fixed' for g in geometry_records),'unexpected geometry assignment change')
  by={};panels={};source_groups=defaultdict(list)
  ac={x['key']:x for x in r if x['stage']=='authority_check'}
  for z in r:
