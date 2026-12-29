@@ -203,3 +203,13 @@ composite checkpoints. Controlled high-dimensional binding and two paired
 navigation audits exercise transfer, ablations and exact restoration.
 Raw policy transfer regresses on shifts; guarded and recall policies remain
 experimental, shadow-only is the default. No native or in-flight trainer change.
+
+## RFC-13
+
+[Factorized Semantic Atlas & Predictive Structural Compression](RFC13.md)
+adds evidence-selected role-pair coordinates, compact reversible quantized
+address lookup from shared anchors, independently calibrated contextual
+operators and autonomous compact refits, copy-on-write RFC12 memory indexing,
+and optional exact risk-cost route certification. Separate compositional,
+scale, autonomous-drift, navigation and controlled certificate audits verify
+behavior and exact checkpoint continuation. Native/trainer/main untouched.

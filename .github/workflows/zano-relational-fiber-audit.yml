@@ -76,3 +76,32 @@ jobs:
             rfc12-guarded.json
             rfc12-ablation-checkpoints/*.json
             rfc12-guarded-checkpoints/*.json
+  rfc13:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - run: python experiments/relational_fiber/semantic_atlas_audit.py --out rfc13-atlas.json --checkpoint-dir rfc13-atlas-checkpoints
+      - run: python experiments/relational_fiber/atlas_scale_audit.py --out rfc13-atlas-scale.json
+      - run: python experiments/relational_fiber/atlas_plasticity_audit.py --atlas-dir rfc13-atlas-checkpoints --out rfc13-plasticity.json --checkpoint-dir rfc13-plasticity-checkpoints
+      - run: python experiments/relational_fiber/compression_audit.py --jobs 3 --out rfc13-navigation.json --checkpoint-dir rfc13-navigation-checkpoints
+      - run: python experiments/relational_fiber/risk_certificate_audit.py --out rfc13-risk-control.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rfc13-evidence
+          path: |
+            rfc13-atlas.json
+            rfc13-atlas-scale.json
+            rfc13-plasticity.json
+            rfc13-navigation.json
+            rfc13-risk-control.json
+            rfc13-atlas-checkpoints/*.json
+            rfc13-plasticity-checkpoints/*.json
+            rfc13-navigation-checkpoints/*.json

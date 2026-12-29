@@ -361,6 +361,10 @@ class GeometryCreditPlanner(DeferredEventPlanner):
                 self.credit_suppressed+=1;return "learned_low_credit"
         return "trigger"
 
+    def _route_bound(self,ledger,start,goal,scan_budget,use_potential,energy,unknown,cost,unknown_penalty):
+        h,scans,hit=self._potential(ledger,goal,scan_budget,use_potential)
+        return start in h and abs(energy-h[start])<=1e-9,scans,hit
+
     def _recall(self,ledger,start,goal,budget,state,start_radius,unknown_penalty,use_potential):
         c=self.catalog;self.route_lookups+=1
         rc=route_code(self.ticket,start,goal);self.fiber_dimensions+=c.bank.dim*6
@@ -433,9 +437,10 @@ class GeometryCreditPlanner(DeferredEventPlanner):
             # Relaxed directed energy lower bound from RFC05. This certifies
             # energy optimality in the current hypothesis graph, not safety or
             # optimal risk-weighted cost. Charge even rejected potential work.
-            h,s,hc=self._potential(ledger,goal,budget.max_potential_scans-scans,use_potential)
+            certified,s,hc=self._route_bound(ledger,start,goal,budget.max_potential_scans-scans,
+                                               use_potential,energy,unknown,cost,unknown_penalty)
             scans+=s;hit|=hc
-            if start not in h or abs(energy-h[start])>1e-9:
+            if not certified:
                 self.route_rejections+=1;self.route_probes.append((key,0));continue
             integ=integrate_path(c,state,start_radius,edges,budget.max_integration_macs-used)
             used+=integ.macs
