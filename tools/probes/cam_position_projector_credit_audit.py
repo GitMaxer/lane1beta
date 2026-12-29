@@ -90,7 +90,7 @@ def outcomes(rows,eos,halt,next_id):
         totals[name]=m
     return totals
 
-def audit(raw,*,portable=False,modes=MODES,training_checker=training_audit,raw_status="ACTUAL_NATIVE_POSITION_PROJECTOR_CREDIT"):
+def audit(raw,*,portable=False,modes=MODES,training_checker=training_audit,raw_status="ACTUAL_NATIVE_POSITION_PROJECTOR_CREDIT",require_same_reference=True):
     assert raw["status"]==raw_status and not raw["G3_tested"] and not raw["release_permitted"]
     output=[]
     for f in raw["fixtures"]:
@@ -155,7 +155,8 @@ def audit(raw,*,portable=False,modes=MODES,training_checker=training_audit,raw_s
             reference=dict(archive_sha256=hashlib.sha256(buf).hexdigest(),
                 same_W0=old["start_projector"]==f["arms"]["projector_native"]["start_projector"],
                 same_ticks=old["train_ticks"]==f["pilot"]["ticks"])
-            assert reference["same_W0"] and reference["same_ticks"]
+            assert reference["same_ticks"]
+            if require_same_reference:assert reference["same_W0"]
         output.append(dict(seed=f["seed"],variant=f["variant"],source_sha256=f["source_sha256"],training_ticks=f["pilot"]["ticks"],arms=results,prior_reference=reference))
     return output
 

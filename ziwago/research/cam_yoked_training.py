@@ -19,7 +19,8 @@ _SCOPE=ContextVar('cam_yoked_training_scope',default=None)
 # positive local credit. No score, timing, memory, or inference override.
 PROJECTOR_MODES=('projector_native','projector_half_eos','projector_uniform')
 from .cam_paired_terminal_credit import MODES as PAIRED_PROJECTOR_MODES
-_ALL_PROJECTOR_MODES=PROJECTOR_MODES+PAIRED_PROJECTOR_MODES
+from .cam_transactional_pair_credit import MODES as TRANSACTION_PROJECTOR_MODES
+_ALL_PROJECTOR_MODES=PROJECTOR_MODES+PAIRED_PROJECTOR_MODES+TRANSACTION_PROJECTOR_MODES
 
 
 
@@ -66,7 +67,7 @@ def yoked_training_trial(core,*,mode,positions,training_sha256,anchor_sha256,sou
     require_quiescent_prediction_credit(core.spiking_language_loop,'yoked training')
     if mode in _ALL_PROJECTOR_MODES:
         _projector_preflight(core.spiking_language_loop)
-    if mode in PAIRED_PROJECTOR_MODES:
+    if mode in (*PAIRED_PROJECTOR_MODES,*TRANSACTION_PROJECTOR_MODES):
         W=core.spiking_language_loop.w_projector
         if W.device.type!='cpu' or W.dtype!=torch.float32 or W.numel()>1_000_000 or W.ndim!=2:
             raise ValueError('Paired projector requires bounded CPU FP32 SGD')
@@ -75,7 +76,7 @@ def yoked_training_trial(core,*,mode,positions,training_sha256,anchor_sha256,sou
     try:
         yield state['rows']
         require_quiescent_prediction_credit(core.spiking_language_loop,'yoked training completion')
-        if (not state['admitted'] or state['pending'] is not None or len(state['rows'])!=len(positions)
+        if (not state['admitted'] or state.get('transaction') is not None or state['pending'] is not None or len(state['rows'])!=len(positions)
                 or any(not r['learning_observed'] for r in state['rows'])):
             raise RuntimeError('Incomplete training exposure ledger; reject entire disposable run')
         if runtime_source_sha256()!=source_sha256:raise RuntimeError('Runtime source changed during training')
@@ -110,7 +111,7 @@ def admit_wave(core,pairs,training_modules,wave_idx,query_mode):
         target=list(p.response_ids)+([core.eos_token_id] if p.is_final else [])
         positions.extend(range(len(target)));targets.extend(target)
     if tuple(positions)!=s['positions']:raise ValueError('Native target inventory differs from declared positions')
-    if s['mode'] in PAIRED_PROJECTOR_MODES and (
+    if s['mode'] in (*PAIRED_PROJECTOR_MODES,*TRANSACTION_PROJECTOR_MODES) and (
         len(pairs)>128 or any(not p.is_final or len(p.response_ids)!=1 or p.response_ids[0]==core.eos_token_id for p in pairs)):
         raise ValueError('Paired projector scope requires single-content final TRAIN pairs')
     s['admitted']=True;s['targets']=tuple(targets)
@@ -208,6 +209,9 @@ def finish_credit(core,control,update):
     if s['mode'] in _ALL_PROJECTOR_MODES:
         if bool(row.get('projector_credit')) is not updated:
             raise ValueError('Scoped projector ledger differs from native learning')
+    if s['mode'] in TRANSACTION_PROJECTOR_MODES:
+        from .cam_transactional_pair_credit import finish_event
+        finish_event(s,loop,row,update)
     row.update(learning_observed=True,updated=updated,loss=update.get('loss'),skip_reason=update.get('skip_reason'),
                update_count_delta=delta,held_weights_verified=bool(row['recovery_credit_held']))
     s['pending']=None
@@ -249,6 +253,9 @@ def projector_update_if_scoped(loop,read,error,out,target,gain):
     factor=(.5 if row['target_is_eos'] else 1.) if s['mode']=='projector_half_eos' else (.75 if s['mode']=='projector_uniform' else 1.)
     W=loop.w_projector
     x,e=read.detach().to(W),error.detach().to(W)
+    if s['mode'] in TRANSACTION_PROJECTOR_MODES:
+        from .cam_transactional_pair_credit import stage_event
+        return stage_event(s,loop,row,x,e,gain)
     if s['mode'] in PAIRED_PROJECTOR_MODES:
         from .cam_paired_terminal_credit import scoped_step
         return scoped_step(s,loop,row,x,e,gain)
