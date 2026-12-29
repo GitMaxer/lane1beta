@@ -13,15 +13,22 @@ from .native_contextual_role import _fingerprints
 from .native_role_context_guard import guarded_crossform
 from .native_scope_signed_intent import locate_signed_scope
 
-def evidence_status(vectors,*,role,guard,boundaries,intent,inventory):
+def evidence_status(vectors,*,role,guard,boundaries,intent,inventory,coordination=None):
     t=_fingerprints(vectors)
     multi=any(x in boundaries for x in t[:-1])
+    coord=None
     if multi:j,r=locate_signed_scope(vectors,role,guard,boundaries,intent)
-    else:j,r=guarded_crossform(vectors,role,guard)
+    else:
+        j,r=guarded_crossform(vectors,role,guard)
+        if coordination is not None:
+            from .native_role_coordination import locate_coordination
+            coord=locate_coordination(vectors,coordination,guard)
+            if coord["status"]=="ambiguous":
+                j=None;r=dict(status="ambiguous",prior_role=r,coordination=coord)
     support=inventory.observe_role(vectors,j,local_status=r["status"])
     # Do not silently rewrite all grammar misses as unknown facts.
     admitted=support["status"] in ("unobserved","conflicting") or (j is None and r["status"]=="ambiguous")
-    return dict(admitted=admitted,support=support,role=r,position=j,multiclause=multi)
+    return dict(admitted=admitted,support=support,role=r,position=j,multiclause=multi,coordination=coord)
 
 def evidence_cue(phase,reference_slot,*,seed=646001):
     rms=phase["rms"].detach().cpu().numpy()

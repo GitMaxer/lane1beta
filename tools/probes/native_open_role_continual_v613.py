@@ -47,7 +47,8 @@ def held_B():
     return tuple(GenerationCase(f"B-{n}-{i}",f"B-{i}",B_reserves[i].format(n=n),(sym,))
                  for n,sym in B.items() for i in (0,1,3))
 
-def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None,role_variant=False,scope_variant=False,evidence_variant=False):
+def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None,role_variant=False,scope_variant=False,evidence_variant=False,coordination_variant=False):
+    if coordination_variant and not evidence_variant:raise ValueError("coordination cue requires source evidence")
     if evidence_variant and not scope_variant:raise ValueError("source evidence needs scope admission")
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,
@@ -107,13 +108,17 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                 control["counts"][status]=control["counts"].get(status,0)+1
                 return resolved if resolved is not None else original(token_vectors,phase)
             def evidence_wrapper(token_vectors,phase):
-                if control["variant"] not in ("evidence","evidence_training"):
+                if control["variant"] not in ("evidence","evidence_training","evidence_coordination"):
                     return wrapper(token_vectors,phase)
                 from tools.probes.deep_research.native_evidence_phase import evidence_status,inject_evidence
                 info=evidence_status(token_vectors,role=control["scope_anchors"],guard=control["scope_guard"],
-                    boundaries=control["scope_boundaries"],intent=control["scope_intent"],inventory=control["source_inventory"])
+                    boundaries=control["scope_boundaries"],intent=control["scope_intent"],inventory=control["source_inventory"],
+                    coordination=control["coordination"] if control["variant"]=="evidence_coordination" else None)
                 label="epistemic_"+info["support"]["status"]+"_"+info["role"]["status"]+("_cue" if info["admitted"] else "_stock")
                 control["counts"][label]=control["counts"].get(label,0)+1
+                if info["coordination"] is not None:
+                    k="coordination_"+info["coordination"]["status"]
+                    control["counts"][k]=control["counts"].get(k,0)+1
                 variant=control["variant"]
                 # During matched training keep ordinary original path; during
                 # evidence free-generation preserve V639 scoped baseline.
@@ -224,9 +229,21 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                     state["scope_variant_calibration"]=dict(forms=scope_forms,positive_scope_forms=POS,negative_scope_forms=NEG,
                         train_values=TRAIN,answer_used=False,B_filler_used=False,observed_boundaries=boundaries,
                         context_guard=str(scope_guard),signed_intent=str(signed),model=str(control["scope_anchors"]))
+                if coordination_variant:
+                    from tools.probes.native_role_coordination_v649 import POS as COORD_POS,NEG as COORD_NEG
+                    from tools.probes.deep_research.native_role_coordination import fit_coordination
+                    pin=digest(core)
+                    with core.evaluation_context(external_backup_cache=cache):
+                        combos=[(n,m) for n in TRAIN[:3] for m in TRAIN[3:]]
+                        def coord_group(f):return [scope_vec(f.format(n=n,m=m)) for n,m in combos]
+                        control["coordination"]=fit_coordination([coord_group(f) for f in COORD_POS],[coord_group(f) for f in COORD_NEG])
+                    if digest(core)!=pin:raise RuntimeError("coordination calibration changed native owner")
+                    state["coordination_calibration"]=dict(positive=COORD_POS,negative=COORD_NEG,train_values=TRAIN,train_combinations=combos,
+                        answer_used=False,B_filler_used=False,heldout_used=False,model=str(control["coordination"]))
                 def role_switch(name):
                     names=(("original","guarded","scoped") if scope_variant else ("original","guarded"))
                     if evidence_variant:names+=("evidence","evidence_training")
+                    if coordination_variant:names+=("evidence_coordination",)
                     if not role_variant or name not in names:raise ValueError("unapproved role intervention")
                     if name.startswith("evidence") and "source_inventory" not in control:raise RuntimeError("unobserved source evidence inventory")
                     pin=digest(core);control["variant"]=name

@@ -23,7 +23,9 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full",replication_test=False):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full",replication_test=False,coordination_canary_test=False,canary_cases=(),owner_crossover_test=False,owner_crossover_arm="stock"):
+    if owner_crossover_test and (not retention_scope_test or replication_test or coordination_canary_test or owner_crossover_arm not in ("stock","canonical","scope")):raise ValueError("isolated owner crossover arm required")
+    if coordination_canary_test and (not retention_scope_test or replication_test or not canary_cases):raise ValueError("coordination canary needs isolated scope arm and explicit cases")
     if replication_test and not retention_scope_test:raise ValueError("replication requires scope fork")
     if retention_scope_test and (not retain_b4 or retention_order_test or retention_evidence_test):raise ValueError("scope retention requires isolated B4 fork")
     if retention_evidence_test and (not retain_b4 or retention_order_test):raise ValueError("evidence test requires a separate B4 retention fork")
@@ -41,7 +43,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     forms=("For element {n}, provide the chemical symbol.","Give the symbol of the chemical element with atomic number {n}.")
     extra=[(key+"-wide-"+str(i),replace(f,prompt=form.format(n=f.key[0]))) for key,f in canonical for i,form in enumerate(forms)]
     u_train,u_held=refusal_inventory(fresh) if refusal_sets is None else refusal_sets
-    held={tuple(core.encode_text(c.prompt)) for c in Aheld+Bheld+u_held}
+    held={tuple(core.encode_text(c.prompt)) for c in Aheld+Bheld+u_held+tuple(canary_cases)}
     scope_B=[]
     if retention_scope_test:
         for i,(f,(_,a)) in enumerate(zip(Bfacts,canonical,strict=True)):
@@ -58,6 +60,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
                 groups.setdefault(c.case_id.rsplit("-",1)[0],[]).append(list(core.encode_text(c.prompt)))
         if not groups or any(len(v)!=2 for v in groups.values()):raise RuntimeError("unpaired scope contrast inventory")
         state["scope_bag_audit"]={k:dict(equal=Counter(v[0])==Counter(v[1]),token_ids=v) for k,v in groups.items()}
+    if canary_cases:state["canary_input_audit"]={c.case_id:list(core.encode_text(c.prompt)) for c in canary_cases}
     def pair(src,prompt,answer):return TokenizedDialogPair(src,core.encode_text(prompt),core.encode_text(answer))
     Bpairs=[pair("IUPAC:replay",f.prompt,f.answer) for f in Bfacts]
     Apairs=[pair("IUPAC:replay",f.prompt,f.answer) for _,f in canonical]
@@ -118,7 +121,10 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
         end=int(core.chemistry.tick);learn(False)
         if memory_pin(core)!=mem:raise RuntimeError("source memory mutation")
         return dict(physical_ticks=end-tick,actual_updates=report["spiking_token_updates"],spiking_eventless_tokens=report.get("spiking_eventless_tokens"),pair_receipts=report["pair_training_statuses"],memory_unchanged=True)
-    def evaluate_all():return dict(A=evaluate(Aheld,cache),B=evaluate(Bheld,cache),U=evaluate(u_held,cache,max_tokens=8))
+    def evaluate_all(include_canary=False):
+        result=dict(A=evaluate(Aheld,cache),B=evaluate(Bheld,cache),U=evaluate(u_held,cache,max_tokens=8))
+        if include_canary and canary_cases:result["C"]=evaluate(tuple(canary_cases),cache,max_tokens=8)
+        return result
     def audit(rows,before):
         changed=set()
         for rec in rows:
@@ -234,8 +240,13 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             row["status"]="held_no_dynamic_rows"
         elif retention_scope_test:
             row["B4_retention_protocol"]["scope_test"]=True
-            variants=("stock","canonical","scope") if replication_test else ("canonical","scope")
+            variants=(owner_crossover_arm,) if owner_crossover_test else ("scope",) if coordination_canary_test else ("stock","canonical","scope") if replication_test else ("canonical","scope")
             row["B4_retention_protocol"]["replication_test"]=replication_test
+            row["B4_retention_protocol"]["coordination_canary_test"]=coordination_canary_test
+            row["B4_retention_protocol"]["owner_crossover_test"]=owner_crossover_test
+            if coordination_canary_test:
+                row["B4_retention_protocol"]["canary_budget"]=8
+                row["B4_retention_protocol"]["canary_prompts"]=[dict(case_id=c.case_id,prompt=c.prompt) for c in canary_cases]
             for variant in variants:
                 restore_B4();ss={}
                 counts0=role_switch("original" if variant=="stock" else "evidence_training")
@@ -253,6 +264,50 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
                     training_evidence_counts={k:v-counts0.get(k,0) for k,v in counts1.items() if k.startswith("epistemic_") and v!=counts0.get(k,0)})
                 row[name2]["role_crossover"]=role_crossover(row[name2]["result"])
                 row[name2]["evidence_crossover"]=role_crossover(row[name2]["result"],"evidence")
+                if owner_crossover_test:
+                    mixed_snapshot=core.export_runtime_state();mixed_pin=data_sha256(mixed_snapshot)
+                    mixed_anchor=digest(core);mixed_weights=weight_pins(core);mixed_mem=memory_pin(core)
+                    Wm=loop.w_projector.detach().clone()
+                    def restore_mixed():
+                        core.load_runtime_state(mixed_snapshot,remove_missing_attributes=True)
+                        if (digest(core)!=mixed_anchor or data_sha256(mixed_snapshot)!=mixed_pin or
+                            weight_pins(core)!=mixed_weights or memory_pin(core)!=mixed_mem or not torch.equal(loop.w_projector,Wm)):
+                            raise RuntimeError("exact mixed owner restore failed")
+                    native_cells={}
+                    for owner_name,owner_restore in (("B4",restore_B4),("mixed",restore_mixed)):
+                        for weight_name,W in (("B4",W4),("mixed",Wm)):
+                            owner_restore();role_switch("original")
+                            rest=digest(core,omit_W=True);wp=weight_pins(core);mp=memory_pin(core)
+                            with torch.no_grad():loop.w_projector.copy_(W)
+                            after_weights=weight_pins(core)
+                            if digest(core,omit_W=True)!=rest or mp!=memory_pin(core) or any(v!=after_weights[k] for k,v in wp.items() if k!="projector"):
+                                raise RuntimeError("foreign non-projector mutation during crossover")
+                            if after_weights["projector"]!=data_sha256(W):raise RuntimeError("projector crossover mismatch")
+                            altered=digest(core);original=evaluate_all()
+                            if digest(core)!=altered or weight_pins(core)!=after_weights or memory_pin(core)!=mp:
+                                raise RuntimeError("crossed owner free evaluation changed state")
+                            owner_restore()
+                            native_cells[owner_name+"_"+weight_name]=dict(owner=owner_name,projector=weight_name,
+                                non_projector_owner_sha=rest,weights=after_weights,source=mp,result=original,owner_restored=True)
+                    restore_mixed()
+                    if any(native_cells["B4_B4"]["result"][g]["rows"]!=v["rows"] for g,v in row["B4"]["result"].items()) or any(native_cells["mixed_mixed"]["result"][g]["rows"]!=v["rows"] for g,v in row[name2]["result"].items()):
+                        raise RuntimeError("owner crossover diagonal raw mismatch")
+                    row[name2]["owner_crossover"]=dict(cells=native_cells,matched_owner_restored=True,
+                        source_pin=mem,B4_W_sha=data_sha256(W4),mixed_W_sha=data_sha256(Wm),
+                        B4_snapshot_sha=b4pin,mixed_snapshot_sha=mixed_pin)
+                if coordination_canary_test:
+                    owner=digest(core);wp=weight_pins(core);mp=memory_pin(core)
+                    try:
+                        role_switch("evidence");off=evaluate_all(True)
+                        role_switch("evidence_coordination");on=evaluate_all(True)
+                        role_switch("evidence");repeat=evaluate_all(True)
+                    finally:role_switch("original")
+                    if digest(core)!=owner or weight_pins(core)!=wp or memory_pin(core)!=mp:
+                        raise RuntimeError("coordination canary altered native owner")
+                    if any(off[g]["rows"]!=repeat[g]["rows"] for g in off) or any(off[g]["rows"]!=v["rows"] for g,v in row[name2]["evidence_crossover"]["guarded"].items()):
+                        raise RuntimeError("coordination off rerun mismatch")
+                    row[name2]["coordination_crossover"]=dict(off=off,on=on,off_repeat=repeat,owner=owner,weights=wp,source=mp,
+                        exact_owner_restored=True,off_raw_parity=True)
                 restore_B4();row[name2]["B4_anchor_restored"]=True;save()
             row["status"]="complete"
         elif retention_evidence_test:
