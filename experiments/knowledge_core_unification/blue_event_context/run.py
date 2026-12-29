@@ -41,7 +41,7 @@ def panel_source():
   events.append(rp.SourceEvent(key,0,sentence,'negative',0,role,tuple(rp.span(sentence,name,r)for name,r in names),status))
  req(len(events)==len({e.raw for e in events})==51,'fixed case inventory')
  return tuple(events),truth
-def schedule(events,wave):
+def lesson_schedule(events,wave):
  train=[e for e in events if e.split=='train'];req(len(train)==32,'fixed event train inventory')
  off=(wave*7)%32;return tuple(train[(i+off)%32]for i in range(32))
 def run(a,emit):
@@ -69,7 +69,7 @@ def run(a,emit):
   emit(dict(stage='initial_anchor',sha256=anchor,body=body))
   req(nr.digest(core)==pin and not writer.rows and core.chemistry.tick==0,'pristine owner rollback')
   for wave in range(1,4):
-   guard();schedule=[mapping[e.source_id]for e in schedule(events,wave)]
+   guard();schedule=[mapping[e.source_id]for e in lesson_schedule(events,wave)]
    req(len(schedule)==32 and all(r['split']=='train' for r in schedule),'train schedule')
    emit(dict(stage='wave_begin',wave=wave))
    orig.train_wave(core,Flat,schedule,Pair,wave,a.mode,writer,query,emit,nr,guard)
