@@ -1,0 +1,388 @@
+{
+  "receipt": {
+    "sha256_uncompressed": "ec3894e308739087c4ef0c1c016e5f9c63af6d7e95bcb4c6fb165f029e199853",
+    "physical_ticks": 256,
+    "runs": 128,
+    "by_pair": {
+      "iso_ach_ne": {
+        "count": 32,
+        "equal": {
+          "source": 32,
+          "trn": 32,
+          "fo_gate": 32,
+          "relay": 32,
+          "ec": 32,
+          "ec_gated": 0,
+          "dg": 32,
+          "ca3": 32,
+          "context": 32,
+          "mesh": 32,
+          "spikes": 32,
+          "router": 32
+        },
+        "modality_changes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "max_ca3_hd": 0,
+        "max_dg_hd": 0
+      },
+      "vigilance": {
+        "count": 32,
+        "equal": {
+          "source": 32,
+          "trn": 0,
+          "fo_gate": 0,
+          "relay": 0,
+          "ec": 0,
+          "ec_gated": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 32,
+          "spikes": 32,
+          "router": 0
+        },
+        "modality_changes": [
+          32,
+          13,
+          32,
+          32
+        ],
+        "max_ca3_hd": 64,
+        "max_dg_hd": 8
+      },
+      "da": {
+        "count": 32,
+        "equal": {
+          "source": 32,
+          "trn": 32,
+          "fo_gate": 32,
+          "relay": 32,
+          "ec": 32,
+          "ec_gated": 32,
+          "dg": 32,
+          "ca3": 32,
+          "context": 32,
+          "mesh": 32,
+          "spikes": 32,
+          "router": 32
+        },
+        "modality_changes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "max_ca3_hd": 0,
+        "max_dg_hd": 0
+      }
+    },
+    "low_recall": {
+      "cases": 32,
+      "adaptive_top1": 11,
+      "ec_unique_top": 32
+    }
+  },
+  "anchor_receipt": {
+    "sha256_uncompressed": "945fdbb14e715002b0637ffd7ee8409392221131cf511bed71032a403195ec63",
+    "physical_ticks": 64,
+    "groups": {
+      "True_native": {
+        "raw": {
+          "cases": 32,
+          "top1": 32,
+          "proposed": 32,
+          "top5": 32,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 32,
+          "proposed": 32,
+          "top5": 32,
+          "verified": 32
+        }
+      },
+      "True_central": {
+        "raw": {
+          "cases": 32,
+          "top1": 31,
+          "proposed": 31,
+          "top5": 31,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 32,
+          "proposed": 32,
+          "top5": 32,
+          "verified": 32
+        }
+      },
+      "True_ach_low": {
+        "raw": {
+          "cases": 32,
+          "top1": 31,
+          "proposed": 31,
+          "top5": 31,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 32,
+          "proposed": 32,
+          "top5": 32,
+          "verified": 32
+        }
+      },
+      "True_ach_high": {
+        "raw": {
+          "cases": 32,
+          "top1": 31,
+          "proposed": 31,
+          "top5": 31,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 32,
+          "proposed": 32,
+          "top5": 32,
+          "verified": 32
+        }
+      },
+      "True_vigilance_low": {
+        "raw": {
+          "cases": 32,
+          "top1": 11,
+          "proposed": 28,
+          "top5": 18,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 32,
+          "proposed": 32,
+          "top5": 32,
+          "verified": 32
+        }
+      },
+      "True_vigilance_high": {
+        "raw": {
+          "cases": 32,
+          "top1": 31,
+          "proposed": 31,
+          "top5": 31,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 32,
+          "proposed": 32,
+          "top5": 32,
+          "verified": 32
+        }
+      },
+      "True_da_low": {
+        "raw": {
+          "cases": 32,
+          "top1": 31,
+          "proposed": 31,
+          "top5": 31,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 32,
+          "proposed": 32,
+          "top5": 32,
+          "verified": 32
+        }
+      },
+      "True_da_high": {
+        "raw": {
+          "cases": 32,
+          "top1": 31,
+          "proposed": 31,
+          "top5": 31,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 32,
+          "proposed": 32,
+          "top5": 32,
+          "verified": 32
+        }
+      },
+      "False_central": {
+        "raw": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 20,
+          "top5": 0,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 20,
+          "top5": 0,
+          "verified": 0
+        }
+      },
+      "False_vigilance_low": {
+        "raw": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 20,
+          "top5": 0,
+          "verified": 0
+        },
+        "anchor": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 20,
+          "top5": 0,
+          "verified": 0
+        }
+      }
+    }
+  },
+  "trained_receipt": {
+    "sha256_uncompressed": "4b2862b7c93f7838a6d7b440287248a737ef56756f56d000d94c70ea8092d320",
+    "physical_ticks": 0,
+    "local_ca3_writes": 64,
+    "source_pairs": 16,
+    "ca3_changed": 9,
+    "ca3_code_changed": 4,
+    "correct_low": 16,
+    "correct_high": 16
+  },
+  "scale_receipt": {
+    "sha256_uncompressed": "e416608a7d17922977fa0946a83f5e7b0c89c98c822ee9fc1a822b8f1ac2043b",
+    "physical_ticks": 320,
+    "groups": {
+      "True_central": {
+        "stock": {
+          "cases": 128,
+          "top1": 121,
+          "proposed": 128,
+          "top5": 124,
+          "verified": 0
+        },
+        "raw_anchor": {
+          "cases": 128,
+          "top1": 128,
+          "proposed": 128,
+          "top5": 128,
+          "verified": 128
+        },
+        "span_anchor": {
+          "cases": 128,
+          "top1": 128,
+          "proposed": 128,
+          "top5": 128,
+          "verified": 128
+        }
+      },
+      "True_vigilance_low": {
+        "stock": {
+          "cases": 128,
+          "top1": 32,
+          "proposed": 126,
+          "top5": 58,
+          "verified": 0
+        },
+        "raw_anchor": {
+          "cases": 128,
+          "top1": 124,
+          "proposed": 128,
+          "top5": 128,
+          "verified": 124
+        },
+        "span_anchor": {
+          "cases": 128,
+          "top1": 124,
+          "proposed": 128,
+          "top5": 128,
+          "verified": 124
+        }
+      },
+      "False_central": {
+        "stock": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 32,
+          "top5": 0,
+          "verified": 0
+        },
+        "raw_anchor": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 32,
+          "top5": 0,
+          "verified": 0
+        },
+        "span_anchor": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 32,
+          "top5": 0,
+          "verified": 0
+        }
+      },
+      "False_vigilance_low": {
+        "stock": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 32,
+          "top5": 0,
+          "verified": 0
+        },
+        "raw_anchor": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 32,
+          "top5": 0,
+          "verified": 0
+        },
+        "span_anchor": {
+          "cases": 32,
+          "top1": 0,
+          "proposed": 32,
+          "top5": 0,
+          "verified": 0
+        }
+      }
+    }
+  },
+  "rerank_receipt": {
+    "sha256_uncompressed": "b9722f75065c2eee386cbf1a9347410b0847d2735ced2334986624f195d57067",
+    "physical_ticks": 0,
+    "by_index": {
+      "small_anchor": {
+        "known": 256,
+        "correct": 256,
+        "unknown": 64,
+        "unknown_admit": 0
+      },
+      "scale_raw_anchor": {
+        "known": 256,
+        "correct": 256,
+        "unknown": 64,
+        "unknown_admit": 0
+      },
+      "scale_span_anchor": {
+        "known": 256,
+        "correct": 256,
+        "unknown": 64,
+        "unknown_admit": 0
+      }
+    },
+    "duplicate_source_refusal": 2
+  }
+}
