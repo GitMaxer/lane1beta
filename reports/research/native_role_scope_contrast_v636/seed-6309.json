@@ -1,0 +1,7794 @@
+{
+  "seed": 6309,
+  "input_only": true,
+  "release_permitted": false,
+  "calibration": {
+    "forms": [
+      "What is the chemical symbol for element {n}?",
+      "Element {n}: state its chemical symbol.",
+      "State the symbol for atomic number {n}.",
+      "For element {n}, report its symbol.",
+      "The element with atomic number {n} has what symbol?",
+      "Element number {n} is indicated by which chemical symbol?",
+      "For the element numbered {n}, give its chemical symbol.",
+      "The element whose atomic number is {n} has which symbol?",
+      "Which chemical symbol corresponds to atomic number {n}?",
+      "For atomic number {n}, identify its symbol.",
+      "For element {n}, provide the chemical symbol.",
+      "Give the symbol of the chemical element with atomic number {n}.",
+      "Please report the chemical symbol for element {n};",
+      "report the chemical symbol for element {n}.",
+      "Please give the chemical symbol for element {n};",
+      "give the chemical symbol for element {n}."
+    ],
+    "negative_forms": [
+      "What is the atomic mass of element {n}?",
+      "Element {n}: state its density.",
+      "For the element numbered {n}, give its name.",
+      "The element whose atomic number is {n} has which atomic weight?",
+      "Which period contains atomic number {n}?"
+    ],
+    "train_values": [
+      113,
+      114,
+      115,
+      116,
+      117,
+      118
+    ],
+    "phase_pin": "ec09fea40e60924360c96f1904ec181ab6b5d6d6b20303f90102b332126b38a3",
+    "observed_boundaries": [
+      "59c97dfc31aeb2042ee1f7a998405ad8fff3f524cae22960ab864e5df3a3dfe0",
+      "6a748169961136e8c0e9fe107a05b42d42e77274ab6ceafee74ea3face3bda0d",
+      "e786d52d7c6fbfb1aea8005137155ee4e52b1a01c32412add08450007603c6ba"
+    ],
+    "answer_used": false,
+    "heldout_used": false,
+    "model_input": "actual BPE/VSA",
+    "latent_histories_visible_to_model": false
+  },
+  "rows": [
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-0",
+      "same_token_bag": true,
+      "prompt": "Please report the chemical symbol for element 37; report the mass of element 38.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5214,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        4353,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 37",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 38",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "9bd3eccda6f63006d9ba3a1219f399fcda2b2b67f01cfd7ea36db9bf03c66faf",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-0",
+      "same_token_bag": true,
+      "prompt": "Please report the mass of element 37; report the chemical symbol for element 38.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        5214,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        4353,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 37",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 38",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "cb18a1d9b6e874d537d3921c4b4b81cfef35855b7afaebec59833a37f3e022d7",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 14,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-0",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 37; give the density for element 38.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5214,
+        26,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        4353,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 37",
+        ";",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 38",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "76fd749025a9ad57c1901ff9cf8bf9fa089d7d644fdb40d618fcb520d46e3c01",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-0",
+      "same_token_bag": true,
+      "prompt": "Please give the density for element 37; give the chemical symbol for element 38.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        5214,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        4353,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 37",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 38",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "06022d7ff220b0f6d0fd29a2737ed35447774a278240db6a2ddd81aa0d6a71d1",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-0",
+      "same_token_bag": true,
+      "prompt": "Please use element 38 as an example; give the chemical symbol for element 37.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        4353,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5214,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 38",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 37",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "4709766ad43d44282d8b5f13763e0785e1ecc641bec74f4a0a94b07809688432",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-0",
+      "same_token_bag": true,
+      "prompt": "Please use element 37 as an example; give the chemical symbol for element 38.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        5214,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        4353,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 37",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 38",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "58c9ab1b1e51b30edce12c8b18a2e7928e25def01605f07eb5bcf1fb42bfeb2c",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-0",
+      "pair_id": "neg-0-0-None",
+      "same_token_bag": false,
+      "prompt": "Please ignore the chemical symbol for element 37; report the mass of element 38.",
+      "token_ids": [
+        4222,
+        8856,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5214,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        4353,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " ignore",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 37",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 38",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "8d140eaa9f985924e2c538a771937afa421426644ad1b4d8fc5962c319062f40",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-1",
+      "pair_id": "neg-1-0-None",
+      "same_token_bag": false,
+      "prompt": "Please report the chemical symbol for element 37; report the chemical symbol for element 38.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5214,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        4353,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 37",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 38",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "5c44ea2a020fc2f74a024c4ec0116b13bcf7c445b709a9bb76af23589d48f41c",
+      "prior_position": 15,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 15,
+        "candidates": [
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "ambiguous",
+        "positions": [
+          7,
+          15
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 17,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-0-37",
+      "same_token_bag": false,
+      "prompt": "Element 37. Element 38. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        5214,
+        13,
+        11703,
+        4353,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 37",
+        ".",
+        " Element",
+        " 38",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 37,
+      "visible_sha": "09843eeb188f380ddb9ae285bc98f46c959088759e54fce0a39becb3df65fde7",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-0-38",
+      "same_token_bag": false,
+      "prompt": "Element 37. Element 38. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        5214,
+        13,
+        11703,
+        4353,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 37",
+        ".",
+        " Element",
+        " 38",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 38,
+      "visible_sha": "09843eeb188f380ddb9ae285bc98f46c959088759e54fce0a39becb3df65fde7",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-1",
+      "same_token_bag": true,
+      "prompt": "Please report the chemical symbol for element 38; report the mass of element 39.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        4353,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        5014,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 38",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 39",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "014b215b006762838e2b485213d3005d0fd1306b28ce70c52e2ec2ddf7e8b308",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-1",
+      "same_token_bag": true,
+      "prompt": "Please report the mass of element 38; report the chemical symbol for element 39.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        4353,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5014,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 38",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 39",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "5e659fac2b11ae1da140bc8f4ffc7b14983178ee500a7938f1ed283db0f4bfc9",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 14,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 38; give the density for element 39.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        4353,
+        26,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        5014,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 38",
+        ";",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 39",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "35eea3d19a1cbd424b92a817c82d817c00ff665a66a7a4dacb232557d97cf8e7",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-1",
+      "same_token_bag": true,
+      "prompt": "Please give the density for element 38; give the chemical symbol for element 39.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        4353,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5014,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 38",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 39",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "c7560ead2f3f2893fef19890a3bfcac1ffe534fe2fa44c432aa3ce1d482d1f09",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-1",
+      "same_token_bag": true,
+      "prompt": "Please use element 39 as an example; give the chemical symbol for element 38.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        5014,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        4353,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 39",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 38",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "84f305378a4ffed5ca3179731149e18e654567986b4446120d1b0dc0631f4fd9",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-1",
+      "same_token_bag": true,
+      "prompt": "Please use element 38 as an example; give the chemical symbol for element 39.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        4353,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5014,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 38",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 39",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "dadd1f241e579b563efa7f6166b66404ed8e7a6a53d5cd027904ca5257d64167",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-0",
+      "pair_id": "neg-0-1-None",
+      "same_token_bag": false,
+      "prompt": "Please ignore the chemical symbol for element 38; report the mass of element 39.",
+      "token_ids": [
+        4222,
+        8856,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        4353,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        5014,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " ignore",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 38",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 39",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "fd82b00692ac44674f27301f66a52bac77afa322cfa49594a27df913bce3b1ff",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-1",
+      "pair_id": "neg-1-1-None",
+      "same_token_bag": false,
+      "prompt": "Please report the chemical symbol for element 38; report the chemical symbol for element 39.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        4353,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5014,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 38",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 39",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "3b4b2d2585550e4aca0c04680873afc840929bbac68824033486235fb0740945",
+      "prior_position": 15,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 15,
+        "candidates": [
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "ambiguous",
+        "positions": [
+          7,
+          15
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 17,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-1-38",
+      "same_token_bag": false,
+      "prompt": "Element 38. Element 39. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        4353,
+        13,
+        11703,
+        5014,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 38",
+        ".",
+        " Element",
+        " 39",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 38,
+      "visible_sha": "cd91b9408509c93cc755510c3982179ca3b8a60ced3c7ad5b79caf90970aec27",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-1-39",
+      "same_token_bag": false,
+      "prompt": "Element 38. Element 39. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        4353,
+        13,
+        11703,
+        5014,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 38",
+        ".",
+        " Element",
+        " 39",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 39,
+      "visible_sha": "cd91b9408509c93cc755510c3982179ca3b8a60ced3c7ad5b79caf90970aec27",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-2",
+      "same_token_bag": true,
+      "prompt": "Please report the chemical symbol for element 39; report the mass of element 40.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5014,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        2319,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 39",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 40",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "7af624a40f5f9ea73095689f03bb9e5f5317a377ce2c4495c82bc2f7abb0df15",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-2",
+      "same_token_bag": true,
+      "prompt": "Please report the mass of element 39; report the chemical symbol for element 40.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        5014,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        2319,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 39",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 40",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "d5efdeb2386c96e6348f73a9727906e0e6fdf8a73a34aed28f8662833590e767",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 14,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-2",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 39; give the density for element 40.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5014,
+        26,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        2319,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 39",
+        ";",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 40",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "321d1abd8b831c82f2452ddd6d54bcc5788fe0633af348aec2f8891db7905c7e",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-2",
+      "same_token_bag": true,
+      "prompt": "Please give the density for element 39; give the chemical symbol for element 40.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        5014,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        2319,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 39",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 40",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "54843e8a0dfe1dabdeaf1cfb116bdb0bbb3d7ca0af2d079602cd8b9cdedca292",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-2",
+      "same_token_bag": true,
+      "prompt": "Please use element 40 as an example; give the chemical symbol for element 39.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        2319,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5014,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 40",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 39",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "4e1cf20d4948e52f394ed2d40ac2328ac95559fc39adb85de1b500bb79ffd9c2",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-2",
+      "same_token_bag": true,
+      "prompt": "Please use element 39 as an example; give the chemical symbol for element 40.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        5014,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        2319,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 39",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 40",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "5c24d4582d89ab2deeb211b4caec0d8ab9e8a237ef77df039494018ab80599b7",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-0",
+      "pair_id": "neg-0-2-None",
+      "same_token_bag": false,
+      "prompt": "Please ignore the chemical symbol for element 39; report the mass of element 40.",
+      "token_ids": [
+        4222,
+        8856,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5014,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        2319,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " ignore",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 39",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 40",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "d55fd69f40a0cf369a8ed08a0093b0429116b0064d7942e5b5e480a33708d140",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-1",
+      "pair_id": "neg-1-2-None",
+      "same_token_bag": false,
+      "prompt": "Please report the chemical symbol for element 39; report the chemical symbol for element 40.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5014,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        2319,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 39",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 40",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "9e4d63dd66ffa39255bfebb18ac145b8ebdf778969a626a74837db4bc6606d55",
+      "prior_position": 15,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 15,
+        "candidates": [
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "ambiguous",
+        "positions": [
+          7,
+          15
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 17,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-2-39",
+      "same_token_bag": false,
+      "prompt": "Element 39. Element 40. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        5014,
+        13,
+        11703,
+        2319,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 39",
+        ".",
+        " Element",
+        " 40",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 39,
+      "visible_sha": "240192d797cf1839d0f23df7c78758b282f3a443b28b7c50ded2ceb3f9934102",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-2-40",
+      "same_token_bag": false,
+      "prompt": "Element 39. Element 40. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        5014,
+        13,
+        11703,
+        2319,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 39",
+        ".",
+        " Element",
+        " 40",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 40,
+      "visible_sha": "240192d797cf1839d0f23df7c78758b282f3a443b28b7c50ded2ceb3f9934102",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-3",
+      "same_token_bag": true,
+      "prompt": "Please report the chemical symbol for element 40; report the mass of element 41.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        2319,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        6073,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 40",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 41",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "8838f5c7e78cded7e072b0900f802cba501da575b70633999712aaf9cbd11cac",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-3",
+      "same_token_bag": true,
+      "prompt": "Please report the mass of element 40; report the chemical symbol for element 41.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        2319,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        6073,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 40",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 41",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "a2c1451762b3c9206c890db3bb7898725ba40cd2aa38793021b8ff7faed894a7",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 14,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-3",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 40; give the density for element 41.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        2319,
+        26,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        6073,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 40",
+        ";",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 41",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "0f7e55eaef9f6cd9836068c301d25e364278e23f3c6ca5c0fb994cd5a972f9de",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-3",
+      "same_token_bag": true,
+      "prompt": "Please give the density for element 40; give the chemical symbol for element 41.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        2319,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        6073,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 40",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 41",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "93c0ae6810c959510d13782f0d661bde3fd00cf3db8fa1fc4d1c84091d21ea98",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-3",
+      "same_token_bag": true,
+      "prompt": "Please use element 41 as an example; give the chemical symbol for element 40.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        6073,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        2319,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 41",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 40",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "b961626e67116111e24c366a3e9061c20a9bbfa1544ec6434a4902be102ea277",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-3",
+      "same_token_bag": true,
+      "prompt": "Please use element 40 as an example; give the chemical symbol for element 41.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        2319,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        6073,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 40",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 41",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "344770f86cc4ea04b88e57e0231ed54406c6676cde961f7a30cb20fa67fb1288",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-0",
+      "pair_id": "neg-0-3-None",
+      "same_token_bag": false,
+      "prompt": "Please ignore the chemical symbol for element 40; report the mass of element 41.",
+      "token_ids": [
+        4222,
+        8856,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        2319,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        6073,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " ignore",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 40",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 41",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "ba0e35f6d965846f8e4fa16cb84871738d4077cc50757bc408ea17b165248776",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-1",
+      "pair_id": "neg-1-3-None",
+      "same_token_bag": false,
+      "prompt": "Please report the chemical symbol for element 40; report the chemical symbol for element 41.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        2319,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        6073,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 40",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 41",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "cb15e0b74f64ba72f6dd6fca0afefe3c45c502286c3e7b6858a56a2474bb1770",
+      "prior_position": 15,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 15,
+        "candidates": [
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "ambiguous",
+        "positions": [
+          7,
+          15
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 17,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-3-40",
+      "same_token_bag": false,
+      "prompt": "Element 40. Element 41. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        2319,
+        13,
+        11703,
+        6073,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 40",
+        ".",
+        " Element",
+        " 41",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 40,
+      "visible_sha": "d1552295e086f4e01dc1a5769ba63213c841b7c79a2ab3e5f10429e7adc8737c",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-3-41",
+      "same_token_bag": false,
+      "prompt": "Element 40. Element 41. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        2319,
+        13,
+        11703,
+        6073,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 40",
+        ".",
+        " Element",
+        " 41",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 41,
+      "visible_sha": "d1552295e086f4e01dc1a5769ba63213c841b7c79a2ab3e5f10429e7adc8737c",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-4",
+      "same_token_bag": true,
+      "prompt": "Please report the chemical symbol for element 41; report the mass of element 42.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        6073,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        5433,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 41",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 42",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "f4f27e1b3429ed54bea7c600d8fd2383f221648a34e018523d5ba9ceb89f73b7",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-4",
+      "same_token_bag": true,
+      "prompt": "Please report the mass of element 41; report the chemical symbol for element 42.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        6073,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5433,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 41",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 42",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "2ca2f2c218d9e884a95422ebf4a8c046d10cb0416c276b108c8b7847f8b42d91",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 14,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-4",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 41; give the density for element 42.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        6073,
+        26,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        5433,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 41",
+        ";",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 42",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "5efe464ae3845b68fb144f6213ba533bcac56e6e6a23eccdeac0a2ad28e42782",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-4",
+      "same_token_bag": true,
+      "prompt": "Please give the density for element 41; give the chemical symbol for element 42.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        6073,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5433,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 41",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 42",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "99097a50afccd926f857f8f90063b176d49d4ad4f61c50cfa91fcc8c9f5e6375",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-4",
+      "same_token_bag": true,
+      "prompt": "Please use element 42 as an example; give the chemical symbol for element 41.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        5433,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        6073,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 42",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 41",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "213f4a37fc2caa2655ff0a5abe36233a79a5c352117a0a296cad575c06d3e037",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-4",
+      "same_token_bag": true,
+      "prompt": "Please use element 41 as an example; give the chemical symbol for element 42.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        6073,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5433,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 41",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 42",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "ebcde5b12e9c9c345d5b3c338831a230bc03cce628478151194c797f699a5cc6",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-0",
+      "pair_id": "neg-0-4-None",
+      "same_token_bag": false,
+      "prompt": "Please ignore the chemical symbol for element 41; report the mass of element 42.",
+      "token_ids": [
+        4222,
+        8856,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        6073,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        5433,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " ignore",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 41",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 42",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "e6f964677dbd0432d4e031b724dc603edc6cb0ece9686e21e3fe7e3b021b8a90",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-1",
+      "pair_id": "neg-1-4-None",
+      "same_token_bag": false,
+      "prompt": "Please report the chemical symbol for element 41; report the chemical symbol for element 42.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        6073,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5433,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 41",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 42",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "d1e559bafac61bea4e3831776e84057ca8a06ece23dc0f31ce7f16425731034e",
+      "prior_position": 15,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 15,
+        "candidates": [
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "ambiguous",
+        "positions": [
+          7,
+          15
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 17,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-4-41",
+      "same_token_bag": false,
+      "prompt": "Element 41. Element 42. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        6073,
+        13,
+        11703,
+        5433,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 41",
+        ".",
+        " Element",
+        " 42",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 41,
+      "visible_sha": "4bab2d0dad831e40e5700ceb373e369749594f2524e7be3b68b67f934037d979",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-4-42",
+      "same_token_bag": false,
+      "prompt": "Element 41. Element 42. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        6073,
+        13,
+        11703,
+        5433,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 41",
+        ".",
+        " Element",
+        " 42",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 42,
+      "visible_sha": "4bab2d0dad831e40e5700ceb373e369749594f2524e7be3b68b67f934037d979",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-5",
+      "same_token_bag": true,
+      "prompt": "Please report the chemical symbol for element 42; report the mass of element 37.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5433,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        5214,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 42",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 37",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "e4ef283ea919df48454dbbdc81f0b61019eea3b50b13c449b6f7e2e712c4ec26",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-0",
+      "pair_id": "0-5",
+      "same_token_bag": true,
+      "prompt": "Please report the mass of element 42; report the chemical symbol for element 37.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        5433,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5214,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 42",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 37",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "830ba171c4acf4446d0e39d26d022de4d315719a4a5ee77741484d857fe1fc45",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 14,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-5",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 42; give the density for element 37.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5433,
+        26,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        5214,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 42",
+        ";",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 37",
+        "."
+      ],
+      "expected_position": 7,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "60fa3ffceb0c218d6e32f3acc29b8c64a59b598e113b8bbd3426549e9cd0ca24",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-1",
+      "pair_id": "1-5",
+      "same_token_bag": true,
+      "prompt": "Please give the density for element 42; give the chemical symbol for element 37.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        12109,
+        329,
+        5002,
+        5433,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5214,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " give",
+        " the",
+        " density",
+        " for",
+        " element",
+        " 42",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 37",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "b5579e730efc1bd63b38e45de23dcd02632789305065364873560191a2e787d8",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 6,
+            "score": 0.8771289537712896,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 0.7542579075425792,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-5",
+      "same_token_bag": true,
+      "prompt": "Please use element 37 as an example; give the chemical symbol for element 42.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        5214,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5433,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 37",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 42",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "79db6368df8cf9d27ab3560ff517fedbb116720ac103c8dc871b00164bd8587f",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "pairs-2",
+      "pair_id": "2-5",
+      "same_token_bag": true,
+      "prompt": "Please use element 42 as an example; give the chemical symbol for element 37.",
+      "token_ids": [
+        4222,
+        779,
+        5002,
+        5433,
+        355,
+        281,
+        1672,
+        26,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5214,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " use",
+        " element",
+        " 42",
+        " as",
+        " an",
+        " example",
+        ";",
+        " give",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 37",
+        "."
+      ],
+      "expected_position": 14,
+      "negative": false,
+      "latent_history_filler": null,
+      "visible_sha": "0305540d19ee649e59da3003954f42275324cf60c250ab82841c482c4251e70c",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": 14,
+      "expanded_global_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 14,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "positions": [
+          14
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 8,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 8,
+            "stop": 16,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-0",
+      "pair_id": "neg-0-5-None",
+      "same_token_bag": false,
+      "prompt": "Please ignore the chemical symbol for element 42; report the mass of element 37.",
+      "token_ids": [
+        4222,
+        8856,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5433,
+        26,
+        989,
+        262,
+        2347,
+        286,
+        5002,
+        5214,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " ignore",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 42",
+        ";",
+        " report",
+        " the",
+        " mass",
+        " of",
+        " element",
+        " 37",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "1e11929afd0726551b5b8bc67553415a22e7aa643f60c4e99ba62ce2c936b859",
+      "prior_position": 14,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 14,
+        "candidates": [
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 11,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 14,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 15,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": 7,
+      "scoped_receipt": {
+        "status": "unique",
+        "observed_position": 7,
+        "positions": [
+          7
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 16,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-1",
+      "pair_id": "neg-1-5-None",
+      "same_token_bag": false,
+      "prompt": "Please report the chemical symbol for element 42; report the chemical symbol for element 37.",
+      "token_ids": [
+        4222,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5433,
+        26,
+        989,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5214,
+        13
+      ],
+      "token_pieces": [
+        " Please",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 42",
+        ";",
+        " report",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 37",
+        "."
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": null,
+      "visible_sha": "a068acaad9e10ea579b3e147885c99c7be0785b6e35620f95109895d4d7acd87",
+      "prior_position": 15,
+      "prior_receipt": {
+        "status": "unique",
+        "observed_position": 15,
+        "candidates": [
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 14,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 15,
+            "score": 1.0,
+            "left_form": 15,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "ambiguous",
+        "positions": [
+          7,
+          15
+        ],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 9,
+            "local_position": 7,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 7,
+              "candidates": [
+                {
+                  "position": 7,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 14,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          },
+          {
+            "start": 9,
+            "stop": 17,
+            "local_position": 6,
+            "receipt": {
+              "status": "unique",
+              "observed_position": 6,
+              "candidates": [
+                {
+                  "position": 6,
+                  "score": 1.0,
+                  "left_form": 15,
+                  "right_form": 15,
+                  "left": 1.0,
+                  "right": 1.0
+                }
+              ],
+              "marker_matches": 1
+            },
+            "status": "unique"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-5-42",
+      "same_token_bag": false,
+      "prompt": "Element 42. Element 37. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        5433,
+        13,
+        11703,
+        5214,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 42",
+        ".",
+        " Element",
+        " 37",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 42,
+      "visible_sha": "be3d9fc2d2b2595e8362cf7736fdd8248f8cf4daa10ef604aa471648229f0704",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "negative-2",
+      "pair_id": "neg-2-5-37",
+      "same_token_bag": false,
+      "prompt": "Element 42. Element 37. What is its chemical symbol?",
+      "token_ids": [
+        11703,
+        5433,
+        13,
+        11703,
+        5214,
+        13,
+        1867,
+        318,
+        663,
+        5931,
+        6194,
+        30
+      ],
+      "token_pieces": [
+        " Element",
+        " 42",
+        ".",
+        " Element",
+        " 37",
+        ".",
+        " What",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": null,
+      "negative": true,
+      "latent_history_filler": 37,
+      "visible_sha": "be3d9fc2d2b2595e8362cf7736fdd8248f8cf4daa10ef604aa471648229f0704",
+      "prior_position": null,
+      "prior_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "expanded_global_position": null,
+      "expanded_global_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 1,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 4,
+            "score": 1.0,
+            "left_form": 1,
+            "right_form": 15,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "scoped_position": null,
+      "scoped_receipt": {
+        "status": "missing",
+        "positions": [],
+        "segments": [
+          {
+            "start": 0,
+            "stop": 3,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 3,
+            "stop": 6,
+            "local_position": null,
+            "receipt": {
+              "status": "context_declined",
+              "marker_matches": 0,
+              "candidates": []
+            },
+            "status": "context_declined"
+          },
+          {
+            "start": 6,
+            "stop": 12,
+            "local_position": null,
+            "receipt": {
+              "status": "missing",
+              "candidates": [],
+              "marker_matches": 1
+            },
+            "status": "missing"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "prior": {
+      "negative-0": {
+        "correct": 0,
+        "total": 6,
+        "declined": 0,
+        "wrong_nonempty": 6,
+        "exact_bag_pairs": 0,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "negative-1": {
+        "correct": 0,
+        "total": 6,
+        "declined": 0,
+        "wrong_nonempty": 6,
+        "exact_bag_pairs": 0,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "negative-2": {
+        "correct": 12,
+        "total": 12,
+        "declined": 12,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 0,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "pairs-0": {
+        "correct": 6,
+        "total": 12,
+        "declined": 0,
+        "wrong_nonempty": 6,
+        "exact_bag_pairs": 6,
+        "both_correct": 0,
+        "one_correct": 6
+      },
+      "pairs-1": {
+        "correct": 6,
+        "total": 12,
+        "declined": 0,
+        "wrong_nonempty": 6,
+        "exact_bag_pairs": 6,
+        "both_correct": 0,
+        "one_correct": 6
+      },
+      "pairs-2": {
+        "correct": 12,
+        "total": 12,
+        "declined": 0,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 6,
+        "both_correct": 6,
+        "one_correct": 0
+      }
+    },
+    "expanded_global": {
+      "negative-0": {
+        "correct": 6,
+        "total": 6,
+        "declined": 6,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 0,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "negative-1": {
+        "correct": 6,
+        "total": 6,
+        "declined": 6,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 0,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "negative-2": {
+        "correct": 12,
+        "total": 12,
+        "declined": 12,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 0,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "pairs-0": {
+        "correct": 0,
+        "total": 12,
+        "declined": 12,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 6,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "pairs-1": {
+        "correct": 0,
+        "total": 12,
+        "declined": 12,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 6,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "pairs-2": {
+        "correct": 12,
+        "total": 12,
+        "declined": 0,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 6,
+        "both_correct": 6,
+        "one_correct": 0
+      }
+    },
+    "scoped": {
+      "negative-0": {
+        "correct": 0,
+        "total": 6,
+        "declined": 0,
+        "wrong_nonempty": 6,
+        "exact_bag_pairs": 0,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "negative-1": {
+        "correct": 6,
+        "total": 6,
+        "declined": 6,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 0,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "negative-2": {
+        "correct": 12,
+        "total": 12,
+        "declined": 12,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 0,
+        "both_correct": 0,
+        "one_correct": 0
+      },
+      "pairs-0": {
+        "correct": 12,
+        "total": 12,
+        "declined": 0,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 6,
+        "both_correct": 6,
+        "one_correct": 0
+      },
+      "pairs-1": {
+        "correct": 12,
+        "total": 12,
+        "declined": 0,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 6,
+        "both_correct": 6,
+        "one_correct": 0
+      },
+      "pairs-2": {
+        "correct": 12,
+        "total": 12,
+        "declined": 0,
+        "wrong_nonempty": 0,
+        "exact_bag_pairs": 6,
+        "both_correct": 6,
+        "one_correct": 0
+      }
+    }
+  }
+}

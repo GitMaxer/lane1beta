@@ -69,7 +69,9 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                          B_train=[dict(key=k,prompt=f.prompt,source_record_sha=f.digest()) for k,f in train_B],
                          A_heldout=[dict(case_id=c.case_id,prompt=c.prompt,accepted=c.accepted) for c in Aheld],
                          B_heldout=[dict(case_id=c.case_id,prompt=c.prompt,accepted=c.accepted) for c in Bheld],
-                         B_source_url=B_URL,vocab_count=len(ids),sensory_calibration=calibrate(core,train_A));save()
+                         B_source_url=Bfacts[0].url if len({f.url for f in Bfacts})==1 else None,
+                         B_source_provenance=[dict(key=f.key,url=f.url,publication=f.publication,source_record_sha=f.digest()) for f in Bfacts],
+                         vocab_count=len(ids),sensory_calibration=calibrate(core,train_A));save()
             prompts=[f.prompt for key,f in train_A if key.endswith("-0")]
             vec=np.stack([torch.stack([core.get_vec64(t) for t in core.encode_text(p)]).numpy() for p in prompts])
             slot,known=fit_role_vectors(vec,core.voice_phase_map);phase_sha=data_sha256(core.voice_phase_map)
