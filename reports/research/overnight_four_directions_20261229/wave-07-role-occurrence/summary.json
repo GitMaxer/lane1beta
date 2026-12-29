@@ -1,0 +1,993 @@
+{
+  "fresh": {
+    "rows": 416,
+    "physical_ticks": 832,
+    "paired_order": {
+      "stock:native": {
+        "n": 52,
+        "order_binding_changed": 20,
+        "order_rewrite_changed": 20,
+        "order_query_changed": 20,
+        "order_frames_changed": {
+          "input": 40,
+          "router": 40,
+          "ec": 40,
+          "dg": 40,
+          "ca3": 40,
+          "context": 40,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "changed_indexes": [
+          [
+            91,
+            2
+          ],
+          [
+            91,
+            3
+          ],
+          [
+            91,
+            4
+          ],
+          [
+            91,
+            5
+          ],
+          [
+            91,
+            10
+          ],
+          [
+            91,
+            11
+          ],
+          [
+            91,
+            14
+          ],
+          [
+            91,
+            15
+          ],
+          [
+            91,
+            16
+          ],
+          [
+            91,
+            17
+          ],
+          [
+            92,
+            2
+          ],
+          [
+            92,
+            3
+          ],
+          [
+            92,
+            4
+          ],
+          [
+            92,
+            5
+          ],
+          [
+            92,
+            10
+          ],
+          [
+            92,
+            11
+          ],
+          [
+            92,
+            14
+          ],
+          [
+            92,
+            15
+          ],
+          [
+            92,
+            16
+          ],
+          [
+            92,
+            17
+          ]
+        ]
+      },
+      "stock:consistent": {
+        "n": 52,
+        "order_binding_changed": 20,
+        "order_rewrite_changed": 20,
+        "order_query_changed": 20,
+        "order_frames_changed": {
+          "input": 40,
+          "router": 40,
+          "ec": 40,
+          "dg": 39,
+          "ca3": 39,
+          "context": 40,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "changed_indexes": [
+          [
+            91,
+            2
+          ],
+          [
+            91,
+            3
+          ],
+          [
+            91,
+            4
+          ],
+          [
+            91,
+            5
+          ],
+          [
+            91,
+            10
+          ],
+          [
+            91,
+            11
+          ],
+          [
+            91,
+            14
+          ],
+          [
+            91,
+            15
+          ],
+          [
+            91,
+            16
+          ],
+          [
+            91,
+            17
+          ],
+          [
+            92,
+            2
+          ],
+          [
+            92,
+            3
+          ],
+          [
+            92,
+            4
+          ],
+          [
+            92,
+            5
+          ],
+          [
+            92,
+            10
+          ],
+          [
+            92,
+            11
+          ],
+          [
+            92,
+            14
+          ],
+          [
+            92,
+            15
+          ],
+          [
+            92,
+            16
+          ],
+          [
+            92,
+            17
+          ]
+        ]
+      },
+      "guard:native": {
+        "n": 52,
+        "order_binding_changed": 0,
+        "order_rewrite_changed": 0,
+        "order_query_changed": 0,
+        "order_frames_changed": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "changed_indexes": []
+      },
+      "guard:consistent": {
+        "n": 52,
+        "order_binding_changed": 0,
+        "order_rewrite_changed": 0,
+        "order_query_changed": 0,
+        "order_frames_changed": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "changed_indexes": []
+      }
+    },
+    "guard_vs_stock": {
+      "native": {
+        "n": 104,
+        "rewrite_changed": 56,
+        "query_changed": 56,
+        "single_controls": 24,
+        "single_query_equal": 24,
+        "single_physical_equal": 24,
+        "physical_changed": {
+          "input": 112,
+          "router": 112,
+          "ec": 112,
+          "dg": 112,
+          "ca3": 112,
+          "context": 112,
+          "mesh": 0,
+          "spikes": 0
+        }
+      },
+      "consistent": {
+        "n": 104,
+        "rewrite_changed": 56,
+        "query_changed": 56,
+        "single_controls": 24,
+        "single_query_equal": 24,
+        "single_physical_equal": 24,
+        "physical_changed": {
+          "input": 112,
+          "router": 112,
+          "ec": 112,
+          "dg": 112,
+          "ca3": 112,
+          "context": 112,
+          "mesh": 0,
+          "spikes": 0
+        }
+      }
+    },
+    "per_case": [
+      {
+        "i": 0,
+        "family": "single",
+        "text": "archive doctor status",
+        "stock_forward": "archive person status",
+        "stock_reverse": "archive person status",
+        "guard": "archive person status",
+        "occurrences": 1,
+        "deferred": {},
+        "spans_with_partial_BPE": 1
+      },
+      {
+        "i": 1,
+        "family": "single",
+        "text": "archive pilot status",
+        "stock_forward": "archive person status",
+        "stock_reverse": "archive person status",
+        "guard": "archive person status",
+        "occurrences": 1,
+        "deferred": {},
+        "spans_with_partial_BPE": 1
+      },
+      {
+        "i": 2,
+        "family": "multiple",
+        "text": "doctor follows pilot",
+        "stock_forward": "doctor follows person",
+        "stock_reverse": "person follows pilot",
+        "guard": "doctor follows pilot",
+        "occurrences": 2,
+        "deferred": {
+          "person": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 3,
+        "family": "multiple",
+        "text": "pilot follows doctor",
+        "stock_forward": "person follows doctor",
+        "stock_reverse": "pilot follows person",
+        "guard": "pilot follows doctor",
+        "occurrences": 2,
+        "deferred": {
+          "person": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 4,
+        "family": "multiple",
+        "text": "doctor follows nurse",
+        "stock_forward": "doctor follows person",
+        "stock_reverse": "person follows nurse",
+        "guard": "doctor follows nurse",
+        "occurrences": 2,
+        "deferred": {
+          "person": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 5,
+        "family": "multiple",
+        "text": "nurse follows doctor",
+        "stock_forward": "person follows doctor",
+        "stock_reverse": "nurse follows person",
+        "guard": "nurse follows doctor",
+        "occurrences": 2,
+        "deferred": {
+          "person": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 6,
+        "family": "repeat",
+        "text": "doctor follows doctor",
+        "stock_forward": "person follows person",
+        "stock_reverse": "person follows person",
+        "guard": "doctor follows doctor",
+        "occurrences": 2,
+        "deferred": {
+          "person": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 7,
+        "family": "repeat",
+        "text": "pilot follows pilot",
+        "stock_forward": "person follows person",
+        "stock_reverse": "person follows person",
+        "guard": "pilot follows pilot",
+        "occurrences": 2,
+        "deferred": {
+          "person": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 8,
+        "family": "canonical",
+        "text": "person follows doctor",
+        "stock_forward": "person follows doctor",
+        "stock_reverse": "person follows doctor",
+        "guard": "person follows doctor",
+        "occurrences": 1,
+        "deferred": {
+          "person": [
+            "native_ineligible"
+          ]
+        },
+        "spans_with_partial_BPE": 1
+      },
+      {
+        "i": 9,
+        "family": "canonical",
+        "text": "doctor follows person",
+        "stock_forward": "doctor follows person",
+        "stock_reverse": "doctor follows person",
+        "guard": "doctor follows person",
+        "occurrences": 1,
+        "deferred": {
+          "person": [
+            "native_ineligible"
+          ]
+        },
+        "spans_with_partial_BPE": 1
+      },
+      {
+        "i": 10,
+        "family": "overlap",
+        "text": "red valve indicates blue valve",
+        "stock_forward": "red component indicates device",
+        "stock_reverse": "device indicates blue component",
+        "guard": "red valve indicates blue valve",
+        "occurrences": 4,
+        "deferred": {
+          "component": [
+            "multiple_occurrences",
+            "overlapping_occurrences"
+          ],
+          "device": [
+            "multiple_occurrences",
+            "overlapping_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 4
+      },
+      {
+        "i": 11,
+        "family": "overlap",
+        "text": "blue valve indicates red valve",
+        "stock_forward": "device indicates red component",
+        "stock_reverse": "blue component indicates device",
+        "guard": "blue valve indicates red valve",
+        "occurrences": 4,
+        "deferred": {
+          "component": [
+            "multiple_occurrences",
+            "overlapping_occurrences"
+          ],
+          "device": [
+            "multiple_occurrences",
+            "overlapping_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 4
+      },
+      {
+        "i": 12,
+        "family": "overlap",
+        "text": "archive new york status",
+        "stock_forward": "archive place status",
+        "stock_reverse": "archive place status",
+        "guard": "archive new york status",
+        "occurrences": 2,
+        "deferred": {
+          "place": [
+            "overlapping_occurrences"
+          ],
+          "region": [
+            "overlapping_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 13,
+        "family": "single",
+        "text": "archive new jersey status",
+        "stock_forward": "archive place status",
+        "stock_reverse": "archive place status",
+        "guard": "archive place status",
+        "occurrences": 1,
+        "deferred": {},
+        "spans_with_partial_BPE": 1
+      },
+      {
+        "i": 14,
+        "family": "multilingual",
+        "text": "archive 猫 follows 狗",
+        "stock_forward": "archive 猫 follows animal",
+        "stock_reverse": "archive animal follows 狗",
+        "guard": "archive 猫 follows 狗",
+        "occurrences": 2,
+        "deferred": {
+          "animal": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 15,
+        "family": "multilingual",
+        "text": "archive 狗 follows 猫",
+        "stock_forward": "archive animal follows 猫",
+        "stock_reverse": "archive 狗 follows animal",
+        "guard": "archive 狗 follows 猫",
+        "occurrences": 2,
+        "deferred": {
+          "animal": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 16,
+        "family": "unicode",
+        "text": "archive café follows café",
+        "stock_forward": "archive café follows drink",
+        "stock_reverse": "archive drink follows café",
+        "guard": "archive café follows café",
+        "occurrences": 2,
+        "deferred": {
+          "drink": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 17,
+        "family": "unicode",
+        "text": "archive café follows café",
+        "stock_forward": "archive drink follows café",
+        "stock_reverse": "archive café follows drink",
+        "guard": "archive café follows café",
+        "occurrences": 2,
+        "deferred": {
+          "drink": [
+            "multiple_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 18,
+        "family": "unknown",
+        "text": "archive dancer follows baker",
+        "stock_forward": "archive dancer follows baker",
+        "stock_reverse": "archive dancer follows baker",
+        "guard": "archive dancer follows baker",
+        "occurrences": 0,
+        "deferred": {},
+        "spans_with_partial_BPE": 0
+      },
+      {
+        "i": 19,
+        "family": "unknown",
+        "text": "archive contractor status",
+        "stock_forward": "archive contractor status",
+        "stock_reverse": "archive contractor status",
+        "guard": "archive contractor status",
+        "occurrences": 0,
+        "deferred": {},
+        "spans_with_partial_BPE": 0
+      },
+      {
+        "i": 20,
+        "family": "single",
+        "text": "ARCHIVE Doctor STATUS",
+        "stock_forward": "ARCHIVE person STATUS",
+        "stock_reverse": "ARCHIVE person STATUS",
+        "guard": "ARCHIVE person STATUS",
+        "occurrences": 1,
+        "deferred": {},
+        "spans_with_partial_BPE": 1
+      },
+      {
+        "i": 21,
+        "family": "overlap",
+        "text": "archive red valve status",
+        "stock_forward": "archive device status",
+        "stock_reverse": "archive device status",
+        "guard": "archive red valve status",
+        "occurrences": 2,
+        "deferred": {
+          "component": [
+            "overlapping_occurrences"
+          ],
+          "device": [
+            "overlapping_occurrences"
+          ]
+        },
+        "spans_with_partial_BPE": 2
+      },
+      {
+        "i": 22,
+        "family": "boundary",
+        "text": "archive doctoring status",
+        "stock_forward": "archive doctoring status",
+        "stock_reverse": "archive doctoring status",
+        "guard": "archive doctoring status",
+        "occurrences": 0,
+        "deferred": {},
+        "spans_with_partial_BPE": 0
+      },
+      {
+        "i": 23,
+        "family": "boundary",
+        "text": "archive doctor-pilot status",
+        "stock_forward": "archive doctor-pilot status",
+        "stock_reverse": "archive doctor-pilot status",
+        "guard": "archive doctor-pilot status",
+        "occurrences": 2,
+        "deferred": {
+          "person": [
+            "multiple_occurrences",
+            "native_ineligible"
+          ]
+        },
+        "spans_with_partial_BPE": 1
+      },
+      {
+        "i": 24,
+        "family": "single",
+        "text": "archive 猫 status",
+        "stock_forward": "archive animal status",
+        "stock_reverse": "archive animal status",
+        "guard": "archive animal status",
+        "occurrences": 1,
+        "deferred": {},
+        "spans_with_partial_BPE": 1
+      },
+      {
+        "i": 25,
+        "family": "single",
+        "text": "archive 狗 status",
+        "stock_forward": "archive animal status",
+        "stock_reverse": "archive animal status",
+        "guard": "archive animal status",
+        "occurrences": 1,
+        "deferred": {},
+        "spans_with_partial_BPE": 1
+      }
+    ],
+    "total_occurrences": 42,
+    "partial_BPE_start_spans": 41
+  },
+  "trainer": {
+    "runs": 16,
+    "physical_ticks": 1920,
+    "attempts": 192,
+    "actual_accepted": 176,
+    "certified": 192,
+    "actual_token_intervals": 384,
+    "terminal_onset_separation": [
+      8
+    ],
+    "ordered": {
+      "stock:native": {
+        "n": 24,
+        "canonical_changed": 12,
+        "raw_changed": 0,
+        "resolved_changed": 12,
+        "onset_channel_changed": [
+          22,
+          22,
+          22,
+          22
+        ],
+        "token_input_changed": 28,
+        "tokens": 48,
+        "both_accepted": 22,
+        "stored_address_changed": 20,
+        "acceptance_changed": 0
+      },
+      "stock:consistent": {
+        "n": 24,
+        "canonical_changed": 12,
+        "raw_changed": 0,
+        "resolved_changed": 12,
+        "onset_channel_changed": [
+          22,
+          20,
+          22,
+          22
+        ],
+        "token_input_changed": 25,
+        "tokens": 48,
+        "both_accepted": 22,
+        "stored_address_changed": 20,
+        "acceptance_changed": 0
+      },
+      "guard:native": {
+        "n": 24,
+        "canonical_changed": 0,
+        "raw_changed": 0,
+        "resolved_changed": 0,
+        "onset_channel_changed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "token_input_changed": 0,
+        "tokens": 48,
+        "both_accepted": 22,
+        "stored_address_changed": 0,
+        "acceptance_changed": 0
+      },
+      "guard:consistent": {
+        "n": 24,
+        "canonical_changed": 0,
+        "raw_changed": 0,
+        "resolved_changed": 0,
+        "onset_channel_changed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "token_input_changed": 0,
+        "tokens": 48,
+        "both_accepted": 22,
+        "stored_address_changed": 0,
+        "acceptance_changed": 0
+      }
+    }
+  },
+  "typed": {
+    "rows": 288,
+    "physical_ticks": 576,
+    "schemas": {
+      "person greets person": 0,
+      "archive animal observes animal": 1,
+      "archive drink observes drink": 2,
+      "archive red valve follows blue valve": 3,
+      "archive blue valve follows red valve": 3,
+      "archive dancer greets baker": 4,
+      "archive baker greets dancer": 4
+    },
+    "stats": {
+      "stock:native": {
+        "rows": 48,
+        "schema_row_selected": 48,
+        "same_order_bank": 24,
+        "order_query_changed": 0,
+        "order_physical_changed": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "contrasts": 24,
+        "same_schema_contrasts": 16,
+        "same_schema_same_selected": 16,
+        "same_schema_distinct_query": 0,
+        "same_schema_physical_distinct": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "all_contrast_distinct_query": 0,
+        "all_contrast_physical_distinct": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        }
+      },
+      "stock:consistent": {
+        "rows": 48,
+        "schema_row_selected": 48,
+        "same_order_bank": 24,
+        "order_query_changed": 0,
+        "order_physical_changed": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "contrasts": 24,
+        "same_schema_contrasts": 16,
+        "same_schema_same_selected": 16,
+        "same_schema_distinct_query": 16,
+        "same_schema_physical_distinct": {
+          "input": 32,
+          "router": 32,
+          "ec": 32,
+          "dg": 32,
+          "ca3": 32,
+          "context": 32,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "all_contrast_distinct_query": 24,
+        "all_contrast_physical_distinct": {
+          "input": 48,
+          "router": 48,
+          "ec": 48,
+          "dg": 48,
+          "ca3": 48,
+          "context": 48,
+          "mesh": 0,
+          "spikes": 0
+        }
+      },
+      "guard:native": {
+        "rows": 48,
+        "schema_row_selected": 40,
+        "same_order_bank": 24,
+        "order_query_changed": 0,
+        "order_physical_changed": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "contrasts": 24,
+        "same_schema_contrasts": 16,
+        "same_schema_same_selected": 16,
+        "same_schema_distinct_query": 0,
+        "same_schema_physical_distinct": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "all_contrast_distinct_query": 0,
+        "all_contrast_physical_distinct": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        }
+      },
+      "guard:consistent": {
+        "rows": 48,
+        "schema_row_selected": 40,
+        "same_order_bank": 24,
+        "order_query_changed": 0,
+        "order_physical_changed": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "contrasts": 24,
+        "same_schema_contrasts": 16,
+        "same_schema_same_selected": 16,
+        "same_schema_distinct_query": 16,
+        "same_schema_physical_distinct": {
+          "input": 32,
+          "router": 32,
+          "ec": 32,
+          "dg": 32,
+          "ca3": 32,
+          "context": 32,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "all_contrast_distinct_query": 24,
+        "all_contrast_physical_distinct": {
+          "input": 48,
+          "router": 48,
+          "ec": 48,
+          "dg": 48,
+          "ca3": 48,
+          "context": 48,
+          "mesh": 0,
+          "spikes": 0
+        }
+      },
+      "typed:native": {
+        "rows": 48,
+        "schema_row_selected": 48,
+        "same_order_bank": 24,
+        "order_query_changed": 0,
+        "order_physical_changed": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "contrasts": 24,
+        "same_schema_contrasts": 16,
+        "same_schema_same_selected": 16,
+        "same_schema_distinct_query": 0,
+        "same_schema_physical_distinct": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "all_contrast_distinct_query": 0,
+        "all_contrast_physical_distinct": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        }
+      },
+      "typed:consistent": {
+        "rows": 48,
+        "schema_row_selected": 48,
+        "same_order_bank": 24,
+        "order_query_changed": 0,
+        "order_physical_changed": {
+          "input": 0,
+          "router": 0,
+          "ec": 0,
+          "dg": 0,
+          "ca3": 0,
+          "context": 0,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "contrasts": 24,
+        "same_schema_contrasts": 16,
+        "same_schema_same_selected": 16,
+        "same_schema_distinct_query": 16,
+        "same_schema_physical_distinct": {
+          "input": 32,
+          "router": 32,
+          "ec": 32,
+          "dg": 32,
+          "ca3": 32,
+          "context": 32,
+          "mesh": 0,
+          "spikes": 0
+        },
+        "all_contrast_distinct_query": 24,
+        "all_contrast_physical_distinct": {
+          "input": 48,
+          "router": 48,
+          "ec": 48,
+          "dg": 48,
+          "ca3": 48,
+          "context": 48,
+          "mesh": 0,
+          "spikes": 0
+        }
+      }
+    }
+  }
+}
