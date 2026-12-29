@@ -56,15 +56,24 @@ def verify(path):
         raise ValueError("pre-canary evidence raw parity failure")
     prior=json.loads((base.parent/"native_scope_source_retention_v648"/path.name).read_text())["coupled_arms"]["slab_1"]
     out["V648_parity"]={}
+    def equal_report(a,b):
+        if set(a)!=set(b):return False
+        for g in a:
+            x=a[g];y=b[g]
+            if {k:v for k,v in x.items() if k!="role_resolution_counts"}!={k:v for k,v in y.items() if k!="role_resolution_counts"}:return False
+            if {k:v for k,v in x["role_resolution_counts"].items() if v}!={k:v for k,v in y["role_resolution_counts"].items() if v}:return False
+        return True
     for stage in ("B4","mixed_scope"):
         x=r[stage];y=prior[stage]
-        out["V648_parity"][stage]=dict(W=x["final_W_sha256"]==y["final_W_sha256"],original=x["result"]==y["result"],
-            scoped=x["role_crossover"]["guarded"]==y["role_crossover"]["guarded"],
+        out["V648_parity"][stage]=dict(W=x["final_W_sha256"]==y["final_W_sha256"],original=equal_report(x["result"],y["result"]),
+            scoped=equal_report(x["role_crossover"]["guarded"],y["role_crossover"]["guarded"]),
             native_credit=x["local_receipts"]==y["local_receipts"],replay=x["replay"]==y["replay"])
-        if stage=="mixed_scope":out["V648_parity"][stage]["evidence_raw"]=all(x["evidence_crossover"]["guarded"][g]["rows"]==v["rows"] for g,v in y["evidence_crossover"]["guarded"].items())
+        if stage=="mixed_scope":out["V648_parity"][stage]["evidence_raw"]=equal_report(x["evidence_crossover"]["guarded"],y["evidence_crossover"]["guarded"])
+    # The skipped V648 canonical comparator can leave extra zero-only
+    # counters in its subsequent report. Remove only literal zero counts,
+    # never nonzero episodes/rows or any other aggregate.
+    out["historical_normalization"]="literal zero-valued role_resolution_counts only"
     if not all(all(x.values()) for x in out["V648_parity"].values()):
-        # Role-resolution dictionary may gain zero-valued keys; raw case
-        # parity is the material condition, all nonzero histories stay pinned.
         raise ValueError("historical W/result/credit parity failure")
     ids=d["canary_input_audit"]
     out["same_bag_pairs"]={}
