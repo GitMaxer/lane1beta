@@ -147,3 +147,23 @@ jobs:
             rfc15-genome.json
             rfc15-scale.json
             rfc15-checkpoints/*.json
+  rfc16:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - run: python experiments/relational_fiber/homeostasis_audit.py --out rfc16-homeostasis.json --checkpoint-dir rfc16-checkpoints
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rfc16-evidence
+          path: |
+            rfc16-homeostasis.json
+            rfc16-checkpoints/*.json

@@ -20,6 +20,8 @@ from atlas_adaptation import MAX_WORLDS, MAX_EVENTS, MAX_CHECKPOINT_BYTES
 
 MAX_CHARTS=16
 MAX_GENES=48
+MAX_EXTENDED_CHARTS=32
+MAX_EXTENDED_GENES=96
 MAX_RESIDENTS=2
 MAX_CELL_COUNT=64
 MAX_GENES_PER_CHART=8
@@ -33,6 +35,16 @@ MARGIN=.10
 
 def digest(obj):return sha256(_json(obj)).hexdigest()
 def hex_id(x):return type(x) is str and len(x)==64 and all(c in "0123456789abcdef" for c in x)
+
+
+def capacity_limits(limits):
+    # RFC15 default remains the original bound. Explicit extended limits
+    # are supplied by RFC16 and pinned in its outer checkpoint.
+    if limits is None:return MAX_CHARTS,MAX_GENES
+    if (type(limits) is not tuple or len(limits)!=2 or any(type(v) is not int for v in limits)
+            or not 1<=limits[0]<=MAX_EXTENDED_CHARTS or not 1<=limits[1]<=MAX_EXTENDED_GENES):
+        raise ValueError("invalid explicit archive limits")
+    return limits
 
 
 @dataclass(frozen=True)
@@ -292,10 +304,12 @@ class SemanticGenome:
     parameter sharing at identical geometry/rows; 'dense_flat' controls the
     cost of measuring the full geometry.
     """
-    def __init__(self,schema,pin,genes,charts,imports,*,mode="genome",routing=True):
+    def __init__(self,schema,pin,genes,charts,imports,*,mode="genome",routing=True,archive_limits=None):
         if mode not in ("genome","inherited_flat","dense_flat") or type(routing) is not bool:
             raise ValueError("invalid genome configuration")
-        if not 1<=len(charts)<=MAX_CHARTS or not 1<=len(genes)<=MAX_GENES:raise ValueError("genome capacity")
+        self.archive_limits=archive_limits
+        chart_limit,gene_limit=capacity_limits(archive_limits)
+        if not 1<=len(charts)<=chart_limit or not 1<=len(genes)<=gene_limit:raise ValueError("genome capacity")
         self.schema=schema;self.pin=pin;self.genes=dict(genes);self.charts=tuple(charts)
         self.imports=tuple(imports);self.mode=mode;self.routing=routing
         self.receipts=();self.worlds=set();self.events=set();self.context=ContextIndex()
@@ -378,7 +392,7 @@ class SemanticGenome:
         if self.last_failed:
             pi=tuple(c.id for c in self.charts)
             pk,pf,old_cols=self._plan(pi)
-            mode="dense" if self.dense_next and len(self.charts)<MAX_CHARTS else "inherited"
+            mode="dense" if self.dense_next and len(self.charts)<capacity_limits(self.archive_limits)[0] else "inherited"
             n=min(DENSE_PROBE_ROWS if mode=="dense" else PROBE_ROWS,len(events))
             pc=tuple(range(self.schema.count)) if mode=="dense" else old_cols
             missing=tuple(j for j in pc if j not in cols);pi_pos={j:i for i,j in enumerate(pc)}
@@ -411,6 +425,12 @@ class SemanticGenome:
         self.pending=t
         return t
 
+    def _probe_reliable(self,loss,null,chart):
+        return _good(loss,null,chart)
+
+    def _retain_on_provisional_recall(self):
+        return False
+
     def observe(self,ticket,outcomes):
         if ticket is not self.pending or set(outcomes)!=set(ticket.events):raise ValueError("unmatched genome receipt")
         y=np.asarray([outcomes[e] for e in ticket.events],dtype=float)
@@ -427,7 +447,7 @@ class SemanticGenome:
             for k,p in zip(ticket.probe_ids,ticket.probe_predictions):
                 l=float(np.mean((p-py)**2));null=float(np.mean((self.by_id[k].bias-py)**2))
                 if not math.isfinite(l) or not math.isfinite(null):raise ValueError("overflowed probe loss")
-                probe_losses[k]=l;probe_good[k]=_good(l,null,self.by_id[k])
+                probe_losses[k]=l;probe_good[k]=self._probe_reliable(l,null,self.by_id[k])
         recalled=None
         if best is None and probe_good:
             # Never let a favorable prefix override an observed FULL
@@ -443,12 +463,19 @@ class SemanticGenome:
         failed=best is None;self.last_failed=failed;proposal=None
         if best is not None or recalled is not None:
             self.active=best if best is not None else recalled
-            self.suspended=False;self.buffer.clear();self.dense_next=self.mode=="dense_flat"
-            # Prefix-only recall will be verified on a full later world.
-            self.last_failed=False
+            self.suspended=False
+            if recalled is not None and best is None and self._retain_on_provisional_recall():
+                # This world is a FULL miss. Preserve the earlier failure
+                # block but do not append the provisionally familiar prefix.
+                # A verified full success, not a short prefix, clears it.
+                # Keep the prior probe authorization for the next world.
+                self.last_failed=True
+            else:
+                self.buffer.clear();self.dense_next=self.mode=="dense_flat"
+                self.last_failed=False
         else:
             self.suspended=True
-            if ticket.probe_cols and len(self.charts)<MAX_CHARTS:
+            if ticket.probe_cols and len(self.charts)<capacity_limits(self.archive_limits)[0]:
                 n=len(ticket.probe_codes)
                 self.buffer.append(Evidence(ticket.world,ticket.store_digest,ticket.events[:n],ticket.probe_cols,ticket.probe_codes,_frozen(y[:n])))
                 if len(self.buffer)==BLOCK:
@@ -462,7 +489,7 @@ class SemanticGenome:
                         # Independent NEW block, not retroactive dense
                         # measurements or calibration retry.
                         self.dense_next=self.mode in ("genome","dense_flat")
-            elif len(self.charts)>=MAX_CHARTS:self.buffer.clear()
+            elif len(self.charts)>=capacity_limits(self.archive_limits)[0]:self.buffer.clear()
         return dict(world=ticket.world,issued=ticket.issued,issued_loss=fallback if ticket.issued is None else losses[ticket.issued],
                     losses=losses,fallback_loss=fallback,routed=ticket.routed,residents=ticket.residents,
                     archive=len(self.charts),genes=len(self.genes),retired=retired,revived=revived,recall=recalled,
@@ -504,7 +531,7 @@ class SemanticGenome:
         for r in ca:
             n=len(r.events);v=y[offset:offset+n];p=pred[offset:offset+n];offset+=n
             per.append([float(np.mean((p-v)**2)),float(np.mean((v-null_target)**2))])
-        capacity=len(combined)<=MAX_GENES and len(self.charts)<MAX_CHARTS
+        capacity=len(combined)<=capacity_limits(self.archive_limits)[1] and len(self.charts)<capacity_limits(self.archive_limits)[0]
         # Frozen-module transfer must be competitive with a freshly fitted
         # free coordinate model on the SAME measured geometry and worlds.
         transfer_ok=candidate.kind!="recombine" or new<=flat_loss+.03*null
@@ -541,11 +568,12 @@ class SemanticGenome:
         return blob,h
 
 
-def restore(blob,*,expected_digest,role_snapshot):
+def restore(blob,*,expected_digest,role_snapshot,archive_limits=None):
     """Canonical bounded restoration, including resident/cache history,
     cue support, lineage, calibration receipts and in-flight evidence block.
     No live issue ticket can be restored.
     """
+    chart_limit,gene_limit=capacity_limits(archive_limits)
     if type(blob) is not bytes or len(blob)>MAX_CHECKPOINT_BYTES:raise ValueError("genome checkpoint budget")
     env=json.loads(blob,object_pairs_hook=_unique,parse_constant=lambda v:(_ for _ in ()).throw(ValueError(v)))
     if type(env) is not dict or set(env)!={"payload","sha256"}:raise ValueError("genome envelope")
@@ -554,8 +582,8 @@ def restore(blob,*,expected_digest,role_snapshot):
               "context","active","suspended","last_failed","dense_next","residents","ever_resident","cursor","proposals","buffer"}
     if (type(p) is not dict or set(p)!=required or h!=expected_digest or h!=env["sha256"]
             or p["pin"]!=role_snapshot or type(p["version"]) is not int or p["version"]!=1
-            or type(p["genes"]) is not list or not 1<=len(p["genes"])<=MAX_GENES
-            or type(p["charts"]) is not list or not 1<=len(p["charts"])<=MAX_CHARTS):
+            or type(p["genes"]) is not list or not 1<=len(p["genes"])<=gene_limit
+            or type(p["charts"]) is not list or not 1<=len(p["charts"])<=chart_limit):
         raise ValueError("genome checkpoint scope")
     schema=PairSchema(tuple(p["roles"]),p["step"]);genes={}
     for k,g in p["genes"]:
@@ -585,7 +613,7 @@ def restore(blob,*,expected_digest,role_snapshot):
                 or (i>0 and (r["source_parent"] not in sources or not hex_id(r["source_receipt"])))):
             raise ValueError("invalid import receipt")
         sources.add(r["source"])
-    m=SemanticGenome(schema,role_snapshot,genes,charts,imports,mode=p["mode"],routing=p["routing"])
+    m=SemanticGenome(schema,role_snapshot,genes,charts,imports,mode=p["mode"],routing=p["routing"],archive_limits=archive_limits)
     def ids(values,maximum):
         if type(values) is not list or len(values)>maximum or not all(_id(x) for x in values) or len(set(values))!=len(values):
             raise ValueError("invalid replay history")
@@ -601,7 +629,7 @@ def restore(blob,*,expected_digest,role_snapshot):
         raise ValueError("invalid genome state")
     m.active=p["active"];m.suspended=p["suspended"];m.last_failed=p["last_failed"];m.dense_next=p["dense_next"]
     m.cursor=p["cursor"];m.proposals=p["proposals"];m.residents=tuple(p["residents"])
-    m.ever_resident=ids(p["ever_resident"],MAX_CHARTS)
+    m.ever_resident=ids(p["ever_resident"],chart_limit)
     if not set(m.residents)<=m.ever_resident<=seen:raise ValueError("invalid resident history")
     if (m.mode=="dense_flat" and not m.dense_next) or (m.mode=="inherited_flat" and m.dense_next):raise ValueError("invalid probing mode")
     # Chart births: accepted-only, independent partitions, exact parent and
@@ -649,14 +677,14 @@ def restore(blob,*,expected_digest,role_snapshot):
     for cell,rows in p["context"]:
         key=tuple(cell)
         if (len(key)!=2 or any(type(v) is not int or not 0<=v<=4 for v in key) or key in m.context.cells
-                or type(rows) is not list or not 1<=len(rows)<=MAX_CHARTS):raise ValueError("invalid context cell")
+                or type(rows) is not list or not 1<=len(rows)<=chart_limit):raise ValueError("invalid context cell")
         table={}
         for k,a,b in rows:
             if k not in seen or k in table or any(type(v) is not int or v<0 for v in (a,b)) or not 1<=a+b<=MAX_CELL_COUNT:
                 raise ValueError("invalid context support")
             table[k]=(a,b)
         m.context.cells[key]=table
-    if p["buffer"] and (not m.last_failed or len(charts)>=MAX_CHARTS):raise ValueError("invalid probe state")
+    if p["buffer"] and (not m.last_failed or len(charts)>=chart_limit):raise ValueError("invalid probe state")
     used=set();buffer_worlds=set()
     expected_cols=tuple(range(schema.count)) if m.dense_next else m.cols
     limit=DENSE_PROBE_ROWS if m.dense_next else PROBE_ROWS

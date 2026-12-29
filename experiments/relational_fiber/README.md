@@ -229,3 +229,13 @@ content-addressed functional genes, frozen-module recombination with
 independent calibration and matched free-coordinate refit, compact-to-dense
 mutation fallback, bounded archive/resident separation, and past-only
 noisy-context retrieval. Opt-in research; no native wiring or trainer changes.
+
+## RFC-16 — counterfactual contextual arbitration and genome homeostasis
+
+See [RFC16.md](RFC16.md). Opt-in paired closed-world credit for cue versus
+persistence using the existing two-resident budget; bounded hot/cold
+functional indexing with probationary recall and retained structural
+evidence; exact affine gene certificates with independent verification,
+periodic checks, and revocation. RFC15 checkpoint migration preserves the
+inner bytes. Separate matched-policy, capacity-control and alias audits;
+no native wiring, trainer or main changes.
