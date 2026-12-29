@@ -1,2 +1,5 @@
 # V651: directionally learned exclusion role polarity
 Follow-up to V649 ambiguity. Input-side paired contrast labels identify which role remains live, first or second; operator/connector context learned from independently varied A-only filler pairs. No answer symbol or source membership determines the selected operand. Test actual BPE same-bag polarity reversals moving negative marker across two roles while preserving role identities; compare stock single-role locator. Ambiguous conjunction and unsupported unseen operators must remain unresolved/no unique position. New input-only diagnostic, not native speech, no default.
+
+## Observed result
+Two fresh actual BPE/VSA seeds, each 60 held inputs. Learned polarity selects correct live operand24/24 vs baseline12/24; exact same-BPE bag pairs both correct12/12 vs baseline0/12, negative marker moved across roles. Ambiguous12/12 correctly no unique role, unseen operator12/12 unresolved, unrelated12/12 declined. One targeted pure test and independent raw aggregate verify. No native refusal or output claim.

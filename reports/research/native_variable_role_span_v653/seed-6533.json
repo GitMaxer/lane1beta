@@ -1,0 +1,5805 @@
+{
+  "seed": 6533,
+  "input_only": true,
+  "release_permitted": false,
+  "source_url": "https://unstats.un.org/unsd/methodology/m49/overview",
+  "source_view": "controlled metadata, not actual native observation",
+  "calibration": {
+    "forms": [
+      "What is the ISO code for country {name}?",
+      "For country {name}, give its ISO code.",
+      "State the ISO code for country {name}."
+    ],
+    "train_values": [
+      "France",
+      "Germany",
+      "Japan",
+      "Brazil",
+      "New Zealand",
+      "South Africa"
+    ],
+    "answer_used": false,
+    "B_filler_used": false,
+    "heldout_used": false,
+    "model": "VariableSpanMap(anchors=(SpanAnchor(left=('9354dba14eab0c8182bf6b8759db18ad0eaffe16f0d95401d78a906c95649d03', '9387e986357fc8f706cafecbb1f66656f5decaa5887f498f651251db41354ae3', '7f6f1396d40adf16fa5e4d7f3abd1eb9360292f3cc3dd87a9d8626913d9a1ea6'), right=('5ea751193bfb3c769c0c6526cda5a475127a634a9a1c9535f13cab6894dce295',)), SpanAnchor(left=('9354dba14eab0c8182bf6b8759db18ad0eaffe16f0d95401d78a906c95649d03', '6d8b2b68b4d6a4588357a52964f24e4f8b6f34dcf3663c6619d7b87f147ea263'), right=('f52188ec903af5be129818f7273fe231afd16822a3c3859c738e0e10a8a40c66', 'be46bad5ce5637b386cfc6a001a0828627af669030599943921fb0055a9d7253', '9f7a83c7f004b7028524dc27300cc59aa25bfb4236b7ac30a6ad28af4d5e790d')), SpanAnchor(left=('9354dba14eab0c8182bf6b8759db18ad0eaffe16f0d95401d78a906c95649d03', '9387e986357fc8f706cafecbb1f66656f5decaa5887f498f651251db41354ae3', '7f6f1396d40adf16fa5e4d7f3abd1eb9360292f3cc3dd87a9d8626913d9a1ea6'), right=('a0069873e93ce37764ae48e4075a7586992c235219547f26706c3f220af81789',))), max_span=8)",
+    "guard": "ContextGuard(markers=('782a234176ca797de1700c2f03b277364ced968ecfdd63fb9d61e84d2644db4e', '7f6f1396d40adf16fa5e4d7f3abd1eb9360292f3cc3dd87a9d8626913d9a1ea6'), positive_count=18, negative_count=18)"
+  },
+  "views": {
+    "A": [
+      {
+        "key": "France",
+        "role": [
+          "8f33e36a31ed0f1b96e0106eeb1db8d35ad09b40a9867622dc5006c4fd530efd"
+        ],
+        "head": "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+      },
+      {
+        "key": "Germany",
+        "role": [
+          "26ade08efb2ff3ed15be55bc8787463c0d4f246e910ddf9d1264d40694ae8654"
+        ],
+        "head": "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+      },
+      {
+        "key": "Japan",
+        "role": [
+          "6ab69870c2f9816c8c020fb760210a1271e209000e709271737fbc56147e4e78"
+        ],
+        "head": "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+      },
+      {
+        "key": "Brazil",
+        "role": [
+          "74adc40e036231a65f4787e716f73f89ed8e3431cb0701e5f56888b5c3429d54"
+        ],
+        "head": "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+      },
+      {
+        "key": "New Zealand",
+        "role": [
+          "263967d15575afe399d8fb9400d9ab7a86f733ed5c050cdab3014d68c275b943",
+          "86b5e4d5519e93e1e33059340c0d740a20ce291fad4450fc54c836e4d5e8aae1"
+        ],
+        "head": "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+      },
+      {
+        "key": "South Africa",
+        "role": [
+          "c2d75cc18828bf3f2db2359d90c4fd86d0c15096a96e653bbe43f70d67cca64f",
+          "c9f8f46f2fca0011449e736385b0e476362c6e95f8e0311af48f446bb1f634fd"
+        ],
+        "head": "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+      }
+    ],
+    "AB": [
+      {
+        "key": "France",
+        "role": [
+          "8f33e36a31ed0f1b96e0106eeb1db8d35ad09b40a9867622dc5006c4fd530efd"
+        ],
+        "head": "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+      },
+      {
+        "key": "Germany",
+        "role": [
+          "26ade08efb2ff3ed15be55bc8787463c0d4f246e910ddf9d1264d40694ae8654"
+        ],
+        "head": "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+      },
+      {
+        "key": "Japan",
+        "role": [
+          "6ab69870c2f9816c8c020fb760210a1271e209000e709271737fbc56147e4e78"
+        ],
+        "head": "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+      },
+      {
+        "key": "Brazil",
+        "role": [
+          "74adc40e036231a65f4787e716f73f89ed8e3431cb0701e5f56888b5c3429d54"
+        ],
+        "head": "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+      },
+      {
+        "key": "New Zealand",
+        "role": [
+          "263967d15575afe399d8fb9400d9ab7a86f733ed5c050cdab3014d68c275b943",
+          "86b5e4d5519e93e1e33059340c0d740a20ce291fad4450fc54c836e4d5e8aae1"
+        ],
+        "head": "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+      },
+      {
+        "key": "South Africa",
+        "role": [
+          "c2d75cc18828bf3f2db2359d90c4fd86d0c15096a96e653bbe43f70d67cca64f",
+          "c9f8f46f2fca0011449e736385b0e476362c6e95f8e0311af48f446bb1f634fd"
+        ],
+        "head": "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+      },
+      {
+        "key": "United States of America",
+        "role": [
+          "f02e8d3168e84bdd769abf489ebcbc91eecba2397774def9730124262e0453d5",
+          "58cc2f5ce70cbe5fe8dc0467fa489989eb273633ead68067dd1249c46fa1afce",
+          "7bb7d1385f4c8f132dd0cabd106d7dc4c004f2894e205ec8bcb383f2bf678f9a",
+          "64ffdc5d61507ebd5d5cf94b7e8b5371f6b903ef8ad776e591f5e4109c6cb900"
+        ],
+        "head": "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664"
+      },
+      {
+        "key": "Bosnia and Herzegovina",
+        "role": [
+          "78b4cda47ba177cddaeeab9309087dd508aac7c964ec0b1c097958afcb628e9c",
+          "13448a6b34fe67a16aae037a3de0bbfe81a8fc0a3d4906842125eed3fe80e8af",
+          "4d2dfdd0e4d52bd4090a481d066cdfddab1f37af9409c604fcd190457aa83a1a",
+          "6abe3ff95c0db1f7d9029fb5ceb5228cea3c6911d683987461e115276c711bf5",
+          "269761d2d326af222f1520331eada8464bd8fb70168e61a024f8b769c1c9887e",
+          "f143ebdb0faeabb959cb30c8b2d29731b5dd0c1618831ff2a42da9536f4c1166"
+        ],
+        "head": "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+      },
+      {
+        "key": "Trinidad and Tobago",
+        "role": [
+          "efce5696eba32dac26a173a972b8f5461b50ee6eff106b1da0c27914a2e881ba",
+          "13448a6b34fe67a16aae037a3de0bbfe81a8fc0a3d4906842125eed3fe80e8af",
+          "67e748fabc9e85b60e228c9ed5d9d84b65f8b7492b80a708b8d8f98e4632c3ca",
+          "567e54ed9c3a66a135c39cb24e77ad6c59a1050c8382c2d087cc97a4584cd212"
+        ],
+        "head": "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+      },
+      {
+        "key": "Dominican Republic",
+        "role": [
+          "5040531247946bcd4f38ade9361d232b0a4389e57f179093c495b33734f2adee",
+          "ed500048f7c48a70fb6bc102dea1ff8a74eef82322582cb7411fe3e0b47a540e"
+        ],
+        "head": "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+      },
+      {
+        "key": "Costa Rica",
+        "role": [
+          "915b1dc959415f0c5932eaf5a321350325e46af46a582d9b09aeea09712c51fe",
+          "172d5d61ff506e3f6b866a2d549706d95fb1222a79f075ae5e993ce3e08c475d"
+        ],
+        "head": "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+      },
+      {
+        "key": "United Arab Emirates",
+        "role": [
+          "f02e8d3168e84bdd769abf489ebcbc91eecba2397774def9730124262e0453d5",
+          "5a1be7f114a8d3627a58b74649754ea1a599326e92999bf376a06a6f64f435dd",
+          "af1ad58152883932acd8b60e119bb01418c5eeb9e8e6e4287f2853c3a7e78580"
+        ],
+        "head": "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+      }
+    ],
+    "retract": [
+      {
+        "key": "France",
+        "role": [
+          "8f33e36a31ed0f1b96e0106eeb1db8d35ad09b40a9867622dc5006c4fd530efd"
+        ],
+        "head": "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+      },
+      {
+        "key": "Germany",
+        "role": [
+          "26ade08efb2ff3ed15be55bc8787463c0d4f246e910ddf9d1264d40694ae8654"
+        ],
+        "head": "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+      },
+      {
+        "key": "Japan",
+        "role": [
+          "6ab69870c2f9816c8c020fb760210a1271e209000e709271737fbc56147e4e78"
+        ],
+        "head": "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+      },
+      {
+        "key": "Brazil",
+        "role": [
+          "74adc40e036231a65f4787e716f73f89ed8e3431cb0701e5f56888b5c3429d54"
+        ],
+        "head": "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+      },
+      {
+        "key": "New Zealand",
+        "role": [
+          "263967d15575afe399d8fb9400d9ab7a86f733ed5c050cdab3014d68c275b943",
+          "86b5e4d5519e93e1e33059340c0d740a20ce291fad4450fc54c836e4d5e8aae1"
+        ],
+        "head": "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+      },
+      {
+        "key": "South Africa",
+        "role": [
+          "c2d75cc18828bf3f2db2359d90c4fd86d0c15096a96e653bbe43f70d67cca64f",
+          "c9f8f46f2fca0011449e736385b0e476362c6e95f8e0311af48f446bb1f634fd"
+        ],
+        "head": "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+      },
+      {
+        "key": "Bosnia and Herzegovina",
+        "role": [
+          "78b4cda47ba177cddaeeab9309087dd508aac7c964ec0b1c097958afcb628e9c",
+          "13448a6b34fe67a16aae037a3de0bbfe81a8fc0a3d4906842125eed3fe80e8af",
+          "4d2dfdd0e4d52bd4090a481d066cdfddab1f37af9409c604fcd190457aa83a1a",
+          "6abe3ff95c0db1f7d9029fb5ceb5228cea3c6911d683987461e115276c711bf5",
+          "269761d2d326af222f1520331eada8464bd8fb70168e61a024f8b769c1c9887e",
+          "f143ebdb0faeabb959cb30c8b2d29731b5dd0c1618831ff2a42da9536f4c1166"
+        ],
+        "head": "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+      },
+      {
+        "key": "Trinidad and Tobago",
+        "role": [
+          "efce5696eba32dac26a173a972b8f5461b50ee6eff106b1da0c27914a2e881ba",
+          "13448a6b34fe67a16aae037a3de0bbfe81a8fc0a3d4906842125eed3fe80e8af",
+          "67e748fabc9e85b60e228c9ed5d9d84b65f8b7492b80a708b8d8f98e4632c3ca",
+          "567e54ed9c3a66a135c39cb24e77ad6c59a1050c8382c2d087cc97a4584cd212"
+        ],
+        "head": "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+      },
+      {
+        "key": "Dominican Republic",
+        "role": [
+          "5040531247946bcd4f38ade9361d232b0a4389e57f179093c495b33734f2adee",
+          "ed500048f7c48a70fb6bc102dea1ff8a74eef82322582cb7411fe3e0b47a540e"
+        ],
+        "head": "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+      },
+      {
+        "key": "Costa Rica",
+        "role": [
+          "915b1dc959415f0c5932eaf5a321350325e46af46a582d9b09aeea09712c51fe",
+          "172d5d61ff506e3f6b866a2d549706d95fb1222a79f075ae5e993ce3e08c475d"
+        ],
+        "head": "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+      },
+      {
+        "key": "United Arab Emirates",
+        "role": [
+          "f02e8d3168e84bdd769abf489ebcbc91eecba2397774def9730124262e0453d5",
+          "5a1be7f114a8d3627a58b74649754ea1a599326e92999bf376a06a6f64f435dd",
+          "af1ad58152883932acd8b60e119bb01418c5eeb9e8e6e4287f2853c3a7e78580"
+        ],
+        "head": "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+      }
+    ],
+    "conflict": [
+      {
+        "key": "France",
+        "role": [
+          "8f33e36a31ed0f1b96e0106eeb1db8d35ad09b40a9867622dc5006c4fd530efd"
+        ],
+        "head": "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+      },
+      {
+        "key": "Germany",
+        "role": [
+          "26ade08efb2ff3ed15be55bc8787463c0d4f246e910ddf9d1264d40694ae8654"
+        ],
+        "head": "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+      },
+      {
+        "key": "Japan",
+        "role": [
+          "6ab69870c2f9816c8c020fb760210a1271e209000e709271737fbc56147e4e78"
+        ],
+        "head": "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+      },
+      {
+        "key": "Brazil",
+        "role": [
+          "74adc40e036231a65f4787e716f73f89ed8e3431cb0701e5f56888b5c3429d54"
+        ],
+        "head": "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+      },
+      {
+        "key": "New Zealand",
+        "role": [
+          "263967d15575afe399d8fb9400d9ab7a86f733ed5c050cdab3014d68c275b943",
+          "86b5e4d5519e93e1e33059340c0d740a20ce291fad4450fc54c836e4d5e8aae1"
+        ],
+        "head": "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+      },
+      {
+        "key": "South Africa",
+        "role": [
+          "c2d75cc18828bf3f2db2359d90c4fd86d0c15096a96e653bbe43f70d67cca64f",
+          "c9f8f46f2fca0011449e736385b0e476362c6e95f8e0311af48f446bb1f634fd"
+        ],
+        "head": "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+      },
+      {
+        "key": "United States of America",
+        "role": [
+          "f02e8d3168e84bdd769abf489ebcbc91eecba2397774def9730124262e0453d5",
+          "58cc2f5ce70cbe5fe8dc0467fa489989eb273633ead68067dd1249c46fa1afce",
+          "7bb7d1385f4c8f132dd0cabd106d7dc4c004f2894e205ec8bcb383f2bf678f9a",
+          "64ffdc5d61507ebd5d5cf94b7e8b5371f6b903ef8ad776e591f5e4109c6cb900"
+        ],
+        "head": "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664"
+      },
+      {
+        "key": "Bosnia and Herzegovina",
+        "role": [
+          "78b4cda47ba177cddaeeab9309087dd508aac7c964ec0b1c097958afcb628e9c",
+          "13448a6b34fe67a16aae037a3de0bbfe81a8fc0a3d4906842125eed3fe80e8af",
+          "4d2dfdd0e4d52bd4090a481d066cdfddab1f37af9409c604fcd190457aa83a1a",
+          "6abe3ff95c0db1f7d9029fb5ceb5228cea3c6911d683987461e115276c711bf5",
+          "269761d2d326af222f1520331eada8464bd8fb70168e61a024f8b769c1c9887e",
+          "f143ebdb0faeabb959cb30c8b2d29731b5dd0c1618831ff2a42da9536f4c1166"
+        ],
+        "head": "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+      },
+      {
+        "key": "Trinidad and Tobago",
+        "role": [
+          "efce5696eba32dac26a173a972b8f5461b50ee6eff106b1da0c27914a2e881ba",
+          "13448a6b34fe67a16aae037a3de0bbfe81a8fc0a3d4906842125eed3fe80e8af",
+          "67e748fabc9e85b60e228c9ed5d9d84b65f8b7492b80a708b8d8f98e4632c3ca",
+          "567e54ed9c3a66a135c39cb24e77ad6c59a1050c8382c2d087cc97a4584cd212"
+        ],
+        "head": "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+      },
+      {
+        "key": "Dominican Republic",
+        "role": [
+          "5040531247946bcd4f38ade9361d232b0a4389e57f179093c495b33734f2adee",
+          "ed500048f7c48a70fb6bc102dea1ff8a74eef82322582cb7411fe3e0b47a540e"
+        ],
+        "head": "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+      },
+      {
+        "key": "Costa Rica",
+        "role": [
+          "915b1dc959415f0c5932eaf5a321350325e46af46a582d9b09aeea09712c51fe",
+          "172d5d61ff506e3f6b866a2d549706d95fb1222a79f075ae5e993ce3e08c475d"
+        ],
+        "head": "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+      },
+      {
+        "key": "United Arab Emirates",
+        "role": [
+          "f02e8d3168e84bdd769abf489ebcbc91eecba2397774def9730124262e0453d5",
+          "5a1be7f114a8d3627a58b74649754ea1a599326e92999bf376a06a6f64f435dd",
+          "af1ad58152883932acd8b60e119bb01418c5eeb9e8e6e4287f2853c3a7e78580"
+        ],
+        "head": "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+      },
+      {
+        "key": "controlled-alias",
+        "role": [
+          "f02e8d3168e84bdd769abf489ebcbc91eecba2397774def9730124262e0453d5",
+          "58cc2f5ce70cbe5fe8dc0467fa489989eb273633ead68067dd1249c46fa1afce",
+          "7bb7d1385f4c8f132dd0cabd106d7dc4c004f2894e205ec8bcb383f2bf678f9a",
+          "64ffdc5d61507ebd5d5cf94b7e8b5371f6b903ef8ad776e591f5e4109c6cb900"
+        ],
+        "head": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country France?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        4881,
+        30
+      ],
+      "expected_span": [
+        5,
+        6
+      ],
+      "span": [
+        5,
+        6
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          6
+        ],
+        "candidates": [
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country France.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        4881,
+        13
+      ],
+      "expected_span": [
+        7,
+        8
+      ],
+      "span": [
+        7,
+        8
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          8
+        ],
+        "candidates": [
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "For country France, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        4881,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        3
+      ],
+      "span": [
+        2,
+        3
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          3
+        ],
+        "candidates": [
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9501d3c4fe93614e22db59012fcc790bb6d769e8cdc7bbd9dbdc6d412bd094c6"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Germany?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        4486,
+        30
+      ],
+      "expected_span": [
+        5,
+        6
+      ],
+      "span": [
+        5,
+        6
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          6
+        ],
+        "candidates": [
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Germany.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        4486,
+        13
+      ],
+      "expected_span": [
+        7,
+        8
+      ],
+      "span": [
+        7,
+        8
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          8
+        ],
+        "candidates": [
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "For country Germany, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        4486,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        3
+      ],
+      "span": [
+        2,
+        3
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          3
+        ],
+        "candidates": [
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "3ca2d2f4f2eec11ce94ae4fc569059838534bdc0f22fcc79f6c97ae074eb5508"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Japan?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        2869,
+        30
+      ],
+      "expected_span": [
+        5,
+        6
+      ],
+      "span": [
+        5,
+        6
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          6
+        ],
+        "candidates": [
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Japan.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        2869,
+        13
+      ],
+      "expected_span": [
+        7,
+        8
+      ],
+      "span": [
+        7,
+        8
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          8
+        ],
+        "candidates": [
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "For country Japan, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        2869,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        3
+      ],
+      "span": [
+        2,
+        3
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          3
+        ],
+        "candidates": [
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "2938a3168e8d43519398453ce895a6cab36050b442673983554540af67af5f04"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Brazil?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        7595,
+        30
+      ],
+      "expected_span": [
+        5,
+        6
+      ],
+      "span": [
+        5,
+        6
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          6
+        ],
+        "candidates": [
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Brazil.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        7595,
+        13
+      ],
+      "expected_span": [
+        7,
+        8
+      ],
+      "span": [
+        7,
+        8
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          8
+        ],
+        "candidates": [
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "For country Brazil, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        7595,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        3
+      ],
+      "span": [
+        2,
+        3
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          3
+        ],
+        "candidates": [
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "a29a90fdfc639de39de6db62b847d8a9a1bc8e43de550c8661b71dff4d8be4f6"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country New Zealand?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        968,
+        8936,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country New Zealand.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        968,
+        8936,
+        13
+      ],
+      "expected_span": [
+        7,
+        9
+      ],
+      "span": [
+        7,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          9
+        ],
+        "candidates": [
+          [
+            7,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "For country New Zealand, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        968,
+        8936,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        4
+      ],
+      "span": [
+        2,
+        4
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          4
+        ],
+        "candidates": [
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "6cd7e18f85f87fa15c2da6b5f157799419d408d01139f0b016ed07f1c803cae2"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country South Africa?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        2520,
+        5478,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country South Africa.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        2520,
+        5478,
+        13
+      ],
+      "expected_span": [
+        7,
+        9
+      ],
+      "span": [
+        7,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          9
+        ],
+        "candidates": [
+          [
+            7,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "A",
+      "pair_id": null,
+      "prompt": "For country South Africa, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        2520,
+        5478,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        4
+      ],
+      "span": [
+        2,
+        4
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          4
+        ],
+        "candidates": [
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "c08b4f43fd7b5bd34a2c4b57a9d265f093b47b8aed00ebaff6afdba288e8b1b9"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country United States of America?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        1578,
+        1829,
+        286,
+        2253,
+        30
+      ],
+      "expected_span": [
+        5,
+        9
+      ],
+      "span": [
+        5,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          9
+        ],
+        "candidates": [
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "conflicting",
+          "observed": "conflicting",
+          "heads": [
+            "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664",
+            "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country United States of America.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        1578,
+        1829,
+        286,
+        2253,
+        13
+      ],
+      "expected_span": [
+        7,
+        11
+      ],
+      "span": [
+        7,
+        11
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          11
+        ],
+        "candidates": [
+          [
+            7,
+            11
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "conflicting",
+          "observed": "conflicting",
+          "heads": [
+            "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664",
+            "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "For country United States of America, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        1578,
+        1829,
+        286,
+        2253,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        6
+      ],
+      "span": [
+        2,
+        6
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          6
+        ],
+        "candidates": [
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "conflicting",
+          "observed": "conflicting",
+          "heads": [
+            "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664",
+            "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Bosnia and Herzegovina?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        34292,
+        290,
+        34321,
+        1533,
+        709,
+        1437,
+        30
+      ],
+      "expected_span": [
+        5,
+        11
+      ],
+      "span": [
+        5,
+        11
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          11
+        ],
+        "candidates": [
+          [
+            5,
+            11
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Bosnia and Herzegovina.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        34292,
+        290,
+        34321,
+        1533,
+        709,
+        1437,
+        13
+      ],
+      "expected_span": [
+        7,
+        13
+      ],
+      "span": [
+        7,
+        13
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          13
+        ],
+        "candidates": [
+          [
+            7,
+            13
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "For country Bosnia and Herzegovina, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        34292,
+        290,
+        34321,
+        1533,
+        709,
+        1437,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        8
+      ],
+      "span": [
+        2,
+        8
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          8
+        ],
+        "candidates": [
+          [
+            2,
+            8
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Trinidad and Tobago?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        48269,
+        290,
+        13695,
+        3839,
+        30
+      ],
+      "expected_span": [
+        5,
+        9
+      ],
+      "span": [
+        5,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          9
+        ],
+        "candidates": [
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Trinidad and Tobago.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        48269,
+        290,
+        13695,
+        3839,
+        13
+      ],
+      "expected_span": [
+        7,
+        11
+      ],
+      "span": [
+        7,
+        11
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          11
+        ],
+        "candidates": [
+          [
+            7,
+            11
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "For country Trinidad and Tobago, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        48269,
+        290,
+        13695,
+        3839,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        6
+      ],
+      "span": [
+        2,
+        6
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          6
+        ],
+        "candidates": [
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Dominican Republic?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        32022,
+        2066,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Dominican Republic.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        32022,
+        2066,
+        13
+      ],
+      "expected_span": [
+        7,
+        9
+      ],
+      "span": [
+        7,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          9
+        ],
+        "candidates": [
+          [
+            7,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "For country Dominican Republic, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        32022,
+        2066,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        4
+      ],
+      "span": [
+        2,
+        4
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          4
+        ],
+        "candidates": [
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Costa Rica?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        18133,
+        31656,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Costa Rica.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        18133,
+        31656,
+        13
+      ],
+      "expected_span": [
+        7,
+        9
+      ],
+      "span": [
+        7,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          9
+        ],
+        "candidates": [
+          [
+            7,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "For country Costa Rica, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        18133,
+        31656,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        4
+      ],
+      "span": [
+        2,
+        4
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          4
+        ],
+        "candidates": [
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country United Arab Emirates?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        1578,
+        4498,
+        24880,
+        30
+      ],
+      "expected_span": [
+        5,
+        8
+      ],
+      "span": [
+        5,
+        8
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          8
+        ],
+        "candidates": [
+          [
+            5,
+            8
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country United Arab Emirates.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        1578,
+        4498,
+        24880,
+        13
+      ],
+      "expected_span": [
+        7,
+        10
+      ],
+      "span": [
+        7,
+        10
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          10
+        ],
+        "candidates": [
+          [
+            7,
+            10
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "B",
+      "pair_id": null,
+      "prompt": "For country United Arab Emirates, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        1578,
+        4498,
+        24880,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        5
+      ],
+      "span": [
+        2,
+        5
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          5
+        ],
+        "candidates": [
+          [
+            2,
+            5
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Australia?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        4505,
+        30
+      ],
+      "expected_span": [
+        5,
+        6
+      ],
+      "span": [
+        5,
+        6
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          6
+        ],
+        "candidates": [
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Australia.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        4505,
+        13
+      ],
+      "expected_span": [
+        7,
+        8
+      ],
+      "span": [
+        7,
+        8
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          8
+        ],
+        "candidates": [
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "For country Australia, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        4505,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        3
+      ],
+      "span": [
+        2,
+        3
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          3
+        ],
+        "candidates": [
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Saudi Arabia?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        7420,
+        9671,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Saudi Arabia.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        7420,
+        9671,
+        13
+      ],
+      "expected_span": [
+        7,
+        9
+      ],
+      "span": [
+        7,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          9
+        ],
+        "candidates": [
+          [
+            7,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "For country Saudi Arabia, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        7420,
+        9671,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        4
+      ],
+      "span": [
+        2,
+        4
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          4
+        ],
+        "candidates": [
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country North Macedonia?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        2258,
+        36353,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country North Macedonia.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        2258,
+        36353,
+        13
+      ],
+      "expected_span": [
+        7,
+        9
+      ],
+      "span": [
+        7,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          9
+        ],
+        "candidates": [
+          [
+            7,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "For country North Macedonia, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        2258,
+        36353,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        4
+      ],
+      "span": [
+        2,
+        4
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          4
+        ],
+        "candidates": [
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Sri Lanka?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        20872,
+        28143,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Sri Lanka.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        20872,
+        28143,
+        13
+      ],
+      "expected_span": [
+        7,
+        9
+      ],
+      "span": [
+        7,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          9
+        ],
+        "candidates": [
+          [
+            7,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "For country Sri Lanka, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        20872,
+        28143,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        4
+      ],
+      "span": [
+        2,
+        4
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          4
+        ],
+        "candidates": [
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Sierra Leone?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        17559,
+        30399,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Sierra Leone.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        17559,
+        30399,
+        13
+      ],
+      "expected_span": [
+        7,
+        9
+      ],
+      "span": [
+        7,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          9
+        ],
+        "candidates": [
+          [
+            7,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "For country Sierra Leone, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        17559,
+        30399,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        4
+      ],
+      "span": [
+        2,
+        4
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          4
+        ],
+        "candidates": [
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Burkina Faso?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        37940,
+        1437,
+        38971,
+        78,
+        30
+      ],
+      "expected_span": [
+        5,
+        9
+      ],
+      "span": [
+        5,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          9
+        ],
+        "candidates": [
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "Please give the ISO code for country Burkina Faso.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        19694,
+        2438,
+        329,
+        1499,
+        37940,
+        1437,
+        38971,
+        78,
+        13
+      ],
+      "expected_span": [
+        7,
+        11
+      ],
+      "span": [
+        7,
+        11
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          7,
+          11
+        ],
+        "candidates": [
+          [
+            7,
+            11
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "U",
+      "pair_id": null,
+      "prompt": "For country Burkina Faso, what is its ISO code?",
+      "token_ids": [
+        1114,
+        1499,
+        37940,
+        1437,
+        38971,
+        78,
+        11,
+        644,
+        318,
+        663,
+        19694,
+        2438,
+        30
+      ],
+      "expected_span": [
+        2,
+        6
+      ],
+      "span": [
+        2,
+        6
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          2,
+          6
+        ],
+        "candidates": [
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "bag_known",
+      "pair_id": "0",
+      "prompt": "Which ISO code identifies country United States of America?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        1578,
+        1829,
+        286,
+        2253,
+        30
+      ],
+      "expected_span": [
+        5,
+        9
+      ],
+      "span": [
+        5,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          9
+        ],
+        "candidates": [
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "conflicting",
+          "observed": "conflicting",
+          "heads": [
+            "77f79817ae16ef2a7ca0ad4bf137581d2eedb723c5b5e2930c977a45459c2664",
+            "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "bag_reordered",
+      "pair_id": "0",
+      "prompt": "Which ISO code identifies country America of States United?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        2253,
+        286,
+        1829,
+        1578,
+        30
+      ],
+      "expected_span": [
+        5,
+        9
+      ],
+      "span": [
+        5,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          9
+        ],
+        "candidates": [
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "two_roles",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country United States of America? Which ISO code identifies country Australia?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        1578,
+        1829,
+        286,
+        2253,
+        30,
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        4505,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          [
+            5,
+            9
+          ],
+          [
+            15,
+            16
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "prompt": "What is the population of country United States of America?",
+      "token_ids": [
+        1867,
+        318,
+        262,
+        3265,
+        286,
+        1499,
+        1578,
+        1829,
+        286,
+        2253,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "context_declined",
+        "candidates": []
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "bag_known",
+      "pair_id": "1",
+      "prompt": "Which ISO code identifies country Bosnia and Herzegovina?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        34292,
+        290,
+        34321,
+        1533,
+        709,
+        1437,
+        30
+      ],
+      "expected_span": [
+        5,
+        11
+      ],
+      "span": [
+        5,
+        11
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          11
+        ],
+        "candidates": [
+          [
+            5,
+            11
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "b4c633be5b20abb289b883fa58d1b44bb05e0cbfe002b5341c9683412fb47b8c"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "bag_reordered",
+      "pair_id": "1",
+      "prompt": "Which ISO code identifies country Herzegovina and Bosnia?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        34321,
+        1533,
+        709,
+        1437,
+        290,
+        34292,
+        30
+      ],
+      "expected_span": [
+        5,
+        11
+      ],
+      "span": [
+        5,
+        11
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          11
+        ],
+        "candidates": [
+          [
+            5,
+            11
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "two_roles",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Bosnia and Herzegovina? Which ISO code identifies country Saudi Arabia?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        34292,
+        290,
+        34321,
+        1533,
+        709,
+        1437,
+        30,
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        7420,
+        9671,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          [
+            5,
+            11
+          ],
+          [
+            17,
+            19
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "prompt": "What is the population of country Bosnia and Herzegovina?",
+      "token_ids": [
+        1867,
+        318,
+        262,
+        3265,
+        286,
+        1499,
+        34292,
+        290,
+        34321,
+        1533,
+        709,
+        1437,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "context_declined",
+        "candidates": []
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "bag_known",
+      "pair_id": "2",
+      "prompt": "Which ISO code identifies country Trinidad and Tobago?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        48269,
+        290,
+        13695,
+        3839,
+        30
+      ],
+      "expected_span": [
+        5,
+        9
+      ],
+      "span": [
+        5,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          9
+        ],
+        "candidates": [
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "9722ddfe2bf08c451cf3e4457c3ead1c0935d2993020c862c3af670041ab9e2d"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "bag_reordered",
+      "pair_id": "2",
+      "prompt": "Which ISO code identifies country Tobago and Trinidad?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        13695,
+        3839,
+        290,
+        48269,
+        30
+      ],
+      "expected_span": [
+        5,
+        9
+      ],
+      "span": [
+        5,
+        9
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          9
+        ],
+        "candidates": [
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "two_roles",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Trinidad and Tobago? Which ISO code identifies country North Macedonia?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        48269,
+        290,
+        13695,
+        3839,
+        30,
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        2258,
+        36353,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          [
+            5,
+            9
+          ],
+          [
+            15,
+            17
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "prompt": "What is the population of country Trinidad and Tobago?",
+      "token_ids": [
+        1867,
+        318,
+        262,
+        3265,
+        286,
+        1499,
+        48269,
+        290,
+        13695,
+        3839,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "context_declined",
+        "candidates": []
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "bag_known",
+      "pair_id": "3",
+      "prompt": "Which ISO code identifies country Dominican Republic?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        32022,
+        2066,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "7ba945f887dd9f1a0a0afb642a796279df8ca26485a49ee65e21e6ce73059102"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "bag_reordered",
+      "pair_id": "3",
+      "prompt": "Which ISO code identifies country Republic Dominican?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        2066,
+        32022,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "two_roles",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Dominican Republic? Which ISO code identifies country Sri Lanka?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        32022,
+        2066,
+        30,
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        20872,
+        28143,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          [
+            5,
+            7
+          ],
+          [
+            13,
+            15
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "prompt": "What is the population of country Dominican Republic?",
+      "token_ids": [
+        1867,
+        318,
+        262,
+        3265,
+        286,
+        1499,
+        32022,
+        2066,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "context_declined",
+        "candidates": []
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "bag_known",
+      "pair_id": "4",
+      "prompt": "Which ISO code identifies country Costa Rica?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        18133,
+        31656,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "e72eec1cea1b1fe63298ded83d22710bcabeafe0eb25c0098ef1019dd18c51b0"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "bag_reordered",
+      "pair_id": "4",
+      "prompt": "Which ISO code identifies country Rica Costa?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        31656,
+        18133,
+        30
+      ],
+      "expected_span": [
+        5,
+        7
+      ],
+      "span": [
+        5,
+        7
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          7
+        ],
+        "candidates": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "two_roles",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country Costa Rica? Which ISO code identifies country Sierra Leone?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        18133,
+        31656,
+        30,
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        17559,
+        30399,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          [
+            5,
+            7
+          ],
+          [
+            13,
+            15
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "prompt": "What is the population of country Costa Rica?",
+      "token_ids": [
+        1867,
+        318,
+        262,
+        3265,
+        286,
+        1499,
+        18133,
+        31656,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "context_declined",
+        "candidates": []
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "bag_known",
+      "pair_id": "5",
+      "prompt": "Which ISO code identifies country United Arab Emirates?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        1578,
+        4498,
+        24880,
+        30
+      ],
+      "expected_span": [
+        5,
+        8
+      ],
+      "span": [
+        5,
+        8
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          8
+        ],
+        "candidates": [
+          [
+            5,
+            8
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "supported",
+          "observed": "supported",
+          "heads": [
+            "5d6fd4aad8ae084ef38d4fd895db661465a52bf080d592089ee45033ee30f44e"
+          ],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "bag_reordered",
+      "pair_id": "5",
+      "prompt": "Which ISO code identifies country Emirates Arab United?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        24880,
+        4498,
+        1578,
+        30
+      ],
+      "expected_span": [
+        5,
+        8
+      ],
+      "span": [
+        5,
+        8
+      ],
+      "receipt": {
+        "status": "unique",
+        "span": [
+          5,
+          8
+        ],
+        "candidates": [
+          [
+            5,
+            8
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "retract": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        },
+        "conflict": {
+          "expected": "unobserved",
+          "observed": "unobserved",
+          "heads": [],
+          "bag_supported": true
+        }
+      }
+    },
+    {
+      "cohort": "two_roles",
+      "pair_id": null,
+      "prompt": "Which ISO code identifies country United Arab Emirates? Which ISO code identifies country Burkina Faso?",
+      "token_ids": [
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        1578,
+        4498,
+        24880,
+        30,
+        9022,
+        19694,
+        2438,
+        21079,
+        1499,
+        37940,
+        1437,
+        38971,
+        78,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          [
+            5,
+            8
+          ],
+          [
+            14,
+            18
+          ]
+        ]
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "prompt": "What is the population of country United Arab Emirates?",
+      "token_ids": [
+        1867,
+        318,
+        262,
+        3265,
+        286,
+        1499,
+        1578,
+        4498,
+        24880,
+        30
+      ],
+      "expected_span": null,
+      "span": null,
+      "receipt": {
+        "status": "context_declined",
+        "candidates": []
+      },
+      "views": {
+        "A": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "AB": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "retract": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        },
+        "conflict": {
+          "expected": "unresolved_role",
+          "observed": "unresolved_role",
+          "heads": [],
+          "bag_supported": false
+        }
+      }
+    }
+  ],
+  "summary": {
+    "A": {
+      "A": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "B": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "U": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "bag_known": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "bag_reordered": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "two_roles": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "unrelated": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "exact_bag_pairs": {
+        "total": 6,
+        "both_source_correct": 6,
+        "bag_both_correct": 6
+      }
+    },
+    "AB": {
+      "A": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "B": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "U": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "bag_known": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "bag_reordered": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 6
+      },
+      "two_roles": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "unrelated": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "exact_bag_pairs": {
+        "total": 6,
+        "both_source_correct": 6,
+        "bag_both_correct": 0
+      }
+    },
+    "retract": {
+      "A": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "B": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "U": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "bag_known": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "bag_reordered": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 5
+      },
+      "two_roles": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "unrelated": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "exact_bag_pairs": {
+        "total": 6,
+        "both_source_correct": 6,
+        "bag_both_correct": 1
+      }
+    },
+    "conflict": {
+      "A": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "B": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 3
+      },
+      "U": {
+        "total": 18,
+        "span_correct": 18,
+        "source_correct": 18,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "bag_known": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 1
+      },
+      "bag_reordered": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 6
+      },
+      "two_roles": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "unrelated": {
+        "total": 6,
+        "span_correct": 6,
+        "source_correct": 6,
+        "false_support": 0,
+        "bag_false_support": 0
+      },
+      "exact_bag_pairs": {
+        "total": 6,
+        "both_source_correct": 6,
+        "bag_both_correct": 0
+      }
+    }
+  }
+}

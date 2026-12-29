@@ -74,7 +74,9 @@ def verify(path):
     c=out["mixed_scope"]["mixed_scope"]["evidence"]
     out["joint_delta"]={g:c["result"][g]["correct"]-a["result"][g]["correct"] for g in ("A","B","U")}
     out["stock_vs_joint"]={g:(a["result"][g]["correct"],c["result"][g]["correct"]) for g in ("A","B","U")}
-    out["joint_gate"]=(out["joint_delta"]["A"]==0 and out["joint_delta"]["B"]>=0 and out["joint_delta"]["U"]>0)
+    out["joint_gate"]=(c["result"]["A"]["correct"]==d["A_gate_required"] and out["joint_delta"]["B"]>=0 and out["joint_delta"]["U"]>0)
+    out["stock_A_retained"]=(a["result"]["A"]["correct"]==d["A_gate_required"])
+    out["joint_A_retained"]=(c["result"]["A"]["correct"]==d["A_gate_required"])
     return out
 if __name__=="__main__":
  print(json.dumps({p.stem:verify(p) for p in sorted(base.glob("seed-*.json"))},indent=2,ensure_ascii=False))
