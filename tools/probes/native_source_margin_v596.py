@@ -20,11 +20,11 @@ from tools.probes.native_full_vocab_retention import (
 )
 
 @torch.no_grad()
-def capture_sequence(core,fact,ids,cache,*,query_mode="native",recovery_windows=1):
+def capture_sequence(core,fact,ids,cache,*,query_mode="native",recovery_windows=1,max_teacher_positions=5):
     """Reuse exact underlying V596 predecessor receipt logic for true sequences."""
     if type(recovery_windows) is not int or not 0<=recovery_windows<=16:raise ValueError("invalid bounded teacher recovery")
     expected=tuple(core.encode_text(fact.answer))+(core.eos_token_id,)
-    if not 2<=len(expected)<=5 or core.eos_token_id in expected[:-1]:
+    if type(max_teacher_positions) is not int or not 2<=max_teacher_positions<=8 or not 2<=len(expected)<=max_teacher_positions or core.eos_token_id in expected[:-1]:
         raise ValueError("actual training source sequence boundary")
     start=int(core.chemistry.tick);features=[];labels=[];metrics=[]
     with core.evaluation_context(external_backup_cache=cache):
