@@ -213,3 +213,11 @@ operators and autonomous compact refits, copy-on-write RFC12 memory indexing,
 and optional exact risk-cost route certification. Separate compositional,
 scale, autonomous-drift, navigation and controlled certificate audits verify
 behavior and exact checkpoint continuation. Native/trainer/main untouched.
+
+## RFC-14 — autonomous multiscale morphogenesis
+
+See [RFC14.md](RFC14.md). Extends RFC13 with prior-failure-gated structural
+probing, independently calibrated new pair/wedge/triangle topologies,
+immutable sparse versions and receipts, explicit multi-filler projection,
+and a matched fixed-topology / linear-only / actual RFC13 audit. Opt-in
+research only; no native wiring or trainer changes.
