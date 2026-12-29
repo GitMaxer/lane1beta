@@ -31,7 +31,7 @@ def stage(s,blend,vocab):
         raise ValueError("old floor or memory breach")
     loc=[x["local"] for x in s["local_receipts"] if x.get("local")]
     out=dict(result=outcome(s["result"]),replay_ticks=r["physical_replay_ticks"],
-      scored_updates=r["actual_native_scored_updates"],column_writes=r["actual_local_column_writes"], 
+      scored_updates=r["actual_native_scored_updates"],column_writes=r["actual_local_column_writes"],
       original_floor=s["original_floor"],original_score_drift=s["original_score_drift"],
       nonzero_steps=r["local_nonzero_steps"],W_sha256=s["final_W_sha256"])
     if blend is None:
