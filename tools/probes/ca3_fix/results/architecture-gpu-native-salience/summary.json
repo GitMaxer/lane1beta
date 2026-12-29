@@ -1,0 +1,139 @@
+{
+  "cpu_free": 0,
+  "gpu_free": 4,
+  "eval_ticks": 36,
+  "train_ticks": 360,
+  "updates": 70,
+  "device_receipt": {
+    "stage": "post_imprint_devices",
+    "devices": {
+      "w_ca3_attractors": "cuda:0",
+      "w_ca3_sdr": "cpu",
+      "w_ca3_salience": "cpu",
+      "sdr_column_usage": "cpu"
+    },
+    "hashes": {
+      "w_ca3_attractors": "3ee47931664c734485ee75728abb37b8f5bdefd5457e4bd8433a01713eae2308",
+      "w_ca3_sdr": "2bf707ca3374aff9933ae8fb7808792576a218d2a6f2fde866fb85a22f1c4794",
+      "w_ca3_salience": "540f50b6d093f8a45daa60918400979d4b5aa2798cd93a41ca99e82c66ad881d",
+      "sdr_column_usage": "10abf9d8b8185db06684ff7d9bdea9fe17b51883e88889d0ad220e96a1ea1289"
+    }
+  },
+  "fix": {
+    "stage": "salience_boundary",
+    "applied": true,
+    "devices_after": {
+      "w_ca3_attractors": "cuda:0",
+      "w_ca3_sdr": "cpu",
+      "w_ca3_salience": "cuda:0",
+      "sdr_column_usage": "cpu"
+    },
+    "exact_hashes": true,
+    "old": "torch.tensor([float(f_mod)], dtype=torch.float32)",
+    "new": "torch.tensor([float(f_mod)], dtype=torch.float32, device=query.device)"
+  },
+  "train_compare_cpu": [
+    {
+      "wave": 1,
+      "same_updates": true,
+      "W_exact": false,
+      "dense_exact": false,
+      "sparse_exact": true,
+      "clock_exact": true
+    },
+    {
+      "wave": 2,
+      "same_updates": true,
+      "W_exact": false,
+      "dense_exact": false,
+      "sparse_exact": true,
+      "clock_exact": true
+    },
+    {
+      "wave": 3,
+      "same_updates": true,
+      "W_exact": false,
+      "dense_exact": false,
+      "sparse_exact": true,
+      "clock_exact": true
+    }
+  ],
+  "pairs": [
+    {
+      "case": "train-pen-active-0-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.336181640625,
+          0.4863901138305664
+        ],
+        [
+          3.3258094787597656,
+          3.2824811935424805
+        ]
+      ]
+    },
+    {
+      "case": "train-pen-active-1-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.6879472732543945,
+          0.6146116256713867
+        ],
+        [
+          2.8802928924560547,
+          2.6535682678222656
+        ]
+      ]
+    },
+    {
+      "case": "heldout-bowl-active-0-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.028772354125976562,
+          0.14200592041015625
+        ],
+        [
+          3.857180595397949,
+          3.809507369995117
+        ]
+      ]
+    },
+    {
+      "case": "heldout-bowl-passive-0-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.028772354125976562,
+          0.14200592041015625
+        ],
+        [
+          3.857180595397949,
+          3.809507369995117
+        ]
+      ]
+    }
+  ],
+  "gpu_summary": {
+    "stage": "summary",
+    "completed_waves": 3,
+    "full_panel": 4,
+    "exact": 4,
+    "gpu_peak_mib": 238.13525390625
+  },
+  "cleanup": "deleted"
+}
