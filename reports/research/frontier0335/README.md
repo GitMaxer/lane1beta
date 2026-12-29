@@ -1,5 +1,13 @@
 # Frontier 03.3.5 · Adaptive lexical geometry and speech binding
 
+[Findings](RESULTS.md) · [Measured questions and outputs](MEASUREMENTS.md)
+· [Terminal teaching](TERMINAL_RESULTS.md) · [Methods and reproduction](METHODS.md)
+
+The assisted speaker answered 144 of 144 three-role questions with the
+queried word left out of calibration. All nine words were familiar.
+Across the two separate context experiments it completed none of the
+two-word requests. This remains an isolated research prototype.
+
 ## Protocol fixed before collection
 
 Research only, stacked on [03.3.4](../frontier0334/RESULTS.md) at

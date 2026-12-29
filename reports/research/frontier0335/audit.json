@@ -1,0 +1,7859 @@
+{
+  "decisions": {
+    "separation": true,
+    "transfer": {
+      "native": true,
+      "contrast": false
+    },
+    "lexical_instructions": false,
+    "context": true,
+    "phase": false,
+    "installation": false
+  },
+  "jobs": [
+    {
+      "tag": "1903-contrast",
+      "seed": 1903,
+      "study": "lexical",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "fe4cf6c62239c815cc9cf7bb34c8242376fb34fd",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "dc61abca03bcd88b0f8a3aa0775b4c9e47d80c5b692282b232c144b4feb33ff9",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 48,
+          "mesh": 48,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 48,
+            "cues": 24,
+            "reads": 48
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 1
+        },
+        {
+          "dendritic": 48,
+          "mesh": 48,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 24,
+            "cues": 24,
+            "reads": 24
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 2
+        },
+        {
+          "dendritic": 48,
+          "mesh": 46,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 24,
+            "cues": 24,
+            "reads": 24
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 3
+        },
+        {
+          "dendritic": 60,
+          "mesh": 53,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 4
+        },
+        {
+          "dendritic": 60,
+          "mesh": 46,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 5
+        },
+        {
+          "dendritic": 60,
+          "mesh": 48,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 6
+        }
+      ],
+      "finishes": {
+        "learned_eos": 333
+      },
+      "recovery": 5,
+      "rescues": 0,
+      "new_stops": 0,
+      "cohort": "contrast",
+      "raw": {
+        "exact": 18,
+        "seen": 9,
+        "held": 9,
+        "short": 4,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2",
+          "bag.0",
+          "bag.2"
+        ],
+        "consistent": [
+          8,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distinct": 9,
+        "red_bag": [
+          4,
+          7
+        ],
+        "split": true
+      },
+      "before": {
+        "exact": 18,
+        "seen": 9,
+        "held": 9,
+        "short": 4,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2",
+          "bag.0",
+          "bag.2"
+        ],
+        "consistent": [
+          8,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distinct": 9,
+        "red_bag": [
+          4,
+          7
+        ],
+        "split": true
+      },
+      "poles": 18,
+      "fit": {
+        "cosines": {
+          "full": [
+            0.9996587196901728,
+            0.9996317003345724,
+            0.9996203482296363,
+            0.9996033147328734,
+            0.9996517247666694,
+            0.9996375459386464,
+            0.9997009738182582,
+            0.9995594125712246,
+            0.9994999100315569
+          ],
+          "omit": [
+            0.5292490630495279,
+            0.6455996855485022,
+            0.6855275541304161,
+            0.5543725376804959,
+            0.6122562041577327,
+            0.7189984620851229,
+            0.6499968519974144,
+            0.47579582338818005,
+            0.6868791051052263
+          ],
+          "shuffle": [
+            0.35614965373394303,
+            0.38028115000217166,
+            0.4910581957651733,
+            0.3949456914364886,
+            0.38958794461359825,
+            0.4714942747107132,
+            0.5758838233428741,
+            0.2324138568940809,
+            0.3893391115187833
+          ],
+          "transport": [
+            0.9985484000926994,
+            0.9991966728371585,
+            0.9993272007463824,
+            0.9984832211229515,
+            0.9993803078321075,
+            0.9984042108253023,
+            0.9987430729935426,
+            0.9964283288866489,
+            0.9986088296946395
+          ]
+        },
+        "count": 9,
+        "gains": [
+          0.7967737468562911,
+          0.8027549754852853,
+          0.8025292262953083,
+          0.7938210260012372,
+          0.7969693820312679,
+          0.8070774500128217,
+          0.8049359480558226,
+          0.782910621860325,
+          0.7958287465558275
+        ],
+        "prepared_rank": 9,
+        "ridge": 0.05,
+        "stage": "fit"
+      },
+      "blocks": {
+        "raw": {
+          "block": "raw",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "before": {
+          "block": "before",
+          "count": 18,
+          "sensory": {
+            "changed": 18,
+            "cues": 18,
+            "reads": 18
+          },
+          "stage": "block"
+        },
+        "stock": {
+          "block": "stock",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "direct": {
+          "block": "direct",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "full": {
+          "block": "full",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "shuffle": {
+          "block": "shuffle",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "omit": {
+          "block": "omit",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "transport": {
+          "block": "transport",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "bank": {
+          "block": "bank",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "after": {
+          "block": "after",
+          "count": 9,
+          "sensory": {
+            "changed": 9,
+            "cues": 9,
+            "reads": 9
+          },
+          "stage": "block"
+        }
+      },
+      "arms": {
+        "stock": {
+          "exact": 4,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21922": 2,
+            "1\u21922": 2
+          },
+          "hits": [
+            "0.0.0.2",
+            "0.0.1.2",
+            "1.1.0.2",
+            "1.1.1.2"
+          ],
+          "alternate": 4,
+          "addressed": 0,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 4,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "direct": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "full": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "shuffle": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 3,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 3,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "omit": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 2,
+          "addressed": 36,
+          "stopped": 22,
+          "second": 4,
+          "absent": 0,
+          "first": 36,
+          "copied": 2,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "transport": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "bank": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 0,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 0,
+          "triples": 0,
+          "joint": 1,
+          "joint_address": 0,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "transport": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bank": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "words": {
+        "stock": {
+          "black": 0,
+          "book": 4,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "direct": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "full": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "shuffle": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "omit": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "transport": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "bank": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        }
+      },
+      "vs_direct": {
+        "gain": [],
+        "loss": []
+      }
+    },
+    {
+      "tag": "1903-native",
+      "seed": 1903,
+      "study": "lexical",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "fe4cf6c62239c815cc9cf7bb34c8242376fb34fd",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "e812b306066bf9ab3ce4a64d45afafcd2f43276d85accbc1009b3ea7f8b84ffe",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 48,
+          "mesh": 46,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 1
+        },
+        {
+          "dendritic": 48,
+          "mesh": 43,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 2
+        },
+        {
+          "dendritic": 48,
+          "mesh": 45,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 3
+        },
+        {
+          "dendritic": 60,
+          "mesh": 54,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 4
+        },
+        {
+          "dendritic": 60,
+          "mesh": 54,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 5
+        },
+        {
+          "dendritic": 60,
+          "mesh": 50,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 6
+        }
+      ],
+      "finishes": {
+        "learned_eos": 333
+      },
+      "recovery": 51,
+      "rescues": 0,
+      "new_stops": 0,
+      "cohort": "native",
+      "raw": {
+        "exact": 16,
+        "seen": 8,
+        "held": 8,
+        "short": 2,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2"
+        ],
+        "consistent": [
+          7,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          4
+        ],
+        "distinct": 8,
+        "red_bag": [
+          4,
+          4
+        ],
+        "split": false
+      },
+      "before": {
+        "exact": 16,
+        "seen": 8,
+        "held": 8,
+        "short": 2,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2"
+        ],
+        "consistent": [
+          7,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          4
+        ],
+        "distinct": 8,
+        "red_bag": [
+          4,
+          4
+        ],
+        "split": false
+      },
+      "poles": 16,
+      "fit": {
+        "cosines": {
+          "full": [
+            0.9998599413255596,
+            0.9998604989909264,
+            0.9998288579048424,
+            0.9998505076532427,
+            0.9998414137167211,
+            0.999964685276819,
+            0.9998898524914439,
+            0.999846539471785,
+            0.9999452641235074
+          ],
+          "omit": [
+            0.9098803325844539,
+            0.9299667403305206,
+            0.9272071414964254,
+            0.9135280192708661,
+            0.9232354111305333,
+            0.9854652639500407,
+            0.9399082794254332,
+            0.9236632171349946,
+            0.9826659211930149
+          ],
+          "shuffle": [
+            0.9170835667775186,
+            0.8573068040617121,
+            0.8817771777847914,
+            0.8625735553831925,
+            0.8635324975312997,
+            0.9262745192310875,
+            0.9454943850660297,
+            0.8725557190925409,
+            0.9338025648190993
+          ],
+          "transport": [
+            0.9917464364736538,
+            0.9887546980040536,
+            0.9872799898632224,
+            0.98831597817517,
+            0.9929648325436818,
+            0.9511992539870047,
+            0.994646235730372,
+            0.9871911822694723,
+            0.9418706657465422
+          ]
+        },
+        "count": 9,
+        "gains": [
+          0.28231404517756836,
+          0.28507472897973696,
+          0.2857731186403283,
+          0.28141179481078216,
+          0.28506270975349324,
+          0.32797732315195066,
+          0.291452230237023,
+          0.28726625781087123,
+          0.32813838905133397
+        ],
+        "prepared_rank": 8,
+        "ridge": 0.05,
+        "stage": "fit"
+      },
+      "blocks": {
+        "raw": {
+          "block": "raw",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "before": {
+          "block": "before",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "stock": {
+          "block": "stock",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "direct": {
+          "block": "direct",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "full": {
+          "block": "full",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "shuffle": {
+          "block": "shuffle",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "omit": {
+          "block": "omit",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "transport": {
+          "block": "transport",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "bank": {
+          "block": "bank",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "after": {
+          "block": "after",
+          "count": 9,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        }
+      },
+      "arms": {
+        "stock": {
+          "exact": 2,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21922": 1,
+            "1\u21922": 1
+          },
+          "hits": [
+            "0.1.0.2",
+            "0.1.1.2"
+          ],
+          "alternate": 2,
+          "addressed": 0,
+          "stopped": 18,
+          "second": 2,
+          "absent": 0,
+          "first": 36,
+          "copied": 2,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "direct": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "full": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "shuffle": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 2,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 2,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "omit": {
+          "exact": 4,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21921": 2,
+            "2\u21921": 2
+          },
+          "hits": [
+            "0.2.0.1",
+            "0.2.2.1",
+            "1.1.0.1",
+            "1.1.2.1"
+          ],
+          "alternate": 5,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 5,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "transport": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "bank": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 0,
+          "bank_reads": 28
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 1,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 0,
+          "triples": 0,
+          "joint": 0,
+          "joint_address": 0,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "transport": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bank": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "words": {
+        "stock": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 2,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "direct": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "full": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "shuffle": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "omit": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 4,
+          "bag": 0,
+          "Paul": 0
+        },
+        "transport": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "bank": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        }
+      },
+      "vs_direct": {
+        "gain": [],
+        "loss": []
+      }
+    },
+    {
+      "tag": "1904-contrast",
+      "seed": 1904,
+      "study": "lexical",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "fe4cf6c62239c815cc9cf7bb34c8242376fb34fd",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "6a823eb6c58e848d2e5622eb0c7e8b2d351b925ff1263d5a7c0e1b7456461a92",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 48,
+          "mesh": 47,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 48,
+            "cues": 24,
+            "reads": 48
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 1
+        },
+        {
+          "dendritic": 48,
+          "mesh": 48,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 24,
+            "cues": 24,
+            "reads": 24
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 2
+        },
+        {
+          "dendritic": 48,
+          "mesh": 45,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 24,
+            "cues": 24,
+            "reads": 24
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 3
+        },
+        {
+          "dendritic": 60,
+          "mesh": 58,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 4
+        },
+        {
+          "dendritic": 60,
+          "mesh": 56,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 5
+        },
+        {
+          "dendritic": 60,
+          "mesh": 46,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 6
+        }
+      ],
+      "finishes": {
+        "learned_eos": 333
+      },
+      "recovery": 2,
+      "rescues": 2,
+      "new_stops": 0,
+      "cohort": "contrast",
+      "raw": {
+        "exact": 18,
+        "seen": 9,
+        "held": 9,
+        "short": 4,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2",
+          "bag.0",
+          "bag.2"
+        ],
+        "consistent": [
+          8,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distinct": 9,
+        "red_bag": [
+          4,
+          7
+        ],
+        "split": true
+      },
+      "before": {
+        "exact": 18,
+        "seen": 9,
+        "held": 9,
+        "short": 4,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2",
+          "bag.0",
+          "bag.2"
+        ],
+        "consistent": [
+          8,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distinct": 9,
+        "red_bag": [
+          4,
+          7
+        ],
+        "split": true
+      },
+      "poles": 18,
+      "fit": {
+        "cosines": {
+          "full": [
+            0.9996152929304112,
+            0.9996000590964302,
+            0.9996480104177623,
+            0.9995825245940992,
+            0.9996649869094023,
+            0.9997170353433651,
+            0.9997144627488433,
+            0.9996993336484996,
+            0.9995758055456417
+          ],
+          "omit": [
+            0.3479115729968615,
+            0.45498429672511564,
+            0.40303352279428856,
+            0.5817115118433356,
+            0.6727703481574835,
+            0.4492330108179624,
+            0.4117281011908073,
+            0.7618530786225879,
+            0.6967639653974276
+          ],
+          "shuffle": [
+            0.1448387527291499,
+            0.27234170941981617,
+            0.17482463238445495,
+            0.29942051788672813,
+            0.5456891695487381,
+            0.35981065758715636,
+            0.2769944260993736,
+            0.4083177693517858,
+            0.6490680603050883
+          ],
+          "transport": [
+            0.9972051011525899,
+            0.9980174647000717,
+            0.9981753018498583,
+            0.9990217226751755,
+            0.997544852341161,
+            0.9985631632100792,
+            0.9987651398171173,
+            0.9942907522469961,
+            0.9973483620535022
+          ]
+        },
+        "count": 9,
+        "gains": [
+          0.8299987834771487,
+          0.8357753762461076,
+          0.8361680285341846,
+          0.8440298439367302,
+          0.8558640723814228,
+          0.842158198443261,
+          0.843037699442588,
+          0.8631494318639735,
+          0.8521750743034813
+        ],
+        "prepared_rank": 9,
+        "ridge": 0.05,
+        "stage": "fit"
+      },
+      "blocks": {
+        "raw": {
+          "block": "raw",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "before": {
+          "block": "before",
+          "count": 18,
+          "sensory": {
+            "changed": 18,
+            "cues": 18,
+            "reads": 18
+          },
+          "stage": "block"
+        },
+        "stock": {
+          "block": "stock",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "direct": {
+          "block": "direct",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "full": {
+          "block": "full",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "shuffle": {
+          "block": "shuffle",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "omit": {
+          "block": "omit",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "transport": {
+          "block": "transport",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "bank": {
+          "block": "bank",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "after": {
+          "block": "after",
+          "count": 9,
+          "sensory": {
+            "changed": 9,
+            "cues": 9,
+            "reads": 9
+          },
+          "stage": "block"
+        }
+      },
+      "arms": {
+        "stock": {
+          "exact": 2,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "1\u21920": 1,
+            "2\u21920": 1
+          },
+          "hits": [
+            "1.0.1.0",
+            "1.0.2.0"
+          ],
+          "alternate": 2,
+          "addressed": 0,
+          "stopped": 18,
+          "second": 2,
+          "absent": 0,
+          "first": 36,
+          "copied": 3,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "direct": {
+          "exact": 34,
+          "pairs": 16,
+          "assignments": 16,
+          "requests": 16,
+          "by_source": [
+            5,
+            5,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "1\u21920": 6,
+            "2\u21920": 6,
+            "2\u21921": 6,
+            "0\u21922": 5,
+            "1\u21922": 5
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.1.0",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 2,
+          "second": 2,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "full": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "shuffle": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 3,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 3,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "omit": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 20,
+          "second": 4,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "transport": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "bank": {
+          "exact": 34,
+          "pairs": 16,
+          "assignments": 16,
+          "requests": 16,
+          "by_source": [
+            5,
+            5,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "1\u21920": 6,
+            "2\u21920": 6,
+            "2\u21921": 6,
+            "0\u21922": 5,
+            "1\u21922": 5
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.1.0",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 2,
+          "second": 2,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 0,
+          "silent": 3,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 1,
+          "triples": 0,
+          "joint": 0,
+          "joint_address": 0,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "transport": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bank": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 2,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "words": {
+        "stock": {
+          "black": 0,
+          "book": 0,
+          "John": 2,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "direct": {
+          "black": 4,
+          "book": 2,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "full": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "shuffle": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "omit": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "transport": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "bank": {
+          "black": 4,
+          "book": 2,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        }
+      },
+      "vs_direct": {
+        "gain": [
+          "0.0.0.2",
+          "0.0.1.2"
+        ],
+        "loss": []
+      }
+    },
+    {
+      "tag": "1904-native",
+      "seed": 1904,
+      "study": "lexical",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "fe4cf6c62239c815cc9cf7bb34c8242376fb34fd",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "494dfb70ac7c28ab6b514820e74862e92d5a7d7d9718ffcce2f39287cb6e0a0b",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 48,
+          "mesh": 47,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 1
+        },
+        {
+          "dendritic": 48,
+          "mesh": 47,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 2
+        },
+        {
+          "dendritic": 48,
+          "mesh": 46,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 3
+        },
+        {
+          "dendritic": 60,
+          "mesh": 53,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 4
+        },
+        {
+          "dendritic": 60,
+          "mesh": 51,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 5
+        },
+        {
+          "dendritic": 60,
+          "mesh": 46,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 6
+        }
+      ],
+      "finishes": {
+        "learned_eos": 333
+      },
+      "recovery": 0,
+      "rescues": 10,
+      "new_stops": 0,
+      "cohort": "native",
+      "raw": {
+        "exact": 16,
+        "seen": 8,
+        "held": 8,
+        "short": 2,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2"
+        ],
+        "consistent": [
+          7,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          4
+        ],
+        "distinct": 8,
+        "red_bag": [
+          4,
+          4
+        ],
+        "split": false
+      },
+      "before": {
+        "exact": 16,
+        "seen": 8,
+        "held": 8,
+        "short": 2,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2"
+        ],
+        "consistent": [
+          7,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          4
+        ],
+        "distinct": 8,
+        "red_bag": [
+          4,
+          4
+        ],
+        "split": false
+      },
+      "poles": 16,
+      "fit": {
+        "cosines": {
+          "full": [
+            0.9998329119590812,
+            0.9998396273300957,
+            0.9998561191773458,
+            0.9998119039425869,
+            0.9998495168417671,
+            0.999970363398179,
+            0.9998358743781768,
+            0.9998391561760869,
+            0.9999479511790057
+          ],
+          "omit": [
+            0.8989224303549453,
+            0.9200675908863736,
+            0.9087281939243068,
+            0.9140345764110794,
+            0.9323078476966938,
+            0.9828528722564043,
+            0.8833528899624057,
+            0.9377856969317842,
+            0.980201836694693
+          ],
+          "shuffle": [
+            0.902755821871693,
+            0.8616937115096002,
+            0.8435387443212623,
+            0.8496374302229928,
+            0.8908124361927738,
+            0.9332061758941415,
+            0.8919956720824311,
+            0.8463368541687784,
+            0.9401942738171158
+          ],
+          "transport": [
+            0.9902159919396618,
+            0.9944079930111988,
+            0.9938610990324455,
+            0.9883520239611149,
+            0.9932120302066461,
+            0.932135116468681,
+            0.9821612549494306,
+            0.9861952436126096,
+            0.9363784071810886
+          ]
+        },
+        "count": 9,
+        "gains": [
+          0.2990147060344043,
+          0.30370988584898545,
+          0.3007877348359961,
+          0.29818108877822264,
+          0.30591833434707366,
+          0.35350860226323627,
+          0.29295986020417986,
+          0.3113446523875103,
+          0.3474607925299095
+        ],
+        "prepared_rank": 8,
+        "ridge": 0.05,
+        "stage": "fit"
+      },
+      "blocks": {
+        "raw": {
+          "block": "raw",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "before": {
+          "block": "before",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "stock": {
+          "block": "stock",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "direct": {
+          "block": "direct",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "full": {
+          "block": "full",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "shuffle": {
+          "block": "shuffle",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "omit": {
+          "block": "omit",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "transport": {
+          "block": "transport",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "bank": {
+          "block": "bank",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "after": {
+          "block": "after",
+          "count": 9,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        }
+      },
+      "arms": {
+        "stock": {
+          "exact": 4,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21922": 1,
+            "1\u21922": 1,
+            "0\u21921": 1,
+            "2\u21921": 1
+          },
+          "hits": [
+            "0.0.0.2",
+            "0.0.1.2",
+            "1.1.0.1",
+            "1.1.2.1"
+          ],
+          "alternate": 4,
+          "addressed": 0,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 4,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "direct": {
+          "exact": 24,
+          "pairs": 7,
+          "assignments": 8,
+          "requests": 7,
+          "by_source": [
+            4,
+            1,
+            2
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 2,
+            "1\u21922": 4,
+            "2\u21920": 2,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.2",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.2",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.2",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 12,
+          "second": 10,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "full": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "shuffle": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 2,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 2,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "omit": {
+          "exact": 4,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21921": 2,
+            "2\u21921": 2
+          },
+          "hits": [
+            "0.2.0.1",
+            "0.2.2.1",
+            "1.1.0.1",
+            "1.1.2.1"
+          ],
+          "alternate": 3,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 3,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "transport": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "bank": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.1.0",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 4,
+          "second": 2,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 24
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 0,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 0,
+          "triples": 0,
+          "joint": 1,
+          "joint_address": 0,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "transport": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bank": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "words": {
+        "stock": {
+          "black": 0,
+          "book": 2,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 2,
+          "bag": 0,
+          "Paul": 0
+        },
+        "direct": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 2,
+          "Mark": 0,
+          "red": 4,
+          "bag": 2,
+          "Paul": 0
+        },
+        "full": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "shuffle": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "omit": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 4,
+          "bag": 0,
+          "Paul": 0
+        },
+        "transport": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "bank": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 2,
+          "Mark": 4,
+          "red": 4,
+          "bag": 2,
+          "Paul": 4
+        }
+      },
+      "vs_direct": {
+        "gain": [
+          "0.1.1.0",
+          "0.1.2.0",
+          "0.2.1.0",
+          "0.2.2.0",
+          "1.1.1.0",
+          "1.1.2.0",
+          "1.2.0.2",
+          "1.2.1.0",
+          "1.2.1.2",
+          "1.2.2.0"
+        ],
+        "loss": [
+          "0.2.0.2",
+          "0.2.1.2"
+        ]
+      }
+    },
+    {
+      "tag": "1905-contrast",
+      "seed": 1905,
+      "study": "lexical",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "fe4cf6c62239c815cc9cf7bb34c8242376fb34fd",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "3aaf63292e07c366e54a4e819e8e0b88e2d5dffb32ccc5c64724215d1a64e0e8",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 48,
+          "mesh": 48,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 48,
+            "cues": 24,
+            "reads": 48
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 1
+        },
+        {
+          "dendritic": 48,
+          "mesh": 46,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 24,
+            "cues": 24,
+            "reads": 24
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 2
+        },
+        {
+          "dendritic": 48,
+          "mesh": 45,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 24,
+            "cues": 24,
+            "reads": 24
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 3
+        },
+        {
+          "dendritic": 60,
+          "mesh": 58,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 4
+        },
+        {
+          "dendritic": 60,
+          "mesh": 55,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 5
+        },
+        {
+          "dendritic": 60,
+          "mesh": 49,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 6
+        }
+      ],
+      "finishes": {
+        "learned_eos": 333
+      },
+      "recovery": 182,
+      "rescues": 0,
+      "new_stops": 0,
+      "cohort": "contrast",
+      "raw": {
+        "exact": 18,
+        "seen": 9,
+        "held": 9,
+        "short": 4,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2",
+          "bag.0",
+          "bag.2"
+        ],
+        "consistent": [
+          8,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distinct": 9,
+        "red_bag": [
+          4,
+          7
+        ],
+        "split": true
+      },
+      "before": {
+        "exact": 18,
+        "seen": 9,
+        "held": 9,
+        "short": 4,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2",
+          "bag.0",
+          "bag.2"
+        ],
+        "consistent": [
+          8,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distinct": 9,
+        "red_bag": [
+          4,
+          7
+        ],
+        "split": true
+      },
+      "poles": 18,
+      "fit": {
+        "cosines": {
+          "full": [
+            0.999515206507813,
+            0.9995462424965861,
+            0.9995158408544563,
+            0.9996822137295922,
+            0.999586667932248,
+            0.9992608944508933,
+            0.9995354968788254,
+            0.9995814012933998,
+            0.9997815182235821
+          ],
+          "omit": [
+            0.5135250413551281,
+            0.6032391630871181,
+            0.614592587949036,
+            0.6550780629642203,
+            0.6410082012035143,
+            0.5819373343392844,
+            0.6289047503172354,
+            0.5843285607893209,
+            0.6621739927190435
+          ],
+          "shuffle": [
+            0.3335772758385469,
+            0.3249569295496366,
+            0.4323159198880673,
+            0.348681283434648,
+            0.4867921850668336,
+            0.3801219606253728,
+            0.06860986892551033,
+            0.31456077305250973,
+            0.529477793276489
+          ],
+          "transport": [
+            0.9987889085448945,
+            0.9997020785809987,
+            0.9993542237733489,
+            0.9983231090568834,
+            0.9990779400454413,
+            0.9971921684662015,
+            0.999287787679597,
+            0.9983945268221095,
+            0.993984698747952
+          ]
+        },
+        "count": 9,
+        "gains": [
+          0.8298268793689016,
+          0.8380546196084531,
+          0.8367750985732187,
+          0.8462105446205882,
+          0.8424612180209038,
+          0.8239655059313715,
+          0.8400206053516972,
+          0.8364936613027607,
+          0.8609089847327113
+        ],
+        "prepared_rank": 9,
+        "ridge": 0.05,
+        "stage": "fit"
+      },
+      "blocks": {
+        "raw": {
+          "block": "raw",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "before": {
+          "block": "before",
+          "count": 18,
+          "sensory": {
+            "changed": 18,
+            "cues": 18,
+            "reads": 18
+          },
+          "stage": "block"
+        },
+        "stock": {
+          "block": "stock",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "direct": {
+          "block": "direct",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "full": {
+          "block": "full",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "shuffle": {
+          "block": "shuffle",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "omit": {
+          "block": "omit",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "transport": {
+          "block": "transport",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "bank": {
+          "block": "bank",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "after": {
+          "block": "after",
+          "count": 9,
+          "sensory": {
+            "changed": 9,
+            "cues": 9,
+            "reads": 9
+          },
+          "stage": "block"
+        }
+      },
+      "arms": {
+        "stock": {
+          "exact": 2,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21922": 1,
+            "1\u21922": 1
+          },
+          "hits": [
+            "0.0.0.2",
+            "0.0.1.2"
+          ],
+          "alternate": 2,
+          "addressed": 0,
+          "stopped": 14,
+          "second": 2,
+          "absent": 0,
+          "first": 36,
+          "copied": 4,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "direct": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "full": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "shuffle": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 3,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 3,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "omit": {
+          "exact": 2,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "1\u21920": 1,
+            "2\u21920": 1
+          },
+          "hits": [
+            "1.1.1.0",
+            "1.1.2.0"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 9,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "transport": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "bank": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 0,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 2,
+          "triples": 0,
+          "joint": 1,
+          "joint_address": 0,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "transport": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bank": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "words": {
+        "stock": {
+          "black": 0,
+          "book": 2,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "direct": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "full": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "shuffle": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "omit": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 2,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "transport": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "bank": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        }
+      },
+      "vs_direct": {
+        "gain": [],
+        "loss": []
+      }
+    },
+    {
+      "tag": "1905-native",
+      "seed": 1905,
+      "study": "lexical",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "fe4cf6c62239c815cc9cf7bb34c8242376fb34fd",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "b42254faaa42d7e7f3dbf8b8b1495fef143d1c1a624c5525af2f2e95d73c8033",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 48,
+          "mesh": 47,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 1
+        },
+        {
+          "dendritic": 48,
+          "mesh": 47,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 2
+        },
+        {
+          "dendritic": 48,
+          "mesh": 42,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 3
+        },
+        {
+          "dendritic": 60,
+          "mesh": 54,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 4
+        },
+        {
+          "dendritic": 60,
+          "mesh": 54,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 5
+        },
+        {
+          "dendritic": 60,
+          "mesh": 47,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 6
+        }
+      ],
+      "finishes": {
+        "learned_eos": 333
+      },
+      "recovery": 14,
+      "rescues": 16,
+      "new_stops": 0,
+      "cohort": "native",
+      "raw": {
+        "exact": 16,
+        "seen": 8,
+        "held": 8,
+        "short": 2,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2"
+        ],
+        "consistent": [
+          7,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          4
+        ],
+        "distinct": 8,
+        "red_bag": [
+          4,
+          4
+        ],
+        "split": false
+      },
+      "before": {
+        "exact": 16,
+        "seen": 8,
+        "held": 8,
+        "short": 2,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2"
+        ],
+        "consistent": [
+          7,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          4
+        ],
+        "distinct": 8,
+        "red_bag": [
+          4,
+          4
+        ],
+        "split": false
+      },
+      "poles": 16,
+      "fit": {
+        "cosines": {
+          "full": [
+            0.9998520338303477,
+            0.9998175531514965,
+            0.9997745606873182,
+            0.999833166513598,
+            0.999810615552379,
+            0.9999045127966107,
+            0.9998196757513031,
+            0.9997137801495752,
+            0.999970867909707
+          ],
+          "omit": [
+            0.9253114133184983,
+            0.9204844453134773,
+            0.915691544875269,
+            0.9306601404881059,
+            0.924532808787046,
+            0.9685623518081019,
+            0.9220965233913305,
+            0.8853391713864087,
+            0.9825332920230956
+          ],
+          "shuffle": [
+            0.9293020096575321,
+            0.8697709076796675,
+            0.8596627365775807,
+            0.8486733726090059,
+            0.888614833816373,
+            0.9269913290688052,
+            0.9142724550896633,
+            0.8194918238418412,
+            0.8949406400872967
+          ],
+          "transport": [
+            0.9958108405204937,
+            0.994832332375015,
+            0.989656757387242,
+            0.9876599932893309,
+            0.9879696419477196,
+            0.9148388019010315,
+            0.9935094936736755,
+            0.9650099895943327,
+            0.9521069402767912
+          ]
+        },
+        "count": 9,
+        "gains": [
+          0.3102652473018299,
+          0.30495516478350815,
+          0.2998884095605107,
+          0.3092393539511323,
+          0.30454998871706157,
+          0.3559919799726457,
+          0.30464127255215895,
+          0.29328080692824804,
+          0.35301535673041023
+        ],
+        "prepared_rank": 8,
+        "ridge": 0.05,
+        "stage": "fit"
+      },
+      "blocks": {
+        "raw": {
+          "block": "raw",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "before": {
+          "block": "before",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "stock": {
+          "block": "stock",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "direct": {
+          "block": "direct",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "full": {
+          "block": "full",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "shuffle": {
+          "block": "shuffle",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "omit": {
+          "block": "omit",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "transport": {
+          "block": "transport",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "bank": {
+          "block": "bank",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "after": {
+          "block": "after",
+          "count": 9,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        }
+      },
+      "arms": {
+        "stock": {
+          "exact": 2,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21921": 1,
+            "2\u21921": 1
+          },
+          "hits": [
+            "1.0.0.1",
+            "1.0.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 0,
+          "stopped": 18,
+          "second": 3,
+          "absent": 0,
+          "first": 36,
+          "copied": 6,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "direct": {
+          "exact": 16,
+          "pairs": 4,
+          "assignments": 2,
+          "requests": 4,
+          "by_source": [
+            2,
+            1,
+            1
+          ],
+          "directions": {
+            "0\u21921": 4,
+            "2\u21921": 4,
+            "0\u21922": 2,
+            "1\u21920": 2,
+            "1\u21922": 2,
+            "2\u21920": 2
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "1.0.0.1",
+            "1.0.2.1",
+            "1.1.1.0",
+            "1.1.2.0",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.2",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 16,
+          "second": 16,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "full": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "shuffle": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 2,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 2,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "omit": {
+          "exact": 4,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21921": 2,
+            "2\u21921": 2
+          },
+          "hits": [
+            "0.2.0.1",
+            "0.2.2.1",
+            "1.1.0.1",
+            "1.1.2.1"
+          ],
+          "alternate": 3,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 3,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "transport": {
+          "exact": 28,
+          "pairs": 10,
+          "assignments": 12,
+          "requests": 10,
+          "by_source": [
+            2,
+            2,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 2,
+            "1\u21920": 6,
+            "1\u21922": 2,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.1.0",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.1.0",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "bank": {
+          "exact": 24,
+          "pairs": 8,
+          "assignments": 6,
+          "requests": 8,
+          "by_source": [
+            3,
+            3,
+            2
+          ],
+          "directions": {
+            "0\u21921": 4,
+            "0\u21922": 4,
+            "1\u21922": 4,
+            "2\u21921": 4,
+            "1\u21920": 4,
+            "2\u21920": 4
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.2",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "1.0.0.1",
+            "1.0.2.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 8,
+          "second": 8,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 0,
+          "bank_reads": 20
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 0,
+          "silent": 3,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 2,
+          "triples": 0,
+          "joint": 0,
+          "joint_address": 0,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "transport": {
+          "ordinary": 2,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 2,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bank": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 2,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "words": {
+        "stock": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 2,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "direct": {
+          "black": 4,
+          "book": 0,
+          "John": 0,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "full": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "shuffle": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "omit": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 4,
+          "bag": 0,
+          "Paul": 0
+        },
+        "transport": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 0,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "bank": {
+          "black": 4,
+          "book": 4,
+          "John": 0,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 0,
+          "bag": 0,
+          "Paul": 4
+        }
+      },
+      "vs_direct": {
+        "gain": [
+          "0.0.0.2",
+          "0.0.1.0",
+          "0.0.1.2",
+          "0.0.2.0",
+          "0.2.0.1",
+          "0.2.1.0",
+          "0.2.2.0",
+          "0.2.2.1",
+          "1.0.1.0",
+          "1.0.2.0",
+          "1.1.0.1",
+          "1.1.0.2",
+          "1.1.1.2",
+          "1.1.2.1",
+          "1.2.1.0",
+          "1.2.2.0"
+        ],
+        "loss": [
+          "0.1.0.2",
+          "0.1.1.2",
+          "1.2.0.2",
+          "1.2.1.2"
+        ]
+      }
+    },
+    {
+      "tag": "1906-contrast",
+      "seed": 1906,
+      "study": "lexical",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "fe4cf6c62239c815cc9cf7bb34c8242376fb34fd",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "e67437590230fdeb9326eb22f8c54004126f955e6e9549fcdcd057a499396bc7",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 48,
+          "mesh": 48,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 48,
+            "cues": 24,
+            "reads": 48
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 1
+        },
+        {
+          "dendritic": 48,
+          "mesh": 45,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 24,
+            "cues": 24,
+            "reads": 24
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 2
+        },
+        {
+          "dendritic": 48,
+          "mesh": 45,
+          "poles": 18,
+          "presentations": 24,
+          "sensory": {
+            "changed": 24,
+            "cues": 24,
+            "reads": 24
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 3
+        },
+        {
+          "dendritic": 60,
+          "mesh": 55,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 4
+        },
+        {
+          "dendritic": 60,
+          "mesh": 51,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 5
+        },
+        {
+          "dendritic": 60,
+          "mesh": 49,
+          "poles": 18,
+          "presentations": 30,
+          "sensory": {
+            "changed": 30,
+            "cues": 30,
+            "reads": 30
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 6
+        }
+      ],
+      "finishes": {
+        "learned_eos": 333
+      },
+      "recovery": 0,
+      "rescues": 8,
+      "new_stops": 0,
+      "cohort": "contrast",
+      "raw": {
+        "exact": 18,
+        "seen": 9,
+        "held": 9,
+        "short": 4,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2",
+          "bag.0",
+          "bag.2"
+        ],
+        "consistent": [
+          8,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distinct": 9,
+        "red_bag": [
+          4,
+          7
+        ],
+        "split": true
+      },
+      "before": {
+        "exact": 18,
+        "seen": 9,
+        "held": 9,
+        "short": 4,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "white.0",
+          "white.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2",
+          "bag.0",
+          "bag.2"
+        ],
+        "consistent": [
+          8,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distinct": 9,
+        "red_bag": [
+          4,
+          7
+        ],
+        "split": true
+      },
+      "poles": 18,
+      "fit": {
+        "cosines": {
+          "full": [
+            0.9996669120755741,
+            0.999375367326051,
+            0.9995716572174701,
+            0.9997475417677479,
+            0.9996520214084188,
+            0.9996954653687932,
+            0.9996943945527939,
+            0.9995703653727399,
+            0.9997090624485411
+          ],
+          "omit": [
+            0.5786803573591053,
+            0.48814452872634967,
+            0.5557074795424781,
+            0.5251507026299593,
+            0.558931277474137,
+            0.5575523035093011,
+            0.5253972167131061,
+            0.5076457780537915,
+            0.3322474957993043
+          ],
+          "shuffle": [
+            0.18528501649975793,
+            0.17336537197151194,
+            0.4722513575114795,
+            0.3498674193400665,
+            0.38569330424778336,
+            0.28338839787113446,
+            0.29678004787731305,
+            0.18597736361943773,
+            0.24745896046962007
+          ],
+          "transport": [
+            0.9992356592297308,
+            0.997498306182978,
+            0.99866341760476,
+            0.9983939830404072,
+            0.9988870217944343,
+            0.9993393279022909,
+            0.9993332851611724,
+            0.9992545233061042,
+            0.9994673363562614
+          ]
+        },
+        "count": 9,
+        "gains": [
+          0.8714400929821225,
+          0.8510671887359487,
+          0.8649451757211677,
+          0.8758906143643551,
+          0.87104001052147,
+          0.8703332697292306,
+          0.8699120440404681,
+          0.8601493744287889,
+          0.862584941757803
+        ],
+        "prepared_rank": 9,
+        "ridge": 0.05,
+        "stage": "fit"
+      },
+      "blocks": {
+        "raw": {
+          "block": "raw",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "before": {
+          "block": "before",
+          "count": 18,
+          "sensory": {
+            "changed": 18,
+            "cues": 18,
+            "reads": 18
+          },
+          "stage": "block"
+        },
+        "stock": {
+          "block": "stock",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "direct": {
+          "block": "direct",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "full": {
+          "block": "full",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "shuffle": {
+          "block": "shuffle",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "omit": {
+          "block": "omit",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "transport": {
+          "block": "transport",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "bank": {
+          "block": "bank",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "after": {
+          "block": "after",
+          "count": 9,
+          "sensory": {
+            "changed": 9,
+            "cues": 9,
+            "reads": 9
+          },
+          "stage": "block"
+        }
+      },
+      "arms": {
+        "stock": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 0,
+          "addressed": 0,
+          "stopped": 36,
+          "second": 4,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "direct": {
+          "exact": 28,
+          "pairs": 10,
+          "assignments": 12,
+          "requests": 10,
+          "by_source": [
+            2,
+            2,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 2,
+            "1\u21920": 6,
+            "1\u21922": 2,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.1.0",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.1.0",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 8,
+          "second": 8,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "full": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "shuffle": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 3,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 3,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "omit": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 26,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "transport": {
+          "exact": 36,
+          "pairs": 18,
+          "assignments": 18,
+          "requests": 18,
+          "by_source": [
+            6,
+            6,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 6,
+            "1\u21920": 6,
+            "1\u21922": 6,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "bank": {
+          "exact": 28,
+          "pairs": 10,
+          "assignments": 12,
+          "requests": 10,
+          "by_source": [
+            2,
+            2,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 2,
+            "1\u21920": 6,
+            "1\u21922": 2,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.1.0",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.1.0",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 0,
+          "addressed": 36,
+          "stopped": 8,
+          "second": 8,
+          "absent": 0,
+          "first": 36,
+          "copied": 0,
+          "folds": 0,
+          "bank_reads": 0
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 0,
+          "silent": 3,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 0,
+          "joint_address": 0,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "transport": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bank": {
+          "ordinary": 2,
+          "silent": 1,
+          "two": 0,
+          "shared_start": 2,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "words": {
+        "stock": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "direct": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 0,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "full": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "shuffle": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "omit": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "transport": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 4,
+          "Paul": 4
+        },
+        "bank": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 0,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        }
+      },
+      "vs_direct": {
+        "gain": [
+          "0.1.0.2",
+          "0.1.1.2",
+          "0.2.0.2",
+          "0.2.1.2",
+          "1.0.0.2",
+          "1.0.1.2",
+          "1.2.0.2",
+          "1.2.1.2"
+        ],
+        "loss": []
+      }
+    },
+    {
+      "tag": "1906-native",
+      "seed": 1906,
+      "study": "lexical",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "fe4cf6c62239c815cc9cf7bb34c8242376fb34fd",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "e66e506d91c9a601cff449dafe8d706a063262c354e0190400d58a89623bc078",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 48,
+          "mesh": 48,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 1
+        },
+        {
+          "dendritic": 48,
+          "mesh": 45,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 2
+        },
+        {
+          "dendritic": 48,
+          "mesh": 44,
+          "poles": 16,
+          "presentations": 24,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 240,
+          "wave": 3
+        },
+        {
+          "dendritic": 60,
+          "mesh": 55,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 4
+        },
+        {
+          "dendritic": 60,
+          "mesh": 47,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 5
+        },
+        {
+          "dendritic": 60,
+          "mesh": 42,
+          "poles": 16,
+          "presentations": 30,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "train",
+          "ticks": 300,
+          "wave": 6
+        }
+      ],
+      "finishes": {
+        "learned_eos": 328,
+        "no_mesh_event": 5
+      },
+      "recovery": 332,
+      "rescues": 0,
+      "new_stops": 0,
+      "cohort": "native",
+      "raw": {
+        "exact": 14,
+        "seen": 7,
+        "held": 7,
+        "short": 2,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2"
+        ],
+        "consistent": [
+          7,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          4
+        ],
+        "distinct": 8,
+        "red_bag": [
+          4,
+          4
+        ],
+        "split": false
+      },
+      "before": {
+        "exact": 14,
+        "seen": 7,
+        "held": 7,
+        "short": 2,
+        "hits": [
+          "John.0",
+          "John.2",
+          "Mark.0",
+          "Mark.2",
+          "Paul.0",
+          "Paul.2",
+          "black.0",
+          "black.2",
+          "red.0",
+          "red.2",
+          "book.0",
+          "book.2",
+          "ball.0",
+          "ball.2"
+        ],
+        "consistent": [
+          7,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          4
+        ],
+        "distinct": 8,
+        "red_bag": [
+          4,
+          4
+        ],
+        "split": false
+      },
+      "poles": 16,
+      "fit": {
+        "cosines": {
+          "full": [
+            0.9998364033495757,
+            0.9997884836429944,
+            0.9998089432657411,
+            0.9998514367164612,
+            0.9998519934919983,
+            0.9999638129438589,
+            0.9998065052198728,
+            0.9998159715248146,
+            0.999969967827492
+          ],
+          "omit": [
+            0.9175984878774204,
+            0.9261308464184391,
+            0.9222209661553395,
+            0.9027404645029987,
+            0.9195962765744148,
+            0.9820805882936603,
+            0.8928380067011696,
+            0.9222950252760695,
+            0.9757750845169738
+          ],
+          "shuffle": [
+            0.9136081030363765,
+            0.8386774079358712,
+            0.8991756907969044,
+            0.8448641322400561,
+            0.8554777184190684,
+            0.9302614723547684,
+            0.8958497441307969,
+            0.8181600682467081,
+            0.9242714075927758
+          ],
+          "transport": [
+            0.9934790798135735,
+            0.9934170399598635,
+            0.990563177434792,
+            0.9897999749336162,
+            0.9952630569649348,
+            0.9361104194533887,
+            0.9807717030835267,
+            0.9882450212651668,
+            0.9286535596319279
+          ]
+        },
+        "count": 9,
+        "gains": [
+          0.30235652669499186,
+          0.3017980195858212,
+          0.3001038383450934,
+          0.3015137746070099,
+          0.30715517886988297,
+          0.34955282690382644,
+          0.2950851386468491,
+          0.3007875169698046,
+          0.35855682290829505
+        ],
+        "prepared_rank": 8,
+        "ridge": 0.05,
+        "stage": "fit"
+      },
+      "blocks": {
+        "raw": {
+          "block": "raw",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "before": {
+          "block": "before",
+          "count": 18,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "stock": {
+          "block": "stock",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "direct": {
+          "block": "direct",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "full": {
+          "block": "full",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "shuffle": {
+          "block": "shuffle",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "omit": {
+          "block": "omit",
+          "count": 36,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "transport": {
+          "block": "transport",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "bank": {
+          "block": "bank",
+          "count": 48,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        },
+        "after": {
+          "block": "after",
+          "count": 9,
+          "sensory": {
+            "changed": 0,
+            "cues": 0,
+            "reads": 0
+          },
+          "stage": "block"
+        }
+      },
+      "arms": {
+        "stock": {
+          "exact": 5,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21922": 2,
+            "1\u21922": 2,
+            "0\u21921": 1
+          },
+          "hits": [
+            "0.0.0.2",
+            "0.0.1.2",
+            "0.2.0.1",
+            "1.1.0.2",
+            "1.1.1.2"
+          ],
+          "alternate": 4,
+          "addressed": 0,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 4,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "direct": {
+          "exact": 28,
+          "pairs": 11,
+          "assignments": 10,
+          "requests": 11,
+          "by_source": [
+            3,
+            4,
+            4
+          ],
+          "directions": {
+            "0\u21921": 4,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 4
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 2,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 2,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "full": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "shuffle": {
+          "exact": 0,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {},
+          "hits": [],
+          "alternate": 2,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 2,
+          "folds": 0,
+          "bank_reads": 0
+        },
+        "omit": {
+          "exact": 4,
+          "pairs": 0,
+          "assignments": 0,
+          "requests": 0,
+          "by_source": [
+            0,
+            0,
+            0
+          ],
+          "directions": {
+            "0\u21921": 2,
+            "2\u21921": 2
+          },
+          "hits": [
+            "0.2.0.1",
+            "0.2.2.1",
+            "1.1.0.1",
+            "1.1.2.1"
+          ],
+          "alternate": 3,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 3,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "transport": {
+          "exact": 32,
+          "pairs": 14,
+          "assignments": 14,
+          "requests": 14,
+          "by_source": [
+            4,
+            4,
+            6
+          ],
+          "directions": {
+            "0\u21921": 6,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 6
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 1,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 1,
+          "folds": 36,
+          "bank_reads": 0
+        },
+        "bank": {
+          "exact": 28,
+          "pairs": 11,
+          "assignments": 10,
+          "requests": 11,
+          "by_source": [
+            3,
+            4,
+            4
+          ],
+          "directions": {
+            "0\u21921": 4,
+            "0\u21922": 4,
+            "1\u21920": 6,
+            "1\u21922": 4,
+            "2\u21920": 6,
+            "2\u21921": 4
+          },
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.1.0",
+            "0.2.2.0",
+            "1.0.0.1",
+            "1.0.1.0",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "alternate": 2,
+          "addressed": 36,
+          "stopped": 0,
+          "second": 0,
+          "absent": 0,
+          "first": 36,
+          "copied": 2,
+          "folds": 0,
+          "bank_reads": 28
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 0,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 2,
+          "triples": 0,
+          "joint": 1,
+          "joint_address": 0,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "transport": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bank": {
+          "ordinary": 3,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 3,
+          "joint_silence": 0,
+          "identical": 3,
+          "triples": 0,
+          "joint": 3,
+          "joint_address": 3,
+          "safe": 3,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "words": {
+        "stock": {
+          "black": 0,
+          "book": 4,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 1,
+          "bag": 0,
+          "Paul": 0
+        },
+        "direct": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 0,
+          "bag": 0,
+          "Paul": 4
+        },
+        "full": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "shuffle": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 0,
+          "bag": 0,
+          "Paul": 0
+        },
+        "omit": {
+          "black": 0,
+          "book": 0,
+          "John": 0,
+          "white": 0,
+          "ball": 0,
+          "Mark": 0,
+          "red": 4,
+          "bag": 0,
+          "Paul": 0
+        },
+        "transport": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 4,
+          "bag": 0,
+          "Paul": 4
+        },
+        "bank": {
+          "black": 4,
+          "book": 4,
+          "John": 4,
+          "white": 4,
+          "ball": 4,
+          "Mark": 4,
+          "red": 0,
+          "bag": 0,
+          "Paul": 4
+        }
+      },
+      "vs_direct": {
+        "gain": [
+          "0.2.0.1",
+          "0.2.2.1",
+          "1.1.0.1",
+          "1.1.2.1"
+        ],
+        "loss": []
+      }
+    },
+    {
+      "tag": "1907",
+      "seed": 1907,
+      "study": "episode",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "dc530efdc61dd017aa951df5e6c61ab601c8d361",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "63beb57ed149c1148ddb55820c39c302b8e39dd8340f12b8410058249480f8eb",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 45,
+          "eventless": 1,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 44,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 1
+        },
+        {
+          "dendritic": 45,
+          "eventless": 6,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 39,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 2
+        },
+        {
+          "dendritic": 45,
+          "eventless": 7,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 38,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 3
+        },
+        {
+          "dendritic": 45,
+          "eventless": 8,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 37,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 4
+        },
+        {
+          "dendritic": 45,
+          "eventless": 12,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 33,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 5
+        },
+        {
+          "dendritic": 45,
+          "eventless": 13,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 32,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 6
+        },
+        {
+          "dendritic": 45,
+          "eventless": 21,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 24,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 7
+        },
+        {
+          "dendritic": 45,
+          "eventless": 13,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 32,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 8
+        },
+        {
+          "dendritic": 45,
+          "eventless": 14,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 31,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 9
+        },
+        {
+          "dendritic": 45,
+          "eventless": 22,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 23,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 10
+        }
+      ],
+      "finishes": {
+        "learned_eos": 336
+      },
+      "recovery": 124,
+      "arms": {
+        "stock": {
+          "n": 36,
+          "exact": 0,
+          "hits": [],
+          "redirected": 0,
+          "addressed": 0,
+          "matched_bound": 32,
+          "stopped": 7,
+          "absent": 0,
+          "pairs": 0
+        },
+        "content": {
+          "n": 36,
+          "exact": 32,
+          "hits": [
+            "0.0.0.1",
+            "0.0.1.0",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.1.0",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "redirected": 0,
+          "addressed": 36,
+          "matched_bound": 32,
+          "stopped": 4,
+          "absent": 0,
+          "pairs": 14
+        },
+        "bound": {
+          "n": 36,
+          "exact": 32,
+          "hits": [
+            "0.0.0.1",
+            "0.0.1.0",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.1.0",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "redirected": 0,
+          "addressed": 36,
+          "matched_bound": 32,
+          "stopped": 4,
+          "absent": 0,
+          "pairs": 14
+        },
+        "exchange": {
+          "n": 36,
+          "exact": 0,
+          "hits": [],
+          "redirected": 32,
+          "addressed": 36,
+          "matched_bound": 32,
+          "stopped": 4,
+          "absent": 0,
+          "pairs": 0
+        },
+        "rotate": {
+          "n": 18,
+          "exact": 0,
+          "hits": [],
+          "redirected": 0,
+          "addressed": 18,
+          "matched_bound": 16,
+          "stopped": 18,
+          "absent": 0,
+          "pairs": 0
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 0,
+          "silent": 6,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 8,
+          "triples": 0,
+          "safe": 4,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "content": {
+          "ordinary": 16,
+          "silent": 2,
+          "two": 0,
+          "shared_start": 16,
+          "joint_silence": 0,
+          "identical": 18,
+          "triples": 0,
+          "safe": 4,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bound": {
+          "ordinary": 16,
+          "silent": 18,
+          "two": 0,
+          "shared_start": 16,
+          "joint_silence": 16,
+          "identical": 2,
+          "triples": 0,
+          "safe": 4,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "echo": {
+        "before": {
+          "one": 8,
+          "two": 0
+        },
+        "raw": {
+          "one": 6,
+          "two": 0
+        }
+      },
+      "snapshot": {
+        "confirmed": 6,
+        "conflicts": 1,
+        "counts": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "factors": [
+          6,
+          4,
+          64
+        ],
+        "pending": 1,
+        "restored": true,
+        "stage": "snapshot"
+      },
+      "vs_content": {
+        "gain": [],
+        "loss": []
+      }
+    },
+    {
+      "tag": "1908",
+      "seed": 1908,
+      "study": "episode",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "dc530efdc61dd017aa951df5e6c61ab601c8d361",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "b645e2d81eb323745f48ce249669d982cad8cabbd5798e9d4a3755f8dc27b0f1",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 45,
+          "eventless": 0,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 45,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 1
+        },
+        {
+          "dendritic": 45,
+          "eventless": 1,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 44,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 2
+        },
+        {
+          "dendritic": 45,
+          "eventless": 8,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 37,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 3
+        },
+        {
+          "dendritic": 45,
+          "eventless": 6,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 39,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 4
+        },
+        {
+          "dendritic": 45,
+          "eventless": 9,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 36,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 5
+        },
+        {
+          "dendritic": 45,
+          "eventless": 8,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 37,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 6
+        },
+        {
+          "dendritic": 45,
+          "eventless": 13,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 32,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 7
+        },
+        {
+          "dendritic": 45,
+          "eventless": 14,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 31,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 8
+        },
+        {
+          "dendritic": 45,
+          "eventless": 22,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 23,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 9
+        },
+        {
+          "dendritic": 45,
+          "eventless": 14,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 31,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 10
+        }
+      ],
+      "finishes": {
+        "learned_eos": 300,
+        "no_mesh_event": 36
+      },
+      "recovery": 241,
+      "arms": {
+        "stock": {
+          "n": 36,
+          "exact": 1,
+          "hits": [
+            "1.0.2.0"
+          ],
+          "redirected": 1,
+          "addressed": 0,
+          "matched_bound": 36,
+          "stopped": 1,
+          "absent": 12,
+          "pairs": 0
+        },
+        "content": {
+          "n": 36,
+          "exact": 36,
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "redirected": 0,
+          "addressed": 36,
+          "matched_bound": 36,
+          "stopped": 0,
+          "absent": 0,
+          "pairs": 18
+        },
+        "bound": {
+          "n": 36,
+          "exact": 36,
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "redirected": 0,
+          "addressed": 36,
+          "matched_bound": 36,
+          "stopped": 0,
+          "absent": 0,
+          "pairs": 18
+        },
+        "exchange": {
+          "n": 36,
+          "exact": 0,
+          "hits": [],
+          "redirected": 36,
+          "addressed": 36,
+          "matched_bound": 36,
+          "stopped": 0,
+          "absent": 0,
+          "pairs": 0
+        },
+        "rotate": {
+          "n": 18,
+          "exact": 0,
+          "hits": [],
+          "redirected": 0,
+          "addressed": 18,
+          "matched_bound": 18,
+          "stopped": 18,
+          "absent": 0,
+          "pairs": 0
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 1,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 4,
+          "triples": 0,
+          "safe": 4,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "content": {
+          "ordinary": 18,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 18,
+          "joint_silence": 0,
+          "identical": 18,
+          "triples": 0,
+          "safe": 4,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bound": {
+          "ordinary": 18,
+          "silent": 18,
+          "two": 0,
+          "shared_start": 18,
+          "joint_silence": 18,
+          "identical": 0,
+          "triples": 0,
+          "safe": 4,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "echo": {
+        "before": {
+          "one": 9,
+          "two": 1
+        },
+        "raw": {
+          "one": 5,
+          "two": 1
+        }
+      },
+      "snapshot": {
+        "confirmed": 6,
+        "conflicts": 1,
+        "counts": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "factors": [
+          6,
+          4,
+          64
+        ],
+        "pending": 1,
+        "restored": true,
+        "stage": "snapshot"
+      },
+      "vs_content": {
+        "gain": [],
+        "loss": []
+      }
+    },
+    {
+      "tag": "1909",
+      "seed": 1909,
+      "study": "episode",
+      "source": {
+        "diagnostic_source_sha256": "794ea6171db19524d6a2fb58da8e895b14ac359cdfe5187d47c72573759f9d7a",
+        "reference_main": "fe508f8b7cb3d53e5adfd6ba9eee9f0f45c46267",
+        "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        "source_checkout_sha": "dc530efdc61dd017aa951df5e6c61ab601c8d361",
+        "source_checkout_tracked_dirty": false,
+        "source_schema": "lane1.native_checkout_identity.v2"
+      },
+      "owner": "9886fa565d82933b60f069c70df69888b206be934ed31d59121674c4517d8233",
+      "labels": {
+        "John": 1757,
+        "Mark": 2940,
+        "Paul": 3362,
+        "bag": 6131,
+        "ball": 2613,
+        "black": 2042,
+        "book": 1492,
+        "red": 2266,
+        "white": 2330
+      },
+      "training": [
+        {
+          "dendritic": 45,
+          "eventless": 1,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 44,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 1
+        },
+        {
+          "dendritic": 45,
+          "eventless": 4,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 41,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 2
+        },
+        {
+          "dendritic": 45,
+          "eventless": 10,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 35,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 3
+        },
+        {
+          "dendritic": 45,
+          "eventless": 6,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 39,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 4
+        },
+        {
+          "dendritic": 45,
+          "eventless": 6,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 39,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 5
+        },
+        {
+          "dendritic": 45,
+          "eventless": 12,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 33,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 6
+        },
+        {
+          "dendritic": 45,
+          "eventless": 14,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 31,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 7
+        },
+        {
+          "dendritic": 45,
+          "eventless": 14,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 31,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 8
+        },
+        {
+          "dendritic": 45,
+          "eventless": 15,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 30,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 9
+        },
+        {
+          "dendritic": 45,
+          "eventless": 17,
+          "events": [
+            18,
+            18,
+            9
+          ],
+          "mesh": 28,
+          "presentations": 18,
+          "stage": "train",
+          "ticks": 216,
+          "wave": 10
+        }
+      ],
+      "finishes": {
+        "learned_eos": 336
+      },
+      "recovery": 74,
+      "arms": {
+        "stock": {
+          "n": 36,
+          "exact": 0,
+          "hits": [],
+          "redirected": 0,
+          "addressed": 0,
+          "matched_bound": 36,
+          "stopped": 0,
+          "absent": 0,
+          "pairs": 0
+        },
+        "content": {
+          "n": 36,
+          "exact": 36,
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "redirected": 0,
+          "addressed": 36,
+          "matched_bound": 36,
+          "stopped": 0,
+          "absent": 0,
+          "pairs": 18
+        },
+        "bound": {
+          "n": 36,
+          "exact": 36,
+          "hits": [
+            "0.0.0.1",
+            "0.0.0.2",
+            "0.0.1.0",
+            "0.0.1.2",
+            "0.0.2.0",
+            "0.0.2.1",
+            "0.1.0.1",
+            "0.1.0.2",
+            "0.1.1.0",
+            "0.1.1.2",
+            "0.1.2.0",
+            "0.1.2.1",
+            "0.2.0.1",
+            "0.2.0.2",
+            "0.2.1.0",
+            "0.2.1.2",
+            "0.2.2.0",
+            "0.2.2.1",
+            "1.0.0.1",
+            "1.0.0.2",
+            "1.0.1.0",
+            "1.0.1.2",
+            "1.0.2.0",
+            "1.0.2.1",
+            "1.1.0.1",
+            "1.1.0.2",
+            "1.1.1.0",
+            "1.1.1.2",
+            "1.1.2.0",
+            "1.1.2.1",
+            "1.2.0.1",
+            "1.2.0.2",
+            "1.2.1.0",
+            "1.2.1.2",
+            "1.2.2.0",
+            "1.2.2.1"
+          ],
+          "redirected": 0,
+          "addressed": 36,
+          "matched_bound": 36,
+          "stopped": 0,
+          "absent": 0,
+          "pairs": 18
+        },
+        "exchange": {
+          "n": 36,
+          "exact": 0,
+          "hits": [],
+          "redirected": 36,
+          "addressed": 36,
+          "matched_bound": 36,
+          "stopped": 0,
+          "absent": 0,
+          "pairs": 0
+        },
+        "rotate": {
+          "n": 18,
+          "exact": 0,
+          "hits": [],
+          "redirected": 0,
+          "addressed": 18,
+          "matched_bound": 18,
+          "stopped": 18,
+          "absent": 0,
+          "pairs": 0
+        }
+      },
+      "controls": {
+        "stock": {
+          "ordinary": 0,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 0,
+          "joint_silence": 0,
+          "identical": 5,
+          "triples": 0,
+          "safe": 4,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "content": {
+          "ordinary": 18,
+          "silent": 0,
+          "two": 0,
+          "shared_start": 18,
+          "joint_silence": 0,
+          "identical": 18,
+          "triples": 0,
+          "safe": 4,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        },
+        "bound": {
+          "ordinary": 18,
+          "silent": 18,
+          "two": 0,
+          "shared_start": 18,
+          "joint_silence": 18,
+          "identical": 0,
+          "triples": 0,
+          "safe": 4,
+          "by_source": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "echo": {
+        "before": {
+          "one": 9,
+          "two": 1
+        },
+        "raw": {
+          "one": 5,
+          "two": 1
+        }
+      },
+      "snapshot": {
+        "confirmed": 6,
+        "conflicts": 1,
+        "counts": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "factors": [
+          6,
+          4,
+          64
+        ],
+        "pending": 1,
+        "restored": true,
+        "stage": "snapshot"
+      },
+      "vs_content": {
+        "gain": [],
+        "loss": []
+      }
+    }
+  ]
+}
