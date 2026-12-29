@@ -13,9 +13,9 @@ from tools.probes.deep_research.native_source_stream_receipt_contract import Rec
 from tools.probes.deep_research.native_teacher_feature_archive import load_teacher_features
 
 
-def verify(path,*,expected_candidate_mode="unknown_two"):
+def verify(path):
     d=json.loads(path.read_text())
-    out=v665.verify(path,expected_candidate_mode=expected_candidate_mode)
+    out=v665.verify(path)
     if not d["early_stop_experiment"] or set(d["early_capture"])!={"early_sham","early_original","early_weakest"}:
         raise ValueError("unqualified native early-stop inventory")
     t=lambda v:torch.tensor(v,dtype=torch.float64)
@@ -68,7 +68,7 @@ def verify(path,*,expected_candidate_mode="unknown_two"):
                            wall_seconds=m["wall_seconds"],full_wall_seconds=full["wall_seconds"],
                            feature_raw_gap_exact=True,gate=gate.status())
     old_path=prior/path.name
-    if old_path.exists() and expected_candidate_mode=="unknown_two":
+    if old_path.exists():
         old=json.loads(old_path.read_text())
         out["V665_historical_comparison"]={}
         for k in ("fit","pre","original","weakest","reverse"):

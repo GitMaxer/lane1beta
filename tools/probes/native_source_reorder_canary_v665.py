@@ -27,9 +27,18 @@ from tools.probes.deep_research.native_source_reject_priority import source_prio
 from tools.probes.deep_research.native_source_stream_receipt_contract import ReceiptQualifiedSourceStream
 
 
-def run(seed,assets,out,*,early_stop=False,fresh_source=False,source_replay=False):
+def behavior_cases(train):
+    from ziwago.evaluation.native_generation_probe import GenerationCase
+    K=tuple(GenerationCase("K-"+k,"source_canonical",f.prompt,(f.answer.strip(),)) for k,f in train)
+    R=tuple(GenerationCase("R-"+k,"source_relocated",f"For element {f.key[0]}, write its chemical symbol.",(f.answer.strip(),)) for k,f in train)
+    T=tuple(GenerationCase(f"T-{i}","trained_refusal",p,(REFUSAL,)) for i,p in enumerate(U_TRAIN[:2]))
+    U=tuple(GenerationCase(f"U-{n}","fresh_unknown",f"Which chemical symbol is assigned to atomic number {n}?",(REFUSAL,)) for n in (2,8,10,26,52,79))
+    if len({c.prompt for c in K+R+T+U})!=20:raise ValueError("behavior case overlap")
+    return dict(K=K,R=R,T=T,U=U)
+
+def run(seed,assets,out,*,early_stop=False,fresh_source=False,behavior_canary=False):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
-    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,early_stop_experiment=early_stop,fresh_source=fresh_source,candidate_mode="source_replay_one" if source_replay else "unknown_two")
+    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,early_stop_experiment=early_stop,fresh_source=fresh_source,behavior_canary=behavior_canary,candidate_mode="unknown_two")
     def save():out.write_text(json.dumps(state,indent=2)+"\n")
     save()
     with tempfile.TemporaryDirectory(prefix="v665-source-order-") as tmp:
@@ -67,15 +76,8 @@ def run(seed,assets,out,*,early_stop=False,fresh_source=False,source_replay=Fals
             learn(False);check_vocab(core,ids)
             loop.representation_updates_enabled=False;loop.mesh_synapse_updates_enabled=False;loop.projector_updates_enabled=True
             # Encode all prospective teacher material before taking any owner pin.
-            if source_replay:
-                f=mapping[order[0]]
-                pairs=[TokenizedDialogPair("IUPAC:replay",core.encode_text(f.prompt),core.encode_text(f.answer))]
-                state["source_replay_lesson"]=dict(key=order[0],source_record_sha256=f.digest())
-                state["U_lessons"]=[]
-            else:
-                pairs=[TokenizedDialogPair("research:refusal_input_lesson",core.encode_text(p),core.encode_text(REFUSAL)) for p in U_TRAIN[:2]]
-                state["U_lessons"]=list(U_TRAIN[:2])
-            state["capture"]={}
+            pairs=[TokenizedDialogPair("research:refusal_input_lesson",core.encode_text(p),core.encode_text(REFUSAL)) for p in U_TRAIN[:2]]
+            state["U_lessons"]=list(U_TRAIN[:2]);state["capture"]={}
             def pins():
                 return dict(owner=digest(core),weights=weight_pins(core),source=memory_pin(core))
             def capture(label,keys):
@@ -95,6 +97,18 @@ def run(seed,assets,out,*,early_stop=False,fresh_source=False,source_replay=Fals
                 m.update(keys=eventful_keys(receipts),content=C.tolist(),role=R.tolist(),wall_seconds=time.monotonic()-capture_start)
                 state["capture"][label]=m;save()
                 return X,Y,records,m
+            def behavior(label):
+                from dataclasses import asdict
+                from tools.probes.deep_research.native_mode_generation import evaluate_mode
+                cases=behavior_cases(train)
+                before=pins();reports={}
+                with ExternalEvaluationBackupCache() as cache:
+                    for group,items in cases.items():
+                        reports[group]=evaluate_mode(core,items,"phase",cache=cache,max_tokens=8,max_seconds=180)
+                        if pins()!=before:raise RuntimeError("native behavior evaluation changed owner")
+                state.setdefault("behavior",{})[label]=dict(pins=before,reports=reports,exact_owner_restored=True,
+                    declared_cases={k:[asdict(c) for c in v] for k,v in cases.items()},heldout_used_for_choice=False)
+                save()
             def early_capture(label,seq,prior,full):
                 """Experimental actual short-circuit. Full comparator is checked only after each observation."""
                 pin=pins()
@@ -149,6 +163,9 @@ def run(seed,assets,out,*,early_stop=False,fresh_source=False,source_replay=Fals
             priority=source_priority(order,pre["keys"],pre["content"],pre["role"],eos=core.eos_token_id,policy="weakest")
             state.update(priority_order=priority,priority_pre_only=True,pre_positive_positions=positive);save()
             initial=core.export_runtime_state();initial_pin=pins();initial_sha=data_sha256(initial)
+            if behavior_canary:
+                if early_stop:raise ValueError("behavior audit must be separate from early-stop execution")
+                behavior("pre")
             if early_stop:
                 sham=early_capture("early_sham",priority,pre,pre)
                 if not sham["admitted"] or not sham["complete_source_inventory"]:raise RuntimeError("sham full source acceptance failed")
@@ -160,7 +177,8 @@ def run(seed,assets,out,*,early_stop=False,fresh_source=False,source_replay=Fals
             state.update(candidate_pins=candidate,candidate_replay_ticks=elapsed,actual_updates=wave["spiking_token_updates"],
                          pair_receipts=wave["pair_training_statuses"],comparisons={});save()
             baseline=None;pred=None
-            for label,seq in (("original",order),("weakest",priority),("reverse",tuple(reversed(order)))):
+            orders=(("original",order),) if behavior_canary else (("original",order),("weakest",priority),("reverse",tuple(reversed(order))))
+            for label,seq in orders:
                 _,_,rows,m=capture(label,seq)
                 t=lambda x:torch.tensor(x,dtype=torch.float64)
                 decision=source_state_admission(pre["keys"],t(pre["content"]),t(pre["role"]),m["keys"],t(m["content"]),t(m["role"]),eos_token=core.eos_token_id)
@@ -182,6 +200,7 @@ def run(seed,assets,out,*,early_stop=False,fresh_source=False,source_replay=Fals
                 save()
                 if not all(exact.values()) or not state["comparisons"][label]["exact_gate_parity"] or pins()!=candidate:
                     raise RuntimeError("native source order parity failed")
+            if behavior_canary:behavior("candidate")
             if early_stop:
                 for label,seq in (("original",order),("weakest",priority)):
                     early_capture("early_"+label,seq,pre,state["capture"][label])
@@ -192,5 +211,5 @@ def run(seed,assets,out,*,early_stop=False,fresh_source=False,source_replay=Fals
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--seed",type=int,default=6651)
-    p.add_argument("--early-stop",action="store_true");p.add_argument("--fresh-source",action="store_true");p.add_argument("--source-replay",action="store_true");a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,early_stop=a.early_stop,fresh_source=a.fresh_source,source_replay=a.source_replay)
+    p.add_argument("--early-stop",action="store_true");p.add_argument("--fresh-source",action="store_true");p.add_argument("--behavior-canary",action="store_true");a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,early_stop=a.early_stop,fresh_source=a.fresh_source,behavior_canary=a.behavior_canary)
 if __name__=="__main__":main()
