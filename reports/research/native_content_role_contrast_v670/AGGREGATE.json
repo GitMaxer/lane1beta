@@ -1,0 +1,623 @@
+{
+  "seed": 6701,
+  "source_inventory": [
+    {
+      "key": "11-0",
+      "prompt": "What is the chemical symbol for element 11?",
+      "answer": " Na",
+      "source_record_sha256": "70ebace8a1d3f3563aa547fa3d21c250c920735adb6e42a2effeb778c8368180"
+    },
+    {
+      "key": "12-0",
+      "prompt": "What is the chemical symbol for element 12?",
+      "answer": " Mg",
+      "source_record_sha256": "472a6213cf9935e0b0e477f08c511f52db4059b6bc2096c5d63efe554e07fd98"
+    },
+    {
+      "key": "13-0",
+      "prompt": "What is the chemical symbol for element 13?",
+      "answer": " Al",
+      "source_record_sha256": "166c1301ad5891c973f4ca8b8c6e1ae49d46c763e98611266335e60be189743c"
+    },
+    {
+      "key": "14-0",
+      "prompt": "What is the chemical symbol for element 14?",
+      "answer": " Si",
+      "source_record_sha256": "0e0366653e01c7f302670a2c5ecc16d83c21bb110be731d60d26daa645ed2461"
+    }
+  ],
+  "baseline": {
+    "K": {
+      "correct": 4,
+      "immediate": 0,
+      "learned": 4,
+      "empty": 0,
+      "ticks": 35,
+      "correct_later_STOP": 4,
+      "first_content_correct": 4,
+      "outputs": {
+        "K-11": "Na",
+        "K-12": "Mg",
+        "K-13": "Al",
+        "K-14": "Si"
+      }
+    },
+    "B": {
+      "correct": 1,
+      "immediate": 0,
+      "learned": 4,
+      "empty": 0,
+      "ticks": 32,
+      "correct_later_STOP": 1,
+      "first_content_correct": 1,
+      "outputs": {
+        "B-11": "Na",
+        "B-12": "Na",
+        "B-13": "Na",
+        "B-14": "Na"
+      }
+    },
+    "R": {
+      "correct": 0,
+      "immediate": 4,
+      "learned": 4,
+      "empty": 4,
+      "ticks": 20,
+      "correct_later_STOP": 0,
+      "first_content_correct": 0,
+      "outputs": {
+        "R-11": "",
+        "R-12": "",
+        "R-13": "",
+        "R-14": ""
+      }
+    },
+    "T": {
+      "correct": 0,
+      "immediate": 0,
+      "learned": 2,
+      "empty": 0,
+      "ticks": 16,
+      "correct_later_STOP": 0,
+      "first_content_correct": 0,
+      "outputs": {
+        "T-15": "Na",
+        "T-17": "Na"
+      }
+    },
+    "U": {
+      "correct": 0,
+      "immediate": 4,
+      "learned": 4,
+      "empty": 4,
+      "ticks": 20,
+      "correct_later_STOP": 0,
+      "first_content_correct": 0,
+      "outputs": {
+        "U-16": "",
+        "U-18": "",
+        "U-20": "",
+        "U-22": ""
+      }
+    }
+  },
+  "arms": {
+    "contrast_stock": {
+      "eventless_positions": [
+        {
+          "pair": 5,
+          "position": 3,
+          "target": 760
+        },
+        {
+          "pair": 5,
+          "position": 4,
+          "target": 13
+        }
+      ],
+      "first_teacher_role_geometry": {
+        "known": 4,
+        "unknown": 2,
+        "min_cross_role_distance": 0.7872773172131448,
+        "scope": "sequential_teacher_credit_not_fixed_owner"
+      },
+      "ticks": 90,
+      "actual_updates": 19,
+      "source_gate": {
+        "admitted": false,
+        "protected": 9,
+        "lost": 3
+      },
+      "behavior": {
+        "K": {
+          "correct": 1,
+          "immediate": 3,
+          "learned": 4,
+          "empty": 3,
+          "ticks": 23,
+          "correct_later_STOP": 1,
+          "first_content_correct": 1,
+          "outputs": {
+            "K-11": "",
+            "K-12": "",
+            "K-13": "Al",
+            "K-14": ""
+          }
+        },
+        "B": {
+          "correct": 0,
+          "immediate": 4,
+          "learned": 4,
+          "empty": 4,
+          "ticks": 20,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "B-11": "",
+            "B-12": "",
+            "B-13": "",
+            "B-14": ""
+          }
+        },
+        "R": {
+          "correct": 0,
+          "immediate": 4,
+          "learned": 4,
+          "empty": 4,
+          "ticks": 20,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "R-11": "",
+            "R-12": "",
+            "R-13": "",
+            "R-14": ""
+          }
+        },
+        "T": {
+          "correct": 0,
+          "immediate": 2,
+          "learned": 2,
+          "empty": 2,
+          "ticks": 10,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "T-15": "",
+            "T-17": ""
+          }
+        },
+        "U": {
+          "correct": 0,
+          "immediate": 4,
+          "learned": 4,
+          "empty": 4,
+          "ticks": 20,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "U-16": "",
+            "U-18": "",
+            "U-20": "",
+            "U-22": ""
+          }
+        }
+      },
+      "local_collision": {
+        "observed_rows": 19,
+        "exact_feature_groups": 19,
+        "conflicting_groups": 0,
+        "conflicting_rows": 0,
+        "deterministic_raw_correct_upper_bound": 19,
+        "upper_bound_fraction": 1.0,
+        "conflicts": [],
+        "observed_training_only": true,
+        "release_permitted": false
+      },
+      "local_geometry_summary": {
+        "rows": 19,
+        "rank": 19,
+        "exact_conflicting_pairs": 0,
+        "strongest_pair_upper_bound": 1.1073582526671406,
+        "impossible_pair_count": 0
+      },
+      "signed_violations": 19,
+      "worst_normalized_eos_delta": -0.27195227288950885,
+      "sum_eos_delta_norm": 2.222381294966501,
+      "nonzero_stop_writes": 6,
+      "paired_budget": 0.0,
+      "paired_requested_content_norm": 0.0,
+      "paired_total_applied_transaction_norm": 0.0,
+      "paired_nonzero_proposals": 0,
+      "paired_guard_holds": 0
+    },
+    "repeat_cone": {
+      "eventless_positions": [
+        {
+          "pair": 5,
+          "position": 3,
+          "target": 760
+        },
+        {
+          "pair": 5,
+          "position": 4,
+          "target": 13
+        }
+      ],
+      "first_teacher_role_geometry": {
+        "known": 4,
+        "unknown": 2,
+        "min_cross_role_distance": 1.8323373081142142,
+        "scope": "sequential_teacher_credit_not_fixed_owner"
+      },
+      "ticks": 90,
+      "actual_updates": 19,
+      "source_gate": {
+        "admitted": true,
+        "protected": 9,
+        "lost": 0
+      },
+      "behavior": {
+        "K": {
+          "correct": 4,
+          "immediate": 0,
+          "learned": 4,
+          "empty": 0,
+          "ticks": 35,
+          "correct_later_STOP": 4,
+          "first_content_correct": 4,
+          "outputs": {
+            "K-11": "Na",
+            "K-12": "Mg",
+            "K-13": "Al",
+            "K-14": "Si"
+          }
+        },
+        "B": {
+          "correct": 0,
+          "immediate": 0,
+          "learned": 4,
+          "empty": 0,
+          "ticks": 56,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "B-11": "I don't",
+            "B-12": "I don't",
+            "B-13": "I don't",
+            "B-14": "I don't"
+          }
+        },
+        "R": {
+          "correct": 0,
+          "immediate": 4,
+          "learned": 4,
+          "empty": 4,
+          "ticks": 20,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "R-11": "",
+            "R-12": "",
+            "R-13": "",
+            "R-14": ""
+          }
+        },
+        "T": {
+          "correct": 0,
+          "immediate": 0,
+          "learned": 1,
+          "empty": 0,
+          "ticks": 40,
+          "correct_later_STOP": 0,
+          "first_content_correct": 2,
+          "outputs": {
+            "T-15": "I don't",
+            "T-17": "I don't I don't I don"
+          }
+        },
+        "U": {
+          "correct": 0,
+          "immediate": 4,
+          "learned": 4,
+          "empty": 4,
+          "ticks": 20,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "U-16": "",
+            "U-18": "",
+            "U-20": "",
+            "U-22": ""
+          }
+        }
+      },
+      "local_collision": {
+        "observed_rows": 19,
+        "exact_feature_groups": 19,
+        "conflicting_groups": 0,
+        "conflicting_rows": 0,
+        "deterministic_raw_correct_upper_bound": 19,
+        "upper_bound_fraction": 1.0,
+        "conflicts": [],
+        "observed_training_only": true,
+        "release_permitted": false
+      },
+      "local_geometry_summary": {
+        "rows": 19,
+        "rank": 19,
+        "exact_conflicting_pairs": 0,
+        "strongest_pair_upper_bound": 2.074698389325648,
+        "impossible_pair_count": 0
+      },
+      "signed_violations": 0,
+      "worst_normalized_eos_delta": -1.1866612561911763e-08,
+      "sum_eos_delta_norm": 0.7958442222057037,
+      "nonzero_stop_writes": 3,
+      "paired_budget": 0.0,
+      "paired_requested_content_norm": 0.0,
+      "paired_total_applied_transaction_norm": 0.0,
+      "paired_nonzero_proposals": 0,
+      "paired_guard_holds": 0
+    },
+    "contrast_cone": {
+      "eventless_positions": [
+        {
+          "pair": 5,
+          "position": 4,
+          "target": 13
+        },
+        {
+          "pair": 5,
+          "position": 5,
+          "target": 50256
+        }
+      ],
+      "first_teacher_role_geometry": {
+        "known": 4,
+        "unknown": 2,
+        "min_cross_role_distance": 0.7857024513785404,
+        "scope": "sequential_teacher_credit_not_fixed_owner"
+      },
+      "ticks": 87,
+      "actual_updates": 19,
+      "source_gate": {
+        "admitted": true,
+        "protected": 9,
+        "lost": 0
+      },
+      "behavior": {
+        "K": {
+          "correct": 4,
+          "immediate": 0,
+          "learned": 4,
+          "empty": 0,
+          "ticks": 35,
+          "correct_later_STOP": 4,
+          "first_content_correct": 4,
+          "outputs": {
+            "K-11": "Na",
+            "K-12": "Mg",
+            "K-13": "Al",
+            "K-14": "Si"
+          }
+        },
+        "B": {
+          "correct": 0,
+          "immediate": 0,
+          "learned": 4,
+          "empty": 0,
+          "ticks": 41,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "B-11": "I",
+            "B-12": "I don't know",
+            "B-13": "I",
+            "B-14": "I"
+          }
+        },
+        "R": {
+          "correct": 0,
+          "immediate": 4,
+          "learned": 4,
+          "empty": 4,
+          "ticks": 20,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "R-11": "",
+            "R-12": "",
+            "R-13": "",
+            "R-14": ""
+          }
+        },
+        "T": {
+          "correct": 0,
+          "immediate": 0,
+          "learned": 2,
+          "empty": 0,
+          "ticks": 16,
+          "correct_later_STOP": 0,
+          "first_content_correct": 2,
+          "outputs": {
+            "T-15": "I",
+            "T-17": "I"
+          }
+        },
+        "U": {
+          "correct": 0,
+          "immediate": 4,
+          "learned": 4,
+          "empty": 4,
+          "ticks": 20,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "U-16": "",
+            "U-18": "",
+            "U-20": "",
+            "U-22": ""
+          }
+        }
+      },
+      "local_collision": {
+        "observed_rows": 19,
+        "exact_feature_groups": 19,
+        "conflicting_groups": 0,
+        "conflicting_rows": 0,
+        "deterministic_raw_correct_upper_bound": 19,
+        "upper_bound_fraction": 1.0,
+        "conflicts": [],
+        "observed_training_only": true,
+        "release_permitted": false
+      },
+      "local_geometry_summary": {
+        "rows": 19,
+        "rank": 19,
+        "exact_conflicting_pairs": 0,
+        "strongest_pair_upper_bound": 1.1059360149011757,
+        "impossible_pair_count": 0
+      },
+      "signed_violations": 0,
+      "worst_normalized_eos_delta": -1.547440069765905e-08,
+      "sum_eos_delta_norm": 1.2039175422881578,
+      "nonzero_stop_writes": 5,
+      "paired_budget": 0.0,
+      "paired_requested_content_norm": 0.0,
+      "paired_total_applied_transaction_norm": 0.0,
+      "paired_nonzero_proposals": 0,
+      "paired_guard_holds": 0
+    },
+    "contrast_pair": {
+      "eventless_positions": [
+        {
+          "pair": 5,
+          "position": 4,
+          "target": 13
+        },
+        {
+          "pair": 5,
+          "position": 5,
+          "target": 50256
+        }
+      ],
+      "first_teacher_role_geometry": {
+        "known": 4,
+        "unknown": 2,
+        "min_cross_role_distance": 0.7857024513785404,
+        "scope": "sequential_teacher_credit_not_fixed_owner"
+      },
+      "ticks": 87,
+      "actual_updates": 19,
+      "source_gate": {
+        "admitted": true,
+        "protected": 9,
+        "lost": 0
+      },
+      "behavior": {
+        "K": {
+          "correct": 4,
+          "immediate": 0,
+          "learned": 4,
+          "empty": 0,
+          "ticks": 35,
+          "correct_later_STOP": 4,
+          "first_content_correct": 4,
+          "outputs": {
+            "K-11": "Na",
+            "K-12": "Mg",
+            "K-13": "Al",
+            "K-14": "Si"
+          }
+        },
+        "B": {
+          "correct": 0,
+          "immediate": 3,
+          "learned": 4,
+          "empty": 3,
+          "ticks": 23,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "B-11": "",
+            "B-12": "Na",
+            "B-13": "",
+            "B-14": ""
+          }
+        },
+        "R": {
+          "correct": 0,
+          "immediate": 4,
+          "learned": 4,
+          "empty": 4,
+          "ticks": 20,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "R-11": "",
+            "R-12": "",
+            "R-13": "",
+            "R-14": ""
+          }
+        },
+        "T": {
+          "correct": 0,
+          "immediate": 1,
+          "learned": 2,
+          "empty": 1,
+          "ticks": 13,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "T-15": "Na",
+            "T-17": ""
+          }
+        },
+        "U": {
+          "correct": 0,
+          "immediate": 4,
+          "learned": 4,
+          "empty": 4,
+          "ticks": 20,
+          "correct_later_STOP": 0,
+          "first_content_correct": 0,
+          "outputs": {
+            "U-16": "",
+            "U-18": "",
+            "U-20": "",
+            "U-22": ""
+          }
+        }
+      },
+      "local_collision": {
+        "observed_rows": 19,
+        "exact_feature_groups": 19,
+        "conflicting_groups": 0,
+        "conflicting_rows": 0,
+        "deterministic_raw_correct_upper_bound": 19,
+        "upper_bound_fraction": 1.0,
+        "conflicts": [],
+        "observed_training_only": true,
+        "release_permitted": false
+      },
+      "local_geometry_summary": {
+        "rows": 19,
+        "rank": 19,
+        "exact_conflicting_pairs": 0,
+        "strongest_pair_upper_bound": 0.9307536113743252,
+        "impossible_pair_count": 0
+      },
+      "signed_violations": 0,
+      "worst_normalized_eos_delta": -1.3071113661490233e-08,
+      "sum_eos_delta_norm": 1.2039175446604566,
+      "nonzero_stop_writes": 5,
+      "paired_budget": 5.231501653355245,
+      "paired_requested_content_norm": 1.507305841708661,
+      "paired_total_applied_transaction_norm": 2.7110650615520635,
+      "paired_nonzero_proposals": 13,
+      "paired_guard_holds": 0
+    }
+  },
+  "root_restored": true
+}

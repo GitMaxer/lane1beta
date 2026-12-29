@@ -15,11 +15,16 @@ from tools.probes.deep_research.native_teacher_feature_archive import load_teach
 
 @contextlib.contextmanager
 def scoped_credit(loop,eos_id,features,targets,mode):
-    if mode not in ('stock','no_projector_write','cone','scaled_stock'):raise ValueError('unknown arm')
+    if mode not in ('stock','no_projector_write','cone','scaled_stock','cone_paired'):raise ValueError('unknown arm')
     if loop.projector_optimizer!='sgd' or loop.projector_weight_decay!=0.:raise ValueError('requires native SGD/no decay')
     ids=tuple(loop.token_ids);eos=loop.token_to_col[eos_id]
     fixed=[(x if int(y)==eos_id else -x).detach().clone() for x,y in zip(features,targets,strict=True)]
     seen=[];rows=[];active=None
+    guard=None;radius=None
+    if mode=='cone_paired':
+        from tools.probes.deep_research.native_coupled_margin_guard import CoupledMarginGuard
+        guard=CoupledMarginGuard(loop.w_projector,features,torch.tensor([loop.token_to_col[int(t)] for t in targets]),eos)
+        radius=loop.w_projector.detach().double().norm(dim=0)*1.25
     old_learn=sl.SpikingLanguageLoop.learn;old_update=sl._update_projector
     def learn(owner,out,target_token,token_ids=None,task_modulation=1.,modulators=None):
         nonlocal active
@@ -43,15 +48,36 @@ def scoped_credit(loop,eos_id,features,targets,mode):
         if not torch.allclose(expected,active['scores'].to(expected),rtol=2e-6,atol=2e-6):raise RuntimeError('local native scores changed')
         active['calls']+=1
         old=weights[:,eos].clone()
-        requested,applied=old_update(weights,features,error,gain,**kwargs)
-        proposed=weights[:,eos]-old
+        if mode=='cone_paired':
+            tentative=old.clone();tentative.add_(x*error[eos].to(x),alpha=gain)
+            proposed=tentative-old;requested=applied=0.
+        else:
+            requested,applied=old_update(weights,features,error,gain,**kwargs)
+            proposed=weights[:,eos]-old
         # All previous actual training roles plus this operation; no reserve rows.
         signed=x if active['target']==eos_id else -x
         normals=torch.stack(fixed+seen+[signed.detach().clone()]).to(x)
         cone,cert=cone_project(proposed,normals)
         actual=proposed
-        if mode=='cone':actual=cone
+        pair_detail=None
+        if mode in ('cone','cone_paired'):actual=cone
         elif mode=='scaled_stock':actual=proposed*(float(cone.norm())/max(float(proposed.norm()),1e-30))
+        if mode=='cone_paired':
+            from tools.probes.deep_research.native_content_pair_budget import pair_proposal
+            target=loop.token_to_col[active['target']]
+            proposals,details=pair_proposal(x,expected,error,gain,target,eos)
+            if bool(cone.norm()>0):proposals[eos]=cone.double()
+            if proposals:
+                rec=guard.apply(weights,proposals,{c:float(radius[c]) for c in proposals})
+                requested=rec['requested_delta_norm'];applied=rec['actual_delta_norm']
+            else:rec=dict(columns=[],requested_columns=[],scale=0.,content_shortfall=0.,role_shortfall=0.,actual_delta_norm=0.,requested_delta_norm=0.)
+            actual=weights[:,eos]-old
+            normalized=normals.double()/normals.double().norm(dim=1,keepdim=True)
+            if float((normalized@actual.double()).min())< -2e-7 or float(actual.double().norm())>float(proposed.double().norm())+2e-7:
+                raise RuntimeError('paired guard violated rounded EOS cone')
+            after=x@weights;other=after.clone();other[target]=-torch.inf
+            if target!=eos:other[eos]=-torch.inf
+            pair_detail=dict(details,guard=rec,post_target_margin=float(after[target]-other.max()),post_role_margin=(float(after[target]-after[eos]) if target!=eos else float(after[target]-other.max())))
         if mode in ('cone','scaled_stock'):
             weights[:,eos].copy_(old+actual);actual=weights[:,eos]-old
             normalized=normals.double()/normals.double().norm(dim=1,keepdim=True)
@@ -65,11 +91,14 @@ def scoped_credit(loop,eos_id,features,targets,mode):
               signed_min=float((normals.double()@actual.double()).min()),
               actual_eos_norm=float(actual.double().norm()),stock_eos_norm=float(proposed.double().norm()),
               matched_norm_target=float(cone.double().norm()),constraint_min_normalized=float(((normals.double()/normals.double().norm(dim=1,keepdim=True))@actual.double()).min()),
-              non_eos_uses_stock=True)
+              non_eos_uses_stock=mode!='cone_paired')
+        if pair_detail is not None:active['local']['paired_content']=pair_detail
         seen.append(signed.detach().clone())
         return requested,applied
     sl.SpikingLanguageLoop.learn=learn;sl._update_projector=update
-    try:yield rows
+    try:
+        yield rows
+        if guard is not None:guard.check(loop.w_projector)
     finally:sl.SpikingLanguageLoop.learn=old_learn;sl._update_projector=old_update
 
 
