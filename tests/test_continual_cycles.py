@@ -132,3 +132,132 @@ def test_recovery_only_changes_sleep_receptors_and_leaves_load_and_replay_alone(
         assert out["zone_load"] is ctx["zone_load"] and out["zone_atp"] is ctx["zone_atp"]
         assert out["vth_shift"] == (1. if mode == "attenuate" else -5.)
     assert ctx["vth_shift"] == 1. and ctx["scco_rate_scale"] == .1
+
+
+def ledger(tag="continued"):
+    import gzip
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "reports/research/continual_cycles"
+    with gzip.open(root / (tag + ".jsonl.gz"), "rt", encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
+def test_carried_trajectory_is_distinct_from_its_one_night_controls():
+    from tools.probes.cycles.audit import audit
+
+    rows = ledger()
+    result = audit(rows)
+    assert result["order"] == "ABC"
+    previous = set()
+    for i, cycle in enumerate(result["cycles"]):
+        assert len(cycle["replay"]) == 4
+        assert set(cycle["retained"]) == previous.intersection(cycle["history"])
+        assert set(cycle["lost"]) == previous.difference(cycle["history"])
+        assert ("recent" in cycle) == (i == 2)
+        previous = set(cycle["history"])
+    assert previous.intersection(result["late"]) == set(result["retained_late"])
+
+
+@pytest.mark.parametrize("stage,name,path,value,reason", [
+    ("lesson", None, ("entry", "outer"), "wrong", "continuity"),
+    ("lesson", None, ("shared", 0, "split"), "heldout", "shared context"),
+    ("train", None, ("items", 0), "A-train-0-tan", "training dose"),
+    ("protection", "pre", ("admitted",), ["heldout"], "free memory"),
+    ("entry", None, ("trace", "feature_bytes"), 1, "physical memory"),
+    ("entry", None, ("epochs", 0), 0, "episode or age"),
+    ("window", None, ("observation", "plan", "prior", 0), 1., "native prior"),
+    ("fork", None, ("replay",), [], "fork"),
+    ("wake", "history", ("change", "fit", "checks", 0, "feature"), "bad", "guard receipt"),
+    ("wake", "recent", ("change", "fit", "proposal", "mass"), 999., "replay mass"),
+    ("wake", "native", ("end", "projector"), "wrong", "projector change"),
+    ("carry", None, ("owner", "state"), "wrong", "wake state"),
+    ("delay", None, ("owner", "projector"), "wrong", "delayed wake"),
+    ("complete", None, ("restored", "state"), "wrong", "rollback"),
+])
+def test_corrupt_cycle_evidence_rejected(stage, name, path, value, reason):
+    from tools.probes.cycles.audit import audit
+
+    rows = ledger()
+    row = next(r for r in reversed(rows) if r["stage"] == stage and r.get("name") == name)
+    for k in path[:-1]:
+        row = row[k]
+    row[path[-1]] = value
+    with pytest.raises(ValueError, match=reason):
+        audit(rows)
+
+
+@pytest.mark.parametrize("tag", ["interrupted-v1", "interrupted-v2"])
+def test_interrupted_trajectory_cannot_be_scored_as_three_mornings(tag):
+    from tools.probes.cycles.audit import audit, interrupted_run
+
+    rows = ledger(tag)
+    with pytest.raises(ValueError):
+        audit(rows)
+    prefix = interrupted_run(rows)
+    assert not prefix["complete"] and len(prefix["cycles"]) == 2 and "late" not in prefix
+    with pytest.raises(ValueError):
+        interrupted_run(rows + [rows[-1]])
+
+
+def test_same_training_evidence_until_first_waking_correction():
+    runs = [ledger(tag) for tag in ("interrupted-v1", "continued")]
+    evidence = []
+    for rows in runs:
+        current = []
+        for r in rows:
+            if r["stage"] == "train":
+                current.append((r["items"], r["state"], r["stored"], r["eventless"]))
+            if r["stage"] in ("protection", "panel"):
+                current.append((r["name"], r["before"]["projector"], r["rows"]))
+            if r["stage"] == "capture":
+                current.append(r["digest"])
+                if any(k.startswith("B-") for k in r["records"]):
+                    break
+        evidence.append(current)
+    assert runs[0][0]["owner"] == runs[1][0]["owner"] and evidence[0] == evidence[1]
+
+
+@pytest.mark.parametrize("stage,path,value,reason", [
+    ("day", ("stop",), [], "waking intervention"),
+    ("day", ("fit", "proposal", "replay"), ["A-train-0-tan"], "replay mass"),
+    ("fork", ("threshold",), .75, "recovery policy"),
+    ("fork", ("recovery",), "off", "recovery policy"),
+])
+def test_daytime_and_recovery_evidence(stage, path, value, reason):
+    from tools.probes.cycles.audit import audit
+
+    rows = ledger()
+    row = next(r for r in rows if r["stage"] == stage and (stage == "fork" or r["stop"]))
+    for k in path[:-1]:
+        row = row[k]
+    row[path[-1]] = value
+    with pytest.raises(ValueError, match=reason):
+        audit(rows)
+
+
+def test_recovery_comparison_starts_with_same_free_answers_and_physiology():
+    old, current = ledger("interrupted-v2"), ledger()
+    assert old[-1]["stage"] == "failure"
+    answers = 0
+    for earlier, later in zip(old[:-1], current):
+        assert earlier["stage"] == later["stage"]
+        if earlier["stage"] in ("protection", "panel"):
+            assert earlier["rows"] == later["rows"]
+            answers += len(earlier["rows"])
+        if earlier["stage"] == "fork":
+            assert earlier["state"] == later["state"]
+            assert earlier["owner"]["projector"] == later["owner"]["projector"]
+            assert earlier["replay"] == later["replay"]
+    assert answers == 132
+
+
+def test_recovery_receipt_cannot_skip_a_tick():
+    from tools.probes.cycles.audit import audit
+
+    rows = ledger()
+    wake = next(r for r in rows if r["stage"] == "wake" and r["name"] == "recent")
+    wake["sleep"]["recovery"]["changed"] -= 1
+    with pytest.raises(ValueError, match="recovery dose"):
+        audit(rows)

@@ -6,6 +6,8 @@ answer and a learned STOP. It keeps all earlier learning, chemistry and
 episode ages across the next lessons. There is no checkpoint input or save.
 The standard training and inference paths remain unchanged.
 
+[Measured results, interrupted runs and raw answers](../../../reports/research/continual_cycles/README.md)
+
 ## Protocol
 
 * Use any permutation of A, B and C. Each family supplies two colors,
@@ -61,12 +63,12 @@ checks their SHA-256 values and creates a new log exclusively. Run heavy
 jobs sequentially and separately from tests.
 
 ```powershell
-python tools/limited_run.py --ram-pct 45 --ram-free-pct 55 --cpu-pct 50 --log cycles.log -- python -m tools.probes.cycles.run --assets X:\public --order ABC --seed 1877 --out abc.jsonl
+python tools/limited_run.py --ram-pct 45 --ram-free-pct 55 --cpu-pct 50 --log cycles.log -- python -m tools.probes.cycles.run --assets X:\public --order ABC --seed 1877 --day --out abc.jsonl
 ```
 
 ## Optional waking correction
 
-Add `--day` and use a separate output file. When the measured first
+The command above includes `--day`. Omit that flag and choose a new output file to disable the correction. When the measured first
 decision on at least one new training item is EOS, apply a single
 supervised correction before the ordinary awake interval. Require a
 complete physical pair for each new target color. A silent onset alone
