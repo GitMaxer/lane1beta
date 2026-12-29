@@ -1,0 +1,10 @@
+# Stage73 — actual train-only EOS W column intervention; learned content still does not transfer
+
+Two fixed typed Stage68 seeds2333/2339 independently reacquired. Actual native baseline raw16/16 and W/bank/clock exact each vs historical. Full cross-process digest differs; no equality claim. Eight actual native train teacher rows per owner, all eventful, read·W score dot error <1e-5, legitimate STOP4/4 rank1. Fit EOS-only bounded delta on same acquired owner: ordinary true feature correction, exact detached STOP-nullspace protected direction cap .5 original EOS vector norm, equal-norm orthogonal sham. No target-conditioned inference masks, no heldout teacher reads or fit. Full native16 each actual panel, all 10 panel and6 W restores exact. 160 actual free,1001 evaluation ticks (including73 actual teacher ticks),720 train ticks,136 updates.
+
+| seed | baseline exact/16 | ordinary exact/16 | protected exact/16 | sham exact/16 | heldout exact all |
+|---|---:|---:|---:|---:|---:|
+|2333|0|4|0|0|0/12|
+|2339|0|4|1|0|0/12|
+
+All16 first-event available in every panel. Ordinary yields all4 trained content+EOS each, exactly2 trained opposing-type pairs per seed, but no heldout. Protected ordinary .50 cap heldout0 both, one trained exact2339 only. Actual fitted STOP detached delta max<8e-8, ordinary STOP logit correction around−3.35..−3.84 (2333) and−1.98..−2.53 (2339). Detached STOP constraint does not guarantee actual free correctness. 2333 min protected norm needed for +.20 margin4.356947 > prior cap3.645435 (rank4; [checkpoint derivation](../architecture-source-grammar-eos-credit-checkpoint)), 2339 prior protected norm2.955 < cap3.491 but only one actual trained correct; so cap is not sufficient explanation across seeds. Next exact feasible ≤.75 bound vs same direction .50 cap and matched sham with +.20 margin, then train-only physiological support variation if needed. No robust semantic transfer, no default, main unchanged. First seed checkpoint excluded from totals separately.
