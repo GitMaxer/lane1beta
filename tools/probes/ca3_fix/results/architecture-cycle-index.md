@@ -1,0 +1,104 @@
+# Lane1 autonomous architecture cycle — research index (in progress)
+Time-bounded December29 01:03–11:03 UTC; this is the 03:50 UTC checkpoint,
+not the final 10-hour report. All experimental changes isolated to probes,
+no main/production edits. Runtime source identity
+c91c016ec8b575663ba53bac8a9e4cf8255dbcddfa8ef65fb87a01170051691a
+unless explicitly declared. 39 verified packages, 6140 completed actual native
+free observations (including repeated and control cases), 46339 eval ticks,
+61326 train ticks and 11672 actual scored updates as of this checkpoint.
+Four detached packages contribute no additional native observations. CPU and
+GPU counts distinct in their respective receipts; incomplete interrupted
+attempts not included. No claim about general model quality from synthetic fixtures.
+
+## 1. Specialized adaptive vocabulary & reversible identity
+- [Raw address collision localization](architecture-sdr-address-collision):
+  exact legacy three-bit CA3 aliasing is different from native GPT2 VSA token identity.
+- [Four-way actual native stress](architecture-sdr-fourway): 2111 15→16/16
+  exact+EOS, 2099 unchanged14; matched acquired W. Source-only provenance
+  replay precisely reconstructs old/new sparse metadata for both.
+- [Actual reversible migration](architecture-sdr-native-migration):
+ 32/32 migrated outputs/ranks/time equal separately trained mixed reference,
+  exact retained W/dense/trace, one heldout lexical gain. Requires COMPLETE
+  authentic imprint provenance and original sparse+usage equality.
+- [Adaptive lexical prototype](architecture-adaptive-lexical-prototype)
+  and [conditional access](architecture-adaptive-lexical-physiology):
+  source-only learned stems/affixes and separate type cue; partial heldout
+  gains both seeds, initial trained no-event cost. 15/15 real conditional
+  retries exact, observed hybrid8/8 and7/8. No general tokenizer proof.
+- [Variable-width role spans](architecture-role-span-transport):
+  source-only span calibration gets exact active/passive native reads8/8
+  both, including longer heldout BPE spans; new answer accuracy unchanged.
+
+## 2. Neuromodulator context vs access
+- [ACh factorial](architecture-ach-blend-factorial): global sensory-memory
+  blend gains not specifically tied to physiological direction, no default.
+- [Conditional identical-input meaning](architecture-ach-conditional-context):
+  synthetic actual same prompt with two ACh conditions, opposite object-coded
+  targets. Learned pairs4/4 both fresh seeds only for state-dependent
+  cue, stock/constant sham0; heldout wording paired0 all. Need factorized
+  state × source identity binding; current test running.
+- [Role admission](architecture-role-bilinear-physiology) and
+  [fresh replication](architecture-role-bilinear-fresh-physiology):
+  quiet2, Ado75, and same-clock measured theta_base independently restore
+  missing native spikes and many exact answers. Distinguish eventful wrong
+  from inaccessible; no unconditional global physiology intervention.
+  [Morphology admission](architecture-morph-physiology) and lexical rescue
+  show same mechanism is relevant across representational changes.
+- Physics is not an output shortcut: no chemical default until matched
+  controls full nonregression and fresh-seed/full-geometry qualification.
+
+## 3. Type, role/filler, identity
+- [Paired transport and ordered address](architecture-role-ordered-paired)
+  and [crossed known identity pairs](architecture-role-cross-pair):
+  exact native same-event grammar equivalence does not imply correct unseen
+  role-filler recombination.
+- [Actual learned interaction](architecture-role-bilinear-cue),
+  [fresh reversed sign control](architecture-role-bilinear-fresh):
+  cross-pair exact gains in four seeds; sign-specific fresh comparison,
+  native admission regression on some familiar inputs.
+- [Train-only centroid localization](architecture-role-centroid-localization):
+  actual chosen cue gains across 4 seeds, physical read gains when all
+  train classes observed, admission gap on two. Actual read geometry may
+  encode more than native decision currently extracts; no detached centroid
+  used as output replacement. Next exact causal four-column read credit,
+  smaller gain, then larger geometry.
+
+## 4. Relational chronological trajectories
+- [Scope](architecture-negation-scope) and [common residual](architecture-multipole-ordered-residual):
+  plain sparse separation/global prompt shift not sufficient.
+- [Exact locally assigned versus swapped residual](architecture-multipole-local-trace):
+  true local binding fails robust advantage over swapped despite more
+  distinct physical reads.
+- [Chronological aggregation](architecture-chronological-aggregation):
+  one fresh seed has actual ordered panel gain, other no selected multipole;
+  **32/32 actual stock primary-clause pairs have distinct retrieved row IDs
+  and sparse addresses yet cosine > .88 suppresses the second**. Next
+  same-owner preserve genuinely distinct admitted source poles, native
+  chronological versus swapped prep × sum/bind; no arbitrary forced pole.
+  Source distinctions, selected paths, physical access, and correct output
+  must be separately qualified.
+
+## Hardware compatibility
+- [Targeted T4](architecture-gpu-router-targeted) and
+  [full16 actual CPU/T4](architecture-gpu-router-full-panel):
+  three exact device boundaries, CPU no-op16/16, actual full T4 decision
+  sequences/ranks/ticks16/16, both exact10/16, different feature hashes32/32.
+  [Unapplied candidate patch](architecture-gpu-router-targeted/candidate-device-boundaries.patch)
+  checked, not production change. Small geometry no speed advantage.
+- [Native GPU acquisition](architecture-gpu-native-acquisition):
+  actual first GPU wave120 physical ticks/24 native updates; second wave
+  CPU/CUDA salience failure before first tick. Next instrument post-imprint
+  state and verify exact placement correction, distinguish GPU training
+  from CPU owner transferred for inference. Every used free runtime deleted.
+
+## Priority and promotion discipline
+1. Require authentic source/owner/physical receipt qualification, no target
+   conditioned input/output filters, and matched controls.
+2. Replicate context and role gains on genuinely fresh seeds; separate
+   eventless admission from eventful wrong content.
+3. Evaluate the source-qualified distinct-pole selection bottleneck and
+   actual chronology. Introduce no global threshold/default before testing.
+4. Intermediate 8×512 then representative 16×1024 geometry, independent
+   GPU-native train/actual inference; actual available resources only.
+5. Preserve failed controls, incomplete runs and strict non-regression
+   before any production integration. Ask-to-Test issue22 monitored.
