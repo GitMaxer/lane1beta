@@ -1,0 +1,2931 @@
+{
+  "paired_anchor": true,
+  "arms": {
+    "static": {
+      "status": "COMPLETE",
+      "anchor": "635abb7dd4600f6a68f4931eb1bb7e3ead78062fe1e7d6edec827fa49e7f26ec",
+      "raw_sha256": "43ceae23c019380fae670696502a06c866971edef074e5f935e663c246751934",
+      "terminal": {
+        "B_started": false,
+        "clock": 960,
+        "final_owner": "7a46b3f51bf4114de28c0a368ae252ec426f404f6736775d2ba07af2560d05b8",
+        "heldout_exact": 7,
+        "keys": 16,
+        "mode": "static",
+        "release_permitted": false,
+        "rss_kib": 828384,
+        "seed": 3097,
+        "source_rows": 16,
+        "stage": "terminal",
+        "status": "COMPLETE",
+        "strict_A24": false,
+        "train_exact": 14,
+        "wall_s": 656.9752637069978
+      },
+      "train_ticks": 960,
+      "teacher_positions": 192,
+      "scored_updates": 179,
+      "path_operators": {
+        "note_transfer_v1|route:filed/sealed/stamped": [
+          "55b8e3e781cbf179c6a5460a4d246ddf2756d6df14caf7557d0855e8e22c9f97"
+        ],
+        "note_transfer_v1|route:stamped/filed/sealed": [
+          "55b8e3e781cbf179c6a5460a4d246ddf2756d6df14caf7557d0855e8e22c9f97"
+        ]
+      },
+      "writes": {
+        "APPEND": 16,
+        "MERGE": 80
+      },
+      "trace_status": {
+        "unique": 96
+      },
+      "source_keys": {
+        "0": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "receiver",
+          "person",
+          "Emma"
+        ],
+        "1": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "giver",
+          "person",
+          "Emma"
+        ],
+        "2": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "giver",
+          "person",
+          "Emma"
+        ],
+        "3": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "receiver",
+          "person",
+          "Jack"
+        ],
+        "4": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "receiver",
+          "person",
+          "Jack"
+        ],
+        "5": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "giver",
+          "person",
+          "Noah"
+        ],
+        "6": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "giver",
+          "person",
+          "Noah"
+        ],
+        "7": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "receiver",
+          "person",
+          "Lucy"
+        ],
+        "8": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "receiver",
+          "person",
+          "Lucy"
+        ],
+        "9": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "giver",
+          "person",
+          "Lucy"
+        ],
+        "10": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "giver",
+          "person",
+          "Lucy"
+        ],
+        "11": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "receiver",
+          "person",
+          "Noah"
+        ],
+        "12": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "receiver",
+          "person",
+          "Noah"
+        ],
+        "13": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "giver",
+          "person",
+          "Jack"
+        ],
+        "14": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "giver",
+          "person",
+          "Jack"
+        ],
+        "15": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "receiver",
+          "person",
+          "Emma"
+        ]
+      },
+      "eval_ticks": 499,
+      "free": 68,
+      "results": {
+        "train": {
+          "count": 32,
+          "exact": 14,
+          "first_correct": 14,
+          "first_eventful": 32,
+          "learned_eos": 32,
+          "authority": 32,
+          "unique_trace": 32,
+          "applied": 0,
+          "joint_path_pairs": 0,
+          "path_pairs": 16,
+          "distinct_presented_pairs": 6,
+          "distinct_eventful_feature_pairs": 16,
+          "same_selected_row_pairs": 0,
+          "newly_exact_eventful_wrong": 0,
+          "cases": {
+            "train-0-0-giver-path0-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 50256,
+              "first_rank": 3,
+              "first_margin": -0.2772645950317383,
+              "learned_eos": true,
+              "ticks": 5,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique"
+              ],
+              "row": 13,
+              "applied": 0,
+              "decisions": [
+                50256
+              ],
+              "feature": "c80c12e590245162161e9a3b8111c932730c68438e6848aec91b2c5a8d6e111c",
+              "score": "7abe68f77337a6e03b84c0b3715657e277c96cffc151f3fb9f583840beef7dd1",
+              "presented": "196a234e6e87edce7e8085358fdb8ee83ce04f18f93ceb2ffe0ace1d89e669e2"
+            },
+            "train-0-0-giver-path0-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 50256,
+              "first_rank": 3,
+              "first_margin": -0.2772645950317383,
+              "learned_eos": true,
+              "ticks": 5,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique"
+              ],
+              "row": 13,
+              "applied": 0,
+              "decisions": [
+                50256
+              ],
+              "feature": "c80c12e590245162161e9a3b8111c932730c68438e6848aec91b2c5a8d6e111c",
+              "score": "7abe68f77337a6e03b84c0b3715657e277c96cffc151f3fb9f583840beef7dd1",
+              "presented": "196a234e6e87edce7e8085358fdb8ee83ce04f18f93ceb2ffe0ace1d89e669e2"
+            },
+            "train-0-0-giver-path1-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 50256,
+              "first_rank": 2,
+              "first_margin": -0.22979068756103516,
+              "learned_eos": true,
+              "ticks": 5,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique"
+              ],
+              "row": 14,
+              "applied": 0,
+              "decisions": [
+                50256
+              ],
+              "feature": "1fd040c57dd34565e95ab42c18ccda1f5d5166fba11ac013d1e75f7be38102fe",
+              "score": "4ed9966713b7950a8a4a7477ffa788d837c595e92cd048554f11f1adeaf6bb31",
+              "presented": "ce9bef9a1d8847d94732dcdd61c6727025e7b89198cc73351b887966c8fd46c3"
+            },
+            "train-0-0-giver-path1-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 50256,
+              "first_rank": 2,
+              "first_margin": -0.22979068756103516,
+              "learned_eos": true,
+              "ticks": 5,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique"
+              ],
+              "row": 14,
+              "applied": 0,
+              "decisions": [
+                50256
+              ],
+              "feature": "1fd040c57dd34565e95ab42c18ccda1f5d5166fba11ac013d1e75f7be38102fe",
+              "score": "4ed9966713b7950a8a4a7477ffa788d837c595e92cd048554f11f1adeaf6bb31",
+              "presented": "ce9bef9a1d8847d94732dcdd61c6727025e7b89198cc73351b887966c8fd46c3"
+            },
+            "train-0-0-receiver-path0-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 2266,
+              "first_rank": 2,
+              "first_margin": -0.07606220245361328,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 15,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "15a8c605b51e3edb7768df248ca66aa39d76f663a238696cb4b9c9bb73b29bfb",
+              "score": "942af96725a490710002c7e52c429072bf5fe7b08e1194a350451e9ab7cfd3c9",
+              "presented": "68afd4921fd55b3799889eb1b1d1a5b6fed7e811ff366de6c3351dfd330703b7"
+            },
+            "train-0-0-receiver-path0-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 2266,
+              "first_rank": 2,
+              "first_margin": -0.07606220245361328,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 15,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "15a8c605b51e3edb7768df248ca66aa39d76f663a238696cb4b9c9bb73b29bfb",
+              "score": "942af96725a490710002c7e52c429072bf5fe7b08e1194a350451e9ab7cfd3c9",
+              "presented": "68afd4921fd55b3799889eb1b1d1a5b6fed7e811ff366de6c3351dfd330703b7"
+            },
+            "train-0-0-receiver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 0.32756710052490234,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 0,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "b0a0225b9d5a4bd73afbe27b9cb18aba83bc8601bc968bb34524dd2539fb58a2",
+              "score": "b2fc219f664e9d06415d7c57971d12017a115b9aa9894a383668a11e966df631",
+              "presented": "8f104325af5ac9354b597558adb387d116c7d4ca70eada66928257723794fce8"
+            },
+            "train-0-0-receiver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 0.32756710052490234,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 0,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "b0a0225b9d5a4bd73afbe27b9cb18aba83bc8601bc968bb34524dd2539fb58a2",
+              "score": "b2fc219f664e9d06415d7c57971d12017a115b9aa9894a383668a11e966df631",
+              "presented": "8f104325af5ac9354b597558adb387d116c7d4ca70eada66928257723794fce8"
+            },
+            "train-0-1-giver-path0-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 4077,
+              "first_rank": 2,
+              "first_margin": -0.6595363616943359,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 1,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "be26704936c89db96ed65184105b4736ac2ff3353d2eee1715ea0378d566ba56",
+              "score": "2b5efe7aadd4da24e344079aa923eaefa6a1b7a8d92820b289af8f0fe629e7d1",
+              "presented": "b1f403b939a22d6663b2dc6b724f8d794aa7004f66f034a10bf70bdd52e74127"
+            },
+            "train-0-1-giver-path0-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 4077,
+              "first_rank": 2,
+              "first_margin": -0.6595363616943359,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 1,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "be26704936c89db96ed65184105b4736ac2ff3353d2eee1715ea0378d566ba56",
+              "score": "2b5efe7aadd4da24e344079aa923eaefa6a1b7a8d92820b289af8f0fe629e7d1",
+              "presented": "b1f403b939a22d6663b2dc6b724f8d794aa7004f66f034a10bf70bdd52e74127"
+            },
+            "train-0-1-giver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 0.6595354080200195,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 2,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "6e050b063a9c9f68d72b066ee77cc192e37f2380417ac01ed1196e776ddde24f",
+              "score": "64e3854a084188cf2534366d0934be5db1bb5b4fe88e118c1a499263f115040a",
+              "presented": "b1f403b939a22d6663b2dc6b724f8d794aa7004f66f034a10bf70bdd52e74127"
+            },
+            "train-0-1-giver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 0.6595354080200195,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 2,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "6e050b063a9c9f68d72b066ee77cc192e37f2380417ac01ed1196e776ddde24f",
+              "score": "64e3854a084188cf2534366d0934be5db1bb5b4fe88e118c1a499263f115040a",
+              "presented": "b1f403b939a22d6663b2dc6b724f8d794aa7004f66f034a10bf70bdd52e74127"
+            },
+            "train-0-1-receiver-path0-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 11398,
+              "first_rank": 2,
+              "first_margin": -0.2384176254272461,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 3,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "3b9f582ede67a9cb9dcc680310bc405e53b22974abb5527fa08b4228b276581f",
+              "score": "214600f1dbc5a0acecbc7bc3c637a19f78ae48a02050884ca655028624c97bef",
+              "presented": "369771fa6c71b27e9b58c6a4d20af7250394d336cbe813a2246790e8f2139974"
+            },
+            "train-0-1-receiver-path0-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 11398,
+              "first_rank": 2,
+              "first_margin": -0.2384176254272461,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 3,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "3b9f582ede67a9cb9dcc680310bc405e53b22974abb5527fa08b4228b276581f",
+              "score": "214600f1dbc5a0acecbc7bc3c637a19f78ae48a02050884ca655028624c97bef",
+              "presented": "369771fa6c71b27e9b58c6a4d20af7250394d336cbe813a2246790e8f2139974"
+            },
+            "train-0-1-receiver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 0.2383747100830078,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 4,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "25469de4ed3d301f5eb2bd471ef1ce4d845edea882e34c7f7d66088d338f0be4",
+              "score": "6494ee692da3021cf302582c7e049a20950fe12a6e664ed2a595c9f1deb6bd8e",
+              "presented": "369771fa6c71b27e9b58c6a4d20af7250394d336cbe813a2246790e8f2139974"
+            },
+            "train-0-1-receiver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 0.2383747100830078,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 4,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "25469de4ed3d301f5eb2bd471ef1ce4d845edea882e34c7f7d66088d338f0be4",
+              "score": "6494ee692da3021cf302582c7e049a20950fe12a6e664ed2a595c9f1deb6bd8e",
+              "presented": "369771fa6c71b27e9b58c6a4d20af7250394d336cbe813a2246790e8f2139974"
+            },
+            "train-1-0-giver-path0-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 11398,
+              "first_rank": 2,
+              "first_margin": -0.6490678787231445,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 5,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "82a7be2c218bfb428fd42b7a830d611ab460228ab48327d6d4f51258407f096b",
+              "score": "b55eb1e3f39a331370758334a82a169b4001426fe02ed7d8945f4f246183db0c",
+              "presented": "b13bf1bc9d68e6db711a4fba560e93735f968760e3b93fba423cbfbd94e6ef21"
+            },
+            "train-1-0-giver-path0-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 11398,
+              "first_rank": 2,
+              "first_margin": -0.6490678787231445,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 5,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "82a7be2c218bfb428fd42b7a830d611ab460228ab48327d6d4f51258407f096b",
+              "score": "b55eb1e3f39a331370758334a82a169b4001426fe02ed7d8945f4f246183db0c",
+              "presented": "b13bf1bc9d68e6db711a4fba560e93735f968760e3b93fba423cbfbd94e6ef21"
+            },
+            "train-1-0-giver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 0.6319169998168945,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 6,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "991192d30fe6bc2cdc4464740e708daa222d5c7fdf08d496f99b99cb2bc7fd0f",
+              "score": "914c3dba745b2fef0cd864963bcab0f415f482e19021378ca6e66ee7997f0b41",
+              "presented": "4a08a023514f256e01de9a6772bcc7c4f15625833a4a638fab6751ae41c8ce6f"
+            },
+            "train-1-0-giver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 0.6319169998168945,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 6,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "991192d30fe6bc2cdc4464740e708daa222d5c7fdf08d496f99b99cb2bc7fd0f",
+              "score": "914c3dba745b2fef0cd864963bcab0f415f482e19021378ca6e66ee7997f0b41",
+              "presented": "4a08a023514f256e01de9a6772bcc7c4f15625833a4a638fab6751ae41c8ce6f"
+            },
+            "train-1-0-receiver-path0-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 0.49716949462890625,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 7,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "691c75596687b1f17d21fa0ea387798d2fcf9b9743c8ba52d2a21b0032b70bc3",
+              "score": "1ba16f014c0231137637cd995aa0afa5fbf95dd3e4d9b35e3a460f4d0655246b",
+              "presented": "8742604c28c90bd7daf2f6e0a909a87b4d2a2d4176f0d4fa5fb6d4bd1e1ff186"
+            },
+            "train-1-0-receiver-path0-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 0.49716949462890625,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 7,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "691c75596687b1f17d21fa0ea387798d2fcf9b9743c8ba52d2a21b0032b70bc3",
+              "score": "1ba16f014c0231137637cd995aa0afa5fbf95dd3e4d9b35e3a460f4d0655246b",
+              "presented": "8742604c28c90bd7daf2f6e0a909a87b4d2a2d4176f0d4fa5fb6d4bd1e1ff186"
+            },
+            "train-1-0-receiver-path1-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 4171,
+              "first_rank": 2,
+              "first_margin": -0.4971504211425781,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 8,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "ea602437a3dd44a715bc857b779cdd48047bbec477e525ca83154964656ee0bd",
+              "score": "b876cccf10e0b19449e6a0f58418e79cce53e88fe13b8d25947c44657e9f6219",
+              "presented": "8742604c28c90bd7daf2f6e0a909a87b4d2a2d4176f0d4fa5fb6d4bd1e1ff186"
+            },
+            "train-1-0-receiver-path1-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 4171,
+              "first_rank": 2,
+              "first_margin": -0.4971504211425781,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 8,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "ea602437a3dd44a715bc857b779cdd48047bbec477e525ca83154964656ee0bd",
+              "score": "b876cccf10e0b19449e6a0f58418e79cce53e88fe13b8d25947c44657e9f6219",
+              "presented": "8742604c28c90bd7daf2f6e0a909a87b4d2a2d4176f0d4fa5fb6d4bd1e1ff186"
+            },
+            "train-1-1-giver-path0-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 0.32929229736328125,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 9,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "b1bfce0dccc3dd32c7e92a255f69845001490c2dc056a7bdf60dcbb19cc7d606",
+              "score": "4e381a7649993e8d5b3db3ac515a0712c83e5c71266eb99f62a8b96ebbbae47d",
+              "presented": "8bf62475bbabb697b6e1dafbe27d06b069687578291133344a94be3d49cae542"
+            },
+            "train-1-1-giver-path0-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 0.32929229736328125,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 9,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "b1bfce0dccc3dd32c7e92a255f69845001490c2dc056a7bdf60dcbb19cc7d606",
+              "score": "4e381a7649993e8d5b3db3ac515a0712c83e5c71266eb99f62a8b96ebbbae47d",
+              "presented": "8bf62475bbabb697b6e1dafbe27d06b069687578291133344a94be3d49cae542"
+            },
+            "train-1-1-giver-path1-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 11398,
+              "first_rank": 3,
+              "first_margin": -0.33678627014160156,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 10,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "61c5f52f6a879509d364f3fdd1ca129302d6b130e4dd76302e6583be66d08bee",
+              "score": "dbb0e5790beabbbe3d44d0a0bb892ade0eb006ae9d5cd6d741f32c92bcbbbd40",
+              "presented": "8bf62475bbabb697b6e1dafbe27d06b069687578291133344a94be3d49cae542"
+            },
+            "train-1-1-giver-path1-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 11398,
+              "first_rank": 3,
+              "first_margin": -0.33678627014160156,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 10,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "61c5f52f6a879509d364f3fdd1ca129302d6b130e4dd76302e6583be66d08bee",
+              "score": "dbb0e5790beabbbe3d44d0a0bb892ade0eb006ae9d5cd6d741f32c92bcbbbd40",
+              "presented": "8bf62475bbabb697b6e1dafbe27d06b069687578291133344a94be3d49cae542"
+            },
+            "train-1-1-receiver-path0-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 4171,
+              "first_rank": 2,
+              "first_margin": -0.1078042984008789,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 11,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "735d359fd72f941775c7355cd3412f63287a811d09a1e98bb8a98af2e48b1434",
+              "score": "b6ef6ec502fd35646aacabb3445630b75910580aad089349e6491ce1a8dc6315",
+              "presented": "864c85ba95086ddd1c2eb3c57ec1b6a1e9902b51ae1fb26d5ef38fdc86e35adb"
+            },
+            "train-1-1-receiver-path0-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 4171,
+              "first_rank": 2,
+              "first_margin": -0.1078042984008789,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 11,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "735d359fd72f941775c7355cd3412f63287a811d09a1e98bb8a98af2e48b1434",
+              "score": "b6ef6ec502fd35646aacabb3445630b75910580aad089349e6491ce1a8dc6315",
+              "presented": "864c85ba95086ddd1c2eb3c57ec1b6a1e9902b51ae1fb26d5ef38fdc86e35adb"
+            },
+            "train-1-1-receiver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 0.1078033447265625,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 12,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "2ada977f6a64b5aded75d956eb123ef2ef6d0aaa14c9d0bd9975e601dbd278bb",
+              "score": "f978afe460166104d1d941fc3e94aac5275cf80a8e40f9182a16cc33d6121c40",
+              "presented": "864c85ba95086ddd1c2eb3c57ec1b6a1e9902b51ae1fb26d5ef38fdc86e35adb"
+            },
+            "train-1-1-receiver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 0.1078033447265625,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 12,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "2ada977f6a64b5aded75d956eb123ef2ef6d0aaa14c9d0bd9975e601dbd278bb",
+              "score": "f978afe460166104d1d941fc3e94aac5275cf80a8e40f9182a16cc33d6121c40",
+              "presented": "864c85ba95086ddd1c2eb3c57ec1b6a1e9902b51ae1fb26d5ef38fdc86e35adb"
+            }
+          }
+        },
+        "heldout": {
+          "count": 16,
+          "exact": 7,
+          "first_correct": 7,
+          "first_eventful": 16,
+          "learned_eos": 16,
+          "authority": 16,
+          "unique_trace": 16,
+          "applied": 0,
+          "joint_path_pairs": 0,
+          "path_pairs": 8,
+          "distinct_presented_pairs": 3,
+          "distinct_eventful_feature_pairs": 8,
+          "same_selected_row_pairs": 0,
+          "newly_exact_eventful_wrong": 7,
+          "cases": {
+            "heldout-0-0-giver-path0-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 50256,
+              "first_rank": 3,
+              "first_margin": -0.2772645950317383,
+              "learned_eos": true,
+              "ticks": 5,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique"
+              ],
+              "row": 13,
+              "applied": 0,
+              "decisions": [
+                50256
+              ],
+              "feature": "c80c12e590245162161e9a3b8111c932730c68438e6848aec91b2c5a8d6e111c",
+              "score": "7abe68f77337a6e03b84c0b3715657e277c96cffc151f3fb9f583840beef7dd1",
+              "presented": "196a234e6e87edce7e8085358fdb8ee83ce04f18f93ceb2ffe0ace1d89e669e2"
+            },
+            "heldout-0-0-giver-path1-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 50256,
+              "first_rank": 2,
+              "first_margin": -0.22979068756103516,
+              "learned_eos": true,
+              "ticks": 5,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique"
+              ],
+              "row": 14,
+              "applied": 0,
+              "decisions": [
+                50256
+              ],
+              "feature": "1fd040c57dd34565e95ab42c18ccda1f5d5166fba11ac013d1e75f7be38102fe",
+              "score": "4ed9966713b7950a8a4a7477ffa788d837c595e92cd048554f11f1adeaf6bb31",
+              "presented": "ce9bef9a1d8847d94732dcdd61c6727025e7b89198cc73351b887966c8fd46c3"
+            },
+            "heldout-0-0-receiver-path0-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 2266,
+              "first_rank": 2,
+              "first_margin": -0.07606220245361328,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 15,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "15a8c605b51e3edb7768df248ca66aa39d76f663a238696cb4b9c9bb73b29bfb",
+              "score": "942af96725a490710002c7e52c429072bf5fe7b08e1194a350451e9ab7cfd3c9",
+              "presented": "68afd4921fd55b3799889eb1b1d1a5b6fed7e811ff366de6c3351dfd330703b7"
+            },
+            "heldout-0-0-receiver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 0.32756710052490234,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 0,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "b0a0225b9d5a4bd73afbe27b9cb18aba83bc8601bc968bb34524dd2539fb58a2",
+              "score": "b2fc219f664e9d06415d7c57971d12017a115b9aa9894a383668a11e966df631",
+              "presented": "8f104325af5ac9354b597558adb387d116c7d4ca70eada66928257723794fce8"
+            },
+            "heldout-0-1-giver-path0-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 4077,
+              "first_rank": 2,
+              "first_margin": -0.6595363616943359,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 1,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "be26704936c89db96ed65184105b4736ac2ff3353d2eee1715ea0378d566ba56",
+              "score": "2b5efe7aadd4da24e344079aa923eaefa6a1b7a8d92820b289af8f0fe629e7d1",
+              "presented": "b1f403b939a22d6663b2dc6b724f8d794aa7004f66f034a10bf70bdd52e74127"
+            },
+            "heldout-0-1-giver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 0.6595354080200195,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 2,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "6e050b063a9c9f68d72b066ee77cc192e37f2380417ac01ed1196e776ddde24f",
+              "score": "64e3854a084188cf2534366d0934be5db1bb5b4fe88e118c1a499263f115040a",
+              "presented": "b1f403b939a22d6663b2dc6b724f8d794aa7004f66f034a10bf70bdd52e74127"
+            },
+            "heldout-0-1-receiver-path0-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 11398,
+              "first_rank": 2,
+              "first_margin": -0.2384176254272461,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 3,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "3b9f582ede67a9cb9dcc680310bc405e53b22974abb5527fa08b4228b276581f",
+              "score": "214600f1dbc5a0acecbc7bc3c637a19f78ae48a02050884ca655028624c97bef",
+              "presented": "369771fa6c71b27e9b58c6a4d20af7250394d336cbe813a2246790e8f2139974"
+            },
+            "heldout-0-1-receiver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 0.2383747100830078,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 4,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "25469de4ed3d301f5eb2bd471ef1ce4d845edea882e34c7f7d66088d338f0be4",
+              "score": "6494ee692da3021cf302582c7e049a20950fe12a6e664ed2a595c9f1deb6bd8e",
+              "presented": "369771fa6c71b27e9b58c6a4d20af7250394d336cbe813a2246790e8f2139974"
+            },
+            "heldout-1-0-giver-path0-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 11398,
+              "first_rank": 2,
+              "first_margin": -0.6490678787231445,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 5,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "82a7be2c218bfb428fd42b7a830d611ab460228ab48327d6d4f51258407f096b",
+              "score": "b55eb1e3f39a331370758334a82a169b4001426fe02ed7d8945f4f246183db0c",
+              "presented": "b13bf1bc9d68e6db711a4fba560e93735f968760e3b93fba423cbfbd94e6ef21"
+            },
+            "heldout-1-0-giver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 0.6319169998168945,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 6,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "991192d30fe6bc2cdc4464740e708daa222d5c7fdf08d496f99b99cb2bc7fd0f",
+              "score": "914c3dba745b2fef0cd864963bcab0f415f482e19021378ca6e66ee7997f0b41",
+              "presented": "4a08a023514f256e01de9a6772bcc7c4f15625833a4a638fab6751ae41c8ce6f"
+            },
+            "heldout-1-0-receiver-path0-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 0.49716949462890625,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 7,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "691c75596687b1f17d21fa0ea387798d2fcf9b9743c8ba52d2a21b0032b70bc3",
+              "score": "1ba16f014c0231137637cd995aa0afa5fbf95dd3e4d9b35e3a460f4d0655246b",
+              "presented": "8742604c28c90bd7daf2f6e0a909a87b4d2a2d4176f0d4fa5fb6d4bd1e1ff186"
+            },
+            "heldout-1-0-receiver-path1-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 4171,
+              "first_rank": 2,
+              "first_margin": -0.4971504211425781,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 8,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "ea602437a3dd44a715bc857b779cdd48047bbec477e525ca83154964656ee0bd",
+              "score": "b876cccf10e0b19449e6a0f58418e79cce53e88fe13b8d25947c44657e9f6219",
+              "presented": "8742604c28c90bd7daf2f6e0a909a87b4d2a2d4176f0d4fa5fb6d4bd1e1ff186"
+            },
+            "heldout-1-1-giver-path0-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 0.32929229736328125,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 9,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "b1bfce0dccc3dd32c7e92a255f69845001490c2dc056a7bdf60dcbb19cc7d606",
+              "score": "4e381a7649993e8d5b3db3ac515a0712c83e5c71266eb99f62a8b96ebbbae47d",
+              "presented": "8bf62475bbabb697b6e1dafbe27d06b069687578291133344a94be3d49cae542"
+            },
+            "heldout-1-1-giver-path1-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 11398,
+              "first_rank": 3,
+              "first_margin": -0.33678627014160156,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 10,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "61c5f52f6a879509d364f3fdd1ca129302d6b130e4dd76302e6583be66d08bee",
+              "score": "dbb0e5790beabbbe3d44d0a0bb892ade0eb006ae9d5cd6d741f32c92bcbbbd40",
+              "presented": "8bf62475bbabb697b6e1dafbe27d06b069687578291133344a94be3d49cae542"
+            },
+            "heldout-1-1-receiver-path0-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 4171,
+              "first_rank": 2,
+              "first_margin": -0.1078042984008789,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 11,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "735d359fd72f941775c7355cd3412f63287a811d09a1e98bb8a98af2e48b1434",
+              "score": "b6ef6ec502fd35646aacabb3445630b75910580aad089349e6491ce1a8dc6315",
+              "presented": "864c85ba95086ddd1c2eb3c57ec1b6a1e9902b51ae1fb26d5ef38fdc86e35adb"
+            },
+            "heldout-1-1-receiver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 0.1078033447265625,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 12,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "2ada977f6a64b5aded75d956eb123ef2ef6d0aaa14c9d0bd9975e601dbd278bb",
+              "score": "f978afe460166104d1d941fc3e94aac5275cf80a8e40f9182a16cc33d6121c40",
+              "presented": "864c85ba95086ddd1c2eb3c57ec1b6a1e9902b51ae1fb26d5ef38fdc86e35adb"
+            }
+          }
+        }
+      },
+      "negative": {
+        "unlearned-path": {
+          "exact": null,
+          "first_eventful": true,
+          "first_correct": false,
+          "first_winner": 50256,
+          "first_rank": null,
+          "first_margin": null,
+          "learned_eos": true,
+          "ticks": 6,
+          "authority": false,
+          "unique_trace": false,
+          "trace_statuses": [
+            "no_authority"
+          ],
+          "row": null,
+          "applied": 0,
+          "decisions": [
+            50256
+          ],
+          "feature": "fbd0d84c4587ee36ed2246c95efda5604e1a2b6b8dd1dde01d1c5085e744c948",
+          "score": "814677cc3a9c6b978d335633afe47ffec06cc30a2f34ac08bf8ffc63e798c7d1",
+          "presented": "a19c288876c151c789f9a18f88615d5295a750e7e54c583b7d17e7444d87d40e"
+        },
+        "unknown-person": {
+          "exact": null,
+          "first_eventful": true,
+          "first_correct": false,
+          "first_winner": 50256,
+          "first_rank": null,
+          "first_margin": null,
+          "learned_eos": true,
+          "ticks": 6,
+          "authority": false,
+          "unique_trace": false,
+          "trace_statuses": [
+            "no_authority"
+          ],
+          "row": null,
+          "applied": 0,
+          "decisions": [
+            50256
+          ],
+          "feature": "39de06052873daee4b46d5d4446c8199312089a98a3e93d12cbb6654321633d5",
+          "score": "e88b524394cfdec1865068cc38ce7c7597e817789b9571ef1b902acff3c3c6a4",
+          "presented": "eb3c69cf0016025534cee32e49192bebd4e66a56982e0aa543fad0af9c632bb4"
+        },
+        "ambiguous-giver": {
+          "exact": null,
+          "first_eventful": true,
+          "first_correct": false,
+          "first_winner": 50256,
+          "first_rank": null,
+          "first_margin": null,
+          "learned_eos": true,
+          "ticks": 6,
+          "authority": false,
+          "unique_trace": false,
+          "trace_statuses": [
+            "no_authority"
+          ],
+          "row": null,
+          "applied": 0,
+          "decisions": [
+            50256
+          ],
+          "feature": "1a041d1e4b8160fa9bc5a69a031ca50131c18b41626f331e0d97d40e7e06ef93",
+          "score": "fef2a770f0435a43b4b4664c50b079df0b06e95501be732a01ec5d4b7f610c47",
+          "presented": "cec7d967f0ee4a9e286650541f291d10ae7312ec4a6520bfa932d1dadadcb3ee"
+        },
+        "heldout-0-0-giver-path0-2": {
+          "exact": false,
+          "first_eventful": true,
+          "first_correct": false,
+          "first_winner": 50256,
+          "first_rank": 5,
+          "first_margin": -1.993891716003418,
+          "learned_eos": true,
+          "ticks": 6,
+          "authority": false,
+          "unique_trace": false,
+          "trace_statuses": [
+            "no_authority"
+          ],
+          "row": null,
+          "applied": 0,
+          "decisions": [
+            50256
+          ],
+          "feature": "45ec07ac3d8a5a7d56baabf3b3fade326324b2914d2b747fb5f0603be6b72230",
+          "score": "90b35fb718018df88b9838401edda461b0e8b4ad16c84ca00fdba09a96b0344b",
+          "presented": "0f6932af0cca56f6967d62a3397b21e203f34573e71d574f4c7f06d9198907cb"
+        }
+      }
+    },
+    "position": {
+      "status": "COMPLETE",
+      "anchor": "635abb7dd4600f6a68f4931eb1bb7e3ead78062fe1e7d6edec827fa49e7f26ec",
+      "raw_sha256": "62323bca6a72ba7e5b0ea528a1af8f03500b4bcb95c9425cc7b0bd73f893c191",
+      "terminal": {
+        "B_started": false,
+        "clock": 960,
+        "final_owner": "91a163935c5fb9ae90738c0d128ba9da3ed0e977b073a6b38b7756c5cfe26c15",
+        "heldout_exact": 15,
+        "keys": 16,
+        "mode": "position",
+        "release_permitted": false,
+        "rss_kib": 828396,
+        "seed": 3097,
+        "source_rows": 16,
+        "stage": "terminal",
+        "status": "COMPLETE",
+        "strict_A24": false,
+        "train_exact": 30,
+        "wall_s": 660.7907811699988
+      },
+      "train_ticks": 960,
+      "teacher_positions": 192,
+      "scored_updates": 182,
+      "path_operators": {
+        "note_transfer_v1|route:filed/sealed/stamped": [
+          "c5bc384dedb36c3673565d227624436baf1030d197a1c0aa0e79ca3e78a6fe62"
+        ],
+        "note_transfer_v1|route:stamped/filed/sealed": [
+          "2b2940b03493b08d7c08e95f74307efb3a35620d1101658534c04b3ceb99864a"
+        ]
+      },
+      "writes": {
+        "APPEND": 16,
+        "MERGE": 80
+      },
+      "trace_status": {
+        "unique": 96
+      },
+      "source_keys": {
+        "0": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "receiver",
+          "person",
+          "Emma"
+        ],
+        "1": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "giver",
+          "person",
+          "Emma"
+        ],
+        "2": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "giver",
+          "person",
+          "Emma"
+        ],
+        "3": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "receiver",
+          "person",
+          "Jack"
+        ],
+        "4": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "receiver",
+          "person",
+          "Jack"
+        ],
+        "5": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "giver",
+          "person",
+          "Noah"
+        ],
+        "6": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "giver",
+          "person",
+          "Noah"
+        ],
+        "7": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "receiver",
+          "person",
+          "Lucy"
+        ],
+        "8": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "receiver",
+          "person",
+          "Lucy"
+        ],
+        "9": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "giver",
+          "person",
+          "Lucy"
+        ],
+        "10": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "giver",
+          "person",
+          "Lucy"
+        ],
+        "11": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "receiver",
+          "person",
+          "Noah"
+        ],
+        "12": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "receiver",
+          "person",
+          "Noah"
+        ],
+        "13": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "giver",
+          "person",
+          "Jack"
+        ],
+        "14": [
+          "note_transfer_v1|route:filed/sealed/stamped",
+          "giver",
+          "person",
+          "Jack"
+        ],
+        "15": [
+          "note_transfer_v1|route:stamped/filed/sealed",
+          "receiver",
+          "person",
+          "Emma"
+        ]
+      },
+      "eval_ticks": 517,
+      "free": 68,
+      "results": {
+        "train": {
+          "count": 32,
+          "exact": 30,
+          "first_correct": 30,
+          "first_eventful": 32,
+          "learned_eos": 32,
+          "authority": 32,
+          "unique_trace": 32,
+          "applied": 0,
+          "joint_path_pairs": 14,
+          "path_pairs": 16,
+          "distinct_presented_pairs": 16,
+          "distinct_eventful_feature_pairs": 16,
+          "same_selected_row_pairs": 0,
+          "newly_exact_eventful_wrong": 0,
+          "cases": {
+            "train-0-0-giver-path0-0": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 50256,
+              "first_rank": 2,
+              "first_margin": -0.5589599609375,
+              "learned_eos": true,
+              "ticks": 5,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique"
+              ],
+              "row": 13,
+              "applied": 0,
+              "decisions": [
+                50256
+              ],
+              "feature": "fa8900a5fee0f2480ab45a7ae367d2a49b197dab1cb27b88943cd0570c33f50d",
+              "score": "b83a71ff1c9775056321a1e8216c6b163f4685a7bcbe95d0935787d6441f542b",
+              "presented": "be49486a4b920f6ff1cefd2f770f59e0119a71392c94b20c95906983756a956c"
+            },
+            "train-0-0-giver-path0-1": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 50256,
+              "first_rank": 2,
+              "first_margin": -0.5589599609375,
+              "learned_eos": true,
+              "ticks": 5,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique"
+              ],
+              "row": 13,
+              "applied": 0,
+              "decisions": [
+                50256
+              ],
+              "feature": "fa8900a5fee0f2480ab45a7ae367d2a49b197dab1cb27b88943cd0570c33f50d",
+              "score": "b83a71ff1c9775056321a1e8216c6b163f4685a7bcbe95d0935787d6441f542b",
+              "presented": "be49486a4b920f6ff1cefd2f770f59e0119a71392c94b20c95906983756a956c"
+            },
+            "train-0-0-giver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 2.5627355575561523,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 14,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "ed55240d77e4edc7df30e799486cfb930ddd0eb8a85e3a3c19ff068af7d9c51f",
+              "score": "6798f0eb4611fbb74224d645712f34f29138a0e2142eff5a894e35f77bfbeb79",
+              "presented": "d6d29b738ceb43050500406ba89dde25619dcbcee973a31292357d7a43e19c8f"
+            },
+            "train-0-0-giver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 2.5627355575561523,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 14,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "ed55240d77e4edc7df30e799486cfb930ddd0eb8a85e3a3c19ff068af7d9c51f",
+              "score": "6798f0eb4611fbb74224d645712f34f29138a0e2142eff5a894e35f77bfbeb79",
+              "presented": "d6d29b738ceb43050500406ba89dde25619dcbcee973a31292357d7a43e19c8f"
+            },
+            "train-0-0-receiver-path0-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.9090557098388672,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 15,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "b2a930e2c5d5c1cdedbba8097989c175f448e9a7713a013d18ba0fd301bfeadc",
+              "score": "4e3d7f033115a7631d36bb880964f76c825c225d690fda1f8fec5d2dc118cf9e",
+              "presented": "ec7e6b4dc774499af6c1c84065922250a0a9196b891417e77dca4c30ec7e9c2f"
+            },
+            "train-0-0-receiver-path0-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.9090557098388672,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 15,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "b2a930e2c5d5c1cdedbba8097989c175f448e9a7713a013d18ba0fd301bfeadc",
+              "score": "4e3d7f033115a7631d36bb880964f76c825c225d690fda1f8fec5d2dc118cf9e",
+              "presented": "ec7e6b4dc774499af6c1c84065922250a0a9196b891417e77dca4c30ec7e9c2f"
+            },
+            "train-0-0-receiver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 1.1874217987060547,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 0,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "ea020afec15f41d2c63215df6c83648ac8ef2a28b853790b8fd0b1ea670fb531",
+              "score": "e4c6fb85aabfd5dd2cc1e937d6044dfa007b9ec43ab088b7009e59ae6df0692d",
+              "presented": "c94534a9247321fbf214016af8ceab4b45076175c480b8828aa79b479b09c28b"
+            },
+            "train-0-0-receiver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 1.1874217987060547,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 0,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "ea020afec15f41d2c63215df6c83648ac8ef2a28b853790b8fd0b1ea670fb531",
+              "score": "e4c6fb85aabfd5dd2cc1e937d6044dfa007b9ec43ab088b7009e59ae6df0692d",
+              "presented": "c94534a9247321fbf214016af8ceab4b45076175c480b8828aa79b479b09c28b"
+            },
+            "train-0-1-giver-path0-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 1.910710334777832,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 1,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "93c1782e127b818578b075f6d72cc05aec44c91d1708f032147300908a2eeb57",
+              "score": "db612b8897d218c06c82393bdb1d9ba164773687357bf67fae2e62609b709d67",
+              "presented": "3d91ad0e1ef2db4da762c39d8427da72977c4ff25cccbe3839951fb8e2d289b0"
+            },
+            "train-0-1-giver-path0-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 1.910710334777832,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 1,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "93c1782e127b818578b075f6d72cc05aec44c91d1708f032147300908a2eeb57",
+              "score": "db612b8897d218c06c82393bdb1d9ba164773687357bf67fae2e62609b709d67",
+              "presented": "3d91ad0e1ef2db4da762c39d8427da72977c4ff25cccbe3839951fb8e2d289b0"
+            },
+            "train-0-1-giver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 2.3903684616088867,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 2,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "40b11df60a75cf500a89cb42bdd3bb17f72ba44e2ac016c53d129be48a4edafe",
+              "score": "44bb3174e8c24823dc5031b9a8c9b3d90e682dbbf7640d0de996b65f0e992c98",
+              "presented": "0492fbcee814fbda553071d9d568b27a0030f9c6a0d3a403291281ab52abaa7c"
+            },
+            "train-0-1-giver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 2.3903684616088867,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 2,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "40b11df60a75cf500a89cb42bdd3bb17f72ba44e2ac016c53d129be48a4edafe",
+              "score": "44bb3174e8c24823dc5031b9a8c9b3d90e682dbbf7640d0de996b65f0e992c98",
+              "presented": "0492fbcee814fbda553071d9d568b27a0030f9c6a0d3a403291281ab52abaa7c"
+            },
+            "train-0-1-receiver-path0-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 0.7147359848022461,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 3,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "03141220903c4caf98ad8984f61945d54060cdf5babdd903632cf7fd03f68e48",
+              "score": "b0c8782750373c44577fe0327c49083921c0c7a02f8d720ec98ac5a022003bc4",
+              "presented": "3dfa052285f078a45cff3510e9631b2c1543b57a8b73460e15466ef96a50cdb1"
+            },
+            "train-0-1-receiver-path0-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 0.7147359848022461,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 3,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "03141220903c4caf98ad8984f61945d54060cdf5babdd903632cf7fd03f68e48",
+              "score": "b0c8782750373c44577fe0327c49083921c0c7a02f8d720ec98ac5a022003bc4",
+              "presented": "3dfa052285f078a45cff3510e9631b2c1543b57a8b73460e15466ef96a50cdb1"
+            },
+            "train-0-1-receiver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.3677453994750977,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 4,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "dc2c3b5881f2bd30225514e10c709317a1e2f7bdd3eb20ef7c730f441e55b482",
+              "score": "1d8bceaf394a7845903c02836b6dc7d045694eb18fba54b3848929002b461fa4",
+              "presented": "0662613ecd26dac2a1fa34dffeb26f0b8b55d022ba9d9638176d7c2d4c295a77"
+            },
+            "train-0-1-receiver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.3677453994750977,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 4,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "dc2c3b5881f2bd30225514e10c709317a1e2f7bdd3eb20ef7c730f441e55b482",
+              "score": "1d8bceaf394a7845903c02836b6dc7d045694eb18fba54b3848929002b461fa4",
+              "presented": "0662613ecd26dac2a1fa34dffeb26f0b8b55d022ba9d9638176d7c2d4c295a77"
+            },
+            "train-1-0-giver-path0-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 1.372828483581543,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 5,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "6c383184271d85629134bcb68a99db5b76fe6742c6a5a3bd164efe08771c2b94",
+              "score": "a0b236330555990cd5b1e4a32b6d990b5710807c5a24196906aa8ec1f4fc9fd9",
+              "presented": "6f76f972c1a2f510f288c26f2e2e6dedfc5b4efee27f8f908e0794f70fa80836"
+            },
+            "train-1-0-giver-path0-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 1.372828483581543,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 5,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "6c383184271d85629134bcb68a99db5b76fe6742c6a5a3bd164efe08771c2b94",
+              "score": "a0b236330555990cd5b1e4a32b6d990b5710807c5a24196906aa8ec1f4fc9fd9",
+              "presented": "6f76f972c1a2f510f288c26f2e2e6dedfc5b4efee27f8f908e0794f70fa80836"
+            },
+            "train-1-0-giver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.419816017150879,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 6,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "44d972efae960fb4471550e42eebb48bf897be838c718fa90e95a108d784cdb0",
+              "score": "701385d4f4f63bffdc380acbc1a3c9a58d27e4b2ab2f40820e9acc77b92a5541",
+              "presented": "f20ff1984e61478a5fe307757f2ec8531fd25bbb2634aa4f534b0d339c7c243e"
+            },
+            "train-1-0-giver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.419816017150879,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 6,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "44d972efae960fb4471550e42eebb48bf897be838c718fa90e95a108d784cdb0",
+              "score": "701385d4f4f63bffdc380acbc1a3c9a58d27e4b2ab2f40820e9acc77b92a5541",
+              "presented": "f20ff1984e61478a5fe307757f2ec8531fd25bbb2634aa4f534b0d339c7c243e"
+            },
+            "train-1-0-receiver-path0-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 1.080458641052246,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 7,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "dd83de25e884f98aa55c2fc063a838b65d0a99a3779e2a1224aa093bdac7204f",
+              "score": "f6ab4875d18f13a609a6ba947ca3ea03751a1f52c5c6b9502d6a7a2450c461eb",
+              "presented": "e616133aca0dac61c308605fa1a9b19bab0d7327b03b33e666109456990aeafd"
+            },
+            "train-1-0-receiver-path0-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 1.080458641052246,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 7,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "dd83de25e884f98aa55c2fc063a838b65d0a99a3779e2a1224aa093bdac7204f",
+              "score": "f6ab4875d18f13a609a6ba947ca3ea03751a1f52c5c6b9502d6a7a2450c461eb",
+              "presented": "e616133aca0dac61c308605fa1a9b19bab0d7327b03b33e666109456990aeafd"
+            },
+            "train-1-0-receiver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 1.027613639831543,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 8,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "a057d2e7826dc852a0ff68d913ec3d37e7eadf4891227688e82b196079a3a2fd",
+              "score": "d270e14f9296cd5205aa7df5cce934950c769061e5216821bcfcb68a2c090eda",
+              "presented": "c3003f7988b5173c880c001dfd61b9d76bd3065985e1b66f5e9278d00dfeab4c"
+            },
+            "train-1-0-receiver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 1.027613639831543,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 8,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "a057d2e7826dc852a0ff68d913ec3d37e7eadf4891227688e82b196079a3a2fd",
+              "score": "d270e14f9296cd5205aa7df5cce934950c769061e5216821bcfcb68a2c090eda",
+              "presented": "c3003f7988b5173c880c001dfd61b9d76bd3065985e1b66f5e9278d00dfeab4c"
+            },
+            "train-1-1-giver-path0-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.617300033569336,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 9,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "1b002d4329c5277ecadf87e3da94ef9e080bd2b46dc7e8e04a98273c10f861ff",
+              "score": "87b597032211ba73d598de537bcfc27cda513beebfa625ae3530e4d98dadcada",
+              "presented": "f1429062d3ce4aed0e96739923daaa222cbccf1758d5a520d8655f9f28fc6bcf"
+            },
+            "train-1-1-giver-path0-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.617300033569336,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 9,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "1b002d4329c5277ecadf87e3da94ef9e080bd2b46dc7e8e04a98273c10f861ff",
+              "score": "87b597032211ba73d598de537bcfc27cda513beebfa625ae3530e4d98dadcada",
+              "presented": "f1429062d3ce4aed0e96739923daaa222cbccf1758d5a520d8655f9f28fc6bcf"
+            },
+            "train-1-1-giver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 0.2947092056274414,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 10,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "92a24cb189b67d9e9674b9de392d99a3ee3fccd1e12547546e1de79d5c83eba3",
+              "score": "a55dae544d5d1ced71b34ce5bb47f2042cb45df7bcdf4e3bc8815ca109d927d7",
+              "presented": "78071ee00a9f51f52d779098e2a97262a2d5e0fc7811e53736107b6a59f1344e"
+            },
+            "train-1-1-giver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 0.2947092056274414,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 10,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "92a24cb189b67d9e9674b9de392d99a3ee3fccd1e12547546e1de79d5c83eba3",
+              "score": "a55dae544d5d1ced71b34ce5bb47f2042cb45df7bcdf4e3bc8815ca109d927d7",
+              "presented": "78071ee00a9f51f52d779098e2a97262a2d5e0fc7811e53736107b6a59f1344e"
+            },
+            "train-1-1-receiver-path0-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 1.541975975036621,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 11,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "486862783aa5bd41c9bbaa51207f04ca21ff2a4cadb97ba348f7ebac71d3367c",
+              "score": "f7fca3b67f5cf5edb728dcd60ed22af724036043f940d2c16a1b41093766340e",
+              "presented": "b296fbadbf9ac655e1134e15126745eb5cf9042961bbcdd6b51aaf20c02042f9"
+            },
+            "train-1-1-receiver-path0-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 1.541975975036621,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 11,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "486862783aa5bd41c9bbaa51207f04ca21ff2a4cadb97ba348f7ebac71d3367c",
+              "score": "f7fca3b67f5cf5edb728dcd60ed22af724036043f940d2c16a1b41093766340e",
+              "presented": "b296fbadbf9ac655e1134e15126745eb5cf9042961bbcdd6b51aaf20c02042f9"
+            },
+            "train-1-1-receiver-path1-0": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 0.6835699081420898,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 12,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "d9f2bc9d292bc3c3d54383dde73b7c33efdfdc0f5b70b69754131498af77321b",
+              "score": "aab428002bf2ec2e7ae7e0c96619dea5fe9cedec49e74fb76e44d8ef127f45ab",
+              "presented": "40a1572d763da7c130e6d664d009fb130d4e63fb24c01cc5363c3e59a2918429"
+            },
+            "train-1-1-receiver-path1-1": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 0.6835699081420898,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 12,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "d9f2bc9d292bc3c3d54383dde73b7c33efdfdc0f5b70b69754131498af77321b",
+              "score": "aab428002bf2ec2e7ae7e0c96619dea5fe9cedec49e74fb76e44d8ef127f45ab",
+              "presented": "40a1572d763da7c130e6d664d009fb130d4e63fb24c01cc5363c3e59a2918429"
+            }
+          }
+        },
+        "heldout": {
+          "count": 16,
+          "exact": 15,
+          "first_correct": 15,
+          "first_eventful": 16,
+          "learned_eos": 16,
+          "authority": 16,
+          "unique_trace": 16,
+          "applied": 0,
+          "joint_path_pairs": 7,
+          "path_pairs": 8,
+          "distinct_presented_pairs": 8,
+          "distinct_eventful_feature_pairs": 8,
+          "same_selected_row_pairs": 0,
+          "newly_exact_eventful_wrong": 15,
+          "cases": {
+            "heldout-0-0-giver-path0-2": {
+              "exact": false,
+              "first_eventful": true,
+              "first_correct": false,
+              "first_winner": 50256,
+              "first_rank": 2,
+              "first_margin": -0.5589599609375,
+              "learned_eos": true,
+              "ticks": 5,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique"
+              ],
+              "row": 13,
+              "applied": 0,
+              "decisions": [
+                50256
+              ],
+              "feature": "fa8900a5fee0f2480ab45a7ae367d2a49b197dab1cb27b88943cd0570c33f50d",
+              "score": "b83a71ff1c9775056321a1e8216c6b163f4685a7bcbe95d0935787d6441f542b",
+              "presented": "be49486a4b920f6ff1cefd2f770f59e0119a71392c94b20c95906983756a956c"
+            },
+            "heldout-0-0-giver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 2.5627355575561523,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 14,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "ed55240d77e4edc7df30e799486cfb930ddd0eb8a85e3a3c19ff068af7d9c51f",
+              "score": "6798f0eb4611fbb74224d645712f34f29138a0e2142eff5a894e35f77bfbeb79",
+              "presented": "d6d29b738ceb43050500406ba89dde25619dcbcee973a31292357d7a43e19c8f"
+            },
+            "heldout-0-0-receiver-path0-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.9090557098388672,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 15,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "b2a930e2c5d5c1cdedbba8097989c175f448e9a7713a013d18ba0fd301bfeadc",
+              "score": "4e3d7f033115a7631d36bb880964f76c825c225d690fda1f8fec5d2dc118cf9e",
+              "presented": "ec7e6b4dc774499af6c1c84065922250a0a9196b891417e77dca4c30ec7e9c2f"
+            },
+            "heldout-0-0-receiver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 1.1874217987060547,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 0,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "ea020afec15f41d2c63215df6c83648ac8ef2a28b853790b8fd0b1ea670fb531",
+              "score": "e4c6fb85aabfd5dd2cc1e937d6044dfa007b9ec43ab088b7009e59ae6df0692d",
+              "presented": "c94534a9247321fbf214016af8ceab4b45076175c480b8828aa79b479b09c28b"
+            },
+            "heldout-0-1-giver-path0-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 1.910710334777832,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 1,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "93c1782e127b818578b075f6d72cc05aec44c91d1708f032147300908a2eeb57",
+              "score": "db612b8897d218c06c82393bdb1d9ba164773687357bf67fae2e62609b709d67",
+              "presented": "3d91ad0e1ef2db4da762c39d8427da72977c4ff25cccbe3839951fb8e2d289b0"
+            },
+            "heldout-0-1-giver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 2.3903684616088867,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 2,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "40b11df60a75cf500a89cb42bdd3bb17f72ba44e2ac016c53d129be48a4edafe",
+              "score": "44bb3174e8c24823dc5031b9a8c9b3d90e682dbbf7640d0de996b65f0e992c98",
+              "presented": "0492fbcee814fbda553071d9d568b27a0030f9c6a0d3a403291281ab52abaa7c"
+            },
+            "heldout-0-1-receiver-path0-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 0.7147359848022461,
+              "learned_eos": true,
+              "ticks": 10,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 3,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "03141220903c4caf98ad8984f61945d54060cdf5babdd903632cf7fd03f68e48",
+              "score": "b0c8782750373c44577fe0327c49083921c0c7a02f8d720ec98ac5a022003bc4",
+              "presented": "3dfa052285f078a45cff3510e9631b2c1543b57a8b73460e15466ef96a50cdb1"
+            },
+            "heldout-0-1-receiver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.3677453994750977,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 4,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "dc2c3b5881f2bd30225514e10c709317a1e2f7bdd3eb20ef7c730f441e55b482",
+              "score": "1d8bceaf394a7845903c02836b6dc7d045694eb18fba54b3848929002b461fa4",
+              "presented": "0662613ecd26dac2a1fa34dffeb26f0b8b55d022ba9d9638176d7c2d4c295a77"
+            },
+            "heldout-1-0-giver-path0-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 1.372828483581543,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 5,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "6c383184271d85629134bcb68a99db5b76fe6742c6a5a3bd164efe08771c2b94",
+              "score": "a0b236330555990cd5b1e4a32b6d990b5710807c5a24196906aa8ec1f4fc9fd9",
+              "presented": "6f76f972c1a2f510f288c26f2e2e6dedfc5b4efee27f8f908e0794f70fa80836"
+            },
+            "heldout-1-0-giver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.419816017150879,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 6,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "44d972efae960fb4471550e42eebb48bf897be838c718fa90e95a108d784cdb0",
+              "score": "701385d4f4f63bffdc380acbc1a3c9a58d27e4b2ab2f40820e9acc77b92a5541",
+              "presented": "f20ff1984e61478a5fe307757f2ec8531fd25bbb2634aa4f534b0d339c7c243e"
+            },
+            "heldout-1-0-receiver-path0-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 1.080458641052246,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 7,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "dd83de25e884f98aa55c2fc063a838b65d0a99a3779e2a1224aa093bdac7204f",
+              "score": "f6ab4875d18f13a609a6ba947ca3ea03751a1f52c5c6b9502d6a7a2450c461eb",
+              "presented": "e616133aca0dac61c308605fa1a9b19bab0d7327b03b33e666109456990aeafd"
+            },
+            "heldout-1-0-receiver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4077,
+              "first_rank": 1,
+              "first_margin": 1.027613639831543,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 8,
+              "applied": 0,
+              "decisions": [
+                4077,
+                50256
+              ],
+              "feature": "a057d2e7826dc852a0ff68d913ec3d37e7eadf4891227688e82b196079a3a2fd",
+              "score": "d270e14f9296cd5205aa7df5cce934950c769061e5216821bcfcb68a2c090eda",
+              "presented": "c3003f7988b5173c880c001dfd61b9d76bd3065985e1b66f5e9278d00dfeab4c"
+            },
+            "heldout-1-1-giver-path0-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 11398,
+              "first_rank": 1,
+              "first_margin": 1.617300033569336,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 9,
+              "applied": 0,
+              "decisions": [
+                11398,
+                50256
+              ],
+              "feature": "1b002d4329c5277ecadf87e3da94ef9e080bd2b46dc7e8e04a98273c10f861ff",
+              "score": "87b597032211ba73d598de537bcfc27cda513beebfa625ae3530e4d98dadcada",
+              "presented": "f1429062d3ce4aed0e96739923daaa222cbccf1758d5a520d8655f9f28fc6bcf"
+            },
+            "heldout-1-1-giver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 0.2947092056274414,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 10,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "92a24cb189b67d9e9674b9de392d99a3ee3fccd1e12547546e1de79d5c83eba3",
+              "score": "a55dae544d5d1ced71b34ce5bb47f2042cb45df7bcdf4e3bc8815ca109d927d7",
+              "presented": "78071ee00a9f51f52d779098e2a97262a2d5e0fc7811e53736107b6a59f1344e"
+            },
+            "heldout-1-1-receiver-path0-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 2266,
+              "first_rank": 1,
+              "first_margin": 1.541975975036621,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 11,
+              "applied": 0,
+              "decisions": [
+                2266,
+                50256
+              ],
+              "feature": "486862783aa5bd41c9bbaa51207f04ca21ff2a4cadb97ba348f7ebac71d3367c",
+              "score": "f7fca3b67f5cf5edb728dcd60ed22af724036043f940d2c16a1b41093766340e",
+              "presented": "b296fbadbf9ac655e1134e15126745eb5cf9042961bbcdd6b51aaf20c02042f9"
+            },
+            "heldout-1-1-receiver-path1-2": {
+              "exact": true,
+              "first_eventful": true,
+              "first_correct": true,
+              "first_winner": 4171,
+              "first_rank": 1,
+              "first_margin": 0.6835699081420898,
+              "learned_eos": true,
+              "ticks": 9,
+              "authority": true,
+              "unique_trace": true,
+              "trace_statuses": [
+                "unique",
+                "unique"
+              ],
+              "row": 12,
+              "applied": 0,
+              "decisions": [
+                4171,
+                50256
+              ],
+              "feature": "d9f2bc9d292bc3c3d54383dde73b7c33efdfdc0f5b70b69754131498af77321b",
+              "score": "aab428002bf2ec2e7ae7e0c96619dea5fe9cedec49e74fb76e44d8ef127f45ab",
+              "presented": "40a1572d763da7c130e6d664d009fb130d4e63fb24c01cc5363c3e59a2918429"
+            }
+          }
+        }
+      },
+      "negative": {
+        "unlearned-path": {
+          "exact": null,
+          "first_eventful": true,
+          "first_correct": false,
+          "first_winner": 50256,
+          "first_rank": null,
+          "first_margin": null,
+          "learned_eos": true,
+          "ticks": 6,
+          "authority": false,
+          "unique_trace": false,
+          "trace_statuses": [
+            "no_authority"
+          ],
+          "row": null,
+          "applied": 0,
+          "decisions": [
+            50256
+          ],
+          "feature": "a6b8a2b587b6b9b6e13f30ce04db6228ba65252060e830fb87c45a7b3f9d1eac",
+          "score": "f3d92a1d0f016f1533c2abe5ceed101f46c6353639d64a458a99e1010cd5b3a4",
+          "presented": "933ddb8aa05c7b87dc09036fde5aa891809dc06cc90f92deb2fbefec0edcc6f1"
+        },
+        "unknown-person": {
+          "exact": null,
+          "first_eventful": true,
+          "first_correct": false,
+          "first_winner": 50256,
+          "first_rank": null,
+          "first_margin": null,
+          "learned_eos": true,
+          "ticks": 6,
+          "authority": false,
+          "unique_trace": false,
+          "trace_statuses": [
+            "no_authority"
+          ],
+          "row": null,
+          "applied": 0,
+          "decisions": [
+            50256
+          ],
+          "feature": "3b09dfaa3e44f1d89bb28f4a748ad21893b840d3d651f55d0b794776a3681b12",
+          "score": "8ac347e88f1645d0cf4d36a2b4cd0932903330b4b7177a380c05734e410f5935",
+          "presented": "e8a7620bbd22ba4b0a39dc149a0a181b604a0a3470b1fb00f3830f00e4ebdc01"
+        },
+        "ambiguous-giver": {
+          "exact": null,
+          "first_eventful": true,
+          "first_correct": false,
+          "first_winner": 50256,
+          "first_rank": null,
+          "first_margin": null,
+          "learned_eos": true,
+          "ticks": 6,
+          "authority": false,
+          "unique_trace": false,
+          "trace_statuses": [
+            "no_authority"
+          ],
+          "row": null,
+          "applied": 0,
+          "decisions": [
+            50256
+          ],
+          "feature": "44312dc5de36c4d301c0f5e634ba34511af7d3429389f10a0e8321cdea70905a",
+          "score": "6677f39012d5557077b9b698373fbe2160f7d7b64e829216bc5a81a0b83b8d4e",
+          "presented": "598e53fdc358c8f6721e805a1260a4e19b889a9196cce34340f856b1f1c89c8b"
+        },
+        "heldout-0-0-giver-path0-2": {
+          "exact": false,
+          "first_eventful": true,
+          "first_correct": false,
+          "first_winner": 50256,
+          "first_rank": 5,
+          "first_margin": -2.503817558288574,
+          "learned_eos": true,
+          "ticks": 6,
+          "authority": false,
+          "unique_trace": false,
+          "trace_statuses": [
+            "no_authority"
+          ],
+          "row": null,
+          "applied": 0,
+          "decisions": [
+            50256
+          ],
+          "feature": "5f638cd77c06a232608e87956e889f53c2972c51f15a50a378511f578df6c27f",
+          "score": "04de808c902fb5c3f0c1a71aa17c60ba9c12692e4388e11a5bcc901b54175f17",
+          "presented": "4481d8721674f37298e172151f54fb121f925732d514d0d191d591fc441b2b69"
+        }
+      }
+    }
+  }
+}
