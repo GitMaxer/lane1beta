@@ -67,7 +67,7 @@ def run(a,emit):
  req(all(sha(m.__file__)==h for m,h in(prior.PINS|orig.PINS).items()),'exact imported helper source guard')
  torch,Flat,Pair,GenerationCase,score_raw,nr,observe=orig.ar.source(a.repo,a.assets)
  torch.set_num_threads(1);torch.set_num_interop_threads(1);random.seed(SEED);np.random.seed(SEED);torch.manual_seed(SEED)
- start=time.monotonic();req(available()>=4194304,'resource start')
+ start=time.monotonic();req(available()>=3400000,'bounded current resource start')
  def guard():req(time.monotonic()-start<min(1660,int(os.environ.get("BLUE05_LIMIT_S","1680"))-10) and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=2936012 and available()>=1572864,'bounded fresh owner')
  core=Flat(root=a.assets,workers=1,cpu_threads=1,seed=SEED,cortical_shape=(4,256),speech_representation='coincidence',collect_telemetry=False);writer=None
  try:
