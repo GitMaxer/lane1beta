@@ -1,0 +1,17 @@
+# Actual native read geometry: full-vocabulary multiclass feasibility
+**There exists a small shared-W correction satisfying both positions on the measured frozen training reads.** Thus the demonstrated scalar-credit conflict does not imply that a larger representation or separate W is required for these particular states. All eight optimization programs solved and passed actual full-vocabulary frozen-read rescoring; this is an offline mathematical diagnosis, not native free response acquisition.
+
+Four exact public fast-prefix replays (302/304, wave2/8). Native checkpoint W and owner hashes, prefix actual writer receipts, and actual teacher correct-prefix full-vocabulary hashes match published snapshots. Only exact training prompts under empty history enter fitting; alternative histories are evaluation only. All other 50,253 output columns stay fixed. For each physically eventful teacher row and target among garden/quiet/path/EOS, constrain actual target margin ≥0.1 against all other changed columns and exact strongest fixed outsider (equivalent to every unchanged vocabulary score). Optimize minimum Frobenius displacement in span of actual fitted reads; linear feasibility via HiGHS then constrained minimum norm, KKT residual check. Independently recompute detached corrected-column scores in float32; no change to the organism's W, physical state or inference.
+
+|Seed / checkpoint|Mixed positions fit norm|All teacher positions fit norm|Fitted physical rows / planned|Other histories all-target offline correct / physical|
+|---|---:|---:|---:|---:|
+|302 / 2|0.041854|0.254785|7/7|14/14|
+|302 / 8|0.027601|0.027601|5/7|10/10|
+|304 / 2|0.074357|0.228703|7/7|14/14|
+|304 / 8|0.059035|0.059035|7/7|12/14|
+
+All eight programs feasible, rank2 for mixed-only and 7 (or5 for 302/8 with two missing events) for all-target fit. Actual fitted FP32 minimum margins ≥0.0999983, max KKT stationarity residual3.11e−16. Across all four all-target fits, physical training teacher rows with positive full-vocab margins 20/26→26/26, other observed histories40/52→50/52. All histories combined60/78→76/78 offline. **Not 76/78 free answers.** Teacher prefixes remain forced for diagnosis and no W is installed in inference. Four other-history eventless rows and two training eventless rows at 302/8 (short EOS and long path across histories) stay excluded; a missing physical event is not recoverable by a classifier correction alone. 304/8 in alternate history2 retains two wrong mixed target margins despite exact empty-history constraints: −.0093 short onset and −.0509 long continuation. No fresh holdout qualification.
+
+The mixed-only fit is insufficient to fix other early teacher positions (e.g. 302/2 only5/7 correct in empty history). The full fit therefore matters; the all-target direction is feasible at small norm without changing vocabulary or read width. The measured one-wave actual W cumulative update norm ~1.87–2.37 is a path measure and is NOT directly comparable to min displacement 0.028–0.255. The latter is a normative bound, not a proof of obtainable local biological plasticity.
+
+1,852 actual simulation ticks and 137 SLL from repeated native acquisition; 416 new actual teacher-probe ticks. No native weight update after checkpoint; all corrected scores offline only. Four numerical solver tests pass. [Fixed plan](PLAN.md) and [scalar solver receipts](summary.json). No main, PR63, runtime, GPU or reserved305–308 changes.
