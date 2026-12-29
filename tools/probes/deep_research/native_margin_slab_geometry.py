@@ -54,7 +54,7 @@ def direction_intervals(scores, targets, eos, content_floor, role_floor, coeffic
     return lower,upper
 
 @torch.no_grad()
-def project_binding_conflicts(features, read, lower, upper, reference, *, active_tolerance=1e-10):
+def project_binding_conflicts(features, read, lower, upper, reference, *, active_tolerance=1e-10, budget_sq=None):
     """Conservative direction search: only conflicting zero-slack row equalities.
 
     Not an optimal slab solver. Preserve the reference direction's L2 norm,
@@ -70,7 +70,10 @@ def project_binding_conflicts(features, read, lower, upper, reference, *, active
             or not all(bool(torch.isfinite(z).all()) for z in (X,x,r)) or bool(torch.isnan(lo).any()|torch.isnan(hi).any())
             or bool((lo>hi).any()) or not 0<active_tolerance<=1e-8):
         raise ValueError("invalid projection geometry")
-    rr=float(r.square().sum())
+    ref_sq=float(r.square().sum())
+    rr=ref_sq if budget_sq is None else float(budget_sq)
+    if not math.isfinite(rr) or rr<0. or ref_sq>rr+1e-9*max(1.,rr):
+        raise ValueError("reference exceeds direction budget")
     base=X@r
     if bool(((base<lo-active_tolerance)|(base>hi+active_tolerance)).any()):
         raise ValueError("reference not certified feasible")

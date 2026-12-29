@@ -45,10 +45,11 @@ def preview_joint(guard,weights,read,scores,target,eos,coefs,d,radii,*,content_m
                 rounded_delta_norm=math.sqrt(sum(float((proposed[c].double()-old[c]).square().sum()) for c in cols)))
 
 @torch.no_grad()
-def select_slab_candidate(guard,weights,read,scores,target,eos,coefs,raw,reference,radii,*,content_margin=.1,stop_margin=.1):
+def select_slab_candidate(guard,weights,read,scores,target,eos,coefs,raw,reference,radii,*,content_margin=.1,stop_margin=.1,budget_sq=None):
     lo,hi=direction_intervals(guard.scores,guard.y,guard.eos,guard.content_floor,guard.role_floor,coefs,tolerance=guard.tol)
-    slab,geometry=project_binding_conflicts(guard.x,read,lo,hi,reference)
-    if float(raw.double().square().sum())>float(reference.double().square().sum())+1e-8:
+    budget=float(reference.double().square().sum()) if budget_sq is None else float(budget_sq)
+    slab,geometry=project_binding_conflicts(guard.x,read,lo,hi,reference,budget_sq=budget)
+    if float(raw.double().square().sum())>budget+1e-8:
         raise ValueError("raw direction outside matched norm budget")
     options={"raw":raw,"slab":slab,"reference":reference}
     previews={k:preview_joint(guard,weights,read,scores,target,eos,coefs,d,radii,

@@ -30,3 +30,27 @@ def test_preview_exactly_matches_actual_rounded_column_write():
     assert abs(p["rounded_delta_norm"]-actual["actual_delta_norm"])<1e-7
     after=read@w
     assert abs(p["role"]-float(after[2]-after[3]))<1e-7
+
+def test_zero_reference_still_permits_bounded_feasible_direction():
+    w=torch.zeros(3,4,dtype=torch.float64)
+    X=torch.tensor([[1.,0.,0.]],dtype=w.dtype)
+    g=CoupledMarginGuard(w,X,torch.tensor([0]),3)
+    read=torch.tensor([0.,1.,0.],dtype=w.dtype)
+    d,receipt=select_slab_candidate(g,w,read,read@w,2,3,{2:.2},read,torch.zeros_like(read),{2:1.},budget_sq=1.)
+    assert d.norm()<=1.+1e-9
+    assert receipt["preview"][receipt["chosen"]]["valid"]
+    assert receipt["preview"][receipt["chosen"]]["content"]>0
+
+def test_local_slab_respects_dynamic_full_inventory_and_raw_budget():
+    from tools.probes.deep_research.native_coupled_margin_projector import coupled_local_delta,reference_basis
+    w=torch.tensor([[.3,.2,-.7,.1],[0.,0.,0.,0.],[0.,0.,0.,0.]],dtype=torch.float64)
+    wide=torch.tensor([[1.,0.,0.]],dtype=w.dtype)
+    X=torch.cat([wide,torch.tensor([[0.,1.,0.]],dtype=w.dtype)])
+    g=CoupledMarginGuard(w,X,torch.tensor([0,0]),3)
+    read=torch.tensor([1.,2.,1.],dtype=w.dtype)
+    q=reference_basis(wide)
+    r=coupled_local_delta(w,read,read@w,2,3,gain=.2,anchor_norms=w.norm(dim=0).clamp_min(.1),
+                          guard=g,q=q,direction_policy="slab")
+    assert r["direction_selection"] is not None
+    assert r["orthogonal_geometry"]["residual_norm_sq"]<=r["orthogonal_geometry"]["reference_residual_norm_sq"]+1e-8
+    assert max(g.check(w)["content_shortfall"],g.check(w)["role_shortfall"])<=2e-6

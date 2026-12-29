@@ -23,7 +23,7 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False):
     learn(False)
     loop=core.spiking_language_loop
     old_flags=(loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled)
@@ -124,6 +124,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
         if max(c,r)>floor.tol:raise RuntimeError("initial full old margin floor not retained")
         return dict(content_shortfall=c,role_shortfall=r)
     conditions=[("exact",None)]+[(f"coupled_{blend:g}",blend) for blend in blends]
+    if slab:conditions.append(("slab_1",1.))
     for name,blend in conditions:
         restore();row=dict(status="in_progress",blend=blend,recovered_anchor=ranchor,wide_feature_sha=data_sha256(wide))
         state["coupled_arms"][name]=row;save()
@@ -135,7 +136,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             x=wide if Z is None else torch.cat([wide,Z],dim=0)
             y=yt if zy is None else torch.cat([yt,zy],dim=0)
             return scoped_coupled_projector(loop,core.eos_token_id,features=x,targets=y,reference_features=wide,
-                source_norms=norms,summary=summary,blend=blend)
+                source_norms=norms,summary=summary,blend=blend,direction_policy="slab" if name=="slab_1" else "raw")
         bsum={};waves=[]
         with scope(bsum) as rec:
             for _ in range(4):waves.append(wave(Bpairs))
@@ -163,11 +164,12 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--seeds",type=int,nargs="+",default=[6273]);p.add_argument("--blends",type=float,nargs="+",default=[1.])
+    p.add_argument("--slab",action="store_true")
     a=p.parse_args()
     if not all(0<=b<=1 for b in a.blends) or len(set(a.blends))!=len(a.blends):raise ValueError("invalid unique blend inventory")
     torch.set_num_threads(1);a.out.mkdir(parents=True,exist_ok=True)
     for seed in a.seeds:
         fresh=seed!=6273;path=a.out/f"seed-{seed}.json"
-        run(seed,a.assets,path,b_hippocampus_only=True,b_source=new_facts() if fresh else b_facts(),b_held=new_held() if fresh else b_held(),local_protocol=partial(protocol,archive_base=path,fresh=fresh,blends=a.blends))
+        run(seed,a.assets,path,b_hippocampus_only=True,b_source=new_facts() if fresh else b_facts(),b_held=new_held() if fresh else b_held(),local_protocol=partial(protocol,archive_base=path,fresh=fresh,blends=a.blends,slab=a.slab))
         d=json.loads(path.read_text());print(seed,d["status"],d.get("coupled_protocol",{}).get("selected_dose"),{k:(v["status"],{g:h["completed_correct"] for g,h in v.get("mixed",{}).get("result",{}).items()}) for k,v in d.get("coupled_arms",{}).items()},flush=True)
 if __name__=="__main__":main()

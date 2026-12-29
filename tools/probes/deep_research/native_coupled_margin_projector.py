@@ -43,13 +43,15 @@ def matched_direction(read,q,blend=1.):
 
 @torch.no_grad()
 def coupled_local_delta(weights,read,scores,target,eos,*,gain,anchor_norms,guard,q,
-                        cap=1.25,content_margin=.1,stop_margin=.1,blend=1.):
+                        cap=1.25,content_margin=.1,stop_margin=.1,blend=1.,direction_policy="raw",guard_q=None):
     if (weights.ndim!=2 or tuple(weights.shape)!=(len(read),len(scores))
             or type(target) is not int or type(eos) is not int or not 0<=target<len(scores)
             or not 0<=eos<len(scores) or not 0<gain<=2.5 or not 1<=cap<=2
             or not 0<=content_margin<=1 or not 0<=stop_margin<=1
             or anchor_norms.shape!=(len(scores),) or not bool(torch.isfinite(scores).all())):
         raise ValueError("invalid bounded coupled native credit")
+    if direction_policy not in ("raw","slab"):
+        raise ValueError("unapproved direction policy")
     x=read.to(weights)
     d,geometry=matched_direction(x,q,blend)
     slope=geometry["score_slope"];s=scores.detach().double()
@@ -77,9 +79,38 @@ def coupled_local_delta(weights,read,scores,target,eos,*,gain,anchor_norms,guard
             if b:coefs[eos]=b
     if math.hypot(a,*rivals.values())>gain+1e-9 or abs(b)>gain+1e-9:
         raise RuntimeError("matched coefficient budget exceeded")
+    selection=None
     if coefs:
-        receipt=guard.apply(weights,{c:v*d for c,v in coefs.items()},
-                            {c:float(anchor_norms[c])*cap for c in coefs})
+        radii={c:float(anchor_norms[c])*cap for c in coefs}
+        if direction_policy=="slab":
+            from .native_margin_slab_candidate import select_slab_candidate
+            base_q=reference_basis(guard.x) if guard_q is None else guard_q
+            budget=float(d.square().sum())
+            # The full protected inventory includes dynamic rows at mixed.
+            # A wide-only nullspace direction is not necessarily feasible there.
+            xd=x.double()
+            ref=xd-base_q@(base_q.T@xd)
+            ref_norm=float(ref.norm())
+            ref=ref*(math.sqrt(budget)/ref_norm) if ref_norm>1e-12 else torch.zeros_like(ref)
+            d,selection=select_slab_candidate(guard,weights,x,s,target,eos,coefs,d,ref,radii,
+                        content_margin=content_margin,stop_margin=stop_margin,budget_sq=budget)
+            actual=float(d.square().sum())
+            if actual>budget+1e-8*max(1.,budget):
+                raise RuntimeError("slab selected outside reference displacement budget")
+            geometry=dict(geometry,proposed_ray_norm_sq=geometry["residual_norm_sq"],residual_norm_sq=actual,
+                          score_slope=float(xd@d),direction_policy=direction_policy)
+        if selection is not None:
+            rollback_cols={c:weights[:,c].clone() for c in coefs}
+            rollback_scores=guard.scores
+            rollback_counts=(guard.writes,guard.transactions)
+        receipt=guard.apply(weights,{c:v*d for c,v in coefs.items()},radii)
+        if selection is not None:
+            expected=selection["preview"][selection["chosen"]]
+            if abs(expected["scale"]-receipt["scale"])>1e-10 or abs(expected["rounded_delta_norm"]-receipt["actual_delta_norm"])>1e-6:
+                for c,old in rollback_cols.items():weights[:,c].copy_(old)
+                guard.scores=rollback_scores
+                guard.writes,guard.transactions=rollback_counts
+                raise RuntimeError("slab preview/rounded write divergence")
     else:
         receipt=dict(columns=[],requested_columns=[],scale=0.,margin_scale=1.,norm_scale=1.,
                      content_shortfall=0.,role_shortfall=0.,actual_delta_norm=0.,requested_delta_norm=0.)
@@ -94,17 +125,20 @@ def coupled_local_delta(weights,read,scores,target,eos,*,gain,anchor_norms,guard
         others=after.clone();others[eos]=-torch.inf;others[target]=-torch.inf
         content_after=float(after[target]-others.max())
         role_after=float(after[target]-after[eos])
-    return dict(role="STOP" if target==eos else "CONTINUE",target=target,eos=eos,
+    row=dict(role="STOP" if target==eos else "CONTINUE",target=target,eos=eos,
                 role_margin_before=role_before,content_margin_before=content_before,
                 role_margin_after=role_after,content_margin_after=content_after,
                 content_step=a,eos_step=b,all_rival_steps={str(c):v for c,v in rivals.items()},
                 multi_plan=plan,orthogonal_geometry=geometry,actual_columns=receipt["columns"],
                 actual_delta_norm=receipt["actual_delta_norm"],requested_delta_norm=receipt["requested_delta_norm"],
                 coupled=receipt,competition="coupled_waterfill")
+    if direction_policy=="slab":row["direction_selection"]=selection
+    return row
+
 
 @contextmanager
 def scoped_coupled_projector(loop,eos_token_id,*,features,targets,reference_features=None,
-                             source_norms,summary,cap=1.25,blend=1.,content_margin=.1,stop_margin=.1):
+                             source_norms,summary,cap=1.25,blend=1.,content_margin=.1,stop_margin=.1,direction_policy="raw"):
     """Own only the native _update_projector call for actual/latest predictions."""
     if eos_token_id not in loop.token_to_col or len(loop.token_ids)!=len(loop.token_to_col):
         raise ValueError("registered full vocabulary required")
@@ -116,6 +150,7 @@ def scoped_coupled_projector(loop,eos_token_id,*,features,targets,reference_feat
     if norms.shape!=(len(ids),):raise ValueError("source norm shape mismatch")
     q=reference_basis((features if reference_features is None else reference_features).to(weights.device))
     guard=CoupledMarginGuard(weights,features,targets,eos)
+    guard_q=reference_basis(guard.x) if direction_policy=="slab" else None
     original_learn=sl.SpikingLanguageLoop.learn;original_update=sl._update_projector
     rows=[];active=None
     def learn(owner,out,target_token,token_ids=None,task_modulation=1.,modulators=None):
@@ -146,12 +181,13 @@ def scoped_coupled_projector(loop,eos_token_id,*,features,targets,reference_feat
         active["call_count"]+=1
         r=coupled_local_delta(w,features,active["scores"],active["target"],eos,gain=float(gain),
                   anchor_norms=norms,guard=guard,q=q,cap=cap,blend=blend,
-                  content_margin=content_margin,stop_margin=stop_margin)
+                  content_margin=content_margin,stop_margin=stop_margin,direction_policy=direction_policy,guard_q=guard_q)
         active["local"]=r
         return r["requested_delta_norm"],r["actual_delta_norm"]
     sl.SpikingLanguageLoop.learn=learn;sl._update_projector=update
     try:
         yield rows
         summary.update(guard.check(loop.w_projector),reference_rank=q.shape[1],blend=float(blend))
+        if direction_policy=="slab":summary["direction_policy"]=direction_policy
     finally:
         sl.SpikingLanguageLoop.learn=original_learn;sl._update_projector=original_update
