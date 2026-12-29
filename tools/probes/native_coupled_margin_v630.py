@@ -23,7 +23,8 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full"):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False,retention_scope_test=False,transaction_mode="full",replication_test=False):
+    if replication_test and not retention_scope_test:raise ValueError("replication requires scope fork")
     if retention_scope_test and (not retain_b4 or retention_order_test or retention_evidence_test):raise ValueError("scope retention requires isolated B4 fork")
     if retention_evidence_test and (not retain_b4 or retention_order_test):raise ValueError("evidence test requires a separate B4 retention fork")
     if retention_order_test and not retain_b4:raise ValueError("ordering requires B4 retention")
@@ -233,9 +234,11 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             row["status"]="held_no_dynamic_rows"
         elif retention_scope_test:
             row["B4_retention_protocol"]["scope_test"]=True
-            for variant in ("canonical","scope"):
+            variants=("stock","canonical","scope") if replication_test else ("canonical","scope")
+            row["B4_retention_protocol"]["replication_test"]=replication_test
+            for variant in variants:
                 restore_B4();ss={}
-                counts0=role_switch("evidence_training")
+                counts0=role_switch("original" if variant=="stock" else "evidence_training")
                 try:
                     X=torch.cat([Z,ZB,ZS]) if variant=="scope" else torch.cat([Z,ZB])
                     Y=torch.cat([zy,zyB,zsY]) if variant=="scope" else torch.cat([zy,zyB])
