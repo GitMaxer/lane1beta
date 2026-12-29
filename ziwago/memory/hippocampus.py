@@ -2607,6 +2607,8 @@ class SBCVSAShardedHippocampus:
             # its result, never episode votes/salience or inspected-record counts.
             # Keep custom/overridden similarity hooks on their original path.
             similarity_fn = self.block_similarity
+            from ..research.cam_dht_batch_similarity import defer_shard_if_scoped, score_actual_candidates
+            cam_deferred = [] if defer_shard_if_scoped(self, similarity_fn) else None
             similarity_cache = ({} if getattr(similarity_fn, "__func__", None)
                                 is SBCVSAShardedHippocampus.block_similarity else None)
             cache_hits = 0
@@ -2632,6 +2634,9 @@ class SBCVSAShardedHippocampus:
                     seen_in_shard.add(ep_id)
                     if cam_allowed is not None and ep_id not in cam_allowed:
                         continue
+                    if cam_deferred is not None:
+                        cam_deferred.append((ep_id,stored_code,sal))
+                        continue
                     if similarity_cache is None:
                         sim = similarity_fn(q_code, stored_code, sparse_activity=(s_idx == 1))
                     else:
@@ -2649,6 +2654,13 @@ class SBCVSAShardedHippocampus:
                     if sim >= 0.25:
                         candidate_scores[ep_id] = candidate_scores.get(ep_id, 0.0) + sim * (1.0 + 0.05 * sal)
                         candidate_shards.setdefault(ep_id, set()).add(s_idx)
+            if cam_deferred is not None:
+                scores=score_actual_candidates(self,q_code,cam_deferred,
+                    sparse_activity=(s_idx==1),similarity_fn=similarity_fn)
+                for (ep_id,_,sal),sim in zip(cam_deferred,scores,strict=True):
+                    if sim>=0.25:
+                        candidate_scores[ep_id]=candidate_scores.get(ep_id,0.0)+sim*(1.0+0.05*sal)
+                        candidate_shards.setdefault(ep_id,set()).add(s_idx)
 
         ranked = heapq.nsmallest(max(1, top_k), candidate_scores.items(),
                                  key=lambda kv: (-kv[1], kv[0]))
