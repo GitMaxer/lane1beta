@@ -1,4 +1,6 @@
-# V667 conditional preregistration: actual source replay admission canary
+# V667: source admission versus actual free behavior
+
+## Original conditional preregistration (superseded, not executed)
 If V666 finishes at both source panels with sufficient cycle time (start before 10:43 UTC; leave time for reporting), extend the actual early-reject proof with a different transition. Recreate seed6651/source inventory as independent small fixture and use exactly one actual native spiking replay of the FIRST declared source observation (113-0, current IUPAC), instead of the two U lessons. No candidate tuning/selection, no answer map, no heldout generation. The expected positive hypothesis is preservation of all pre-positive source positions after a genuine physical replay/update, not just unchanged-state sham. Record actual update count, replay ticks, full physical capture in original/weakest/reverse orders, actual qualified early capture with full acceptance only after all prompts. Check exact source data, W/owner pins and fitted owner rollback; if one positive row lost, report actual reject rather than choosing a different source. V667 is a small control, not new skill acquisition, not V657 full-wave qualification. If time insufficient, mark unexecuted.
 
 ## Adaptive amendment before execution (10:39 UTC)
