@@ -2431,7 +2431,11 @@ class SBCVSAShardedHippocampus:
         # recall, so no persistent index or invalidation contract is needed.
         from ..research.cam_compiled_ppr import compiled_neighbors_if_scoped
         cam_neighbors = compiled_neighbors_if_scoped(self, cam_allowed, cam_temporal)
+        from ..research.cam_dht_batch_similarity import ppr_cache_if_scoped, record_ppr_rows_if_scoped
+        if cam_neighbors is None:
+            cam_neighbors = ppr_cache_if_scoped(self,cam_allowed,cam_temporal,kind="episode")
         canonical_neighbors = {} if cam_neighbors is None else cam_neighbors
+        cam_episode_before=len(canonical_neighbors)
 
         for _ in range(n_iters):
             p_next: Dict[int, float] = {k: (1.0 - alpha) * v for k, v in p0_ep.items()}
@@ -2455,6 +2459,7 @@ class SBCVSAShardedHippocampus:
                         parent_map[v] = u
             p_curr = p_next
 
+        record_ppr_rows_if_scoped(self,"episode",cam_episode_before,len(canonical_neighbors))
         ranked_eps = heapq.nsmallest(max(1, int(top_k)), p_curr.items(),
                                      key=lambda kv: (-kv[1], kv[0]))
 
@@ -2471,7 +2476,10 @@ class SBCVSAShardedHippocampus:
                 c_parent: Dict[str, str] = {c: c for c in c_seeds}
                 from ..research.cam_compiled_ppr import compiled_concept_neighbors_if_scoped
                 cam_concept_neighbors = compiled_concept_neighbors_if_scoped(self)
+                if cam_concept_neighbors is None:
+                    cam_concept_neighbors=ppr_cache_if_scoped(self,cam_allowed,cam_temporal,kind="concept")
                 canonical_concept_neighbors = {} if cam_concept_neighbors is None else cam_concept_neighbors
+                cam_concept_before=len(canonical_concept_neighbors)
                 for _ in range(n_iters):
                     c_next: Dict[str, float] = {c: (1.0 - alpha) * v for c, v in c_p0.items()}
                     for cu, p_cu in sorted(c_curr.items()):
@@ -2488,6 +2496,7 @@ class SBCVSAShardedHippocampus:
                             if cv not in c_parent:
                                 c_parent[cv] = cu
                     c_curr = c_next
+                record_ppr_rows_if_scoped(self,"concept",cam_concept_before,len(canonical_concept_neighbors))
                 # Находим лучшую многошаговую ассоциативную цепочку (длины >= 3: Concept A -> Concept B -> Concept C),
                 # взвешенную по стационарным вероятностям Personalized PageRank
                 best_chain: List[str] = []

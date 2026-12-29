@@ -6,7 +6,7 @@ from ziwago.research.cam_dht_write_index import owner_sha
 from ziwago.organism.trainer_handoff import data_sha256
 from tools.probes.cam_dht_write_index_probe import native,stress
 
-def workload(h,ops,source,repeats):
+def workload(h,ops,source,repeats,*,modes=MODES):
     start=owner_sha(h,scheme="canonical_json_v2",implementation="streamed")
     old=owner_sha(h);rng=random.Random(h.next_ep_id+1009);ids=sorted(h.episode_slot_codes)
     count=32 if len(ids)<=32 else 128
@@ -24,11 +24,11 @@ def workload(h,ops,source,repeats):
         queries.append(Query(tuple(codes),(.05,.25,.5,.75)[j%4],(1,3,5,8)[j%4]))
     queries=tuple(queries);rows=[];reference=None
     for rep in range(repeats):
-        order=MODES if rep%2==0 else MODES[::-1];rec={};outputs={}
+        order=modes if rep%2==0 else modes[::-1];rec={};outputs={}
         for mode in order:
             outputs[mode],rec[mode]=closed_query_batch(h,queries,mode=mode,owner_sha256=start,
                 source_sha256=source,disposable=True)
-        assert outputs["native"]==outputs["query_local"]==outputs["compiled"]
+        assert all(v==outputs["native"] for v in outputs.values())
         if reference is None:reference=outputs["native"]
         else:assert reference==outputs["native"]
         assert owner_sha(h)==old and owner_sha(h,scheme="canonical_json_v2",implementation="streamed")==start

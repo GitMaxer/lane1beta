@@ -9,11 +9,15 @@ from __future__ import annotations
 from contextvars import ContextVar
 from dataclasses import dataclass
 import math
+import sys
 from time import perf_counter
 import numpy as np
 
 _SCOPE=ContextVar("cam_dht_batch_similarity",default=None)
 MODES=("native","query_local","compiled")
+PPR_MODES=("ppr_cache","compiled_both")
+_ALL_MODES=MODES+PPR_MODES
+_VECTOR_MODES=("query_local","compiled","compiled_both")
 MIN_BATCH=32
 
 
@@ -53,7 +57,7 @@ def _compile(dht):
 
 def defer_shard_if_scoped(dht,similarity_fn):
     s=_SCOPE.get()
-    if s is None or s["owner"] is not dht or s["mode"]=="native":return False
+    if s is None or s["owner"] is not dht or s["mode"] not in _VECTOR_MODES:return False
     from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
     return getattr(similarity_fn,"__func__",None) is SBCVSAShardedHippocampus.block_similarity
 
@@ -70,7 +74,7 @@ def _vector_scores(query,matrix,n,bl,*,sparse):
 
 def score_actual_candidates(dht,query,entries,*,sparse_activity,similarity_fn):
     s=_SCOPE.get()
-    if s is None or s["owner"] is not dht or s["mode"]=="native":
+    if s is None or s["owner"] is not dht or s["mode"] not in _VECTOR_MODES:
         raise RuntimeError("No exact scoped actual candidate batch")
     codes=[v[1] for v in entries];n,bl=dht.n_blocks,dht.block_len
     s["candidate_rows"]+=len(codes);s["shard_batches"]+=1
@@ -80,7 +84,7 @@ def score_actual_candidates(dht,query,entries,*,sparse_activity,similarity_fn):
         s["scalar_fallback_rows"]+=len(codes)
         return [similarity_fn(query,c,sparse_activity=sparse_activity) for c in codes]
     if len(codes)<MIN_BATCH or not _canonical(query,n,bl):return scalar()
-    if s["mode"]=="compiled":
+    if s["mode"] in ("compiled","compiled_both"):
         matrix,ids=s["compiled"];indices=[]
         for code in codes:
             found=ids.get(id(code))
@@ -100,6 +104,27 @@ def score_actual_candidates(dht,query,entries,*,sparse_activity,similarity_fn):
     return result
 
 
+def ppr_cache_if_scoped(dht,allowed,temporal,*,kind):
+    """Same native rows, lazily preserved only during the closed query list."""
+    s=_SCOPE.get()
+    if s is None or s["owner"] is not dht or s["mode"] not in PPR_MODES:return None
+    if allowed is not None or temporal is not None or kind not in ("episode","concept"):
+        raise ValueError("Closed native PPR cache cannot mix eligibility or temporal policy")
+    return s[kind+"_neighbors"]
+
+
+def record_ppr_rows_if_scoped(dht,kind,before,after):
+    s=_SCOPE.get()
+    if s is None or s["owner"] is not dht:return
+    if kind not in ("episode","concept") or not 0<=before<=after:
+        raise RuntimeError("Invalid actual native PPR normalization ledger")
+    s[kind+"_new_rows"]+=after-before
+    s[kind+"_calls"]+=1
+    s[kind+"_peak_rows"]=max(s[kind+"_peak_rows"],after)
+    if s["mode"] in PPR_MODES and after>32768:
+        raise RuntimeError("Closed PPR row bound exceeded")
+
+
 def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=False):
     """Synchronous bounded read-only native direct+PPR queries; exact exit pin."""
     from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
@@ -110,7 +135,7 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
     from .cam_compiled_ppr import _SCOPE as ppr
     def digest():return owner_sha(dht,scheme="canonical_json_v2",implementation="streamed")
     t0=perf_counter()
-    if (type(dht) is not SBCVSAShardedHippocampus or disposable is not True or mode not in MODES
+    if (type(dht) is not SBCVSAShardedHippocampus or disposable is not True or mode not in _ALL_MODES
             or _SCOPE.get() is not None or any(x.get() is not None for x in (version,block,ppr))
             or not 1<=len(dht.episodes_vsa)<=9600 or not 8<=dht.n_blocks<=256 or not 1<=dht.block_len<=65536
             or type(queries) is not tuple or not 1<=len(queries)<=256 or any(type(q) is not Query for q in queries)):
@@ -119,10 +144,15 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
         raise ValueError("Query geometry differs from native owner")
     if runtime_source_sha256()!=source_sha256 or digest()!=owner_sha256:
         raise ValueError("Native query owner/source pin mismatch")
-    begin=perf_counter();compiled=_compile(dht) if mode=="compiled" else None
+    if mode in PPR_MODES and (len(dht.ppr_adj)>32768 or len(dht.concept_adj)>32768
+            or sum(map(len,dht.ppr_adj.values()))+sum(map(len,dht.concept_adj.values()))>1_000_000):
+        raise ValueError("Bounded same-snapshot native PPR cache")
+    begin=perf_counter();compiled=_compile(dht) if mode in ("compiled","compiled_both") else None
     compile_ms=(perf_counter()-begin)*1000
     s=dict(owner=dht,mode=mode,compiled=compiled,candidate_rows=0,shard_batches=0,
-        scalar_fallback_rows=0,vector_rows=0,unique_vector_rows=0)
+        scalar_fallback_rows=0,vector_rows=0,unique_vector_rows=0,
+        episode_neighbors={},concept_neighbors={},episode_new_rows=0,concept_new_rows=0,
+        episode_calls=0,concept_calls=0,episode_peak_rows=0,concept_peak_rows=0)
     token=_SCOPE.set(s);results=[];direct_ms=0.;graph_ms=0.;kernel=perf_counter()
     try:
         for q in queries:
@@ -134,7 +164,12 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
     if runtime_source_sha256()!=source_sha256 or digest()!=owner_sha256:
         raise RuntimeError("Native DHT query changed exact closed owner")
     receipt={k:s[k] for k in ("candidate_rows","shard_batches","scalar_fallback_rows","vector_rows","unique_vector_rows")}
-    receipt.update(mode=mode,owner_sha256=owner_sha256,query_pairs=len(results),
+    # Shallow cache memory: row containers, pair tuples and ratio floats;
+    # shared graph-key objects and resident native owner are excluded.
+    caches=(s["episode_neighbors"],s["concept_neighbors"])
+    cache_bytes=sum(sys.getsizeof(c)+sum(sys.getsizeof(row)+sum(sys.getsizeof(p)+sys.getsizeof(p[1]) for p in row) for row in c.values()) for c in caches) if mode in PPR_MODES else 0
+    receipt.update({k:s[k] for k in ("episode_new_rows","concept_new_rows","episode_calls","concept_calls","episode_peak_rows","concept_peak_rows")})
+    receipt.update(mode=mode,owner_sha256=owner_sha256,query_pairs=len(results),ppr_cache_bytes=cache_bytes,
         matrix_bytes=0 if compiled is None else compiled[0].nbytes,
         compiled_identities=0 if compiled is None else len(compiled[1]),
         compile_ms=compile_ms,direct_ms=direct_ms,graph_ms=graph_ms,kernel_ms=kernel_ms,total_ms=(perf_counter()-t0)*1000)
