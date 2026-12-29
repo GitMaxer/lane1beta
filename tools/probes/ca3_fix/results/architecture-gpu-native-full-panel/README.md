@@ -17,3 +17,8 @@ on actual T4 with four scoped qualification patches. No main/production
 change. Next matched independent CPU/GPU 8×512 then representative
 16×1024 geometry, exact source and bounded guard; not infer larger
 scale performance from small panel.
+All 32 CPU/GPU native position feature hashes differ after independent
+acquisition; maximum finite target margin difference .23191 (larger than
+.02537 for transferred same owner in Stage40). Functional agreement here
+survives numerically divergent learning and read trajectories, but a
+representative distribution of near-ties/seed/scale remains to be tested.
