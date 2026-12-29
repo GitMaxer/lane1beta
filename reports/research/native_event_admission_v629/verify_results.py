@@ -44,7 +44,15 @@ def verify(path):
     d=json.loads(path.read_text())
     out=dict(seed=d["seed"],status=d["status"],A_initial=d.get("A_pre",{}).get("completed_correct"),
              A_open=d.get("A_pre_open",{}).get("completed_correct"),seconds=d.get("seconds"))
-    if d["status"].startswith("held_A_gate"):return out
+    if "A_pre_feature_archive" in d:
+        m=d["A_pre_feature_archive"]
+        x,y=load_teacher_features(path.parent/m["file"],m,d["A_pre_capture_receipts"],
+            expected_anchor_sha256=m["source_anchor_W_sha256"],expected_archive_sha256=m["sha256"])
+        out["initial_A_archive_rows"]=len(y)
+    if d["status"].startswith("held_A_gate"):
+        if "B_source_observations" in d or "admission" in d:raise ValueError("held A gate crossed source storage")
+        out["B_learning_started"]=False
+        return out
     if not (d["status"]=="complete" and not d["release_permitted"] and d["admission_anchor_restored"]
             and d["post_B_anchor_restored"] and d["A_weight_sha256"]==d["B_post_weight_sha256"]):
         raise ValueError("unqualified owner state")

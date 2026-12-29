@@ -45,3 +45,12 @@ controls. Do not select by heldout A or B and do not claim a positive result in 
 
 No main/default changes, no fake spikes, no answer routing, no forced EOS,
 no claim of hardware energy, full G3 or general refusal capability.
+
+## Supplemental seed rule
+
+Initial requested seed sequence was fixed to 6273 (prior stress control), 6291
+and 6293 (fresh source inventory). Seed 6293 stopped before B storage because
+A was 11/12 instead of the required 12/12. The next numerical seed 6295 was
+announced to the user before observing its outcomes; it is a single supplemental
+run, not a replacement or a hidden exclusion of 6293. No change to admission,
+training, reserve inventory or A qualification threshold.
