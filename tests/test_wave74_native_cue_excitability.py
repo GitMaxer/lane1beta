@@ -23,7 +23,8 @@ from ziwago.scco.replay_pacing import released_mass
 from ziwago.scco.specificity_consolidation import SUPPORT_FRACTION,LEDGER_TOL
 
 
-def _run(tiny,tmp_path,replication,*,dendritic=False):
+def _run(tiny,tmp_path,replication,*,dendritic=False,origin=False):
+    dendritic=dendritic or origin
     if replication:
         from ziwago.cortex.moe_cortex import SparselyGatedCorticalMoE
         from ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop
@@ -47,14 +48,14 @@ def _run(tiny,tmp_path,replication,*,dendritic=False):
     result=run_context_learning(tiny,corpus,keys,protected,
         expected_corpus_sha256=corpus.manifest["records_sha256"],
         expected_panel_sha256=panel_sha256(protected),anchor_path=path,
-        anchor_receipt=anchor,disposable=True,max_tokens=4,compare_cue_excitability=not dendritic,compare_dendritic_cue=dendritic,
+        anchor_receipt=anchor,disposable=True,max_tokens=4,compare_cue_excitability=not dendritic,compare_dendritic_cue=dendritic and not origin,compare_origin_cue=origin,
         max_train_ticks=8192,max_eval_ticks=49152,max_seconds=1800.)
     assert export_native_bundle(tiny)["export_sha256"]==initial
     assert current_training_scope(tiny) is None and current_probe(tiny) is None and current_fresh_replay(tiny) is None
-    assert result["schema"]==("ziwago.native_dendritic_cue.v1" if dendritic else "ziwago.native_cue_excitability.v1")
+    assert result["schema"]==("ziwago.native_origin_cue.v1" if origin else "ziwago.native_dendritic_cue.v1" if dendritic else "ziwago.native_cue_excitability.v1")
     exp=result["arms"]["fixed"]["cue_excitability"]
     assert result["source_restored"] and exp["source_restored"]
-    assert exp["protocol"]==("native_dendritic_cue_allocation" if dendritic else "native_replay_cue_excitability")
+    assert exp["protocol"]==("native_origin_cue_competition" if origin else "native_dendritic_cue_allocation" if dendritic else "native_replay_cue_excitability")
     assert exp["contact_allocation"]=="post_priority_actual_fresh_fraction"
     assert not result["release_permitted"] and not exp["release_permitted"]
     assert exp["matched_retention_cycles"]
@@ -180,12 +181,23 @@ def _run(tiny,tmp_path,replication,*,dendritic=False):
     from ziwago.organism.replay_excitability import CUE_MODES,MAX_SHIFT_MV
     from tools.probes.cue_excitability import strip_cue,summarize,compare_dose,reachability
     from ziwago.organism.cue_dendritic import DENDRITIC_MODES,MAX_DENDRITIC_MV
-    active_modes=(*CUE_MODES,*(DENDRITIC_MODES if dendritic else ()))
+    from ziwago.organism.replay_origin_cue import ORIGIN_MODES,MAX_ORIGIN_MV,contrast
+    from tools.probes.cue_excitability import summarize_origin
+    active_modes=("cue_instant",*ORIGIN_MODES) if origin else (*CUE_MODES,*(DENDRITIC_MODES if dendritic else ()))
     from ziwago.organism.threshold_recall import compare_threshold
     assert "cue_probe" not in awake and "cue_probe" not in base
     cue=focused["cue_probe"]
     assert cue["plan"]["support"]==plan and not cue["release_permitted"]
     assert cue["plan"]["max_shift_mv"]==MAX_SHIFT_MV
+    if origin:
+        cert=cue["plan"]["origin"]
+        assert cert["qualified_contacts"]<=plan["eligible_contacts"]
+        assert cert["qualified_contacts"]==sum(r["qualified_contacts"] for r in cert["columns"])
+        assert cert["unique_presentations"]<=64
+        assert cert["tracked_write_occurrences"]==sum(r["post_contacts"] for r in branches["paced_post_coverage"]["compartment_writes"] if r["cohort"]=="fresh")
+        assert sum(r["contacts"] for r in cert["columns"])==plan["eligible_contacts"]
+        assert all(r["contacts"]==r["qualified_contacts"]+r["opposing_episode_contacts"] and
+                   r["qualified_fresh_slow_l1"]<=r["fresh_slow_l1"] for r in cert["columns"])
     for name,d in focused["arms"].items():
         if not name.startswith("selective_ff") or d["recall"] is None:
             assert not d["cue_reads"]
@@ -209,7 +221,7 @@ def _run(tiny,tmp_path,replication,*,dendritic=False):
                         assert q["actual_l1_mv"]==sum(q["delta_mv"])
                         assert 0<=q["actual_l1_mv"]<=q["requested_l1_mv"]+1e-10
                         assert q["local_spikes_gained"]<=q["local_supra_cross_up"]<=q["modulated_cells"]
-                        cap=MAX_DENDRITIC_MV if mode in DENDRITIC_MODES else MAX_SHIFT_MV
+                        cap=MAX_ORIGIN_MV if mode in ORIGIN_MODES else MAX_DENDRITIC_MV if mode in DENDRITIC_MODES else MAX_SHIFT_MV
                         assert all(0<=d<=r<=cap+1e-12
                                    for d,r in zip(q["delta_mv"],q["requested"],strict=True))
                         assert all(d==0 or e for d,e in zip(q["delta_mv"],q["eligible"],strict=True))
@@ -231,6 +243,27 @@ def _run(tiny,tmp_path,replication,*,dendritic=False):
                                 assert q["requested_l1_mv"]==pytest.approx(q["nominal_local_l1_mv"],abs=1e-10)
                                 if mode!="cue_dendritic_diffuse":
                                     assert all(d==0 or sh>0 for d,sh in zip(q["delta_mv"],q["support_share"],strict=True))
+                        if origin:
+                            o=q["origin"];b,n=row["shape"]
+                            assert len(o["scores"])==b*o["episode_count"]
+                            assert len(o["confidence"])==len(o["winner_index"])==b
+                            for top,runner,c,idx in zip(o["top"],o["runner"],o["confidence"],o["winner_index"],strict=True):
+                                assert c==pytest.approx(contrast(top,runner),abs=1e-12)
+                                assert (0<=idx<o["episode_count"]) if c>0 else idx==-1
+                            assert all(0<=w<=s+1e-12 and 0<=s<=u+1e-12 and 0<=u<=1. for w,s,u in zip(
+                                o["winner_share"],o["pooled_share"],q["support_share"],strict=True))
+                            for sample in range(b):
+                                rowslice=slice(sample*n,(sample+1)*n)
+                                a0,b0,c0=(o["candidates"][k][rowslice] for k in ORIGIN_MODES)
+                                assert sum(b0)==pytest.approx(sum(c0),abs=1e-10)
+                                assert all(0<=x<=p0+1e-12 and 0<=y<=p0+1e-12 and p0<=MAX_ORIGIN_MV
+                                           for x,y,p0 in zip(b0,c0,a0,strict=True))
+                            if mode in ORIGIN_MODES:
+                                assert q["requested"]==o["candidates"][mode]
+                                assert q["requested_l1_mv"]==pytest.approx(q["nominal_local_l1_mv"],abs=1e-10)
+                            if name.endswith("pair_reversed"):
+                                assert o["origin_positive_term_l1"]==0 and not any(o["confidence"])
+                                if mode in ORIGIN_MODES:assert q["actual_l1_mv"]==0
                         if mode=="cue_local":
                             assert q["requested"]==q["local_nominal"]
                             assert all(d==0 or s>0 for d,s in zip(q["delta_mv"],q["support_share"],strict=True))
@@ -242,8 +275,16 @@ def _run(tiny,tmp_path,replication,*,dendritic=False):
         if d["wait"]["awake_control_valid"]:
             report=cue["histories"][suffix]
             assert report["observer_repeat"] and report["summaries"]=={k:summarize(v) for k,v in p.items()}
-            assert report["dose_comparison"]==compare_dose(p["cue_local"],p["cue_diffuse"])
-            if dendritic:
+            if origin:
+                assert report["dose_comparison"]==compare_dose(p["cue_origin_compete"],p["cue_origin_matched"])
+                assert report["origin_summaries"]=={k:summarize_origin(v) for k,v in p.items()}
+                if suffix=="pair_reversed":
+                    for mode in ORIGIN_MODES:
+                        assert all(v["wave69_threshold"].get("cue_dose",{}).get("actual_l1_mv",0.)==0. for v in p[mode].values())
+                        assert strip_cue(p[mode],strip_mode=True)==strip_cue(p["observe"],strip_mode=True)
+            else:
+                assert report["dose_comparison"]==compare_dose(p["cue_local"],p["cue_diffuse"])
+            if dendritic and not origin:
                 assert report["reachability"]==reachability(p["observe"])
                 assert report["dendritic_dose_comparison"]=={
                     k:compare_dose(p["cue_dendritic"],p[k]) for k in ("cue_instant","cue_dendritic_diffuse")}
@@ -271,13 +312,17 @@ def _run(tiny,tmp_path,replication,*,dendritic=False):
     assert local["coverage_contact_writes"]<=local["baseline_contact_writes"]
     assert local["coverage_row_distance_sum"]<=local["capacity_reference_row_distance_sum"]+1e-10
     result["fixture"]={"seeds":[29,30] if replication else [19,20],"train_families":sorted(families),"train_cases":4,"protected_cases":6}
-    directory=Path(os.environ.get("WAVE75_REPORT_DIR" if dendritic else "WAVE74_REPORT_DIR",str(tmp_path))); directory.mkdir(parents=True,exist_ok=True)
+    if origin:
+        result["fixture"]["host_seed"]=290030 if replication else 190020
+        result["fixture"]["torch_threads"]=torch.get_num_threads()
+        result["fixture"]["python_hashseed"]=os.environ.get("PYTHONHASHSEED")
+    directory=Path(os.environ.get("WAVE76_REPORT_DIR" if origin else "WAVE75_REPORT_DIR" if dendritic else "WAVE74_REPORT_DIR",str(tmp_path))); directory.mkdir(parents=True,exist_ok=True)
     label="replication" if replication else "primary"
     (directory/f"{label}.json").write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     def compact(c):
         return {k:{"threshold":v["threshold"]["counts"],"readout":v["readout"]["counts"],
                    "retention":v["retention"]} for k,v in c.items()}
-    print(("WAVE75_" if dendritic else "WAVE74_")+label.upper()+" "+json.dumps({"physical_ticks":exp["total_physical_ticks"],
+    print(("WAVE76_" if origin else "WAVE75_" if dendritic else "WAVE74_")+label.upper()+" "+json.dumps({"physical_ticks":exp["total_physical_ticks"],
         "eval_ticks":result["eval_executed_ticks"],"same_prewrite":local,"clearance":clearance,
         "cue_status":cue["status"],"cue_plan":cue["plan"],"histories":cue["histories"],
         "within_history":{k:compact(v) for k,v in cue["within_history"].items()},

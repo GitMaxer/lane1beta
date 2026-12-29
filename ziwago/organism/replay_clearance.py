@@ -35,6 +35,7 @@ class ClearancePlan:
                  and journal.cells <= journal.max_cells <= 1048576,
                  "Wave73 requires bounded, closed awake replay journal")
         self.core, self.ticks = core, ticks
+        self._source_journal = journal
         self.start_tick = int(core.chemistry.tick)
         self.columns = {}
         self.endpoints = {}

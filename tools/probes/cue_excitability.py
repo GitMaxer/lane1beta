@@ -2,13 +2,13 @@
 from collections import Counter
 
 
-def strip_cue(panel):
+def strip_cue(panel, *, strip_mode=False):
     """Remove only experimental receipts to check the passive observer identity."""
     out={}
     for k,v in panel.items():
         t=v["wave69_threshold"]
         out[k]={**v,"wave69_threshold":{**{f:x for f,x in t.items() if f not in ("cue_dose","positions")},
-            "positions":[{**p,"rows":[{f:x for f,x in r.items() if f!="cue"} for r in p["rows"]]}
+            "positions":[{**p,"rows":[{f:x for f,x in r.items() if f!="cue" and (not strip_mode or f!="mode")} for r in p["rows"]]}
                          for p in t["positions"]]}}
     return out
 
@@ -63,6 +63,10 @@ def compare_dose(local,diffuse):
         c["nominal_matched_rows"]+=nominal<=1e-9
         c["represented_matched_rows"]+=(nominal<=1e-9 and realized<=rounding+1e-9)
         c["same_support_signal_rows"]+=x["support_share"]==y["support_share"]
+        if "origin" in x and "origin" in y:
+            c["origin_common_rows"]+=1
+            c["same_origin_signal_rows"]+=x["origin"]["pooled_share"]==y["origin"]["pooled_share"]
+            c["same_origin_winner_rows"]+=x["origin"]["winner_index"]==y["origin"]["winner_index"]
         c["positive_nominal_matched_rows"]+=(nominal<=1e-9 and x["nominal_local_l1_mv"]>0)
     return {**dict(c),"nominal_gap_l1_mv":nominal_gap,"realized_gap_l1_mv":actual_gap,
             "all_common_nominal_matched":bool(c["common_rows"]) and c["nominal_matched_rows"]==c["common_rows"],
@@ -110,3 +114,20 @@ def reachability(passive):
             "wave74_nominal_reachable",*(m+"_nominal_reachable" for m in DENDRITIC_MODES))}
         out[split].update(min_supported_gap_mv=min_gap,reallocated_l1_mv=transfer)
     return out
+
+ORIGIN_FIELDS=("origin_rows","origin_retained_contacts","origin_reversed_contacts",
+    "origin_unrecognized_contacts","origin_positive_term_l1","origin_positive_samples",
+    "origin_winner_samples","origin_tie_samples")
+
+
+def summarize_origin(panel):
+    """All actual execution occurrences, not only common selected frames."""
+    result={}
+    for split in ("train","protected"):
+        count=Counter()
+        for case in panel.values():
+            if case["split"]!=split:continue
+            count.update(case["wave69_threshold"].get("cue_dose",{}))
+            count["cases"]+=1
+        result[split]={f:count[f] for f in ("cases",*ORIGIN_FIELDS)}
+    return result

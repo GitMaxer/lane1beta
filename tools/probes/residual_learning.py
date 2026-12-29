@@ -156,12 +156,13 @@ def matched_specificity_comparison(branches):
 
 
 def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
-                          cycles=6,retention_ticks=8,wave62=False,wave63=False,wave63b=False,wave64=False,wave65=False,wave66=False,wave67=False,wave68=False,wave69=False,wave70=False,wave71=False,wave72=False,wave73=False,wave74=False,wave75=False):
+                          cycles=6,retention_ticks=8,wave62=False,wave63=False,wave63b=False,wave64=False,wave65=False,wave66=False,wave67=False,wave68=False,wave69=False,wave70=False,wave71=False,wave72=False,wave73=False,wave74=False,wave75=False,wave76=False):
     from ziwago.organism.native_slot_bundle import export_native_bundle
     _require(len(pairs)==len(keys)>=4 and len(set(keys))==len(keys)
              and type(cycles) is int and 2<=cycles<=8 and type(retention_ticks) is int and 1<=retention_ticks<=4096
-             and type(max_ticks) is int and max_ticks>0 and all(type(b) is bool for b in (wave62,wave63,wave63b,wave64,wave65,wave66,wave67,wave68,wave69,wave70,wave71,wave72,wave73,wave74,wave75)) and sum((wave62,wave63,wave63b,wave64,wave65,wave66,wave67,wave68,wave69,wave70,wave71,wave72,wave73,wave74,wave75))<=1
-             and (not (wave66 or wave67 or wave68 or wave69 or wave70 or wave71 or wave72 or wave73 or wave74 or wave75) or (cycles,retention_ticks)==(6,8)),"Invalid residual learning schedule")
+             and type(max_ticks) is int and max_ticks>0 and all(type(b) is bool for b in (wave62,wave63,wave63b,wave64,wave65,wave66,wave67,wave68,wave69,wave70,wave71,wave72,wave73,wave74,wave75,wave76)) and sum((wave62,wave63,wave63b,wave64,wave65,wave66,wave67,wave68,wave69,wave70,wave71,wave72,wave73,wave74,wave75,wave76))<=1
+             and (not (wave66 or wave67 or wave68 or wave69 or wave70 or wave71 or wave72 or wave73 or wave74 or wave75 or wave76) or (cycles,retention_ticks)==(6,8)),"Invalid residual learning schedule")
+    wave75 = wave75 or wave76
     wave74 = wave74 or wave75
     wave73 = wave73 or wave74
     wave72 = wave72 or wave73  # identical replay/teacher protocol, new delayed local clock only
@@ -222,7 +223,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 journal=None
                 if (wave67 or wave68 or wave69 or wave70 or wave71 or wave72) and name in ("paced_post_specificity","paced_post_leverage","paced_post_coverage"):
                     from ziwago.scco.compartment_journal import CompartmentReplayJournal
-                    journal=CompartmentReplayJournal(core)
+                    journal=CompartmentReplayJournal(core,track_presentations=wave76 and name=="paced_post_coverage")
                 elif wave66 and name=="paced_post_specificity":
                     from ziwago.scco.replay_write_journal import ReplayWriteJournal
                     journal=ReplayWriteJournal(core)
@@ -312,7 +313,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                     _require(len(waits)==cycles and waits[-1]["recall"] is not None and remaining()>=cost+(4*DELAY_TICKS if origin_match else 2*DELAY_TICKS if clearance else 0),
                              "Wave68 factorial requires complete matched endpoint and budget")
                     branch_result["aging_factorial"]=retention_factorial(core,journal=journal,intact=waits[-1]["recall"],
-                        observe=observe,applied_mass=branch_result["applied_transfer_l1"],check_time=check_time,threshold_gain=wave69,threshold_observe=wave70 or wave71 or wave72,origin_match=origin_match,selective_clearance=clearance,cue_excitability=wave74 and clearance,dendritic_cue=wave75 and clearance)
+                        observe=observe,applied_mass=branch_result["applied_transfer_l1"],check_time=check_time,threshold_gain=wave69,threshold_observe=wave70 or wave71 or wave72,origin_match=origin_match,selective_clearance=clearance,cue_excitability=wave74 and clearance,dendritic_cue=wave75 and clearance,origin_cue=wave76 and clearance)
                     spent+=cost+(branch_result["aging_factorial"]["origin_probe"]["physical_ticks"] if origin_match else
                                  branch_result["aging_factorial"]["clearance_probe"]["physical_ticks"] if clearance else 0)
                 elif delay:
@@ -387,7 +388,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
             result["coverage_comparison"]=coverage_comparison(capacity)
     _require(start==learned and export_native_bundle(core)["export_sha256"]==learned,"Wave61 learned source changed")
     waits=[(name,b) for name,b in capacity.items()]+[("awake_hold",a["awake_hold"]) for a in arms.values()]
-    return {"protocol":("native_dendritic_cue_allocation" if wave75 else "native_replay_cue_excitability" if wave74 else
+    return {"protocol":("native_origin_cue_competition" if wave76 else "native_dendritic_cue_allocation" if wave75 else "native_replay_cue_excitability" if wave74 else
                         "native_replay_selective_fast_clearance" if wave73 else
                         "native_post_row_coverage_consolidation" if wave72 else
                         "native_origin_resolved_paired_retention" if wave71 else

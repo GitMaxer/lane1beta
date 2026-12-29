@@ -81,7 +81,7 @@ def _compare(core, a, b, *, drives=False):
             "drives": compare_drives(a["recall"], b["recall"]) if matched and drives else None}
 
 
-def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False, selective_clearance=False, cue_excitability=False,dendritic_cue=False):
+def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False, selective_clearance=False, cue_excitability=False,dendritic_cue=False,origin_cue=False):
     threshold_probe=threshold_gain or threshold_observe
     import torch
     from ziwago.organism.native_slot_bundle import export_native_bundle
@@ -114,9 +114,10 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
     cue_plan=None
     _require(not cue_excitability or clearance_plan is not None,"Wave74 needs certified Wave73 endpoint")
     _require(not dendritic_cue or cue_excitability,"Wave75 needs Wave74 native plan")
+    _require(not origin_cue or dendritic_cue,"Wave76 needs Wave75 native plan")
     if cue_excitability:
         from ziwago.organism.replay_excitability import ReplayCuePlan
-        cue_plan=ReplayCuePlan(clearance_plan,dendritic=dendritic_cue)
+        cue_plan=ReplayCuePlan(clearance_plan,dendritic=dendritic_cue,origin_journal=journal if origin_cue else None)
     support = [{"column_id": c, "contacts": int(mask.sum()), "indices_sha256": data_sha256(mask.nonzero())}
                for c, mask, *_ in pairs]
     previous = core.life.cfg.replay_interval_ms
@@ -177,7 +178,9 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                     from tools.probes.cue_excitability import strip_cue
                     read_anchor=export_native_bundle(core)["export_sha256"]
                     from ziwago.organism.cue_dendritic import DENDRITIC_MODES
-                    for cue_mode in ("observe",*CUE_MODES,*(DENDRITIC_MODES if dendritic_cue else ())):
+                    from ziwago.organism.replay_origin_cue import ORIGIN_MODES
+                    modes_to_read=("cue_instant",*ORIGIN_MODES) if origin_cue else (*CUE_MODES,*(DENDRITIC_MODES if dendritic_cue else ()))
+                    for cue_mode in ("observe",*modes_to_read):
                         check_time()
                         cue_reads[cue_mode]=observe(drive_journal=journal,threshold_mode=cue_mode,cue_plan=cue_plan)
                         _require(export_native_bundle(core)["export_sha256"]==read_anchor,
@@ -283,7 +286,9 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
         from ziwago.organism.replay_excitability import CUE_MODES
         from ziwago.organism.cue_dendritic import DENDRITIC_MODES
         from tools.probes.cue_excitability import reachability
-        active_modes=(*CUE_MODES,*(DENDRITIC_MODES if dendritic_cue else ()))
+        from ziwago.organism.replay_origin_cue import ORIGIN_MODES
+        from tools.probes.cue_excitability import summarize_origin,strip_cue
+        active_modes=("cue_instant",*ORIGIN_MODES) if origin_cue else (*CUE_MODES,*(DENDRITIC_MODES if dendritic_cue else ()))
         cu,co,paired={},{},{}
         for suffix in ("intact","pair_reversed"):
             a=arms["selective_ff_"+suffix]
@@ -291,11 +296,22 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                 continue
             p=a["cue_reads"]
             cu[suffix]={"summaries":{k:summarize(v) for k,v in p.items()},
-                        "dose_comparison":compare_dose(p["cue_local"],p["cue_diffuse"]),
+                        "dose_comparison":compare_dose(p["cue_origin_compete"],p["cue_origin_matched"]) if origin_cue else compare_dose(p["cue_local"],p["cue_diffuse"]),
                         "observer_repeat":a["cue_repeat"]}
             co[suffix]={k:compare(p["observe"],p[k]) for k in active_modes}
-            co[suffix]["local_vs_diffuse"]=compare(p["cue_diffuse"],p["cue_local"])
-            if dendritic_cue:
+            if origin_cue:
+                cu[suffix]["origin_summaries"]={k:summarize_origin(v) for k,v in p.items()}
+                co[suffix]["competition_vs_matched"]=compare(p["cue_origin_matched"],p["cue_origin_compete"])
+                co[suffix]["origin_vs_instant"]=compare(p["cue_instant"],p["cue_origin_pool"])
+                if suffix=="pair_reversed":
+                    for k in ORIGIN_MODES:
+                        _require(all(not v["wave69_threshold"].get("cue_dose",{}).get("actual_l1_mv",0.) for v in p[k].values()),
+                                 "Wave76 reversed endpoint emitted origin dose")
+                        _require(strip_cue(p[k],strip_mode=True)==strip_cue(p["observe"],strip_mode=True),
+                                 "Wave76 reversed zero-dose trajectory changed passive recall")
+            else:
+                co[suffix]["local_vs_diffuse"]=compare(p["cue_diffuse"],p["cue_local"])
+            if dendritic_cue and not origin_cue:
                 cu[suffix]["reachability"]=reachability(p["observe"])
                 cu[suffix]["dendritic_dose_comparison"]={
                     k:compare_dose(p["cue_dendritic"],p[k]) for k in ("cue_instant","cue_dendritic_diffuse")}

@@ -63,13 +63,15 @@ class _ThresholdScope:
 def threshold_scope(core, mode, *, max_rows=4096, max_cells=524288, cue_plan=None):
     from .replay_excitability import CUE_MODES, ReplayCuePlan
     from .cue_dendritic import DENDRITIC_MODES
-    _require(_SCOPE.get() is None and _readonly(core) and mode in (*MODES,*CUE_MODES,*DENDRITIC_MODES)
+    from .replay_origin_cue import ORIGIN_MODES
+    _require(_SCOPE.get() is None and _readonly(core) and mode in (*MODES,*CUE_MODES,*DENDRITIC_MODES,*ORIGIN_MODES)
              and type(max_rows) is int and 1 <= max_rows <= 65536
              and type(max_cells) is int and 1 <= max_cells <= 2097152,
              "Wave69 requires exclusive read-only owner and bounded receipt budget")
-    _require((mode not in (*CUE_MODES,*DENDRITIC_MODES) or cue_plan is not None)
+    _require((mode not in (*CUE_MODES,*DENDRITIC_MODES,*ORIGIN_MODES) or cue_plan is not None)
              and (cue_plan is None or (isinstance(cue_plan,ReplayCuePlan) and cue_plan.core is core
-                                       and mode in ("observe",*CUE_MODES,*(DENDRITIC_MODES if cue_plan.dendritic else ())))),
+                                       and mode in ("observe",*CUE_MODES,*(DENDRITIC_MODES if cue_plan.dendritic else ()),
+                                                    *(ORIGIN_MODES if cue_plan.origin_plan is not None else ())))),
              "Wave74 requires same-owner certified support")
     scope = _ThresholdScope(core, mode, max_rows, max_cells, cue_plan)
     token = _SCOPE.set(scope)
@@ -177,14 +179,26 @@ def modulate_threshold(pyr, threshold):
         if not scope.core.chemistry.is_awake:
             eligible=torch.zeros_like(eligible)
         from .cue_dendritic import DENDRITIC_MODES,MAX_DENDRITIC_MV,proposals
+        from .replay_origin_cue import ORIGIN_MODES,MAX_ORIGIN_MV,proposals as origin_proposals
         extra={}
+        episode_share=evidence.pop("_episode_share",None)
+        if episode_share is not None:
+            origin_candidates,origin_info=origin_proposals(episode_share,direct,eligible)
+            extra["origin"]={**evidence.pop("origin_evidence"),"episode_count":episode_share.shape[1],
+                **{k:_values(v) for k,v in origin_info.items()},
+                "candidates":{k:_values(v) for k,v in origin_candidates.items()}}
         if scope.mode in DENDRITIC_MODES or (scope.mode=="observe" and scope.cue_plan.dendritic):
             rest=float(pyr.cfg.e_l)
             candidates,h,transfer=proposals(share,direct,eligible,pre_v_d,rest)
             base=candidates["cue_instant"]
             extra["dendritic"]={"pre_v_d":_values(pre_v_d),"rest_mv":rest,"history_gate":_values(h),
                 "candidates":{k:_values(v) for k,v in candidates.items()},"reallocated_l1_mv":float(transfer.sum())}
-        if scope.mode in DENDRITIC_MODES:
+        if scope.mode in ORIGIN_MODES:
+            requested=origin_candidates[scope.mode]
+            local=origin_candidates["cue_origin_pool" if scope.mode=="cue_origin_pool" else "cue_origin_compete"]
+            live=eligible&(direct>0)
+            applied,delta=apply_proposal(threshold,requested,max_shift=MAX_ORIGIN_MV)
+        elif scope.mode in DENDRITIC_MODES:
             requested=candidates[scope.mode]
             local=base
             live=eligible&(direct>0)
@@ -280,8 +294,19 @@ def associate_threshold(trace, rows, columns):
         positions.append({"position":r["position"],"prefix":r["prefix"],"rows":matched})
     counts["unassigned"]=len(rows)-sum(len(rows_by[i]) for i in used)
     cue=[r["cue"] for r in rows if "cue" in r]
+    origin=[r["origin"] for r in cue if "origin" in r]
+    origin_totals={}
+    if origin:
+        origin_totals={"origin_rows":len(origin),
+            "origin_retained_contacts":sum(r["retained_contacts"] for r in origin),
+            "origin_reversed_contacts":sum(r["reversed_contacts"] for r in origin),
+            "origin_unrecognized_contacts":sum(r["unrecognized_contacts"] for r in origin),
+            "origin_positive_term_l1":sum(r["origin_positive_term_l1"] for r in origin),
+            "origin_positive_samples":sum(t>0 for r in origin for t in r["top"]),
+            "origin_winner_samples":sum(c>0 for r in origin for c in r["confidence"]),
+            "origin_tie_samples":sum(t>0 and c==0 for r in origin for t,c in zip(r["top"],r["confidence"],strict=True))}
     return {"counts":dict(counts),"positions":positions,
-            **({"cue_dose":{"rows":len(cue),**{f:sum(r[f] for r in cue)
+            **({"cue_dose":{"rows":len(cue),**origin_totals,**{f:sum(r[f] for r in cue)
                     for f in ("open_contact_samples","positive_contact_term_l1","nominal_local_l1_mv",
                               "requested_l1_mv","actual_l1_mv","modulated_cells","local_supra_cross_up",
                               "local_spikes_gained")}}} if cue else {}),

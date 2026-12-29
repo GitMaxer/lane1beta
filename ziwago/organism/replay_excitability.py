@@ -27,13 +27,17 @@ def _require(ok,message):
 
 
 class ReplayCuePlan:
-    def __init__(self, clearance, *, dendritic=False):
+    def __init__(self, clearance, *, dendritic=False, origin_journal=None):
         from .replay_clearance import ClearancePlan
         _require(isinstance(clearance,ClearancePlan),"Wave74 requires certified Wave73 support")
         _require(type(dendritic) is bool,"Wave75 invalid dendritic flag")
         self.dendritic=dendritic
         self.core=clearance.core
         self.entries={}
+        self.origin_plan=None
+        if origin_journal is not None:
+            from .replay_origin_cue import EpisodeOriginPlan
+            self.origin_plan=EpisodeOriginPlan(clearance,origin_journal)
         for sid,(cid,syn,mask,_,_,_) in clearance.columns.items():
             _require(sid==id(syn) and syn is self.core.moe_cortex.columns[cid].w_ff,
                      "Wave74 mismatched support owner")
@@ -45,6 +49,8 @@ class ReplayCuePlan:
             from .cue_dendritic import MAX_DENDRITIC_MV,EVIDENCE_HALF,HISTORY_HALF_MV
             self.receipt["dendritic"]={"max_shift_mv":MAX_DENDRITIC_MV,"evidence_half":EVIDENCE_HALF,
                 "history_half_mv":HISTORY_HALF_MV,"semantics":"native_pre_step_basal_voltage_equal_nominal_local_budget"}
+        if self.origin_plan is not None:
+            self.receipt["origin"]=self.origin_plan.receipt
 
     def signal(self,column,x,gate,raw,direct):
         """Measure contact-local terms using the real drive-time matrix/gates."""
@@ -60,6 +66,7 @@ class ReplayCuePlan:
             positive=torch.zeros_like(raw,dtype=torch.float64)
             entry=self.entries.get(id(syn))
             opened=0
+            term=None
             if entry is not None:
                 cid,owner,(ri,ci)=entry
                 _require(owner is syn and self.core.moe_cortex.columns[cid] is column
@@ -78,6 +85,8 @@ class ReplayCuePlan:
                 opened=int(active.sum())
                 # Do not borrow a stale buffer when the actual sparse
                 # projection skipped materialization, even after prior activity.
+                if self.origin_plan is not None:
+                    term=raw.new_zeros((raw.shape[0],ri.numel()),dtype=torch.float64)
                 if opened:
                     w=syn.borrow_drive_weight()[ri,ci]
                     term=torch.where(active,x[:,ci]*w.unsqueeze(0),0.).double().clamp_min(0.)
@@ -88,7 +97,12 @@ class ReplayCuePlan:
             raw64=raw.double()
             share=torch.where(raw64>0,(positive/raw64.clamp_min(torch.finfo(torch.float64).tiny)).clamp(0.,1.),0.)
             _require(bool(torch.isfinite(share).all()),"Wave74 nonfinite overlap")
-            return share,{"open_contact_samples":opened,"positive_contact_term_l1":float(positive.sum())}
+            receipt={"open_contact_samples":opened,"positive_contact_term_l1":float(positive.sum())}
+            if self.origin_plan is not None:
+                episode_share,origin=self.origin_plan.signal(syn,term,raw)
+                receipt["_episode_share"]=episode_share
+                receipt["origin_evidence"]=origin
+            return share,receipt
 
 
 def threshold_proposal(mode, share, direct, eligible):

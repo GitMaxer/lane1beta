@@ -28,10 +28,16 @@ def _effective(syn,slow,fast):
 
 
 class CompartmentReplayJournal(ReplayWriteJournal):
-    def __init__(self,core,*,max_cells=262144):
+    def __init__(self,core,*,max_cells=262144,track_presentations=False):
         super().__init__(core,max_cells=max_cells)
         self.fast={}
         self.pair_writes=[]
+        if type(track_presentations) is not bool:
+            raise ValueError("Invalid Wave76 presentation tracking")
+        self.track_presentations=track_presentations
+        self.presentation_writes=[]
+        self.presentation_cells=0
+        self.presentation_ids=set()
 
     @torch.no_grad()
     def capture(self,cid,syn,cue,factor,fn,*,cohort,post_mask,tick,presentation_id,return_stats=True):
@@ -72,6 +78,18 @@ class CompartmentReplayJournal(ReplayWriteJournal):
             by_origin[name]={"contacts":int(mask.sum()),"slow_l1":_mass(ds[mask]),
                 "fast_l1":_mass(df[mask]),"slow_signed":_signed(ds[mask]),"fast_signed":_signed(df[mask]),
                 "pair_residual_l1":_mass(ds[mask]+df[mask])}
+        if self.track_presentations and cohort=="fresh":
+            # Only actual represented slow writes on the native post partition.
+            mask=partitions["fresh_post"]
+            n=int(mask.sum())
+            if n:
+                if (not isinstance(presentation_id,str) or not presentation_id
+                        or self.presentation_cells+n>self.max_cells
+                        or len(self.presentation_ids|{presentation_id})>64):
+                    raise RuntimeError("Wave76 bounded presentation journal exceeded")
+                self.presentation_cells+=n
+                self.presentation_ids.add(presentation_id)
+                self.presentation_writes.append((cid,presentation_id,mask.flatten().nonzero().flatten().clone(),ds[mask].clone()))
         total1=slow+fast
         effective1=_effective(syn,slow,fast)
         if bool(((effective1!=effective0)&~touched).any()):
