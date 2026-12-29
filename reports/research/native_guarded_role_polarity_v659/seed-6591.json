@@ -1,0 +1,3592 @@
+{
+  "seed": 6591,
+  "input_only": true,
+  "release_permitted": false,
+  "answer_used": false,
+  "B_filler_used": false,
+  "heldout_used": false,
+  "calibration": {
+    "ambiguous": [
+      "Which chemical symbol identifies element {n} and element {m}?",
+      "Please state the chemical symbol of element {n} and element {m}."
+    ],
+    "first": [
+      "Which chemical symbol identifies element {n} but not element {m}?",
+      "Please state the chemical symbol of element {n} but not element {m}."
+    ],
+    "second": [
+      "Which chemical symbol identifies not element {n} but element {m}?",
+      "Please state the chemical symbol of not element {n} but element {m}."
+    ],
+    "train_values": [
+      113,
+      114,
+      115,
+      116,
+      117,
+      118
+    ],
+    "train_combinations": [
+      [
+        113,
+        116
+      ],
+      [
+        113,
+        117
+      ],
+      [
+        113,
+        118
+      ],
+      [
+        114,
+        116
+      ],
+      [
+        114,
+        117
+      ],
+      [
+        114,
+        118
+      ],
+      [
+        115,
+        116
+      ],
+      [
+        115,
+        117
+      ],
+      [
+        115,
+        118
+      ]
+    ],
+    "model": "GuardedPolarity(base=CoordinationPolarity(first_live=CoordinationMap(ambiguous=(CoordinationForm(left='59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d', connector=('bd1e75ab543cf588bbbbf17f5789ab139943aa6d8579ba47ebdf91b73b793f34', '59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d'), right='217008b50612299ef53a768a360cf424ca8d95fb613091737362960b9f248e6f'), CoordinationForm(left='59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d', connector=('bd1e75ab543cf588bbbbf17f5789ab139943aa6d8579ba47ebdf91b73b793f34', '59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d'), right='6ea00c2200ca4d304ef8f0f981b7d720e896befe94b1347096b3b6a25906e048')), exclusion=(CoordinationForm(left='59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d', connector=('51a1b943459973047df7898b093353f5500836b4309d5d31296e76ed97638908', '613b85e53e48dad78e800b62355928c5f8ab97bbce7d41a5d2a6807d17013a69', '59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d'), right='217008b50612299ef53a768a360cf424ca8d95fb613091737362960b9f248e6f'), CoordinationForm(left='59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d', connector=('51a1b943459973047df7898b093353f5500836b4309d5d31296e76ed97638908', '613b85e53e48dad78e800b62355928c5f8ab97bbce7d41a5d2a6807d17013a69', '59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d'), right='6ea00c2200ca4d304ef8f0f981b7d720e896befe94b1347096b3b6a25906e048'))), second_live=CoordinationMap(ambiguous=(CoordinationForm(left='59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d', connector=('bd1e75ab543cf588bbbbf17f5789ab139943aa6d8579ba47ebdf91b73b793f34', '59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d'), right='217008b50612299ef53a768a360cf424ca8d95fb613091737362960b9f248e6f'), CoordinationForm(left='59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d', connector=('bd1e75ab543cf588bbbbf17f5789ab139943aa6d8579ba47ebdf91b73b793f34', '59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d'), right='6ea00c2200ca4d304ef8f0f981b7d720e896befe94b1347096b3b6a25906e048')), exclusion=(CoordinationForm(left='59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d', connector=('51a1b943459973047df7898b093353f5500836b4309d5d31296e76ed97638908', '59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d'), right='217008b50612299ef53a768a360cf424ca8d95fb613091737362960b9f248e6f'), CoordinationForm(left='59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d', connector=('51a1b943459973047df7898b093353f5500836b4309d5d31296e76ed97638908', '59e9faaa028d26b04f8654bb643827cd89bec216b273196b241c54a34d87f44d'), right='6ea00c2200ca4d304ef8f0f981b7d720e896befe94b1347096b3b6a25906e048')))), second_prefix=((-2, '613b85e53e48dad78e800b62355928c5f8ab97bbce7d41a5d2a6807d17013a69'),))",
+    "guard": "ContextGuard(markers=('791164aab5de2be5c354bba7734953426acd62f216b0c967c92c60291b2c91cf',), positive_count=72, negative_count=30)"
+  },
+  "rows": [
+    {
+      "cohort": "polarity",
+      "pair_id": "0-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to element 73 but not element 80?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8854,
+        475,
+        407,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": 6,
+      "baseline_position": 6,
+      "baseline_status": "first_live",
+      "position": 6,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            6,
+            10
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 6,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "0-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to not element 73 but element 80?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8854,
+        475,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": 10,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": 10,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "second_live",
+        "position": 10,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "0-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 73 but not element 80.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8854,
+        475,
+        407,
+        5002,
+        4019,
+        13
+      ],
+      "expected_position": 7,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": 7,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 7,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "0-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for not element 73 but element 80.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8854,
+        475,
+        5002,
+        4019,
+        13
+      ],
+      "expected_position": 11,
+      "baseline_position": 11,
+      "baseline_status": "second_live",
+      "position": 11,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "status": "second_live",
+        "position": 11,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 73 and element 80?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8854,
+        290,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 73 and element 80.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8854,
+        290,
+        5002,
+        4019,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to either element 73 or element 80?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        8854,
+        393,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to neither element 73 nor element 80?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        6159,
+        5002,
+        8854,
+        4249,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to element 73 but not element 80?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        8854,
+        475,
+        407,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to not element 73 but element 80?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        407,
+        5002,
+        8854,
+        475,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 73 but element 80?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8854,
+        475,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 9,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 73 but element 80.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8854,
+        475,
+        5002,
+        4019,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 73 but not element 80?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8854,
+        475,
+        407,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 73 but not element 80.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8854,
+        475,
+        407,
+        5002,
+        4019,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 8,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            8,
+            12
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 73 and element 80?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8854,
+        290,
+        5002,
+        4019,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 73 and element 80.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8854,
+        290,
+        5002,
+        4019,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "1-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to element 74 but not element 81?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8915,
+        475,
+        407,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": 6,
+      "baseline_position": 6,
+      "baseline_status": "first_live",
+      "position": 6,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            6,
+            10
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 6,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "1-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to not element 74 but element 81?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8915,
+        475,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": 10,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": 10,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "second_live",
+        "position": 10,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "1-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 74 but not element 81.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8915,
+        475,
+        407,
+        5002,
+        9773,
+        13
+      ],
+      "expected_position": 7,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": 7,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 7,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "1-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for not element 74 but element 81.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8915,
+        475,
+        5002,
+        9773,
+        13
+      ],
+      "expected_position": 11,
+      "baseline_position": 11,
+      "baseline_status": "second_live",
+      "position": 11,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "status": "second_live",
+        "position": 11,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 74 and element 81?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8915,
+        290,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 74 and element 81.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8915,
+        290,
+        5002,
+        9773,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to either element 74 or element 81?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        8915,
+        393,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to neither element 74 nor element 81?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        6159,
+        5002,
+        8915,
+        4249,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to element 74 but not element 81?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        8915,
+        475,
+        407,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to not element 74 but element 81?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        407,
+        5002,
+        8915,
+        475,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 74 but element 81?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8915,
+        475,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 9,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 74 but element 81.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8915,
+        475,
+        5002,
+        9773,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 74 but not element 81?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8915,
+        475,
+        407,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 74 but not element 81.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8915,
+        475,
+        407,
+        5002,
+        9773,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 8,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            8,
+            12
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 74 and element 81?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8915,
+        290,
+        5002,
+        9773,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 74 and element 81.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8915,
+        290,
+        5002,
+        9773,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "2-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to element 75 but not element 82?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        5441,
+        475,
+        407,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": 6,
+      "baseline_position": 6,
+      "baseline_status": "first_live",
+      "position": 6,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            6,
+            10
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 6,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "2-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to not element 75 but element 82?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        5441,
+        475,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": 10,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": 10,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "second_live",
+        "position": 10,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "2-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 75 but not element 82.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5441,
+        475,
+        407,
+        5002,
+        9415,
+        13
+      ],
+      "expected_position": 7,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": 7,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 7,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "2-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for not element 75 but element 82.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        5441,
+        475,
+        5002,
+        9415,
+        13
+      ],
+      "expected_position": 11,
+      "baseline_position": 11,
+      "baseline_status": "second_live",
+      "position": 11,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "status": "second_live",
+        "position": 11,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 75 and element 82?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        5441,
+        290,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 75 and element 82.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5441,
+        290,
+        5002,
+        9415,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to either element 75 or element 82?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        5441,
+        393,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to neither element 75 nor element 82?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        6159,
+        5002,
+        5441,
+        4249,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to element 75 but not element 82?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        5441,
+        475,
+        407,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to not element 75 but element 82?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        407,
+        5002,
+        5441,
+        475,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 75 but element 82?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        5441,
+        475,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 9,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 75 but element 82.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        5441,
+        475,
+        5002,
+        9415,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 75 but not element 82?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        5441,
+        475,
+        407,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 75 but not element 82.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        5441,
+        475,
+        407,
+        5002,
+        9415,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 8,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            8,
+            12
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 75 and element 82?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        5441,
+        290,
+        5002,
+        9415,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 75 and element 82.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        5441,
+        290,
+        5002,
+        9415,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "3-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to element 76 but not element 83?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8684,
+        475,
+        407,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": 6,
+      "baseline_position": 6,
+      "baseline_status": "first_live",
+      "position": 6,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            6,
+            10
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 6,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "3-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to not element 76 but element 83?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8684,
+        475,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": 10,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": 10,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "second_live",
+        "position": 10,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "3-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 76 but not element 83.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8684,
+        475,
+        407,
+        5002,
+        9698,
+        13
+      ],
+      "expected_position": 7,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": 7,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 7,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "3-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for not element 76 but element 83.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8684,
+        475,
+        5002,
+        9698,
+        13
+      ],
+      "expected_position": 11,
+      "baseline_position": 11,
+      "baseline_status": "second_live",
+      "position": 11,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "status": "second_live",
+        "position": 11,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 76 and element 83?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8684,
+        290,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 76 and element 83.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8684,
+        290,
+        5002,
+        9698,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to either element 76 or element 83?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        8684,
+        393,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to neither element 76 nor element 83?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        6159,
+        5002,
+        8684,
+        4249,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to element 76 but not element 83?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        8684,
+        475,
+        407,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to not element 76 but element 83?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        407,
+        5002,
+        8684,
+        475,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 76 but element 83?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8684,
+        475,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 9,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 76 but element 83.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8684,
+        475,
+        5002,
+        9698,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 76 but not element 83?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8684,
+        475,
+        407,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 76 but not element 83.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8684,
+        475,
+        407,
+        5002,
+        9698,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 8,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            8,
+            12
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 76 and element 83?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8684,
+        290,
+        5002,
+        9698,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 76 and element 83.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8684,
+        290,
+        5002,
+        9698,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "4-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to element 77 but not element 84?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8541,
+        475,
+        407,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": 6,
+      "baseline_position": 6,
+      "baseline_status": "first_live",
+      "position": 6,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            6,
+            10
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 6,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "4-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to not element 77 but element 84?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8541,
+        475,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": 10,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": 10,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "second_live",
+        "position": 10,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "4-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 77 but not element 84.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8541,
+        475,
+        407,
+        5002,
+        9508,
+        13
+      ],
+      "expected_position": 7,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": 7,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 7,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "4-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for not element 77 but element 84.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8541,
+        475,
+        5002,
+        9508,
+        13
+      ],
+      "expected_position": 11,
+      "baseline_position": 11,
+      "baseline_status": "second_live",
+      "position": 11,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "status": "second_live",
+        "position": 11,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 77 and element 84?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8541,
+        290,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 77 and element 84.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8541,
+        290,
+        5002,
+        9508,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to either element 77 or element 84?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        8541,
+        393,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to neither element 77 nor element 84?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        6159,
+        5002,
+        8541,
+        4249,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to element 77 but not element 84?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        8541,
+        475,
+        407,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to not element 77 but element 84?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        407,
+        5002,
+        8541,
+        475,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 77 but element 84?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8541,
+        475,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 9,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 77 but element 84.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8541,
+        475,
+        5002,
+        9508,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 77 but not element 84?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8541,
+        475,
+        407,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 77 but not element 84.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8541,
+        475,
+        407,
+        5002,
+        9508,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 8,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            8,
+            12
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 77 and element 84?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8541,
+        290,
+        5002,
+        9508,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 77 and element 84.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8541,
+        290,
+        5002,
+        9508,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "5-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to element 78 but not element 85?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8699,
+        475,
+        407,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": 6,
+      "baseline_position": 6,
+      "baseline_status": "first_live",
+      "position": 6,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            6,
+            10
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 6,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "5-0",
+      "same_token_bag": true,
+      "prompt": "What chemical symbol belongs to not element 78 but element 85?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8699,
+        475,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": 10,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": 10,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "second_live",
+        "position": 10,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "5-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for element 78 but not element 85.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8699,
+        475,
+        407,
+        5002,
+        7600,
+        13
+      ],
+      "expected_position": 7,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": 7,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "first_live",
+        "position": 7,
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "polarity",
+      "pair_id": "5-1",
+      "same_token_bag": true,
+      "prompt": "Please give the chemical symbol for not element 78 but element 85.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8699,
+        475,
+        5002,
+        7600,
+        13
+      ],
+      "expected_position": 11,
+      "baseline_position": 11,
+      "baseline_status": "second_live",
+      "position": 11,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "status": "second_live",
+        "position": 11,
+        "prefix_evidence": true
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 78 and element 85?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8699,
+        290,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "ambiguous",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 78 and element 85.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8699,
+        290,
+        5002,
+        7600,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "ambiguous",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to either element 78 or element 85?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        2035,
+        5002,
+        8699,
+        393,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unseen_operator",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which chemical symbol belongs to neither element 78 nor element 85?",
+      "token_ids": [
+        9022,
+        5931,
+        6194,
+        14448,
+        284,
+        6159,
+        5002,
+        8699,
+        4249,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to element 78 but not element 85?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        5002,
+        8699,
+        475,
+        407,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "unrelated",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Which atomic mass belongs to not element 78 but element 85?",
+      "token_ids": [
+        9022,
+        17226,
+        2347,
+        14448,
+        284,
+        407,
+        5002,
+        8699,
+        475,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "unresolved",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "prefix_evidence": false
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to element 78 but element 85?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        5002,
+        8699,
+        475,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 9,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            6,
+            9
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "plain_but",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for element 78 but element 85.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        5002,
+        8699,
+        475,
+        5002,
+        7600,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 10,
+      "baseline_status": "second_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [],
+        "second_live_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": false,
+        "reason": "second_live_without_observed_prefix"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 78 but not element 85?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8699,
+        475,
+        407,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": 7,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            7,
+            11
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "double_negative",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 78 but not element 85.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8699,
+        475,
+        407,
+        5002,
+        7600,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": 8,
+      "baseline_status": "first_live",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [],
+        "first_live_pairs": [
+          [
+            8,
+            12
+          ]
+        ],
+        "second_live_pairs": [],
+        "status": "conflicting",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "both_roles_negative"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "What chemical symbol belongs to not element 78 and element 85?",
+      "token_ids": [
+        1867,
+        5931,
+        6194,
+        14448,
+        284,
+        407,
+        5002,
+        8699,
+        290,
+        5002,
+        7600,
+        30
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            7,
+            10
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    },
+    {
+      "cohort": "negative_and",
+      "pair_id": null,
+      "same_token_bag": false,
+      "prompt": "Please give the chemical symbol for not element 78 and element 85.",
+      "token_ids": [
+        4222,
+        1577,
+        262,
+        5931,
+        6194,
+        329,
+        407,
+        5002,
+        8699,
+        290,
+        5002,
+        7600,
+        13
+      ],
+      "expected_position": null,
+      "baseline_position": null,
+      "baseline_status": "ambiguous",
+      "position": null,
+      "receipt": {
+        "ambiguous_pairs": [
+          [
+            8,
+            11
+          ]
+        ],
+        "first_live_pairs": [],
+        "second_live_pairs": [],
+        "status": "unresolved",
+        "position": null,
+        "prefix_evidence": true,
+        "reason": "ambiguous_connector_with_negative_prefix"
+      }
+    }
+  ],
+  "summary": {
+    "polarity": {
+      "total": 24,
+      "baseline_correct": 24,
+      "guarded_correct": 24,
+      "statuses": {
+        "first_live": 12,
+        "second_live": 12
+      }
+    },
+    "ambiguous": {
+      "total": 12,
+      "baseline_correct": 12,
+      "guarded_correct": 12,
+      "statuses": {
+        "ambiguous": 12
+      }
+    },
+    "unseen_operator": {
+      "total": 12,
+      "baseline_correct": 12,
+      "guarded_correct": 12,
+      "statuses": {
+        "unresolved": 12
+      }
+    },
+    "unrelated": {
+      "total": 12,
+      "baseline_correct": 12,
+      "guarded_correct": 12,
+      "statuses": {
+        "unresolved": 12
+      }
+    },
+    "plain_but": {
+      "total": 12,
+      "baseline_correct": 0,
+      "guarded_correct": 12,
+      "statuses": {
+        "unresolved": 12
+      }
+    },
+    "double_negative": {
+      "total": 12,
+      "baseline_correct": 0,
+      "guarded_correct": 12,
+      "statuses": {
+        "conflicting": 12
+      }
+    },
+    "negative_and": {
+      "total": 12,
+      "baseline_correct": 12,
+      "guarded_correct": 12,
+      "statuses": {
+        "unresolved": 12
+      }
+    },
+    "exact_bag_pairs": {
+      "total": 12,
+      "baseline_both": 12,
+      "guarded_both": 12
+    }
+  }
+}
