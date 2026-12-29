@@ -7,14 +7,17 @@ def one(d,prior=None):
  rows=d['rows'];assert rows and d['mode'] in ('stock','guard','sham')
  for i,r in enumerate(rows):
   assert r['formula_residual']<1e-5 and r['optimizer']=='sgd' and r['weight_decay']==0
-  assert r['phase'] in PHASES and r['native_update_norm']>=0
+  assert r['phase']==('eos' if r['target']==50256 else 'onset' if r['pos']==0 else 'continuation') and r['native_update_norm']>=0
   for k in REFS:
    for j in (0,1):
     assert abs(r['after'][k][j]-r['before'][k][j]-r['delta'][k][j])<1e-9
     if i:assert abs(rows[i-1]['after'][k][j]-r['before'][k][j])<1e-9,('unattributed W gap',i,k,j)
     assert abs(r['delta'][k][j]-r['formula'][k][j])<1e-5
   if r['control']['accepted']:
+   assert d['mode'] in ('guard','sham') and r['phase'] in d['selected'] and min(r['original_factor_delta'])< -1e-8
    assert abs(r['direction_norm']/r['original_norm']-1)<2e-6
+   assert r['control']['cos']>=.5 and min(r['control']['current_dot_ratio'])>=.5
+   if d['mode']=='guard':assert max(abs(x) for x in r['delta']['factor'])<1e-5
   else:assert r['actual_direction_sha']==r['original_direction_sha']
  res=dict(seed=d['seed'],mode=d['mode'],ordered_updates=len(rows),actual_norm_path=sum(r['native_update_norm'] for r in rows),max_formula_residual=max(r['formula_residual'] for r in rows),phases={},crossings={},endpoints={})
  for p in PHASES:
