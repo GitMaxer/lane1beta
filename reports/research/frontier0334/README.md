@@ -1,5 +1,17 @@
 # Frontier 03.3.4 · Relational readout and speech initiation
 
+**Hold the first-step rotation.** On qualified instances the original and
+rotated queries each yielded 84/112 correct answers. All changed decision
+sequences had the same intended word, Mark. Interleaving improved lexical
+retention in two paired nine-word experiments.
+
+[Main findings](PRIMARY.md) · [Measured panels](MEASUREMENTS.md)
+· [Methods](METHODS.md) · [Exposure study](EXPOSURE.md)
+· [Three-role extension](ROLE_SPACE.md)
+· [Original protocol](https://github.com/GitMaxer/lane1beta/blob/27cba7d0b494754974f4d7b3ba7d38969947cf94/reports/research/frontier0334/README.md)
+
+![Ordinary and first-step readout on the same questions](outcomes.svg)
+
 ## Fixed design before measurement
 
 Research only, based on 03.3.3 at 158886f4ce90bb9452a3aa88bacd3aa2bf445c2f.
