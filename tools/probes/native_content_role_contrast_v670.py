@@ -96,7 +96,7 @@ def run(seed,assets,out,*,study=None):
             expected_positions=sum(len(r['expected_ids']) for r in base['receipts']);state['declared_source_positions']=expected_positions;save()
             if positive!=len(Y) or len(Y)!=expected_positions:state['status']='held_source_anchor_not_qualified';save();return
             snapshot=core.export_runtime_state();root_pin=pins();root_sha=data_sha256(snapshot);state['root_pin']=root_pin;state['root_snapshot_sha']=root_sha;save();behavior('pre')
-            plan=(('contrast_stock','contrast','stock',1),('repeat_cone','repeat','cone',1),('contrast_cone','contrast','cone',1),('contrast_pair','contrast','cone_paired',1)) if study is None else (('contrast_cone','contrast','cone',1),('contrast_cone_cap3','contrast','cone',3))
+            plan=(('contrast_stock','contrast','stock',1),('repeat_cone','repeat','cone',1),('contrast_cone','contrast','cone',1),('contrast_pair','contrast','cone_paired',1)) if study is None else getattr(study,'arm_plan',(('contrast_cone','contrast','cone',1),('contrast_cone_cap3','contrast','cone',3)))
             for label,seq,mode,recovery in plan:
                 core.load_runtime_state(snapshot,remove_missing_attributes=True)
                 if pins()!=root_pin or data_sha256(snapshot)!=root_sha:raise RuntimeError('root drift')
