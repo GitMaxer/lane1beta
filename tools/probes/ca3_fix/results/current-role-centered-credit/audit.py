@@ -72,5 +72,13 @@ if gate['qualifies']:
   a['gained_exact']=[k for k in c if not base[k]['exact'] and d[k]['exact']]
   a['lost_availability']=[k for k in c if base[k]['available'] and not d[k]['available']]
   a['lost_teacher_STOP']=[k for k in c if base[k]['teacher_STOP'] and not d[k]['teacher_STOP']]
- a=out['arms']['capacity_true'];b=out['arms']['norm_sham'];prior_a=prior_summary['arms']['capacity_true'];out['centered_vs_historical_noncentered']={'heldout_exact_delta':a['heldout']['exact']-prior_a['heldout']['exact'],'heldout_role_delta':a['heldout_role']['both_exact']-prior_a['heldout_role']['both_exact'],'prior_lost_old':prior_a['lost_old_exact'],'new_lost_old':a['lost_old_exact'],'relative_preserved_old':sorted(set(prior_a['lost_old_exact'])-set(a['lost_old_exact']))};out['strict_native_gate']=a['heldout_role']['both_exact']>max(out['arms']['after_training']['heldout_role']['both_exact'],b['heldout_role']['both_exact']) and not any(a[k]for k in ('lost_old_exact','lost_availability','lost_teacher_STOP'))
+ a=out['arms']['capacity_true'];b=out['arms']['norm_sham'];prior_a=prior_summary['arms']['capacity_true'];out['centered_vs_historical_noncentered']={'heldout_exact_delta':a['heldout']['exact']-prior_a['heldout']['exact'],'heldout_role_delta':a['heldout_role']['both_exact']-prior_a['heldout_role']['both_exact'],'prior_lost_old':prior_a['lost_old_exact'],'new_lost_old':a['lost_old_exact'],'relative_preserved_old':sorted(set(prior_a['lost_old_exact'])-set(a['lost_old_exact']))};prior_true={z['case']:z for z in prior if z['stage']=='free' and z['label']=='capacity_true'}
+ old_stop={z['case']:z for z in prior if z['stage']=='stop' and z['mode']=='capacity_true'}
+ comparison=out['centered_vs_historical_noncentered']
+ comparison['same_free_decision_ids']=sum(F['capacity_true',k]['row']['decision_ids']==prior_true[k]['row']['decision_ids']for k in c)
+ comparison['same_actual_first_feature']=sum(F['capacity_true',k]['actual_first']['feature_sha']==prior_true[k]['actual_first']['feature_sha']for k in c)
+ comparison['same_actual_STOP_feature']=sum(S['capacity_true',k]['actual_STOP']['feature_sha']==old_stop[k]['actual_STOP']['feature_sha']for k in c)
+ before={q['pair']:q for q in prior_a['heldout_role']['rows']}
+ comparison['pair_center_contrast_changes']=[{'pair':q['pair'],'old_center':before[q['pair']]['center'],'new_center':q['center'],'old_halfcontrast':before[q['pair']]['halfcontrast'],'new_halfcontrast':q['halfcontrast'],'old_centered_slack':before[q['pair']]['halfcontrast']-abs(before[q['pair']]['center']),'new_centered_slack':q['centered_slack'],'both_applied':q['both_applied']}for q in a['heldout_role']['rows']]
+ out['strict_native_gate']=a['heldout_role']['both_exact']>max(out['arms']['after_training']['heldout_role']['both_exact'],b['heldout_role']['both_exact']) and not any(a[k]for k in ('lost_old_exact','lost_availability','lost_teacher_STOP'))
 print(json.dumps(out,indent=2,allow_nan=False))
