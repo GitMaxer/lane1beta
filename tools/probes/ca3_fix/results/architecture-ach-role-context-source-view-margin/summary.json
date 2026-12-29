@@ -1,0 +1,699 @@
+{
+  "2273-context": {
+    "scope": "only complete per-context restored panels; no final sham W rollback unless explicitly recorded",
+    "free": 80,
+    "eval_ticks": 1096,
+    "train_ticks": 960,
+    "updates": 174,
+    "history": {
+      "stage": "historical_gate",
+      "raw_exact": 24,
+      "n": 24,
+      "W_exact": true,
+      "bank_exact": true,
+      "clock_exact": true
+    },
+    "fit_gate": {
+      "stage": "fit_gate",
+      "qualified": true,
+      "margin_trials": {
+        "0.2": {
+          "unconstrained": {
+            "status": true,
+            "message": "Optimization terminated successfully",
+            "norms": [
+              1.988682679505272,
+              2.1390776707813903,
+              2.3268809772138015,
+              2.0725133627949397,
+              2.4136701915279195
+            ],
+            "min_slack": -3.019806626980426e-14,
+            "stop_error": 0.0,
+            "max_cap_ratio": 0.4865957276233426,
+            "active_constraints": [
+              [
+                "train-book_p0-active-0-0",
+                14919
+              ],
+              [
+                "train-book_p0-active-0-0",
+                50256
+              ],
+              [
+                "train-book_p1-active-0-0",
+                21776
+              ],
+              [
+                "train-book_p1-active-0-0",
+                50256
+              ],
+              [
+                "train-book_p1-active-1-0",
+                4502
+              ],
+              [
+                "train-book_p0-active-0-1",
+                5850
+              ],
+              [
+                "train-book_p0-active-1-1",
+                14919
+              ],
+              [
+                "train-book_p0-active-1-1",
+                50256
+              ],
+              [
+                "train-book_p1-active-0-1",
+                4502
+              ],
+              [
+                "train-book_p1-active-1-1",
+                21776
+              ],
+              [
+                "extra-train-book_p0-active-0-0",
+                14919
+              ],
+              [
+                "extra-train-book_p0-active-1-0",
+                5850
+              ],
+              [
+                "extra-train-book_p1-active-0-0",
+                21776
+              ],
+              [
+                "extra-train-book_p1-active-1-0",
+                4502
+              ],
+              [
+                "extra-train-book_p0-active-0-1",
+                5850
+              ],
+              [
+                "extra-train-book_p0-active-1-1",
+                14919
+              ],
+              [
+                "extra-train-book_p0-active-1-1",
+                50256
+              ],
+              [
+                "extra-train-book_p1-active-0-1",
+                4502
+              ],
+              [
+                "extra-train-book_p1-active-1-1",
+                21776
+              ],
+              [
+                "extra-train-book_p1-active-1-1",
+                50256
+              ],
+              [
+                "train-book_p1-active-1-0-STOP",
+                4502
+              ],
+              [
+                "train-book_p1-active-1-0-STOP",
+                21776
+              ],
+              [
+                "train-book_p0-active-0-1-STOP",
+                5850
+              ],
+              [
+                "train-book_p0-active-0-1-STOP",
+                14919
+              ],
+              [
+                "train-book_p0-active-1-1-STOP",
+                5850
+              ],
+              [
+                "train-book_p1-active-0-1-STOP",
+                21776
+              ],
+              [
+                "train-book_p1-active-1-1-STOP",
+                4502
+              ]
+            ],
+            "minimum_actual_margin": 0.19999999999996732,
+            "total_norm": 4.905711222234068
+          },
+          "bounded": {
+            "status": true,
+            "message": "Optimization terminated successfully",
+            "norms": [
+              1.988682679505272,
+              2.1390776707813903,
+              2.3268809772138015,
+              2.0725133627949397,
+              2.4136701915279195
+            ],
+            "min_slack": -3.019806626980426e-14,
+            "stop_error": 0.0,
+            "max_cap_ratio": 0.4865957276233426,
+            "active_constraints": [
+              [
+                "train-book_p0-active-0-0",
+                14919
+              ],
+              [
+                "train-book_p0-active-0-0",
+                50256
+              ],
+              [
+                "train-book_p1-active-0-0",
+                21776
+              ],
+              [
+                "train-book_p1-active-0-0",
+                50256
+              ],
+              [
+                "train-book_p1-active-1-0",
+                4502
+              ],
+              [
+                "train-book_p0-active-0-1",
+                5850
+              ],
+              [
+                "train-book_p0-active-1-1",
+                14919
+              ],
+              [
+                "train-book_p0-active-1-1",
+                50256
+              ],
+              [
+                "train-book_p1-active-0-1",
+                4502
+              ],
+              [
+                "train-book_p1-active-1-1",
+                21776
+              ],
+              [
+                "extra-train-book_p0-active-0-0",
+                14919
+              ],
+              [
+                "extra-train-book_p0-active-1-0",
+                5850
+              ],
+              [
+                "extra-train-book_p1-active-0-0",
+                21776
+              ],
+              [
+                "extra-train-book_p1-active-1-0",
+                4502
+              ],
+              [
+                "extra-train-book_p0-active-0-1",
+                5850
+              ],
+              [
+                "extra-train-book_p0-active-1-1",
+                14919
+              ],
+              [
+                "extra-train-book_p0-active-1-1",
+                50256
+              ],
+              [
+                "extra-train-book_p1-active-0-1",
+                4502
+              ],
+              [
+                "extra-train-book_p1-active-1-1",
+                21776
+              ],
+              [
+                "extra-train-book_p1-active-1-1",
+                50256
+              ],
+              [
+                "train-book_p1-active-1-0-STOP",
+                4502
+              ],
+              [
+                "train-book_p1-active-1-0-STOP",
+                21776
+              ],
+              [
+                "train-book_p0-active-0-1-STOP",
+                5850
+              ],
+              [
+                "train-book_p0-active-0-1-STOP",
+                14919
+              ],
+              [
+                "train-book_p0-active-1-1-STOP",
+                5850
+              ],
+              [
+                "train-book_p1-active-0-1-STOP",
+                21776
+              ],
+              [
+                "train-book_p1-active-1-1-STOP",
+                4502
+              ]
+            ],
+            "minimum_actual_margin": 0.19999999999996732,
+            "total_norm": 4.905711222234068,
+            "qualified": true
+          },
+          "STOP_rank": 0,
+          "train_rank": 32,
+          "caps": [
+            4.901050539001891,
+            4.9244090654641415,
+            4.7819593250004075,
+            4.8661122071411285,
+            6.457185960803146
+          ],
+          "constraint_count": 160
+        }
+      },
+      "chosen_floor": 0.2,
+      "teacher_STOP_correct": 8
+    },
+    "fit": [
+      {
+        "stage": "fit",
+        "mode": "dual_margin",
+        "actual_norms": [
+          1.9886826751773965,
+          2.13907766403159,
+          2.326880998547871,
+          2.072513340118676,
+          2.413670164292897
+        ],
+        "actual_continue_margins": [
+          0.1999999238315624,
+          0.35854530735328005,
+          0.19999998748406966,
+          0.2000000044705903,
+          0.2000000809881346,
+          0.19999992906373976,
+          0.19999999853662231,
+          0.19999998555042175,
+          0.19999991550080232,
+          0.20000007653177043,
+          0.20000000839302778,
+          0.2000000018539989,
+          0.20000008084961252,
+          0.1999999245419044,
+          0.19999999832612936,
+          0.19999999402775082
+        ],
+        "actual_STOP_margins": [
+          0.8258392863353716,
+          0.3698413434095844,
+          0.7103122051474582,
+          0.19999996274035325,
+          5.591579521523466,
+          5.170571369186305,
+          5.221167982408206,
+          5.265590677407696,
+          0.1999999728693318,
+          0.20000007125227803,
+          0.1999999564040742,
+          0.19999999850247896,
+          5.504505411093948,
+          5.841168240568569,
+          5.084285374083745,
+          5.656749139973101
+        ],
+        "delta_sha": "7e18c5c24a5768d89f7521c3331d96897e08f42bbcb4e529d652661aadbfc2e8"
+      },
+      {
+        "stage": "fit",
+        "mode": "norm_sham",
+        "actual_norms": [
+          1.9886826841607341,
+          2.1390776613208593,
+          2.326880985795565,
+          2.072513362876436,
+          2.4136701823372175
+        ],
+        "actual_continue_margins": [
+          -0.11372095893838896,
+          -0.6387099343688298,
+          -0.3802042358891242,
+          -0.48322866946553766,
+          -0.015925340454778336,
+          0.47278775844765875,
+          0.09674744085331533,
+          0.3245658647599008,
+          0.3303574654214305,
+          -0.5907982824563174,
+          -0.30665591232368605,
+          -0.27556418365850455,
+          -0.20040313572480706,
+          0.5961827339401946,
+          0.2876129405062624,
+          0.3810396137525309
+        ],
+        "actual_STOP_margins": [
+          -1.4743996062760232,
+          -1.690541274578866,
+          -1.0798149501445735,
+          -1.2900056799264377,
+          4.278637903397737,
+          4.265991225228726,
+          4.110869401088609,
+          4.268236209178127,
+          -1.9993581922959738,
+          -1.8504085403832047,
+          -1.350733744829272,
+          -1.4061155649529073,
+          4.16709899202959,
+          4.639472032955084,
+          4.070954364171815,
+          4.526757240764505
+        ],
+        "delta_sha": "13e4847ea69f4748b9e1919fcefb9deb42654ff12104f7656c720cccfef6458a"
+      }
+    ],
+    "teacher_stop_after": [
+      {
+        "mode": "dual_margin",
+        "case": "train-book_p0-active-0-0",
+        "winner": 50256
+      },
+      {
+        "mode": "dual_margin",
+        "case": "train-book_p0-active-1-0",
+        "winner": 50256
+      },
+      {
+        "mode": "dual_margin",
+        "case": "train-book_p1-active-0-0",
+        "winner": 50256
+      },
+      {
+        "mode": "dual_margin",
+        "case": "train-book_p1-active-1-0",
+        "winner": 50256
+      },
+      {
+        "mode": "dual_margin",
+        "case": "train-book_p0-active-0-1",
+        "winner": 50256
+      },
+      {
+        "mode": "dual_margin",
+        "case": "train-book_p0-active-1-1",
+        "winner": 50256
+      },
+      {
+        "mode": "dual_margin",
+        "case": "train-book_p1-active-0-1",
+        "winner": 50256
+      },
+      {
+        "mode": "dual_margin",
+        "case": "train-book_p1-active-1-1",
+        "winner": 50256
+      }
+    ],
+    "W_restored_after_modes": [
+      "dual_margin"
+    ],
+    "restored_panels": [
+      [
+        "after_training",
+        0
+      ],
+      [
+        "after_training",
+        1
+      ],
+      [
+        "extra_before",
+        0
+      ],
+      [
+        "extra_before",
+        1
+      ],
+      [
+        "fit_dual_margin",
+        0
+      ],
+      [
+        "fit_dual_margin",
+        1
+      ],
+      [
+        "fit_norm_sham",
+        0
+      ]
+    ],
+    "excluded_incomplete_free": [
+      {
+        "label": "fit_norm_sham",
+        "case": "train-book_p0-active-0-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "train-book_p0-active-1-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "train-book_p1-active-0-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "train-book_p1-active-1-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "heldout-book_p2-active-0-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "heldout-book_p2-active-1-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "heldout-book_p2-passive-0-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "heldout-book_p2-passive-1-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "heldout-book_p3-active-0-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "heldout-book_p3-active-1-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "heldout-book_p3-passive-0-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "heldout-book_p3-passive-1-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "extra-train-book_p0-active-0-1",
+        "ctx": 1
+      },
+      {
+        "label": "fit_norm_sham",
+        "case": "extra-train-book_p0-active-1-1",
+        "ctx": 1
+      }
+    ],
+    "excluded_incomplete_teacher": [],
+    "panels": {
+      "after_training": {
+        "original": {
+          "n": 24,
+          "available": 24,
+          "exact": 7,
+          "train_exact": 3,
+          "heldout": 4,
+          "immediate_EOS": 2,
+          "heldout_immediate_EOS": 2
+        },
+        "extra": {
+          "n": 0,
+          "available": 0,
+          "exact": 0,
+          "train_exact": 0,
+          "heldout": 0,
+          "immediate_EOS": 0,
+          "heldout_immediate_EOS": 0
+        },
+        "by_context": {
+          "0": {
+            "n": 12,
+            "available": 12,
+            "exact": 2,
+            "train_exact": 0,
+            "heldout": 2,
+            "immediate_EOS": 0,
+            "heldout_immediate_EOS": 0
+          },
+          "1": {
+            "n": 12,
+            "available": 12,
+            "exact": 5,
+            "train_exact": 3,
+            "heldout": 2,
+            "immediate_EOS": 2,
+            "heldout_immediate_EOS": 2
+          }
+        }
+      },
+      "extra_before": {
+        "original": {
+          "n": 0,
+          "available": 0,
+          "exact": 0,
+          "train_exact": 0,
+          "heldout": 0,
+          "immediate_EOS": 0,
+          "heldout_immediate_EOS": 0
+        },
+        "extra": {
+          "n": 8,
+          "available": 8,
+          "exact": 4,
+          "train_exact": 4,
+          "heldout": 0,
+          "immediate_EOS": 0,
+          "heldout_immediate_EOS": 0
+        },
+        "by_context": {
+          "0": {
+            "n": 4,
+            "available": 4,
+            "exact": 1,
+            "train_exact": 1,
+            "heldout": 0,
+            "immediate_EOS": 0,
+            "heldout_immediate_EOS": 0
+          },
+          "1": {
+            "n": 4,
+            "available": 4,
+            "exact": 3,
+            "train_exact": 3,
+            "heldout": 0,
+            "immediate_EOS": 0,
+            "heldout_immediate_EOS": 0
+          }
+        }
+      },
+      "fit_dual_margin": {
+        "original": {
+          "n": 24,
+          "available": 24,
+          "exact": 8,
+          "train_exact": 8,
+          "heldout": 0,
+          "immediate_EOS": 12,
+          "heldout_immediate_EOS": 12
+        },
+        "extra": {
+          "n": 8,
+          "available": 8,
+          "exact": 8,
+          "train_exact": 8,
+          "heldout": 0,
+          "immediate_EOS": 0,
+          "heldout_immediate_EOS": 0
+        },
+        "by_context": {
+          "0": {
+            "n": 16,
+            "available": 16,
+            "exact": 8,
+            "train_exact": 8,
+            "heldout": 0,
+            "immediate_EOS": 6,
+            "heldout_immediate_EOS": 6
+          },
+          "1": {
+            "n": 16,
+            "available": 16,
+            "exact": 8,
+            "train_exact": 8,
+            "heldout": 0,
+            "immediate_EOS": 6,
+            "heldout_immediate_EOS": 6
+          }
+        }
+      },
+      "fit_norm_sham": {
+        "original": {
+          "n": 12,
+          "available": 12,
+          "exact": 2,
+          "train_exact": 0,
+          "heldout": 2,
+          "immediate_EOS": 2,
+          "heldout_immediate_EOS": 2
+        },
+        "extra": {
+          "n": 4,
+          "available": 4,
+          "exact": 1,
+          "train_exact": 1,
+          "heldout": 0,
+          "immediate_EOS": 0,
+          "heldout_immediate_EOS": 0
+        },
+        "by_context": {
+          "0": {
+            "n": 16,
+            "available": 16,
+            "exact": 3,
+            "train_exact": 1,
+            "heldout": 2,
+            "immediate_EOS": 2,
+            "heldout_immediate_EOS": 2
+          },
+          "1": {
+            "n": 0,
+            "available": 0,
+            "exact": 0,
+            "train_exact": 0,
+            "heldout": 0,
+            "immediate_EOS": 0,
+            "heldout_immediate_EOS": 0
+          }
+        }
+      }
+    },
+    "guard": "GUARD stopped: RSS or wall limit\nGUARD peak RSS MiB 1149.8 exit -15\n"
+  }
+}
