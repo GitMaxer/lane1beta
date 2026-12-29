@@ -132,3 +132,13 @@ recurrent planning, optional separately budgeted availability inspections,
 and evidence-checked route engrams. Run `planning_audit.py` along with all
 previous audits. The stronger inspection interface is optional and not a
 native capability. Traversal-only planning cannot guarantee viability.
+
+## RFC-06
+
+[Predictive Relational Affordance & Hierarchical Geometry](RFC06.md)
+adds evidence-trained contextual availability/nominal/recovery estimates,
+risk-guided bounded planning, sticky prequential loss monitoring, a
+budget-certified adaptive nearest-two index, and exact observed-edge
+portal overlays with a confirmed-only RFC-05 controller adapter. Run
+`affordance_audit.py` with all previous audits. Predictive costs remain
+hypotheses; no remote sensor, native wiring, or guaranteed viability.
