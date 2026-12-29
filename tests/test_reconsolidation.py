@@ -1,0 +1,70 @@
+"""Small counterexamples for selective retirement of old decoder inputs."""
+from types import SimpleNamespace
+
+import pytest
+import torch
+
+from tools.probes.cycles.adaptive import SCHEDULE, alternatives, choose, margins
+from tools.probes.cycles.memory import TraceBank, four_lessons, propose, revised, shared_context
+
+
+def test_ten_lessons_leave_the_earliest_family_out_and_end_with_novel_targets():
+    questions = four_lessons(SimpleNamespace(encode_text=lambda text: [text]))
+    assert len(SCHEDULE) == 10 and SCHEDULE.count("A") == SCHEDULE.count("D") == 1
+    assert SCHEDULE[0] == "A" and SCHEDULE[-1] == "D"
+    train = [q for q in questions if q.split == "train"]
+    variations = [q for f in "ABCD" for q in shared_context(train[:4], [x for x in train if x.family == f])]
+    assert len({q.prompt for q in questions+variations}) == 48
+    assert len({q.target for q in train}) == 8
+
+
+def test_an_old_success_cannot_hide_a_lost_stop():
+    fit = {"checks": [
+        {"source": "first", "key": "x", "position": 0, "installed": 1.},
+        {"source": "last", "key": "x", "position": 0, "installed": .8},
+        {"source": "last", "key": "x", "position": 1, "installed": -.3}]}
+    assert margins(fit) == {"x": -.3}
+    fit["checks"].pop()
+    with pytest.raises(ValueError):
+        margins(fit)
+
+
+def test_selective_retirement_requires_improvement_and_preserves_every_other_pair():
+    full = {"a": -.15, "b": .05, "c": .9}
+    options = alternatives({"a": 3, "b": 2, "c": 2}, full, {"a": .72, "b": .01, "c": 1.})
+    assert options == {"history": {}, "trim": {"a": 1}, "refresh": {"a": 2}}
+    readings = dict(history=full, trim=dict(full, a=.7), refresh=dict(full, a=1.))
+    assert choose(options, readings)[0] == "trim"
+    readings["trim"]["b"] = 0.
+    assert choose(options, readings)[0] == "refresh"
+    readings["refresh"]["a"] = -.01
+    assert choose(options, readings)[0] == "history"
+    with pytest.raises(ValueError):
+        alternatives({"a": 1}, {"a": .01}, {"a": float("nan")})
+
+
+def test_retirement_cannot_delete_a_key_or_mutate_source():
+    memory = TraceBank()
+    memory.items = {"a": [(i, torch.eye(2)*i, (0, 1)) for i in [1, 2, 3]]}
+    for bad in ({"new": 1}, {"a": 3}, {"a": -1}, {"a": True}):
+        with pytest.raises(ValueError):
+            revised(memory, bad)
+    edited = revised(memory, {"a": 1})
+    assert edited.snapshot()[1]["ticks"] == {"a": [2, 3]}
+    assert memory.snapshot()[1]["ticks"] == {"a": [1, 2, 3]}
+
+
+def test_shadow_comparison_never_writes_to_live_owner():
+    from test_wake_stability import history, make_loop
+
+    loop = make_loop()
+    memory = TraceBank()
+    banks = history(loop)
+    memory.items = {k: [(i, *b[k]) for i, b in enumerate(banks)] for k in banks[-1]}
+    before = loop.w_projector.clone()
+    pin = memory.snapshot()[1]
+    result = propose(loop, memory, ["a"])
+    assert torch.equal(loop.w_projector, before)
+    assert memory.snapshot()[1] == pin
+    assert result["fits"]["history"]["proposal"]["mass"] == pytest.approx(5.)
+    assert result["fits"]["recent"]["proposal"]["mass"] == pytest.approx(5.)

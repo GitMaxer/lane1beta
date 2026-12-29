@@ -1,4 +1,4 @@
-"""Interleave three real lessons with three complete nights on one owner."""
+"""Interleave lessons with complete nights on one continuous Flat owner."""
 from __future__ import annotations
 
 import argparse
@@ -24,13 +24,14 @@ from tools.probes.wake.protection import observe_successes, protected_fit
 from tools.probes.wake.run import advance, finish, provenance, record
 from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism_core import ZiwagoOrganism
-from .memory import TraceBank, lessons, reference, shared_context
+from .adaptive import CONTROLS, SCHEDULE
+from .memory import TraceBank, four_lessons, lessons, propose, reference, revised, shared_context
 
 
 def source():
     return dict(provenance(True), cycles={
         name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-        for name in ("run.py", "memory.py")})
+        for name in ("run.py", "memory.py", "adaptive.py")})
 
 
 def wait_for_sleep(core):
@@ -114,7 +115,7 @@ def recovery(core, mode):
         yield stats
 
 
-def night(runtime, train, seen, ids, risks, memory, final, emit):
+def night(runtime, train, seen, ids, risks, memory, final, emit, *, cycle=None):
     c = runtime.core_organism
     banks, trace = memory.snapshot()
     entry = owner(runtime)
@@ -122,15 +123,24 @@ def night(runtime, train, seen, ids, risks, memory, final, emit):
     emit("entry", risks=risks, state=physiology(c), owner=entry, trace=trace,
          epochs=list(hip.episode_epochs), interleaved_replays=hip.interleaved_replays)
     prefix = int(c.chemistry.physiology_cfg.nrem_min_ms)-1
+    adaptive = cycle is not None
     with observe_bout(runtime, train, risks, True) as obs:
         window = runtime.sleep_cycle(requested=True, max_ticks=500)
+        first = physiology(c)
+        if first["tick"] != entry["tick"]+500 or first["phase"] != "nrem":
+            raise RuntimeError("unmatched physical window")
+        if adaptive:
+            # Keep observing the physical gate if the SWR arrives late.
+            with patch.object(c, "scco_metabolic_mode", "phase", create=True):
+                window = runtime.sleep_cycle(requested=False, max_ticks=prefix-500)
     emit("window", gate=window["hippocampus_swr_gate"], write=window["hippocampus_swr_cortical_write"],
-         observation=obs, state=physiology(c))
+         observation=obs, state=first)
     replay = confirmed(obs)
-    if c.chemistry.tick != entry["tick"]+500 or len(set(replay)) != len(replay):
-        raise RuntimeError("unmatched physical window")
-    with patch.object(c, "scco_metabolic_mode", "phase", create=True):
-        runtime.sleep_cycle(requested=False, max_ticks=prefix-500)
+    if len(set(replay)) != len(replay):
+        raise RuntimeError("duplicate replay")
+    if not adaptive:
+        with patch.object(c, "scco_metabolic_mode", "phase", create=True):
+            runtime.sleep_cycle(requested=False, max_ticks=prefix-500)
     fork = Snapshot(runtime)
     if c.chemistry.phase != "nrem" or fork.entry["tick"] != entry["tick"]+prefix:
         raise RuntimeError("invalid NREM fork")
@@ -146,11 +156,23 @@ def night(runtime, train, seen, ids, risks, memory, final, emit):
     reference = None
     limit = c.life.cfg.max_sleep_ticks-prefix
     modes = ["native", "recent", "history"] if final else ["native", "history"]
+    decision = None
+    revised_memory = memory
+    if adaptive:
+        modes = ["history", "recent", "adaptive"] if cycle in CONTROLS else ["adaptive"]
+        if not skip:
+            decision = propose(c.spiking_language_loop, memory, replay)
+            emit("decision", **decision)
+            revised_memory = revised(memory, decision["plans"][decision["selected"]])
+            if owner(runtime) != fork.entry:
+                raise RuntimeError("decision mutated the common fork")
     for mode in modes:
         # Only the last continuation lives into the next lesson.
         if reference is not None:
             fork.restore()
         samples = [{}, {}, banks[-1]] if mode == "recent" else banks
+        if mode == "adaptive":
+            samples = revised_memory.snapshot()[0]
         intervention = mode != "native" and not skip
         # Retry only an incomplete physical control, from the exact same
         # fork and before any response or fitted continuation is observed.
@@ -161,26 +183,33 @@ def night(runtime, train, seen, ids, risks, memory, final, emit):
                                            samples, replay, limit, {"cross": {}} if intervention else None)
                 break
             except RuntimeError as exc:
-                retry = (mode == "native" and regulation == "attenuate"
-                         and str(exc) in ("missing REM boundary", "incomplete sleep bout")
+                eligible = (adaptive and reference is None and regulation != "inhibit"
+                            or mode == "native" and regulation == "attenuate")
+                retry = (eligible and str(exc) in ("missing REM boundary", "incomplete sleep bout")
                          and not c.chemistry.is_awake and c.chemistry.tick == entry["tick"]+4096)
                 emit("retry" if retry else "failure", name=mode, reason=str(exc), state=physiology(c),
                      events=c.chemistry.phase_events[-3:], recovery=stats)
                 if not retry:
                     raise
                 fork.restore()
-                regulation = "inhibit"
+                regulation = "attenuate" if regulation == "phase" else "inhibit"
         sleep["recovery"] = stats
         if reference is None:
             reference = sleep
         if sleep != reference or sleep["write"] != window["hippocampus_swr_cortical_write"]:
             raise RuntimeError("unmatched SWR or sleep trajectory")
+        if decision is not None:
+            expected = decision["selected"] if mode == "adaptive" else mode
+            if change["fit"] != decision["fits"][expected]:
+                raise RuntimeError("physical fit differs from training-only preview")
         end = owner(runtime)
         emit("wake", name=mode, fork=fork.entry, change=change, sleep=sleep, end=end)
-        if mode != "history":
+        if mode != modes[-1]:
             measure(runtime, seen, ids, mode, emit)
     if data_sha256(banks) != trace["digest"] or memory.snapshot()[1] != trace:
         raise RuntimeError("an intervention changed the evidence bank")
+    if decision is not None and not change["fit"]["skip"]:
+        memory.items = revised_memory.items
     return end
 
 
@@ -191,9 +220,14 @@ def run(runtime, args, pin, emit):
     check_vocab(core, ids)
     if core.eos_token_id != 50256 or set(core._id_to_token_raw) != set(ids):
         raise RuntimeError("expected public BPE vocabulary")
-    cases = lessons(core)
+    adaptive = args.order == SCHEDULE
+    if adaptive and not args.day:
+        raise ValueError("the ten-cycle protocol includes waking correction")
+    cases = four_lessons(core) if adaptive else lessons(core)
     initial = Snapshot(runtime)
     schema = "flat.cycles.day.v3" if args.day else "flat.cycles.v3"
+    if adaptive:
+        schema = "flat.reconsolidation.v1"
     emit("start", schema=schema, owner=initial.entry, order=args.order,
          seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
          source=pin, cases=[asdict(q) for q in cases])
@@ -203,17 +237,20 @@ def run(runtime, args, pin, emit):
     for i, family in enumerate(args.order):
         fresh = [q for q in cases if q.family == family]
         new = [q for q in fresh if q.split == "train"]
-        seen.extend(fresh)
-        train.extend(new)
+        novel = family not in args.order[:i]
+        if novel:
+            seen.extend(fresh)
+            train.extend(new)
         hold = [q for q in seen if q.split == "heldout"]
-        aug = shared_context(train[:4], new)
+        aug = shared_context(train[:4], new) if novel else []
         shared.extend(aug)
         if len({tuple(core.encode_text(q.prompt)) for q in shared+cases}) != len(shared)+len(cases):
             raise RuntimeError("contaminated shared context")
         if owner(runtime) != previous:
             raise RuntimeError("lesson did not inherit the previous wake")
         emit("lesson", family=family, entry=previous, shared=[asdict(q) for q in aug])
-        measure(runtime, fresh, ids, "baseline", emit)
+        if novel:
+            measure(runtime, fresh, ids, "baseline", emit)
         teach(core, new, family, i*3, emit)
         acquired, correct = monitor(runtime, new, ids, "acquired", emit)
         errors = [q for q in new if q.key not in correct]
@@ -223,10 +260,12 @@ def run(runtime, args, pin, emit):
         if args.day:
             correct_early_stop(runtime, memory, new, acquired, emit)
         for q in new:
-            past[q.key] = acquired[q.key]
+            past[q.key] = (acquired[q.key] if novel else
+                           reference([past[q.key], acquired[q.key]], core.eos_token_id))
         emit("rest", samples=wait_for_sleep(core))
         before, correct = monitor(runtime, train, ids, "pre", emit)
-        measure(runtime, hold, ids, "pre_hold", emit)
+        if not adaptive or i+1 in CONTROLS:
+            measure(runtime, hold, ids, "pre_hold", emit)
         risks = {q.key: forgetting([past[q.key]], before[q.key], core.eos_token_id) for q in train}
         # Only training errors / ties need a teacher path. Shared cues are
         # labelled once when a family arrives and never enter the SWR ledger.
@@ -243,9 +282,11 @@ def run(runtime, args, pin, emit):
 
         captured = record(runtime, refresh, ids, checked)
         memory.add(train+aug, {**correct, **captured}, int(core.chemistry.tick))
-        previous = night(runtime, train, seen, ids, risks, memory, i == 2, emit)
-        awake, correct = monitor(runtime, train, ids, "history", emit)
-        measure(runtime, hold, ids, "history_hold", emit)
+        previous = night(runtime, train, seen, ids, risks, memory, i == 2, emit,
+                         cycle=i+1 if adaptive else None)
+        name = "adaptive" if adaptive else "history"
+        awake, correct = monitor(runtime, train, ids, name, emit)
+        measure(runtime, hold, ids, name+"_hold", emit)
         memory.add(train, correct, previous["tick"])
         for q in train:
             past[q.key] = reference([past[q.key], before[q.key], awake[q.key]], core.eos_token_id)
@@ -263,10 +304,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--order", choices=["".join(p) for p in permutations("ABC")], required=True)
+    parser.add_argument("--order", choices=[SCHEDULE]+["".join(p) for p in permutations("ABC")], required=True)
     parser.add_argument("--seed", type=int, default=1877)
     parser.add_argument("--day", action="store_true", help="correct premature EOS after an active lesson")
     args = parser.parse_args()
+    if args.order == SCHEDULE and not args.day:
+        parser.error("use --day with the ten-cycle schedule")
     if not 0 <= args.seed < 2**32:
         parser.error("invalid seed")
     for name, digest in LOCAL_ASSET_SHA.items():

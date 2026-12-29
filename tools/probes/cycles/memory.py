@@ -93,3 +93,57 @@ class TraceBank:
         return banks, dict(ticks=ticks, digest=data_sha256(banks),
                            feature_bytes=sum(x.numel()*x.element_size()
                                              for rows in self.items.values() for _, x, _ in rows))
+
+
+def four_lessons(core):
+    cases = lessons(core)
+    for i, noun in enumerate(("boat", "sock", "lamp", "coat")):
+        split = "train" if i < 2 else "heldout"
+        pair = f"D-{split}-{i%2}"
+        for color in ("black", "white"):
+            token, = core.encode_text(color)
+            prompt = (f"The {noun} is painted {color}. Report its color." if i % 2 == 0 else
+                      f"A {color} {noun} sits here. Name its color.")
+            cases.append(Case(f"{pair}-{color}", "D", split, "short", prompt,
+                              token, color, pair, -1, -1))
+    if (len({tuple(core.encode_text(q.prompt)) for q in cases}) != 32
+            or len({q.target for q in cases}) != 8):
+        raise ValueError("ambiguous tokenization")
+    return cases
+
+
+def revised(memory, removals):
+    """Remove whole oldest pairs without editing any owner's tensors."""
+    if any(k not in memory.items or type(n) is not int or not 1 <= n < len(memory.items[k])
+           for k, n in removals.items()):
+        raise ValueError("cannot remove a last or unknown pair")
+    result = TraceBank()
+    result.items = {k: rows[removals.get(k, 0):] for k, rows in memory.items.items()}
+    return result
+
+
+@torch.no_grad()
+def propose(loop, memory, replay):
+    """Fit on disposable copies so no speculative projector reaches the organism."""
+    from copy import copy
+    from tools.probes.wake.protection import protected_fit
+    from .adaptive import alternatives, choose, margins
+
+    before = data_sha256(loop.w_projector)
+    banks, trace = memory.snapshot()
+    counts = {k: len(v) for k, v in trace["ticks"].items()}
+
+    def fit(samples):
+        shadow = copy(loop)
+        shadow.w_projector = loop.w_projector.clone()
+        return protected_fit(shadow, samples, replay, {"cross": {}})
+
+    fits = {"history": fit(banks), "recent": fit([{}, {}, banks[-1]])}
+    plans = alternatives(counts, margins(fits["history"]), margins(fits["recent"]))
+    for mode in plans:
+        if mode != "history":
+            fits[mode] = fit(revised(memory, plans[mode]).snapshot()[0])
+    selected, outcomes = choose(plans, {m: margins(fits[m]) for m in plans})
+    if data_sha256(loop.w_projector) != before or memory.snapshot()[1] != trace:
+        raise RuntimeError("shadow comparison changed its inputs")
+    return dict(projector=before, trace=trace, plans=plans, fits=fits, selected=selected, outcomes=outcomes)
