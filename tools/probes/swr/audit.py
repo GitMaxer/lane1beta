@@ -67,6 +67,23 @@ def check_plan(log, risks, selective):
     k = plan["width"]
     require(k == 4 and len(cases) == 8 and all(len(w) == k for w in plan["windows"]),
             "replay dose changed")
+    errors = plan["errors"]
+    require(len(errors) == len(cases) and all(0 <= v < math.inf for v in errors),
+            "invalid SWR seed errors")
+    # All eight episodes are fresh. Native selection uses normalized FP32 errors.
+    total = math.fsum(v + 1e-6 for v in errors)
+    require(plan["interleaved"] is False and len(plan["prior"]) == len(errors)
+            and all(math.isclose(p, (v+1e-6)/total, rel_tol=1e-6)
+                    for p, v in zip(plan["prior"], errors)), "wrong native prior")
+    # Allow for FP32 reduction order at the auto-direction boundary.
+    cutoff = 1.25 * math.fsum(errors) / len(errors)
+    for i, path in enumerate(plan["windows"]):
+        reverse = path[0] > path[-1]
+        if i < k-1 or not math.isclose(errors[i], cutoff, rel_tol=1e-6):
+            require(reverse == (i >= k-1 and errors[i] > cutoff), "wrong automatic direction")
+        start = i if reverse else min(i, len(cases)-k)
+        require(path == [start + (-1 if reverse else 1)*j for j in range(k)],
+                "changed automatic direction or indices")
     conditional, scores = condition_windows(plan["prior"], plan["windows"], log["risks"])
     weights = conditional if selective else plan["prior"]
     require(scores == plan["scores"] and len(weights) == len(plan["probabilities"])
@@ -78,6 +95,10 @@ def check_plan(log, risks, selective):
             and all(w["tick"] == at["tick"] and w["updates"] >= 0 and w["changed"] >= 0
                     and 0 <= w["l1"] < math.inf and (w["l1"] > 0) == (w["changed"] > 0)
                     for w in log["writes"]), "unsupported replay path")
+    require(len(log["margins_before"]) == len(log["margins_after"]) == len(cases)
+            and all(math.isfinite(v) for v in log["margins_before"] + log["margins_after"])
+            and (not any(w["changed"] for w in log["writes"]) or log["before"] != log["after"]),
+            "missing apical evidence")
     return [cases[w["index"]] for w in log["writes"] if w["updates"] and w["changed"]]
 
 
@@ -86,7 +107,8 @@ def check_sleep(sleep, start, log=None):
     events = sleep["events"]
     require([(r["from"], r["to"]) for r in events] ==
             [("awake", "nrem"), ("nrem", "rem"), ("rem", "awake")]
-            and events[0]["provenance"] == "requested" and events[0]["tick"] == start
+            and [r["provenance"] for r in events] == ["requested", "natural", "natural"]
+            and events[0]["tick"] == start
             and events[1]["tick"] == start + gate["nrem_ticks"] + 1
             and events[-1]["tick"] == sleep["state"]["tick"] and sleep["state"]["phase"] == "awake"
             and gate["adenosine_threshold"] == .35 and gate["swr_ach_max"] == .4
@@ -118,9 +140,9 @@ def check_transfer(change, entry, end, written, captures):
         return
     targets = sorted({m["target"] for k in admitted for m in captures[k]["positions"]})
     before, after = change["margins_before"], change["margins_after"]
+    observed = [m["margin"] for c in captures.values() for m in c["positions"] if m["eventful"]]
     require(change["active"] == targets and change["frozen_before"] == change["frozen_after"]
-            and len(before) == len(after) == sum(m["eventful"] for c in captures.values()
-                                               for m in c["positions"])
+            and len(before) == len(after) and before == observed
             and all(math.isfinite(v) for v in before + after)
             and sum(a > 0 for a in before) == change["protected"]
             and all(b >= a/2 for a, b in zip(before, after) if a > 0)
@@ -157,7 +179,9 @@ def audit(records):
         return rows
 
     train = {k: c for k, c in cases.items() if c["split"] == "train"}
-    require(len(train) == 8, "wrong training panel")
+    require(len(train) == 8 and all(
+        sum(c["family"] == f and c["split"] == s for c in cases.values()) == 4
+        for f in "AB" for s in ("train", "heldout")), "wrong training panel")
     for pos, family in enumerate(order):
         for wave in range(1, 4):
             t = take("train")
@@ -165,12 +189,21 @@ def audit(records):
             require(t["family"] == family and t["wave"] == wave and len(keys) == 4
                     and t["state"]["tick"] == 360*pos + wave*120 and t["state"]["phase"] == "awake"
                     and len(t["items"]) == 12 and all(t["items"].count(k) == 3 for k in keys)
+                    and t["updates"] + t["eventless"] == 24 and 0 <= t["eventless"] <= 24
                     and t["attempts"] == 12 and t["stored"] == (4 if wave == 1 else 0),
                     "wrong training chronology")
         panel(("first", "learned")[pos], 360*(pos+1))
 
     early = take("early")
     require(early["entry"] == owners["learned"], "unmatched immediate sleep")
+    g = early["gate"]
+    require(g["adenosine_threshold"] == .35 and g["swr_ach_max"] == .4
+            and g["adenosine_source"] == "mean_zone_ado"
+            and g["swr_attempted"] == bool(g["joint_gate_ticks"])
+            and (not g["joint_gate_ticks"] or (g["zone_ado_mean_max"] >= .35
+                 and g["ach_observed_min"] <= .4 and g["swr_attempt_sample_source"] == "physical_tick"))
+            and (g["swr_attempted"] or not early["write"]["episodes_seen"]),
+            "modified early gate")
     require(not early["completed"] and early["end"]["phase"] == "nrem"
             and early["end"]["tick"] == 1220 and early["gate"]["nrem_ticks"] == 500,
             "wrong early exposure")
@@ -191,12 +224,13 @@ def audit(records):
             past.insert(0, panels["first"][key])
         risks[key] = forgetting(past, before[key], 50256)
         rec = captures[key]
-        require(rec["key"] == key and rec["split"] == "train"
+        require(rec["key"] == key and rec["split"] == "train" and rec["family"] == case["family"]
                 and [m["target"] for m in rec["positions"]] == [case["target"], 50256]
                 and rec["positions"][0]["feature_sha256"] == before[key]["full_rank"][0]["feature_sha256"]
                 and rec["physical_ticks"] == rec["teacher_path_ticks"] + rec["scout_discarded_ticks"],
                 "invalid teaching observation")
     require(memory["risks"] == risks, "priority does not follow free observations")
+    forgotten = {k for k, r in risks.items() if r["reason"].startswith("lost_")}
     for label in ("native", "selective"):
         window = take("window")
         log = window["observation"]
@@ -205,9 +239,33 @@ def audit(records):
                 and window["gate"]["nrem_ticks"] == 500 and window["gate"]["swr_attempted"]
                 and window["gate"]["swr_attempt_sample_source"] == "physical_tick"
                 and tick < log["at"]["tick"] <= tick+500, "unverified pre-regulation SWR")
+        gate = window["gate"]
+        require(gate["adenosine_threshold"] == .35 and gate["swr_ach_max"] == .4
+                and gate["adenosine_source"] == "mean_zone_ado"
+                and not gate["request_boundary_sample"]["swr_gates_overlap"]
+                and gate["first_joint_gate_ms"] == gate["swr_attempt_elapsed_nrem_ms"]
+                == log["at"]["tick"] - tick and gate["joint_gate_ticks"] > 0
+                and gate["swr_attempt_time_ms"] == log["at"]["tick"],
+                "SWR eligibility does not match the physical window")
+        for episode in log["bank"]:
+            case = train.get(episode["case_id"])
+            require(case is not None and episode["targets"] == [case["target"], 50256]
+                    and episode["key"].endswith(f":-1:{case['target']}:50256"),
+                    "mismatched episode target")
+        writes = window["write"]
+        require(len(writes["locators"]) == len(log["writes"]) == writes["episodes_seen"]
+                and sum(w["updates"] for w in log["writes"]) == writes["apical_replay_updates"]
+                and sum(w["updates"] > 0 for w in log["writes"]) == writes["episodes_written"],
+                "inconsistent SWR writes")
+        for w, locator in zip(log["writes"], writes["locators"]):
+            require(locator["pair_id"] == log["bank"][w["index"]]["pair_id"]
+                    and locator["target_position"] == 1 and locator["target_token_id"] == 50256
+                    and locator["apical_replay_updates"] == w["updates"],
+                    "wrong terminal pair at callback")
         if label == "native":
             control = take("recovery_control")
-            require(control["entry"]["tick"] == tick+500
+            require(control["entry"]["tick"] == tick+500 and control["budget"] == 4096
+                    and (control["completed"] or control["state"]["tick"] == tick+control["budget"])
                     and control["state"]["tick"] <= tick+control["budget"]
                     and control["completed"] == (control["state"]["phase"] == "awake"),
                     "invalid recovery control")
@@ -220,8 +278,9 @@ def audit(records):
         if label == "native":
             baseline = log
         else:
-            require(log["bank"] == baseline["bank"] and log.get("at") == baseline.get("at")
-                    and (log["plan"] or {}).get("prior") == (baseline["plan"] or {}).get("prior"),
+            require(log["bank"] == baseline["bank"] and log["at"] == baseline["at"]
+                    and log["before"] == baseline["before"]
+                    and all(log["plan"][k] == baseline["plan"][k] for k in ("prior", "errors", "windows")),
                     "unmatched SWR onset")
         for extra in (False, True):
             name = label + ("_transfer" if extra else "")
@@ -232,20 +291,36 @@ def audit(records):
                     and change["tick"] == sleep["events"][1]["tick"]
                     and end["tick"] == sleep["state"]["tick"]
                     and extra == (change["transfer"] is not None), "unmatched wake boundary")
+            require(sleep["write"] == window["write"]
+                    and sleep["gate"]["swr_attempt_time_ms"] == gate["swr_attempt_time_ms"]
+                    and end["tick"] - tick <= control["budget"], "unmatched post-SWR continuation")
             check_sleep(sleep, tick, log)
             check_transfer(change["transfer"], prefix["fork"]["projector"], end["projector"],
                            written, captures)
             panel(name, end["tick"], end)
+            if extra:
+                require(owners[label]["tick"] == end["tick"] and sleep == unassisted,
+                        "paired sleep trajectory changed")
+            else:
+                unassisted = sleep
             exact = set(scores[name]["exact"])
             prior = set(scores["before"]["exact"])
             scores[name].update(kept=sorted(prior & exact), gained=sorted(exact-prior),
-                                lost=sorted(prior-exact))
-        bouts[label] = dict(written=written, plan=log["plan"], at=log.get("at"),
+                                lost=sorted(prior-exact), recovered_train=sorted(forgotten & exact))
+        plan = log["plan"]
+        counts = [sum(log["bank"][i]["case_id"] in forgotten for i in path)
+                  for path in plan["windows"]]
+        bouts[label] = dict(written=written, plan=plan, at=log["at"],
+                            forgotten_written=sorted(forgotten.intersection(written)),
+                            expected_forgotten=sum(p*n for p, n in zip(plan["probabilities"], counts)),
+                            all_forgotten_probability=sum(p for p, n in zip(plan["probabilities"], counts)
+                                                          if n == plan["width"]),
                             l1=sum(r["l1"] for r in log["writes"]))
     last = take("complete")
     require(last["source"] == header["source"] and last["restored"] == rest["end"]
             and next(stream, None) is None, "missing rollback or trailing rows")
     return dict(order=order, seed=header["seed"], scores=scores, risks=risks, bouts=bouts,
+                forgotten_train=sorted(forgotten),
                 seconds=last["seconds"], early_attempt=early["gate"]["swr_attempted"],
                 control=control)
 
