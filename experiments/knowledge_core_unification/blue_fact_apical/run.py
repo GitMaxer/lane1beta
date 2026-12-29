@@ -9,7 +9,7 @@ import relation_writer as rw
 import relation_query as rq
 from acquired_position_runner import available
 from pilot_scope import capture_bank
-from apical import Query,ANGLE
+from apical import Query,ANGLE,RecoveryQuery
 SEED=3137
 ARMS=('shared_fact','apical_context','apical_sham')
 def req(v,m):
@@ -26,9 +26,9 @@ def run(a,emit):
   events=rp.source_panel();facts=rp.observed_facts();rows=prior.freeze(core,events,facts);mapping={r['key']:r for r in rows};pin=nr.digest(core)
   train=[r for r in rows if r['split']=='train'];held=[r for r in rows if r['split']in ('held_wrapper','held_inverse_combo')];negative=[r for r in rows if r['split']=='negative']
   req(len(train)==24 and len(held)==16 and len(negative)==6,'exact task panel')
-  emit(dict(stage='start',seed=SEED,arm=a.arm,owner=pin,source=orig.ar.RUNTIME,shared_source='bce7df6f994b2b6bd4ae556a661ea0c33542552c',cases=rows,source_declaration=[e.declare()for e in events],mesh_angle=.125,apical_angle=0. if a.arm=='shared_fact'else ANGLE,trace_withheld=False))
+  emit(dict(stage='start',seed=SEED,arm=a.arm,owner=pin,source=orig.ar.RUNTIME,shared_source='85c3a62fb86fd8e985120e0de0a80045d339a35f',cases=rows,source_declaration=[e.declare()for e in events],mesh_angle=.125,apical_angle=0. if a.arm=='shared_fact'else ANGLE,trace_withheld=False))
   writer=rw.RelationWriter(core,events,facts)
-  query=rq.RelationQuery(core,writer,'fact',emit)if a.arm=='shared_fact'else Query(core,writer,a.arm,emit)
+  query=RecoveryQuery(core,writer,'fact',emit)if a.arm=='shared_fact'else Query(core,writer,a.arm,emit)
   def panel(ls,tag,mode=a.arm,ctrl=query,max_tokens=2):
    return orig.panel(core,Flat,ls,ids,nr,observe,GenerationCase,score_raw,tag,mode,ctrl,emit,guard,max_tokens=max_tokens)
   initial=panel(held,'stock-initial','stock',None)
@@ -52,7 +52,7 @@ def run(a,emit):
    if k not in ('neg-conflicting-relation','neg-missing-relation'):req(not auth(r) and not any(z['stage']=='relation_token_transport'and z['applied']for z in r['scoped']),'invalid query authority')
   req(nr.digest(core)==post and writer.fact_bank.counts()==counts and capture_bank(writer.ro).digest()==bank and writer._digest_rows()==side,'whole owner/fact bank same owner rollback')
   # Actual trace-enabled read-only comparison on same owner learned with trace withheld.
-  factq=Query(core,writer,'apical_context',emit)if a.arm=='shared_fact'else rq.RelationQuery(core,writer,'fact',emit)
+  factq=Query(core,writer,'apical_context',emit)if a.arm=='shared_fact'else RecoveryQuery(core,writer,'fact',emit)
   cross=panel(held,'apical-mode-crossover','fact',factq)
   req(nr.digest(core)==post and writer.fact_bank.counts()==counts and capture_bank(writer.ro).digest()==bank and writer._digest_rows()==side,'trace read crossover restore')
   emit(dict(stage='terminal',status='COMPLETE',arm=a.arm,seed=SEED,clock=int(core.chemistry.tick),source_rows=len(writer.rows),fact_counts=counts,global_trace=[writer.ro.episode_trace_status(i)for i in range(len(writer.rows))],exact_train=sum(result[r['key']]['exact']for r in train),exact_held=sum(result[r['key']]['exact']for r in held),apical_crossover_held=sum(x['exact']for x in cross.values()),final_owner=nr.digest(core),release_permitted=False,rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,wall_s=time.monotonic()-start))

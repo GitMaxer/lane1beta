@@ -7,7 +7,7 @@ from audit_fresh import verify,req
 def read(p):
  with (gzip.open(p,'rt')if p.suffix=='.gz'else p.open()) as f:return [json.loads(x)for x in f]
 def one(path):
- r=read(path);s=r[0];t=r[-1];req(s['stage']=='start'and s['seed']==3137 and s['shared_source']=='bce7df6f994b2b6bd4ae556a661ea0c33542552c','fixed seed/shared source')
+ r=read(path);s=r[0];t=r[-1];req(s['stage']=='start'and s['seed']==3137 and s['shared_source']=='85c3a62fb86fd8e985120e0de0a80045d339a35f','fixed seed/shared source')
  if t['stage']!='terminal' or t['status']!='COMPLETE':return dict(status=t.get('status','PARTIAL'),terminal=t if t['stage']=='terminal'else None,stages=Counter(x['stage']for x in r))
  anchor=next(x for x in r if x['stage']=='initial_anchor');cases={c['key']:c for c in s['cases']}
  req(len(cases)==54 and all(c['response'] is None or c['response'].encode() not in c['prompt'].encode() and c['response_ids'][0]not in c['prompt_ids'] for c in cases.values()),'no teacher answer in native BPE source')

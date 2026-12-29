@@ -2,7 +2,7 @@
 set -eu
 P=$(cd "$(dirname "$0")" && pwd); H=$(realpath "$1"); S=$(realpath "$2"); A=$(realpath "$3"); W=$(realpath -m "$4"); PY=$(realpath -s "$5")
 mkdir -p "$W/results"
-export PYTHONPATH="$S:$H/pole_writer:$H/pole_witness:$H/pole_reader:$H/native_pilot:$H/native_pilot/stable_address:$H/next_native:$H/context_transport:$H/relation_native:$H/relation_panel:$H/fact_trace_bank:$H/relation_edge_index:$P:$P/../blue_fact_geometry" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PYTHONPATH="$S:$H/pole_writer:$H/pole_witness:$H/pole_reader:$H/native_pilot:$H/native_pilot/stable_address:$H/next_native:$H/context_transport:$H/relation_native:$H/relation_panel:$H/fact_trace_bank:$H/relation_edge_index:$P:$P/../blue_fact_geometry:$P/../blue_fact_observer" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 cd "$S"
 "$PY" - <<'PYTEST'
 import torch

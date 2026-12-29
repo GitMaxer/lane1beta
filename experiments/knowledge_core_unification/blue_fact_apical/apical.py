@@ -4,6 +4,7 @@ import torch
 import relation_token as rt
 import relation_query as rq
 from geometry import clone,CONTEXTS
+from recovery_scope import RecoveryToken,RecoveryQuery
 ANGLE=.35
 def rotate(x,context,sham):
  rt.req(rt.valid(x)and context in CONTEXTS,'actual stable source pole/context')
@@ -13,7 +14,7 @@ def rotate(x,context,sham):
  y=math.cos(ANGLE)*x+math.sin(ANGLE)*J
  rt.req(rt.valid(y)and torch.allclose(x.norm(),y.norm(),atol=2e-6,rtol=2e-6),'matched angular norm')
  return y,i
-class Token(rt.NativeTokenScope):
+class Token(RecoveryToken):
  def __init__(self,core,controller,mode,emit,arm):
   super().__init__(core,controller,mode,emit);self.arm=arm
   rt.req(mode=='fact'and arm in ('apical_context','apical_sham'),'actual qualified fact-only onset')
