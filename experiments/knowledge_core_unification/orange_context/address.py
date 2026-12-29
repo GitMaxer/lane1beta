@@ -54,6 +54,7 @@ class Qualification:
     address: Address | None = None
     proof: tuple = ()
     execution_permitted: bool = False
+    input_proof: tuple = ()
 
 
 class AddressAuthority:
@@ -65,7 +66,7 @@ class AddressAuthority:
     variant; hidden roles never enter the address or returned geometry.
     """
 
-    def __init__(self, core: KnowledgeCore, axes: tuple[str, ...] | None = None):
+    def __init__(self, core: KnowledgeCore, axes: tuple[str, ...] | None = None, *, input_binding=None):
         if type(core) is not KnowledgeCore:
             raise ValueError("exact KnowledgeCore owner required")
         axes = core.roles if axes is None else axes
@@ -73,8 +74,13 @@ class AddressAuthority:
                 or len(set(axes)) != len(axes)
                 or tuple(r for r in core.roles if r in axes) != axes):
             raise ValueError("ordered fixed core-role axes required")
+        if input_binding is not None:
+            from bpe_input import BPEInputAuthority
+            if type(input_binding) is not BPEInputAuthority or axes != input_binding.axes:
+                raise ValueError("exact source-bound BPE schema required")
         self._core = core
         self._axes = axes
+        self._input_binding = input_binding
 
     @property
     def core(self):
@@ -83,6 +89,19 @@ class AddressAuthority:
     @property
     def axes(self):
         return self._axes
+
+    @property
+    def input_epoch(self):
+        return 0 if self._input_binding is None else self._input_binding.epoch
+
+    def native_ids(self, req: Request):
+        """Legacy controlled bytes or exact BPE source-only receipt."""
+        if self._input_binding is None:
+            return tuple(req.raw)
+        b = self._input_binding.bind(req)
+        if b.status != "bound":
+            raise ValueError("unqualified native source ids")
+        return b.ids
 
     def qualify(self, req: Request, *, use_index: bool = True) -> Qualification:
         if type(use_index) is not bool:
@@ -102,10 +121,16 @@ class AddressAuthority:
             by_role = {s.cue.role: s for s in req.spans}
             if set(by_role) != set(self.axes):
                 return Qualification("missing_or_duplicate_axis")
+            input_proof = ()
+            if self._input_binding is not None:
+                bound = self._input_binding.bind(req)
+                if bound.status != "bound":
+                    return Qualification(bound.status)
+                input_proof = bound.proof
             end = 0
             for s in sorted(req.spans, key=lambda x: x.start):
                 c = s.cue
-                if s.start < end or not _name(c.identity) or req.raw[s.start:s.end].decode("utf8") != c.identity:
+                if s.start < end or not _name(c.identity) or (self._input_binding is None and req.raw[s.start:s.end].decode("utf8") != c.identity):
                     return Qualification("invalid_literal_span")
                 end = s.end
                 if c.query_id != req.query_id or not self.core._cue_valid(req.scope, c):
@@ -169,4 +194,4 @@ class AddressAuthority:
             return Qualification("ambiguous")
         if not proofs:
             return Qualification("unknown")
-        return Qualification("observed", address, tuple(sorted(proofs)))
+        return Qualification("observed", address, tuple(sorted(proofs)), input_proof=input_proof)

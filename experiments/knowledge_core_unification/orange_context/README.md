@@ -144,3 +144,6 @@ reconstruct a physical owner or replace native component repeat.
 
 Independent repeated component run on the same environment produced byte-exact
 RESULTS.json SHA256 `b038f3e21f304c37af188c1f05837f647a9590e3668ebc7fedc1a70330e1e0a9`.
+
+Follow-up: [Orange-02 — reversible BPE grounding and exact native row-to-trace handoff](ORANGE02.md).
+The default Orange-01 literal-only contract and its evidence remain exact.

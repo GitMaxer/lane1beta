@@ -20,6 +20,7 @@ class Entry:
     address: Address
     request: Request
     proof: tuple
+    input_proof: tuple = ()
 
 
 @dataclass(frozen=True, eq=False)
@@ -33,9 +34,10 @@ class Stage:
     parent_generation: int
     prior_digest: str
     result_digest: str
-    epoch: int
+    epoch: tuple
     lease: object
     execution_permitted: bool = False
+    input_proof: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -96,7 +98,8 @@ class ContextBank:
                 continue
             now = self._authority.qualify(entry.request)
             if (now.status == "observed" and now.address == entry.address
-                    and set(entry.proof) <= set(now.proof)):
+                    and set(entry.proof) <= set(now.proof)
+                    and set(entry.input_proof) <= set(now.input_proof)):
                 eligible.append(i)
         return q, tuple(eligible)
 
@@ -106,7 +109,7 @@ class ContextBank:
         return q.status, rows
 
     def _epoch(self, req):
-        return self._authority.core.epochs.get(req.scope, 0)
+        return (self._authority.core.epochs.get(req.scope, 0), self._authority.input_epoch)
 
     @torch.no_grad()
     def stage(self, owner, req, q, *, f_mod=1.0, inject_failure=False):
@@ -133,7 +136,7 @@ class ContextBank:
                 return None
             row = len(entries)
         sub = bank.clone([] if status == "APPEND" else [row])
-        native_index = _NATIVE_IMPRINT(sub, torch.from_numpy(x.copy()), list(req.raw), [], float(f_mod))
+        native_index = _NATIVE_IMPRINT(sub, torch.from_numpy(x.copy()), list(self._authority.native_ids(req)), [], float(f_mod))
         if native_index != 0 or len(sub.w_ca3_attractors) != 1:
             return None  # native numeric boundary disagreement; do not force
         if inject_failure:
@@ -145,12 +148,12 @@ class ContextBank:
             else:
                 getattr(out, field)[row].copy_(getattr(sub, field)[0])
         out.sdr_column_usage = sub.sdr_column_usage.clone()
-        next_entries = entries + (Entry(qual.address, req, qual.proof),) if status == "APPEND" else entries
+        next_entries = entries + (Entry(qual.address, req, qual.proof, qual.input_proof),) if status == "APPEND" else entries
         if (old != bank.digest() or epoch != self._epoch(req)
                 or qual != self._authority.qualify(req)):
             raise ValueError("source or bank changed during stage")
         return Stage(status, row, req, qual.proof, out, next_entries, gen,
-                     old, out.digest(), epoch, self._lease)
+                     old, out.digest(), epoch, self._lease,input_proof=qual.input_proof)
 
     def commit(self, owner, stage):
         """One detached generation publish; rejects stale/mutated staging."""
@@ -161,12 +164,12 @@ class ContextBank:
                 or stage.bank.digest() != stage.result_digest or self._epoch(stage.request) != stage.epoch):
             raise ValueError("stale or changed stage")
         qual, eligible = self._eligible(stage.request, entries)
-        if qual.status != "observed" or qual.proof != stage.proof:
+        if qual.status != "observed" or qual.proof != stage.proof or qual.input_proof != stage.input_proof:
             raise ValueError("current evidence changed")
         if stage.status == "APPEND":
             if (stage.row != len(entries) or len(stage.entries) != len(entries)+1
                     or stage.entries[:-1] != entries
-                    or stage.entries[-1] != Entry(qual.address, stage.request, qual.proof)):
+                    or stage.entries[-1] != Entry(qual.address, stage.request, qual.proof,qual.input_proof)):
                 raise ValueError("invalid staged append")
         elif stage.status == "MERGE":
             if stage.row not in eligible or stage.entries != entries:
@@ -199,7 +202,7 @@ class ContextBank:
         if not eligible:
             return Selection(qual.status if qual.status != "observed" else "no_current_pole", None, ())
         sub = bank.clone(list(eligible))
-        ids = list(req.raw)
+        ids = list(self._authority.native_ids(req))
         sdr = sub._compute_cortical_sdr2048(ids, normalize=True)
         _, _ = ReadoutMath.clean_up_stimulus_in_ca3_attractor(
             sub, torch.from_numpy(x.copy()), sdr
