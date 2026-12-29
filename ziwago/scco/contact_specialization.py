@@ -4,6 +4,7 @@ from .fresh_replay import identity
 from .replay_qualification import opportunity_profile, qualified_capture
 from .replay_mass import MASS_TOL
 from .contact_allocation import SUPPORT_SHARE
+from .specificity_consolidation import MODE as SPECIFICITY_MODE, LOCAL_SHARE
 from ..organism.trainer_handoff import data_sha256
 
 
@@ -40,13 +41,13 @@ def record_contacts(core, out, record, evidence):
 
 class ContactPolicy:
     def __init__(self, core, fresh, evidence, mode):
-        if mode not in ("observe","strict","fallback",*SUPPORT_SHARE) or not set(fresh)<=set(evidence):
+        if mode not in ("observe","strict","fallback",*SUPPORT_SHARE,SPECIFICITY_MODE) or not set(fresh)<=set(evidence):
             raise ValueError("Missing or invalid specialization evidence")
         self.core=core
         self.fresh=dict(fresh)
         self.evidence={pid:evidence[pid] for pid in fresh}
         self.mode=mode
-        self.support_share=SUPPORT_SHARE.get(mode)
+        self.support_share=LOCAL_SHARE if mode==SPECIFICITY_MODE else SUPPORT_SHARE.get(mode)
 
     def masks(self, columns, record):
         pid,tick=identity(record,"wave57")
@@ -77,7 +78,7 @@ class ContactPolicy:
             pid,_=identity(r,"wave57")
             allocation=pid is not None and self.support_share is not None
             strict=pid is not None and self.mode!="observe" and (
-                self.mode=="strict" or self.mode=="capacity_post" or self.mode=="fallback" and post["positive"]>0)
+                self.mode in ("strict","capacity_post",SPECIFICITY_MODE) or self.mode=="fallback" and post["positive"]>0)
             effective.append({**base,**post} if strict else base)
             effective_masks.append(mask if strict else {})
             selection_masks.append(mask if strict or allocation else {})
@@ -117,7 +118,8 @@ class ContactPolicy:
                 candidate_post_l1=[post["predicted_l1"] if identity(r,"wave57")[0] is not None else None
                                    for r,post in zip(queue,restricted,strict=True)],
                 candidate_full_l1=[r["predicted_l1"] for r in full],
-                effective_union_semantics="eligible_native_factor_before_budget")
+                effective_union_semantics=("post_only_ranking_before_budget" if self.mode==SPECIFICITY_MODE
+                                           else "eligible_native_factor_before_budget"))
         return effective,selection_masks,report
 
 

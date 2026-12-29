@@ -105,6 +105,8 @@ class FreshReplay:
         self.selected_masks={}
         self.allocation_actual=[]
         self.allocation_seen=set()
+        self.fresh_post_mass=0.
+        self.fresh_support_mass=0.
         self.lead_mode=lead_mode
         self.contact_audit=contact_audit
         self._lead_decided=False
@@ -243,16 +245,22 @@ class FreshReplay:
         allocation_rows=None
         if self.contact_policy is not None and self.contact_policy.support_share is not None:
             from .contact_allocation import rank_capacity
+            from .specificity_consolidation import MODE as SPECIFICITY_MODE, rank_post_priority
             from .replay_budget import LEAD_FRACTION
             admission=self.energy[-1]
             if admission["tick"]!=tick or "capacity_clock" not in admission:
                 raise RuntimeError("Contact allocation lacks physical NREM clock")
             remaining=max(0.,self.released_cap-self.applied_mass)
             headroom=0. if self._lead_decided else LEAD_FRACTION*self.mass_cap/self.pace_cycles
-            order,allocation_rank,allocation_rows=rank_capacity(order,full_opportunity,
-                specialization["candidate_post_l1"],allowance=remaining+headroom,
+            ranking_args=dict(allowance=remaining+headroom,
                 slots=admission["capacity_clock"]["estimated_slots"],positives=self.positives,
-                distinct_counts=self.specificity.distinct_by_event,share=self.contact_policy.support_share)
+                distinct_counts=self.specificity.distinct_by_event)
+            if self.contact_policy.mode==SPECIFICITY_MODE:
+                order,allocation_rank,allocation_rows=rank_post_priority(order,full_opportunity,
+                    specialization["candidate_post_l1"],**ranking_args)
+            else:
+                order,allocation_rank,allocation_rows=rank_capacity(order,full_opportunity,
+                    specialization["candidate_post_l1"],**ranking_args,share=self.contact_policy.support_share)
             allocation_rank.update(current_remaining_l1=remaining,possible_lead_l1=headroom)
         if self.contact_policy is None or self.contact_policy.mode=="observe":
             index, stats = _select_capture_ordered(columns,queue,factor,order)
@@ -341,14 +349,20 @@ class FreshReplay:
         remaining=max(0.,self.released_cap-self.applied_mass)
         if self.contact_policy is not None and self.contact_policy.support_share is not None and identity(record,self.namespace)[0] is not None:
             from .contact_allocation import plan_split
+            from .specificity_consolidation import MODE as SPECIFICITY_MODE, plan_specificity_split
             synapses=[(columns[item["id"]].w_ff,item["pre"]) for item in items]
             if {id(syn) for syn,_ in synapses}!=set(self.selected_masks) or self.allocation_actual or self.allocation_seen:
                 raise RuntimeError("Missing exact fresh post masks at prewrite")
             def preview_partition(f,post):
                 return sum(preview_capture(syn,cue,f,contact_mask=self.selected_masks[id(syn)] if post
                            else ~self.selected_masks[id(syn)])[1] for syn,cue in synapses)
-            plan=plan_split(lambda f:preview_partition(f,True),lambda f:preview_partition(f,False),
-                native_factor,remaining,self.contact_policy.support_share)
+            post_preview=lambda f:preview_partition(f,True)
+            support_preview=lambda f:preview_partition(f,False)
+            if self.contact_policy.mode==SPECIFICITY_MODE:
+                plan=plan_specificity_split(post_preview,support_preview,native_factor,remaining,
+                    prior_post=self.fresh_post_mass,prior_support=self.fresh_support_mass)
+            else:
+                plan=plan_split(post_preview,support_preview,native_factor,remaining,self.contact_policy.support_share)
             self.mass_plan={"cap":self.mass_cap,"before":self.applied_mass,"factor":plan["factor"],
                             "native_factor":native_factor,"predicted_l1":plan["predicted_l1"],
                             "cycle":self.cycle,"released_cap":self.released_cap,
@@ -427,6 +441,15 @@ class FreshReplay:
                     raise RuntimeError("Actual partition transfer disagrees with authorized split")
                 self.mass_plan["allocation"]={**allocation,"actual_post_l1":p,"actual_support_l1":s,
                                                "actual_by_column":list(rows)}
+                if "specificity" in allocation:
+                    from .specificity_consolidation import settle_specificity
+                    if row["selected"]!="fresh":
+                        raise RuntimeError("Carried transfer cannot finance fresh specificity")
+                    ledger=settle_specificity(allocation["specificity"],p,s,
+                        prior_post=self.fresh_post_mass,prior_support=self.fresh_support_mass)
+                    self.fresh_post_mass=ledger["post_after_l1"]
+                    self.fresh_support_mass=ledger["support_after_l1"]
+                    self.mass_plan["allocation"]["specificity"]=ledger
                 self.allocation_actual.clear()
                 self.allocation_seen.clear()
             self.applied_mass+=applied

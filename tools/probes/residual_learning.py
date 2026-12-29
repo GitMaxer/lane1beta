@@ -24,6 +24,9 @@ AGREEMENT_ARMS=("residual_observe","residual_stored","residual_stored_agreement"
 CONTACT_CAPACITY=("paced_adaptive_lead","paced_post_strict","paced_post_fallback")
 CODEC_ARMS=("residual_observe","residual_stored_agreement","residual_stored_codec")
 ALLOCATION_CAPACITY=("paced_adaptive_lead","paced_post_fallback","paced_post_capacity","paced_post_adaptive")
+SPECIFICITY_CAPACITY=("paced_post_capacity","paced_post_adaptive","paced_post_specificity",
+                      "matched_post_capacity","matched_post_specificity")
+MATCHED_CAP=.08
 
 
 def training_summary(lessons):
@@ -86,10 +89,11 @@ def capacity_summary(branches):
         receipts=[c["capacity"] for c in rows if "capacity" in c]
         masses=[sum(c["transfer"]["applied_transfer_l1"] for c in w["native_captures"]) for w in b["cycles"]]
         total=sum(masses)
-        _require(abs(total-b["applied_transfer_l1"])<1e-8 and total<=MASS_CAP+MASS_TOL,
+        cap=b.get("mass_cap",MASS_CAP)
+        _require(abs(total-b["applied_transfer_l1"])<1e-8 and total<=cap+MASS_TOL,
                  "Unmatched capacity replay transfer")
-        result[name]={"total_l1":total,"shortfall_l1":max(0.,MASS_CAP-total),"per_cycle_l1":masses,
-                      "positive_cycles":sum(m>0 for m in masses),"reached_cap":abs(total-MASS_CAP)<=MASS_TOL,
+        result[name]={"total_l1":total,"shortfall_l1":max(0.,cap-total),"per_cycle_l1":masses,
+                      "positive_cycles":sum(m>0 for m in masses),"reached_cap":abs(total-cap)<=MASS_TOL,
                       "distinct_events":len(b["actual_distinct_mass"]),"positive_by_cohort":b["positive_by_cohort"],
                       "reasons":dict(Counter(r["reason"] for r in receipts)),
                       "positive_borrows":sum(c["positive"] and c["capacity"]["borrowed"] for c in rows if "capacity" in c),
@@ -106,24 +110,58 @@ def capacity_summary(branches):
                 "actual_post_l1":sum(r["actual_post_l1"] for r in allocation),
                 "actual_support_l1":sum(r["actual_support_l1"] for r in allocation),
                 "positive_support_captures":sum(r["actual_support_l1"]>0 for r in allocation)}
+        if "mass_cap" in b:
+            result[name]["mass_cap"]=cap
+            result[name]["fresh_actual_l1"]=sum(c["transfer"]["applied_transfer_l1"]
+                for c in rows if c["selected"]=="fresh")
+            if b.get("specificity_ledger") is not None:
+                result[name]["specificity_ledger"]=b["specificity_ledger"]
     baseline_name=next(iter(result))
     baseline=result[baseline_name]
     return {"by_branch":result,"comparisons":{name:{"mass_delta":r["total_l1"]-baseline["total_l1"],
         "equal_actual_mass":abs(r["total_l1"]-baseline["total_l1"])<=MASS_TOL,
-        "both_reached_cap":r["reached_cap"] and baseline["reached_cap"]}
+        "both_reached_cap":r["reached_cap"] and baseline["reached_cap"],
+        **({"same_nominal_cap":r["mass_cap"]==baseline["mass_cap"]} if "mass_cap" in r else {})}
         for name,r in result.items() if name!=baseline_name}}
 
 
+def matched_specificity_comparison(branches):
+    """Predeclared lower cap, actual mass match required at each physical endpoint."""
+    strict=branches["matched_post_capacity"]
+    specific=branches["matched_post_specificity"]
+    _require(strict["start_sha256"]==specific["start_sha256"]
+             and strict["mass_cap"]==specific["mass_cap"]==MATCHED_CAP,
+             "Unmatched specificity comparison anchor/cap")
+    rows=[]
+    fresh_a=fresh_b=0.
+    for a,b in zip(strict["cycles"],specific["cycles"],strict=True):
+        _require(a["cycle"]==b["cycle"] and a["natural_cycle"] and b["natural_cycle"]
+                 and a["ticks"]==b["ticks"],"Unmatched specificity physical endpoints")
+        x,y=a["cumulative_actual_l1"],b["cumulative_actual_l1"]
+        fresh_a+=sum(c["transfer"]["applied_transfer_l1"] for c in a["native_captures"] if c["selected"]=="fresh")
+        fresh_b+=sum(c["transfer"]["applied_transfer_l1"] for c in b["native_captures"] if c["selected"]=="fresh")
+        matched=min(x,y)>MASS_TOL and abs(x-y)<=MASS_TOL
+        rows.append({"cycle":a["cycle"],"strict_actual_l1":x,"specific_actual_l1":y,
+                     "strict_fresh_l1":fresh_a,"specific_fresh_l1":fresh_b,
+                     "actual_mass_delta":y-x,"equal_positive_actual_mass":matched,
+                     "equal_actual_fresh_mass":abs(fresh_a-fresh_b)<=MASS_TOL,
+                     "specificity_vs_strict_at_equal_total_mass":retention_delta(a["recall"],b["recall"])
+                         if matched and a["recall"] is not None and b["recall"] is not None else None})
+    return {"predeclared_cap_l1":MATCHED_CAP,"mass_tolerance_l1":MASS_TOL,
+            "cycles":rows,"final_equal_positive_actual_mass":bool(rows and rows[-1]["equal_positive_actual_mass"]),
+            "final_quality_comparison":rows[-1]["specificity_vs_strict_at_equal_total_mass"] if rows else None}
+
+
 def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
-                          cycles=6,retention_ticks=8,wave62=False,wave63=False,wave63b=False,wave64=False):
+                          cycles=6,retention_ticks=8,wave62=False,wave63=False,wave63b=False,wave64=False,wave65=False):
     from ziwago.organism.native_slot_bundle import export_native_bundle
     _require(len(pairs)==len(keys)>=4 and len(set(keys))==len(keys)
              and type(cycles) is int and 2<=cycles<=8 and type(retention_ticks) is int and 1<=retention_ticks<=4096
-             and type(max_ticks) is int and max_ticks>0 and type(wave62) is bool and type(wave63) is bool and type(wave63b) is bool and type(wave64) is bool and sum((wave62,wave63,wave63b,wave64))<=1,"Invalid residual learning schedule")
-    teacher_arms=CODEC_ARMS if wave63b else AGREEMENT_ARMS if (wave62 or wave63 or wave64) else ARMS
-    capacity_arms=ALLOCATION_CAPACITY if wave64 else CONTACT_CAPACITY if (wave63 or wave63b) else LEAD_CAPACITY if wave62 else CAPACITY
-    lead_audit=wave62 or wave63 or wave63b or wave64
-    contact_audit=wave63 or wave63b or wave64
+             and type(max_ticks) is int and max_ticks>0 and all(type(b) is bool for b in (wave62,wave63,wave63b,wave64,wave65)) and sum((wave62,wave63,wave63b,wave64,wave65))<=1,"Invalid residual learning schedule")
+    teacher_arms=CODEC_ARMS if wave63b else AGREEMENT_ARMS if (wave62 or wave63 or wave64 or wave65) else ARMS
+    capacity_arms=SPECIFICITY_CAPACITY if wave65 else ALLOCATION_CAPACITY if wave64 else CONTACT_CAPACITY if (wave63 or wave63b) else LEAD_CAPACITY if wave62 else CAPACITY
+    lead_audit=wave62 or wave63 or wave63b or wave64 or wave65
+    contact_audit=wave63 or wave63b or wave64 or wave65
     acquisition_contacts={} if contact_audit else None
     plan=TransitionPlan(dict(zip(keys,(p.response_ids for p in pairs),strict=True)),core.eos_token_id)
     bank=ResidualBank(core)
@@ -166,6 +204,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 _require(not (cfg.replay_balanced_enabled or cfg.replay_resilience_enabled or cfg.replay_homeostasis_enabled),
                          "Conflicting Wave61 replay policy")
                 paced=name!="awake_hold"
+                mass_cap=MATCHED_CAP if wave65 and name.startswith("matched_") else MASS_CAP
                 policy={"paced_capacity_strict":"strict","paced_capacity_borrow":"borrow"}.get(name)
                 lead={"paced_fixed_lead":"fixed_lead","paced_adaptive_lead":"adaptive_lead"}.get(name)
                 contact_policy=None
@@ -174,9 +213,11 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                     lead="adaptive_lead"
                     contact_policy=ContactPolicy(core,fresh,contact_evidence,{
                         "paced_adaptive_lead":"observe","paced_post_strict":"strict","paced_post_fallback":"fallback",
-                        "paced_post_capacity":"capacity_post","paced_post_adaptive":"adaptive_post"}[name])
+                        "paced_post_capacity":"capacity_post","paced_post_adaptive":"adaptive_post",
+                        "paced_post_specificity":"specificity_post","matched_post_capacity":"capacity_post",
+                        "matched_post_specificity":"specificity_post"}[name])
                 with fresh_replay_scope(core,PERSISTENT_MODE if paced else "fresh_balanced",fresh,
-                    namespace="wave57",specificity=specificity,wave58=True,mass_cap=MASS_CAP if paced else None,
+                    namespace="wave57",specificity=specificity,wave58=True,mass_cap=mass_cap if paced else None,
                     pace_cycles=cycles if paced else None,pace_cycle_ticks=retention_ticks if paced else None,
                     capacity_mode=policy,lead_mode=lead,contact_audit=lead_audit and paced,contact_policy=contact_policy) as scope:
                     waits=[]
@@ -199,8 +240,8 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                             _require(scope.applied_mass<=release["released_cap"]+MASS_TOL,
                                      "Exceeded physical cycle allowance")
                             if lead_audit:
-                                base=released_mass(MASS_CAP,cycle,cycles)
-                                limit=0. if cycle==cycles else .5*MASS_CAP/cycles
+                                base=released_mass(mass_cap,cycle,cycles)
+                                limit=0. if cycle==cycles else .5*mass_cap/cycles
                                 _require(base<=release["released_cap"]<=base+limit+MASS_TOL,
                                          "Exceeded bounded future release")
                         recall=observe() if row["end_phase"]=="awake" else None
@@ -213,6 +254,13 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                         "applied_transfer_l1":sum(c["transfer"]["applied_transfer_l1"] for c in scope.captures),
                         "actual_distinct_mass":dict(scope.distinct_mass),"positive_by_cohort":dict(scope.positives),
                         "capacity_debt":scope.capacity_debt,"capacity_mode":policy,
+                        **({"mass_cap":mass_cap,
+                            "specificity_ledger":{"actual_post_l1":scope.fresh_post_mass,
+                                "actual_support_l1":scope.fresh_support_mass,
+                                "support_fraction":scope.fresh_support_mass/(scope.fresh_post_mass+scope.fresh_support_mass)
+                                    if scope.fresh_post_mass+scope.fresh_support_mass else 0.}
+                                if contact_policy.mode=="specificity_post" else None}
+                           if wave65 and paced else {}),
                         **({"lead_mode":lead,"contact_audit":lead_audit and paced} if lead_audit else {}),**scope.specificity.summary()}
         for arm in teacher_arms:
             with _branch(core) as train_start:
@@ -261,14 +309,18 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 "acquisition_ticks":sum(l["ticks"] for l in acquired),"common_recall":common,"learning_arms":arms,
                 "teacher_comparison":teacher_comparison(arms),"capacity_branches":capacity,
                 "capacity":capacity_summary(capacity)}
+        if wave65:
+            result["matched_mass_comparison"]=matched_specificity_comparison(capacity)
     _require(start==learned and export_native_bundle(core)["export_sha256"]==learned,"Wave61 learned source changed")
     waits=[(name,b) for name,b in capacity.items()]+[("awake_hold",a["awake_hold"]) for a in arms.values()]
-    return {"protocol":("native_capacity_aware_contact_allocation" if wave64 else
+    return {"protocol":("native_post_priority_specificity_consolidation" if wave65 else
+                        "native_capacity_aware_contact_allocation" if wave64 else
                         "native_codec_qualified_credit_contact_specialization" if wave63b else
                         "native_contact_specialization_codec_kernel_only" if wave63 else
                         "native_contact_budget_agreement_gated_credit" if wave62 else
                         "native_capacity_replay_residual_eligibility_learning"),"source_restored":True,
-            "release_permitted":False,**({"contact_allocation":"native_post_first_disjoint_partitions"} if wave64 else {}),**({"codec_integration":"native_flat_same_history"} if wave63b else {"codec_integration":"kernel_only_not_connected_to_flat"} if wave63 else {}),"total_physical_ticks":spent,"initial_learned_sha256":learned,
+            "release_permitted":False,**({"contact_allocation":"post_priority_actual_fresh_fraction"} if wave65 else
+                                       {"contact_allocation":"native_post_first_disjoint_partitions"} if wave64 else {}),**({"codec_integration":"native_flat_same_history"} if wave63b else {"codec_integration":"kernel_only_not_connected_to_flat"} if wave63 else {}),"total_physical_ticks":spent,"initial_learned_sha256":learned,
             "matched_retention_cycles":all(len(b["cycles"])==cycles and all(
                 w["awake_control_valid"] if name=="awake_hold" else w["natural_cycle"] for w in b["cycles"])
                 for name,b in waits),"experiment":result}
