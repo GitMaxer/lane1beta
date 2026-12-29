@@ -1,0 +1,21 @@
+let n=0;function ck(x,m){assert(x,m);n++}
+let seed=307,f=fixture(seed),tr=makePaths(f,seed,"train"),cal=makePaths(f,seed,"cal"),m=learn(f.registry,tr,cal);
+ck(m.clusters.length===7&&Object.values(m.qualification).every(v=>v.reason==="identified"),"learned seven raw clusters and 14 local operators");
+ck(new Set([...tr,...cal].map(e=>e.path.request.sourceID)).size===tr.length+cal.length,"distinct observed train/cal sources");
+ck(tr.every(e=>e.path.events.every(r=>!Object.hasOwn(r,"op"))),"no symbolic operator in learner receipts");
+let mk=(ops,id,opts={})=>actualPair(f,"x",8,ops,seed+20*id,"test-only|"+id,opts);
+let a=mk(["b","a"],1);ck(m.predict(a.path.request,"algebra").value===a.path.endpoint.uid,"raw heldout-render composition");
+let x=mk(["a","a-"],2),y=mk(["b","b-"],3);ck(m.equivalent(x,y).equivalent,"actual equivalent inverse trajectories");
+ck(!m.equivalent(mk(["a","b"],4),mk(["b","a"],5)).equivalent,"noncommutation negative");
+ck(!m.equivalent(mk(["swap"],6),mk(["id"],7)).equivalent,"role swap negative");
+let amb=mk(["a"],8,{blends:["b"]});ck(m.candidates(amb.path.request).maps.length===2&&m.predict(amb.path.request,"algebra").value===null,"credible disagreement refusal");
+let same=mk(["id"],9,{blends:["id-alt"]});ck(m.candidates(same.path.request).choices[0]===2&&m.candidates(same.path.request).maps.length===1&&m.predict(same.path.request,"algebra").value===same.path.endpoint.uid,"actual two credible same-map consensus");
+ck(m.equivalent(same,mk(["id-alt"],10)).equivalent,"equivalent ambiguous same map");
+let bad=mk(["a"],11,{outOfSupport:true});ck(validateEpisode(bad)&&m.predict(bad.path.request,"algebra").value===null,"actual out-of-support signal source");
+ck(!m.equivalent(x,{source:y.source,path:{...y.path}}).equivalent,"copied source receipt refused");
+ck(!m.equivalent(x,x).equivalent,"same-source equivalence refused");
+let other=actualPair(f,"y",8,["id"],seed,"test-other");ck(!m.equivalent(mk(["id"],12),other).equivalent,"different chart refusal");
+let aa=actualPair(f,"x",8,["a"],seed,"alias-a"),bb=actualPair(f,"x",8,["b"],seed,"alias-b",{signalOps:["a"]});ck(JSON.stringify(aa.path.request.signals)===JSON.stringify(bb.path.request.signals)&&m.predict(bb.path.request,"algebra").value!==bb.path.endpoint.uid,"causal alias negative prediction");
+ck(!m.equivalent(aa,bb).equivalent,"actual endpoint exposes hidden alias");
+let z=evaluate(seed);ck(z.aliasEndpoint.filter(a=>a.sameEndpoint&&a.accepted).length===10,"observational coincidence remains conditional only");
+return n;
