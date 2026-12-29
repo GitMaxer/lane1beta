@@ -191,7 +191,7 @@ def observe_active_stream(core, chunk, *, final=False, budget=11, policy="gain",
     if policy not in POLICIES:
         raise ValueError("Invalid clarification policy")
     old = getattr(core, "external_operator_stream", None)
-    if old is not None and not isinstance(old, Transcript):
+    if old is not None and type(old) is not Transcript:
         raise ValueError("Finish the current stream or answer its question first")
     session = (replace(old, visits=old.visits.copy(), texts=old.texts.copy())
                if old else Transcript(revise=False))

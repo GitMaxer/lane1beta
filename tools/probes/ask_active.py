@@ -16,26 +16,39 @@ from tools.probes.audit_predictive import PUBLISHED, REPORT
 from tools.probes.stream_order import Reader
 from ziwago.app.tokenizer import _init_bpe_worker
 from ziwago.cognition.language.clarification import POLICIES
+from ziwago.cognition.language.trust import profiles
 from ziwago.core.sdr import CompositionalVSABPEEncoder
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
 
 
-def interact(reader, text, policy, budget, seed, *, ask=input, show=print):
+def interact(reader, text, policy, budget, seed, *, sources=(), ask=input, show=print):
     """Reply with a bit or decline. The question and turn come from Flat."""
     replies = {"yes": True, "y": True, "да": True, "д": True,
                "no": False, "n": False, "нет": False, "н": False,
                "skip": None, "?": None, "пропуск": None}
-    row = Flat.observe_active_stream(reader, text, final=True, budget=budget,
-                                     policy=policy, seed=seed)
+    if policy == "trust":
+        row = Flat.observe_trust_stream(reader, text, final=True, budget=budget, sources=sources)
+    else:
+        row = Flat.observe_active_stream(reader, text, final=True, budget=budget,
+                                         policy=policy, seed=seed)
     while q := row["question"]:
-        show(f'[{q["turn"]}/{budget}] {q["yes"]+q["no"]} hypotheses. {q["text"]}')
+        label = q["source"] if policy == "trust" else f'{q["yes"]+q["no"]} hypotheses'
+        show(f'[{q["turn"]}/{budget}] {label} · {q["text"]}')
         while True:
             key = ask("yes / no / skip > ").strip().casefold()
             if key in replies:
                 break
-        row = Flat.answer_clarification(reader, q, replies[key])
+        if policy == "trust":
+            row = Flat.answer_trust(reader, q, q["source"], replies[key])
+        else:
+            row = Flat.answer_clarification(reader, q, replies[key])
     batch, = row["batches"]
     show(f'{batch["stop"]} | hypotheses left {batch["survivors"]} | writes {len(batch["writes"])}')
+    if batch.get("posterior"):
+        stats = batch["posterior"]
+        show(f'P(top) {stats["probability"]:.4f} | stable {stats["stable"]}')
+        for name, p in stats["reliability"].items():
+            show(f'{name} · estimated accuracy {p:.3f}')
     for ids, count in zip(batch["keys"], batch["positive"]):
         label = "+" if count == batch["survivors"] else "-" if not count else "?"
         show(f"{label} {reader.decode_tokens(ids).strip()}")
@@ -53,10 +66,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--seed", type=int, choices=sorted(PINS), default=71)
-    parser.add_argument("--policy", choices=POLICIES, default="gain")
+    parser.add_argument("--policy", choices=(*POLICIES, "trust"), default="gain")
+    parser.add_argument("--sources", nargs="+", help="Local respondent IDs in trust mode")
+    parser.add_argument("--profiles-in", type=Path, help="Reuse a previous calibration file")
+    parser.add_argument("--profiles-out", type=Path, help="Create a new calibration file")
     parser.add_argument("--budget", type=int)
     parser.add_argument("--input", type=Path, help="UTF-8 binary-property observations")
     args = parser.parse_args()
+    if args.policy == "trust" and not args.sources:
+        parser.error("--policy trust needs --sources")
+    if args.policy != "trust" and (args.sources or args.profiles_in or args.profiles_out):
+        parser.error("sources and profiles require --policy trust")
     seed = args.seed
     folder = REPORT / f"seed{seed}"
     cfg = json.loads(verified(folder/"trace.jsonl", PUBLISHED[seed]).splitlines()[0])
@@ -73,11 +93,19 @@ def main():
     paths = [str(p) for p in paths]
     _init_bpe_worker(*paths)
     reader = Reader(CompositionalVSABPEEncoder(*paths, seed=seed), cfg)
+    if args.profiles_in:
+        state = json.loads(args.profiles_in.read_text(encoding="utf-8"))
+        profiles(state)
+        reader.source_trust = state
     budget = args.budget
     if budget is None:
-        budget = 15 if args.policy == "robust" else 11
+        budget = {"trust": 42, "robust": 15}.get(args.policy, 11)
     try:
-        interact(reader, text, args.policy, budget, seed)
+        interact(reader, text, args.policy, budget, seed, sources=args.sources)
+        if args.profiles_out:
+            state = getattr(reader, "source_trust", None) or {"version": 1, "rows": []}
+            with args.profiles_out.open("x", encoding="utf-8") as file:
+                json.dump(state, file, ensure_ascii=False, indent=2)
     except (EOFError, KeyboardInterrupt):
         print("\nSession cancelled. No state was saved.", file=sys.stderr)
         raise SystemExit(1)

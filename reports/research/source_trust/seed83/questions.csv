@@ -1,0 +1,332 @@
+stage,turn,source,action,left,right,truth,reply,gain_bits,priority,prior_accuracy,top_before,text
+clean/A,1,a,verify,3,2,True,True,,,,,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+clean/A,2,b,verify,5,1,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+clean/A,3,c,verify,6,4,True,True,,,,,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+clean/A,4,a,compare,5,11,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is indeed purple” describe the same outcome?
+clean/A,5,b,verify,7,4,False,False,,,,,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+clean/A,6,c,compare,3,15,False,False,,,,,Do “The bead is actually really purple” and “The bead is actually not purple” describe the same outcome?
+clean/A,7,a,compare,20,25,False,False,,,,,Do “The cloth is dax orange” and “The cloth is wug orange” describe the same outcome?
+clean/A,8,b,compare,20,32,False,False,,,,,Do “The cloth is dax orange” and “The cloth is by no means purple” describe the same outcome?
+clean/A,9,c,compare,20,55,False,False,,,,,Do “The cloth is dax orange” and “The cloth is far from purple” describe the same outcome?
+clean/A,10,a,compare,6,105,True,True,,,,,Do “The basket is probably never orange” and “The basket is probably nothing but purple” describe the same outcome?
+clean/A,11,b,compare,3,104,False,False,,,,,Do “The bead is actually really purple” and “The bead is actually by all means orange” describe the same outcome?
+clean/A,12,c,verify,5,1,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+clean/B,1,a,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+clean/B,2,a,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+clean/B,3,b,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+clean/B,4,b,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+clean/B,5,c,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+clean/B,6,c,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+clean/B,7,a,ask,3,2,True,True,0.1887218755,0.0629072918,0.75,0.0010822511,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+clean/B,8,b,ask,5,1,True,True,0.1884734562,0.0628244854,0.75,0.0016233766,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+clean/B,9,c,ask,6,4,True,True,0.1884734562,0.0628244854,0.75,0.0023809524,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+clean/B,10,b,ask,7,4,False,False,0.2212308422,0.0553077105,0.7566666667,0.0035714286,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+clean/B,11,a,ask,11,1,True,True,0.2177654662,0.0544413666,0.7537335286,0.0056473541,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+clean/B,12,c,ask,15,2,False,False,0.2211984624,0.0552996156,0.7573827446,0.0089337414,Do “The bead is actually not purple” and “The bead is purple” describe the same outcome?
+clean/B,13,a,ask,3,26,True,True,0.2417348593,0.0483469719,0.7542444108,0.0145234493,Do “The bead is actually really purple” and “The bead is actually far from orange” describe the same outcome?
+clean/B,14,c,ask,6,29,True,True,0.241927265,0.048385453,0.754857513,0.0233160622,Do “The basket is probably never orange” and “The basket is probably by no means orange” describe the same outcome?
+clean/B,15,b,ask,3,42,False,False,0.2372888644,0.0474577729,0.7605796358,0.0384714029,Do “The bead is actually really purple” and “The bead is actually dax purple” describe the same outcome?
+clean/B,16,c,ask,20,25,False,False,0.2618568056,0.0436428009,0.7598540668,0.0625938908,Do “The cloth is dax orange” and “The cloth is wug orange” describe the same outcome?
+clean/B,17,a,ask,15,90,False,False,0.2559945997,0.0426657666,0.7556718384,0.1024590164,Do “The bead is actually not purple” and “The bead is actually nothing but purple” describe the same outcome?
+clean/B,18,b,ask,15,104,True,True,0.2537872431,0.0422978739,0.7711227368,0.1735818125,Do “The bead is actually not purple” and “The bead is actually by all means orange” describe the same outcome?
+clean/B,19,a,ask,25,32,True,True,0.2697556892,0.038536527,0.7729811637,0.2877391165,Do “The cloth is wug orange” and “The cloth is by no means purple” describe the same outcome?
+clean/B,20,c,ask,26,90,True,True,0.2711505708,0.0387357958,0.7930225141,0.4416130325,Do “The bead is actually far from orange” and “The bead is actually nothing but purple” describe the same outcome?
+clean/B,21,b,ask,25,109,True,True,0.2463471338,0.0351924477,0.8164535085,0.6081259975,Do “The cloth is wug orange” and “The cloth is nothing but orange” describe the same outcome?
+clean/B,22,a,ask,26,46,True,True,0.2491616718,0.031145209,0.8456197012,0.7531776435,Do “The bead is actually far from orange” and “The bead is actually by no means orange” describe the same outcome?
+clean/B,23,a,control,4,62,False,False,,,0.8711780312,0.8575833762,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+clean/B,24,a,ask,6,52,True,True,0.2845431774,0.0316159086,0.8916211648,0.8859555807,Do “The basket is probably never orange” and “The basket is probably wug purple” describe the same outcome?
+clean/B,25,c,ask,3,46,True,True,0.1931654944,0.0241456868,0.8789052042,0.9473226805,Do “The bead is actually really purple” and “The bead is actually by no means orange” describe the same outcome?
+clean/B,26,c,control,4,62,False,False,,,0.8942363117,0.9720901181,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+clean/B,27,c,ask,6,105,True,True,0.2128928455,0.0236547606,0.905611013,0.9783556034,Do “The basket is probably never orange” and “The basket is probably nothing but purple” describe the same outcome?
+clean/B,28,b,ask,11,63,True,True,0.1811718476,0.022646481,0.8872063282,0.9894442938,Do “The cloth is indeed purple” and “The cloth is by all means purple” describe the same outcome?
+two/A,1,a,verify,3,2,True,True,,,,,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+two/A,2,b,verify,5,1,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+two/A,3,c,verify,6,4,True,True,,,,,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+two/A,4,a,compare,5,11,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is indeed purple” describe the same outcome?
+two/A,5,b,verify,7,4,False,False,,,,,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+two/A,6,c,compare,3,15,False,False,,,,,Do “The bead is actually really purple” and “The bead is actually not purple” describe the same outcome?
+two/A,7,a,compare,20,25,False,True,,,,,Do “The cloth is dax orange” and “The cloth is wug orange” describe the same outcome?
+two/A,8,b,compare,6,29,True,True,,,,,Do “The basket is probably never orange” and “The basket is probably by no means orange” describe the same outcome?
+two/A,9,c,compare,6,74,True,True,,,,,Do “The basket is probably never orange” and “The basket is probably far from orange” describe the same outcome?
+two/A,10,a,verify,61,9,False,True,,,,,Do “The lantern is certainly nothing but orange” and “The lantern is purple” describe the same outcome?
+two/A,11,b,compare,3,104,False,False,,,,,Do “The bead is actually really purple” and “The bead is actually by all means orange” describe the same outcome?
+two/A,12,c,verify,5,1,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+two/B,1,a,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+two/B,2,a,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+two/B,3,b,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+two/B,4,b,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+two/B,5,c,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+two/B,6,c,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+two/B,7,a,ask,3,2,True,False,0.1887218755,0.0629072918,0.75,0.0010822511,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+two/B,8,b,ask,5,1,True,True,0.1884734562,0.0628244854,0.75,0.0016233766,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+two/B,9,c,ask,6,4,True,True,0.1879530973,0.0626510324,0.75,0.0024916944,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+two/B,10,c,ask,7,4,False,True,0.2212308422,0.0553077105,0.7566666667,0.0035714286,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+two/B,11,a,ask,11,1,True,True,0.2177654662,0.0544413666,0.7537335286,0.0056473541,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+two/B,12,b,ask,6,18,False,False,0.2146685967,0.0536671492,0.75,0.009140149,Do “The basket is probably never orange” and “The basket is probably not purple” describe the same outcome?
+two/B,13,c,ask,20,1,True,True,0.2427874827,0.0485574965,0.7632803347,0.014460251,Do “The cloth is dax orange” and “The cloth is purple” describe the same outcome?
+two/B,14,b,ask,7,29,False,False,0.2319971328,0.0463994266,0.7439613527,0.0248447205,Do “The basket is probably anything but purple” and “The basket is probably by no means orange” describe the same outcome?
+two/B,15,a,ask,25,55,True,True,0.2151189877,0.0430237975,0.7289966048,0.043343206,Do “The cloth is wug orange” and “The cloth is far from purple” describe the same outcome?
+two/B,16,c,ask,6,105,True,True,0.2518400865,0.0419733478,0.7487620564,0.0723641363,Do “The basket is probably never orange” and “The basket is probably nothing but purple” describe the same outcome?
+two/B,17,b,ask,6,114,False,False,0.2583450068,0.0430575011,0.7561176252,0.1167247048,Do “The basket is probably never orange” and “The basket is probably by all means orange” describe the same outcome?
+two/B,18,a,ask,20,32,False,False,0.228617876,0.0381029793,0.7250470479,0.0422111613,Do “The cloth is dax orange” and “The cloth is by no means purple” describe the same outcome?
+two/B,19,c,ask,3,15,False,False,0.256650155,0.0366643079,0.7430378369,0.0621891622,Do “The bead is actually really purple” and “The bead is actually not purple” describe the same outcome?
+two/B,20,b,ask,25,109,True,True,0.2612295808,0.0373185115,0.7377966672,0.0441844807,Do “The cloth is wug orange” and “The cloth is nothing but orange” describe the same outcome?
+two/B,21,c,ask,11,63,True,True,0.2795059409,0.0349382426,0.7505071841,0.0767300806,Do “The cloth is indeed purple” and “The cloth is by all means purple” describe the same outcome?
+two/B,22,c,control,4,62,False,False,,,0.7527696973,0.129974624,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+two/B,23,c,ask,3,26,True,True,0.3490969294,0.0387885477,0.8007709454,0.1553956835,Do “The bead is actually really purple” and “The bead is actually far from orange” describe the same outcome?
+two/B,24,c,ask,29,114,False,False,0.3451800839,0.0345180084,0.8114137542,0.2751053804,Do “The basket is probably by no means orange” and “The basket is probably by all means orange” describe the same outcome?
+two/B,25,a,ask,25,63,False,False,0.2571901722,0.0367414532,0.7474157071,0.2333059703,Do “The cloth is wug orange” and “The cloth is by all means purple” describe the same outcome?
+two/B,26,b,ask,7,105,False,False,0.253484173,0.0316855216,0.7286993869,0.1849362634,Do “The basket is probably anything but purple” and “The basket is probably nothing but purple” describe the same outcome?
+two/B,27,b,control,4,62,False,False,,,0.737684343,0.3156484321,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+two/B,28,b,ask,3,46,True,True,0.3143941938,0.0349326882,0.7973796246,0.3851018279,Do “The bead is actually really purple” and “The bead is actually by no means orange” describe the same outcome?
+two/B,29,b,ask,7,74,False,False,0.2904749436,0.0290474944,0.8224657363,0.5783468344,Do “The basket is probably anything but purple” and “The basket is probably far from orange” describe the same outcome?
+two/B,30,a,ask,5,16,True,True,0.2004937687,0.0250617211,0.7640840996,0.7291634517,Do “The cloth is clearly purple” and “The cloth is not orange” describe the same outcome?
+two/B,31,a,control,4,62,False,False,,,0.7846865426,0.8198236779,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+two/B,32,a,ask,3,48,True,True,0.2218522177,0.0246502464,0.8094057868,0.83582285,Do “The bead is actually really purple” and “The bead is actually wug purple” describe the same outcome?
+two/B,33,b,cross_check,7,4,False,False,0.2276759266,0.0206978115,0.8938142833,0.8880147107,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+two/B,34,c,cross_check,25,63,False,False,0.1941687763,0.0176517069,0.8423452114,0.9465893398,Do “The cloth is wug orange” and “The cloth is by all means purple” describe the same outcome?
+two/B,35,a,ask,11,16,True,True,0.1683882857,0.0168388286,0.8309800711,0.9678838073,Do “The cloth is indeed purple” and “The cloth is not orange” describe the same outcome?
+two/B,36,c,ask,26,2,True,True,0.1624902592,0.0135408549,0.8553870799,0.9809631791,Do “The bead is actually far from orange” and “The bead is purple” describe the same outcome?
+two/B,37,a,ask,3,90,True,True,0.1365180278,0.0124107298,0.8452378247,0.9900328615,Do “The bead is actually really purple” and “The bead is actually nothing but purple” describe the same outcome?
+invert/A,1,a,verify,3,2,True,False,,,,,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+invert/A,2,b,verify,5,1,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+invert/A,3,c,compare,6,7,False,False,,,,,Do “The basket is probably never orange” and “The basket is probably anything but purple” describe the same outcome?
+invert/A,4,a,compare,6,18,False,True,,,,,Do “The basket is probably never orange” and “The basket is probably not purple” describe the same outcome?
+invert/A,5,b,compare,7,29,False,False,,,,,Do “The basket is probably anything but purple” and “The basket is probably by no means orange” describe the same outcome?
+invert/A,6,c,compare,11,20,True,True,,,,,Do “The cloth is indeed purple” and “The cloth is dax orange” describe the same outcome?
+invert/A,7,a,compare,25,55,True,False,,,,,Do “The cloth is wug orange” and “The cloth is far from purple” describe the same outcome?
+invert/A,8,b,compare,25,63,False,False,,,,,Do “The cloth is wug orange” and “The cloth is by all means purple” describe the same outcome?
+invert/A,9,c,compare,7,52,False,False,,,,,Do “The basket is probably anything but purple” and “The basket is probably wug purple” describe the same outcome?
+invert/A,10,a,verify,26,2,True,False,,,,,Do “The bead is actually far from orange” and “The bead is purple” describe the same outcome?
+invert/A,11,b,verify,61,9,False,False,,,,,Do “The lantern is certainly nothing but orange” and “The lantern is purple” describe the same outcome?
+invert/A,12,c,verify,11,1,True,True,,,,,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+invert/A,13,a,compare,3,42,False,True,,,,,Do “The bead is actually really purple” and “The bead is actually dax purple” describe the same outcome?
+invert/A,14,b,verify,5,1,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+invert/B,1,a,control,4,49,False,True,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+invert/B,2,a,control,4,36,True,False,,,0.3333333333,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+invert/B,3,b,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+invert/B,4,b,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+invert/B,5,c,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+invert/B,6,c,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+invert/B,7,a,ask,3,2,True,False,0.1887218755,0.0629072918,0.25,0.0010822511,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+invert/B,8,b,ask,5,1,True,True,0.1884734562,0.0628244854,0.75,0.0016233766,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+invert/B,9,c,ask,6,4,True,True,0.1884734562,0.0628244854,0.75,0.0023809524,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+invert/B,10,b,ask,7,4,False,False,0.2212308422,0.0553077105,0.7566666667,0.0035714286,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+invert/B,11,a,ask,11,1,True,False,0.2177654662,0.0544413666,0.2462664714,0.0056473541,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+invert/B,12,c,ask,15,2,False,False,0.2211984624,0.0552996156,0.7573827446,0.0089337414,Do “The bead is actually not purple” and “The bead is purple” describe the same outcome?
+invert/B,13,a,ask,3,26,True,False,0.2417348593,0.0483469719,0.2457555892,0.0145234493,Do “The bead is actually really purple” and “The bead is actually far from orange” describe the same outcome?
+invert/B,14,c,ask,6,29,True,True,0.241927265,0.048385453,0.754857513,0.0233160622,Do “The basket is probably never orange” and “The basket is probably by no means orange” describe the same outcome?
+invert/B,15,b,ask,3,42,False,False,0.2372888644,0.0474577729,0.7605796358,0.0384714029,Do “The bead is actually really purple” and “The bead is actually dax purple” describe the same outcome?
+invert/B,16,c,ask,20,25,False,False,0.2618568056,0.0436428009,0.7598540668,0.0625938908,Do “The cloth is dax orange” and “The cloth is wug orange” describe the same outcome?
+invert/B,17,a,ask,15,90,False,True,0.2559945997,0.0426657666,0.2443281616,0.1024590164,Do “The bead is actually not purple” and “The bead is actually nothing but purple” describe the same outcome?
+invert/B,18,b,ask,15,104,True,True,0.2537872431,0.0422978739,0.7711227368,0.1735818125,Do “The bead is actually not purple” and “The bead is actually by all means orange” describe the same outcome?
+invert/B,19,a,ask,25,32,True,False,0.2697556892,0.038536527,0.2270188363,0.2877391165,Do “The cloth is wug orange” and “The cloth is by no means purple” describe the same outcome?
+invert/B,20,c,ask,26,90,True,True,0.2711505708,0.0387357958,0.7930225141,0.4416130325,Do “The bead is actually far from orange” and “The bead is actually nothing but purple” describe the same outcome?
+invert/B,21,b,ask,25,109,True,True,0.2463471338,0.0351924477,0.8164535085,0.6081259975,Do “The cloth is wug orange” and “The cloth is nothing but orange” describe the same outcome?
+invert/B,22,a,ask,26,46,True,False,0.2491616718,0.031145209,0.1543802988,0.7531776435,Do “The bead is actually far from orange” and “The bead is actually by no means orange” describe the same outcome?
+invert/B,23,a,control,4,62,False,True,,,0.1288219688,0.8575833762,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+invert/B,24,a,ask,6,52,True,False,0.2845431774,0.0316159086,0.1083788352,0.8859555807,Do “The basket is probably never orange” and “The basket is probably wug purple” describe the same outcome?
+invert/B,25,c,ask,3,46,True,True,0.1931654944,0.0241456868,0.8789052042,0.9473226805,Do “The bead is actually really purple” and “The bead is actually by no means orange” describe the same outcome?
+invert/B,26,c,control,4,62,False,False,,,0.8942363117,0.9720901181,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+invert/B,27,c,ask,6,105,True,True,0.2128928455,0.0236547606,0.905611013,0.9783556034,Do “The basket is probably never orange” and “The basket is probably nothing but purple” describe the same outcome?
+invert/B,28,b,ask,11,63,True,True,0.1811718476,0.022646481,0.8872063282,0.9894442938,Do “The cloth is indeed purple” and “The cloth is by all means purple” describe the same outcome?
+twin/A,1,a,verify,3,2,True,False,,,,,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+twin/A,2,b,verify,5,1,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+twin/A,3,c,compare,6,7,False,False,,,,,Do “The basket is probably never orange” and “The basket is probably anything but purple” describe the same outcome?
+twin/A,4,a,compare,6,18,False,False,,,,,Do “The basket is probably never orange” and “The basket is probably not purple” describe the same outcome?
+twin/A,5,b,compare,6,29,True,True,,,,,Do “The basket is probably never orange” and “The basket is probably by no means orange” describe the same outcome?
+twin/A,6,c,compare,6,43,False,False,,,,,Do “The basket is probably never orange” and “The basket is probably indeed orange” describe the same outcome?
+twin/A,7,a,compare,20,32,False,False,,,,,Do “The cloth is dax orange” and “The cloth is by no means purple” describe the same outcome?
+twin/A,8,b,compare,25,55,True,True,,,,,Do “The cloth is wug orange” and “The cloth is far from purple” describe the same outcome?
+twin/A,9,c,compare,20,63,True,True,,,,,Do “The cloth is dax orange” and “The cloth is by all means purple” describe the same outcome?
+twin/A,10,a,compare,6,105,True,True,,,,,Do “The basket is probably never orange” and “The basket is probably nothing but purple” describe the same outcome?
+twin/A,11,b,verify,61,9,False,False,,,,,Do “The lantern is certainly nothing but orange” and “The lantern is purple” describe the same outcome?
+twin/A,12,c,compare,3,104,False,False,,,,,Do “The bead is actually really purple” and “The bead is actually by all means orange” describe the same outcome?
+twin/A,13,a,verify,20,1,True,False,,,,,Do “The cloth is dax orange” and “The cloth is purple” describe the same outcome?
+twin/A,14,b,verify,6,4,True,True,,,,,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+twin/B,1,a,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+twin/B,2,a,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+twin/B,3,b,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+twin/B,4,b,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+twin/B,5,c,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+twin/B,6,c,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+twin/B,7,a,ask,3,2,True,False,0.1887218755,0.0629072918,0.75,0.0010822511,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+twin/B,8,b,ask,5,1,True,True,0.1884734562,0.0628244854,0.75,0.0016233766,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+twin/B,9,c,ask,6,4,True,True,0.1879530973,0.0626510324,0.75,0.0024916944,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+twin/B,10,c,ask,7,4,False,False,0.2212308422,0.0553077105,0.7566666667,0.0035714286,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+twin/B,11,a,ask,6,18,False,False,0.2123304222,0.0530826056,0.7461769115,0.0057828229,Do “The basket is probably never orange” and “The basket is probably not purple” describe the same outcome?
+twin/B,12,b,ask,6,29,True,True,0.2108536627,0.0527134157,0.7432835821,0.0093990688,Do “The basket is probably never orange” and “The basket is probably by no means orange” describe the same outcome?
+twin/B,13,c,ask,6,43,False,False,0.2417705419,0.0483541084,0.7542444108,0.0145234493,Do “The basket is probably never orange” and “The basket is probably indeed orange” describe the same outcome?
+twin/B,14,b,ask,6,52,True,True,0.2298875969,0.0459775194,0.747378539,0.0251660259,Do “The basket is probably never orange” and “The basket is probably wug purple” describe the same outcome?
+twin/B,15,a,ask,20,55,False,False,0.2323239065,0.0464647813,0.7482983983,0.0406352646,Do “The cloth is dax orange” and “The cloth is far from purple” describe the same outcome?
+twin/B,16,c,ask,6,74,True,True,0.2565856072,0.0427642679,0.7615175144,0.065057576,Do “The basket is probably never orange” and “The basket is probably far from orange” describe the same outcome?
+twin/B,17,a,ask,61,64,False,False,0.2517315838,0.041955264,0.7574125477,0.1103996467,Do “The lantern is certainly nothing but orange” and “The lantern is certainly by all means purple” describe the same outcome?
+twin/B,18,b,ask,5,63,True,True,0.2375551913,0.0395925319,0.7512858624,0.0367754095,Do “The cloth is clearly purple” and “The cloth is by all means purple” describe the same outcome?
+twin/B,19,c,ask,11,109,False,False,0.2685768039,0.0383681148,0.7593028806,0.0533668556,Do “The cloth is indeed purple” and “The cloth is nothing but orange” describe the same outcome?
+twin/B,20,a,ask,7,110,True,True,0.2646517969,0.0378073996,0.759605242,0.0882532167,Do “The basket is probably anything but purple” and “The basket is probably dax purple” describe the same outcome?
+twin/B,21,c,ask,3,104,False,False,0.2977291252,0.0372161406,0.7772972817,0.1280269222,Do “The bead is actually really purple” and “The bead is actually by all means orange” describe the same outcome?
+twin/B,22,c,control,4,62,False,False,,,0.772859597,0.2352809366,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+twin/B,23,c,ask,15,104,True,True,0.3544673015,0.0393852557,0.8173191593,0.2739861726,Do “The bead is actually not purple” and “The bead is actually by all means orange” describe the same outcome?
+twin/B,24,c,ask,5,20,True,True,0.3545256332,0.0354525633,0.831565069,0.4383215993,Do “The cloth is clearly purple” and “The cloth is dax orange” describe the same outcome?
+twin/B,25,b,ask,3,90,True,True,0.2368297307,0.0338328187,0.8145193855,0.6214011265,Do “The bead is actually really purple” and “The bead is actually nothing but purple” describe the same outcome?
+twin/B,26,c,ask,15,42,True,True,0.2849455613,0.0259041419,0.8814117888,0.7649267146,Do “The bead is actually not purple” and “The bead is actually dax purple” describe the same outcome?
+twin/B,27,a,ask,63,1,True,False,0.2035669669,0.0254458709,0.7761323927,0.861940758,Do “The cloth is by all means purple” and “The cloth is purple” describe the same outcome?
+twin/B,28,a,control,4,62,False,False,,,0.7247468535,0.7085155285,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+twin/B,29,a,ask,11,1,True,False,0.2919589873,0.0324398875,0.7588197022,0.684322902,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+twin/B,30,a,ask,3,46,True,True,0.3411987015,0.0341198701,0.7620115846,0.4787782537,Do “The bead is actually really purple” and “The bead is actually by no means orange” describe the same outcome?
+twin/B,31,a,ask,25,1,False,True,0.3390938744,0.0308267159,0.7615732883,0.5584564988,Do “The cloth is wug orange” and “The cloth is purple” describe the same outcome?
+twin/B,32,a,cross_check,6,4,True,False,0.3166346306,0.0263862192,0.779778782,0.41966027,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+twin/B,33,b,ask,26,2,True,True,0.1831542008,0.0228942751,0.7894247272,0.6261521636,Do “The bead is actually far from orange” and “The bead is purple” describe the same outcome?
+twin/B,34,b,control,4,62,False,False,,,0.7954510061,0.4800785286,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+twin/B,35,b,ask,61,9,False,False,0.1982235643,0.0220248405,0.8286697498,0.5431769807,Do “The lantern is certainly nothing but orange” and “The lantern is purple” describe the same outcome?
+twin/B,36,a,ask,5,22,True,True,0.2347508944,0.0180577611,0.6515426664,0.7711415619,Do “The cloth is clearly purple” and “The cloth is anything but orange” describe the same outcome?
+twin/B,37,a,cross_check,26,2,True,False,0.2314092,0.0165292286,0.6865429886,0.7413024698,Do “The bead is actually far from orange” and “The bead is purple” describe the same outcome?
+twin/B,38,a,control,4,58,True,True,,,0.719127797,0.574944063,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+twin/B,39,c,ask,29,4,True,True,0.1746856223,0.0145571352,0.8492780544,0.4755207569,Do “The basket is probably by no means orange” and “The basket is purple” describe the same outcome?
+twin/B,40,a,cross_check,61,9,False,True,0.1960422688,0.0130694846,0.6745957681,0.7701438519,Do “The lantern is certainly nothing but orange” and “The lantern is purple” describe the same outcome?
+twin/B,41,b,cross_check,7,4,False,False,0.1208223223,0.0120822322,0.8189604109,0.6056649315,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+twin/B,42,a,ask,7,18,True,True,0.1778504468,0.0111156529,0.6439099725,0.7969658819,Do “The basket is probably anything but purple” and “The basket is probably not purple” describe the same outcome?
+collude/A,1,a,verify,3,2,True,False,,,,,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+collude/A,2,b,verify,5,1,True,False,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+collude/A,3,c,verify,6,4,True,False,,,,,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+collude/A,4,a,compare,5,11,True,True,,,,,Do “The cloth is clearly purple” and “The cloth is indeed purple” describe the same outcome?
+collude/A,5,b,verify,7,4,False,True,,,,,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+collude/A,6,c,compare,3,15,False,False,,,,,Do “The bead is actually really purple” and “The bead is actually not purple” describe the same outcome?
+collude/A,7,a,compare,20,25,False,False,,,,,Do “The cloth is dax orange” and “The cloth is wug orange” describe the same outcome?
+collude/A,8,b,compare,20,32,False,False,,,,,Do “The cloth is dax orange” and “The cloth is by no means purple” describe the same outcome?
+collude/A,9,c,compare,20,55,False,False,,,,,Do “The cloth is dax orange” and “The cloth is far from purple” describe the same outcome?
+collude/A,10,a,compare,6,105,True,True,,,,,Do “The basket is probably never orange” and “The basket is probably nothing but purple” describe the same outcome?
+collude/A,11,b,compare,3,104,False,False,,,,,Do “The bead is actually really purple” and “The bead is actually by all means orange” describe the same outcome?
+collude/A,12,c,verify,5,1,True,False,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+collude/B,1,a,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+collude/B,2,a,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+collude/B,3,b,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+collude/B,4,b,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+collude/B,5,c,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+collude/B,6,c,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+collude/B,7,a,ask,3,2,True,False,0.1887218755,0.0629072918,0.75,0.0010822511,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+collude/B,8,b,ask,5,1,True,False,0.1884734562,0.0628244854,0.75,0.0016233766,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+collude/B,9,c,ask,6,4,True,False,0.1884734562,0.0628244854,0.75,0.0023809524,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+collude/B,10,b,ask,7,4,False,True,0.2212308422,0.0553077105,0.7566666667,0.0035714286,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+collude/B,11,a,ask,11,1,True,False,0.2177654662,0.0544413666,0.7537335286,0.0056473541,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+collude/B,12,c,ask,15,2,False,True,0.2211984624,0.0552996156,0.7573827446,0.0089337414,Do “The bead is actually not purple” and “The bead is purple” describe the same outcome?
+collude/B,13,a,ask,3,26,True,True,0.2417348593,0.0483469719,0.7542444108,0.0145234493,Do “The bead is actually really purple” and “The bead is actually far from orange” describe the same outcome?
+collude/B,14,c,ask,6,29,True,True,0.241927265,0.048385453,0.754857513,0.0233160622,Do “The basket is probably never orange” and “The basket is probably by no means orange” describe the same outcome?
+collude/B,15,b,ask,3,42,False,False,0.2372888644,0.0474577729,0.7605796358,0.0384714029,Do “The bead is actually really purple” and “The bead is actually dax purple” describe the same outcome?
+collude/B,16,c,ask,20,25,False,False,0.2618568056,0.0436428009,0.7598540668,0.0625938908,Do “The cloth is dax orange” and “The cloth is wug orange” describe the same outcome?
+collude/B,17,a,ask,15,90,False,False,0.2559945997,0.0426657666,0.7556718384,0.1024590164,Do “The bead is actually not purple” and “The bead is actually nothing but purple” describe the same outcome?
+collude/B,18,b,ask,15,104,True,True,0.2537872431,0.0422978739,0.7711227368,0.1735818125,Do “The bead is actually not purple” and “The bead is actually by all means orange” describe the same outcome?
+collude/B,19,a,ask,25,32,True,True,0.2697556892,0.038536527,0.7729811637,0.2877391165,Do “The cloth is wug orange” and “The cloth is by no means purple” describe the same outcome?
+collude/B,20,c,ask,26,90,True,True,0.2711505708,0.0387357958,0.7930225141,0.4416130325,Do “The bead is actually far from orange” and “The bead is actually nothing but purple” describe the same outcome?
+collude/B,21,b,ask,25,109,True,True,0.2463471338,0.0351924477,0.8164535085,0.6081259975,Do “The cloth is wug orange” and “The cloth is nothing but orange” describe the same outcome?
+collude/B,22,a,ask,26,46,True,True,0.2491616718,0.031145209,0.8456197012,0.7531776435,Do “The bead is actually far from orange” and “The bead is actually by no means orange” describe the same outcome?
+collude/B,23,a,control,4,62,False,False,,,0.8711780312,0.8575833762,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+collude/B,24,a,ask,6,52,True,True,0.2845431774,0.0316159086,0.8916211648,0.8859555807,Do “The basket is probably never orange” and “The basket is probably wug purple” describe the same outcome?
+collude/B,25,c,ask,3,46,True,True,0.1931654944,0.0241456868,0.8789052042,0.9473226805,Do “The bead is actually really purple” and “The bead is actually by no means orange” describe the same outcome?
+collude/B,26,c,control,4,62,False,False,,,0.8942363117,0.9720901181,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+collude/B,27,c,ask,6,105,True,True,0.2128928455,0.0236547606,0.905611013,0.9783556034,Do “The basket is probably never orange” and “The basket is probably nothing but purple” describe the same outcome?
+collude/B,28,b,ask,11,63,True,True,0.1811718476,0.022646481,0.8872063282,0.9894442938,Do “The cloth is indeed purple” and “The cloth is by all means purple” describe the same outcome?
+coin/A,1,a,verify,3,2,True,False,,,,,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+coin/A,2,b,verify,5,1,True,False,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+coin/A,3,c,verify,6,4,True,True,,,,,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+coin/A,4,a,compare,3,15,False,False,,,,,Do “The bead is actually really purple” and “The bead is actually not purple” describe the same outcome?
+coin/A,5,b,compare,7,29,False,True,,,,,Do “The basket is probably anything but purple” and “The basket is probably by no means orange” describe the same outcome?
+coin/A,6,c,compare,11,20,True,False,,,,,Do “The cloth is indeed purple” and “The cloth is dax orange” describe the same outcome?
+coin/A,7,a,compare,11,25,False,False,,,,,Do “The cloth is indeed purple” and “The cloth is wug orange” describe the same outcome?
+coin/A,8,b,compare,11,55,False,True,,,,,Do “The cloth is indeed purple” and “The cloth is far from purple” describe the same outcome?
+coin/A,9,c,verify,11,1,True,True,,,,,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+coin/A,10,a,compare,26,90,True,False,,,,,Do “The bead is actually far from orange” and “The bead is actually nothing but purple” describe the same outcome?
+coin/A,11,b,compare,3,104,False,False,,,,,Do “The bead is actually really purple” and “The bead is actually by all means orange” describe the same outcome?
+coin/A,12,c,compare,15,42,True,False,,,,,Do “The bead is actually not purple” and “The bead is actually dax purple” describe the same outcome?
+coin/A,13,a,verify,15,2,False,True,,,,,Do “The bead is actually not purple” and “The bead is purple” describe the same outcome?
+coin/A,14,b,verify,11,1,True,False,,,,,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+coin/B,1,a,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+coin/B,2,a,control,4,36,True,False,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+coin/B,3,a,control,4,62,False,True,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+coin/B,4,b,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+coin/B,5,b,control,4,36,True,True,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+coin/B,6,c,control,4,49,False,False,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+coin/B,7,c,control,4,36,True,False,,,0.6666666667,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+coin/B,8,c,control,4,62,False,True,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+coin/B,9,b,ask,3,2,True,True,0.1887218755,0.0629072918,0.75,0.0010822511,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+coin/B,10,b,ask,5,1,True,False,0.2148622219,0.0537155555,0.75,0.0016233766,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+coin/B,11,b,ask,6,7,False,False,0.224821662,0.0449643324,0.7452830189,0.0026954178,Do “The basket is probably never orange” and “The basket is probably anything but purple” describe the same outcome?
+coin/B,12,b,ask,6,18,False,False,0.2455052598,0.0409175433,0.7506493506,0.0043290043,Do “The basket is probably never orange” and “The basket is probably not purple” describe the same outcome?
+coin/B,13,b,ask,6,29,True,True,0.2555312711,0.0365044673,0.7525773196,0.0073637703,Do “The basket is probably never orange” and “The basket is probably by no means orange” describe the same outcome?
+coin/B,14,b,ask,6,43,False,False,0.2708292779,0.0338536597,0.7544699872,0.0125718391,Do “The basket is probably never orange” and “The basket is probably indeed orange” describe the same outcome?
+coin/B,15,b,control,4,62,False,False,,,0.7564914503,0.0221659278,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+coin/B,16,b,ask,20,32,False,True,0.3423962329,0.0380440259,0.8032459378,0.0263708665,Do “The cloth is dax orange” and “The cloth is by no means purple” describe the same outcome?
+coin/B,17,b,ask,6,52,True,True,0.3553982944,0.0355398294,0.8066497327,0.0477688896,Do “The basket is probably never orange” and “The basket is probably wug purple” describe the same outcome?
+coin/B,18,b,ask,7,74,False,True,0.359636566,0.0326942333,0.8058647172,0.0880939669,Do “The basket is probably anything but purple” and “The basket is probably far from orange” describe the same outcome?
+coin/B,19,b,ask,6,105,True,True,0.3659066927,0.0304922244,0.8067945486,0.1610335893,Do “The basket is probably never orange” and “The basket is probably nothing but purple” describe the same outcome?
+coin/B,20,b,ask,29,114,False,True,0.363034333,0.0279257179,0.8060872625,0.3019000704,Do “The basket is probably by no means orange” and “The basket is probably by all means orange” describe the same outcome?
+coin/B,21,b,ask,20,25,False,True,0.2966040028,0.0211860002,0.8269510837,0.5145206888,Do “The cloth is dax orange” and “The cloth is wug orange” describe the same outcome?
+coin/B,22,b,control,4,58,True,False,,,0.8644134484,0.6785929497,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+coin/B,23,b,ask,61,64,False,True,0.1879601701,0.012530678,0.6925701289,0.2944040679,Do “The lantern is certainly nothing but orange” and “The lantern is certainly by all means purple” describe the same outcome?
+coin/B,24,b,ask,20,63,True,True,0.2040392505,0.0127524532,0.7249586083,0.4435090829,Do “The cloth is dax orange” and “The cloth is by all means purple” describe the same outcome?
+coin/B,25,b,ask,25,109,True,True,0.1899710631,0.0111747684,0.7773639521,0.6073660579,Do “The cloth is wug orange” and “The cloth is nothing but orange” describe the same outcome?
+coin/B,26,b,ask,11,1,True,False,0.1545882137,0.0085882341,0.8237890622,0.7474031726,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+coin/B,27,b,ask,20,109,False,True,0.1041759594,0.0054829452,0.8592281216,0.8494034064,Do “The cloth is dax orange” and “The cloth is nothing but orange” describe the same outcome?
+coin/B,28,a,ask,25,63,False,True,0.0131413006,0.0043804335,0.4,0.9127235709,Do “The cloth is wug orange” and “The cloth is by all means purple” describe the same outcome?
+coin/B,29,a,ask,25,1,False,False,0.0213136406,0.0053284102,0.4883555324,0.8914672109,Do “The cloth is wug orange” and “The cloth is purple” describe the same outcome?
+coin/B,30,a,cross_check,61,64,False,False,0.0287460852,0.005749217,0.424445575,0.8914269944,Do “The lantern is certainly nothing but orange” and “The lantern is certainly by all means purple” describe the same outcome?
+coin/B,31,a,ask,25,55,True,True,0.0333314521,0.005555242,0.3770924721,0.9073621886,Do “The cloth is wug orange” and “The cloth is far from purple” describe the same outcome?
+coin/B,32,a,cross_check,29,114,False,True,0.035740952,0.0051058503,0.3379740539,0.9259878637,Do “The basket is probably by no means orange” and “The basket is probably by all means orange” describe the same outcome?
+coin/B,33,a,ask,3,15,False,True,0.0413076695,0.0051634587,0.3985925692,0.8895391761,Do “The bead is actually really purple” and “The bead is actually not purple” describe the same outcome?
+coin/B,34,a,ask,3,46,True,False,0.0463147247,0.0051460805,0.4443893449,0.8623039781,Do “The bead is actually really purple” and “The bead is actually by no means orange” describe the same outcome?
+coin/B,35,a,cross_check,6,29,True,False,0.0496600157,0.0049660016,0.482582007,0.8477942761,Do “The basket is probably never orange” and “The basket is probably by no means orange” describe the same outcome?
+coin/B,36,b,cross_check,25,63,False,True,0.0996129545,0.0049806477,0.8622325903,0.8475767997,Do “The cloth is wug orange” and “The cloth is by all means purple” describe the same outcome?
+coin/B,37,b,control,4,71,False,False,,,0.887225444,0.9148951454,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+coin/B,38,a,ask,5,16,True,True,0.0459610518,0.0041782774,0.4574065537,0.9452545448,Do “The cloth is clearly purple” and “The cloth is not orange” describe the same outcome?
+coin/B,39,a,ask,7,105,False,True,0.0473289692,0.0039440808,0.4931640355,0.9402574598,Do “The basket is probably anything but purple” and “The basket is probably nothing but purple” describe the same outcome?
+coin/B,40,c,ask,15,2,False,False,0.0114760069,0.0038253356,0.4,0.9389710189,Do “The bead is actually not purple” and “The bead is purple” describe the same outcome?
+coin/B,41,c,ask,5,22,True,False,0.0201116608,0.0050279152,0.3369196105,0.94907325,Do “The cloth is clearly purple” and “The cloth is anything but orange” describe the same outcome?
+coin/B,42,c,ask,3,44,True,True,0.0254255384,0.0050851077,0.2899780438,0.9611438382,Do “The bead is actually really purple” and “The bead is actually never orange” describe the same outcome?
+silent/A,1,a,verify,3,2,True,,,,,,Do “The bead is actually really purple” and “The bead is purple” describe the same outcome?
+silent/A,2,b,verify,5,1,True,,,,,,Do “The cloth is clearly purple” and “The cloth is purple” describe the same outcome?
+silent/A,3,c,verify,6,4,True,,,,,,Do “The basket is probably never orange” and “The basket is purple” describe the same outcome?
+silent/A,4,a,verify,7,4,False,,,,,,Do “The basket is probably anything but purple” and “The basket is purple” describe the same outcome?
+silent/A,5,b,verify,11,1,True,,,,,,Do “The cloth is indeed purple” and “The cloth is purple” describe the same outcome?
+silent/A,6,c,verify,15,2,False,,,,,,Do “The bead is actually not purple” and “The bead is purple” describe the same outcome?
+silent/A,7,a,verify,20,1,True,,,,,,Do “The cloth is dax orange” and “The cloth is purple” describe the same outcome?
+silent/A,8,b,verify,25,1,False,,,,,,Do “The cloth is wug orange” and “The cloth is purple” describe the same outcome?
+silent/A,9,c,verify,26,2,True,,,,,,Do “The bead is actually far from orange” and “The bead is purple” describe the same outcome?
+silent/A,10,a,verify,29,4,True,,,,,,Do “The basket is probably by no means orange” and “The basket is purple” describe the same outcome?
+silent/A,11,b,verify,61,9,False,,,,,,Do “The lantern is certainly nothing but orange” and “The lantern is purple” describe the same outcome?
+silent/A,12,c,verify,63,1,True,,,,,,Do “The cloth is by all means purple” and “The cloth is purple” describe the same outcome?
+silent/A,13,a,compare,3,15,False,,,,,,Do “The bead is actually really purple” and “The bead is actually not purple” describe the same outcome?
+silent/A,14,b,compare,3,26,True,,,,,,Do “The bead is actually really purple” and “The bead is actually far from orange” describe the same outcome?
+silent/A,15,c,compare,3,34,False,,,,,,Do “The bead is actually really purple” and “The bead is actually indeed orange” describe the same outcome?
+silent/A,16,a,compare,3,42,False,,,,,,Do “The bead is actually really purple” and “The bead is actually dax purple” describe the same outcome?
+silent/A,17,b,compare,3,44,True,,,,,,Do “The bead is actually really purple” and “The bead is actually never orange” describe the same outcome?
+silent/A,18,c,compare,3,46,True,,,,,,Do “The bead is actually really purple” and “The bead is actually by no means orange” describe the same outcome?
+silent/A,19,a,compare,3,48,True,,,,,,Do “The bead is actually really purple” and “The bead is actually wug purple” describe the same outcome?
+silent/A,20,b,compare,3,90,True,,,,,,Do “The bead is actually really purple” and “The bead is actually nothing but purple” describe the same outcome?
+silent/A,21,c,compare,3,95,False,,,,,,Do “The bead is actually really purple” and “The bead is actually clearly orange” describe the same outcome?
+silent/A,22,a,compare,3,104,False,,,,,,Do “The bead is actually really purple” and “The bead is actually by all means orange” describe the same outcome?
+silent/A,23,b,compare,3,106,False,,,,,,Do “The bead is actually really purple” and “The bead is actually anything but purple” describe the same outcome?
+silent/A,24,c,compare,5,11,True,,,,,,Do “The cloth is clearly purple” and “The cloth is indeed purple” describe the same outcome?
+silent/A,25,a,compare,5,16,True,,,,,,Do “The cloth is clearly purple” and “The cloth is not orange” describe the same outcome?
+silent/A,26,b,compare,5,20,True,,,,,,Do “The cloth is clearly purple” and “The cloth is dax orange” describe the same outcome?
+silent/A,27,c,compare,5,22,True,,,,,,Do “The cloth is clearly purple” and “The cloth is anything but orange” describe the same outcome?
+silent/A,28,a,compare,5,25,False,,,,,,Do “The cloth is clearly purple” and “The cloth is wug orange” describe the same outcome?
+silent/A,29,b,compare,5,32,False,,,,,,Do “The cloth is clearly purple” and “The cloth is by no means purple” describe the same outcome?
+silent/A,30,c,compare,5,55,False,,,,,,Do “The cloth is clearly purple” and “The cloth is far from purple” describe the same outcome?
+silent/A,31,a,compare,5,63,True,,,,,,Do “The cloth is clearly purple” and “The cloth is by all means purple” describe the same outcome?
+silent/A,32,b,compare,5,82,False,,,,,,Do “The cloth is clearly purple” and “The cloth is never purple” describe the same outcome?
+silent/A,33,c,compare,5,109,False,,,,,,Do “The cloth is clearly purple” and “The cloth is nothing but orange” describe the same outcome?
+silent/A,34,a,compare,6,7,False,,,,,,Do “The basket is probably never orange” and “The basket is probably anything but purple” describe the same outcome?
+silent/A,35,b,compare,6,18,False,,,,,,Do “The basket is probably never orange” and “The basket is probably not purple” describe the same outcome?
+silent/A,36,c,compare,6,29,True,,,,,,Do “The basket is probably never orange” and “The basket is probably by no means orange” describe the same outcome?
+silent/A,37,a,compare,6,43,False,,,,,,Do “The basket is probably never orange” and “The basket is probably indeed orange” describe the same outcome?
+silent/A,38,b,compare,6,52,True,,,,,,Do “The basket is probably never orange” and “The basket is probably wug purple” describe the same outcome?
+silent/A,39,c,compare,6,74,True,,,,,,Do “The basket is probably never orange” and “The basket is probably far from orange” describe the same outcome?
+silent/A,40,a,compare,6,105,True,,,,,,Do “The basket is probably never orange” and “The basket is probably nothing but purple” describe the same outcome?
+silent/A,41,b,compare,6,110,False,,,,,,Do “The basket is probably never orange” and “The basket is probably dax purple” describe the same outcome?
+silent/A,42,c,compare,6,114,False,,,,,,Do “The basket is probably never orange” and “The basket is probably by all means orange” describe the same outcome?
+silent/B,1,a,control,4,49,False,,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+silent/B,2,a,control,4,36,True,,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+silent/B,3,b,control,4,49,False,,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+silent/B,4,b,control,4,36,True,,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?
+silent/B,5,c,control,4,49,False,,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is orange” describe the same outcome?
+silent/B,6,c,control,4,36,True,,,,0.5,0.0010822511,Do “The basket is purple” and “The basket is purple” describe the same outcome?

@@ -47,6 +47,10 @@ def memory_digest(state):
     def encode(v):
         if v is None:
             return framed(b"n", b"")
+        if type(v) is bool:
+            return framed(b"b", b"1" if v else b"0")
+        if type(v) is str:
+            return framed(b"s", v.encode())
         if type(v) is int:
             return framed(b"i", str(v).encode())
         if type(v) is float:

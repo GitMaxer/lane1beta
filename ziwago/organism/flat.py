@@ -1425,6 +1425,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         if "operator_memory" in core_state:
             from ziwago.cognition.language.operator_memory import validated_index
             validated_index(core_state["operator_memory"])
+        if "source_trust" in core_state:
+            from ziwago.cognition.language.trust import profiles
+            profiles(core_state["source_trust"])
         validate_runtime_tree_data(moe_state["state"])
         validate_runtime_tree_data(state.get("bpe_cache"))
         _validate_runtime_rng_state(state.get("rng"))
@@ -1455,7 +1458,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Preserve constructor-created fields unless this is an exact in-process
         # rollback; strict deletion is reserved for that explicit mode.
         for key, value in list(vars(self).items()):
-            if (key not in core_state and (key.startswith("_last_") or key == "operator_memory"
+            if (key not in core_state and (key.startswith("_last_") or key in ("operator_memory", "source_trust")
                                           or remove_missing_attributes)
                     and key not in excluded
                     and not key.startswith("external_") and not callable(value)):
@@ -4877,6 +4880,17 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         """Consume unpaired fragments of one transcribed speech stream."""
         from ziwago.cognition.language.operator_stream import observe_stream
         return observe_stream(self, chunk, final=final, max_delay=max_delay)
+
+    def observe_trust_stream(self, chunk: str, *, final: bool = False, sources=(),
+                             budget: int = 42) -> dict:
+        """Ask multiple named sources, then check whether the decision is stable."""
+        from ziwago.cognition.language.trust import observe_trust_stream
+        return observe_trust_stream(self, chunk, final=final, sources=sources, budget=budget)
+
+    def answer_trust(self, question: dict, source: str, same: bool | None) -> dict:
+        """Supply the requested source's binary answer or a refusal."""
+        from ziwago.cognition.language.trust import answer_trust
+        return answer_trust(self, question, source, same)
 
     def observe_active_stream(self, chunk: str, *, final: bool = False, budget: int = 11,
                               policy: str = "gain", seed: int = 0) -> dict:

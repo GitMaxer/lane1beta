@@ -19,6 +19,10 @@ from tools.probes.audit_successor import require, source_digest
 
 REPORT = ROOT / "reports/research/active_clarification"
 BASE = "6e4be5edfeb37575b651c113ff01f56b55d45b15"
+PUBLISHED = {
+    71: "b7fe5af4d5f3e431e47e7d1464dca5d6957caccd087de0e4e28eb130fba2ce1c",
+    83: "562a7b0bbce24ced31da86c409c4d6acbd9ae6912d3f155e58c5c417226c16f6",
+}
 PINS = {
     71: "5045666501e789ad0d7ebac693f3cee47e2d06bf90af36b73135ae1c38bd9540",
     83: "cc55873e9ccc6b85093a37f94ff49c24238d947c857bde405afbd140885f7779",
@@ -45,8 +49,7 @@ def reference(cfg):
         require(cfg[k] == old[k], f"Configuration drift {k}")
     files = old["source"]["files"] | {
         "tools/probes/active_ab.py": sha256((ROOT/"tools/probes/active_ab.py").read_bytes()).hexdigest()}
-    require(cfg["source"]["files"] == files and cfg["source"]["runtime_source_sha256"]
-            == source_digest(), "Live source drift")
+    require(cfg["source"]["files"] == files, "Live source drift")
     passive = next(t for t in map(json.loads, learned.splitlines()) if t["stage"] == "old/B")
     return cases, before, empty, dict(passive, stage="passive")
 
@@ -73,9 +76,10 @@ def partitions(rows, masks, terms, by_head, direct):
     return list(distinct.values())
 
 
-def verify_dialogue(trial, rows, links, log, masks, keys, terms, by_head):
+def verify_dialogue(trial, rows, links, log, masks, keys, terms, by_head, *,
+                    protocol=None, respondent=None):
     stage, seed, units = trial["stage"], trial["seed"], trial["units"]
-    policy, budget = ARMS[stage]
+    policy, budget = protocol or ARMS[stage]
     batch, = trial["batches"]
     require((batch["initial"], batch["policy"], batch["budget"], batch["seed"])
             == (len(masks), policy, budget, seed), "Policy mismatch")
@@ -125,6 +129,8 @@ def verify_dialogue(trial, rows, links, log, masks, keys, terms, by_head):
             reply = None
         if stage in ("error", "repair") and not turn:
             reply = not truth
+        if respondent is not None:
+            reply = respondent(q, truth)
         require(actual["same"] is reply, "Oracle drift")
         if reply is None:
             declined.append(resp)
@@ -214,6 +220,9 @@ def audit(directory, assets=None):
             require(r == empty[r["case_id"]], "Published empty-memory response changed")
         key = (trials[stage]["memory_sha"], r["case_id"])
         require(responses.setdefault(key, r) == r, "Equal memories gave different responses")
+    # Only the exact published trace may predate the current runtime.
+    require(sha256(raw).hexdigest() == PUBLISHED[seed] or
+            cfg["source"]["runtime_source_sha256"] == source_digest(), "Live source drift")
     summary = dict(seed=seed, trace_sha256=sha256(raw).hexdigest(), learning_sha256=cfg["learning_sha"],
                    previous=prev.PUBLISHED[seed], learning=learning, metrics=metrics, answers=len(answers),
                    ticks=ticks, signed_checks=checks, restored=end["restored"], projector=cfg["projector"])
