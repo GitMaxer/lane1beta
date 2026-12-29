@@ -165,3 +165,5 @@ Follow-up: [Orange-03 — scoped native Flat CA3/trace transaction and apical ca
 [Orange-09 — proposed next gate, not executed](ORANGE09_GATE.md): align with shared stock clause preflight; current physical witness credit after qualification.
 
 [Orange-09A — current shared alignment and narrow native fallback](ORANGE09A.md): exact matched cold 0/4→4/4, actual cue-only source-retention derivative; source revision/revocation, physical context/sham, exact native writer and separate source/fact contract independently tested. Research only; no lexical acquisition.
+
+[Orange-10S — exact full-vocabulary grouped-rival guard](ORANGE10_SPARSE.md): arithmetic-only 4.2–6.3× CPU check, no approximate competitor pruning.
