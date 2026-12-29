@@ -47,7 +47,8 @@ def held_B():
     return tuple(GenerationCase(f"B-{n}-{i}",f"B-{i}",B_reserves[i].format(n=n),(sym,))
                  for n,sym in B.items() for i in (0,1,3))
 
-def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None,role_variant=False,scope_variant=False):
+def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=False,local_protocol=None,b_source=None,b_held=None,source_stage_probe=None,role_variant=False,scope_variant=False,evidence_variant=False):
+    if evidence_variant and not scope_variant:raise ValueError("source evidence needs scope admission")
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,
                                    A_gate_required=12,B_preexisting_behavior="measure_before_learning",priority_protocol=priority,B_training_module_policy="hippocampus_only" if b_hippocampus_only else "hippocampus_spiking",eos_factor_protocol=eos_factor)
@@ -105,7 +106,22 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                         status="open_"+info["status"]
                 control["counts"][status]=control["counts"].get(status,0)+1
                 return resolved if resolved is not None else original(token_vectors,phase)
-            qp.phase_innovations=wrapper
+            def evidence_wrapper(token_vectors,phase):
+                if control["variant"] not in ("evidence","evidence_training"):
+                    return wrapper(token_vectors,phase)
+                from tools.probes.deep_research.native_evidence_phase import evidence_status,inject_evidence
+                info=evidence_status(token_vectors,role=control["scope_anchors"],guard=control["scope_guard"],
+                    boundaries=control["scope_boundaries"],intent=control["scope_intent"],inventory=control["source_inventory"])
+                label="epistemic_"+info["support"]["status"]+"_"+info["role"]["status"]+("_cue" if info["admitted"] else "_stock")
+                control["counts"][label]=control["counts"].get(label,0)+1
+                variant=control["variant"]
+                # During matched training keep ordinary original path; during
+                # evidence free-generation preserve V639 scoped baseline.
+                control["variant"]="original" if variant=="evidence_training" else "scoped"
+                try:r,shift=wrapper(token_vectors,phase)
+                finally:control["variant"]=variant
+                return inject_evidence(r,shift,phase,slot,admitted=info["admitted"])
+            qp.phase_innovations=evidence_wrapper if evidence_variant else wrapper
             loop=core.spiking_language_loop
             learning_flags=((core,"learning_enabled"),(core.life,"learning_enabled"),(loop,"learning_enabled"))
             saved_flags=[getattr(o,n) for o,n in learning_flags]
@@ -209,9 +225,13 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
                         train_values=TRAIN,answer_used=False,B_filler_used=False,observed_boundaries=boundaries,
                         context_guard=str(scope_guard),signed_intent=str(signed),model=str(control["scope_anchors"]))
                 def role_switch(name):
-                    if not role_variant or name not in (("original","guarded","scoped") if scope_variant else ("original","guarded")):raise ValueError("unapproved role intervention")
+                    names=(("original","guarded","scoped") if scope_variant else ("original","guarded"))
+                    if evidence_variant:names+=("evidence","evidence_training")
+                    if not role_variant or name not in names:raise ValueError("unapproved role intervention")
+                    if name.startswith("evidence") and "source_inventory" not in control:raise RuntimeError("unobserved source evidence inventory")
                     pin=digest(core);control["variant"]=name
                     if digest(core)!=pin:raise RuntimeError("role intervention altered physical owner")
+                    return dict(control["counts"])
                 state["A_pre_open"]=evaluate(Aheld,cache);state["B_pre"]=evaluate(Bheld,cache);save()
                 acquiredW=loop.w_projector.detach().clone() if priority else None
                 if state["A_pre_open"]["completed_correct"]!=len(Aheld):
@@ -221,6 +241,26 @@ def run(seed,assets,out,*,priority=False,b_hippocampus_only=False,eos_factor=Fal
             if source_stage_probe is not None:
                 state["B_stage_trace"]=[source_stage_probe(core,"pre_B")];save()
             learn(True);observe(Bfacts,"B");learn(False);check_vocab(core,ids)
+            if evidence_variant:
+                from tools.probes.deep_research.native_role_source_support import RoleSource,RoleSourceInventory
+                from tools.probes.deep_research.native_contextual_role import _fingerprints
+                from tools.probes.deep_research.native_evidence_phase import evidence_cue
+                # Use ordered actual source receipt heads (last per key).
+                # No target symbols or raw model output in cue source fit.
+                heads={str(r["key"][0]):r["version"] for label in ("A","B") for r in state[label+"_source_observations"]}
+                pin=digest(core)
+                with core.evaluation_context():
+                    source_rows=[]
+                    for key,head in heads.items():
+                        v=torch.stack([core.get_vec64(t) for t in core.encode_text(FORMS[0].format(n=key))]).numpy()
+                        source_rows.append(RoleSource(key,_fingerprints(v)[slot],head))
+                    control["source_inventory"]=RoleSourceInventory.from_rows(source_rows)
+                if digest(core)!=pin:raise RuntimeError("source evidence inventory altered owner")
+                site,vector=evidence_cue(core.voice_phase_map,slot)
+                state["evidence_calibration"]=dict(active_source_heads=heads,role_receipts=[r.__dict__ for r in source_rows],
+                    source_inventory_sha=data_sha256(tuple((r.key,r.role,r.head) for r in source_rows)),cue_site=site,cue_sha=data_sha256(torch.from_numpy(vector)),
+                    cue_norm=float(np.linalg.norm(vector)),answer_used=False,heldout_used=False,forced_output=False)
+                save()
             if b_hippocampus_only and data_sha256(loop.w_projector)!=state["A_weight_sha256"]:
                 raise RuntimeError("hippocampus-only B training changed acquired native W")
             postW=loop.w_projector.detach().clone();post=digest(core);nonW=digest(core,omit_W=True)

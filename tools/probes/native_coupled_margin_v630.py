@@ -23,7 +23,8 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full"):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full",retention_evidence_test=False):
+    if retention_evidence_test and (not retain_b4 or retention_order_test):raise ValueError("evidence test requires a separate B4 retention fork")
     if retention_order_test and not retain_b4:raise ValueError("ordering requires B4 retention")
     if retain_b4 and (not crossover_only or not slab or crossover_variant!="scoped" or role_switch is None):
         raise ValueError("B4 retention experiment requires isolated slab scope crossover")
@@ -140,10 +141,11 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     if crossover_only:
         if role_switch is None or not slab:raise ValueError("role crossover requires slab and input-only variant")
         conditions=[("slab_1",1.)]
-    def role_crossover(baseline):
+    def role_crossover(baseline,variant=None):
         if role_switch is None:return None
         owner=digest(core);p=weight_pins(core);m=memory_pin(core)
-        role_switch(crossover_variant)
+        variant=crossover_variant if variant is None else variant
+        role_switch(variant)
         try:guarded=evaluate_all()
         finally:role_switch("original")
         if digest(core)!=owner or weight_pins(core)!=p or memory_pin(core)!=m:
@@ -154,7 +156,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             raise RuntimeError("role crossover restore raw parity failure")
         if digest(core)!=owner or weight_pins(core)!=p or memory_pin(core)!=m:raise RuntimeError("repeat owner changed")
         return dict(guarded=guarded,original_repeat=repeat,owner=owner,weights=p,source= m,exact_owner_restored=True,
-                    original_raw_parity=True,variant=crossover_variant)
+                    original_raw_parity=True,variant=variant)
     for name,blend in conditions:
         restore();row=dict(status="in_progress",blend=blend,recovered_anchor=ranchor,wide_feature_sha=data_sha256(wide))
         state["coupled_arms"][name]=row;save()
@@ -204,6 +206,25 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             save()
         if Z is None:
             row["status"]="held_no_dynamic_rows"
+        elif retention_evidence_test:
+            row["B4_retention_protocol"]["evidence_test"]=True
+            for variant in ("stock","cue"):
+                restore_B4();ss={}
+                counts0=role_switch("evidence_training" if variant=="cue" else "original")
+                try:
+                    with scope(ss,torch.cat([Z,ZB]),torch.cat([zy,zyB])) as rec:
+                        r=wave(ab_mixed+Upairs);rr=list(rec)
+                finally:counts1=role_switch("original")
+                name2="mixed_"+variant
+                row[name2]=dict(result=evaluate_all(),replay=[r],local_receipts=rr,certificate=ss,
+                    audit=audit(rr,W4),original_floor=floor_audit(),
+                    original_score_drift=full_score_drift(wide,loop.w_projector,W0),
+                    final_W_sha256=data_sha256(loop.w_projector),B4_source_floor=source_B_floor_audit(require=True),
+                    training_evidence_counts={k:v-counts0.get(k,0) for k,v in counts1.items() if k.startswith("epistemic_") and v!=counts0.get(k,0)})
+                row[name2]["role_crossover"]=role_crossover(row[name2]["result"])
+                row[name2]["evidence_crossover"]=role_crossover(row[name2]["result"],"evidence")
+                restore_B4();row[name2]["B4_anchor_restored"]=True;save()
+            row["status"]="complete"
         elif retention_order_test:
             row["B4_retention_protocol"]["ordering_test"]=True
             for order,lessons in (("U_first",mixed),("U_last",ab_mixed+Upairs)):
