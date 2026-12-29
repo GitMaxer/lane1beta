@@ -26,10 +26,11 @@ from ziwago.organism_core import ZiwagoOrganism
 from .consolidate import consolidate
 
 
-def provenance():
+def provenance(conflict=False):
+    files = ("run.py", "consolidate.py") + (("protection.py",) if conflict else ())
     return dict(source(), wake={
         f: hashlib.sha256(Path(__file__).with_name(f).read_bytes()).hexdigest()
-        for f in ("run.py", "consolidate.py")})
+        for f in files})
 
 
 def drift(loop, baseline, raw):
@@ -108,7 +109,7 @@ def advance(core, steps):
             raise RuntimeError("ordinary wake interval interrupted")
 
 
-def finish(runtime, mode, samples, replay, limit):
+def finish(runtime, mode, samples, replay, limit, protections=None):
     core = runtime.core_organism
     original = core.external_sleep_phase_fn
     changes = []
@@ -122,7 +123,10 @@ def finish(runtime, mode, samples, replay, limit):
                     or "cortical_sws_consolidation" not in core.life.sleep_report):
                 raise RuntimeError("invalid consolidation boundary")
             change = None
-            if mode != "native":
+            if protections is not None:
+                from .protection import protected_fit
+                change = protected_fit(core.spiking_language_loop, samples, replay, protections)
+            elif mode != "native":
                 change = consolidate(core.spiking_language_loop, samples, replay, mode)
             changes.append(dict(tick=int(core.chemistry.tick), fit=change))
 
@@ -144,7 +148,9 @@ def run(runtime, args, pin, emit):
     train = [q for q in cases if q.split == "train"]
     if c.eos_token_id != 50256 or set(c._id_to_token_raw) != set(ids):
         raise RuntimeError("expected the public BPE vocabulary")
-    emit("start", schema="flat.wake.v1", owner=owner(runtime), seed=args.seed, order=args.order,
+    conflict = getattr(args, "conflict", False)
+    schema = "flat.conflict.v1" if conflict else "flat.wake.v1"
+    emit("start", schema=schema, owner=owner(runtime), seed=args.seed, order=args.order,
          cases=[asdict(q) for q in cases], source=pin, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA)
     teach(c, train, args.order[0], 0, emit)
     first = measure(runtime, cases, ids, "first", emit)
@@ -158,6 +164,12 @@ def run(runtime, args, pin, emit):
     banks.append(record(runtime, train, ids, emit, before))
     if set(banks[-1]) != {q.key for q in train}:
         raise RuntimeError("incomplete final training anchors")
+    if conflict:
+        from .protection import observe_successes, recombine
+        probes = recombine(train)
+        if len({tuple(c.encode_text(q.prompt)) for q in probes+cases}) != len(probes)+len(cases):
+            raise RuntimeError("duplicate or contaminated protection question")
+        cross = observe_successes(runtime, probes, ids, "cross", emit)
     bank_pin = data_sha256(banks)
     risks = {}
     for q in train:
@@ -183,9 +195,28 @@ def run(runtime, args, pin, emit):
     emit("fork", owner=fork.entry, state=physiology(c), replay=replay, regulation="phase",
          from_tick=awake.entry["tick"]+500)
     control = multi_projector = None
-    for mode in ("native", "single", "multi", "stable"):
+    limit = c.life.cfg.max_sleep_ticks-prefix
+    modes = ("native", "single", "multi", "stable")
+    extras = {}
+    if conflict:
+        # A separate, unmodified continuation. Neither scored endpoint nor
+        # any heldout question is observed to construct the preview bank.
         fork.restore()
-        change, sleep = finish(runtime, mode, banks, replay, c.life.cfg.max_sleep_ticks-prefix)
+        try:
+            change, control = finish(runtime, "native", banks, replay, limit)
+            advance(c, 300)
+            emit("preview", fork=fork.entry, change=change, sleep=control, state=physiology(c),
+                 owner=owner(runtime))
+            preview = observe_successes(runtime, train, ids, "preview", emit)
+        finally:
+            fork.restore()
+        extras = {"guard": {"cross": cross}, "forecast": {"cross": cross, "preview": preview}}
+        protection_pin = data_sha256(extras)
+        emit("restored", owner=owner(runtime), protection=protection_pin)
+        modes = ("multi", "guard", "forecast")
+    for mode in modes:
+        fork.restore()
+        change, sleep = finish(runtime, mode, banks, replay, limit, extras.get(mode))
         if control is None:
             control = sleep
         if sleep != control or sleep["write"] != window["hippocampus_swr_cortical_write"]:
@@ -193,6 +224,8 @@ def run(runtime, args, pin, emit):
         end = owner(runtime)
         if mode == "multi":
             multi_projector = end["projector"]
+        if mode in extras and change["fit"]["proposal"]["after"] != multi_projector:
+            raise RuntimeError("different proposal before projection")
         if mode == "stable" and end["projector"] != multi_projector:
             raise RuntimeError("axis comparison changed projector weights")
         emit("wake", name=mode, fork=fork.entry, change=change, sleep=sleep, end=end)
@@ -204,7 +237,9 @@ def run(runtime, args, pin, emit):
         emit("delay", name=mode, state=physiology(c), owner=late)
         evaluate(runtime, cases, ids, mode+"_late", emit, reference)
     awake.restore()
-    if data_sha256(banks) != bank_pin or provenance() != pin:
+    if conflict and data_sha256(extras) != protection_pin:
+        raise RuntimeError("protection observations changed")
+    if data_sha256(banks) != bank_pin or provenance(conflict) != pin:
         raise RuntimeError("mutated calibration or source")
     emit("complete", source=pin, restored=owner(runtime), bank=bank_pin)
 
@@ -215,13 +250,14 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--order", choices=("AB", "BA"), required=True)
     parser.add_argument("--seed", type=int, default=1877)
+    parser.add_argument("--conflict", action="store_true", help="compare conflict protection to multi")
     args = parser.parse_args()
     if not 0 <= args.seed < 2**32:
         parser.error("invalid seed")
     for name, digest in LOCAL_ASSET_SHA.items():
         if hashlib.sha256((args.assets/"data/gpt2"/name).read_bytes()).hexdigest() != digest:
             parser.error("unexpected tokenizer assets")
-    pin = provenance()
+    pin = provenance(args.conflict)
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
