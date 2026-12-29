@@ -52,3 +52,27 @@ jobs:
             rfc11-audit.json
             rfc11-deferred-audit.json
             rfc11-checkpoints/*.json
+  rfc12:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - run: python experiments/relational_fiber/role_fiber_audit.py --out rfc12-role-fiber.json
+      - run: python experiments/relational_fiber/credit_audit.py --jobs 3 --out rfc12-ablation.json --checkpoints-dir rfc12-ablation-checkpoints
+      - run: python experiments/relational_fiber/credit_audit.py --guarded --jobs 3 --out rfc12-guarded.json --checkpoints-dir rfc12-guarded-checkpoints
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rfc12-evidence
+          path: |
+            rfc12-role-fiber.json
+            rfc12-ablation.json
+            rfc12-guarded.json
+            rfc12-ablation-checkpoints/*.json
+            rfc12-guarded-checkpoints/*.json

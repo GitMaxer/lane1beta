@@ -192,3 +192,14 @@ atomic checkpoint/restore of the protected expert bank, receipt replay,
 world-balanced tournaments, risk memory and replay-prevention state.
 Two independent paired audits check event/compute trade-offs and exact
 continuation across real disk restores. No native or in-flight trainer change.
+
+## RFC-12
+
+[Evidence-Calibrated Epistemic Credit & Adaptive Route Distillation](RFC12.md)
+adds sparse ordered role-pair addressing, geometric link parameter memory,
+separately credited search and physical receipts, verified transferable
+ordered route engrams, shadow-calibrated residual promotion, and persistent
+composite checkpoints. Controlled high-dimensional binding and two paired
+navigation audits exercise transfer, ablations and exact restoration.
+Raw policy transfer regresses on shifts; guarded and recall policies remain
+experimental, shadow-only is the default. No native or in-flight trainer change.

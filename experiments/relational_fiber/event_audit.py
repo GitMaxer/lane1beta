@@ -27,10 +27,11 @@ PHASES=("original","reversed","null","original_return","reversed_return")
 MODES=("single","always","periodic","event","restart")
 DEFERRED_MODES=("single","always","event","deferred","restart_deferred")
 
-def feedback_run(c,h,cue,ledger,ticket,start,goal,noise,tag,mode,quota,memory,snapshot):
+def feedback_run(c,h,cue,ledger,ticket,start,goal,noise,tag,mode,quota,memory,snapshot,*,planner_factory=None,finish_hook=None):
     rng=np.random.default_rng(noise)
     mission=mode!="single"
-    if mode in ("deferred","restart_deferred"):planner=DeferredEventPlanner(c,ticket,snapshot)
+    if planner_factory is not None:planner=planner_factory(c,ticket,snapshot)
+    elif mode in ("deferred","restart_deferred"):planner=DeferredEventPlanner(c,ticket,snapshot)
     elif mode in ("event","restart","periodic"):
         planner=EventTriggeredPlanner(c,ticket,snapshot,policy="periodic" if mode=="periodic" else "event")
     elif mode=="always":planner=MissionForagingPlanner(c,ticket,snapshot,calibrate=True)
@@ -98,6 +99,7 @@ def feedback_run(c,h,cue,ledger,ticket,start,goal,noise,tag,mode,quota,memory,sn
                        "gate_receipt_scans","event_switches","event_expansions","event_macs")})
         result["event_reasons"]=dict(planner.event_reasons)
         assert planner.events<=planner.max_events and planner.switches==planner.event_switches
+    if finish_hook is not None:result.update(finish_hook(session,planner))
     result.update(memory.finish(session))
     result["return_cap"]=options.get("max_tour_risk",0.)
     return result
