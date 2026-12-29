@@ -1,0 +1,186 @@
+{
+  "acquisition_audit": {
+    "A_result": {
+      "B_gate": false,
+      "gained": [
+        "A-0-0-heldout",
+        "A-1-0-heldout",
+        "A-2-0-heldout",
+        "A-3-0-heldout"
+      ],
+      "held_exact": 4,
+      "initial_held_exact": 0,
+      "pair_regime": "pair_mass_sham",
+      "paired_acquired": [],
+      "release_permitted": false,
+      "stage": "A_result",
+      "train_exact": 4
+    },
+    "B_result": null,
+    "apical_status": {
+      "ambiguous": 32
+    },
+    "baseline_sha256": "957ce877aef8fc49d4ed8e800a939cac4523b5a36ff5b8a87c54872a0aeeea83",
+    "execution_permitted": false,
+    "expression": {
+      "content_top_without_eos_diagnostic": 4,
+      "context_pairs": [
+        {
+          "distinct_read": true,
+          "distinct_scores": true,
+          "keys": [
+            "A-0-0-heldout",
+            "A-0-1-heldout"
+          ]
+        },
+        {
+          "distinct_read": true,
+          "distinct_scores": true,
+          "keys": [
+            "A-1-0-heldout",
+            "A-1-1-heldout"
+          ]
+        },
+        {
+          "distinct_read": true,
+          "distinct_scores": true,
+          "keys": [
+            "A-2-0-heldout",
+            "A-2-1-heldout"
+          ]
+        },
+        {
+          "distinct_read": true,
+          "distinct_scores": true,
+          "keys": [
+            "A-3-0-heldout",
+            "A-3-1-heldout"
+          ]
+        }
+      ],
+      "diagnostic_not_inference_mask": true,
+      "distinct_context_read_pairs": 4,
+      "distinct_context_score_pairs": 4,
+      "exact_wrapper_read_pairs": 8,
+      "exact_wrapper_score_pairs": 8,
+      "held_eventful": 8,
+      "mean_target_eos_margin": 2.0501039028167725,
+      "mean_target_other_content_margin": 0.0020668208599090576,
+      "native_eos_winner": 0,
+      "onset_exact": 4
+    },
+    "full_score_vectors": 54,
+    "mean_target_eos": {
+      "post-A-held": 2.0501039028167725,
+      "post-A-train": 2.0501039028167725,
+      "pre-A": 0.06952437572181225
+    },
+    "metrics": {
+      "post-A-held": {
+        "authority": 8,
+        "cases": 8,
+        "eventful_decisions": 16,
+        "exact": 4,
+        "initial_eventful": 8,
+        "physical_ticks": 80,
+        "transport_applied": 16
+      },
+      "post-A-negative": {
+        "authority": 0,
+        "cases": 3,
+        "eventful_decisions": 6,
+        "exact": 0,
+        "initial_eventful": 3,
+        "physical_ticks": 30,
+        "transport_applied": 0
+      },
+      "post-A-train": {
+        "authority": 8,
+        "cases": 8,
+        "eventful_decisions": 16,
+        "exact": 4,
+        "initial_eventful": 8,
+        "physical_ticks": 80,
+        "transport_applied": 16
+      },
+      "pre-A": {
+        "authority": 0,
+        "cases": 8,
+        "eventful_decisions": 16,
+        "exact": 0,
+        "initial_eventful": 8,
+        "physical_ticks": 32,
+        "transport_applied": 0
+      }
+    },
+    "mode": "factorized",
+    "physical_train_ticks": 480,
+    "raw_bytes": 24355476,
+    "raw_sha256": "1cb5e18e3c5ceb1fac5b8c47ba993d106856c3d3034338b8581353f9347b36df",
+    "release_permitted": false,
+    "seed": 2971,
+    "status": "INDEPENDENT_NATIVE_ACQUISITION_AUDIT_PASS",
+    "tensor_receipts": 2281,
+    "trace_status": {
+      "ambiguous": 44,
+      "unique": 4
+    },
+    "waves": {
+      "A-wave-1": {
+        "eventless_teacher_positions": 0,
+        "scored_teacher_positions": 32,
+        "transport_applied": 0,
+        "transport_events": 32
+      },
+      "A-wave-2": {
+        "eventless_teacher_positions": 1,
+        "factor_captures": 32,
+        "scored_teacher_positions": 31,
+        "transport_applied": 32,
+        "transport_events": 32
+      },
+      "A-wave-3": {
+        "eventless_teacher_positions": 1,
+        "factor_captures": 32,
+        "scored_teacher_positions": 31,
+        "transport_applied": 32,
+        "transport_events": 32
+      },
+      "post-A": {},
+      "pre-A": {}
+    },
+    "writes": 48
+  },
+  "actual_scored_updates": 94,
+  "execution_permitted": false,
+  "pair_regime": "pair_mass_sham",
+  "per_role": {
+    "ONSET": {
+      "max_abs_margin_drift": 0.36729816761199263,
+      "max_prediction_vs_actual_error": 2.687618200214459e-08,
+      "mean_actual_margin_drift": -0.2994009713091858,
+      "mean_native_norm_ratio": 0.45890098545902686,
+      "native_applied_sum": 8.574953936040401,
+      "negative_margin_instances": 44,
+      "protected_margin_instances": 44,
+      "ranked_events": 44,
+      "updates": 48
+    },
+    "STOP": {
+      "max_abs_margin_drift": 7.300627036244123e-08,
+      "max_prediction_vs_actual_error": 7.343064595066265e-08,
+      "mean_actual_margin_drift": -1.8786298743349713e-09,
+      "mean_native_norm_ratio": 0.6097626891277984,
+      "native_applied_sum": 11.128100663423538,
+      "negative_margin_instances": 0,
+      "protected_margin_instances": 340,
+      "ranked_events": 46,
+      "updates": 46
+    }
+  },
+  "raw_bytes": 24355476,
+  "raw_sha256": "1cb5e18e3c5ceb1fac5b8c47ba993d106856c3d3034338b8581353f9347b36df",
+  "release_permitted": false,
+  "seed": 2971,
+  "status": "INDEPENDENT_CONTEXT_PAIR_PROJECTOR_AUDIT_PASS"
+}

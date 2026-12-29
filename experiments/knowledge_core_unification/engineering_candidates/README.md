@@ -1,0 +1,8 @@
+# Engineering source variants (not applied)
+
+The shared experimental branch retains the original native runtime `87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71` (233 Python source files) because the colored and A29xx native experiments are locked to it. These patches are exact commit diffs, independently applicable to this tree (`git apply --check` passed); do not apply them automatically. Use a disposable checkout, not a loaded native owner or trained checkpoint.
+
+- `9ab17037.patch`: exact `9ab17037ad41a6f02542f2782719f0e2db7ad8f0` role-source priority, SLL scalar admission, ordinary checkpoint verified bytes; public runtime `c1cd3005...`. The actual Kaggle T4 G3-only independent audit for that exact installed source had A–G 7/7 PASS, 88 physical ticks, 16×1024, full 50,257 BPE, repeated owner/slot/source exact; no training or release. [G3 result](https://www.kaggle.com/code/sasna1/lane1beta-g3-only-9ab17037-preflight). CI historical source guard remains a separate qualification issue. The explicit role-source candidate uses case-insensitive matching, requiring Unicode/span review before adopting it into the exact UTF-8 multidimensional witness path.
+- `0ce465a1.patch`: MoE raw f_mod admission before physical clock; 51/51 isolated actual CPU tests independently passed. No G3 for this exact change or combined tree, so keep separate. Prospective combined 233-file source aggregate `00da7d8be9fb256838d48e8210eebe4bec52d2f6070a612f55f0df84fe4ac4f6` is computed but not native G3-qualified.
+
+Required combined gates: source guard review against exact bytes, all focused CPU tests, G3 actual T4 repeat/owner restore, then small native cue-only pilot and complete A/B free output. Neither patch is a production activation. No main update.

@@ -1,0 +1,173 @@
+AMNL trace lattice · exploratory CPU pilot · no production acceptance
+
+Source and boundary
+The parent pilot is aa791c1481e765cdf79c5871bb2fa30932c6a779 on GitMaxer/lane1beta.
+Only tools, isolated tests, frozen codecs and research outputs change. No checkpoint,
+data junction, production module, archive or training default is modified. See the parent
+PROTOCOL.txt for the much stricter eventual acceptance design. This panel is exploratory.
+There is no uncontaminated reserve, statistical power for acceptance or preregistered win.
+
+Reproduction from the repository root
+Use Python 3.12, project CPU dependencies, torch 2.16.0+cpu, numpy 2.3.5,
+tokenizers 0.22.2 and tiktoken 0.14.0. The optional Schema test needs Linux
+resource and scikit-learn (here 1.8.0). Run the small fixtures serially, one CPU thread.
+For heavy Windows runs follow the repository's tools/limited_run.py constraints.
+
+python -m pytest -q tests/test_amnl_lexicon.py tests/test_amnl_lattice.py tests/test_amnl_geometry.py
+
+For the isolated native run place the two original OpenAI GPT-2 assets in a NEW
+scratch root outside the repo. Use the prefix
+https://openaipublic.blob.core.windows.net/gpt-2/encodings/main/
+and copy encoder.json to ROOT/data/gpt2/vocab.json and vocab.bpe to
+ROOT/data/gpt2/merges.txt. amnl_flat.py checks both SHA-256 values before use.
+The lexical GPT-2 arm uses tiktoken's gpt2 ordinary encoder, with no synthetic
+leading space or stripped source whitespace. EOS is separate. Invalid UTF-8 sends
+the whole GPT-2 document through its byte IDs. SLL output scoring uses exact bytes.
+
+In bash set ROOT to the scratch root. Example using the exact frozen codecs
+
+OUT=$(mktemp -d)
+cp reports/research/amnl/trace_lattice/{amnl,BPE,Unigram,lexical}.json "$OUT"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m tools.probes.amnl_geometry "$ROOT" "$OUT"
+for seed in 71 173; do
+  for arm in amnl BPE Unigram bytes GPT2; do
+    python -m tools.probes.amnl_flat "$ROOT" "$OUT" "$arm" "$seed" || exit 1
+  done
+  for mode in native anchors; do
+    python -m tools.probes.amnl_flat "$ROOT" "$OUT" amnl "$seed" --mode "$mode" || exit 1
+  done
+done
+python -m tools.probes.amnl_growth "$ROOT" "$OUT"
+python -m tools.probes.amnl_migration "$ROOT" "$OUT"
+python -m tools.probes.amnl_audit "$OUT"
+
+To train fresh models in a different empty output directory use
+python -m tools.probes.amnl_panel "$OUT"
+before the runs instead of copying the four files. The Rust trainers may change
+Unigram ties and IDs on a fresh fit. Native schedules refuse mismatches. Reuse the
+frozen artifacts for exact comparison. GPT-2 has no retraining or local asset copy
+in this directory. No benchmark script writes to the original source or a checkpoint.
+
+Codec
+The common training material is 336 generated English and Russian strings, 11,734
+bytes. amnl_panel.corpus contains no task labels. All arms use the unmodified
+bytes. Synthetic test families share vocabulary and template fragments with train
+by design. There are also two out-of-domain document probes, nonblank lines from
+README.md and docs/ARCHITECTURE.md, including line endings when present. Duplication
+is checked at the whole-document level against train. Hashes over ordered hex strings
+pin each group in lexical.json. These are small, related test families.
+
+Matched BPE and Unigram have 384 surfaces, including mandatory 256 bytes plus
+an additional EOS outside the 384. Each byte maps to one private-use scalar,
+no pre-tokenizer or normalizer. Unigram and BPE can cross spaces and word boundaries.
+AMNL uses the same capacity with a boundary prior. Raw bytes use 256 plus EOS.
+GPT-2 uses 50,256 plus EOS. No full-size AMNL comparison has been attempted.
+
+AMNL uses exact, unnormalized bytes. One legal path always exists. Fragment
+candidates are productive shared prefixes/suffixes, not certified linguistic
+morphemes. A word may be stored as its own composite. Phrases have two or three
+words and single intervening spaces. Capitals, digits and a short EN/RU negation
+list block cross-word merges. This is a boundary heuristic, not entity recognition.
+A trie and shortest-path search pick a reversible sequence. All parent IDs precede
+their children. Stream metadata pins a vocabulary prefix and exact old segmentation.
+A stream from a conflicting prefix is rejected. The online route method can open
+a phrase after a silent previous Mesh window or compress when capacity is scarce.
+Its cost is only an estimate. The main panel uses the fixed default path, so no
+performance benefit is attributed to the feedback controller.
+
+Initial inventory uses counts, a gross token saving proxy and leave-one-document-out
+next-byte log gain over a smoothed byte unigram. The word and phrase score looks
+past a single space. No next byte enters the forward code. This is a predictive
+text heuristic. Only later growth is gated on measured traces. A proposed unit
+needs positive estimated savings over current segmentation, at least three
+occurrences, positive continuation gain, minimum within-cue cosine 0.8 and margin
+0.02 above the largest distractor in both physical CA3 and Mesh. Missing traces
+fail closed. These thresholds have no production calibration.
+
+Identity and geometry
+All native arms share the same experimental bridge. A surface retains a matching
+GPT-2 address when possible. Other surfaces get isolated addresses above 50256.
+No sidecar ID is blindly handed to GPT-2. An exact-surface deterministic sparse code
+has 5 active bins in each of 8 blocks and a separate namespace for EOS. Different
+byte strings can in principle collide in a projection. The reversible byte ledger
+remains authoritative. Cortex uses the seeded Flat w_proj and the Coincidence SLL
+initializes all decoder columns through its own token-code provider. Neither the
+projector nor the vocab is restricted to correct answers. BA44 syntax cues and
+online learning from evaluation prompts are off. This intervention isolates
+segmentation under one common transport. It is not a stock checkpoint comparison.
+
+The optional ContactMap creates three causal coordinates for the existing
+multidimensional Schema, using the current item and two previous nonspace items.
+IDs append independently on each axis. The adapter does not supply semantic roles,
+relation values or answers. There is no trained semantic algebra in this pilot.
+The query experiment uses the existing signed order binding in query_preparation.py.
+The consistent condition transmits the complete ordered prompt plus the original
+pole. The native ablation retains the ordinary clause filter. The anchors follow-up
+changes only the single-pole query residual. Source spans recovered from tokens are
+projected separately, then the normalized identity sum and signed order vector
+are combined with equal weights and passed through finish_ordered_residual.
+Spaces and punctuation remain in this view. The extra view costs computation
+and can be attached to every reversible codec.
+
+geometry.json holds the choices and signed cosine margin over the hardest other
+choice for each case. The four choices exist only in the external evaluator.
+Eighteen groups of four items, two changed templates and two seeds give 288
+decisions. A tie is a miss. The header defines case order for every array.
+A paired bootstrap resamples the 18 groups, preserving seeds and templates.
+It measures variability inside this fixture only. Identity alone loses order
+under swapping two entities. Tests exercise that failure and exact recovery of
+the same anchor view across forced growth. This diagnostic ends before CA3.
+
+Native observations
+A new 2-column, 128-neuron-per-column Flat runs IntegratedOrganism with physical
+Coincidence SLL, 4 ticks per full token window, no extra recovery windows and
+one thread. Seeds 71 and 173. Native train_wave_with_neuromodulator_reward trains
+spiking and hippocampus. Same-text stage has four supervised pairs (62 bytes).
+The matching stage continues from that state, cycling through the same four pairs
+in the same order and stopping at 160 actual chemistry-clock training ticks,
+including query and EOS. Partial cycles can change case weights. The schedule
+checks the clock. Equal ticks do not equal wall time, memory, energy or FLOPs.
+Physical cost depends heavily on response segmentation because this path compresses
+the prompt into query and motor preparation ticks. Two short color words make the
+tick differences particularly task-dependent.
+
+Every assessment uses pure_neural_generate_response with evaluation rollback.
+All free answers, raw hex, EOS or truncation, emitted IDs, physical ticks and
+[frames, Mesh winners, zonal spikes] per window are in the individual JSON files.
+Exact match requires correct bytes AND learned EOS within five decisions.
+Transfer tests change prompt context and construction, preserving the toy labels.
+The one-decision contrast panel uses 7 fixed source pairs, measured after training.
+Input is the 64-D query at the first decoder step. CA3 is physical hippocampal
+activity after query and motor preparation, before that step. Mesh is flattened
+activity split by final source zone across the first window. Decoder is its
+native SLL score vector. Exact equals torch.equal, near includes exact and
+requires cosine >= 0.98. Zero, missing and silent traces have no separation credit.
+No decoder comparison is admitted for a silent Mesh. These are paired onset
+measurements, not a census of all possible token collisions.
+
+The growth stress test uses an independent tiny old/new task and calibrates
+with training substrings only. It also forces one counterfactual append when
+the gate rejects it. A full in-memory rollback restores the old mapping, clock,
+columns, projector digest and observed answers before a same-tick no-growth control.
+The migration follow-up checks its starting state against these recorded digests
+and answers. Immediately after append it copies back the previous projector block,
+without masking new columns. It separately replays all historical inputs using the
+previous codec, chosen by epoch only. Both variants are evaluated before and after
+continued learning. A correct old reply could still change even with identical
+old weights because newly competing output columns and recurrent states are live.
+The original runtime is disposable. New encodings must never be imported into
+the protected checkpoint based on this test.
+
+audit.json rechecks the frozen input hashes, token counts, round trips, training
+clock and exact answers. Use its refreshed 11-run median timings for the 206
+documentation lines. lexical.json preserves the first five-run timings, including
+the original slow byte baseline before the direct byte path. RSS measures each
+whole process, including interpreter and assets. Timing runs used a shared CPU
+environment and are descriptive. No power or GPU measurements were made.
+
+Background
+Kudo (2018), https://aclanthology.org/P18-1007/
+Schmidt et al. (2024), https://arxiv.org/abs/2402.18376
+Both motivate separating segmentation, cost and downstream quality. Neither
+establishes any outcome for this spiking system.
