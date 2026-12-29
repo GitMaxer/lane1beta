@@ -7,7 +7,7 @@ import torch
 from ziwago.organism.trainer_handoff import data_sha256
 
 def _rank(rows,weights):
-    return sorted(((eid,sum(v*w for v,w in zip(x,weights,strict=True))) for eid,x in rows),key=lambda q:(-q[1],q[0]))
+    return sorted(((eid,math.fsum(v*w for v,w in zip(x,weights,strict=True))) for eid,x in rows),key=lambda q:(-q[1],q[0]))
 
 def _choose(ranks,th,margin):
     if len(ranks)<2:return None

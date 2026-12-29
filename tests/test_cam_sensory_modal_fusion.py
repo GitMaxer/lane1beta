@@ -42,3 +42,18 @@ def test_archived_native_modal_evidence_and_dev_selection():
     for k in ("calibration","summary","training_writes","dev_read_ticks","held_read_ticks"):
         assert result[k]==saved[k]
     assert result["max_independent_modal_error"]<2e-6
+
+
+def test_float_sum_boundary_portable_without_threshold_relaxation():
+    from fractions import Fraction
+    import math
+    weights=(.7,.1,.1,.1)
+    legacy=0.
+    for w in weights:legacy+=w
+    assert legacy<1.
+    expected=float(sum((Fraction.from_float(w) for w in weights),Fraction(0)))
+    assert expected==math.fsum(weights)==1.
+    ranks=rank_modal([(0,(1.,1.,1.,1.)),(1,(.5,.5,.5,.5))],weights)
+    assert ranks==[(0,1.),(1,.5)]
+    assert select_ranked(ranks,SensoryPolicy("modal_fusion",1.,.2,modal_weights=weights))==0
+    assert select_ranked([(0,legacy),(1,.5)],SensoryPolicy("modal_fusion",1.,.2,modal_weights=weights)) is None

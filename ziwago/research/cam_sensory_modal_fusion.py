@@ -16,7 +16,7 @@ FUSION_WEIGHTS=(
 def valid_weights(weights):
     return (type(weights) is tuple and len(weights)==4
         and all(type(x) in (float,int) and math.isfinite(x) and 0<=x<=1 for x in weights)
-        and weights[0]>=.5 and abs(sum(weights)-1.)<1e-12)
+        and weights[0]>=.5 and abs(math.fsum(weights)-1.)<1e-12)
 
 
 def _cos(a,b):
@@ -51,4 +51,7 @@ def rank_modal(rows,weights):
     if not valid_weights(weights):raise ValueError("Bounded nonnegative sensory reliability weights")
     if any(len(x)!=4 or any(not math.isfinite(v) or not -1.<=v<=1. for v in x) for _,x in rows):
         raise ValueError("Invalid witnessed native modality scores")
-    return sorted(((eid,sum(w*v for w,v in zip(weights,x,strict=True))) for eid,x in rows),key=lambda p:(-p[1],p[0]))
+    # CPython 3.11 naive sum and 3.12+ compensated sum differ at exact
+    # calibration thresholds (e.g. .7+.1+.1+.1). Make the four-term
+    # FP64 score explicit; do not loosen decision floors or tie guards.
+    return sorted(((eid,math.fsum(w*v for w,v in zip(weights,x,strict=True))) for eid,x in rows),key=lambda p:(-p[1],p[0]))

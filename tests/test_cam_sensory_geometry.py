@@ -52,4 +52,11 @@ def test_archived_native_geometry_evidence():
     saved=json.loads((root/"cam_phase134_sensory_geometry_audit_2026-12-29.json").read_text())
     assert hashlib.sha256(buf).hexdigest()==saved["raw_sha256"]
     result=audit(json.loads(buf))
-    for key in result:assert result[key]==saved[key]
+    for k,v in result.items():
+        # Independent NumPy/BLAS roundoff is a diagnostic magnitude,
+        # not a historical bitwise witness. Exact decisions, counts and
+        # archives remain required; independently computed residuals
+        # must retain a strict numerical accuracy bound on every host.
+        if k.startswith("max_independent_"):
+            assert 0.<=v<1e-10 and 0.<=saved[k]<1e-10
+        else:assert v==saved[k]
