@@ -161,3 +161,14 @@ frontiers and adaptive optional experience quotas. One recurrent ledger,
 no remote sensing or reset after goal arrival. Run `epistemic_audit.py` with
 all previous audits. Returnability is evaluated, not guaranteed; research
 only, no native wiring or training change.
+
+## RFC-09
+
+[Return-Constrained Epistemic Navigation & Evidence-Balanced Context
+Memory](RFC09.md) adds a bounded evidence-scoped reverse Pareto return atlas,
+conditional blocked/nominal resource reserves, recurrent tours with actual
+recovery, world/cell-balanced expert evidence and fit-only replay, bounded
+context engrams, and optional post-mission local route arbitration.
+Run `return_audit.py` with RFC-01–08. Unknown redirects can defeat
+reservations; abstention and reduced acquisition volume are measured
+separately. Research only; native code and main unchanged.
