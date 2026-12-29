@@ -180,7 +180,8 @@ def test_native_replication(tiny,tmp_path): _run(tiny,tmp_path,True)
 
 
 @pytest.mark.parametrize("sign,sgn",[("exc",1.),("inh",-1.)])
-def test_native_mixed_origin_component_reversal(sign,sgn):
+@pytest.mark.parametrize("tag_reserve,expected_mixed",[(0.,0),(.25,1)])
+def test_native_mixed_origin_component_reversal(sign,sgn,tag_reserve,expected_mixed):
     from types import SimpleNamespace as NS
     from ziwago.config import USSynapseCfg
     from ziwago.core.synapse import GenesisSynapse
@@ -195,18 +196,32 @@ def test_native_mixed_origin_component_reversal(sign,sgn):
     cue=torch.ones(3);post=torch.tensor([[True,True,False],[False,False,False]])
     mask=torch.tensor([[True,False,False],[False,False,False]])
     def cap(mask,cohort,partition,pid):
-        def fn(s,c,f,return_stats=True):return qualified_capture(s,c,f,return_stats=return_stats,contact_mask=mask)
+        def fn(s,c,f,return_stats=True):
+            return qualified_capture(s,c,f,return_stats=return_stats,contact_mask=mask,tag_reserve=tag_reserve)
         return j.capture(0,syn,cue,.25,fn,cohort=cohort,post_mask=partition,tick=core.chemistry.tick,presentation_id=pid)
-    cap(mask,"fresh",post,"lesson")
-    core.chemistry.tick+=1;cap(torch.tensor([[True,True,False],[False,False,False]]),"carried",None,None)
+    # Native capture consumes the tag unless the existing bounded reserve is
+    # explicitly enabled. Check the real writes before expecting mixed origin;
+    # never manufacture provenance or manually replenish tags.
+    first=cap(mask,"fresh",post,"lesson")
+    assert first["matching_synapses"]==1 and first["applied_transfer_l1"]>0
+    assert bool(syn.tag[0,0]!=0)==bool(expected_mixed)
+    after_fresh_s=syn.w_slow.clone();after_fresh_f=syn.w_fast.clone()
+    core.chemistry.tick+=1
+    second=cap(torch.tensor([[True,True,False],[False,False,False]]),"carried",None,None)
+    assert second["matching_synapses"]==1+expected_mixed and second["applied_transfer_l1"]>0
+    assert bool(syn.w_slow[0,0]!=after_fresh_s[0,0])==bool(expected_mixed)
+    assert bool(syn.w_fast[0,0]!=after_fresh_f[0,0])==bool(expected_mixed)
+    assert j.pair_writes[0]["by_origin"]["fresh_post"]["contacts"]==1
+    assert j.pair_writes[1]["by_origin"]["carried"]["contacts"]==1+expected_mixed
     before={n:getattr(syn,n).clone() for n in ("w_slow","w_fast","tag","eligibility")}
     cert=j.endpoint()
     edits,plan=plan_origin_reversals(j)
-    assert plan["matched"] and plan["mixed_closed_contacts"]==1 and plan["closed_contacts"]==2
-    assert cert["exclusive_fresh_post_contacts"]==0
+    assert cert["mixed_origin_contacts"]==expected_mixed
+    assert cert["exclusive_fresh_post_contacts"]==1-expected_mixed
+    assert plan["matched"] and plan["mixed_closed_contacts"]==expected_mixed and plan["closed_contacts"]==2
     assert all(torch.equal(v,getattr(syn,n)) for n,v in before.items()) and j.endpoint()==cert
     assert plan["plans"]["fresh_post"]["contacts"]==1
-    assert plan["plans"]["carried"]["contacts"]==2
+    assert plan["plans"]["carried"]["contacts"]==1+expected_mixed
     for k in ORIGIN_MATCH:
         _reverse(core,edits[k])
         sl=float((syn.w_slow.double()-before["w_slow"].double()).abs().sum())
