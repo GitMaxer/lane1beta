@@ -1,0 +1,3 @@
+# Stage110 — prospective source-view physical non-regression control, interrupted
+
+Stage101 fresh2381 dual training at equal lesson/native tick budget improves novel heldout but alternate TRAIN view availability regresses 8→3. Planned fixed-owner actual recovery test is specified in PREREGISTRATION.md, using actual active route vs equal-dose uniform control. First native CPU process was interrupted exit −9 (sampled peak 811.4 MiB) before completion of its historical stock gate, so no complete qualified causal intervention or efficacy result. The partial native receipts and guard are retained separately, excluded from verified native ledger. No claim that local recovery failed. Defer a reduced-concurrency independent rerun to next cycle.
