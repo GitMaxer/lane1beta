@@ -51,6 +51,39 @@ NATIVE = (
     ('orange-sparse-fp64', BASE/'orange_context', 'test_sparse_guarded_fp64.py'),
     ('purple-p21-private-cache', BASE/'purple_context_v21', 'test_cache_private_qualified.py'),
 )
+
+WAVE4 = (
+    ('yellow-y12-wave4', BASE/'yellow/y12', 'test_*.py'),
+    ('yellow-y13-wave4', BASE/'yellow/y13', 'test_*.py'),
+    ('yellow-y14-wave4', BASE/'yellow/y14', 'test_*.py'),
+    ('yellow-y17-wave4', BASE/'yellow/y17', 'test_*.py'),
+    ('yellow-y19-wave4', BASE/'yellow/y19', 'test_*.py'),
+    ('purple-p22-wave4', BASE/'purple_context_v22', 'test_*.py'),
+    ('purple-p23-wave4', BASE/'purple_context_v23', 'test_*.py'),
+    ('purple-p24-wave4', BASE/'purple_context_v24', 'test_*.py'),
+    ('purple-p25-wave4', BASE/'purple_context_v25', 'test_*.py'),
+    ('purple-p26-wave4', BASE/'purple_context_v26', 'test_*.py'),
+    ('purple-p27-wave4', BASE/'purple_context_v27', 'test_*.py'),
+    ('purple-p28-wave4', BASE/'purple_context_v28', 'test_*.py'),
+    ('purple-p29-wave4', BASE/'purple_context_v29', 'test_*.py'),
+    ('purple-p30-wave4', BASE/'purple_context_v30', 'test_*.py'),
+    ('purple-p31-wave4', BASE/'purple_context_v31', 'test_*.py'),
+    ('purple-p34-wave4', BASE/'purple_context_v34', 'test_*.py'),
+    ('purple-p35-wave4', BASE/'purple_context_v35', 'test_*.py'),
+    ('blue-hardened-credit', BASE/'blue_hardened_credit', 'test_*.py'),
+    ('blue-phase-credit', BASE/'blue_phase_credit', 'test_phase.py'),
+    ('blue-hardened-completeness', BASE/'blue_hardened_completeness', 'test_strict_audit.py'),
+    ('orange-wave4', BASE/'orange_context_wave4', 'test_phase*.py'),
+    ('orange-wave4-dosage', BASE/'orange_context_wave4', 'test_input_dose_probe.py'),
+    ('orange-wave4-geometry', BASE/'orange_context_wave4', 'test_balanced_transfer_geometry.py'),
+    ('orange-wave4-receipt-links', BASE/'orange_context_wave4', 'test_receipt_links_v2.py'),
+    ('orange-wave4-margin', BASE/'orange_context_wave4', 'test_local_margin_credit.py'),
+    ('orange-wave4-sparse', BASE/'orange_context_wave4', 'test_sparse_guarded.py'),
+    ('orange-wave4-source-fallback', BASE/'orange_context_wave4', 'test_source_fallback_retention.py'),
+    ('frontier0336', BASE/'vendored_frontier/tests', 'test_frontier_continuation*.py'),
+    ('continuation-physiology-review', BASE/'continuation_physiology_review', 'test_qualification.py'),
+)
+NATIVE += WAVE4
 @contextlib.contextmanager
 def pinned_native_fixture(enabled):
     """Historical tests use source/main/flat.py. Supply only exact local public bytes.
@@ -79,14 +112,24 @@ def run(suites):
     for name,directory,pattern in suites:
         if not directory.is_dir():raise RuntimeError('missing named suite: '+name)
         extra=()
-        if name in ('blue04-native-credit','blue-hardened-credit'):
+        if name=='blue04-native-credit':
             extra=(BASE/'next_native',BASE/'blue_facet',BASE/'blue_credit_candidate',BASE/'blue_read_geometry',BASE/'blue_slack_credit',BASE/'blue_native_credit')
+        elif name in ('blue-hardened-credit','blue-phase-credit'):
+            extra=(BASE/'blue_hardened_credit',BASE/'next_native',BASE/'blue_facet',BASE/'blue_credit_candidate',BASE/'blue_read_geometry',BASE/'blue_slack_credit',BASE/'blue_native_credit',BASE/'relation_native')
         elif name=='native-phase2977-contract':
             extra=(BASE/'relation_native',BASE/'next_native')
+        elif name.endswith('-wave4') and name.startswith('yellow-y'):
+            extra=(BASE/'relation_native',BASE/'yellow/y11',BASE/'yellow/y13',BASE/'yellow/y14',BASE/'yellow/y09',BASE/'yellow/y08',BASE/'yellow/y03',BASE/'yellow/y05',BASE/'next_native')
         elif name.startswith('yellow-y'):
             extra=(BASE/'relation_native',BASE/'yellow/y08',BASE/'yellow/y03',BASE/'yellow/y05',BASE/'next_native')
         elif name in ('purple-p20-dual','purple-p21-cache','purple-p21-private-cache'):
             extra=(BASE/'purple_context_v19',)
+        elif name.startswith('purple-p') and name.endswith('-wave4'):
+            extra=tuple(BASE/f'purple_context_v{i}' for i in range(19,38))+(BASE/'relation_native',BASE/'next_native')
+        elif name.startswith('orange-wave4'):
+            extra=(BASE/'relation_native',BASE/'relation_fact_proposal',BASE/'native_pilot',BASE/'next_native',BASE/'core',FAB)
+        elif name=='frontier0336':
+            extra=(BASE/'vendored_frontier',)
         env=dict(os.environ,OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',OMP_NUM_THREADS='1',PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=os.pathsep.join(map(str,(directory,*extra,*SHARED))))
         p=subprocess.run([sys.executable,'-m','unittest','discover','-s',str(directory),'-p',pattern,'-v'],cwd=directory,env=env,text=True,capture_output=True,timeout=240)
         m=re.search(r'^Ran (\d+) tests? in ',p.stderr,re.MULTILINE)
@@ -98,8 +141,8 @@ def run(suites):
     return rows
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--group',choices=('pure','native','all'),default='pure');p.add_argument('--out',type=Path);args=p.parse_args()
-    suites=PURE if args.group=='pure' else NATIVE if args.group=='native' else PURE+NATIVE
+    p=argparse.ArgumentParser();p.add_argument('--group',choices=('pure','native','wave4','all'),default='pure');p.add_argument('--out',type=Path);args=p.parse_args()
+    suites=PURE if args.group=='pure' else NATIVE if args.group=='native' else WAVE4 if args.group=='wave4' else PURE+NATIVE
     with pinned_native_fixture(args.group!='pure'):
         result=run(suites)
     status=all(x['passed'] for x in result)
