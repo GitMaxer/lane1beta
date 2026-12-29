@@ -38,13 +38,18 @@ class SensoryPolicy:
     energy_conflict:float=0.
     energy_view_cap:float=2.
     energy_noise_limit:float=2.
+    triplet_kind:str="all_three"
+    triplet_excess:float=.1
+    triplet_alt_radius:float=.5
+    triplet_alt_ratio:float=.65
     def __post_init__(self):
         from .cam_sensory_modal_fusion import valid_weights
         from .cam_sensory_geometry import KINDS
         from .cam_sensory_radial import RADIAL_KINDS
         from .cam_sensory_pair import PAIR_KINDS
         from .cam_sensory_pair_energy import ENERGY_KINDS
-        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw","certified_raw","raw_scan_only","modal_observe","modal_fusion","geometry_observe","geometry_admit","radial_observe","radial_admit","pair_observe","pair_admit","pair_energy_observe","pair_energy_admit")
+        from .cam_sensory_triplet import TRIPLET_KINDS
+        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw","certified_raw","raw_scan_only","modal_observe","modal_fusion","geometry_observe","geometry_admit","radial_observe","radial_admit","pair_observe","pair_admit","pair_energy_observe","pair_energy_admit","triplet_observe","triplet_admit")
             or not valid_weights(self.modal_weights)
             or self.geometry_kind not in KINDS
             or type(self.geometry_threshold) not in (int,float) or not math.isfinite(self.geometry_threshold)
@@ -60,7 +65,11 @@ class SensoryPolicy:
                    (self.energy_radius,self.energy_ratio,self.energy_conflict,self.energy_view_cap,self.energy_noise_limit))
             or not 0<=self.energy_radius<=10 or not 0<=self.energy_ratio<=1
             or not -4<=self.energy_conflict<=4 or not 0<=self.energy_view_cap<=10 or not 0<=self.energy_noise_limit<=10
-            or (self.mode in ("geometry_admit","radial_admit","pair_admit","pair_energy_admit") and self.margin<.005)
+            or self.triplet_kind not in TRIPLET_KINDS
+            or any(type(v) not in (int,float) or not math.isfinite(v) for v in
+                   (self.triplet_excess,self.triplet_alt_radius,self.triplet_alt_ratio))
+            or not 0<=self.triplet_excess<=2 or not 0<=self.triplet_alt_radius<=10 or not 0<=self.triplet_alt_ratio<=1
+            or (self.mode in ("geometry_admit","radial_admit","pair_admit","pair_energy_admit","triplet_admit") and self.margin<.005)
             or self.fallback not in ("centered","native")
             or type(self.threshold) not in (int,float) or not math.isfinite(self.threshold) or not 0<=self.threshold<=1
             or type(self.margin) not in (int,float) or not math.isfinite(self.margin) or not 0<=self.margin<=2
@@ -140,15 +149,19 @@ def sensory_read_trial(owner,policy,*,disposable=False,manifest=None,expected_ma
         index=CertifiedAnchorIndex({eid:entry["input"] for eid,(_,entry,_) in active.items()},
                                    fraction=policy.projection_fraction)
     geometry=None
-    if policy.mode in ("geometry_observe","geometry_admit","radial_observe","radial_admit","pair_observe","pair_admit","pair_energy_observe","pair_energy_admit"):
+    if policy.mode in ("geometry_observe","geometry_admit","radial_observe","radial_admit","pair_observe","pair_admit","pair_energy_observe","pair_energy_admit","triplet_observe","triplet_admit"):
         from .cam_sensory_geometry import AnchorGeometry
         geometry=AnchorGeometry(owner,active)
     energy=None
     if policy.mode in ("pair_energy_observe","pair_energy_admit"):
         from .cam_sensory_pair_energy import PairEnergyIndex
         energy=PairEnergyIndex(geometry)
+    triplet_index=None
+    if policy.mode in ("triplet_observe","triplet_admit"):
+        from .cam_sensory_triplet import TripletIndex
+        triplet_index=TripletIndex(geometry)
     report=[];s=dict(owner=owner,mode="read",policy=policy,report=report,active=active,rejected=rejected,
-                     bank_id=id(owner.episodes),ledger_id=id(owner.cam_sensory_anchors),certified_index=index,geometry_index=geometry,pair_group=None,energy_index=energy)
+                     bank_id=id(owner.episodes),ledger_id=id(owner.cam_sensory_anchors),certified_index=index,geometry_index=geometry,pair_group=None,energy_index=energy,triplet_index=triplet_index)
     token=_SCOPE.set(s)
     try:yield report
     finally:_SCOPE.reset(token)
@@ -162,7 +175,7 @@ def sensory_preflight(owner,ec_in,learn):
     from .cam_ca3_bitguard import _ACTIVE as bitguard
     if any(x.get() is not None for x in (fixed,adaptive,bitguard)):
         raise RuntimeError("No stacked sensory read control")
-    pair_mode=s["mode"]=="read" and s["policy"].mode in ("pair_observe","pair_admit","pair_energy_observe","pair_energy_admit")
+    pair_mode=s["mode"]=="read" and s["policy"].mode in ("pair_observe","pair_admit","pair_energy_observe","pair_energy_admit","triplet_observe","triplet_admit")
     if pair_mode:
         from .cam_sensory_pair import preflight,invalidate
         preflight(s,owner)
@@ -234,8 +247,13 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
     from .cam_context import capture_dht_address
     s=scope[0];policy=s["policy"];active=s["active"]
     raw_bits=(owner._binarize(ca3)>0).float().reshape(native_output.shape)
-    certificate=None;modalities=None;geometry=None;radial=None;pair_current=None;pair=None
-    if policy.mode in ("pair_observe","pair_admit","pair_energy_observe","pair_energy_admit"):
+    certificate=None;modalities=None;geometry=None;radial=None;pair_current=None;pair=None;triplet_current=None;triplet=None
+    if policy.mode in ("triplet_observe","triplet_admit"):
+        from .cam_sensory_triplet import triplet_snapshot,choose_triplet
+        triplet_current,triplet=triplet_snapshot(s,owner,raw_input)
+        ranks={policy.mode:triplet_current["ranks"]};dht=None
+        chosen=choose_triplet(triplet,policy) if policy.mode=="triplet_admit" else None
+    elif policy.mode in ("pair_observe","pair_admit","pair_energy_observe","pair_energy_admit"):
         from .cam_sensory_pair import pair_snapshot,choose_pair
         pair_current,pair=pair_snapshot(s,owner,raw_input)
         ranks={policy.mode:pair_current["ranks"]};dht=None
@@ -318,6 +336,10 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
         row["pair_current"]=pair_current
         row["pair_witness"]=raw_input.detach().flatten().cpu().tolist()
         row["pair"]=pair
+    if triplet_current is not None:
+        row["triplet_current"]=triplet_current
+        row["triplet_witness"]=raw_input.detach().flatten().cpu().tolist()
+        row["triplet"]=triplet
     if certificate is not None:row["certificate"]=certificate
     if modalities is not None:
         row["modalities"]=modalities

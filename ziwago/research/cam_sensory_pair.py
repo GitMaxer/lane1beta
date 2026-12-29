@@ -19,7 +19,7 @@ def sensory_pair_group(owner):
     s=_SCOPE.get()
     if s is None or s["owner"] is not owner or s["mode"]!="read" or s["policy"].mode not in PAIR_MODES or s.get("pair_group") is not None:
         raise RuntimeError("Explicit nonnested two-view group required")
-    g=dict(start_tick=int(owner.tick_n),count=0,first=None,invalid=False)
+    g=dict(start_tick=int(owner.tick_n),count=0,limit=2,first=None,invalid=False)
     s["pair_group"]=g
     try:yield
     finally:
@@ -29,13 +29,14 @@ def sensory_pair_group(owner):
 
 def preflight(s,owner):
     g=s.get("pair_group")
-    if g is None or g["invalid"] or g["count"]>=2 or int(owner.tick_n)!=g["start_tick"]+g["count"]:
+    if g is None or g["invalid"] or g["count"]>=g["limit"] or int(owner.tick_n)!=g["start_tick"]+g["count"]:
         raise RuntimeError("Invalid or exhausted physical pair group")
 
 
 def invalidate(s):
     if s.get("pair_group") is not None:
         s["pair_group"]["invalid"]=True;s["pair_group"]["first"]=None
+        if "views" in s["pair_group"]:s["pair_group"]["views"]=[]
 
 
 def aggregate_ranks(a,b):
