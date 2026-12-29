@@ -43,9 +43,11 @@ from dataclasses import dataclass, field
 import importlib
 import math
 from numbers import Integral
+from fractions import Fraction
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
+import numpy as np
 import torch
 from ziwago.evaluation.gates import copy_checkpoint_tensor
 from .routing_ids import validate_route_lock_ids
@@ -3339,7 +3341,22 @@ class SparselyGatedCorticalMoE:
                            or any(not isinstance(v, (int, float)) or not math.isfinite(float(v)) for v in pair)
                            for pair in sleep_gains)):
                 raise ValueError("scco_sleep_gains must contain a finite pair per zone")
-        if not math.isfinite(float(f_mod)):
+        # Gate arithmetic below uses the caller's scalar, not float(f_mod).
+        # Preserve ordinary NumPy/Torch scalar multiplication and its rounding;
+        # reject coercion-only objects before committing the physical clock.
+        native_number = type(f_mod) in (float, int, bool, Fraction)
+        numpy_number = (isinstance(f_mod, np.generic)
+                        and type(f_mod) is f_mod.dtype.type
+                        and f_mod.dtype.kind in "biuf")
+        tensor_number = (type(f_mod) is torch.Tensor and f_mod.numel() == 1
+                         and not f_mod.is_complex())
+        if not (native_number or numpy_number or tensor_number):
+            raise ValueError("cortical f_mod must be a real numeric scalar")
+        try:
+            finite_f_mod = math.isfinite(float(f_mod))
+        except (TypeError, ValueError, OverflowError, RuntimeError) as exc:
+            raise ValueError("cortical f_mod must be a finite real numeric scalar") from exc
+        if not finite_f_mod:
             raise ValueError("cortical f_mod must be finite")
         if domain_tag is not None and not isinstance(domain_tag, str):
             raise ValueError("domain_tag must be a string")
