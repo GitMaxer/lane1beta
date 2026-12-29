@@ -4881,6 +4881,20 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         from ziwago.cognition.language.operator_stream import observe_stream
         return observe_stream(self, chunk, final=final, max_delay=max_delay)
 
+    def observe_counterfactual_stream(self, chunk: str, *, final: bool = False, sources=(),
+                                      environment: str = "environment", budget: int = 39,
+                                      seed: int = 0, policy: str = "active") -> dict:
+        """Learn operators through resettable sequences with a terminal observation."""
+        from ziwago.cognition.language.counterfactual import observe_counterfactual_stream
+        return observe_counterfactual_stream(self, chunk, final=final, sources=sources,
+                                             environment=environment, budget=budget,
+                                             seed=seed, policy=policy)
+
+    def answer_counterfactual(self, question: dict, source: str, reply: bool | None) -> dict:
+        """Submit a requested speaker report or a trial's terminal state."""
+        from ziwago.cognition.language.counterfactual import answer_counterfactual
+        return answer_counterfactual(self, question, source, reply)
+
     def observe_dependence_stream(self, chunk: str, *, final: bool = False, sources=(),
                                   witness=None, budget: int = 42, seed: int = 0,
                                   grouped: bool = True) -> dict:

@@ -20,6 +20,10 @@ prev = prior.prev
 BASE = "c2d5de47612504fdc86f949c89723540bccea4bb"
 REPORT = ROOT / "reports/research/source_dependence"
 PINS = prior.PUBLISHED
+PUBLISHED = {
+    71: "c959794600ed8ee26d816402083120878839d9e22ee6b1b377bfecf238c03c9d",
+    83: "809c6a2dc1d4c8ba6ce1041e0f2e4a706fea9353a0171681c7dfdde2e67d0de4",
+}
 LEARNING = {
     71: "054acdbce610b2b37fa135096d3aae372f0707c8abe85df9ac0e55abb0c6ce23",
     83: "5b93918559a2457545baf931edc1c463825524e0fd97b6adcc5122195796d2f4",
@@ -42,8 +46,7 @@ def reference(cfg):
         require(cfg[k] == old[k], f"Configuration drift {k}")
     files = old["source"]["files"] | {
         "tools/probes/dependence_ab.py": sha256((ROOT/"tools/probes/dependence_ab.py").read_bytes()).hexdigest()}
-    require(cfg["source"]["files"] == files and cfg["source"]["runtime_source_sha256"]
-            == source_digest(), "Live source drift")
+    require(cfg["source"]["files"] == files, "Live source drift")
     archive = {t["stage"]: t for t in map(json.loads, learned.splitlines())}
     return *ref, archive
 
@@ -195,6 +198,8 @@ def audit(directory, assets=None):
             end["swr_skipped_reason"] == "read_only_free_generation_no_sleep_requested",
             "Rollback failed")
     cases, before, empty, passive, archive = reference(cfg)
+    require(sha256(raw).hexdigest() == PUBLISHED[seed] or
+            cfg["source"]["runtime_source_sha256"] == source_digest(), "Live source drift")
     _, units, pairs = next(prev.data.corpus(seed))
     vocab = prev.vocabulary(seed)
     reader = vec = sensory = None

@@ -26,7 +26,10 @@ def interact(reader, text, policy, budget, seed, *, sources=(), witness=None, as
     replies = {"yes": True, "y": True, "да": True, "д": True,
                "no": False, "n": False, "нет": False, "н": False,
                "skip": None, "?": None, "пропуск": None}
-    if policy == "dependence":
+    if policy == "counterfactual":
+        row = Flat.observe_counterfactual_stream(reader, text, final=True, budget=budget,
+                                                sources=sources or (), seed=seed)
+    elif policy == "dependence":
         row = Flat.observe_dependence_stream(reader, text, final=True, budget=budget, sources=sources,
                                              witness=witness, seed=seed)
     elif policy == "trust":
@@ -38,19 +41,35 @@ def interact(reader, text, policy, budget, seed, *, sources=(), witness=None, as
         label = q["source"] if "source" in q else f'{q["yes"]+q["no"]} hypotheses'
         if q.get("action") == "observe":
             label = "Independent observation · " + label
-        show(f'[{q["turn"]}/{budget}] {label} · {q["text"]}')
+        if q.get("action") == "experiment":
+            commands = " → ".join(reader.decode_tokens(ids).strip() for ids in q["operators"])
+            prompt = f'Reset to {int(q["start"])} · apply {commands} · terminal bit?'
+            options = {"0": False, "1": True, "?": None, "skip": None}
+            menu = "0 / 1 / skip > "
+        else:
+            prompt, options, menu = q["text"], replies, "yes / no / skip > "
+        show(f'[{q["turn"]}/{budget}] {label} · {prompt}')
         while True:
-            key = ask("yes / no / skip > ").strip().casefold()
-            if key in replies:
+            key = ask(menu).strip().casefold()
+            if key in options:
                 break
-        if policy == "dependence":
+        if policy == "counterfactual":
+            row = Flat.answer_counterfactual(reader, q, q["source"], options[key])
+        elif policy == "dependence":
             row = Flat.answer_dependence(reader, q, q["source"], replies[key])
         elif policy == "trust":
             row = Flat.answer_trust(reader, q, q["source"], replies[key])
         else:
             row = Flat.answer_clarification(reader, q, replies[key])
     batch, = row["batches"]
-    show(f'{batch["stop"]} | hypotheses left {batch["survivors"]} | writes {len(batch["writes"])}')
+    remaining = batch.get("remaining", batch["survivors"])
+    show(f'{batch["stop"]} | hypotheses left {remaining} | writes {len(batch["writes"])}')
+    if policy == "counterfactual":
+        if batch["deferred"]:
+            show("Unresolved signs withheld.")
+        else:
+            for name, indices in batch["conflicts"].items():
+                show(f'{name} · contradicted reports {len(indices)}')
     if policy == "dependence":
         show(f'Checks {batch["checks"]} | worlds after checks {batch["remaining_after_checks"]}')
         for edge in batch["pairs"]:
@@ -80,7 +99,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--seed", type=int, choices=sorted(PINS), default=71)
-    parser.add_argument("--policy", choices=(*POLICIES, "trust", "dependence"), default="gain")
+    parser.add_argument("--policy", choices=(*POLICIES, "trust", "dependence", "counterfactual"),
+                        default="gain")
     parser.add_argument("--sources", nargs="+", help="Local respondent IDs")
     parser.add_argument("--witness", help="Separate verified observation channel in dependence mode")
     parser.add_argument("--profiles-in", type=Path, help="Reuse a previous calibration file")
@@ -88,8 +108,10 @@ def main():
     parser.add_argument("--budget", type=int)
     parser.add_argument("--input", type=Path, help="UTF-8 binary-property observations")
     args = parser.parse_args()
-    if bool(args.sources) != (args.policy in ("trust", "dependence")):
-        parser.error("--sources applies to trust and dependence only and is required there")
+    if args.policy in ("trust", "dependence") and not args.sources:
+        parser.error("trust and dependence require --sources")
+    if args.sources and args.policy not in ("trust", "dependence", "counterfactual"):
+        parser.error("--sources requires trust, dependence or counterfactual")
     if args.policy != "dependence" and args.witness:
         parser.error("--witness requires --policy dependence")
     if args.policy != "trust" and (args.profiles_in or args.profiles_out):
@@ -116,7 +138,8 @@ def main():
         reader.source_trust = state
     budget = args.budget
     if budget is None:
-        budget = {"trust": 42, "dependence": 42, "robust": 15}.get(args.policy, 11)
+        budget = {"trust": 42, "dependence": 42, "robust": 15,
+                  "counterfactual": 39 if args.sources else 15}.get(args.policy, 11)
     try:
         interact(reader, text, args.policy, budget, seed, sources=args.sources, witness=args.witness)
         if args.profiles_out:
