@@ -239,3 +239,14 @@ evidence; exact affine gene certificates with independent verification,
 periodic checks, and revocation. RFC15 checkpoint migration preserves the
 inner bytes. Separate matched-policy, capacity-control and alias audits;
 no native wiring, trainer or main changes.
+
+## RFC-17 — evidence-guided functional modularization
+
+See [RFC17.md](RFC17.md). Adds opt-in shared scalar subspace execution
+for nonproportional genes, exact-rational residual envelopes, distinct
+closed-world paired certification, per-use re-audits and revocation.
+Transfers frozen source directions via independent output decoders,
+with matched whole-gene and free-coordinate controls and canonical
+materialized gene lineage. Source RFC16 state remains intact. Separate
+controlled execution and learned-archive transfer audits; no native,
+trainer or main changes.
