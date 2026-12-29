@@ -36,7 +36,7 @@ def behavior_cases(train):
     if len({c.prompt for c in K+R+T+U})!=20:raise ValueError("behavior case overlap")
     return dict(K=K,R=R,T=T,U=U)
 
-def run(seed,assets,out,*,early_stop=False,fresh_source=False,behavior_canary=False,crossover_callback=None):
+def run(seed,assets,out,*,early_stop=False,fresh_source=False,behavior_canary=False,crossover_callback=None,lesson_callback=None):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,early_stop_experiment=early_stop,fresh_source=fresh_source,behavior_canary=behavior_canary,candidate_mode="unknown_two")
     def save():out.write_text(json.dumps(state,indent=2)+"\n")
@@ -205,6 +205,10 @@ def run(seed,assets,out,*,early_stop=False,fresh_source=False,behavior_canary=Fa
                 if not behavior_canary:raise ValueError("owner crossover requires behavior canary")
                 crossover_callback(core=core,initial=initial,candidate=core.export_runtime_state(),
                                    cases=behavior_cases(train),state=state,save=save)
+            if lesson_callback is not None:
+                if not behavior_canary or early_stop:raise ValueError("lesson comparison requires isolated behavior canary")
+                lesson_callback(core=core,initial=initial,candidate=core.export_runtime_state(),train=train,pairs=pairs,
+                                capture=capture,behavior=behavior,learn=learn,pins=pins,state=state,save=save)
             if early_stop:
                 for label,seq in (("original",order),("weakest",priority)):
                     early_capture("early_"+label,seq,pre,state["capture"][label])
