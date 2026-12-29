@@ -633,6 +633,11 @@ class SpikingLanguageLoop:
             return
         gain_scale = min(2.5, max(0.0, float(modulation)))
         try:
+            # The constructor canonicalizes learning_rate to float, and the
+            # writers below consume the raw attribute in Python arithmetic.
+            # Do not admit a merely float-convertible nonnumeric mutation.
+            if type(self.learning_rate) not in (int, float, bool):
+                raise ValueError("SLL learning_rate must be a canonical Python numeric scalar")
             rate = float(self.learning_rate)
             if not math.isfinite(rate):
                 raise ValueError("learning_rate must be finite")

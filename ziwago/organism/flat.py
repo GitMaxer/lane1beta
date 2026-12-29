@@ -20,6 +20,7 @@ import os
 from pathlib import Path
 import random
 import re
+import stat
 import tempfile
 import time
 import threading
@@ -66,7 +67,7 @@ from ziwago.app.tokenizer import (
 )
 import ziwago.app.tokenizer as _gpt2_mod
 from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
-from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
+from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder, merge_role_bindings_for_utterance
 from ziwago.cognition.dialogue import ConversationalDialogueState
 
 
@@ -400,6 +401,48 @@ def _sha256_checkpoint_file(ckpt_path: Path) -> str:
         while chunk := stream.read(1024 * 1024):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _load_trusted_ordinary_checkpoint_payload(
+    ckpt_path: Path, expected_sha256: str, *, max_bytes: int = 8 * 1024**3,
+):
+    """Parse exactly the hashed private snapshot; ordinary non-mmap only.
+
+    The explicit provisional 8 GiB ordinary-copy bound is not an mmap
+    capability. No POSIX no-follow guarantee is claimed on other platforms;
+    descriptor identity and the exact copied-byte digest are still checked.
+    """
+    expected = str(expected_sha256).lower()
+    if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
+        raise CheckpointCompatibilityError("Expected checkpoint SHA-256 must be 64 hex characters")
+    if type(max_bytes) is not int or max_bytes < 1:
+        raise ValueError("max_bytes must be a positive integer")
+    path = Path(ckpt_path)
+    def fingerprint(st):
+        return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    initial = path.lstat()
+    if not stat.S_ISREG(initial.st_mode) or initial.st_size > max_bytes:
+        raise CheckpointCompatibilityError("Expected a bounded regular checkpoint file")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    with tempfile.TemporaryFile(mode="w+b") as snapshot:
+        with os.fdopen(os.open(path, flags), "rb") as source:
+            before = os.fstat(source.fileno())
+            if not stat.S_ISREG(before.st_mode) or fingerprint(before) != fingerprint(initial):
+                raise CheckpointCompatibilityError("Checkpoint changed before snapshot")
+            digest = hashlib.sha256()
+            count = 0
+            while chunk := source.read(1024 * 1024):
+                count += len(chunk)
+                if count > max_bytes or count > before.st_size or snapshot.write(chunk) != len(chunk):
+                    raise CheckpointCompatibilityError("Checkpoint exceeds bound or snapshot write incomplete")
+                digest.update(chunk)
+            if count != before.st_size or fingerprint(os.fstat(source.fileno())) != fingerprint(before):
+                raise CheckpointCompatibilityError("Checkpoint changed during snapshot")
+            if digest.hexdigest() != expected:
+                raise CheckpointCompatibilityError("Checkpoint bytes do not match the explicitly trusted SHA-256")
+        snapshot.flush()
+        snapshot.seek(0)
+        return torch.load(snapshot, map_location="cpu", weights_only=True), False
 
 
 def _load_checkpoint_payload(ckpt_path: Path, *, mmap: bool = False):
@@ -6024,6 +6067,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
         if type(release_adaptation) is not bool:
             raise TypeError("release_adaptation must be boolean")
+        # Validate explicit source ownership before online teaching or physical state changes.
+        merge_role_bindings_for_utterance(user_utterance, {}, role_filler_bindings)
         with generation_snapshot_scope(self, beam_width, branch_factor):
             started_at = time.perf_counter()
             imprinted = self._online_dopamine_imprint_from_user(user_utterance)
@@ -6179,8 +6224,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                    if release_adaptation else
                                    {"applied": False, "mechanism": "preserve_continuous_alif"})
 
-        slot_bindings = self.role_filler_binder.extract_slot_bindings(user_utterance)
-        slot_bindings.update(role_filler_bindings or {})
+        slot_bindings = merge_role_bindings_for_utterance(
+            user_utterance, self.role_filler_binder.extract_slot_bindings(user_utterance),
+            role_filler_bindings)
         # Role/filler bindings remain part of query/context preparation. They
         # no longer replace decoder-selected canonical tokens in the motor
         # buffer; the mesh decoder owns every emitted surface token.
@@ -7454,10 +7500,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             raise RuntimeError("Checkpoint loading is forbidden during evaluation.")
         ckpt_path = Path(ckpt_path)
         mmap_used = False
+        trusted_ordinary = (preloaded_payload is None and not mmap
+                            and not adopt_checkpoint_tensors and trusted_sha256 is not None)
         if preloaded_payload is None:
             if not ckpt_path.exists():
                 raise CheckpointCompatibilityError(f"Checkpoint file not found: {ckpt_path}")
-            raw_payload, mmap_used = _load_checkpoint_payload(ckpt_path, mmap=mmap)
+            if trusted_ordinary:
+                raw_payload, mmap_used = _load_trusted_ordinary_checkpoint_payload(ckpt_path, trusted_sha256)
+            else:
+                raw_payload, mmap_used = _load_checkpoint_payload(ckpt_path, mmap=mmap)
         else:
             raw_payload = preloaded_payload
             mmap_used = bool(mmap)
@@ -7466,7 +7517,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # copy checkpoint bytes into ordinary organism-owned buffers so later
         # forward mutations cannot touch mmap pages.
         mmap_backed = bool(adopt_checkpoint_tensors)
-        if trusted_sha256 is not None:
+        if trusted_sha256 is not None and not trusted_ordinary:
             actual_sha256 = _sha256_checkpoint_file(ckpt_path)
             if actual_sha256.lower() != str(trusted_sha256).lower():
                 raise CheckpointCompatibilityError(

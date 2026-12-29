@@ -16,6 +16,39 @@ def _literal_span_pattern(text: str) -> str:
     return r"(?<!\w)" + re.escape(text) + r"(?!\w)"
 
 
+def merge_role_bindings_for_utterance(
+    utterance: str, implicit: Dict[str, str], explicit: Dict[str, str] | None,
+) -> Dict[str, str]:
+    """Explicit bindings own identical observed literal source spans.
+
+    Do not identify distinct Unicode surfaces by casefolding, and do not infer
+    semantics from matching text. Different-length overlaps still follow the
+    existing occurrence precedence. Refuse an ambiguous explicit claim before
+    generation; an absent explicit claim leaves implicit behavior unchanged.
+    """
+    if not explicit:
+        return dict(implicit)
+
+    def spans(label: str) -> set[tuple[int, int]]:
+        if not isinstance(label, str):
+            raise TypeError("role filler must be a string")
+        return {m.span() for m in re.finditer(
+            _literal_span_pattern(label), utterance, flags=re.I)} if label else set()
+
+    claimed: Dict[tuple[int, int], str] = {}
+    for canonical, filler in explicit.items():
+        if not isinstance(canonical, str) or not canonical:
+            raise ValueError("role label must be a nonempty string")
+        for span in spans(filler):
+            if span in claimed and claimed[span] != canonical:
+                raise ValueError("conflicting explicit roles for one observed filler span")
+            claimed[span] = canonical
+    result = {canonical: filler for canonical, filler in implicit.items()
+              if not (spans(filler) & claimed.keys())}
+    result.update(explicit)
+    return result
+
+
 class ThetaGammaRoleFillerBinder:
     """Тета-Гамма Связыватель Синтаксических Ролей и Переменных Слотов (`BA44/BA46 Theta-Frame x BA22 Gamma-Filler`):
       - В коре человека медленная тета-волна (4–8 Гц) из префронтальной коры и зоны Брока удерживает
