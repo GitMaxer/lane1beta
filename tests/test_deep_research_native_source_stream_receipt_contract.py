@@ -27,6 +27,10 @@ def gate():
     lambda r:r["positions"][0].update(eventful=1),
     lambda r:r.update(expected_ids=[2,9]),
     lambda r:r.update(key="foreign"),
+    lambda r:r.pop("expected_ids"),
+    lambda r:r.update(positions=None),
+    lambda r:r["positions"][0].pop("eventful"),
+    lambda r:r.update(source_record_sha256="bad"),
 ])
 def test_malformed_receipt_does_not_advance(mutate):
     s=gate()

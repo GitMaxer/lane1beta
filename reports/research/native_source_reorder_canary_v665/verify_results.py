@@ -11,12 +11,21 @@ from tools.probes.deep_research.native_source_stream_receipt_contract import Rec
 from tools.probes.deep_research.native_source_reject_priority import source_priority
 
 
-def verify(path):
+def verify(path,*,expected_candidate_mode="unknown_two"):
     d=json.loads(path.read_text())
     if d["status"]!="complete" or d["release_permitted"] or d["heldout_used"] or not d["fitted_owner_restored"] or not d["priority_pre_only"]:
         raise ValueError("unqualified native V665 result")
-    if len(d["source_observations"])!=6 or len(d["source_inventory"])!=6 or len(d["U_lessons"])!=2 or d["actual_updates"]<=0:
+    if len(d["source_observations"])!=6 or len(d["source_inventory"])!=6 or d["actual_updates"]<=0:
         raise ValueError("unqualified source/candidate inventory")
+    if d.get("candidate_mode","unknown_two")!=expected_candidate_mode:
+        raise ValueError("candidate lesson policy drift")
+    if expected_candidate_mode=="unknown_two":
+        if len(d["U_lessons"])!=2 or len(d["pair_receipts"])!=2:raise ValueError("unknown lesson inventory drift")
+    elif expected_candidate_mode=="source_replay_one":
+        first=d["source_inventory"][0]
+        if d["U_lessons"] or len(d["pair_receipts"])!=1 or d["source_replay_lesson"]!={"key":first["key"],"source_record_sha256":first["source_record_sha256"]}:
+            raise ValueError("source replay inventory drift")
+    else:raise ValueError("unsupported candidate lesson policy")
     order=tuple(r["key"] for r in d["source_inventory"])
     expected={r["key"]:r["source_record_sha256"] for r in d["source_inventory"]}
     rows={}

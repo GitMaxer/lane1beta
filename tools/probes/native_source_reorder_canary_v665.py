@@ -27,9 +27,9 @@ from tools.probes.deep_research.native_source_reject_priority import source_prio
 from tools.probes.deep_research.native_source_stream_receipt_contract import ReceiptQualifiedSourceStream
 
 
-def run(seed,assets,out,*,early_stop=False,fresh_source=False):
+def run(seed,assets,out,*,early_stop=False,fresh_source=False,source_replay=False):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
-    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,early_stop_experiment=early_stop,fresh_source=fresh_source)
+    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,early_stop_experiment=early_stop,fresh_source=fresh_source,candidate_mode="source_replay_one" if source_replay else "unknown_two")
     def save():out.write_text(json.dumps(state,indent=2)+"\n")
     save()
     with tempfile.TemporaryDirectory(prefix="v665-source-order-") as tmp:
@@ -67,8 +67,15 @@ def run(seed,assets,out,*,early_stop=False,fresh_source=False):
             learn(False);check_vocab(core,ids)
             loop.representation_updates_enabled=False;loop.mesh_synapse_updates_enabled=False;loop.projector_updates_enabled=True
             # Encode all prospective teacher material before taking any owner pin.
-            pairs=[TokenizedDialogPair("research:refusal_input_lesson",core.encode_text(p),core.encode_text(REFUSAL)) for p in U_TRAIN[:2]]
-            state["U_lessons"]=list(U_TRAIN[:2]);state["capture"]={}
+            if source_replay:
+                f=mapping[order[0]]
+                pairs=[TokenizedDialogPair("IUPAC:replay",core.encode_text(f.prompt),core.encode_text(f.answer))]
+                state["source_replay_lesson"]=dict(key=order[0],source_record_sha256=f.digest())
+                state["U_lessons"]=[]
+            else:
+                pairs=[TokenizedDialogPair("research:refusal_input_lesson",core.encode_text(p),core.encode_text(REFUSAL)) for p in U_TRAIN[:2]]
+                state["U_lessons"]=list(U_TRAIN[:2])
+            state["capture"]={}
             def pins():
                 return dict(owner=digest(core),weights=weight_pins(core),source=memory_pin(core))
             def capture(label,keys):
@@ -185,5 +192,5 @@ def run(seed,assets,out,*,early_stop=False,fresh_source=False):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--seed",type=int,default=6651)
-    p.add_argument("--early-stop",action="store_true");p.add_argument("--fresh-source",action="store_true");a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,early_stop=a.early_stop,fresh_source=a.fresh_source)
+    p.add_argument("--early-stop",action="store_true");p.add_argument("--fresh-source",action="store_true");p.add_argument("--source-replay",action="store_true");a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,early_stop=a.early_stop,fresh_source=a.fresh_source,source_replay=a.source_replay)
 if __name__=="__main__":main()

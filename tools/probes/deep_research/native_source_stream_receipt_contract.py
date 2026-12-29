@@ -31,11 +31,16 @@ def qualified_prompt(receipt):
     Position/target mismatch or non-training receipt is invalid; it is not an
     observed eventless position. No score threshold is applied here.
     """
+    required={"split","key","family","source_record_sha256","query_mode","expected_ids","positions"}
+    if not isinstance(receipt,dict) or not required<=receipt.keys():
+        raise ValueError("incomplete source prompt receipt metadata")
     if receipt["split"] != "train":
         raise ValueError("non-training source receipt")
     key, family, source, mode = (receipt[k] for k in ("key", "family", "source_record_sha256", "query_mode"))
     if not all(type(v) is str and v for v in (key, family, source, mode)) or _SHA256.fullmatch(source) is None:
         raise ValueError("invalid source prompt identity")
+    if not isinstance(receipt["expected_ids"],(tuple,list)) or not isinstance(receipt["positions"],(tuple,list)):
+        raise ValueError("invalid source position/target inventory")
     ids = tuple(receipt["expected_ids"])
     if not ids or any(type(i) is not int or i < 0 for i in ids):
         raise ValueError("invalid expected source token inventory")
@@ -44,6 +49,8 @@ def qualified_prompt(receipt):
         raise ValueError("incomplete source position inventory")
     rows = []
     for i, (target, pos) in enumerate(zip(ids, positions, strict=True)):
+        if not isinstance(pos,dict) or not {"position","target","eventful"}<=pos.keys():
+            raise ValueError("incomplete source position receipt")
         if type(pos["position"]) is not int or pos["position"] != i or type(pos["target"]) is not int or pos["target"] != target:
             raise ValueError("source position/target drift")
         if type(pos["eventful"]) is not bool:
