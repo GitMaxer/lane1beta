@@ -270,3 +270,17 @@ prior credit, persistence shrinkage and fast evidence-triggered veto.
 Frozen RFC18 banks and exact endpoint-journal replay; actual common
 UKC source/occurrence bridge, not native trace authority. Independent
 normal and abrupt-shock controls retain negative evidence. Opt-in only.
+
+### RFC20 — source-qualified positional semantic operators
+[RFC20](RFC20.md) · [prospective protocol and deviations](RFC20_PREREGISTRATION.md)
+Learns a norm-preserving factorization of action and hop position from
+paired evidence, with indexed vs shared-power hypothesis selection.
+Blue archived projections + constructed labels; detached candidate only.
+Actual UKC source-only capture bridge in
+`../knowledge_core_unification/operator_position/`.
+
+### RFC21 — native trajectory-grounded semantic operator plasticity
+[Research implementation](../knowledge_core_unification/native_trajectory/README.md)
+Strict pinned native archive frame ingestion and detached source-conditioned
+physical residual learning, independent wrapper/entity hold and protected
+shadow updates; no native authority. Dedicated RFC21 raw archive CI job.
