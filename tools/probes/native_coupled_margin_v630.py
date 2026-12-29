@@ -23,7 +23,7 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None):
     learn(False)
     loop=core.spiking_language_loop
     old_flags=(loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled)
@@ -34,7 +34,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     prompts=tuple(f.prompt for _,f in canonical)
     forms=("For element {n}, provide the chemical symbol.","Give the symbol of the chemical element with atomic number {n}.")
     extra=[(key+"-wide-"+str(i),replace(f,prompt=form.format(n=f.key[0]))) for key,f in canonical for i,form in enumerate(forms)]
-    u_train,u_held=refusal_inventory(fresh)
+    u_train,u_held=refusal_inventory(fresh) if refusal_sets is None else refusal_sets
     held={tuple(core.encode_text(c.prompt)) for c in Aheld+Bheld+u_held}
     all_train={tuple(core.encode_text(p)) for p in [f.prompt for _,f in list(train_A)+extra]+[f.prompt for f in Bfacts]+list(u_train)}
     if held&all_train:raise RuntimeError("training/heldout overlap")

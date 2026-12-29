@@ -1,0 +1,7 @@
+# V635 — independent source/seed causal replication
+
+**Status: native pilot running, no result yet.** Same V633 fixed-W original/guarded/original-repeat study, same slab teacher protocol and same six reserve forms (new B identities, not new form families). Independent seed 6297: no prior native A acquisition/teacher run in cycle (prior input-only audit only). If original A gate fails, record failure; optional predeclared fallback 6301, then 6291 if needed. No relaxation of A gate.
+
+New B facts verified from [IUPAC periodic table dated 1 May 2013](https://list.iupac.org/reports/periodic_table/IUPAC_Periodic_Table-1May13.pdf) and IUPAC [Principles of Chemical Nomenclature, table 2.2](https://publications.iupac.org/publications/books/principles/principles_of_nomenclature.pdf#page=14): 19 K, 21 Sc, 23 V, 31 Ga, 32 Ge, 33 As. Disjoint from old A items, previous V627/V629 B inventories, six unknown U train and six unknown U heldout identities. Ambiguous U pairs use actual new B sources; no unknown item is taught as a known fact. Verify planned stimulus/response inventory and actual native ordered teaching receipts. Reserve answers used only for evaluation. Same input-only A calibration and one-marker guarded locator from V633; no broader V634 cover due adversarial negative tradeoff.
+
+Test inventory 1 passed; native results to be appended with source/weight pin and original-repeat parity, actual free answers and A/B/U denominators. No release or main change. See [V633](../native_role_crossover_v633/README.md).
