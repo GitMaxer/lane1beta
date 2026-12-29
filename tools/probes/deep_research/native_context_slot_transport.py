@@ -92,3 +92,15 @@ def shadow_context_veto(prompt,model,decode,exact_position):
         marker=r'(?<!\w)'+r'\s+'.join(re.escape(t) for t in terms)+r'(?!\w)'
         spans.update((m.start(),m.end()) for m in re.finditer(marker,prompt,flags=re.IGNORECASE))
     return dict(shadow_matches=len(spans),veto=exact_position is not None and len(spans)>1,accepted=exact_position is not None and len(spans)<=1)
+
+
+def shadow_bpe_context_veto(prompt,model,encode,decode,exact_position):
+    """Detached proposed veto on actual lowercased BPE context, not bare words.
+
+    Never rewrites physical prompt or promotes shadow-only matches. The
+    shadow can only remove an already unique exact transport when it finds
+    multiple qualified contexts. Not part of V673's frozen native protocol.
+    """
+    ids=encode(prompt.casefold());_,status,count=locate(ids,model,decode)
+    veto=exact_position is not None and status=='ambiguous'
+    return dict(shadow_status=status,shadow_matches=count,veto=veto,accepted=exact_position is not None and not veto)

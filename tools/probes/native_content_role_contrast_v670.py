@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fresh source/seed actual contrasted local teacher wave and guarded pair competition."""
 from __future__ import annotations
-import argparse,json,random,shutil,sys,tempfile,time
+import argparse,contextlib,json,random,shutil,sys,tempfile,time
 from dataclasses import asdict,replace
 from datetime import date
 from pathlib import Path
@@ -48,7 +48,7 @@ def inventory():
 
 def run(seed,assets,out,*,study=None):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic()
-    facts,alternate,cases,lessons=inventory();state=dict(seed=seed,status='in_progress',release_permitted=False,source_url=SOURCE,declared_cases={g:[asdict(c) for c in v] for g,v in cases.items()},lessons=lessons,heldout_used=False,capture={},arms={})
+    facts,alternate,cases,lessons=(study.inventory() if study is not None and hasattr(study,"inventory") else inventory());state=dict(seed=seed,status='in_progress',release_permitted=False,source_url=SOURCE,declared_cases={g:[asdict(c) for c in v] for g,v in cases.items()},lessons=lessons,heldout_used=False,capture={},arms={})
     def save():out.write_text(json.dumps(state,indent=2)+'\n')
     save()
     with tempfile.TemporaryDirectory(prefix='v670-content-role-') as tmp:
@@ -101,8 +101,10 @@ def run(seed,assets,out,*,study=None):
                 core.load_runtime_state(snapshot,remove_missing_attributes=True)
                 if pins()!=root_pin or data_sha256(snapshot)!=root_sha:raise RuntimeError('root drift')
                 learn(True);tick=core.chemistry.tick
-                with scoped_credit(loop,core.eos_token_id,X,Y,mode) as receipts:
-                    wave=core.train_wave_with_neuromodulator_reward(pairs[seq],training_modules=['spiking'],query_preparation_mode='phase',mesh_recovery_extra_windows=recovery)
+                manager=study.training_scope(core,label,state,save) if study is not None and hasattr(study,"training_scope") else contextlib.nullcontext()
+                with manager:
+                    with scoped_credit(loop,core.eos_token_id,X,Y,mode) as receipts:
+                        wave=core.train_wave_with_neuromodulator_reward(pairs[seq],training_modules=['spiking'],query_preparation_mode='phase',mesh_recovery_extra_windows=recovery)
                 delta=core.chemistry.tick-tick;learn(False);p=pins()
                 if p['source']!=root_pin['source'] or sum(r['native_updated'] for r in receipts)!=wave['spiking_token_updates']:raise RuntimeError('source or local receipt changed')
                 actual=[r['local'] for r in receipts if r['local'] is not None];XX=torch.tensor([r['feature'] for r in actual],dtype=X.dtype);YY=tuple(r['target'] for r in actual)

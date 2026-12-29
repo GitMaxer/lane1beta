@@ -40,3 +40,12 @@ def test_shadow_veto_never_promotes_and_has_word_boundaries():
     assert shadow_context_veto('Element 42? atomic number 17?',m,dec,4)['veto']
     assert not shadow_context_veto('elementary request, atomic number 17?',m,dec,4)['veto']
     assert not shadow_context_veto('Element 42?',m,dec,None)['accepted']
+
+
+def test_shadow_bpe_veto_uses_complete_context_not_bare_word():
+    from tools.probes.deep_research.native_context_slot_transport import ContextSlotMap,shadow_bpe_context_veto
+    m=ContextSlotMap(0,(((1,),(3,)),((2,4),(3,))),(('Zs','Nd'),))
+    labels={1:' element',2:' atomic',4:' number',3:'?',9:' 53',8:' with'};dec=labels.__getitem__
+    assert shadow_bpe_context_veto('Element 53? Atomic number 53?',m,lambda _: [1,9,3,2,4,9,3],dec,5)['veto']
+    assert not shadow_bpe_context_veto('element with atomic number 53?',m,lambda _: [1,8,2,4,9,3],dec,4)['veto']
+    assert not shadow_bpe_context_veto('Atomic number 53?',m,lambda _: [2,4,9,3],dec,None)['accepted']

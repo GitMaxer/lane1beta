@@ -33,17 +33,31 @@ def make_model(core):
 
 
 @contextlib.contextmanager
-def scoped_transport(core,model,enabled):
+def scoped_transport(core,model,enabled,*,inventory=None,cue_enabled=False,shadow=False):
     original=qp.prepare_ordered_residual_input;old_phase=qp.phase_innovations;records=[]
     def prepare(owner,prompt,native,*,token_ids=None,phase=None,event_aligned=False):
         if owner is not core:raise RuntimeError('foreign owner')
         if phase is None:return original(owner,prompt,native,token_ids=token_ids,phase=phase,event_aligned=event_aligned)
         if event_aligned or set(phase)!={'center','rms'} or getattr(core,'voice_detail_basis',None) is not None:raise RuntimeError('unqualified phase or detail path')
-        ids=list(token_ids if token_ids is not None else owner.encode_text(prompt));j,status,count=locate(ids,model,lambda t:owner.decode_tokens([int(t)]));entry=dict(prompt=prompt,prompt_ids=ids,enabled=enabled,status=status,match_count=count,resolved_position=j,reference_slot=model.reference_slot,actual_token=(ids[j] if j is not None else None))
+        ids=list(token_ids if token_ids is not None else owner.encode_text(prompt));j,status,count=locate(ids,model,lambda t:owner.decode_tokens([int(t)]))
+        veto=None
+        if shadow:
+            from tools.probes.deep_research.native_context_slot_transport import shadow_context_veto
+            veto=shadow_context_veto(prompt,model,lambda t:owner.decode_tokens([int(t)]),j)
+            if veto['veto']:j=None;status='shadow_veto'
+        entry=dict(prompt=prompt,prompt_ids=ids,enabled=enabled,status=status,match_count=count,resolved_position=j,reference_slot=model.reference_slot,actual_token=(ids[j] if j is not None else None))
+        if veto is not None:entry['shadow']=veto
         def aligned(values,state):
             stock,shift=old_phase(values,state);mapped=model.reference_slot+shift;new,changed=transport_residual(values,state,model,j,stock,shift) if enabled else (stock,False)
             if len(values)!=len(ids):raise RuntimeError('hidden input transport detected')
             entry.update(stock_shift=int(shift),stock_position=int(mapped),stock_token=(ids[mapped] if 0<=mapped<len(ids) else None),changed=changed,stock_residual_sha256=data_sha256(torch.as_tensor(stock)),actual_residual_sha256=data_sha256(torch.as_tensor(new)))
+            if inventory is not None:
+                from tools.probes.deep_research.native_evidence_phase import inject_evidence,evidence_cue
+                support=inventory.observe_role(values,j,local_status=status)
+                admitted=bool(cue_enabled and support['status'] in ('unobserved','conflicting'))
+                before=data_sha256(torch.as_tensor(new));new,shift=inject_evidence(new,shift,state,model.reference_slot,admitted=admitted)
+                site,vector=evidence_cue(state,model.reference_slot)
+                entry.update(source_support=support,cue_enabled=cue_enabled,cue_admitted=admitted,cue_site=site,cue_vector_sha256=data_sha256(torch.from_numpy(vector)),aligned_residual_sha256=before,actual_residual_with_cue_sha256=data_sha256(torch.as_tensor(new)))
             # Keep original shift for downstream detail timing; this fixture has no detail basis.
             return new,shift
         qp.phase_innovations=aligned
