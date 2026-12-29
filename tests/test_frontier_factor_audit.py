@@ -1,4 +1,8 @@
 """Small synthetic contracts only. No test fixture is native evidence."""
+import csv
+import json
+import tempfile
+from pathlib import Path
 import unittest
 
 from tools.probes.frontier_factor_audit import (
@@ -6,6 +10,7 @@ from tools.probes.frontier_factor_audit import (
     audit, combine, parse)
 from tools.probes.frontier_factor_geometry import axis, decomposition, parity_counts, profile, unpack
 from tools.probes.frontier_factor_panel import angular
+from tools.probes.frontier_factor_tables import ledger, order_ledger
 from tools.probes.frontier_geometry_audit import A_KEYS
 
 
@@ -126,6 +131,23 @@ class AuditTests(unittest.TestCase):
         self.assertTrue(r["checks"]["preserves"])
         self.assertEqual(r["arms"]["factor"]["red"]["total"], 6)
         self.assertEqual(r["arms"]["factor"]["primary"]["total"], 36)
+
+    def test_ledgers(self):
+        rows = synthetic()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"test.csv"
+            ledger(rows, path)
+            with path.open(encoding="utf-8") as f:
+                records = list(csv.DictReader(f))
+            self.assertEqual(len(records), 264)
+            self.assertEqual(json.loads(records[-1]["ca3_json"]), [1])
+            self.assertEqual(json.loads(records[-1]["output_json"]), "synthetic")
+            order_ledger([rows]*4, path)
+            with path.open(encoding="utf-8") as f:
+                orders = list(csv.DictReader(f))
+            self.assertEqual(len(orders), 96)
+            self.assertTrue(all(r["ca3_change"] == "identical" for r in orders))
+            self.assertTrue(all(r["decision_change"] == "False" for r in orders))
 
     def test_bad_receipts(self):
         for key, value in (("query_norm", 1.01), ("eventful", False), ("exact", False),

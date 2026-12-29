@@ -4,10 +4,11 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import itertools
 from pathlib import Path
 
 from tools.probes.frontier_factor_audit import audit, combine, parse
-from tools.probes.frontier_factor_panel import ARMS, FAMILIES, SEEDS, SLOTS, LAYERS
+from tools.probes.frontier_factor_panel import ARMS, EDGES, FAMILIES, SEEDS, SLOTS, LAYERS
 
 
 def ledger(rows, path):
@@ -15,7 +16,7 @@ def ledger(rows, path):
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow("stage phase arm case target_id output_json decisions_json exact_eos "
                         "ticks eventless first_event rank margin selected_row route poles "
-                        "residual event_budget delivered".split())
+                        "residual event_budget delivered ca3_json".split())
         for r in rows:
             if r["stage"] not in ("A", "case"):
                 continue
@@ -28,7 +29,32 @@ def ledger(rows, path):
                              r["ticks"], r["eventless"], r.get("eventful"), rank.get("rank"),
                              rank.get("margin"), info.get("selected_row"), info.get("status"),
                              r.get("poles"), r.get("residual"), info.get("budget"),
-                             info.get("delivered")])
+                             info.get("delivered"), json.dumps(r["ca3"]) if "ca3" in r else ""])
+
+
+def order_ledger(logs, path):
+    """Descriptive follow-up only. Preserve reordering pairs, including failures."""
+    with path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow("seed arm family focus ca3_change base_ca3_json para_ca3_json "
+                        "decision_change both_exact identity value prepared_query decoder_query "
+                        "presented_mesh_input l5 decoder_read".split())
+        for seed, rows in zip(SEEDS, logs, strict=True):
+            cases = {(r["arm"], r["key"]): r for r in rows if r["stage"] == "case"}
+            geo = {(r["arm"], r["group"]): r["layers"] for r in rows if r["stage"] == "geometry"}
+            for arm, group, i in itertools.product(("bound", "factor"), FAMILIES[:6], (0, 1)):
+                a, b = [cases[arm, f"{group}.{v}.{i}"] for v in ("base", "para")]
+                if a["ca3"] == b["ca3"]:
+                    change = "identical"
+                elif sorted(a["ca3"]) == sorted(b["ca3"]):
+                    change = "order"
+                else:
+                    change = "membership"
+                distances = {k: v[EDGES.index((i, i+4))] for k, v in geo[arm, group].items()}
+                writer.writerow([seed, arm, group, i, change, json.dumps(a["ca3"]), json.dumps(b["ca3"]),
+                                 a["decisions"] != b["decisions"], a["exact"] and b["exact"],
+                                 distances.get("identity"), distances.get("value"),
+                                 *[distances[k] for k in LAYERS[1:]]])
 
 
 def table(out, columns, rows):
@@ -145,4 +171,5 @@ if __name__ == "__main__":
     args.out.mkdir(parents=True, exist_ok=True)
     for seed, rows in zip(SEEDS, logs, strict=True):
         ledger(rows, args.out/f"decisions-{seed}.csv")
+    order_ledger(logs, args.out/"reorders.csv")
     (args.out/"MEASUREMENTS.md").write_text(render(result), encoding="utf-8")

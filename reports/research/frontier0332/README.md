@@ -1,5 +1,9 @@
 # Frontier 03.3.2 · Identity–Attribute Factorization
 
+[Results and decision](RESULTS.md) · [Measured panels and free responses](MEASUREMENTS.md)
+· [Methods and reproduction](METHODS.md) · [Clause-order comparison](reorders.csv)
+· [Original protocol](https://github.com/GitMaxer/lane1beta/blob/75446e485f037439be80b721b306da327bf6a045/reports/research/frontier0332/README.md)
+
 ## Locked design
 
 Research only, stacked on 03.3.1 at 5f1a1c458986f88839b5c3687e11504782d3a3d0.
