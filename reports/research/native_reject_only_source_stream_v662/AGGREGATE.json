@@ -1,0 +1,79 @@
+{
+  "seed-6501": {
+    "seed": 6501,
+    "actual_receipts": true,
+    "independent_native_early_stop_run": false,
+    "candidates": {
+      "full": {
+        "outcome": {
+          "status": "rejected",
+          "admitted": false,
+          "protected": 60,
+          "observed_prompts": 8,
+          "censored_prompts": 22,
+          "witness": {
+            "prompt": "A-current-118-1",
+            "prompt_index": 7,
+            "lost": [
+              {
+                "key": [
+                  "A-current-118-1",
+                  0,
+                  25686
+                ],
+                "reason": "nonpositive"
+              }
+            ]
+          },
+          "complete_source_inventory": false
+        },
+        "actual_capture_ticks": 405,
+        "counterfactual_capture_ticks": 110,
+        "full_gate_admitted": false
+      },
+      "first_half": {
+        "outcome": {
+          "status": "admitted",
+          "admitted": true,
+          "protected": 60,
+          "observed_prompts": 30,
+          "censored_prompts": 0,
+          "witness": null,
+          "complete_source_inventory": true
+        },
+        "actual_capture_ticks": 405,
+        "counterfactual_capture_ticks": 405,
+        "full_gate_admitted": true
+      },
+      "second_half": {
+        "outcome": {
+          "status": "rejected",
+          "admitted": false,
+          "protected": 63,
+          "observed_prompts": 25,
+          "censored_prompts": 5,
+          "witness": {
+            "prompt": "B-current-27",
+            "prompt_index": 24,
+            "lost": [
+              {
+                "key": [
+                  "B-current-27",
+                  0,
+                  1766
+                ],
+                "reason": "nonpositive"
+              }
+            ]
+          },
+          "complete_source_inventory": false
+        },
+        "actual_capture_ticks": 423,
+        "counterfactual_capture_ticks": 355,
+        "full_gate_admitted": false
+      }
+    },
+    "full": 1233,
+    "hypothetical": 870
+  }
+}

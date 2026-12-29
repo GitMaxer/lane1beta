@@ -42,7 +42,7 @@ def verify(path):
     for stage in ("B4","mixed_scope"):
         x=r[stage];y=prior[stage]
         out["V652_parity"][stage]=dict(W=x["final_W_sha256"]==y["final_W_sha256"],original=equal_report(x["result"],y["result"]),
-            scoped=equal_report(x["role_crossover"]["guarded"],y["role_crossover"]["guarded"]),native_credit=x["local_receipts"]==y["local_receipts"],replay=x["replay"])
+            scoped=equal_report(x["role_crossover"]["guarded"],y["role_crossover"]["guarded"]),native_credit=x["local_receipts"]==y["local_receipts"],replay=x["replay"]==y["replay"])
         if stage=="mixed_scope":out["V652_parity"][stage]["coordination_baseline"]=equal_report(c["off"],y["coordination_crossover"]["on"])
     if not all(all(x.values()) for x in out["V652_parity"].values()):raise ValueError("V652 fixed-W baseline parity failure")
     controls=("plain_but","double_negative","negative_and")

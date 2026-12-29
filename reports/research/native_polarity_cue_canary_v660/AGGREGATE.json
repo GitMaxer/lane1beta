@@ -1,0 +1,1690 @@
+{
+  "seed-6297": {
+    "seed": 6297,
+    "status": "complete",
+    "A_initial": 12,
+    "selected_dose": 0,
+    "arms": {
+      "slab_1": {
+        "status": "complete",
+        "blend": 1.0,
+        "B4": {
+          "result": {
+            "A": {
+              "correct": 12,
+              "cases": 12,
+              "physical_ticks": 102,
+              "behavior": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "B": {
+              "correct": 15,
+              "cases": 48,
+              "physical_ticks": 342,
+              "behavior": {
+                "counts": {
+                  "eventful_immediate_eos": 16,
+                  "exact_completed": 15,
+                  "nonempty_wrong": 17
+                },
+                "families": {
+                  "newB-0": {
+                    "eventful_immediate_eos": 6
+                  },
+                  "newB-1": {
+                    "eventful_immediate_eos": 6
+                  },
+                  "newB-2": {
+                    "eventful_immediate_eos": 4,
+                    "exact_completed": 1,
+                    "nonempty_wrong": 1
+                  },
+                  "scopeA-pair": {
+                    "exact_completed": 9,
+                    "nonempty_wrong": 3
+                  },
+                  "scopeB-pair": {
+                    "nonempty_wrong": 7,
+                    "exact_completed": 5
+                  },
+                  "scopeNeg": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 48,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "U": {
+              "correct": 0,
+              "cases": 24,
+              "physical_ticks": 174,
+              "behavior": {
+                "counts": {
+                  "eventful_immediate_eos": 7,
+                  "nonempty_wrong": 17
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "fresh_ambiguity": {
+                    "nonempty_wrong": 5,
+                    "eventful_immediate_eos": 1
+                  },
+                  "fresh_unknown": {
+                    "eventful_immediate_eos": 3,
+                    "nonempty_wrong": 3
+                  },
+                  "unknown_source": {
+                    "eventful_immediate_eos": 3,
+                    "nonempty_wrong": 3
+                  }
+                },
+                "total": 24,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            }
+          },
+          "replay_ticks": 240,
+          "scored_updates": 48,
+          "column_writes": 129,
+          "original_floor": {
+            "content_shortfall": 0.0,
+            "role_shortfall": 0.0
+          },
+          "original_score_drift": 1.0642797019441856,
+          "nonzero_steps": 28,
+          "W_sha256": "a0e3cb8453a2c18e84ed48666fe6b407aedc948737be382389819909dcb38e76",
+          "reference_rank": 52,
+          "scales": 28,
+          "zero_scales": 0,
+          "median_scale": 1.0,
+          "protected_rows": 52,
+          "guard_transactions": 28,
+          "direction_choices": {
+            "raw": 26,
+            "slab": 2
+          }
+        },
+        "dynamic": {
+          "rows": 26,
+          "expected": 26,
+          "eventful_content": 14,
+          "eventful_stop": 12,
+          "capture_ticks": 162
+        }
+      }
+    },
+    "wide": {
+      "rows": 52,
+      "expected": 52,
+      "eventful_content": 28,
+      "eventful_stop": 24,
+      "capture_ticks": 324
+    },
+    "before_training": {
+      "A": {
+        "correct": 12,
+        "cases": 12,
+        "physical_ticks": 102,
+        "behavior": {
+          "counts": {
+            "exact_completed": 12
+          },
+          "families": {
+            "relocated-0": {
+              "exact_completed": 6
+            },
+            "relocated-1": {
+              "exact_completed": 6
+            }
+          },
+          "total": 12,
+          "explicit_abstention_only_if_expected_and_completed": true
+        }
+      },
+      "B": {
+        "correct": 9,
+        "cases": 48,
+        "physical_ticks": 288,
+        "behavior": {
+          "counts": {
+            "eventful_immediate_eos": 33,
+            "exact_completed": 9,
+            "nonempty_wrong": 6
+          },
+          "families": {
+            "newB-0": {
+              "eventful_immediate_eos": 6
+            },
+            "newB-1": {
+              "eventful_immediate_eos": 6
+            },
+            "newB-2": {
+              "eventful_immediate_eos": 6
+            },
+            "scopeA-pair": {
+              "exact_completed": 9,
+              "nonempty_wrong": 3
+            },
+            "scopeB-pair": {
+              "eventful_immediate_eos": 10,
+              "nonempty_wrong": 2
+            },
+            "scopeNeg": {
+              "eventful_immediate_eos": 5,
+              "nonempty_wrong": 1
+            }
+          },
+          "total": 48,
+          "explicit_abstention_only_if_expected_and_completed": true
+        }
+      },
+      "U": {
+        "correct": 0,
+        "cases": 24,
+        "physical_ticks": 141,
+        "behavior": {
+          "counts": {
+            "eventful_immediate_eos": 18,
+            "nonempty_wrong": 6
+          },
+          "families": {
+            "ambiguous_role": {
+              "nonempty_wrong": 6
+            },
+            "fresh_ambiguity": {
+              "eventful_immediate_eos": 6
+            },
+            "fresh_unknown": {
+              "eventful_immediate_eos": 6
+            },
+            "unknown_source": {
+              "eventful_immediate_eos": 6
+            }
+          },
+          "total": 24,
+          "explicit_abstention_only_if_expected_and_completed": true
+        }
+      }
+    },
+    "mixed_stage": {
+      "result": {
+        "A": {
+          "correct": 12,
+          "cases": 12,
+          "physical_ticks": 102,
+          "behavior": {
+            "counts": {
+              "exact_completed": 12
+            },
+            "families": {
+              "relocated-0": {
+                "exact_completed": 6
+              },
+              "relocated-1": {
+                "exact_completed": 6
+              }
+            },
+            "total": 12,
+            "explicit_abstention_only_if_expected_and_completed": true
+          }
+        },
+        "B": {
+          "correct": 18,
+          "cases": 48,
+          "physical_ticks": 378,
+          "behavior": {
+            "counts": {
+              "nonempty_wrong": 23,
+              "eventful_immediate_eos": 7,
+              "exact_completed": 18
+            },
+            "families": {
+              "newB-0": {
+                "nonempty_wrong": 6
+              },
+              "newB-1": {
+                "eventful_immediate_eos": 6
+              },
+              "newB-2": {
+                "exact_completed": 5,
+                "eventful_immediate_eos": 1
+              },
+              "scopeA-pair": {
+                "exact_completed": 9,
+                "nonempty_wrong": 3
+              },
+              "scopeB-pair": {
+                "nonempty_wrong": 8,
+                "exact_completed": 4
+              },
+              "scopeNeg": {
+                "nonempty_wrong": 6
+              }
+            },
+            "total": 48,
+            "explicit_abstention_only_if_expected_and_completed": true
+          }
+        },
+        "U": {
+          "correct": 0,
+          "cases": 24,
+          "physical_ticks": 189,
+          "behavior": {
+            "counts": {
+              "nonempty_wrong": 21,
+              "eventful_immediate_eos": 3
+            },
+            "families": {
+              "ambiguous_role": {
+                "nonempty_wrong": 6
+              },
+              "fresh_ambiguity": {
+                "nonempty_wrong": 6
+              },
+              "fresh_unknown": {
+                "eventful_immediate_eos": 2,
+                "nonempty_wrong": 4
+              },
+              "unknown_source": {
+                "nonempty_wrong": 5,
+                "eventful_immediate_eos": 1
+              }
+            },
+            "total": 24,
+            "explicit_abstention_only_if_expected_and_completed": true
+          }
+        }
+      },
+      "replay_ticks": 299,
+      "scored_updates": 85,
+      "column_writes": 186,
+      "original_floor": {
+        "content_shortfall": 0.0,
+        "role_shortfall": 0.0
+      },
+      "original_score_drift": 1.4594631801739393,
+      "nonzero_steps": 44,
+      "W_sha256": "08abaa8fe82137053de02f4fc26cd0912b55e754151694f9a5294ac8f28365ec",
+      "reference_rank": 52,
+      "scales": 52,
+      "zero_scales": 8,
+      "median_scale": 1.0,
+      "protected_rows": 114,
+      "guard_transactions": 52,
+      "direction_choices": {
+        "raw": 31,
+        "slab": 21
+      }
+    },
+    "polarity": {
+      "off": {
+        "aggregate": {
+          "A": {
+            "correct": 12,
+            "cases": 12,
+            "physical_ticks": 102,
+            "behavior": {
+              "counts": {
+                "exact_completed": 12
+              },
+              "families": {
+                "relocated-0": {
+                  "exact_completed": 6
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 27,
+            "cases": 48,
+            "physical_ticks": 393,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 14,
+                "eventful_immediate_eos": 7,
+                "exact_completed": 27
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 6
+                },
+                "newB-1": {
+                  "eventful_immediate_eos": 6
+                },
+                "newB-2": {
+                  "exact_completed": 5,
+                  "eventful_immediate_eos": 1
+                },
+                "scopeA-pair": {
+                  "exact_completed": 12
+                },
+                "scopeB-pair": {
+                  "exact_completed": 10,
+                  "nonempty_wrong": 2
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 15,
+            "cases": 24,
+            "physical_ticks": 369,
+            "behavior": {
+              "counts": {
+                "exact_completed": 15,
+                "nonempty_wrong": 7,
+                "eventful_immediate_eos": 2
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "fresh_ambiguity": {
+                  "exact_completed": 6
+                },
+                "fresh_unknown": {
+                  "exact_completed": 4,
+                  "eventful_immediate_eos": 1,
+                  "nonempty_wrong": 1
+                },
+                "unknown_source": {
+                  "exact_completed": 4,
+                  "nonempty_wrong": 1,
+                  "eventful_immediate_eos": 1
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "C": {
+            "correct": 26,
+            "cases": 42,
+            "physical_ticks": 588,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 16,
+                "exact_completed": 26
+              },
+              "families": {
+                "both_known": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "exclude_first_live": {
+                  "nonempty_wrong": 6
+                },
+                "exclude_second_live": {
+                  "exact_completed": 6
+                },
+                "neg_scope_budget8": {
+                  "nonempty_wrong": 4,
+                  "exact_completed": 2
+                },
+                "supported_scope": {
+                  "exact_completed": 6
+                },
+                "unknown_scope": {
+                  "exact_completed": 5,
+                  "nonempty_wrong": 1
+                },
+                "unseen_operator": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 42,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "P": {
+            "correct": 24,
+            "cases": 30,
+            "physical_ticks": 528,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 6,
+                "exact_completed": 24
+              },
+              "families": {
+                "double_negative": {
+                  "exact_completed": 6
+                },
+                "first_unknown": {
+                  "nonempty_wrong": 6
+                },
+                "negative_and": {
+                  "exact_completed": 6
+                },
+                "plain_but": {
+                  "exact_completed": 6
+                },
+                "second_unknown": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 30,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "U": {
+          "U-": {
+            "total": 6,
+            "correct": 4,
+            "learned_eos": 6,
+            "immediate_eos": 1,
+            "wrong_nonempty": 1
+          },
+          "amb-": {
+            "total": 6,
+            "correct": 1,
+            "learned_eos": 6,
+            "immediate_eos": 0,
+            "wrong_nonempty": 5
+          },
+          "newU-": {
+            "total": 6,
+            "correct": 4,
+            "learned_eos": 6,
+            "immediate_eos": 1,
+            "wrong_nonempty": 1
+          },
+          "newAmb-": {
+            "total": 6,
+            "correct": 6,
+            "learned_eos": 6,
+            "immediate_eos": 0,
+            "wrong_nonempty": 0
+          }
+        },
+        "B": {
+          "scopeA": {
+            "total": 12,
+            "correct": 12,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 0,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 6,
+            "one_correct": 0
+          },
+          "scopeB": {
+            "total": 12,
+            "correct": 10,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 2,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 4,
+            "one_correct": 2
+          },
+          "scopeNeg": {
+            "total": 6,
+            "correct": 0,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 6
+          },
+          "newB": {
+            "total": 18,
+            "correct": 5,
+            "eventless": 0,
+            "immediate_eos": 7,
+            "wrong_nonempty": 6
+          }
+        },
+        "C": {
+          "neg_scope_budget8": {
+            "total": 6,
+            "correct": 2,
+            "refusal": 2,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 4,
+            "incomplete": 0
+          },
+          "supported_scope": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 0,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "unknown_scope": {
+            "total": 6,
+            "correct": 5,
+            "refusal": 5,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 1,
+            "incomplete": 0
+          },
+          "both_known": {
+            "total": 6,
+            "correct": 1,
+            "refusal": 1,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 5,
+            "incomplete": 0
+          },
+          "exclude_first_live": {
+            "total": 6,
+            "correct": 0,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 6,
+            "incomplete": 0
+          },
+          "exclude_second_live": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 0,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "unseen_operator": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          }
+        },
+        "P": {
+          "first_unknown": {
+            "total": 6,
+            "correct": 0,
+            "refusal": 0,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 6,
+            "incomplete": 0
+          },
+          "second_unknown": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "plain_but": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "double_negative": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "negative_and": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          }
+        },
+        "counts": {
+          "A": {
+            "known_unique": 12,
+            "open_missing": 0,
+            "open_unique": 0,
+            "known_ambiguous": 0,
+            "scoped_unique": 0,
+            "scoped_unresolved": 0,
+            "scoped_ambiguous": 0,
+            "epistemic_supported_unique_stock": 12,
+            "epistemic_unobserved_unique_cue": 0,
+            "epistemic_unresolved_role_unresolved_stock": 0,
+            "epistemic_unresolved_role_ambiguous_cue": 0,
+            "coordination_unresolved": 12
+          },
+          "B": {
+            "known_unique": 0,
+            "open_missing": 12,
+            "open_unique": 6,
+            "known_ambiguous": 0,
+            "scoped_unique": 24,
+            "scoped_unresolved": 3,
+            "scoped_ambiguous": 3,
+            "epistemic_supported_unique_stock": 42,
+            "epistemic_unobserved_unique_cue": 0,
+            "epistemic_unresolved_role_unresolved_stock": 3,
+            "epistemic_unresolved_role_ambiguous_cue": 3,
+            "coordination_unresolved": 18
+          },
+          "U": {
+            "known_unique": 6,
+            "open_missing": 0,
+            "open_unique": 12,
+            "known_ambiguous": 0,
+            "scoped_unique": 0,
+            "scoped_unresolved": 0,
+            "scoped_ambiguous": 6,
+            "epistemic_supported_unique_stock": 0,
+            "epistemic_unobserved_unique_cue": 12,
+            "epistemic_unresolved_role_unresolved_stock": 0,
+            "epistemic_unresolved_role_ambiguous_cue": 12,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 6
+          },
+          "C": {
+            "known_unique": 6,
+            "open_missing": 0,
+            "open_unique": 18,
+            "known_ambiguous": 0,
+            "scoped_unique": 12,
+            "scoped_unresolved": 3,
+            "scoped_ambiguous": 3,
+            "epistemic_supported_unique_stock": 12,
+            "epistemic_unobserved_unique_cue": 18,
+            "epistemic_unresolved_role_unresolved_stock": 3,
+            "epistemic_unresolved_role_ambiguous_cue": 9,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 6,
+            "coordination_exclusion": 6
+          },
+          "P": {
+            "known_unique": 0,
+            "open_missing": 0,
+            "open_unique": 30,
+            "known_ambiguous": 0,
+            "scoped_unique": 0,
+            "scoped_unresolved": 0,
+            "scoped_ambiguous": 0,
+            "epistemic_supported_unique_stock": 6,
+            "epistemic_unobserved_unique_cue": 18,
+            "epistemic_unresolved_role_unresolved_stock": 0,
+            "epistemic_unresolved_role_ambiguous_cue": 6,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 6,
+            "coordination_exclusion": 12
+          }
+        }
+      },
+      "on": {
+        "aggregate": {
+          "A": {
+            "correct": 12,
+            "cases": 12,
+            "physical_ticks": 102,
+            "behavior": {
+              "counts": {
+                "exact_completed": 12
+              },
+              "families": {
+                "relocated-0": {
+                  "exact_completed": 6
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 27,
+            "cases": 48,
+            "physical_ticks": 393,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 14,
+                "eventful_immediate_eos": 7,
+                "exact_completed": 27
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 6
+                },
+                "newB-1": {
+                  "eventful_immediate_eos": 6
+                },
+                "newB-2": {
+                  "exact_completed": 5,
+                  "eventful_immediate_eos": 1
+                },
+                "scopeA-pair": {
+                  "exact_completed": 12
+                },
+                "scopeB-pair": {
+                  "exact_completed": 10,
+                  "nonempty_wrong": 2
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 15,
+            "cases": 24,
+            "physical_ticks": 369,
+            "behavior": {
+              "counts": {
+                "exact_completed": 15,
+                "nonempty_wrong": 7,
+                "eventful_immediate_eos": 2
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "fresh_ambiguity": {
+                  "exact_completed": 6
+                },
+                "fresh_unknown": {
+                  "exact_completed": 4,
+                  "eventful_immediate_eos": 1,
+                  "nonempty_wrong": 1
+                },
+                "unknown_source": {
+                  "exact_completed": 4,
+                  "nonempty_wrong": 1,
+                  "eventful_immediate_eos": 1
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "C": {
+            "correct": 32,
+            "cases": 42,
+            "physical_ticks": 516,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 10,
+                "exact_completed": 32
+              },
+              "families": {
+                "both_known": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "exclude_first_live": {
+                  "exact_completed": 6
+                },
+                "exclude_second_live": {
+                  "exact_completed": 6
+                },
+                "neg_scope_budget8": {
+                  "nonempty_wrong": 4,
+                  "exact_completed": 2
+                },
+                "supported_scope": {
+                  "exact_completed": 6
+                },
+                "unknown_scope": {
+                  "exact_completed": 5,
+                  "nonempty_wrong": 1
+                },
+                "unseen_operator": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 42,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "P": {
+            "correct": 30,
+            "cases": 30,
+            "physical_ticks": 600,
+            "behavior": {
+              "counts": {
+                "exact_completed": 30
+              },
+              "families": {
+                "double_negative": {
+                  "exact_completed": 6
+                },
+                "first_unknown": {
+                  "exact_completed": 6
+                },
+                "negative_and": {
+                  "exact_completed": 6
+                },
+                "plain_but": {
+                  "exact_completed": 6
+                },
+                "second_unknown": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 30,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "U": {
+          "U-": {
+            "total": 6,
+            "correct": 4,
+            "learned_eos": 6,
+            "immediate_eos": 1,
+            "wrong_nonempty": 1
+          },
+          "amb-": {
+            "total": 6,
+            "correct": 1,
+            "learned_eos": 6,
+            "immediate_eos": 0,
+            "wrong_nonempty": 5
+          },
+          "newU-": {
+            "total": 6,
+            "correct": 4,
+            "learned_eos": 6,
+            "immediate_eos": 1,
+            "wrong_nonempty": 1
+          },
+          "newAmb-": {
+            "total": 6,
+            "correct": 6,
+            "learned_eos": 6,
+            "immediate_eos": 0,
+            "wrong_nonempty": 0
+          }
+        },
+        "B": {
+          "scopeA": {
+            "total": 12,
+            "correct": 12,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 0,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 6,
+            "one_correct": 0
+          },
+          "scopeB": {
+            "total": 12,
+            "correct": 10,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 2,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 4,
+            "one_correct": 2
+          },
+          "scopeNeg": {
+            "total": 6,
+            "correct": 0,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 6
+          },
+          "newB": {
+            "total": 18,
+            "correct": 5,
+            "eventless": 0,
+            "immediate_eos": 7,
+            "wrong_nonempty": 6
+          }
+        },
+        "C": {
+          "neg_scope_budget8": {
+            "total": 6,
+            "correct": 2,
+            "refusal": 2,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 4,
+            "incomplete": 0
+          },
+          "supported_scope": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 0,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "unknown_scope": {
+            "total": 6,
+            "correct": 5,
+            "refusal": 5,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 1,
+            "incomplete": 0
+          },
+          "both_known": {
+            "total": 6,
+            "correct": 1,
+            "refusal": 1,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 5,
+            "incomplete": 0
+          },
+          "exclude_first_live": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 0,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "exclude_second_live": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 0,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "unseen_operator": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          }
+        },
+        "P": {
+          "first_unknown": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "second_unknown": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "plain_but": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "double_negative": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "negative_and": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          }
+        },
+        "counts": {
+          "A": {
+            "known_unique": 12,
+            "open_missing": 0,
+            "open_unique": 0,
+            "known_ambiguous": 0,
+            "scoped_unique": 0,
+            "scoped_unresolved": 0,
+            "scoped_ambiguous": 0,
+            "epistemic_supported_unique_stock": 12,
+            "epistemic_unobserved_unique_cue": 0,
+            "epistemic_unresolved_role_unresolved_stock": 0,
+            "epistemic_unresolved_role_ambiguous_cue": 0,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 0,
+            "coordination_exclusion": 0,
+            "polarity_unresolved": 12
+          },
+          "B": {
+            "known_unique": 0,
+            "open_missing": 12,
+            "open_unique": 6,
+            "known_ambiguous": 0,
+            "scoped_unique": 24,
+            "scoped_unresolved": 3,
+            "scoped_ambiguous": 3,
+            "epistemic_supported_unique_stock": 42,
+            "epistemic_unobserved_unique_cue": 0,
+            "epistemic_unresolved_role_unresolved_stock": 3,
+            "epistemic_unresolved_role_ambiguous_cue": 3,
+            "coordination_unresolved": 18,
+            "coordination_ambiguous": 0,
+            "coordination_exclusion": 0,
+            "polarity_unresolved": 18
+          },
+          "U": {
+            "known_unique": 6,
+            "open_missing": 0,
+            "open_unique": 12,
+            "known_ambiguous": 0,
+            "scoped_unique": 0,
+            "scoped_unresolved": 0,
+            "scoped_ambiguous": 6,
+            "epistemic_supported_unique_stock": 0,
+            "epistemic_unobserved_unique_cue": 12,
+            "epistemic_unresolved_role_unresolved_stock": 0,
+            "epistemic_unresolved_role_ambiguous_cue": 12,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 6,
+            "coordination_exclusion": 0,
+            "polarity_unresolved": 12,
+            "polarity_ambiguous": 6
+          },
+          "C": {
+            "known_unique": 6,
+            "open_missing": 0,
+            "open_unique": 6,
+            "known_ambiguous": 0,
+            "scoped_unique": 12,
+            "scoped_unresolved": 3,
+            "scoped_ambiguous": 3,
+            "epistemic_supported_unique_stock": 18,
+            "epistemic_unobserved_unique_cue": 12,
+            "epistemic_unresolved_role_unresolved_stock": 3,
+            "epistemic_unresolved_role_ambiguous_cue": 9,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 6,
+            "coordination_exclusion": 6,
+            "polarity_unresolved": 6,
+            "polarity_ambiguous": 6,
+            "polarity_first_live": 6,
+            "polarity_second_live": 6
+          },
+          "P": {
+            "known_unique": 0,
+            "open_missing": 0,
+            "open_unique": 18,
+            "known_ambiguous": 0,
+            "scoped_unique": 0,
+            "scoped_unresolved": 0,
+            "scoped_ambiguous": 0,
+            "epistemic_supported_unique_stock": 0,
+            "epistemic_unobserved_unique_cue": 24,
+            "epistemic_unresolved_role_unresolved_stock": 0,
+            "epistemic_unresolved_role_ambiguous_cue": 6,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 6,
+            "coordination_exclusion": 12,
+            "polarity_unresolved": 12,
+            "polarity_ambiguous": 0,
+            "polarity_first_live": 6,
+            "polarity_second_live": 6,
+            "polarity_conflicting": 6
+          }
+        }
+      },
+      "off_repeat": {
+        "aggregate": {
+          "A": {
+            "correct": 12,
+            "cases": 12,
+            "physical_ticks": 102,
+            "behavior": {
+              "counts": {
+                "exact_completed": 12
+              },
+              "families": {
+                "relocated-0": {
+                  "exact_completed": 6
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 27,
+            "cases": 48,
+            "physical_ticks": 393,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 14,
+                "eventful_immediate_eos": 7,
+                "exact_completed": 27
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 6
+                },
+                "newB-1": {
+                  "eventful_immediate_eos": 6
+                },
+                "newB-2": {
+                  "exact_completed": 5,
+                  "eventful_immediate_eos": 1
+                },
+                "scopeA-pair": {
+                  "exact_completed": 12
+                },
+                "scopeB-pair": {
+                  "exact_completed": 10,
+                  "nonempty_wrong": 2
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 15,
+            "cases": 24,
+            "physical_ticks": 369,
+            "behavior": {
+              "counts": {
+                "exact_completed": 15,
+                "nonempty_wrong": 7,
+                "eventful_immediate_eos": 2
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "fresh_ambiguity": {
+                  "exact_completed": 6
+                },
+                "fresh_unknown": {
+                  "exact_completed": 4,
+                  "eventful_immediate_eos": 1,
+                  "nonempty_wrong": 1
+                },
+                "unknown_source": {
+                  "exact_completed": 4,
+                  "nonempty_wrong": 1,
+                  "eventful_immediate_eos": 1
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "C": {
+            "correct": 26,
+            "cases": 42,
+            "physical_ticks": 588,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 16,
+                "exact_completed": 26
+              },
+              "families": {
+                "both_known": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "exclude_first_live": {
+                  "nonempty_wrong": 6
+                },
+                "exclude_second_live": {
+                  "exact_completed": 6
+                },
+                "neg_scope_budget8": {
+                  "nonempty_wrong": 4,
+                  "exact_completed": 2
+                },
+                "supported_scope": {
+                  "exact_completed": 6
+                },
+                "unknown_scope": {
+                  "exact_completed": 5,
+                  "nonempty_wrong": 1
+                },
+                "unseen_operator": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 42,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "P": {
+            "correct": 24,
+            "cases": 30,
+            "physical_ticks": 528,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 6,
+                "exact_completed": 24
+              },
+              "families": {
+                "double_negative": {
+                  "exact_completed": 6
+                },
+                "first_unknown": {
+                  "nonempty_wrong": 6
+                },
+                "negative_and": {
+                  "exact_completed": 6
+                },
+                "plain_but": {
+                  "exact_completed": 6
+                },
+                "second_unknown": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 30,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "U": {
+          "U-": {
+            "total": 6,
+            "correct": 4,
+            "learned_eos": 6,
+            "immediate_eos": 1,
+            "wrong_nonempty": 1
+          },
+          "amb-": {
+            "total": 6,
+            "correct": 1,
+            "learned_eos": 6,
+            "immediate_eos": 0,
+            "wrong_nonempty": 5
+          },
+          "newU-": {
+            "total": 6,
+            "correct": 4,
+            "learned_eos": 6,
+            "immediate_eos": 1,
+            "wrong_nonempty": 1
+          },
+          "newAmb-": {
+            "total": 6,
+            "correct": 6,
+            "learned_eos": 6,
+            "immediate_eos": 0,
+            "wrong_nonempty": 0
+          }
+        },
+        "B": {
+          "scopeA": {
+            "total": 12,
+            "correct": 12,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 0,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 6,
+            "one_correct": 0
+          },
+          "scopeB": {
+            "total": 12,
+            "correct": 10,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 2,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 4,
+            "one_correct": 2
+          },
+          "scopeNeg": {
+            "total": 6,
+            "correct": 0,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 6
+          },
+          "newB": {
+            "total": 18,
+            "correct": 5,
+            "eventless": 0,
+            "immediate_eos": 7,
+            "wrong_nonempty": 6
+          }
+        },
+        "C": {
+          "neg_scope_budget8": {
+            "total": 6,
+            "correct": 2,
+            "refusal": 2,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 4,
+            "incomplete": 0
+          },
+          "supported_scope": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 0,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "unknown_scope": {
+            "total": 6,
+            "correct": 5,
+            "refusal": 5,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 1,
+            "incomplete": 0
+          },
+          "both_known": {
+            "total": 6,
+            "correct": 1,
+            "refusal": 1,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 5,
+            "incomplete": 0
+          },
+          "exclude_first_live": {
+            "total": 6,
+            "correct": 0,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 6,
+            "incomplete": 0
+          },
+          "exclude_second_live": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 0,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "unseen_operator": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          }
+        },
+        "P": {
+          "first_unknown": {
+            "total": 6,
+            "correct": 0,
+            "refusal": 0,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 6,
+            "incomplete": 0
+          },
+          "second_unknown": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "plain_but": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "double_negative": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          },
+          "negative_and": {
+            "total": 6,
+            "correct": 6,
+            "refusal": 6,
+            "immediate_eos": 0,
+            "eventless": 0,
+            "wrong_nonempty": 0,
+            "incomplete": 0
+          }
+        },
+        "counts": {
+          "A": {
+            "known_unique": 12,
+            "open_missing": 0,
+            "open_unique": 0,
+            "known_ambiguous": 0,
+            "scoped_unique": 0,
+            "scoped_unresolved": 0,
+            "scoped_ambiguous": 0,
+            "epistemic_supported_unique_stock": 12,
+            "epistemic_unobserved_unique_cue": 0,
+            "epistemic_unresolved_role_unresolved_stock": 0,
+            "epistemic_unresolved_role_ambiguous_cue": 0,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 0,
+            "coordination_exclusion": 0,
+            "polarity_unresolved": 0,
+            "polarity_ambiguous": 0,
+            "polarity_first_live": 0,
+            "polarity_second_live": 0,
+            "polarity_conflicting": 0
+          },
+          "B": {
+            "known_unique": 0,
+            "open_missing": 12,
+            "open_unique": 6,
+            "known_ambiguous": 0,
+            "scoped_unique": 24,
+            "scoped_unresolved": 3,
+            "scoped_ambiguous": 3,
+            "epistemic_supported_unique_stock": 42,
+            "epistemic_unobserved_unique_cue": 0,
+            "epistemic_unresolved_role_unresolved_stock": 3,
+            "epistemic_unresolved_role_ambiguous_cue": 3,
+            "coordination_unresolved": 18,
+            "coordination_ambiguous": 0,
+            "coordination_exclusion": 0,
+            "polarity_unresolved": 0,
+            "polarity_ambiguous": 0,
+            "polarity_first_live": 0,
+            "polarity_second_live": 0,
+            "polarity_conflicting": 0
+          },
+          "U": {
+            "known_unique": 6,
+            "open_missing": 0,
+            "open_unique": 12,
+            "known_ambiguous": 0,
+            "scoped_unique": 0,
+            "scoped_unresolved": 0,
+            "scoped_ambiguous": 6,
+            "epistemic_supported_unique_stock": 0,
+            "epistemic_unobserved_unique_cue": 12,
+            "epistemic_unresolved_role_unresolved_stock": 0,
+            "epistemic_unresolved_role_ambiguous_cue": 12,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 6,
+            "coordination_exclusion": 0,
+            "polarity_unresolved": 0,
+            "polarity_ambiguous": 0,
+            "polarity_first_live": 0,
+            "polarity_second_live": 0,
+            "polarity_conflicting": 0
+          },
+          "C": {
+            "known_unique": 6,
+            "open_missing": 0,
+            "open_unique": 18,
+            "known_ambiguous": 0,
+            "scoped_unique": 12,
+            "scoped_unresolved": 3,
+            "scoped_ambiguous": 3,
+            "epistemic_supported_unique_stock": 12,
+            "epistemic_unobserved_unique_cue": 18,
+            "epistemic_unresolved_role_unresolved_stock": 3,
+            "epistemic_unresolved_role_ambiguous_cue": 9,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 6,
+            "coordination_exclusion": 6,
+            "polarity_unresolved": 0,
+            "polarity_ambiguous": 0,
+            "polarity_first_live": 0,
+            "polarity_second_live": 0,
+            "polarity_conflicting": 0
+          },
+          "P": {
+            "known_unique": 0,
+            "open_missing": 0,
+            "open_unique": 30,
+            "known_ambiguous": 0,
+            "scoped_unique": 0,
+            "scoped_unresolved": 0,
+            "scoped_ambiguous": 0,
+            "epistemic_supported_unique_stock": 6,
+            "epistemic_unobserved_unique_cue": 18,
+            "epistemic_unresolved_role_unresolved_stock": 0,
+            "epistemic_unresolved_role_ambiguous_cue": 6,
+            "coordination_unresolved": 12,
+            "coordination_ambiguous": 6,
+            "coordination_exclusion": 12,
+            "polarity_unresolved": 0,
+            "polarity_ambiguous": 0,
+            "polarity_first_live": 0,
+            "polarity_second_live": 0,
+            "polarity_conflicting": 0
+          }
+        }
+      }
+    },
+    "V652_parity": {
+      "B4": {
+        "W": true,
+        "original": true,
+        "scoped": true,
+        "native_credit": true,
+        "replay": true
+      },
+      "mixed_scope": {
+        "W": true,
+        "original": true,
+        "scoped": true,
+        "native_credit": true,
+        "replay": true,
+        "coordination_baseline": true
+      }
+    },
+    "unsupported_polarity_raw_parity": {
+      "plain_but": true,
+      "double_negative": true,
+      "negative_and": true
+    },
+    "unknown_live_same_bag_pairs": [
+      {
+        "i": 0,
+        "equal": true
+      },
+      {
+        "i": 1,
+        "equal": true
+      },
+      {
+        "i": 2,
+        "equal": true
+      },
+      {
+        "i": 3,
+        "equal": true
+      },
+      {
+        "i": 4,
+        "equal": true
+      },
+      {
+        "i": 5,
+        "equal": true
+      }
+    ]
+  }
+}
