@@ -10,7 +10,7 @@ def read(p):
    try:yield json.loads(line)
    except json.JSONDecodeError:break
 def one(path):
- raw=list(read(path));s=raw[0];terminal=raw[-1];req(s['stage']=='start' and s['seed']in (3013,3089),'exact fixed cohort')
+ raw=list(read(path));s=raw[0];terminal=raw[-1];req(s['stage']=='start' and s['seed']in (3013,3089,3151),'exact fixed cohort')
  source_cases={c['key']:c for c in s['cases']}
  anchor=next((x for x in raw if x['stage']=='same_owner_anchor'),None)
  init=next((x for x in raw if x['stage']=='initial_anchor'),None)
@@ -20,6 +20,13 @@ def one(path):
  if anchor:
   req(span and len(span['source'])==32 and not span['heldout_fit']and all(k.startswith('train-')for k,p in span['source']),'train-only reference basis')
   req(len([x for x in baseline if x['tag']=='post-A'])==24 and all(x['exact'] for x in baseline if x['tag']=='post-A'),'strict old A24')
+  if s['seed']==3151:
+   records=anchor['sidecar_records'];h=hashlib.sha256(json.dumps(records,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+   req(h==anchor['sidecar_sha']and len(records)==8,'exact complete acquired source sidecar')
+   for rr in records:
+    c=source_cases[rr['source_id']];b=bytes.fromhex(rr['q_bytes']);v=np.frombuffer(b,dtype=np.float32)
+    req(c['split']=='train' and c['source_role']==rr['role'] and rr['current'] and hashlib.sha256(c['prompt'].encode()).hexdigest()==rr['raw_sha'] and c['prompt'].encode()[rr['start']:rr['end']].decode()==rr['identity'] and hashlib.sha256(b).hexdigest()==rr['q_sha'] and v.shape==(64,)and np.isfinite(v).all()and bool(np.linalg.norm(v)>0),'actual current bounded source-sidecar receipt')
+
  for arm in s['credit_arms']:
   arm_start=next((x for x in raw if x['stage']=='arm_start'and x['arm']==arm),None)
   if arm_start is None:continue
@@ -54,6 +61,7 @@ def one(path):
    data[z['tag']].append(dict(key=z['key'],split=z['split'],category=cat,eventful=first['eventful'],exact=z['exact'],authority=len(sel)==1,trace=len(sel)==1 and bool(aps)and all(x['row']==sel[0]['row']and x['trace_status']=='unique'for x in aps),ticks=res['physical_ticks']))
   delta=next(x for x in rows if x['stage']=='actual_terminal_W_delta')
   tf=[x for x in rows if x['stage']=='teacher_prefix'];teacher_fail=[x for x in rows if x['stage']=='teacher_prefix_failure']
+  if s['seed']==3151:req(len(tf)==8 and not teacher_fail and len({x['key']for x in tf})==8 and all(x['split']=='heldout' and x['owner_after']==term['final_owner'] for x in tf),'complete hardened teacher held-prefix inventory')
   tfcounts=Counter('STOP_eventless'if not x['actual']['termination']['decision_available']else 'STOP_exact'if x['actual']['termination']['correct']else 'STOP_eventful_wrong'for x in tf)
   budgets={}
   for role in ('ONSET','STOP','ALL'):
