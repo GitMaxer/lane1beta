@@ -72,23 +72,8 @@ class _Session:
         return state, dict(report, status="updated", changes=changes)
 
 
-@torch.no_grad()
-def observe_stream(core, chunk, *, final=False, max_delay=MAX_DELAY):
-    """Feed text, including partial words. No externally aligned examples.
-
-    A completed unit advances time even if unusable. Each observation can
-    support one update at most. Commit on success for the whole chunk.
-    """
-    require_operator_learning(core)
-    if not isinstance(chunk, str) or type(final) is not bool:
-        raise TypeError("Expected text and a boolean final flag")
-    if type(max_delay) is not int or not 1 <= max_delay <= MAX_DELAY:
-        raise ValueError("Invalid operator stream horizon")
-    live = getattr(core, "external_operator_stream", None)
-    if live is not None and live.delay != max_delay:
-        raise ValueError("Finish the current stream before changing its horizon")
-    session = replace(live, pending=live.pending.copy()) if live else _Session(max_delay)
-    before = memory = getattr(core, "operator_memory", None)
+def feed_text(session, core, chunk, final, memory):
+    """Common bounded incremental segmentation for both learners."""
     events = []
     for char in chunk:
         if char in ".!?\n":
@@ -104,6 +89,28 @@ def observe_stream(core, chunk, *, final=False, max_delay=MAX_DELAY):
         memory, event = session.close_unit(core, "", memory)
         if event:
             events.append(event)
+    return memory, events
+
+
+@torch.no_grad()
+def observe_stream(core, chunk, *, final=False, max_delay=MAX_DELAY):
+    """Feed text, including partial words. No externally aligned examples.
+
+    A completed unit advances time even if unusable. Each observation can
+    support one update at most. Commit on success for the whole chunk.
+    """
+    require_operator_learning(core)
+    if not isinstance(chunk, str) or type(final) is not bool:
+        raise TypeError("Expected text and a boolean final flag")
+    if type(max_delay) is not int or not 1 <= max_delay <= MAX_DELAY:
+        raise ValueError("Invalid operator stream horizon")
+    live = getattr(core, "external_operator_stream", None)
+    if live is not None and (not isinstance(live, _Session) or live.delay != max_delay):
+        raise ValueError("Finish the current stream before changing its horizon")
+    session = replace(live, pending=live.pending.copy()) if live else _Session(max_delay)
+    before = getattr(core, "operator_memory", None)
+    memory, events = feed_text(session, core, chunk, final, before)
+    if final:
         vars(core).pop("external_operator_stream", None)
     else:
         core.external_operator_stream = session

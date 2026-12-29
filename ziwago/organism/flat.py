@@ -4878,6 +4878,12 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         from ziwago.cognition.language.operator_stream import observe_stream
         return observe_stream(self, chunk, final=final, max_delay=max_delay)
 
+    def observe_episodic_stream(self, chunk: str, *, final: bool = False,
+                                 revise: bool = True) -> dict:
+        """Infer scene membership before committing operator learning."""
+        from ziwago.cognition.language.episodic import observe_episodic_stream
+        return observe_episodic_stream(self, chunk, final=final, revise=revise)
+
     def observe_operator_pair(self, statement: str, observation: str) -> dict:
         """Explicit opt-in plasticity on two descriptions of a stable attribute."""
         from ziwago.cognition.language.operator_memory import observe_pair

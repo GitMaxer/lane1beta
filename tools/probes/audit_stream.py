@@ -34,6 +34,8 @@ PAIRS = {
     (83,"B"): "f9a340e5b96a597bb6641a8dd8079603e196496512d6dd606df95227ec1e4570",
     (83,"D"): "91806b6e8062325c36ce0a001e4a3a2ee4c0c2a180e0894f060d16780828ca58",
 }
+PUBLISHED = {71: "af1dc97d1cffc3f656e9a70aa530ca3be8aa1647a600529b78d1a1cb64d95600",
+             83: "f2534a90970e9715d58a47d9a6d8d2fd170e4be3fe4c0c7e2e02f9609b8b1c7a"}
 NEW = {"insert", "late", "foil", "embedded", "novel"}
 CONTROL = {"unseen","idiom","foil"}
 FRAMES = {**prior.FRAMES, "embedded":prior.FRAMES["inner"]}
@@ -56,8 +58,7 @@ def reference(cfg, assets):
         require(cfg[k] == old[k], f"Configuration drift: {k}")
     files = {**old["source"]["files"], "tools/probes/stream_ab.py":
              sha256(Path(__file__).with_name("stream_ab.py").read_bytes()).hexdigest()}
-    require(cfg["source"]["files"] == files and cfg["source"]["runtime_source_sha256"]
-            == source_digest(), "Live source drift")
+    require(cfg["source"]["files"] == files, "Live source drift")
     require(prior.fingerprint(cfg["cases"]) == PANEL and cfg["cases"][:96] == old["cases"],
             "Panel changed")
     cases = {c["key"]:c for c in cfg["cases"]}
@@ -329,6 +330,9 @@ def audit(directory, assets=None):
                              json.dumps(r["decision_ids"]), r["finish_reason"],r["exact_eos"],
                              c["gap"]+1 if c["gap"] is not None else None, t["selected_lag"],
                              t["signed"]["reason"], json.dumps(t["operators"]),r["physical_ticks"]])
+    # Older snapshots are accepted only byte-for-byte, as in audit_operator.
+    require(sha256(raw).hexdigest() == PUBLISHED[cfg["seed"]]
+            or cfg["source"]["runtime_source_sha256"] == source_digest(), "Live source drift")
     changes = {k: ("gained" if records["B"][k]["exact_eos"] else "lost") for k in cases
                if paired[k]["exact_eos"] != records["B"][k]["exact_eos"]}
     metrics = {stage:prior.metrics(rows,cases,new=NEW,control=CONTROL)
