@@ -133,6 +133,10 @@ class BalancedContextLearner(EpistemicLearner):
         if self._qualified(q) and q.excess<=-.03 and q.coverage>=.60:return min(stable,maximum)
         return maximum
 
+    def _eviction_candidate(self,candidates):
+        """Default RFC-09 policy; subclasses can alter retention, not evidence gates."""
+        return min(candidates,key=lambda i:(self.last_used[i],i))
+
     def finish(self,ledger):
         if self._pending is None:raise ValueError("no open ticket")
         c,l,cue,t=self._pending;used=l.used_events
@@ -226,7 +230,7 @@ class BalancedContextLearner(EpistemicLearner):
                     if len(self.experts)>=self.max_experts:
                         candidates=set(self.experts)-{self.seed,self.active}
                         if candidates:
-                            evict=min(candidates,key=lambda i:(self.last_used[i],i))
+                            evict=self._eviction_candidate(candidates)
                             del self.experts[evict],self.last_used[evict],self.history[evict]
                             del self.balanced[evict],self.streak[evict],self.contexts[evict]
                     if len(self.experts)<self.max_experts:

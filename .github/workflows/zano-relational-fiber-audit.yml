@@ -12,7 +12,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
@@ -32,6 +32,7 @@ jobs:
       - run: python experiments/relational_fiber/plasticity_audit.py --out rfc07-audit.json
       - run: python experiments/relational_fiber/epistemic_audit.py --out rfc08-audit.json
       - run: python experiments/relational_fiber/return_audit.py --out rfc09-audit.json
+      - run: python experiments/relational_fiber/mission_audit.py --out rfc10-audit.json
       - uses: actions/upload-artifact@v4
         with:
           name: rfc-audit
@@ -45,3 +46,4 @@ jobs:
             rfc07-audit.json
             rfc08-audit.json
             rfc09-audit.json
+            rfc10-audit.json

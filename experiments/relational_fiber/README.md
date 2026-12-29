@@ -172,3 +172,13 @@ context engrams, and optional post-mission local route arbitration.
 Run `return_audit.py` with RFC-01–08. Unknown redirects can defeat
 reservations; abstention and reduced acquisition volume are measured
 separately. Research only; native code and main unchanged.
+
+## RFC-10
+
+[Mission-Integrated Epistemic Foraging & Persistent Context Consolidation](RFC10.md)
+adds evidence-deficit arbitration among bounded goal-directed route
+alternatives, a probationary slot with qualified context protection,
+prequential world-balanced failure correction and observed post-goal
+nonreturn feedback. Run `mission_audit.py` with RFC-01–09. The extra search
+and deliberate route changes are separately measured; neither greater
+coverage nor improved mission success is guaranteed. Research only.
