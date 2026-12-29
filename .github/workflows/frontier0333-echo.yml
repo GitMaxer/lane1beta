@@ -1,0 +1,19 @@
+name: Frontier 03.3.3 exploratory cue ablation
+
+on:
+  push:
+    branches:
+      - research/frontier-0333-bidirectional-retrieval
+    paths:
+      - tools/probes/frontier_echo.py
+      - tests/test_frontier_echo.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ablation:
+    uses: ./.github/workflows/frontier0333-native.yml
+    with:
+      echo: true

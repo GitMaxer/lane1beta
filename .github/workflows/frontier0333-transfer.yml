@@ -1,0 +1,21 @@
+name: Frontier 03.3.3 four-word replication
+
+on:
+  push:
+    branches:
+      - research/frontier-0333-bidirectional-retrieval
+    paths:
+      - tools/probes/frontier_transfer.py
+      - tests/test_frontier_transfer.py
+      - .github/workflows/frontier0333-transfer.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  transfer:
+    uses: ./.github/workflows/frontier0333-native.yml
+    with:
+      echo: true
+      transfer: true
