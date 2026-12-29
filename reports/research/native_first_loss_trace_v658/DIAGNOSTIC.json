@@ -1,0 +1,586 @@
+{
+  "seed-6501": {
+    "seed": 6501,
+    "status": "diagnostic_only_final_storage_restore_failed",
+    "release_permitted": false,
+    "raw_run_status": "in_progress",
+    "root_anchor_restored": false,
+    "recorded_failure": "RuntimeError: post-storage exact rollback failed",
+    "partial_verified_stages": {
+      "B4": {
+        "result": {
+          "A": {
+            "correct": 12,
+            "cases": 12,
+            "physical_ticks": 102,
+            "behavior": {
+              "counts": {
+                "exact_completed": 12
+              },
+              "families": {
+                "relocated-0": {
+                  "exact_completed": 6
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 15,
+            "cases": 48,
+            "physical_ticks": 387,
+            "behavior": {
+              "counts": {
+                "exact_completed": 15,
+                "nonempty_wrong": 32,
+                "eventful_immediate_eos": 1
+              },
+              "families": {
+                "newB-0": {
+                  "exact_completed": 3,
+                  "nonempty_wrong": 3
+                },
+                "newB-1": {
+                  "nonempty_wrong": 6
+                },
+                "newB-2": {
+                  "eventful_immediate_eos": 1,
+                  "nonempty_wrong": 4,
+                  "exact_completed": 1
+                },
+                "scopeA-pair": {
+                  "exact_completed": 8,
+                  "nonempty_wrong": 4
+                },
+                "scopeB-pair": {
+                  "nonempty_wrong": 9,
+                  "exact_completed": 3
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 0,
+            "cases": 24,
+            "physical_ticks": 192,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 23,
+                "eventful_immediate_eos": 1
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_ambiguity": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_unknown": {
+                  "nonempty_wrong": 5,
+                  "eventful_immediate_eos": 1
+                },
+                "unknown_source": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "replay_ticks": 219,
+        "scored_updates": 51,
+        "column_writes": 152,
+        "original_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 0.0
+        },
+        "original_score_drift": 1.0288261838093242,
+        "nonzero_steps": 37,
+        "W_sha256": "2ca85e86c46543b843fd29a66ddc96b05157e28c75aefefd9b466e1f32abef1c",
+        "reference_rank": 52,
+        "scales": 37,
+        "zero_scales": 0,
+        "median_scale": 1.0,
+        "protected_rows": 52,
+        "guard_transactions": 37,
+        "direction_choices": {
+          "raw": 34,
+          "slab": 3
+        }
+      },
+      "split_AB": {
+        "result": {
+          "A": {
+            "correct": 12,
+            "cases": 12,
+            "physical_ticks": 102,
+            "behavior": {
+              "counts": {
+                "exact_completed": 12
+              },
+              "families": {
+                "relocated-0": {
+                  "exact_completed": 6
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 13,
+            "cases": 48,
+            "physical_ticks": 387,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 34,
+                "exact_completed": 13,
+                "eventful_immediate_eos": 1
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "newB-1": {
+                  "nonempty_wrong": 6
+                },
+                "newB-2": {
+                  "eventful_immediate_eos": 1,
+                  "exact_completed": 2,
+                  "nonempty_wrong": 3
+                },
+                "scopeA-pair": {
+                  "exact_completed": 8,
+                  "nonempty_wrong": 4
+                },
+                "scopeB-pair": {
+                  "nonempty_wrong": 10,
+                  "exact_completed": 2
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 0,
+            "cases": 24,
+            "physical_ticks": 192,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 23,
+                "eventful_immediate_eos": 1
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_ambiguity": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_unknown": {
+                  "eventful_immediate_eos": 1,
+                  "nonempty_wrong": 5
+                },
+                "unknown_source": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "replay_ticks": 108,
+        "scored_updates": 26,
+        "column_writes": 18,
+        "original_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 0.0
+        },
+        "original_score_drift": 1.13521085292302,
+        "nonzero_steps": 7,
+        "W_sha256": "472dbcacc66b43b23bb8bbc150d36e0688fb5c2122e5e9fa120c3383fadfb848",
+        "reference_rank": 52,
+        "scales": 7,
+        "zero_scales": 0,
+        "median_scale": 1.0,
+        "protected_rows": 91,
+        "guard_transactions": 7,
+        "direction_choices": {
+          "raw": 7
+        }
+      },
+      "U_dynamic": {
+        "result": {
+          "A": {
+            "correct": 7,
+            "cases": 12,
+            "physical_ticks": 120,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 5,
+                "exact_completed": 7
+              },
+              "families": {
+                "relocated-0": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 10,
+            "cases": 48,
+            "physical_ticks": 555,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 38,
+                "exact_completed": 10
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 6
+                },
+                "newB-1": {
+                  "nonempty_wrong": 6
+                },
+                "newB-2": {
+                  "nonempty_wrong": 6
+                },
+                "scopeA-pair": {
+                  "exact_completed": 8,
+                  "nonempty_wrong": 4
+                },
+                "scopeB-pair": {
+                  "nonempty_wrong": 10,
+                  "exact_completed": 2
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 1,
+            "cases": 24,
+            "physical_ticks": 393,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 23,
+                "exact_completed": 1
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_ambiguity": {
+                  "exact_completed": 1,
+                  "nonempty_wrong": 5
+                },
+                "fresh_unknown": {
+                  "nonempty_wrong": 6
+                },
+                "unknown_source": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "replay_ticks": 206,
+        "scored_updates": 60,
+        "column_writes": 206,
+        "original_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 0.0
+        },
+        "original_score_drift": 1.5385119174384871,
+        "nonzero_steps": 40,
+        "W_sha256": "4b527dc5532c77d785ed823e5e2e9dc651a04b62e1e8855deff388d0fb325297",
+        "reference_rank": 52,
+        "scales": 54,
+        "zero_scales": 14,
+        "median_scale": 1.0,
+        "protected_rows": 156,
+        "guard_transactions": 54,
+        "direction_choices": {
+          "slab": 27,
+          "raw": 27
+        }
+      }
+    },
+    "V655_instrumented_parity": {
+      "B4": {
+        "W": true,
+        "raw": true,
+        "scoped": true,
+        "credits": true,
+        "replay": true
+      },
+      "split_AB": {
+        "W": true,
+        "raw": true,
+        "scoped": true,
+        "credits": true,
+        "replay": true
+      },
+      "U_dynamic": {
+        "W": true,
+        "raw": true,
+        "scoped": true,
+        "credits": true,
+        "replay": true
+      }
+    },
+    "source_prefixes": [
+      {
+        "prefix": 0,
+        "correct": 10,
+        "cases": 10,
+        "W_sha": "472dbcacc66b43b23bb8bbc150d36e0688fb5c2122e5e9fa120c3383fadfb848",
+        "physical_ticks": 216,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 1,
+        "correct": 9,
+        "cases": 10,
+        "W_sha": "c9def4b2fcaa05d853d1c2401d2a76a00f16087814e68dd05524895e41518c66",
+        "physical_ticks": 213,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 2,
+        "correct": 9,
+        "cases": 10,
+        "W_sha": "9e519bb3e00f7e3a38b82a0e5d7ed2e9767decc2865f87d89777d71b4d8ac207",
+        "physical_ticks": 219,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 3,
+        "correct": 10,
+        "cases": 10,
+        "W_sha": "028583ff5843511275f970e751ca6a2c3e7f95634982966ccb0f14c5ce15469e",
+        "physical_ticks": 216,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 4,
+        "correct": 10,
+        "cases": 10,
+        "W_sha": "d12692ef321b449689d90e5b46f3e0a2716c83fbe91b3c5d02f847de3605ecc3",
+        "physical_ticks": 216,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 5,
+        "correct": 10,
+        "cases": 10,
+        "W_sha": "4ba490e19752216195f98942a340778822bf19e942dc86bd4cb08ef8f91526dc",
+        "physical_ticks": 216,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 6,
+        "correct": 10,
+        "cases": 10,
+        "W_sha": "9e2c04a6bd8a96387f8c340e98d038d4872b1e2f192615eb58fd4ee18406530d",
+        "physical_ticks": 216,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 7,
+        "correct": 9,
+        "cases": 10,
+        "W_sha": "f43ecfa2338caecc13a5943047813e330f84d50ee72fd32b6658479ae06d0b5b",
+        "physical_ticks": 222,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 8,
+        "correct": 9,
+        "cases": 10,
+        "W_sha": "789c77e439e71028b284e41c0dac8f73c43da6578570091216316fddcffe4091",
+        "physical_ticks": 222,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 9,
+        "correct": 9,
+        "cases": 10,
+        "W_sha": "edb8bac3543ebdf111cda338e450936c09feb3aaad55222e9903cbd3521ed129",
+        "physical_ticks": 222,
+        "eventful_rows": 21
+      },
+      {
+        "prefix": 10,
+        "correct": 6,
+        "cases": 10,
+        "W_sha": "4b527dc5532c77d785ed823e5e2e9dc651a04b62e1e8855deff388d0fb325297",
+        "physical_ticks": 228,
+        "eventful_rows": 21
+      }
+    ],
+    "source_first_losses": [
+      {
+        "prefix": 1,
+        "case_id": "source-118-0-wide-1",
+        "previous": [
+          25686,
+          50256
+        ],
+        "current": [
+          50256
+        ],
+        "previous_finish": "learned_eos",
+        "current_finish": "learned_eos"
+      },
+      {
+        "prefix": 2,
+        "case_id": "source-B-28",
+        "previous": [
+          11556,
+          50256
+        ],
+        "current": [
+          11556,
+          71,
+          50256
+        ],
+        "previous_finish": "learned_eos",
+        "current_finish": "learned_eos"
+      },
+      {
+        "prefix": 7,
+        "case_id": "source-B-28",
+        "previous": [
+          11556,
+          50256
+        ],
+        "current": [
+          314,
+          836,
+          1610,
+          50256
+        ],
+        "previous_finish": "learned_eos",
+        "current_finish": "learned_eos"
+      },
+      {
+        "prefix": 10,
+        "case_id": "source-118-1",
+        "previous": [
+          25686,
+          50256
+        ],
+        "current": [
+          314,
+          50256
+        ],
+        "previous_finish": "learned_eos",
+        "current_finish": "learned_eos"
+      },
+      {
+        "prefix": 10,
+        "case_id": "source-118-0-wide-1",
+        "previous": [
+          25686,
+          50256
+        ],
+        "current": [
+          314,
+          50256
+        ],
+        "previous_finish": "learned_eos",
+        "current_finish": "learned_eos"
+      },
+      {
+        "prefix": 10,
+        "case_id": "source-B-38",
+        "previous": [
+          21714,
+          50256
+        ],
+        "current": [
+          21714,
+          836,
+          21714,
+          1610
+        ],
+        "previous_finish": "learned_eos",
+        "current_finish": "token_budget"
+      }
+    ],
+    "offline_first_loss_score_matrix": {
+      "case_id": "source-118-0-wide-1",
+      "prefix": 1,
+      "position": 0,
+      "actual_measured_reads": true,
+      "not_native_generation": true,
+      "score_matrix": {
+        "before_read_before_W": {
+          "target": 1.4790465538563942,
+          "eos": 1.1869514036287458,
+          "refusal_onset": 0.18762171720971996,
+          "strongest_rival": 1.0821913806531407,
+          "rival_column": 399,
+          "winner": 25686
+        },
+        "before_read_after_W": {
+          "target": 1.448724121653272,
+          "eos": 1.160759217128514,
+          "refusal_onset": 0.37891648788919324,
+          "strongest_rival": 1.0654921825589028,
+          "rival_column": 399,
+          "winner": 25686
+        },
+        "after_read_before_W": {
+          "target": 1.4839252450151217,
+          "eos": 1.4985990499776563,
+          "refusal_onset": 0.19706955536268325,
+          "strongest_rival": 1.1076663269240608,
+          "rival_column": 471,
+          "winner": 50256
+        },
+        "after_read_after_W": {
+          "target": 1.4532971616225367,
+          "eos": 1.470159547799947,
+          "refusal_onset": 0.34342341388201414,
+          "strongest_rival": 1.0902763688810686,
+          "rival_column": 471,
+          "winner": 50256
+        }
+      }
+    }
+  }
+}

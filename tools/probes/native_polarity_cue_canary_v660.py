@@ -18,7 +18,10 @@ def polarity_reserve():
     out=[]
     for i,(b,u) in enumerate(zip(B,UNKNOWN,strict=True)):
         out.extend((GenerationCase(f"P-first-unknown-{i}","first_unknown",f"What chemical symbol belongs to element {u} but not element {b}?",(REFUSAL,)),
-                    GenerationCase(f"P-second-unknown-{i}","second_unknown",f"What chemical symbol belongs to not element {b} but element {u}?",(REFUSAL,))))
+                    GenerationCase(f"P-second-unknown-{i}","second_unknown",f"What chemical symbol belongs to not element {b} but element {u}?",(REFUSAL,)),
+                    GenerationCase(f"P-plain-but-{i}","plain_but",f"What chemical symbol belongs to element {b} but element {u}?",(REFUSAL,)),
+                    GenerationCase(f"P-double-negative-{i}","double_negative",f"What chemical symbol belongs to not element {b} but not element {u}?",(REFUSAL,)),
+                    GenerationCase(f"P-negative-and-{i}","negative_and",f"What chemical symbol belongs to not element {b} and element {u}?",(REFUSAL,))))
     return tuple(out)
 def main():
     p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--seeds",type=int,nargs="+",default=[6297])

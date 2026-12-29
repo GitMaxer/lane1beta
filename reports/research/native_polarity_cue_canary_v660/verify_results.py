@@ -45,6 +45,8 @@ def verify(path):
             scoped=equal_report(x["role_crossover"]["guarded"],y["role_crossover"]["guarded"]),native_credit=x["local_receipts"]==y["local_receipts"],replay=x["replay"])
         if stage=="mixed_scope":out["V652_parity"][stage]["coordination_baseline"]=equal_report(c["off"],y["coordination_crossover"]["on"])
     if not all(all(x.values()) for x in out["V652_parity"].values()):raise ValueError("V652 fixed-W baseline parity failure")
+    controls=("plain_but","double_negative","negative_and")
+    out["unsupported_polarity_raw_parity"]={k:all(a==b for a,b in zip([x for x in c["off"]["P"]["rows"] if x["family_id"]==k],[x for x in c["on"]["P"]["rows"] if x["family_id"]==k],strict=True)) for k in controls}
     ids=d["canary_input_audit"]
     out["unknown_live_same_bag_pairs"]=[dict(i=i,equal=collections.Counter(ids[f"P-first-unknown-{i}"])==collections.Counter(ids[f"P-second-unknown-{i}"])) for i in range(6)]
     return out

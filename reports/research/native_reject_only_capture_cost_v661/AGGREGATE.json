@@ -1,0 +1,65 @@
+{
+  "seed-6501": {
+    "seed": 6501,
+    "offline_counterfactual": true,
+    "actual_runtime_speedup_measured": false,
+    "policy": "reject on first actual lost formerly positive row; accept only after all prompts",
+    "candidates": {
+      "full": {
+        "actual_capture_ticks": 405,
+        "unchanged_order_counterfactual_ticks": 110,
+        "conditional_ticks_avoided": 295,
+        "actual_prompts": 30,
+        "counterfactual_measured_prompts": 8,
+        "censored_prompts": 22,
+        "censored_physical_positions": 47,
+        "admitted": false,
+        "witness": {
+          "prompt_index": 7,
+          "key": "A-current-118-1",
+          "lost_positions": [
+            [
+              "A-current-118-1",
+              0,
+              25686
+            ]
+          ]
+        }
+      },
+      "first_half": {
+        "actual_capture_ticks": 405,
+        "unchanged_order_counterfactual_ticks": 405,
+        "conditional_ticks_avoided": 0,
+        "actual_prompts": 30,
+        "counterfactual_measured_prompts": 30,
+        "censored_prompts": 0,
+        "censored_physical_positions": 0,
+        "admitted": true,
+        "witness": null
+      },
+      "second_half": {
+        "actual_capture_ticks": 423,
+        "unchanged_order_counterfactual_ticks": 355,
+        "conditional_ticks_avoided": 68,
+        "actual_prompts": 30,
+        "counterfactual_measured_prompts": 25,
+        "censored_prompts": 5,
+        "censored_physical_positions": 11,
+        "admitted": false,
+        "witness": {
+          "prompt_index": 24,
+          "key": "B-current-27",
+          "lost_positions": [
+            [
+              "B-current-27",
+              0,
+              1766
+            ]
+          ]
+        }
+      }
+    },
+    "actual_candidate_capture_ticks": 1233,
+    "counterfactual_candidate_capture_ticks": 870
+  }
+}

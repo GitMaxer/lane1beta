@@ -40,7 +40,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     loop=core.spiking_language_loop
     old_flags=(loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled)
     loop.representation_updates_enabled=False;loop.mesh_synapse_updates_enabled=False;loop.projector_updates_enabled=True
-    snapshot=core.export_runtime_state();pin=data_sha256(snapshot);anchor=digest(core);mem=memory_pin(core);weights=weight_pins(core)
+    storage_snapshot=core.export_runtime_state();pin=data_sha256(storage_snapshot);anchor=digest(core);mem=memory_pin(core);weights=weight_pins(core)
     W0=loop.w_projector.detach().clone();norms=W0.double().norm(dim=0).cpu()
     canonical=tuple((k,f) for k,f in train_A if k.endswith("-0"))
     prompts=tuple(f.prompt for _,f in canonical)
@@ -72,8 +72,8 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     ab_mixed=[p for ab in zip(Apairs,Bpairs,strict=True) for p in ab]
     mixed=Upairs+ab_mixed
     def restore_storage():
-        core.load_runtime_state(snapshot,remove_missing_attributes=True)
-        if digest(core)!=anchor or data_sha256(snapshot)!=pin or memory_pin(core)!=mem or weight_pins(core)!=weights:
+        core.load_runtime_state(storage_snapshot,remove_missing_attributes=True)
+        if digest(core)!=anchor or data_sha256(storage_snapshot)!=pin or memory_pin(core)!=mem or weight_pins(core)!=weights:
             raise RuntimeError("post-storage exact rollback failed")
     def recover(dose):
         receipts=[idle_tick(core) for _ in range(dose)]
