@@ -20,7 +20,9 @@ cur0=[z for z in r if z['stage']=='free' and z['label'] in ('initial','after_tra
 ps0=[z for z in prior if z['stage']=='stop' and z['mode']=='baseline'];cs0=[z for z in r if z['stage']=='stop' and z['mode']=='baseline']
 assert len(pr0)==len(cur0)==40 and pr0==cur0 and len(ps0)==len(cs0)==20 and ps0==cs0
 prior_summary=json.loads((prior_path/'summary.json').read_text())
-out={'stage128_baseline_comparison':{'raw_with_actual_scores_exact':40,'STOP_with_actual_scores_exact':20,'prior_noncentered':prior_summary['arms']['capacity_true'],'prior_noncentered_strict_gate':prior_summary['strict_native_gate']},'historical_gate':h,'fit_gate':{k:v for k,v in gate.items() if not k.startswith('actual_train')},'arms':{}}
+prior_applied={z['case']:next(x for x in z['preps']if x['kind']=='selection')['applied'] for z in prior if z['stage']=='free' and z['label']=='capacity_true'}
+prior_true_pairs=prior_summary['arms']['capacity_true']['heldout_role']['rows']
+out={'stage128_baseline_comparison':{'raw_with_actual_scores_exact':40,'STOP_with_actual_scores_exact':20,'prior_noncentered':prior_summary['arms']['capacity_true'],'prior_noncentered_strict_gate':prior_summary['strict_native_gate'],'prior_both_applied_pairs':sum(all(prior_applied[k]for k in q['cases'])for q in prior_true_pairs),'prior_both_applied_exact':sum(all(prior_applied[k]for k in q['cases']) and q['both_exact']for q in prior_true_pairs)},'historical_gate':h,'fit_gate':{k:v for k,v in gate.items() if not k.startswith('actual_train')},'arms':{}}
 F={(z['label'],z['case']):z for z in r if z['stage']=='free'}
 S={(z['mode'],z['case']):z for z in r if z['stage']=='stop'}
 train=[z for z in r if z['stage']=='train'];assert len(train)==3
@@ -32,8 +34,9 @@ for phase in ('after_training','capacity_true','norm_sham') if gate['qualifies']
   f=F[phase,k];s=S[stopmode,k]
   a=f['actual_first'];t=s['actual_STOP'];assert a['pos']==0 and t['pos']==1 and t['prefix']==[z['target']]
   assert s['exact_owner'] and (not a['eventful'] or a['dot_error']<1e-5) and (not t['eventful'] or t['dot_error']<1e-5)
+  sel=[x for x in f['preps'] if x['kind']=='selection'];assert len(sel)==1;sel=sel[0]
   sc=dict(zip(a['known_ids'],a['known_scores']));alt=next(i for i in a['known_ids'] if i not in (z['target'],50256));rr=f['row']
-  rows[k]={'target':z['target'],'exact':rr['exact_eos'],'first_correct':rr['first_correct'],'available':a['eventful'],'winner':a['winner'],'immediate_eos':rr['immediate_eos'],'teacher_STOP':t['eventful'] and t['winner']==50256,'first_feature_sha':a['feature_sha'],'STOP_feature_sha':t['feature_sha'],'target_minus_alternate':sc[z['target']]-sc[alt] if a['eventful'] else None,'target_minus_EOS':sc[z['target']]-sc[50256] if a['eventful'] else None,'content_margin_full':rr['full_rank'][0]['margin'],'eos_margin_teacher':t['known_scores'][-1]-max(t['max_other_score'],*t['known_scores'][:-1]) if t['eventful'] else None,'conditional_code_diff':sc[a['known_ids'][1]]-sc[a['known_ids'][0]] if a['eventful'] else None}
+  rows[k]={'target':z['target'],'qualified':sel['qualified'],'applied':sel['applied'],'pole_count':len(sel['actual_native_poles']),'exact':rr['exact_eos'],'first_correct':rr['first_correct'],'available':a['eventful'],'winner':a['winner'],'immediate_eos':rr['immediate_eos'],'teacher_STOP':t['eventful'] and t['winner']==50256,'first_feature_sha':a['feature_sha'],'STOP_feature_sha':t['feature_sha'],'target_minus_alternate':sc[z['target']]-sc[alt] if a['eventful'] else None,'target_minus_EOS':sc[z['target']]-sc[50256] if a['eventful'] else None,'content_margin_full':rr['full_rank'][0]['margin'],'eos_margin_teacher':t['known_scores'][-1]-max(t['max_other_score'],*t['known_scores'][:-1]) if t['eventful'] else None,'conditional_code_diff':sc[a['known_ids'][1]]-sc[a['known_ids'][0]] if a['eventful'] else None}
  role=defaultdict(list);order=defaultdict(list);phrase=defaultdict(list)
  for k,z in c.items():
   role[z['pair']].append(k)
@@ -45,12 +48,12 @@ for phase in ('after_training','capacity_true','norm_sham') if gate['qualifies']
   for key,ks in group.items():
    assert len(ks)==2 and len({c[k]['target']for k in ks})==(2 if distinct else 1)
    if not all(c[k]['split']=='heldout'for k in ks):continue
-   v=[rows[k]for k in ks];z={'pair':str(key),'cases':ks,'both_exact':all(x['exact'] for x in v),'both_eventful':all(x['available']for x in v)}
+   v=[rows[k]for k in ks];z={'pair':str(key),'cases':ks,'both_exact':all(x['exact'] for x in v),'both_qualified':all(x['qualified']for x in v),'both_applied':all(x['applied']for x in v),'both_eventful':all(x['available']for x in v)}
    if distinct and z['both_eventful']:
     a,b=sorted(v,key=lambda x:x['target']);d1=a['conditional_code_diff'];d2=b['conditional_code_diff']
-    z.update(center=(d1+d2)/2,halfcontrast=(d2-d1)/2,correct_order=d2>d1,strict_content_rank=d1<0<d2)
+    z.update(center=(d1+d2)/2,halfcontrast=(d2-d1)/2,centered_slack=(d2-d1)/2-abs((d1+d2)/2),correct_order=d2>d1,strict_content_rank=d1<0<d2)
    q.append(z)
-  return {'n':len(q),'both_exact':sum(z['both_exact']for z in q),'both_eventful':sum(z['both_eventful']for z in q),'signed_contrast_correct':sum(z.get('correct_order',False)for z in q) if distinct else None,'strict_content_rank':sum(z.get('strict_content_rank',False)for z in q) if distinct else None,'rows':q}
+  return {'n':len(q),'both_exact':sum(z['both_exact']for z in q),'both_eventful':sum(z['both_eventful']for z in q),'both_qualified':sum(z['both_qualified']for z in q),'both_applied':sum(z['both_applied']for z in q),'both_applied_exact':sum(z['both_applied']and z['both_exact']for z in q),'signed_contrast_correct':sum(z.get('correct_order',False)for z in q) if distinct else None,'strict_content_rank':sum(z.get('strict_content_rank',False)for z in q) if distinct else None,'rows':q}
  def agg(ks):
   z=[rows[k]for k in ks];return {'n':len(z),'exact':sum(x['exact']for x in z),'available':sum(x['available']for x in z),'teacher_STOP':sum(x['teacher_STOP']for x in z),'immediate_EOS':sum(x['immediate_eos']for x in z),'winners':dict(Counter(str(x['winner'])for x in z)),'median_target_minus_alternate':median(x['target_minus_alternate']for x in z if x['available']) if any(x['available']for x in z) else None,'median_target_minus_EOS':median(x['target_minus_EOS']for x in z if x['available']) if any(x['available']for x in z) else None}
  out['arms'][phase]={'train':agg([k for k,z in c.items()if z['split']=='train']),'heldout':agg([k for k,z in c.items()if z['split']=='heldout']),'heldout_role':pair_agg(role,True),'heldout_order':pair_agg(order,False),'heldout_phrase':pair_agg(phrase,False),'rows':rows}
