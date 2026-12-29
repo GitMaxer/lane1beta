@@ -19,6 +19,10 @@ SEEDS=(2539,2543,2549,2551,2557)
 def score(h,panel,anchors):
     bank=np.asarray([a["writer_code"] for a in anchors])>0
     cells=[a["concept"] for a in anchors];dg_bank=[set(a["dg"]) for a in anchors]
+    ec_bank=None
+    if "ec" in anchors[0]:
+        ec_bank=torch.tensor([a["ec"] for a in anchors],dtype=torch.float64)
+        ec_bank=ec_bank/ec_bank.norm(dim=1,keepdim=True).clamp(min=1e-12)
     clone=copy.deepcopy(h);before=frozen_sha(clone);start=clone.tick_n;rows=[]
     for label,noise,rep,x in panel:
         inp=torch.from_numpy(x)
@@ -35,7 +39,14 @@ def score(h,panel,anchors):
             row[name]=[int(order[0]) if overlaps[order[0]]>overlaps[order[1]] else -1,int(overlaps[order[0]]),int(overlaps[order[0]]-overlaps[order[1]])]
         overlaps=[len(set(win)&v) for v in dg_bank];order=sorted(range(len(overlaps)),key=lambda i:(-overlaps[i],i))
         a,b=order[:2];row["dg"]=[a if overlaps[a]>overlaps[b] else -1,overlaps[a],overlaps[a]-overlaps[b]]
-        ec=out.ec.flatten();sim=clone.w_concept@(ec/ec.norm().clamp(min=1e-6));best=int(sim.argmax())
+        ec=out.ec.flatten()
+        if ec_bank is not None:
+            v=ec.double();similarity=ec_bank@(v/v.norm().clamp(min=1e-12))
+            ec_order=sorted(range(len(similarity)),key=lambda i:(-float(similarity[i]),i))
+            aa,bb=ec_order[:2]
+            row["ec_vector"]=ec.tolist()
+            row["ec"]=[aa if similarity[aa]>similarity[bb] else -1,float(similarity[aa]),float(similarity[aa]-similarity[bb])]
+        sim=clone.w_concept@(ec/ec.norm().clamp(min=1e-6));best=int(sim.argmax())
         assert best==row["concept"]
         ordered=sim.sort(descending=True).values
         row["concept_rank"]=[cells.index(best) if cells.count(best)==1 else -1,float(ordered[0]),float(ordered[0]-ordered[1])]
