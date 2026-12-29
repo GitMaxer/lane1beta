@@ -23,7 +23,9 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded"):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False):
+    if retain_b4 and (not crossover_only or not slab or crossover_variant!="scoped" or role_switch is None):
+        raise ValueError("B4 retention experiment requires isolated slab scope crossover")
     learn(False)
     loop=core.spiking_language_loop
     old_flags=(loop.representation_updates_enabled,loop.mesh_synapse_updates_enabled,loop.projector_updates_enabled)
@@ -173,6 +175,31 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
         if role_switch is not None:row["B4"]["role_crossover"]=role_crossover(row["B4"]["result"]);save()
         Z,zy,row["dynamic_trace"]=capture(train_A,f"{name}-B4")
         W4=loop.w_projector.detach().clone();summary={}
+        if retain_b4:
+            ZB,zyB,row["B4_source_trace"]=capture([(f.key[0]+"-source",f) for f in Bfacts],f"{name}-B4-B")
+            b4snapshot=core.export_runtime_state();b4pin=data_sha256(b4snapshot)
+            b4anchor=digest(core);b4weights=weight_pins(core);b4mem=memory_pin(core)
+            row["B4_retention_protocol"]=dict(anchor=b4anchor,snapshot_sha=b4pin,weights=b4weights,source=b4mem,
+                source_prompt_inventory=[f.prompt for f in Bfacts],source_only=True,
+                learned_target_selection=False,heldout_used_for_choice=False,
+                B4_W_sha=data_sha256(W4),original_reference_rank_basis="wide",mixed_visits=len(mixed))
+            if ZB is None or Z is None:
+                row["status"]="held_no_dynamic_rows";restore();row["anchor_restored"]=True;save();continue
+            floorB=CoupledMarginGuard(W4,ZB,zyB,loop.token_to_col[core.eos_token_id])
+            row["B4_retention_protocol"]["source_floor_sha"]=data_sha256((floorB.content_floor,floorB.role_floor))
+            row["B4_retention_protocol"]["source_rows"]=len(ZB)
+            row["B4_retention_protocol"]["source_positive_role_rows"]=int((floorB.role_floor>0).sum())
+            row["B4_retention_protocol"]["source_positive_content_rows"]=int(((floorB.content_floor>0)&floorB.cont).sum())
+            def restore_B4():
+                core.load_runtime_state(b4snapshot,remove_missing_attributes=True)
+                if (digest(core)!=b4anchor or data_sha256(b4snapshot)!=b4pin or
+                    weight_pins(core)!=b4weights or memory_pin(core)!=b4mem or not torch.equal(loop.w_projector,W4)):
+                    raise RuntimeError("exact B4 owner restore failed")
+            def source_B_floor_audit(require=False):
+                c,r=floorB._shortfalls(floorB._table(loop.w_projector))
+                if require and max(c,r)>floorB.tol:raise RuntimeError("B4 source floor lost")
+                return dict(content_shortfall=c,role_shortfall=r)
+            save()
         if Z is None:
             row["status"]="held_no_dynamic_rows"
         else:
@@ -184,6 +211,18 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
                 audit=audit(rr,W4),original_floor=floor_audit(),original_score_drift=drift,
                 final_W_sha256=data_sha256(loop.w_projector))
             if role_switch is not None:row["mixed"]["role_crossover"]=role_crossover(row["mixed"]["result"]);save()
+            if retain_b4:
+                row["mixed"]["B4_source_floor"]=source_B_floor_audit()
+                restore_B4();row["mixed"]["B4_anchor_restored"]=True;save()
+                protected_summary={}
+                with scope(protected_summary,torch.cat([Z,ZB]),torch.cat([zy,zyB])) as rec:
+                    r=wave(mixed);rr=list(rec)
+                row["mixed_B_protected"]=dict(result=evaluate_all(),replay=[r],local_receipts=rr,
+                    certificate=protected_summary,audit=audit(rr,W4),original_floor=floor_audit(),
+                    original_score_drift=full_score_drift(wide,loop.w_projector,W0),
+                    final_W_sha256=data_sha256(loop.w_projector),B4_source_floor=source_B_floor_audit(require=True))
+                row["mixed_B_protected"]["role_crossover"]=role_crossover(row["mixed_B_protected"]["result"])
+                restore_B4();row["mixed_B_protected"]["B4_anchor_restored"]=True;save()
             row["status"]="complete"
         del W4
         restore();row["anchor_restored"]=True;save()

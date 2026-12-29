@@ -1,0 +1,8 @@
+# V642: exact rival summary, no top-k approximation
+Related primary literature:
+- [Gradient Episodic Memory, NeurIPS 2017](https://proceedings.neurips.cc/paper/2017/hash/f87522788a2be2d171666752f97ddebb-Abstract.html): constraints against forgetting during new updates.
+- [Orthogonal Gradient Descent, AISTATS 2020](https://proceedings.mlr.press/v108/farajtabar20a.html): preserving prior representations by gradient projection.
+- [Online Continual Learning with Maximally Interfered Retrieval, NeurIPS 2019](https://proceedings.neurips.cc/paper/2019/hash/15825aee15eb335cc13f9b559f166ee8-Abstract.html): prioritize memories predicted to be affected by an update.
+- [Gradient-Guided Epsilon Constraint Method, NeurIPS 2025](https://papers.neurips.cc/paper_files/paper/2025/hash/b3c2854d9e94282a373d8fa58b567b27-Abstract-Conference.html): explicit dynamic stability constraint with a slack tolerance.
+
+These motivate distinct Lane 1 hypotheses, not direct reproductions of these learning algorithms. V641 tests direct score constraints on actual teacher traces; V642 targets computational overhead from repeatedly scanning every rival in multiple candidate previews. For a fixed write set C and pinned full score table S, the exact row-wise maximum outside {C, target, EOS} suffices to compute both permissible scale and rounded gap. Every rival inside C remains explicit. Full scan once in bounded blocks, never top-k truncation, no defaults changed. Candidate cache fails closed on changed score object or in-place mutation. Compare exact full scan and sparse score reduction on random plus actual captured feature geometry; report wall time and transient representation bytes, not end-to-end energy or RAM.
