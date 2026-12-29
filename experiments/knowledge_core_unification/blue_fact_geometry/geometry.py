@@ -23,7 +23,7 @@ def clone(fn,namespace):
 class Token(rt.NativeTokenScope):
  def __init__(self,core,controller,mode,emit,geometry_mode):
   super().__init__(core,controller,mode,emit)
-  rt.req(geometry_mode in ('orthogonal','orthogonal_sham')and mode=='context','trace withheld matched mode')
+  rt.req(geometry_mode in ('orthogonal','orthogonal_sham')and mode in ('context','fact'),'matched geometry mode')
   self.geometry_mode=geometry_mode
  def scope(self):
   # Exact original NativeTokenScope.scope bytecode, original guard, physical receipt
@@ -41,8 +41,8 @@ class Token(rt.NativeTokenScope):
     return y,applied
   return clone(rt.NativeTokenScope.scope,{'lp':LPProxy()})(self)
 class Query(rq.RelationQuery):
- def __init__(self,core,writer,arm,emit):
-  super().__init__(core,writer,'context',emit);self.arm=arm
+ def __init__(self,core,writer,arm,emit,trace_mode='context'):
+  super().__init__(core,writer,trace_mode,emit);self.arm=arm
  def scope(self,training=False):
   rt.req(rt.sha_file(rq.__file__)=='5cdbc88b8f5d1bd9d4abaf84b7870bf6414f4eaf8d9c28143c39b46d34ab258a','exact shared relation query scope')
   class RTProxy:

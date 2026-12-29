@@ -52,7 +52,7 @@ def run(a,emit):
    if k not in ('neg-conflicting-relation','neg-missing-relation'):req(not auth(r) and not any(z['stage']=='relation_token_transport'and z['applied']for z in r['scoped']),'invalid query authority')
   req(nr.digest(core)==post and writer.fact_bank.counts()==counts and capture_bank(writer.ro).digest()==bank and writer._digest_rows()==side,'whole owner/fact bank same owner rollback')
   # Actual trace-enabled read-only comparison on same owner learned with trace withheld.
-  factq=rq.RelationQuery(core,writer,'fact',emit)
+  factq=Query(core,writer,a.arm,emit,trace_mode='fact')if a.arm.startswith('orthogonal')else rq.RelationQuery(core,writer,'fact',emit)
   cross=panel(held,'fact-crossover','fact',factq)
   req(nr.digest(core)==post and writer.fact_bank.counts()==counts and capture_bank(writer.ro).digest()==bank and writer._digest_rows()==side,'trace read crossover restore')
   emit(dict(stage='terminal',status='COMPLETE',arm=a.arm,seed=SEED,clock=int(core.chemistry.tick),source_rows=len(writer.rows),fact_counts=counts,global_trace=[writer.ro.episode_trace_status(i)for i in range(len(writer.rows))],exact_train=sum(result[r['key']]['exact']for r in train),exact_held=sum(result[r['key']]['exact']for r in held),fact_crossover_held=sum(x['exact']for x in cross.values()),final_owner=nr.digest(core),release_permitted=False,rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,wall_s=time.monotonic()-start))
