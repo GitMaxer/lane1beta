@@ -8,9 +8,12 @@ from ziwago.cortex.spiking_language import require_quiescent_prediction_credit
 from ziwago.organism.trainer_handoff import data_sha256
 
 
-def samples(banks, replay, multi):
+def samples(banks, replay, multi, *, daytime=False):
     """Fixed total mass per prompt even when one observation is unavailable."""
-    if len(banks) != 3 or not banks[-1] or not replay or len(set(replay)) != len(replay):
+    if daytime and replay:
+        raise ValueError("daytime feedback cannot claim SWR credit")
+    if (len(banks) != 3 or not banks[-1] or (not daytime and not replay)
+            or len(set(replay)) != len(replay)):
         raise ValueError("invalid calibration or replay dose")
     latest = banks[-1]
     if not set(replay).issubset(latest) or any(set(b)-set(latest) for b in banks):
@@ -69,15 +72,15 @@ def centered_update(w, x, labels, mass, cols, ridge=.1):
 
 @torch.no_grad()
 def consolidate(loop, banks, replay, mode):
-    """Apply one supervised fit after verified SWR. Heldout inputs are never passed in."""
+    """Apply a supervised sleep fit or a uniform waking fit with no SWR credit."""
     require_quiescent_prediction_credit(loop, "waking-state consolidation")
     w = loop.w_projector
-    if (mode not in ("single", "multi", "stable") or not loop.learning_enabled
+    if (mode not in ("single", "multi", "stable", "day") or not loop.learning_enabled
             or not loop.projector_updates_enabled or getattr(loop, "decoder_axis", None) is not None
             or w.dtype != torch.float32 or w.device.type != "cpu"
             or list(loop.token_ids) != list(range(w.shape[1]))):
         raise ValueError("ineligible decoder")
-    x, labels, mass, counts = samples(banks, replay, mode != "single")
+    x, labels, mass, counts = samples(banks, replay, mode != "single", daytime=mode == "day")
     cols = sorted(set(labels))
     if (len(set(labels[1::2])) != 1 or labels[1] in labels[::2]
             or min(cols) < 0 or max(cols) >= w.size(1) or x.size(1) != w.size(0)):
