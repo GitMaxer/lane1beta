@@ -1,0 +1,301 @@
+{
+  "2203-focus": {
+    "free": 64,
+    "eval_ticks": 740,
+    "train_ticks": 384,
+    "updates": 69,
+    "historical": {
+      "stage": "historical_gate",
+      "raw_initial": 16,
+      "raw_final": 16,
+      "W_exact": true,
+      "bank_exact": true,
+      "clock_exact": true
+    },
+    "fit_gate": {
+      "stage": "fit_gate",
+      "qualified": true,
+      "margin_gate": {
+        "unconstrained": {
+          "status": true,
+          "message": "Optimization terminated successfully",
+          "norms": [
+            2.7003779745962397,
+            2.7003779745962397,
+            0.0
+          ],
+          "min_slack": -1.899869150889799e-14,
+          "stop_error": 1.0666294236738594e-13,
+          "max_cap_ratio": 0.6142082201509315,
+          "active_constraints": [
+            [
+              "A-train-0-0-Bob",
+              14862
+            ],
+            [
+              "A-train-0-1-Alice",
+              5811
+            ],
+            [
+              "A-train-0-1-Bob",
+              14862
+            ]
+          ],
+          "minimum_actual_margin": 0.0999999999999801,
+          "total_norm": 3.81891115520759
+        },
+        "bounded": {
+          "status": true,
+          "message": "Optimization terminated successfully",
+          "norms": [
+            2.7003779745962397,
+            2.7003779745962397,
+            0.0
+          ],
+          "min_slack": -1.899869150889799e-14,
+          "stop_error": 1.0666294236738594e-13,
+          "max_cap_ratio": 0.6142082201509315,
+          "active_constraints": [
+            [
+              "A-train-0-0-Bob",
+              14862
+            ],
+            [
+              "A-train-0-1-Alice",
+              5811
+            ],
+            [
+              "A-train-0-1-Bob",
+              14862
+            ]
+          ],
+          "minimum_actual_margin": 0.0999999999999801,
+          "total_norm": 3.81891115520759,
+          "qualified": true
+        },
+        "STOP_rank": 4,
+        "train_rank": 4,
+        "caps": [
+          4.396518779792082,
+          4.405452389215365,
+          5.133101817729688
+        ],
+        "constraint_count": 12
+      },
+      "teacher_STOP_correct": 4
+    },
+    "teacher_stop_after": [
+      {
+        "stage": "teacher_stop_after",
+        "mode": "capacity_margin",
+        "case": "A-train-0-0-Alice",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "cb6f676b7bbe2d0644ce698507cb19ba9b5e37992fa2ebed3d6097a724345a9a",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.574117660522461
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "capacity_margin",
+        "case": "A-train-0-0-Bob",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "99c59cc5ba15e795d65ce0fea08dcde5269ce3df42b4d6d6ed51dc2a6c7d988e",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.9203500747680664
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "capacity_margin",
+        "case": "A-train-0-1-Alice",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "d4ab63c849580300da7eceb76de36347b715900a907ea88b3e9bc0fd079a4980",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.5354766845703125
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "capacity_margin",
+        "case": "A-train-0-1-Bob",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "df75a10385fec3e824bdbb1b912631eb8f62c06955dce1b293f459afc7da8c7e",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.868617057800293
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "norm_sham",
+        "case": "A-train-0-0-Alice",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "cb6f676b7bbe2d0644ce698507cb19ba9b5e37992fa2ebed3d6097a724345a9a",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.5741147994995117
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "norm_sham",
+        "case": "A-train-0-0-Bob",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "99c59cc5ba15e795d65ce0fea08dcde5269ce3df42b4d6d6ed51dc2a6c7d988e",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.920347213745117
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "norm_sham",
+        "case": "A-train-0-1-Alice",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "d4ab63c849580300da7eceb76de36347b715900a907ea88b3e9bc0fd079a4980",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.5354795455932617
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "norm_sham",
+        "case": "A-train-0-1-Bob",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "df75a10385fec3e824bdbb1b912631eb8f62c06955dce1b293f459afc7da8c7e",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.8686141967773438
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      }
+    ],
+    "fit": [
+      {
+        "stage": "fit",
+        "mode": "capacity_margin",
+        "actual_norms": [
+          2.700377946940361,
+          2.700377964226715,
+          0.0
+        ],
+        "actual_continue_margins": [
+          0.1306620305462829,
+          0.10000001956909266,
+          0.09999998299180213,
+          0.1000000151173861
+        ],
+        "actual_STOP_margins": [
+          3.574117651766228,
+          3.920349161371435,
+          3.535483352338982,
+          3.868614236067069
+        ],
+        "actual_STOP_score_delta_max": 4.027768565634943e-08,
+        "delta_sha": "bdcabd4609050d2e81c323e59cbb6532cab13f24dfac1d1a83960875edeb9dc3"
+      },
+      {
+        "stage": "fit",
+        "mode": "norm_sham",
+        "actual_norms": [
+          2.7003779876628986,
+          2.7003779622093083,
+          0.0
+        ],
+        "actual_continue_margins": [
+          -0.07299336258483002,
+          0.05229958218478714,
+          -0.06159886135470671,
+          0.0647431248410566
+        ],
+        "actual_STOP_margins": [
+          3.5741175920925308,
+          3.9203491382823703,
+          3.5354832918574512,
+          3.868614212982802
+        ],
+        "actual_STOP_score_delta_max": 6.843307563154932e-08,
+        "delta_sha": "9325490fb5cdce4ba39bed1aa680e88b433c0b00679ab68bc5ed20c3054ac07e"
+      }
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 0
+      },
+      "after_A360": {
+        "available": 16,
+        "exact": 8,
+        "heldout": 6,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 16
+      },
+      "fit_capacity_margin": {
+        "available": 16,
+        "exact": 16,
+        "heldout": 12,
+        "both": 8,
+        "heldout_both": 6,
+        "first_feature_same_as_baseline": 16
+      },
+      "fit_norm_sham": {
+        "available": 16,
+        "exact": 8,
+        "heldout": 6,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 16
+      }
+    },
+    "guard": "GUARD peak RSS MiB 792.1 exit 0\n"
+  }
+}
