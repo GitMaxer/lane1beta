@@ -30,7 +30,7 @@ import torch
 
 from ..config import DEFAULT_TARGET_SPIKE_RATE, USNeuronCfg
 from .local_rng import randn_like
-from ..organism.threshold_recall import before_comparator, after_comparator
+from ..organism.threshold_recall import before_comparator, after_comparator, modulate_threshold
 
 
 def mg_block(v: torch.Tensor, mg: float = 1.0) -> torch.Tensor:
@@ -543,6 +543,7 @@ class USNeuronPool:
         theta_eff = self.theta - vth_shift - 1.5 * ach - apical_plateau \
             + c.ado_theta_gain * self.ado_i \
             - c.hist_theta_gain * histamine   # H1: бодрость ↓Θ
+        theta_eff = modulate_threshold(self, theta_eff)
         threshold_eff = theta_eff
         ip_gain_for_step = self.ip_gain
         refractory_dwell_raw_supra = None

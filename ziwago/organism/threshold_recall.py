@@ -42,11 +42,13 @@ def gain_fraction(mode, gap, *, refractory_open, metabolic_open, awake, energy, 
 
 
 class _ThresholdScope:
-    def __init__(self, core, mode, max_rows, max_cells):
+    def __init__(self, core, mode, max_rows, max_cells, cue_plan):
         self.core, self.mode, self.max_rows, self.max_cells = core, mode, max_rows, max_cells
         self.columns = {}
         self.pools = {}
         self.pending = {}
+        self.cue_plan = cue_plan
+        self.cue_pending = {}
         self.rows = []
         self.cells = 0
         for cid, col in enumerate(core.moe_cortex.columns):
@@ -58,16 +60,21 @@ class _ThresholdScope:
 
 
 @contextmanager
-def threshold_scope(core, mode, *, max_rows=4096, max_cells=524288):
-    _require(_SCOPE.get() is None and _readonly(core) and mode in MODES
+def threshold_scope(core, mode, *, max_rows=4096, max_cells=524288, cue_plan=None):
+    from .replay_excitability import CUE_MODES, ReplayCuePlan
+    _require(_SCOPE.get() is None and _readonly(core) and mode in (*MODES,*CUE_MODES)
              and type(max_rows) is int and 1 <= max_rows <= 65536
              and type(max_cells) is int and 1 <= max_cells <= 2097152,
              "Wave69 requires exclusive read-only owner and bounded receipt budget")
-    scope = _ThresholdScope(core, mode, max_rows, max_cells)
+    _require((mode not in CUE_MODES or cue_plan is not None)
+             and (cue_plan is None or (isinstance(cue_plan,ReplayCuePlan) and cue_plan.core is core
+                                       and mode in ("observe",*CUE_MODES))),
+             "Wave74 requires same-owner certified support")
+    scope = _ThresholdScope(core, mode, max_rows, max_cells, cue_plan)
     token = _SCOPE.set(scope)
     try:
         yield scope
-        _require(not scope.pending, "Wave69 unclosed native comparator receipt")
+        _require(not scope.pending and not scope.cue_pending, "Wave69 unclosed native comparator receipt")
     finally:
         _SCOPE.reset(token)
 
@@ -89,7 +96,7 @@ def _gate(scope, pyr, direct):
     _require(down.shape == gap.shape, "Wave69 mismatched metabolic gate")
     eligible = (direct > 0) & (pyr.refr <= 0) & (~down) & (energy >= ENERGY_FLOOR)
     proximal = (gap >= 0) & (gap < GAP_MV)
-    if scope.mode == "observe" or not scope.core.chemistry.is_awake:
+    if scope.mode == "observe" or scope.cue_plan is not None or not scope.core.chemistry.is_awake:
         fractions = torch.zeros_like(direct)
     elif scope.mode == "uniform_15":
         fractions = torch.where(eligible, torch.full_like(direct, MAX_GAIN), torch.zeros_like(direct))
@@ -98,7 +105,7 @@ def _gate(scope, pyr, direct):
     return gap, eligible, proximal, fractions
 
 
-def start_ff(column, direct, *, exclusive):
+def start_ff(column, direct, *, exclusive, x=None, gate=None, raw=None):
     """Actual direct AMPA before background/tree/recurrence/chemistry attenuation."""
     scope = _SCOPE.get()
     if scope is None or id(column) not in scope.columns:
@@ -124,6 +131,9 @@ def start_ff(column, direct, *, exclusive):
              "pre_gap_proxy":_values(gap),"eligible":_values(eligible),"proximal":_values(proximal),
              "gain_fraction":_values(fractions),"added_l1":float((applied.double()-direct.double()).sum()),
              "stock_l1":float(direct.double().sum()),"gain_cells":int((applied!=direct).sum())}
+    if scope.cue_plan is not None:
+        share,receipt=scope.cue_plan.signal(column,x,gate,raw,direct)
+        scope.cue_pending[cid]=(share,direct.detach(),receipt)
     scope.pending[cid]=row
     scope.cells+=direct.numel()
     return applied
@@ -137,6 +147,42 @@ def record_basal(column, basal, nmda, gaba):
     row=scope.pending.get(cid)
     _require(row is not None and "basal" not in row and _readonly(scope.core), "Wave69 unpaired basal conductance")
     row.update(basal=_values(basal),nmda=_values(nmda),gaba=_values(gaba))
+
+
+def modulate_threshold(pyr, threshold):
+    """Wave74: actual native effective threshold, never membrane/spike injection."""
+    scope=_SCOPE.get()
+    if scope is None or scope.cue_plan is None or id(pyr) not in scope.pools:
+        return threshold
+    import torch
+    from .replay_excitability import threshold_proposal,apply_proposal
+    cid,owner=scope.pools[id(pyr)]
+    row=scope.pending.get(cid)
+    cue=scope.cue_pending.get(cid)
+    _require(owner is pyr and row is not None and cue is not None and "basal" in row
+             and "cue" not in row and _readonly(scope.core)
+             and int(scope.core.chemistry.tick)==row["tick"],
+             "Wave74 unpaired live cue threshold")
+    share,direct,evidence=cue
+    with torch.no_grad():
+        energy=pyr.energy
+        down=(pyr.down_phase_mask if getattr(pyr,"enable_elif_metabolic_gate",False)
+              else torch.zeros_like(pyr.refr,dtype=torch.bool))
+        _require(threshold.shape==energy.shape==down.shape==pyr.refr.shape==share.shape
+                 and bool(torch.isfinite(energy).all() and torch.isfinite(pyr.refr).all()),
+                 "Wave74 mismatched metabolic geometry")
+        eligible=(direct>0)&(energy>=ENERGY_FLOOR)&(pyr.refr<=0)&(~down)
+        if not scope.core.chemistry.is_awake:
+            eligible=torch.zeros_like(eligible)
+        requested,local,live=threshold_proposal(scope.mode,share,direct,eligible)
+        applied,delta=apply_proposal(threshold,requested)
+        row["cue"]={**evidence,"support_share":_values(share),"eligible":_values(live),
+                    "stock_theta":_values(threshold),"local_nominal":_values(local),
+                    "requested":_values(requested),"delta_mv":_values(delta),
+                    "nominal_local_l1_mv":float(local.sum()),"requested_l1_mv":float(requested.sum()),
+                    "actual_l1_mv":float(delta.sum()),"modulated_cells":int(delta.count_nonzero())}
+    del scope.cue_pending[cid]
+    return applied
 
 
 def before_comparator(pyr, membrane, threshold):
@@ -178,6 +224,14 @@ def after_comparator(pyr, spike):
     _require(all(s == (u and r and not d) for s,u,r,d in zip(
         row["spikes"],row["supra"],row["refr_open"],row["down"],strict=True)),
         "Wave69 emitted mask fails native gate reconciliation")
+    if scope.cue_plan is not None:
+        cue=row.get("cue")
+        _require(cue is not None and cid not in scope.cue_pending,"Wave74 missing threshold receipt")
+        n=len(row["spikes"])
+        _require(len(cue["stock_theta"])==len(cue["delta_mv"])==n,"Wave74 threshold vector mismatch")
+        crossings=[v>t and v<=stock for v,t,stock in zip(row["v_s"],row["theta"],cue["stock_theta"],strict=True)]
+        cue["local_supra_cross_up"]=sum(crossings)
+        cue["local_spikes_gained"]=sum(c and s for c,s in zip(crossings,row["spikes"],strict=True))
     scope.rows.append(row)
     del scope.pending[cid]
 
@@ -209,7 +263,12 @@ def associate_threshold(trace, rows, columns):
                 counts["missing"]+=1
         positions.append({"position":r["position"],"prefix":r["prefix"],"rows":matched})
     counts["unassigned"]=len(rows)-sum(len(rows_by[i]) for i in used)
+    cue=[r["cue"] for r in rows if "cue" in r]
     return {"counts":dict(counts),"positions":positions,
+            **({"cue_dose":{"rows":len(cue),**{f:sum(r[f] for r in cue)
+                    for f in ("open_contact_samples","positive_contact_term_l1","nominal_local_l1_mv",
+                              "requested_l1_mv","actual_l1_mv","modulated_cells","local_supra_cross_up",
+                              "local_spikes_gained")}}} if cue else {}),
             "all_execution_dose":{"rows":len(rows),"added_l1":sum(r["added_l1"] for r in rows),
                 "stock_l1":sum(r["stock_l1"] for r in rows),"gain_cells":sum(r["gain_cells"] for r in rows)}}
 

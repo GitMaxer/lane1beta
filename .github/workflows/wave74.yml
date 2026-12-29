@@ -1,0 +1,82 @@
+name: Wave74 native replay cue overlap excitability
+
+on:
+  push:
+    branches: ['research/wave41-neurotrust-causal-atlas']
+    paths:
+      - '.github/workflows/wave74.yml'
+      - 'ziwago/organism/replay_excitability.py'
+      - 'ziwago/organism/threshold_recall.py'
+      - 'ziwago/core/neuron.py'
+      - 'ziwago/cortex/column.py'
+      - 'tools/probes/cue_excitability.py'
+      - 'tools/probes/autonomous_aging.py'
+      - 'tools/probes/residual_learning.py'
+      - 'tools/probes/context_learning.py'
+      - 'tests/test_wave74*.py'
+  workflow_dispatch:
+
+jobs:
+  native:
+    name: Native Wave74 ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [primary, replication]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+      - name: Compile Wave74
+        run: python -m compileall -q ziwago tools tests
+      - name: Verify native replay kernel and Wave74 contracts
+        run: >-
+          python -m pytest -q tests/test_replay_qualification.py
+          tests/test_wave60_residual_replay.py tests/test_wave61_capacity_residual.py tests/test_wave62_contact_budget.py
+          tests/test_wave59_native_shared_interference.py::test_native_mass_cap_actual_inhibitory_and_excitatory
+          tests/test_wave60_native_residual_replay.py::test_native_residual_projection_and_owner_provenance
+          tests/test_wave63_native_codec_specialization.py::test_codec_same_history_and_no_native_report_write
+          tests/test_wave63_native_codec_specialization.py::test_native_specialized_contact_capture
+          tests/test_wave63_native_codec_specialization.py::test_post_empty_only_fallback_and_provenance
+          tests/test_wave64_contact_allocation.py
+          tests/test_wave64_native_contact_allocation.py::test_native_disjoint_partition_writes
+          tests/test_wave65_specificity_consolidation.py
+          tests/test_wave65_native_specificity_consolidation.py::test_native_specificity_disjoint_writes_and_zero_post
+          tests/test_wave65_native_specificity_consolidation.py::test_equal_mass_gate_does_not_compare_unmatched_recall
+          tests/test_wave66_readout_coupling.py
+          tests/test_wave66_native_readout_coupling.py::test_native_endpoint_journal_origin_and_drift
+          tests/test_wave67_decoder_margin.py
+          tests/test_wave67_native_compartment_readout.py::test_native_compartment_transfer_and_certification
+          tests/test_wave67_native_compartment_readout.py::test_native_drive_observer_cold_silence_and_active_projection
+          tests/test_wave68_retention_aging.py
+          tests/test_wave68_native_retention_aging.py::test_native_protected_single_clock
+          tests/test_wave69_threshold_recall.py
+          tests/test_wave69_native_threshold_recall.py::test_native_threshold_seam
+          tests/test_wave70_replay_concentration.py
+          tests/test_wave70_native_replay_concentration.py::test_native_concentration_exact_disjoint_write
+          tests/test_wave71_origin_retention.py
+          tests/test_wave71_native_origin_retention.py::test_native_mixed_origin_component_reversal
+          tests/test_wave72_coverage_concentration.py
+          tests/test_wave72_native_coverage_concentration.py::test_native_post_row_coverage
+          tests/test_wave73_replay_clearance.py
+          tests/test_wave73_native_replay_clearance.py::test_native_selective_clock
+          tests/test_wave74_cue_excitability.py
+          tests/test_wave74_native_cue_excitability.py::test_native_cue_threshold
+          tests/test_wave74_native_cue_excitability.py::test_native_round_toward_zero_and_per_sample_dose
+      - name: Measure native cue-local comparator and matched diffuse control
+        env:
+          WAVE74_REPORT_DIR: wave74-reports
+        run: python -m pytest -q -s "tests/test_wave74_native_cue_excitability.py::test_native_${{ matrix.seed }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave74-native-${{ matrix.seed }}
+          path: wave74-reports/*.json
+          if-no-files-found: error

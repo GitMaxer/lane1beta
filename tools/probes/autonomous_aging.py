@@ -81,7 +81,7 @@ def _compare(core, a, b, *, drives=False):
             "drives": compare_drives(a["recall"], b["recall"]) if matched and drives else None}
 
 
-def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False, selective_clearance=False):
+def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False, selective_clearance=False, cue_excitability=False):
     threshold_probe=threshold_gain or threshold_observe
     import torch
     from ziwago.organism.native_slot_bundle import export_native_bundle
@@ -111,6 +111,11 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                  "Wave73 requires exclusive passive certified replay endpoint")
         clearance_plan=ClearancePlan(journal, DELAY_TICKS)
         modes=(*modes,"selective_ff")
+    cue_plan=None
+    _require(not cue_excitability or clearance_plan is not None,"Wave74 needs certified Wave73 endpoint")
+    if cue_excitability:
+        from ziwago.organism.replay_excitability import ReplayCuePlan
+        cue_plan=ReplayCuePlan(clearance_plan)
     support = [{"column_id": c, "contacts": int(mask.sum()), "indices_sha256": data_sha256(mask.nonzero())}
                for c, mask, *_ in pairs]
     previous = core.life.cfg.replay_interval_ms
@@ -147,6 +152,8 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                     v1 = _snapshot_pairs(core, pairs)
                 recall = None
                 gain_reads = {}
+                cue_reads = {}
+                cue_repeat = None
                 observer_repeat = None
                 if core.chemistry.is_awake:
                     recall = observe(drive_journal=journal, **({"threshold_mode":"observe"} if threshold_probe else {}))
@@ -164,6 +171,17 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                             gain_reads[gain]=observe(drive_journal=journal,threshold_mode=gain)
                             _require(export_native_bundle(core)["export_sha256"]==read_anchor,
                                      "Wave69 gain read altered durable endpoint")
+                if cue_plan is not None and mode=="selective_ff" and recall is not None:
+                    from ziwago.organism.replay_excitability import CUE_MODES
+                    from tools.probes.cue_excitability import strip_cue
+                    read_anchor=export_native_bundle(core)["export_sha256"]
+                    for cue_mode in ("observe",*CUE_MODES):
+                        check_time()
+                        cue_reads[cue_mode]=observe(drive_journal=journal,threshold_mode=cue_mode,cue_plan=cue_plan)
+                        _require(export_native_bundle(core)["export_sha256"]==read_anchor,
+                                 "Wave74 read changed native endpoint")
+                    cue_repeat=strip_cue(cue_reads["observe"])==recall
+                    _require(cue_repeat,"Wave74 passive cue receipt altered native recall")
                 vectors[name] = (v0, v1)
                 arms[name] = {"start_sha256": start, "paired_reversed": reverse,
                     "mode": mode, "wait": wait, "clock": clocks,
@@ -173,7 +191,8 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                     "fast_l1_delta": after["fast_l1"]-before["fast_l1"],
                     "slow_l1_delta": after["slow_l1"]-before["slow_l1"],
                     "recall": recall, "delta_from_cycle6": retention_delta(intact, recall) if recall is not None else None,
-                    **({"gain_reads":gain_reads,"observer_repeat":observer_repeat} if threshold_probe else {})}
+                    **({"gain_reads":gain_reads,"observer_repeat":observer_repeat} if threshold_probe else {}),
+                    **({"cue_reads":cue_reads,"cue_repeat":cue_repeat} if cue_plan is not None else {})}
             _require(export_native_bundle(core)["export_sha256"] == anchor,
                      "Wave68 factorial failed exact rollback")
     comparison = {"aging_intact": _compare(core, arms["stock_intact"], arms["autonomous_ff_intact"],
@@ -256,6 +275,28 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
             for suffix in ("intact","pair_reversed"):
                 _require(arms["autonomous_ff_"+suffix]["recall"]==arms["selective_ff_"+suffix]["recall"],
                          "Empty Wave73 rate plan changed recall")
+    cue_report=None
+    if cue_plan is not None:
+        from tools.probes.cue_excitability import summarize,compare_dose
+        from ziwago.organism.replay_excitability import CUE_MODES
+        cu,co,paired={},{},{}
+        for suffix in ("intact","pair_reversed"):
+            a=arms["selective_ff_"+suffix]
+            if not a["wait"]["awake_control_valid"] or not a["cue_reads"]:
+                continue
+            p=a["cue_reads"]
+            cu[suffix]={"summaries":{k:summarize(v) for k,v in p.items()},
+                        "dose_comparison":compare_dose(p["cue_local"],p["cue_diffuse"]),
+                        "observer_repeat":a["cue_repeat"]}
+            co[suffix]={k:compare(p["observe"],p[k]) for k in CUE_MODES}
+            co[suffix]["local_vs_diffuse"]=compare(p["cue_diffuse"],p["cue_local"])
+        if set(cu)=={"intact","pair_reversed"}:
+            a,b=(arms["selective_ff_"+k] for k in ("pair_reversed","intact"))
+            if _match(a,b):
+                paired={k:compare(a["cue_reads"][k],b["cue_reads"][k]) for k in ("observe",*CUE_MODES)}
+        cue_report={"plan":cue_plan.receipt,"histories":cu,"within_history":co,"paired":paired,
+                    "matched_awake":bool(paired),"release_permitted":False,
+                    "status":"MATCHED_CUE_FACTORIAL" if paired else "INCONCLUSIVE_PHASE_TRANSITION"}
     origin_report=None
     if origin_match:
         origin_report={"plan":origin_receipt,"comparisons":{},"physical_ticks":len(origin_edits)*2*DELAY_TICKS,
@@ -299,6 +340,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
             **({"threshold_comparisons":threshold_comparisons} if threshold_probe else {}),
             **({"origin_probe":origin_report} if origin_match else {}),
             **({"clearance_probe":clearance_report} if selective_clearance else {}),
+            **({"cue_probe":cue_report} if cue_excitability else {}),
             "status": "MATCHED_NATIVE_FACTORIAL_ONLY" if matched else "INCONCLUSIVE_PHASE_TRANSITION"}
 
 

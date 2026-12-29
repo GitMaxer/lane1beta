@@ -847,7 +847,8 @@ class CorticalColumn:
         g_ampa = ff_drive.clamp(0.0, None) * 4.0 * nic_ff_gain * self.ff_layer_gain
         observe_ff_drive(self.w_ff, x_ff, self._last_ff_transmission_gate, ff_drive, g_ampa)
         delivery = afferent_delivery.current_delivery()
-        g_ampa = start_ff(self, g_ampa, exclusive=delivery is None and integration_trace is None and not capture_cell_contacts)
+        g_ampa = start_ff(self, g_ampa, exclusive=delivery is None and integration_trace is None and not capture_cell_contacts,
+                          x=x_ff, gate=self._last_ff_transmission_gate, raw=ff_drive)
         if delivery is not None:
             direct_ff = g_ampa
         # Stochastic basal tone gives silent columns a sparse, chemically
