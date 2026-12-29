@@ -8,9 +8,12 @@ realized norms across diverging trajectories need not be equal.
 from __future__ import annotations
 from contextlib import contextmanager
 import torch
+import base64,zlib
+from joint_source_waterfill import joint_source_waterfill
 from ziwago.cortex import spiking_language as sl
 from ziwago.organism.trainer_handoff import data_sha256
-from local_margin_credit import waterfill,gaps
+from local_margin_credit import waterfill,gaps,guarded_scale
+from sparse_guarded_fp64 import sparse_guarded_scale_fp64,rounded_full_vocabulary_ok
 
 @torch.no_grad()
 def orthogonal_direction(x,witnesses):
@@ -27,8 +30,8 @@ def orthogonal_direction(x,witnesses):
 
 class PhaseCredit:
     def __init__(self,mode):
-        if mode not in ('phase_projected','phase_sham','phase_balanced'):raise ValueError('projection mode')
-        self.mode=mode;self.receipts=[];self.onsets=[];self.context=None
+        if mode not in ('phase_projected','phase_sham','phase_balanced','phase_joint','phase_balanced_guarded'):raise ValueError('projection mode')
+        self.mode=mode;self.receipts=[];self.onsets=[];self.context=None;self.old_history=[]
     @contextmanager
     def scope(self,loop,eos_id):
         if loop.projector_optimizer!='sgd'or loop.projector_weight_decay!=0. or not loop.projector_updates_enabled:raise ValueError('requires native SGD without decay')
@@ -54,7 +57,7 @@ class PhaseCredit:
             phase='stop'if y==eos else'content';selected=[r for r in self.onsets if phase=='stop'or r['context']!=self.context]
             span=torch.stack([r['feature']for r in selected]).to(x)if selected else torch.empty((0,x.numel()),dtype=x.dtype,device=x.device)
             d,cert=orthogonal_direction(x,span)
-            if self.mode=='phase_balanced' and phase=='content':
+            if self.mode in ('phase_balanced','phase_joint','phase_balanced_guarded') and phase=='content':
                 same=[r for r in self.onsets if r['context']==self.context]
                 cert['balanced_content']=True
                 if d is not None and len(same)==1:
@@ -68,17 +71,71 @@ class PhaseCredit:
                     else:d=None
                 else:d=None
                 if d is None:cert.update(excluded=True,effective_norm=0.)
+            joint=self.mode=='phase_joint' and phase=='content'
+            joint_before=None;raw_receipt=None
+            guard=self.mode=='phase_balanced_guarded'
+            if guard:
+                hx=torch.stack([r[0]for r in self.old_history]).to(x)if self.old_history else torch.empty((0,x.numel()),dtype=x.dtype,device=x.device)
+                labels=torch.tensor([r[1]for r in self.old_history],dtype=torch.int64,device=x.device)
+                hs=hx@weights;old_gaps=gaps(hs,labels);positive=old_gaps>0
+                cert.update(old_guard=True,old_rows=len(labels),old_positive=int(positive.sum()),old_pre_scores_sha=data_sha256(hs.cpu()),old_pre_gaps=old_gaps.tolist(),old_label_cols=labels.tolist(),old_alpha=0. if d is None else 1.,old_dense_shadow=False)
+                floors=torch.minimum(old_gaps,torch.full_like(old_gaps,.05))
+
+            if joint:
+                cert['joint_content']=True
+                if d is not None:
+                    live_scores=live@weights
+                    live_sha=data_sha256(live_scores.cpu())
+                    cert.update(joint_live_score_sha=live_sha,joint_witness_score_sha=same[0].get('score_sha'))
+                    if live_sha!=same[0].get('score_sha'):
+                        d=None;cert.update(excluded=True,effective_norm=0.,joint_refusal='current free source score mismatch')
+                    else:
+                        joint_before=torch.stack((scores,live_scores))
+                        cert['joint_live_pre_margin']=float(gaps(live_scores[None,:],torch.tensor([y],device=scores.device))[0])
+                else:cert['joint_refusal']='unavailable balanced residual'
             cert.update(stock_budget=budget,phase=phase,source_context=self.context,witness_count=len(selected),witnesses=[dict(source=r['source'],feature_sha=r['feature_sha'],context=r['context'])for r in selected]);requested=applied=move=0.;changed=0;rejected=False
             if d is not None:
-                h,wf=waterfill(scores,y,cert['effective_norm'],budget);cert.update(wf);direction=d if self.mode!='phase_sham'else x.double()/norm
+                if joint:
+                    h,wf=joint_source_waterfill(joint_before,y,[cert['effective_norm'],cert['balanced_live_support']],budget)
+                else:h,wf=waterfill(scores,y,cert['effective_norm'],budget)
+                cert.update(wf);direction=d if self.mode!='phase_sham'else x.double()/norm
+                if guard:
+                    proj=hx.double()@direction
+                    alpha,floors,positive=sparse_guarded_scale_fp64(hs,labels,proj,h)
+                    ad,fd,pd=guarded_scale(hs,labels,proj,h)
+                    if alpha!=ad or not torch.equal(floors,fd)or not torch.equal(positive,pd):raise RuntimeError('shared strict FP64 vs original dense guard mismatch')
+                    cert.update(old_alpha=alpha,old_dense_shadow=True,old_pre_guard_norm=float(h.norm()),old_floors=floors.tolist())
+                    h*=alpha
                 cols=torch.where(h!=0)[0];old=weights[:,cols].clone();before=span@weights if len(span)else None
                 if len(cols):
                     proposal=(old.double()+direction[:,None]*h[cols][None,:]).to(weights);weights[:,cols]=proposal;applied=float((proposal-old).double().norm());requested=float(h.norm());move=float((span@weights-before).abs().max())if before is not None else 0.
-                    if applied>budget+2e-6 or(self.mode!='phase_sham'and move>4e-6):weights[:,cols]=old;applied=0.;rejected=True
+                    joint_adverse=False
+                    if joint:
+                        actual_rows=torch.stack((x@weights,live@weights))
+                        actual_gaps=gaps(actual_rows,torch.tensor([y,y],device=scores.device))
+                        joint_adverse=any(float(q)<v-4e-6 for q,v in zip(actual_gaps,wf['pre_margins']))
+                    old_adverse=guard and not rounded_full_vocabulary_ok(hx@weights,labels,floors,positive,applied,budget)
+                    if applied>budget+2e-6 or(self.mode!='phase_sham'and move>4e-6)or joint_adverse or old_adverse:weights[:,cols]=old;applied=0.;rejected=True
                     changed=int((weights[:,cols]!=old).any(dim=0).sum())
                 if rejected:move=float((span@weights-before).abs().max())if before is not None else 0.
-            after=x@weights;cert.update(actual_norm=applied,rounded_rejected=rejected,protected_score_move=move)
+            after=x@weights
+            if joint_before is not None:
+                live_after=live@weights
+                actual_rows=torch.stack((after,live_after))
+                cert.update(joint_live_post_margin=float(gaps(live_after[None,:],torch.tensor([y],device=scores.device))[0]),
+                            joint_live_post_sha=data_sha256(live_after.cpu()))
+                def encode(v):
+                    if v.dtype!=torch.float32:raise RuntimeError('joint raw receipt requires native float32')
+                    return base64.b64encode(zlib.compress(v.detach().cpu().contiguous().numpy().tobytes(),6)).decode('ascii')
+                raw_receipt=dict(pre=encode(joint_before),post=encode(actual_rows),shape=list(joint_before.shape),dtype='float32-le-zlib-base64',
+                                 coefficients=[[int(i),float(h[i])]for i in torch.where(h!=0)[0]] if d is not None else [])
+            if guard:
+                hp=hx@weights;post_gaps=gaps(hp,labels)
+                cert.update(old_positive_retained=int((positive&(post_gaps>0)).sum()),old_post_gaps=post_gaps.tolist(),old_post_scores_sha=data_sha256(hp.cpu()),old_rounded_ok=rounded_full_vocabulary_ok(hp,labels,floors,positive,applied,budget))
+                if not cert['old_rounded_ok']:raise RuntimeError('final shared FP64 guard receipt rejected')
+            cert.update(actual_norm=applied,rounded_rejected=rejected,protected_score_move=move)
             active['local']=dict(feature=x.cpu().tolist(),feature_sha=data_sha256(x.cpu()),target=active['target'],target_col=y,eos_col=eos,gain=float(gain),pre_score_sha=data_sha256(scores.cpu()),post_score_sha=data_sha256(after.cpu()),pre_margin=old_margin,post_margin=float(gaps(after[None,:],torch.tensor([y],device=after.device))[0]),pre_role_gap=eos_gap,post_role_gap=float(after[eos]-after[y])if y!=eos else float(gaps(after[None,:],torch.tensor([y],device=after.device))[0]),requested_norm=requested,applied_norm=applied,changed_columns=changed,certificate=cert)
+            if raw_receipt is not None:active['local']['joint_raw']=raw_receipt
             return requested,applied
         sl.SpikingLanguageLoop.learn=learn;sl._update_projector=update
         try:yield
