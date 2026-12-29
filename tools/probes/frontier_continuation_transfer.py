@@ -43,6 +43,10 @@ def run(root, seed, condition):
         raise ValueError("outside replication panel")
     with ExitStack() as stack:
         stack.enter_context(hook(native.study, "blocks", blocks))
+        # measure() tokenizes a dummy reference before its evaluation transaction
+        # for silence and fallback. Use an already registered word. A fresh
+        # lookup from the primary vocabulary can populate the owner's BPE cache.
+        stack.enter_context(hook(native.capture.observer, "WORDS", WORDS))
         for name, value in (("schedule", schedule), ("evidence", evidence), ("WORDS", WORDS)):
             stack.enter_context(hook(native.capture, name, value))
         native.run(root, seed, condition)

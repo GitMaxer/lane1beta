@@ -1,6 +1,9 @@
 """Check the replication substitutions independently of the training controller."""
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
+from tools import probes
 from tools.probes import frontier_continuation as first
 from tools.probes import frontier_continuation_transfer as other
 from tools.probes.frontier_episode_panel import evidence, schedule
@@ -8,6 +11,30 @@ from tools.probes.frontier_role_space_panel import WORDS
 
 
 class TestReplication(unittest.TestCase):
+    def test_dummy_reference_scope(self):
+        from contextlib import contextmanager
+        import sys
+
+        @contextmanager
+        def hook(obj, name, value):
+            with patch.object(obj, name, value):
+                yield
+
+        observer = SimpleNamespace(WORDS=("black",))
+        capture = SimpleNamespace(WORDS=WORDS, observer=observer, schedule=schedule, evidence=evidence)
+
+        def check(*args):
+            self.assertIn(observer.WORDS[0], capture.WORDS)
+            self.assertTrue(set(observer.WORDS).isdisjoint(WORDS))
+            self.assertEqual(len(list(first.blocks())), 8)
+
+        api = SimpleNamespace(capture=capture, study=first, run=check)
+        with patch.object(probes, "frontier_continuation_native", api, create=True), \
+                patch.dict(sys.modules, {"tools.probes.frontier_geometry_native": SimpleNamespace(hook=hook)}):
+            other.run(None, 1913, "reference")
+        self.assertEqual(observer.WORDS, ("black",))
+        self.assertEqual(capture.WORDS, WORDS)
+
     def test_isomorphic(self):
         self.assertTrue(set(WORDS).isdisjoint(other.WORDS))
         self.assertTrue(set(first.SEEDS).isdisjoint(other.SEEDS))

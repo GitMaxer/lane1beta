@@ -19,3 +19,20 @@ This measures reproduction after independent retraining on a disjoint
 nine-word vocabulary. Neither this test nor the primary design measures
 zero-shot vocabulary acquisition or general natural-language parsing.
 Keep all six results including failures.
+
+## Integrity correction
+
+Reject the entire [first replication matrix](https://github.com/GitMaxer/lane1beta/actions/runs/52604683099).
+The trained fingerprint changed across the stock block even though the
+per-response checks passed. The pinned observer uses the first entry
+in its own WORDS tuple for a discarded diagnostic reference when there
+is no lexical target. That lookup happens before its per-response digest.
+The replication wrapper changed the lesson vocabulary but left "black"
+as this dummy. Flat includes the worker BPE cache in runtime snapshots.
+A new reference can therefore mutate the fingerprint before the
+per-response check. The mismatch alone does not identify a changed field.
+
+Scope the dummy to the replication vocabulary as well, using a previously
+registered word. This diagnostic rank is still discarded. Rerun all six
+jobs, preserving the original speakers, questions, interventions, target
+words, seeds, thresholds, training order and every integrity check.
