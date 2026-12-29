@@ -1,0 +1,17 @@
+# Wave71 — Origin-Resolved Paired Retention & Matched-Dose Causal Localization
+
+Research only, opt-in. Wave70 established sparse mass-matched local consolidation, but policy histories diverged and all four endpoints had zero exclusive fresh-post contacts. Whole-contact reversal therefore cannot identify fresh post credit separately from carried replay.
+
+## Signed origin closure
+
+Use the existing Wave67 journal's actual per-contact signed FP64 sums of native FP32 slow and fast changes. At the cycle-6 concentrated endpoint, require both continuous endpoint certificates, exact telescoping of all three origin components to both endpoint shifts, monotone signed increments, observed origin bit, both nonzero components and native mutable mask. Reject drift, protected contacts, missing closure and one-sided representable changes. Mixed contacts are allowed under these stricter conditions. Nothing is written during planning.
+
+For each eligible origin, subtract a bounded fraction of its observed signed slow and fast components, rounded to the native reservoir dtype. No edited value may cross its certified first/last interval. Round-trip actual paired mass is checked on the branch. Compute the common target as the smaller positive representable full slow dose of fresh post and carried (fresh support is tracked but not edited in this probe). Use 32-step bounded bisection; match actual slow and fast L1 across origins and within each paired edit to 1e-6, neither slow dose exceeds target. Additionally bound total absolute rounding errors and native combined-weight perturbation by min(5e-6, 0.1% of dose); this separate rounding limit reflects per-contact FP32 errors and is not an increase in allowed matched mass. If any gate fails do not run the extra branches. Origin-component subtraction is an endpoint intervention only, **not** historical deletion, no-replay history, or proof of independence of the biological mechanisms.
+
+## Native controls
+
+Keep Wave70 teacher, strict post, baseline specificity and sparse concentration branches unchanged, including 0.20 cap, energy, queue, support and contact guards. In the sparse branch add four physical delay arms: stock and autonomous FF aging for each of the mass-matched fresh post and carried counterfactuals. The same source hash, identical 512-tick no-replay hold, intact and full-pair reversal controls from Wave70, exact rollback and passive Wave69 comparator observation (no gain). All existing readout checks apply. No new persistent state or checkpoint slots. Full budget 7776 physical ticks for the residual experiment (5728 if origin dose cannot be matched); plus fixed acquisition/learning within the original 8192 limit, max eval 49152, wall 1800s. Run seeds 19/20 and 29/30. Compare within the same trained replay endpoint only, not across histories.
+
+## Evaluation
+
+Report closed/mixed contact counts and origin support hashes, dose fractions and actual slow/fast/combined/effective L1, origin-specific stock vs aged mass interaction, matched-prefix membrane/comparator/spike/readout differences, exact train/protected retention. Compare each component against the identical intact endpoint and compare equal-dose fresh post versus carried, with stock aging as rounded-sum control. A null result is valid. Incomparable phase or dose must be marked inconclusive; no promotion. New thresholds and fractions are diagnostic experimental choices, not validated physiology.

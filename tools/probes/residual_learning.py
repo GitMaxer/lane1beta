@@ -155,16 +155,16 @@ def matched_specificity_comparison(branches):
 
 
 def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_ticks,
-                          cycles=6,retention_ticks=8,wave62=False,wave63=False,wave63b=False,wave64=False,wave65=False,wave66=False,wave67=False,wave68=False,wave69=False,wave70=False):
+                          cycles=6,retention_ticks=8,wave62=False,wave63=False,wave63b=False,wave64=False,wave65=False,wave66=False,wave67=False,wave68=False,wave69=False,wave70=False,wave71=False):
     from ziwago.organism.native_slot_bundle import export_native_bundle
     _require(len(pairs)==len(keys)>=4 and len(set(keys))==len(keys)
              and type(cycles) is int and 2<=cycles<=8 and type(retention_ticks) is int and 1<=retention_ticks<=4096
-             and type(max_ticks) is int and max_ticks>0 and all(type(b) is bool for b in (wave62,wave63,wave63b,wave64,wave65,wave66,wave67,wave68,wave69,wave70)) and sum((wave62,wave63,wave63b,wave64,wave65,wave66,wave67,wave68,wave69,wave70))<=1
-             and (not (wave66 or wave67 or wave68 or wave69 or wave70) or (cycles,retention_ticks)==(6,8)),"Invalid residual learning schedule")
-    teacher_arms=CODEC_ARMS if wave63b else AGREEMENT_ARMS if (wave62 or wave63 or wave64 or wave65 or wave66 or wave67 or wave68 or wave69 or wave70) else ARMS
-    capacity_arms=CONCENTRATION_CAPACITY if wave70 else READOUT_CAPACITY if wave66 or wave67 or wave68 or wave69 or wave70 else SPECIFICITY_CAPACITY if wave65 else ALLOCATION_CAPACITY if wave64 else CONTACT_CAPACITY if (wave63 or wave63b) else LEAD_CAPACITY if wave62 else CAPACITY
-    lead_audit=wave62 or wave63 or wave63b or wave64 or wave65 or wave66 or wave67 or wave68 or wave69 or wave70
-    contact_audit=wave63 or wave63b or wave64 or wave65 or wave66 or wave67 or wave68 or wave69 or wave70
+             and type(max_ticks) is int and max_ticks>0 and all(type(b) is bool for b in (wave62,wave63,wave63b,wave64,wave65,wave66,wave67,wave68,wave69,wave70,wave71)) and sum((wave62,wave63,wave63b,wave64,wave65,wave66,wave67,wave68,wave69,wave70,wave71))<=1
+             and (not (wave66 or wave67 or wave68 or wave69 or wave70 or wave71) or (cycles,retention_ticks)==(6,8)),"Invalid residual learning schedule")
+    teacher_arms=CODEC_ARMS if wave63b else AGREEMENT_ARMS if (wave62 or wave63 or wave64 or wave65 or wave66 or wave67 or wave68 or wave69 or wave70 or wave71) else ARMS
+    capacity_arms=CONCENTRATION_CAPACITY if wave70 or wave71 else READOUT_CAPACITY if wave66 or wave67 or wave68 or wave69 or wave70 or wave71 else SPECIFICITY_CAPACITY if wave65 else ALLOCATION_CAPACITY if wave64 else CONTACT_CAPACITY if (wave63 or wave63b) else LEAD_CAPACITY if wave62 else CAPACITY
+    lead_audit=wave62 or wave63 or wave63b or wave64 or wave65 or wave66 or wave67 or wave68 or wave69 or wave70 or wave71
+    contact_audit=wave63 or wave63b or wave64 or wave65 or wave66 or wave67 or wave68 or wave69 or wave70 or wave71
     acquisition_contacts={} if contact_audit else None
     plan=TransitionPlan(dict(zip(keys,(p.response_ids for p in pairs),strict=True)),core.eos_token_id)
     bank=ResidualBank(core)
@@ -179,8 +179,8 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
     def observe(arm="residual_observe",*,token_cues_off=False,drive_journal=None,threshold_mode=None):
         return annotate(measure("role_address_theta",probe_arm=arm,residual_bank=bank,
                                 **({"token_cues_off":token_cues_off} if wave66 else {}),
-                                **({"drive_journal":drive_journal} if wave67 or wave68 or wave69 or wave70 else {}),
-                                **({"threshold_mode":threshold_mode} if wave69 or wave70 else {})))
+                                **({"drive_journal":drive_journal} if wave67 or wave68 or wave69 or wave70 or wave71 else {}),
+                                **({"threshold_mode":threshold_mode} if wave69 or wave70 or wave71 else {})))
     def comparison(passive=None):
         panels={a:(passive if a==ARMS[0] and passive is not None else observe(a)) for a in ARMS}
         return {"panels":panels,"summary":residual_comparison(panels,seal_tick)}
@@ -215,7 +215,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                 lead={"paced_fixed_lead":"fixed_lead","paced_adaptive_lead":"adaptive_lead"}.get(name)
                 contact_policy=None
                 journal=None
-                if (wave67 or wave68 or wave69 or wave70) and name in ("paced_post_specificity","paced_post_leverage"):
+                if (wave67 or wave68 or wave69 or wave70 or wave71) and name in ("paced_post_specificity","paced_post_leverage"):
                     from ziwago.scco.compartment_journal import CompartmentReplayJournal
                     journal=CompartmentReplayJournal(core)
                 elif wave66 and name=="paced_post_specificity":
@@ -229,7 +229,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                         "paced_post_capacity":"capacity_post","paced_post_adaptive":"adaptive_post",
                         "paced_post_specificity":"specificity_post","matched_post_capacity":"capacity_post",
                         "matched_post_specificity":"specificity_post","paced_post_leverage":"specificity_post"}[name],
-                        concentrate_post=wave70 and name=="paced_post_leverage")
+                        concentrate_post=(wave70 or wave71) and name=="paced_post_leverage")
                 with fresh_replay_scope(core,PERSISTENT_MODE if paced else "fresh_balanced",fresh,
                     namespace="wave57",specificity=specificity,wave58=True,mass_cap=mass_cap if paced else None,
                     pace_cycles=cycles if paced else None,pace_cycle_ticks=retention_ticks if paced else None,
@@ -258,7 +258,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                                 limit=0. if cycle==cycles else .5*mass_cap/cycles
                                 _require(base<=release["released_cap"]<=base+limit+MASS_TOL,
                                          "Exceeded bounded future release")
-                        if (wave67 or wave68 or wave69 or wave70) and journal is not None:
+                        if (wave67 or wave68 or wave69 or wave70 or wave71) and journal is not None:
                             from tools.probes.compartment_readout import ENDPOINTS as COUPLED_ENDPOINTS
                             active_journal=journal if (cycle in COUPLED_ENDPOINTS if wave67 else cycle==cycles) else None
                         else:
@@ -293,19 +293,20 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                                 "support_fraction":scope.fresh_support_mass/(scope.fresh_post_mass+scope.fresh_support_mass)
                                     if scope.fresh_post_mass+scope.fresh_support_mass else 0.}
                                 if contact_policy.mode=="specificity_post" else None}
-                           if (wave65 or wave66 or wave67 or wave68 or wave69 or wave70) and paced else {}),
+                           if (wave65 or wave66 or wave67 or wave68 or wave69 or wave70 or wave71) and paced else {}),
                         **({"write_journal":{"writes":list(journal.writes),"endpoint":journal.endpoint()}}
                            if journal is not None else {}),
-                        **({"compartment_writes":list(journal.pair_writes)} if (wave67 or wave68 or wave69 or wave70) and journal is not None else {}),
+                        **({"compartment_writes":list(journal.pair_writes)} if (wave67 or wave68 or wave69 or wave70 or wave71) and journal is not None else {}),
                         **({"lead_mode":lead,"contact_audit":lead_audit and paced} if lead_audit else {}),**scope.specificity.summary()}
-                if delay and (wave68 or wave69 or wave70):
+                if delay and (wave68 or wave69 or wave70 or wave71):
                     from tools.probes.autonomous_aging import DELAY_TICKS,retention_factorial
+                    origin_match=wave71 and name=="paced_post_leverage"
                     cost=(4 if journal is not None else 2)*DELAY_TICKS
-                    _require(len(waits)==cycles and waits[-1]["recall"] is not None and remaining()>=cost,
+                    _require(len(waits)==cycles and waits[-1]["recall"] is not None and remaining()>=cost+(4*DELAY_TICKS if origin_match else 0),
                              "Wave68 factorial requires complete matched endpoint and budget")
                     branch_result["aging_factorial"]=retention_factorial(core,journal=journal,intact=waits[-1]["recall"],
-                        observe=observe,applied_mass=branch_result["applied_transfer_l1"],check_time=check_time,threshold_gain=wave69,threshold_observe=wave70)
-                    spent+=cost
+                        observe=observe,applied_mass=branch_result["applied_transfer_l1"],check_time=check_time,threshold_gain=wave69,threshold_observe=wave70 or wave71,origin_match=origin_match)
+                    spent+=cost+(branch_result["aging_factorial"]["origin_probe"]["physical_ticks"] if origin_match else 0)
                 elif delay:
                     from tools.probes.compartment_readout import DELAY_TICKS,delayed_readout
                     _require(wave67 and len(waits)==cycles and waits[-1]["recall"] is not None
@@ -333,10 +334,10 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                     for l in [*acquired,*lessons] for p in l["positions"] if p["replay_admitted"]}
                 specificity=pin_closure(core.life.replay,fresh,admitted)
                 trained=comparison(); passive=trained["panels"][ARMS[0]]
-                awake=wait_branch("awake_hold",fresh,specificity,passive,delay=(wave67 or wave68 or wave69 or wave70) and arm==ARMS[0])
+                awake=wait_branch("awake_hold",fresh,specificity,passive,delay=(wave67 or wave68 or wave69 or wave70 or wave71) and arm==ARMS[0])
                 if arm==ARMS[0]:
                     for name in capacity_arms:
-                        capacity[name]=wait_branch(name,fresh,specificity,passive,contacts,delay=(wave67 or wave68 or wave69 or wave70) and name in ("paced_post_specificity","paced_post_leverage"))
+                        capacity[name]=wait_branch(name,fresh,specificity,passive,contacts,delay=(wave67 or wave68 or wave69 or wave70 or wave71) and name in ("paced_post_specificity","paced_post_leverage"))
                     _require(len({r["start_sha256"] for r in [awake,*capacity.values()]})==1,
                              "Unmatched capacity replay source")
                 arms[arm]={"start_sha256":train_start,"trained_tick":trained_tick,"lessons":lessons,
@@ -366,15 +367,16 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
         if wave67:
             from tools.probes.compartment_readout import matched_delay
             result["matched_delay"]=matched_delay(arms[ARMS[0]]["awake_hold"],capacity["paced_post_specificity"])
-        if wave68 or wave69 or wave70:
+        if wave68 or wave69 or wave70 or wave71:
             from tools.probes.autonomous_aging import matched_aging
             result["matched_aging"]=matched_aging(arms[ARMS[0]]["awake_hold"],capacity["paced_post_specificity"])
-        if wave70:
+        if wave70 or wave71:
             from tools.probes.replay_concentration import concentration_comparison
             result["concentration_comparison"]=concentration_comparison(capacity)
     _require(start==learned and export_native_bundle(core)["export_sha256"]==learned,"Wave61 learned source changed")
     waits=[(name,b) for name,b in capacity.items()]+[("awake_hold",a["awake_hold"]) for a in arms.values()]
-    return {"protocol":("native_mass_constrained_contact_leverage" if wave70 else
+    return {"protocol":("native_origin_resolved_paired_retention" if wave71 else
+                        "native_mass_constrained_contact_leverage" if wave70 else
                         "native_threshold_resolved_afferent_recall" if wave69 else
                         "native_autonomous_ff_retention_aging" if wave68 else
                         "native_compartment_coupled_replay_readout" if wave67 else
@@ -386,7 +388,7 @@ def run_residual_learning(core,pairs,keys,baseline,*,measure,check_time,max_tick
                         "native_contact_budget_agreement_gated_credit" if wave62 else
                         "native_capacity_replay_residual_eligibility_learning"),"source_restored":True,
             "release_permitted":False,**({"compartment_readout":"paired_endpoint_certified_slow_fast_effective_drive_and_delay"} if wave67 else {}),**({"readout_coupling":"endpoint_certified_slow_undo_and_token_cue_ablation"} if wave66 else {}),
-            **({"contact_allocation":"post_priority_actual_fresh_fraction"} if wave65 or wave66 or wave67 or wave68 or wave69 or wave70 else
+            **({"contact_allocation":"post_priority_actual_fresh_fraction"} if wave65 or wave66 or wave67 or wave68 or wave69 or wave70 or wave71 else
                                        {"contact_allocation":"native_post_first_disjoint_partitions"} if wave64 else {}),**({"codec_integration":"native_flat_same_history"} if wave63b else {"codec_integration":"kernel_only_not_connected_to_flat"} if wave63 else {}),"total_physical_ticks":spent,"initial_learned_sha256":learned,
             "matched_retention_cycles":all(len(b["cycles"])==cycles and all(
                 w["awake_control_valid"] if name=="awake_hold" else w["natural_cycle"] for w in b["cycles"])

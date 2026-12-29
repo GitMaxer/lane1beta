@@ -81,7 +81,7 @@ def _compare(core, a, b, *, drives=False):
             "drives": compare_drives(a["recall"], b["recall"]) if matched and drives else None}
 
 
-def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False):
+def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False):
     threshold_probe=threshold_gain or threshold_observe
     import torch
     from ziwago.organism.native_slot_bundle import export_native_bundle
@@ -97,6 +97,12 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                  "Unmatched Wave68 replay journal")
     with torch.no_grad():
         pairs = _pairs(journal)
+    origin_edits,origin_receipt={},None
+    if origin_match:
+        from ziwago.scco.origin_pair import plan_origin_reversals
+        _require(journal is not None and threshold_observe and not threshold_gain,
+                 "Wave71 requires exclusive passive journal endpoint")
+        origin_edits,origin_receipt=plan_origin_reversals(journal)
     support = [{"column_id": c, "contacts": int(mask.sum()), "indices_sha256": data_sha256(mask.nonzero())}
                for c, mask, *_ in pairs]
     previous = core.life.cfg.replay_interval_ms
@@ -104,13 +110,18 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
              "Wave68 bounded replay admission hold unavailable")
     arms, vectors = {}, {}
     for mode in ("stock", "autonomous_ff"):
-        for reverse in ((False, True) if journal is not None else (False,)):
+        designs=[("intact",[])]
+        if journal is not None:
+            designs.append(("pair_reversed",pairs))
+        designs.extend((k+"_reversed",v) for k,v in origin_edits.items())
+        for intervention,edits in designs:
             check_time()
-            name = mode + ("_pair_reversed" if reverse else "_intact")
+            reverse=intervention=="pair_reversed"
+            name=mode+"_"+intervention
             with _branch(core) as start:
                 _require(start == anchor, "Wave68 unmatched factorial endpoint")
-                if reverse:
-                    _reverse(core, pairs)
+                if edits:
+                    _reverse(core, edits)
                 before = reservoir_snapshot(core, journal)
                 with torch.no_grad():
                     v0 = _snapshot_pairs(core, pairs)
@@ -134,7 +145,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                         from ziwago.organism.threshold_recall import MODES
                         # Exact source and clock must stay unchanged between every read.
                         read_anchor=export_native_bundle(core)["export_sha256"]
-                        if journal is not None and not reverse:
+                        if journal is not None and intervention=="intact":
                             check_time()
                             plain=observe(drive_journal=journal)
                             observer_repeat=plain=={k:{f:v for f,v in r.items() if f!="wave69_threshold"} for k,r in recall.items()}
@@ -147,6 +158,8 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                 vectors[name] = (v0, v1)
                 arms[name] = {"start_sha256": start, "paired_reversed": reverse,
                     "mode": mode, "wait": wait, "clock": clocks,
+                    **({"origin_component":intervention.removesuffix("_reversed")
+                        if intervention in ("fresh_post_reversed","carried_reversed") else None} if origin_match else {}),
                     "reservoir_before": before, "reservoir_after": after,
                     "fast_l1_delta": after["fast_l1"]-before["fast_l1"],
                     "slow_l1_delta": after["slow_l1"]-before["slow_l1"],
@@ -197,6 +210,40 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                     for mode in MODES[1:]:
                         if mode in a["gain_reads"] and mode in b["gain_reads"]:
                             threshold_comparisons[age+"_pair_"+mode]=compare(a["gain_reads"][mode],b["gain_reads"][mode])
+    origin_report=None
+    if origin_match:
+        origin_report={"plan":origin_receipt,"comparisons":{},"physical_ticks":len(origin_edits)*2*DELAY_TICKS,
+                       "matched_dose_and_awake":False,"release_permitted":False}
+        if origin_edits:
+            from ziwago.scco.origin_pair import ORIGIN_MATCH
+            comparisons=origin_report["comparisons"]
+            for age in ("stock","autonomous_ff"):
+                i=age+"_intact"
+                for k in ORIGIN_MATCH:
+                    r=age+"_"+k+"_reversed"
+                    p=origin_receipt["plans"][k]
+                    before=compare_pair_reservoirs(vectors[i][0],vectors[r][0])
+                    after=compare_pair_reservoirs(vectors[i][1],vectors[r][1])
+                    _require(abs(before["slow"]["difference_l1"]-p["slow_l1"])<=MASS_TOL
+                             and abs(before["fast"]["difference_l1"]-p["fast_l1"])<=MASS_TOL,
+                             "Wave71 actual origin dose disagrees with certified plan")
+                    is_matched=_match(arms[r],arms[i])
+                    comparisons[age+"_"+k]={"before":before,"after":after,"matched_awake":is_matched,
+                        "readout":compare(arms[r]["recall"],arms[i]["recall"]) if is_matched else None}
+                a,b=(arms[age+"_"+k+"_reversed"] for k in ORIGIN_MATCH)
+                is_matched=_match(a,b)
+                comparisons[age+"_fresh_vs_carried"]={"matched_awake":is_matched,
+                    "readout":compare(a["recall"],b["recall"]) if is_matched else None}
+            for k in ORIGIN_MATCH:
+                x,y=(comparisons[age+"_"+k] for age in ("stock","autonomous_ff"))
+                _require(x["before"]==y["before"],"Wave71 origin dose differs across aging modes")
+                origin_report.setdefault("mass_interaction",{})[k]={
+                    f:y["after"][f]["intact_minus_reversed_abs_l1"]-x["after"][f]["intact_minus_reversed_abs_l1"]
+                    for f in ("slow","fast","sum","effective")} if x["matched_awake"] and y["matched_awake"] else None
+            origin_report["matched_dose_and_awake"]=origin_receipt["matched"] and all(
+                v["matched_awake"] for v in comparisons.values())
+        origin_report["status"]=("MATCHED_ORIGIN_COMPONENTS" if origin_report["matched_dose_and_awake"]
+                                 else "INCONCLUSIVE_ORIGIN_DOSE_OR_PHASE")
     return {"anchor_sha256": anchor, "source_restored": True, "release_permitted": False,
             "delay_ticks": DELAY_TICKS, "replay_interval_hold_ms": DELAY_REPLAY_INTERVAL_MS,
             "original_replay_interval_ms": previous, "certificate": certificate,
@@ -204,6 +251,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
             "arms": arms, "comparisons": comparison, "paired_mass": mass,
             "matched_awake": matched, "mass_interaction": interaction,
             **({"threshold_comparisons":threshold_comparisons} if threshold_probe else {}),
+            **({"origin_probe":origin_report} if origin_match else {}),
             "status": "MATCHED_NATIVE_FACTORIAL_ONLY" if matched else "INCONCLUSIVE_PHASE_TRANSITION"}
 
 
