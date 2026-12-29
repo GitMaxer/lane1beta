@@ -37,3 +37,20 @@ prompts, fit only TRAIN physical read centroids and verify against separate
 actual crossed prompts. Use native teacher credit and same-owner constrained
 readout intervention for causal validation rather than inserting centroids into
 the generator. No production changes, no new native free observations/ticks.
+
+## Stage30 conditional recovery addendum
+Using only the already measured Stage30 actual retries, reconstruct each
+qualified TRAIN panel (four unchanged eventful training active rows + four
+actual repaired eventless training active rows). Retain original actual eight
+crossed and eight new-object active measurements, not re-generation. Each
+quiet2/Ado75/theta2 treatment now provides all four TRAIN target classes:
+crossed physical read centroid **5/8**, mean margin +.03807/+.03880/+.03855;
+new-object centroid7/8. Contrast neutral original3/8 and5/8, intact unqualified
+before access treatment. The three intervention outputs have pairwise
+different actual first-read hashes in all 8/8 retry cases, yet all recover
+target+EOS. Hence exact physical state/trajectory identity is not required
+for the observed correct output, and independent access perturbations
+produce comparable restored TRAIN read geometry. These are hybrid detached
+centroid evaluations of existing native measurements, not new full physical
+tests under intervention or proof of unconditional equivalence. Native
+unchanged crossed exact2/8 active (4/16 including paraphrases).
