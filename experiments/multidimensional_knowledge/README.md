@@ -18,3 +18,14 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python chart_geometry.py --output /tmp/
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python chart_consensus.py --output /tmp/wave03.json
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v test_pair_geometry test_chart_consensus
 ```
+
+## Wave 04–05: growth and open-set admission
+Wave 04 excludes new context 7 entirely from base fitting. Append one chart with 0/4/8/16/32/48 known-identity correspondences, never calibration/test identity. Five new seeds, 15 worlds, 90 arms: existing anchor and all old maps exact, old routes stable in these easy route worlds and old outcomes unchanged. 32 witnesses give 100% new identity top1 in additive/overlap, unknown acceptance 0/.42%; with four witnesses only24.58/26.67% top1 and 80.42/78.75% unknown acceptance. Nonlinear with all48 witnesses still62.92% top1 and64.17% false unknown; **new context should not be admitted merely because it has a new geometric chart.**
+
+Wave 05 uses a *different* fixed five-seed cohort, 112 identities split 48 fit/16 cal-known/16 cal-unknown/16 test-known/16 test-unknown. Calibrate rejection only on unseen cal identities, target empirical false accept ≤1%, no population guarantee. Reverse sensory reconstruction is another witness, trained on same data (not statistically independent). Additive/overlap chart accepts correct98.87/98.81% with test unknown0.10/.36%, no wrong in known. Nonlinear chart top1 66.96%, but safe-calibrated accepted-correct only6.55%, unknown1.87%; dual+margin accepts correct9.17%, wrong0.48%, unknown2.08%. Thus the nonlinear chart can improve ranking but does not support reliable identity admission. Reverse witness alone worse. Detector needs substantially better evidence; no default activation. Total 13/13 deterministic tests. Reproduce:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python chart_growth.py --output /tmp/wave04.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python chart_admission.py --output /tmp/wave05.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v test_pair_geometry test_chart_consensus test_chart_growth test_chart_admission
+```
