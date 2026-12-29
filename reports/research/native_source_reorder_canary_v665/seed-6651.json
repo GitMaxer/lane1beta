@@ -1,0 +1,5037 @@
+{
+  "seed": 6651,
+  "status": "complete",
+  "release_permitted": false,
+  "source_inventory": [
+    {
+      "key": "113-0",
+      "prompt": "What is the chemical symbol for element 113?",
+      "source_record_sha256": "d047221829367f3321b8acf2fb3e83aebedfdeb39f2641d1fe975127b4cb3c8c"
+    },
+    {
+      "key": "115-0",
+      "prompt": "What is the chemical symbol for element 115?",
+      "source_record_sha256": "7f0473badc94f82c99caef7d0c72f5c161b8416c56ff38a52082d933bb16f408"
+    },
+    {
+      "key": "117-0",
+      "prompt": "What is the chemical symbol for element 117?",
+      "source_record_sha256": "73d807c746322b60c25bbc91e74ae84c6c21e3de4e242a30d9a91cb3da6579fb"
+    },
+    {
+      "key": "118-0",
+      "prompt": "What is the chemical symbol for element 118?",
+      "source_record_sha256": "37d9a51f4c673881ba60ffa62ae67cb0968c6c2ca83909a535b1d3340bff1e96"
+    },
+    {
+      "key": "114-0",
+      "prompt": "What is the chemical symbol for element 114?",
+      "source_record_sha256": "6d366aba67ae69659090a13399fcc0e9480feb88035aa59d40f726e8a4e85e34"
+    },
+    {
+      "key": "116-0",
+      "prompt": "What is the chemical symbol for element 116?",
+      "source_record_sha256": "7d3da1b5ed98b0e25c2f1e22d07945e6b2582a4566b03be3b4fe080a342e42da"
+    }
+  ],
+  "calibration": {
+    "training_prompt_count": 6,
+    "prompt_ids_sha256": "90840fa3f6da3b31c1d48ba7047ea87718d07ed6d023795e6de89de09ff9c007",
+    "reference_length": 9,
+    "active_positions": 1,
+    "phase_map_sha256": "1bc0eebc3ca41e887edbddfbe84b3ba43eab2e2e14228aebf0b66e27438c35bf",
+    "training_only": true,
+    "answers_used": false
+  },
+  "vocab_count": 50257,
+  "heldout_used": false,
+  "source_observations": [
+    {
+      "key": [
+        "113",
+        "chemical-symbol",
+        "IUPAC"
+      ],
+      "version": "d3c5aaa1623157ad6c70fff3ddf8f8f4299a2a59ccf31c9a32ca444dbf06f3ca",
+      "physical_ticks": 11,
+      "actual_updates": 3
+    },
+    {
+      "key": [
+        "115",
+        "chemical-symbol",
+        "IUPAC"
+      ],
+      "version": "43c3a43b4d027dd9edda50ba02cec558d01e79c1b03c32879cfc69ae6c81213f",
+      "physical_ticks": 8,
+      "actual_updates": 2
+    },
+    {
+      "key": [
+        "117",
+        "chemical-symbol",
+        "IUPAC"
+      ],
+      "version": "bf441fef3fabd998159b9e76241b115edb5183644033b4922982a87134c245d1",
+      "physical_ticks": 8,
+      "actual_updates": 2
+    },
+    {
+      "key": [
+        "118",
+        "chemical-symbol",
+        "IUPAC"
+      ],
+      "version": "46307aced0837745c23ea14717ff8010662a69dcc13956f6bb2e3210eafcbb43",
+      "physical_ticks": 8,
+      "actual_updates": 2
+    },
+    {
+      "key": [
+        "114",
+        "chemical-symbol",
+        "IUPAC"
+      ],
+      "version": "882ed97a1f08cf071ed03222d21eb0c1ca6cf8267bd514585d1b1089e2b98ba4",
+      "physical_ticks": 8,
+      "actual_updates": 2
+    },
+    {
+      "key": [
+        "116",
+        "chemical-symbol",
+        "IUPAC"
+      ],
+      "version": "bc6575a57bde07ff3e4e223a0e500c86f3abd6abd290e644ac5f7f2b04d66c97",
+      "physical_ticks": 8,
+      "actual_updates": 2
+    }
+  ],
+  "U_lessons": [
+    "What is the chemical symbol for element 3?",
+    "What is the chemical symbol for element 5?"
+  ],
+  "capture": {
+    "fit": {
+      "order": [
+        "113-0",
+        "115-0",
+        "117-0",
+        "118-0",
+        "114-0",
+        "116-0"
+      ],
+      "pins": {
+        "owner": "d31db2b4e164a6f22f6b3ac82a4e08e933e83876063a1653948b6bb2ed9169d1",
+        "weights": {
+          "projector": "b27372d4b2993a1143118c7760f583421edbd99f854a41b0314e44861dbe7375",
+          "mesh_named_synapses": "38a57edc3ef9c98bb6b1c9b31fab5aef6fb5153a7cd2d54f9117befebeaf528a",
+          "router": "4970538f94ce84653ecce5ef576e76efebdf18fcbd714c694cb3c6eb8e393d9a"
+        },
+        "source": "372d4e6ec28184ca32f19c1a3b6d4e9f810d30787f08771df7509f434b134809"
+      },
+      "pin_before_after_each": true,
+      "receipts": [
+        {
+          "key": "113-0",
+          "family": "113",
+          "split": "train",
+          "source_record_sha256": "d047221829367f3321b8acf2fb3e83aebedfdeb39f2641d1fe975127b4cb3c8c",
+          "query_mode": "phase",
+          "prefill_sha256": "774a2e1280e16a7a1298f8cd3dac1c488939ce891aa5ea8939bf2dd771637e52",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            399,
+            71,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 399,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.5142346024513245,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 0.7439646124839783,
+              "margin": -1.5142346024513245,
+              "nll": 10.29481705071211,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "ef5029ecb6d85e08a1d1c5d9350406b5ece93bd7d233c4f13dc132e90f76915d",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 71,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.595878005027771,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 0.7816532850265503,
+              "margin": -1.595878005027771,
+              "nll": 10.283681124248277,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "4569a539d3c548bac5a8560d33f8a3da70853e79defbcca0f5dcff8cbb306dd9",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.6611865758895874,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.2978389263153076,
+              "margin": 1.6611865758895874,
+              "nll": 8.749404322671577,
+              "position": 2,
+              "frame_ticks": [
+                60,
+                61,
+                62
+              ],
+              "physical_frame_ticks": [
+                60,
+                61,
+                62
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 59,
+                  "tick_after": 62,
+                  "frame_ticks": [
+                    60,
+                    61,
+                    62
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "988e92f2c7a10a690c31bde26cce5a336abb143089301c44f26670c735c91875",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "115-0",
+          "family": "115",
+          "split": "train",
+          "source_record_sha256": "7f0473badc94f82c99caef7d0c72f5c161b8416c56ff38a52082d933bb16f408",
+          "query_mode": "phase",
+          "prefill_sha256": "5bd267e3e5ab14cc85e9e7ba2a5c35bed212a91a11743c32c4dd158ded467f4e",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1982,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1982,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.0397711992263794,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 0.8068771362304688,
+              "margin": -1.0397711992263794,
+              "nll": 10.228775842586243,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "f60097776830717e279a33eb47ab9035d96411d0a5528bdbada9878d967a9ec5",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4656336307525635,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.1293938159942627,
+              "margin": 1.4656336307525635,
+              "nll": 8.920307037578237,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "2286cba72e73edaea80cdf5327935b414fac81c804314c0d02ee02578ec129e3",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "117-0",
+          "family": "117",
+          "split": "train",
+          "source_record_sha256": "73d807c746322b60c25bbc91e74ae84c6c21e3de4e242a30d9a91cb3da6579fb",
+          "query_mode": "phase",
+          "prefill_sha256": "33b92f580e1c28b8fc7ba9a4b2dc7af58d96827bbdde2ec7d5b534f325889720",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            13146,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 13146,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.3273834586143494,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 0.8187575936317444,
+              "margin": -1.3273834586143494,
+              "nll": 10.213993413514135,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "006f9766bae647b7b8e103eb3c8cada2056d45a5939e4b9511ffaf8315669160",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.9139410257339478,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.563779354095459,
+              "margin": 1.9139410257339478,
+              "nll": 8.481254526826682,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "78cab895c0d4c1011c82f5a7bd9f47bec559a7ea0b0d013323be3935d78b70a9",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "118-0",
+          "family": "118",
+          "split": "train",
+          "source_record_sha256": "37d9a51f4c673881ba60ffa62ae67cb0968c6c2ca83909a535b1d3340bff1e96",
+          "query_mode": "phase",
+          "prefill_sha256": "a1d421f73ac79023e06c2c7a87297bf3881edc6d18c8b89fd1a0da67abedab55",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            25686,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 25686,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.2293405532836914,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 0.929764986038208,
+              "margin": -1.2293405532836914,
+              "nll": 10.121876430332717,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "7b451c6c3a93866c813804c8b0e3ad6e57934b4d8815a1d21f2564170f1d4d14",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.757226586341858,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.4118640422821045,
+              "margin": 1.757226586341858,
+              "nll": 8.63220391313743,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "1c143359f970bb2a77f705c4207bafe7cd9799d3a096711ebf985e285f91685d",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "114-0",
+          "family": "114",
+          "split": "train",
+          "source_record_sha256": "6d366aba67ae69659090a13399fcc0e9480feb88035aa59d40f726e8a4e85e34",
+          "query_mode": "phase",
+          "prefill_sha256": "28da156c158d2fa48f474503099a23cd687d9ddd36808210c7483c00d06730cf",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1610,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1610,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.3900598287582397,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 0.7878929376602173,
+              "margin": -1.3900598287582397,
+              "nll": 10.239879040110232,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "cbd3c98749b8c1d38934e802267ee72eb343073a12123c110299277b59f2e285",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.8277146816253662,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.47768497467041,
+              "margin": 1.8277146816253662,
+              "nll": 8.558265209716248,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "229fa597fa95794aa5dfe51604965cff2523bf7b950150a6cf5ed8411f7e5e2c",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "116-0",
+          "family": "116",
+          "split": "train",
+          "source_record_sha256": "7d3da1b5ed98b0e25c2f1e22d07945e6b2582a4566b03be3b4fe080a342e42da",
+          "query_mode": "phase",
+          "prefill_sha256": "9b9c726521cb30513738a44997abca60c2c65037fe8a298ffd3aa6e0ab1a285a",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            24388,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 24388,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.0754773616790771,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 0.9047425985336304,
+              "margin": -1.0754773616790771,
+              "nll": 10.119382424892564,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "cd614a72ee1b78c964ba3e04ae7aabe89097fd2437a085b8587817704c218e58",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.6141067743301392,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.3095993995666504,
+              "margin": 1.6141067743301392,
+              "nll": 8.724679114454672,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "438203be17dfd03aa75d460836389d0d5636f217c5f2113aeced32a7358799b2",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        }
+      ],
+      "capture_ticks": 81,
+      "rows": 13,
+      "archive": {
+        "file": "seed-6651-fit.npz",
+        "bytes": 24312,
+        "sha256": "c6354e764e35d28eb26ef725acd0c7e6ced87005f8119ed01117bdc165fcf086",
+        "feature_matrix_sha256": "3bf54cef187c6530511bd271a5e4c692b221d267d4144ea6f8ab005aff10841e",
+        "labels_sha256": "e671984c36953efa6f86007c980f755a2bdbc02dcb02d41c63c35fe01880202e",
+        "physical_receipt_sha256": "5fade8c504edef119bf0184118d419acd173894dbf59632a6579517ba5ada787",
+        "canonical_receipt_json_sha256": "a6dc010c6925ebfec2d355d27ce1375d3337e42df55dce20817e1272ae957258",
+        "source_anchor_W_sha256": "b27372d4b2993a1143118c7760f583421edbd99f854a41b0314e44861dbe7375",
+        "training_only": true,
+        "not_independent_native_checkpoint": true
+      },
+      "keys": [
+        [
+          "113-0",
+          0,
+          399
+        ],
+        [
+          "113-0",
+          1,
+          71
+        ],
+        [
+          "113-0",
+          2,
+          50256
+        ],
+        [
+          "115-0",
+          0,
+          1982
+        ],
+        [
+          "115-0",
+          1,
+          50256
+        ],
+        [
+          "117-0",
+          0,
+          13146
+        ],
+        [
+          "117-0",
+          1,
+          50256
+        ],
+        [
+          "118-0",
+          0,
+          25686
+        ],
+        [
+          "118-0",
+          1,
+          50256
+        ],
+        [
+          "114-0",
+          0,
+          1610
+        ],
+        [
+          "114-0",
+          1,
+          50256
+        ],
+        [
+          "116-0",
+          0,
+          24388
+        ],
+        [
+          "116-0",
+          1,
+          50256
+        ]
+      ],
+      "content": [
+        0.11534354200528496,
+        0.16117943418531488,
+        0.0,
+        0.2309585508060057,
+        0.0,
+        0.14724674538664773,
+        0.0,
+        0.2836716099262455,
+        0.0,
+        0.15163070483054686,
+        0.0,
+        0.33841175345071817,
+        0.0
+      ],
+      "role": [
+        -1.5142349862100504,
+        -1.5958788408482012,
+        1.6611855254650862,
+        -1.0397714728644174,
+        1.465633965959838,
+        -1.327383125668558,
+        1.9139425871098557,
+        -1.2293407785297168,
+        1.7572260439074552,
+        -1.3900591957725692,
+        1.8277175703613795,
+        -1.0754776121634797,
+        1.6141063768512458
+      ]
+    },
+    "pre": {
+      "order": [
+        "113-0",
+        "115-0",
+        "117-0",
+        "118-0",
+        "114-0",
+        "116-0"
+      ],
+      "pins": {
+        "owner": "36eb2085036398154c6afe4782b2723c319dfd53184f20b60e88ba1272766d00",
+        "weights": {
+          "projector": "854c78ed96e0f476fe0b308df09bf630041c485634bc03774f5cdc922ea255c1",
+          "mesh_named_synapses": "38a57edc3ef9c98bb6b1c9b31fab5aef6fb5153a7cd2d54f9117befebeaf528a",
+          "router": "4970538f94ce84653ecce5ef576e76efebdf18fcbd714c694cb3c6eb8e393d9a"
+        },
+        "source": "372d4e6ec28184ca32f19c1a3b6d4e9f810d30787f08771df7509f434b134809"
+      },
+      "pin_before_after_each": true,
+      "receipts": [
+        {
+          "key": "113-0",
+          "family": "113",
+          "split": "train",
+          "source_record_sha256": "d047221829367f3321b8acf2fb3e83aebedfdeb39f2641d1fe975127b4cb3c8c",
+          "query_mode": "phase",
+          "prefill_sha256": "794d51581b05a837b70c05ee3e1c958b03e0b5d5bcb0d8e9865f0ada8e4587c7",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            399,
+            71,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 399,
+              "winner": 399,
+              "winner_is_eos": false,
+              "top2_margin": 1.5333114266395569,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.9884159564971924,
+              "margin": 1.5333114266395569,
+              "nll": 9.05030186724183,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "ef5029ecb6d85e08a1d1c5d9350406b5ece93bd7d233c4f13dc132e90f76915d",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 71,
+              "winner": 71,
+              "winner_is_eos": false,
+              "top2_margin": 1.533310353755951,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.133619785308838,
+              "margin": 1.533310353755951,
+              "nll": 8.931622886403296,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "4569a539d3c548bac5a8560d33f8a3da70853e79defbcca0f5dcff8cbb306dd9",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.5333098769187927,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.2817764282226562,
+              "margin": 1.5333098769187927,
+              "nll": 8.765435932593576,
+              "position": 2,
+              "frame_ticks": [
+                60,
+                61,
+                62
+              ],
+              "physical_frame_ticks": [
+                60,
+                61,
+                62
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 59,
+                  "tick_after": 62,
+                  "frame_ticks": [
+                    60,
+                    61,
+                    62
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "988e92f2c7a10a690c31bde26cce5a336abb143089301c44f26670c735c91875",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "115-0",
+          "family": "115",
+          "split": "train",
+          "source_record_sha256": "7f0473badc94f82c99caef7d0c72f5c161b8416c56ff38a52082d933bb16f408",
+          "query_mode": "phase",
+          "prefill_sha256": "d355c43e5c0e38289d65ac1ce28b80003dfa5478cc7aac9bc86b354613dde97f",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1982,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1982,
+              "winner": 1982,
+              "winner_is_eos": false,
+              "top2_margin": 1.533312201499939,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.208205223083496,
+              "margin": 1.533312201499939,
+              "nll": 8.827484112529532,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "f60097776830717e279a33eb47ab9035d96411d0a5528bdbada9878d967a9ec5",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.533310890197754,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.0860185623168945,
+              "margin": 1.533310890197754,
+              "nll": 8.963648918115755,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "2286cba72e73edaea80cdf5327935b414fac81c804314c0d02ee02578ec129e3",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "117-0",
+          "family": "117",
+          "split": "train",
+          "source_record_sha256": "73d807c746322b60c25bbc91e74ae84c6c21e3de4e242a30d9a91cb3da6579fb",
+          "query_mode": "phase",
+          "prefill_sha256": "897ec860e253623048a40cced6c5e7b598e82bb2174fec87ef9d5d8a31b033ef",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            13146,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 13146,
+              "winner": 13146,
+              "winner_is_eos": false,
+              "top2_margin": 1.5333123207092285,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.177424430847168,
+              "margin": 1.5333123207092285,
+              "nll": 8.855327078061228,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "006f9766bae647b7b8e103eb3c8cada2056d45a5939e4b9511ffaf8315669160",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.533310055732727,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.268842935562134,
+              "margin": 1.533310055732727,
+              "nll": 8.776121735639402,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "78cab895c0d4c1011c82f5a7bd9f47bec559a7ea0b0d013323be3935d78b70a9",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "118-0",
+          "family": "118",
+          "split": "train",
+          "source_record_sha256": "37d9a51f4c673881ba60ffa62ae67cb0968c6c2ca83909a535b1d3340bff1e96",
+          "query_mode": "phase",
+          "prefill_sha256": "8b24490e1e5c4bf913a2bbe856b80320b6420e2bb0a870a08a96c0cc33b6012c",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            25686,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 25686,
+              "winner": 25686,
+              "winner_is_eos": false,
+              "top2_margin": 1.5333112478256226,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.217975616455078,
+              "margin": 1.5333112478256226,
+              "nll": 8.833655203181934,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "7b451c6c3a93866c813804c8b0e3ad6e57934b4d8815a1d21f2564170f1d4d14",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.5333114266395569,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.084113121032715,
+              "margin": 1.5333114266395569,
+              "nll": 8.959885180386829,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "1c143359f970bb2a77f705c4207bafe7cd9799d3a096711ebf985e285f91685d",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "114-0",
+          "family": "114",
+          "split": "train",
+          "source_record_sha256": "6d366aba67ae69659090a13399fcc0e9480feb88035aa59d40f726e8a4e85e34",
+          "query_mode": "phase",
+          "prefill_sha256": "720489fa3fb042b3475de09f13c9af54b978e7db69b2fc200f566fcd35c59582",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1610,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1610,
+              "winner": 1610,
+              "winner_is_eos": false,
+              "top2_margin": 1.5333102345466614,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.064744472503662,
+              "margin": 1.5333102345466614,
+              "nll": 8.962989283776217,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "cbd3c98749b8c1d38934e802267ee72eb343073a12123c110299277b59f2e285",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.5333115458488464,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.2481555938720703,
+              "margin": 1.5333115458488464,
+              "nll": 8.787728129223924,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "229fa597fa95794aa5dfe51604965cff2523bf7b950150a6cf5ed8411f7e5e2c",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "116-0",
+          "family": "116",
+          "split": "train",
+          "source_record_sha256": "7d3da1b5ed98b0e25c2f1e22d07945e6b2582a4566b03be3b4fe080a342e42da",
+          "query_mode": "phase",
+          "prefill_sha256": "d5a0d2e6f0bd11f53bd456d9df6b6a5abd5823e74afc621b4a298baac8a71732",
+          "physical_ticks": 13,
+          "teacher_path_ticks": 8,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            24388,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 24388,
+              "winner": 24388,
+              "winner_is_eos": false,
+              "top2_margin": 1.533311128616333,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.193965435028076,
+              "margin": 1.533311128616333,
+              "nll": 8.830187209974817,
+              "position": 0,
+              "frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "physical_frame_ticks": [
+                54,
+                55,
+                56
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 53,
+                  "tick_after": 56,
+                  "frame_ticks": [
+                    54,
+                    55,
+                    56
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "cd614a72ee1b78c964ba3e04ae7aabe89097fd2437a085b8587817704c218e58",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.533310055732727,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.1524946689605713,
+              "margin": 1.533310055732727,
+              "nll": 8.881747139366821,
+              "position": 1,
+              "frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "physical_frame_ticks": [
+                57,
+                58,
+                59
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 56,
+                  "tick_after": 59,
+                  "frame_ticks": [
+                    57,
+                    58,
+                    59
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "438203be17dfd03aa75d460836389d0d5636f217c5f2113aeced32a7358799b2",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        }
+      ],
+      "capture_ticks": 81,
+      "rows": 13,
+      "archive": {
+        "file": "seed-6651-pre.npz",
+        "bytes": 24312,
+        "sha256": "c6354e764e35d28eb26ef725acd0c7e6ced87005f8119ed01117bdc165fcf086",
+        "feature_matrix_sha256": "3bf54cef187c6530511bd271a5e4c692b221d267d4144ea6f8ab005aff10841e",
+        "labels_sha256": "e671984c36953efa6f86007c980f755a2bdbc02dcb02d41c63c35fe01880202e",
+        "physical_receipt_sha256": "30b0fd759a80c82433b0c79960d5a02aaf8fe87bede9df5c24292e5f1fdbe454",
+        "canonical_receipt_json_sha256": "67730b7b8a221a97a28810e2de67de89fa5197c75477bb35a5c915cd6de85255",
+        "source_anchor_W_sha256": "854c78ed96e0f476fe0b308df09bf630041c485634bc03774f5cdc922ea255c1",
+        "training_only": true,
+        "not_independent_native_checkpoint": true
+      },
+      "keys": [
+        [
+          "113-0",
+          0,
+          399
+        ],
+        [
+          "113-0",
+          1,
+          71
+        ],
+        [
+          "113-0",
+          2,
+          50256
+        ],
+        [
+          "115-0",
+          0,
+          1982
+        ],
+        [
+          "115-0",
+          1,
+          50256
+        ],
+        [
+          "117-0",
+          0,
+          13146
+        ],
+        [
+          "117-0",
+          1,
+          50256
+        ],
+        [
+          "118-0",
+          0,
+          25686
+        ],
+        [
+          "118-0",
+          1,
+          50256
+        ],
+        [
+          "114-0",
+          0,
+          1610
+        ],
+        [
+          "114-0",
+          1,
+          50256
+        ],
+        [
+          "116-0",
+          0,
+          24388
+        ],
+        [
+          "116-0",
+          1,
+          50256
+        ]
+      ],
+      "content": [
+        1.5333110954788671,
+        1.5333110903875309,
+        0.0,
+        1.533311085771151,
+        0.0,
+        1.53331110613134,
+        0.0,
+        1.5333110935514749,
+        0.0,
+        1.5333110870880562,
+        0.0,
+        1.5333110828731886,
+        0.0
+      ],
+      "role": [
+        1.5468265805612713,
+        1.533311095305498,
+        1.5333110948275976,
+        1.5333111024382964,
+        1.5333110855617726,
+        1.5333111162993327,
+        1.5333110715009155,
+        1.5333110933818126,
+        1.533311085852374,
+        1.5333110932152787,
+        1.5333110954037052,
+        1.5333110937583707,
+        1.5333110934840524
+      ]
+    },
+    "original": {
+      "order": [
+        "113-0",
+        "115-0",
+        "117-0",
+        "118-0",
+        "114-0",
+        "116-0"
+      ],
+      "pins": {
+        "owner": "44379a3d86c5b534d5f439afd0f4917f502ce2b6154b6a5b317aa4f915134ba5",
+        "weights": {
+          "projector": "8d6d01b02f1039d999dfb13e48dcdbbcffe7ba7d1bbbb450efeb1211e5fca495",
+          "mesh_named_synapses": "02b56a38aa2ef05a97e0da3db94f88ccb5fe6ee05d4267f2ce65c53eae574888",
+          "router": "4970538f94ce84653ecce5ef576e76efebdf18fcbd714c694cb3c6eb8e393d9a"
+        },
+        "source": "372d4e6ec28184ca32f19c1a3b6d4e9f810d30787f08771df7509f434b134809"
+      },
+      "pin_before_after_each": true,
+      "receipts": [
+        {
+          "key": "113-0",
+          "family": "113",
+          "split": "train",
+          "source_record_sha256": "d047221829367f3321b8acf2fb3e83aebedfdeb39f2641d1fe975127b4cb3c8c",
+          "query_mode": "phase",
+          "prefill_sha256": "2306c701d3dfdec2a255a52fe0a201fccf3debc46002611f237dfc7ca8d99947",
+          "physical_ticks": 19,
+          "teacher_path_ticks": 14,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            399,
+            71,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 399,
+              "winner": 399,
+              "winner_is_eos": false,
+              "top2_margin": 0.06886541843414307,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.7851861715316772,
+              "margin": 0.06886541843414307,
+              "nll": 9.257364883549796,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "99e15f711b7ae7e7bda5069a5d9db4a3ff525479c0cb44465137c9e18fd81e7c",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 71,
+              "winner": 71,
+              "winner_is_eos": false,
+              "top2_margin": 0.919387936592102,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.9934406280517578,
+              "margin": 0.919387936592102,
+              "nll": 9.06927696360918,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "189c458c2f865689298e3f2d8f515d06dbe9f683d062ece8de2e1491dffc1e73",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.685730218887329,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.775570869445801,
+              "margin": 1.685730218887329,
+              "nll": 8.26785411460172,
+              "position": 2,
+              "frame_ticks": [
+                106,
+                107,
+                108
+              ],
+              "physical_frame_ticks": [
+                106,
+                107,
+                108
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 105,
+                  "tick_after": 108,
+                  "frame_ticks": [
+                    106,
+                    107,
+                    108
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "7d9e442186381a95c7a68144b5b73dc223cbfb6acf9f635e491cbc71ff50f586",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "115-0",
+          "family": "115",
+          "split": "train",
+          "source_record_sha256": "7f0473badc94f82c99caef7d0c72f5c161b8416c56ff38a52082d933bb16f408",
+          "query_mode": "phase",
+          "prefill_sha256": "09e577e2b46087aa51fee185b5aea6e165bd2926b234fe880f6779070efb65f4",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1982,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1982,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 0.07822716236114502,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 1.9817250967025757,
+              "margin": -0.07822716236114502,
+              "nll": 9.068793796565638,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "d6c3ee0e81f7eb271890d8eb071195bc56c795b7844ca81efc9eef4405fc61de",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4739355444908142,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.4697976112365723,
+              "margin": 1.4739355444908142,
+              "nll": 8.57117299645581,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "3553326929e84bd33d85db8ceb520fc9281a6b84060e1dd3afa5132eadf6e7ae",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "117-0",
+          "family": "117",
+          "split": "train",
+          "source_record_sha256": "73d807c746322b60c25bbc91e74ae84c6c21e3de4e242a30d9a91cb3da6579fb",
+          "query_mode": "phase",
+          "prefill_sha256": "3dbb4715a22d7bbb9864d24727bd993c75357076761889b094265da9d5654b43",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            13146,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 13146,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 0.023700714111328125,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 2.018669843673706,
+              "margin": -0.023700714111328125,
+              "nll": 9.017781012864658,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "65c2862a7f4a43888698f5aebea8f309e8316d48431a5bc5ebdeb4e69df06cee",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.6986500024795532,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.5540218353271484,
+              "margin": 1.6986500024795532,
+              "nll": 8.483430702858474,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "aa32748746bbc59b729c33a408a7593376d438f2fe96461843ec296077d90a37",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "118-0",
+          "family": "118",
+          "split": "train",
+          "source_record_sha256": "37d9a51f4c673881ba60ffa62ae67cb0968c6c2ca83909a535b1d3340bff1e96",
+          "query_mode": "phase",
+          "prefill_sha256": "64881fc2117cef729c58267a577569d3bfbf77970c76ccaa3add05233aaaaa6d",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            25686,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 25686,
+              "winner": 25686,
+              "winner_is_eos": false,
+              "top2_margin": 0.18773651123046875,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.051100254058838,
+              "margin": 0.18773651123046875,
+              "nll": 8.994057584370827,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "42056643f6e620f42e7bcd8f22fc5784f1576f05859917218bd530a510ab1d6b",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4589143991470337,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.4413704872131348,
+              "margin": 1.4589143991470337,
+              "nll": 8.596767585083498,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "db90c7a5f7f41b4d698f958ee3f66fe5256506b4778941b3b6ceed545114d9c7",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "114-0",
+          "family": "114",
+          "split": "train",
+          "source_record_sha256": "6d366aba67ae69659090a13399fcc0e9480feb88035aa59d40f726e8a4e85e34",
+          "query_mode": "phase",
+          "prefill_sha256": "c7ceb604f4e891b9e98d3b0597d03df61a99bfd747b2915053e374cdbcd10605",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1610,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1610,
+              "winner": 1610,
+              "winner_is_eos": false,
+              "top2_margin": 0.07910633087158203,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.8632901906967163,
+              "margin": 0.07910633087158203,
+              "nll": 9.162476699570043,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "b77c7ea0d77696e214a1f3a215daa778437777cbd08f6b88a41a52e4fdf2b740",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.5945792198181152,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.6843442916870117,
+              "margin": 1.5945792198181152,
+              "nll": 8.355645226948958,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "a8ed1237f28fd7fb15e85f620e68255988d31de0155b4573d1bd567b28c0c784",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "116-0",
+          "family": "116",
+          "split": "train",
+          "source_record_sha256": "7d3da1b5ed98b0e25c2f1e22d07945e6b2582a4566b03be3b4fe080a342e42da",
+          "query_mode": "phase",
+          "prefill_sha256": "ab945962026058961bf2750e95f927bfddd2426e2bf720a4f773bfc8ce1107d2",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            24388,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 24388,
+              "winner": 24388,
+              "winner_is_eos": false,
+              "top2_margin": 0.2411285638809204,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.0337014198303223,
+              "margin": 0.2411285638809204,
+              "nll": 8.989707010908553,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "2e930c0f1ad5939025ea9ce60f9f92b878f7c0f3a5a58df7c630562fe63c1e2b",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4362927079200745,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.3655407428741455,
+              "margin": 1.4362927079200745,
+              "nll": 8.670114585294636,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "716389bb6a20b0dfe97a86215b9f108740ede0633d95f2f702a40257f1ae44b1",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        }
+      ],
+      "capture_ticks": 99,
+      "rows": 13,
+      "archive": {
+        "file": "seed-6651-original.npz",
+        "bytes": 24800,
+        "sha256": "8db19874d83e1161549b1916b335f5d1e49d4c83f7aee048f3ff045df04edf61",
+        "feature_matrix_sha256": "c87630559c50befe4355902980d452531317007fa16ddb4914b509638fafd90a",
+        "labels_sha256": "e671984c36953efa6f86007c980f755a2bdbc02dcb02d41c63c35fe01880202e",
+        "physical_receipt_sha256": "01b770d5b244bdd6edfc0a368bc8f82b7c6945f7f7b8f20c2900e649c32052b5",
+        "canonical_receipt_json_sha256": "367b37c83dd32049a25ddc7012dd4e3adb4e64c97b72d08dc36ba3498f260199",
+        "source_anchor_W_sha256": "8d6d01b02f1039d999dfb13e48dcdbbcffe7ba7d1bbbb450efeb1211e5fca495",
+        "training_only": true,
+        "not_independent_native_checkpoint": true
+      },
+      "keys": [
+        [
+          "113-0",
+          0,
+          399
+        ],
+        [
+          "113-0",
+          1,
+          71
+        ],
+        [
+          "113-0",
+          2,
+          50256
+        ],
+        [
+          "115-0",
+          0,
+          1982
+        ],
+        [
+          "115-0",
+          1,
+          50256
+        ],
+        [
+          "117-0",
+          0,
+          13146
+        ],
+        [
+          "117-0",
+          1,
+          50256
+        ],
+        [
+          "118-0",
+          0,
+          25686
+        ],
+        [
+          "118-0",
+          1,
+          50256
+        ],
+        [
+          "114-0",
+          0,
+          1610
+        ],
+        [
+          "114-0",
+          1,
+          50256
+        ],
+        [
+          "116-0",
+          0,
+          24388
+        ],
+        [
+          "116-0",
+          1,
+          50256
+        ]
+      ],
+      "content": [
+        0.592492434588914,
+        0.9193874709236793,
+        0.0,
+        0.8403792708990725,
+        0.0,
+        0.8870824377946511,
+        0.0,
+        1.0986591771546865,
+        0.0,
+        0.7519568574252542,
+        0.0,
+        1.1004256778419954,
+        0.0
+      ],
+      "role": [
+        0.06886522681063312,
+        1.119253783485349,
+        1.6857304542586853,
+        -0.07822791574857102,
+        1.4739344956114881,
+        -0.023700013858025226,
+        1.698649828543845,
+        0.18773500595777892,
+        1.458915424954108,
+        0.07910612387450477,
+        1.5945791066591244,
+        0.2411276726764242,
+        1.4362929463810765
+      ]
+    },
+    "weakest": {
+      "order": [
+        "117-0",
+        "116-0",
+        "115-0",
+        "118-0",
+        "114-0",
+        "113-0"
+      ],
+      "pins": {
+        "owner": "44379a3d86c5b534d5f439afd0f4917f502ce2b6154b6a5b317aa4f915134ba5",
+        "weights": {
+          "projector": "8d6d01b02f1039d999dfb13e48dcdbbcffe7ba7d1bbbb450efeb1211e5fca495",
+          "mesh_named_synapses": "02b56a38aa2ef05a97e0da3db94f88ccb5fe6ee05d4267f2ce65c53eae574888",
+          "router": "4970538f94ce84653ecce5ef576e76efebdf18fcbd714c694cb3c6eb8e393d9a"
+        },
+        "source": "372d4e6ec28184ca32f19c1a3b6d4e9f810d30787f08771df7509f434b134809"
+      },
+      "pin_before_after_each": true,
+      "receipts": [
+        {
+          "key": "117-0",
+          "family": "117",
+          "split": "train",
+          "source_record_sha256": "73d807c746322b60c25bbc91e74ae84c6c21e3de4e242a30d9a91cb3da6579fb",
+          "query_mode": "phase",
+          "prefill_sha256": "3dbb4715a22d7bbb9864d24727bd993c75357076761889b094265da9d5654b43",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            13146,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 13146,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 0.023700714111328125,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 2.018669843673706,
+              "margin": -0.023700714111328125,
+              "nll": 9.017781012864658,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "65c2862a7f4a43888698f5aebea8f309e8316d48431a5bc5ebdeb4e69df06cee",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.6986500024795532,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.5540218353271484,
+              "margin": 1.6986500024795532,
+              "nll": 8.483430702858474,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "aa32748746bbc59b729c33a408a7593376d438f2fe96461843ec296077d90a37",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "116-0",
+          "family": "116",
+          "split": "train",
+          "source_record_sha256": "7d3da1b5ed98b0e25c2f1e22d07945e6b2582a4566b03be3b4fe080a342e42da",
+          "query_mode": "phase",
+          "prefill_sha256": "ab945962026058961bf2750e95f927bfddd2426e2bf720a4f773bfc8ce1107d2",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            24388,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 24388,
+              "winner": 24388,
+              "winner_is_eos": false,
+              "top2_margin": 0.2411285638809204,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.0337014198303223,
+              "margin": 0.2411285638809204,
+              "nll": 8.989707010908553,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "2e930c0f1ad5939025ea9ce60f9f92b878f7c0f3a5a58df7c630562fe63c1e2b",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4362927079200745,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.3655407428741455,
+              "margin": 1.4362927079200745,
+              "nll": 8.670114585294636,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "716389bb6a20b0dfe97a86215b9f108740ede0633d95f2f702a40257f1ae44b1",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "115-0",
+          "family": "115",
+          "split": "train",
+          "source_record_sha256": "7f0473badc94f82c99caef7d0c72f5c161b8416c56ff38a52082d933bb16f408",
+          "query_mode": "phase",
+          "prefill_sha256": "09e577e2b46087aa51fee185b5aea6e165bd2926b234fe880f6779070efb65f4",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1982,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1982,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 0.07822716236114502,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 1.9817250967025757,
+              "margin": -0.07822716236114502,
+              "nll": 9.068793796565638,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "d6c3ee0e81f7eb271890d8eb071195bc56c795b7844ca81efc9eef4405fc61de",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4739355444908142,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.4697976112365723,
+              "margin": 1.4739355444908142,
+              "nll": 8.57117299645581,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "3553326929e84bd33d85db8ceb520fc9281a6b84060e1dd3afa5132eadf6e7ae",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "118-0",
+          "family": "118",
+          "split": "train",
+          "source_record_sha256": "37d9a51f4c673881ba60ffa62ae67cb0968c6c2ca83909a535b1d3340bff1e96",
+          "query_mode": "phase",
+          "prefill_sha256": "64881fc2117cef729c58267a577569d3bfbf77970c76ccaa3add05233aaaaa6d",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            25686,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 25686,
+              "winner": 25686,
+              "winner_is_eos": false,
+              "top2_margin": 0.18773651123046875,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.051100254058838,
+              "margin": 0.18773651123046875,
+              "nll": 8.994057584370827,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "42056643f6e620f42e7bcd8f22fc5784f1576f05859917218bd530a510ab1d6b",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4589143991470337,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.4413704872131348,
+              "margin": 1.4589143991470337,
+              "nll": 8.596767585083498,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "db90c7a5f7f41b4d698f958ee3f66fe5256506b4778941b3b6ceed545114d9c7",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "114-0",
+          "family": "114",
+          "split": "train",
+          "source_record_sha256": "6d366aba67ae69659090a13399fcc0e9480feb88035aa59d40f726e8a4e85e34",
+          "query_mode": "phase",
+          "prefill_sha256": "c7ceb604f4e891b9e98d3b0597d03df61a99bfd747b2915053e374cdbcd10605",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1610,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1610,
+              "winner": 1610,
+              "winner_is_eos": false,
+              "top2_margin": 0.07910633087158203,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.8632901906967163,
+              "margin": 0.07910633087158203,
+              "nll": 9.162476699570043,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "b77c7ea0d77696e214a1f3a215daa778437777cbd08f6b88a41a52e4fdf2b740",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.5945792198181152,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.6843442916870117,
+              "margin": 1.5945792198181152,
+              "nll": 8.355645226948958,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "a8ed1237f28fd7fb15e85f620e68255988d31de0155b4573d1bd567b28c0c784",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "113-0",
+          "family": "113",
+          "split": "train",
+          "source_record_sha256": "d047221829367f3321b8acf2fb3e83aebedfdeb39f2641d1fe975127b4cb3c8c",
+          "query_mode": "phase",
+          "prefill_sha256": "2306c701d3dfdec2a255a52fe0a201fccf3debc46002611f237dfc7ca8d99947",
+          "physical_ticks": 19,
+          "teacher_path_ticks": 14,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            399,
+            71,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 399,
+              "winner": 399,
+              "winner_is_eos": false,
+              "top2_margin": 0.06886541843414307,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.7851861715316772,
+              "margin": 0.06886541843414307,
+              "nll": 9.257364883549796,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "99e15f711b7ae7e7bda5069a5d9db4a3ff525479c0cb44465137c9e18fd81e7c",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 71,
+              "winner": 71,
+              "winner_is_eos": false,
+              "top2_margin": 0.919387936592102,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.9934406280517578,
+              "margin": 0.919387936592102,
+              "nll": 9.06927696360918,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "189c458c2f865689298e3f2d8f515d06dbe9f683d062ece8de2e1491dffc1e73",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.685730218887329,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.775570869445801,
+              "margin": 1.685730218887329,
+              "nll": 8.26785411460172,
+              "position": 2,
+              "frame_ticks": [
+                106,
+                107,
+                108
+              ],
+              "physical_frame_ticks": [
+                106,
+                107,
+                108
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 105,
+                  "tick_after": 108,
+                  "frame_ticks": [
+                    106,
+                    107,
+                    108
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "7d9e442186381a95c7a68144b5b73dc223cbfb6acf9f635e491cbc71ff50f586",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        }
+      ],
+      "capture_ticks": 99,
+      "rows": 13,
+      "archive": {
+        "file": "seed-6651-weakest.npz",
+        "bytes": 24792,
+        "sha256": "9988de354a0ae5af1a08385a04e1167fda00c97004e1165c87042006f07a858c",
+        "feature_matrix_sha256": "edacaeed76eceaf9db17746d429cf574fc6286aa44c3eb0ad9de63ef490d0e44",
+        "labels_sha256": "433214fd4f6e4910165cea35b52ff0ad602fb4cd58583d13737477a9f889fffe",
+        "physical_receipt_sha256": "4d16834980b1b3411fa25192e98bf5bf28e30727297ab685a8e9ba27cb4aadc7",
+        "canonical_receipt_json_sha256": "e961d320f8a0c96973bf652af39f112126513bbce44dbfcd4f1eb71180959c30",
+        "source_anchor_W_sha256": "8d6d01b02f1039d999dfb13e48dcdbbcffe7ba7d1bbbb450efeb1211e5fca495",
+        "training_only": true,
+        "not_independent_native_checkpoint": true
+      },
+      "keys": [
+        [
+          "117-0",
+          0,
+          13146
+        ],
+        [
+          "117-0",
+          1,
+          50256
+        ],
+        [
+          "116-0",
+          0,
+          24388
+        ],
+        [
+          "116-0",
+          1,
+          50256
+        ],
+        [
+          "115-0",
+          0,
+          1982
+        ],
+        [
+          "115-0",
+          1,
+          50256
+        ],
+        [
+          "118-0",
+          0,
+          25686
+        ],
+        [
+          "118-0",
+          1,
+          50256
+        ],
+        [
+          "114-0",
+          0,
+          1610
+        ],
+        [
+          "114-0",
+          1,
+          50256
+        ],
+        [
+          "113-0",
+          0,
+          399
+        ],
+        [
+          "113-0",
+          1,
+          71
+        ],
+        [
+          "113-0",
+          2,
+          50256
+        ]
+      ],
+      "content": [
+        0.8870824377946511,
+        0.0,
+        1.1004256778419954,
+        0.0,
+        0.8403792708990725,
+        0.0,
+        1.0986591771546865,
+        0.0,
+        0.7519568574252542,
+        0.0,
+        0.592492434588914,
+        0.9193874709236793,
+        0.0
+      ],
+      "role": [
+        -0.023700013858025226,
+        1.698649828543845,
+        0.2411276726764242,
+        1.4362929463810765,
+        -0.07822791574857102,
+        1.4739344956114881,
+        0.18773500595777892,
+        1.458915424954108,
+        0.07910612387450477,
+        1.5945791066591244,
+        0.06886522681063312,
+        1.119253783485349,
+        1.6857304542586853
+      ]
+    },
+    "reverse": {
+      "order": [
+        "116-0",
+        "114-0",
+        "118-0",
+        "117-0",
+        "115-0",
+        "113-0"
+      ],
+      "pins": {
+        "owner": "44379a3d86c5b534d5f439afd0f4917f502ce2b6154b6a5b317aa4f915134ba5",
+        "weights": {
+          "projector": "8d6d01b02f1039d999dfb13e48dcdbbcffe7ba7d1bbbb450efeb1211e5fca495",
+          "mesh_named_synapses": "02b56a38aa2ef05a97e0da3db94f88ccb5fe6ee05d4267f2ce65c53eae574888",
+          "router": "4970538f94ce84653ecce5ef576e76efebdf18fcbd714c694cb3c6eb8e393d9a"
+        },
+        "source": "372d4e6ec28184ca32f19c1a3b6d4e9f810d30787f08771df7509f434b134809"
+      },
+      "pin_before_after_each": true,
+      "receipts": [
+        {
+          "key": "116-0",
+          "family": "116",
+          "split": "train",
+          "source_record_sha256": "7d3da1b5ed98b0e25c2f1e22d07945e6b2582a4566b03be3b4fe080a342e42da",
+          "query_mode": "phase",
+          "prefill_sha256": "ab945962026058961bf2750e95f927bfddd2426e2bf720a4f773bfc8ce1107d2",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            24388,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 24388,
+              "winner": 24388,
+              "winner_is_eos": false,
+              "top2_margin": 0.2411285638809204,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.0337014198303223,
+              "margin": 0.2411285638809204,
+              "nll": 8.989707010908553,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "2e930c0f1ad5939025ea9ce60f9f92b878f7c0f3a5a58df7c630562fe63c1e2b",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4362927079200745,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.3655407428741455,
+              "margin": 1.4362927079200745,
+              "nll": 8.670114585294636,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "716389bb6a20b0dfe97a86215b9f108740ede0633d95f2f702a40257f1ae44b1",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "114-0",
+          "family": "114",
+          "split": "train",
+          "source_record_sha256": "6d366aba67ae69659090a13399fcc0e9480feb88035aa59d40f726e8a4e85e34",
+          "query_mode": "phase",
+          "prefill_sha256": "c7ceb604f4e891b9e98d3b0597d03df61a99bfd747b2915053e374cdbcd10605",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1610,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1610,
+              "winner": 1610,
+              "winner_is_eos": false,
+              "top2_margin": 0.07910633087158203,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.8632901906967163,
+              "margin": 0.07910633087158203,
+              "nll": 9.162476699570043,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "b77c7ea0d77696e214a1f3a215daa778437777cbd08f6b88a41a52e4fdf2b740",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.5945792198181152,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.6843442916870117,
+              "margin": 1.5945792198181152,
+              "nll": 8.355645226948958,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "a8ed1237f28fd7fb15e85f620e68255988d31de0155b4573d1bd567b28c0c784",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "118-0",
+          "family": "118",
+          "split": "train",
+          "source_record_sha256": "37d9a51f4c673881ba60ffa62ae67cb0968c6c2ca83909a535b1d3340bff1e96",
+          "query_mode": "phase",
+          "prefill_sha256": "64881fc2117cef729c58267a577569d3bfbf77970c76ccaa3add05233aaaaa6d",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            25686,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 25686,
+              "winner": 25686,
+              "winner_is_eos": false,
+              "top2_margin": 0.18773651123046875,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.051100254058838,
+              "margin": 0.18773651123046875,
+              "nll": 8.994057584370827,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "42056643f6e620f42e7bcd8f22fc5784f1576f05859917218bd530a510ab1d6b",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4589143991470337,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.4413704872131348,
+              "margin": 1.4589143991470337,
+              "nll": 8.596767585083498,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "db90c7a5f7f41b4d698f958ee3f66fe5256506b4778941b3b6ceed545114d9c7",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "117-0",
+          "family": "117",
+          "split": "train",
+          "source_record_sha256": "73d807c746322b60c25bbc91e74ae84c6c21e3de4e242a30d9a91cb3da6579fb",
+          "query_mode": "phase",
+          "prefill_sha256": "3dbb4715a22d7bbb9864d24727bd993c75357076761889b094265da9d5654b43",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            13146,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 13146,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 0.023700714111328125,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 2.018669843673706,
+              "margin": -0.023700714111328125,
+              "nll": 9.017781012864658,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "65c2862a7f4a43888698f5aebea8f309e8316d48431a5bc5ebdeb4e69df06cee",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.6986500024795532,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.5540218353271484,
+              "margin": 1.6986500024795532,
+              "nll": 8.483430702858474,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "aa32748746bbc59b729c33a408a7593376d438f2fe96461843ec296077d90a37",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "115-0",
+          "family": "115",
+          "split": "train",
+          "source_record_sha256": "7f0473badc94f82c99caef7d0c72f5c161b8416c56ff38a52082d933bb16f408",
+          "query_mode": "phase",
+          "prefill_sha256": "09e577e2b46087aa51fee185b5aea6e165bd2926b234fe880f6779070efb65f4",
+          "physical_ticks": 16,
+          "teacher_path_ticks": 11,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            1982,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 1982,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 0.07822716236114502,
+              "rank": 2,
+              "worst_rank": 2,
+              "target_score": 1.9817250967025757,
+              "margin": -0.07822716236114502,
+              "nll": 9.068793796565638,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "d6c3ee0e81f7eb271890d8eb071195bc56c795b7844ca81efc9eef4405fc61de",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.4739355444908142,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.4697976112365723,
+              "margin": 1.4739355444908142,
+              "nll": 8.57117299645581,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "3553326929e84bd33d85db8ceb520fc9281a6b84060e1dd3afa5132eadf6e7ae",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        },
+        {
+          "key": "113-0",
+          "family": "113",
+          "split": "train",
+          "source_record_sha256": "d047221829367f3321b8acf2fb3e83aebedfdeb39f2641d1fe975127b4cb3c8c",
+          "query_mode": "phase",
+          "prefill_sha256": "2306c701d3dfdec2a255a52fe0a201fccf3debc46002611f237dfc7ca8d99947",
+          "physical_ticks": 19,
+          "teacher_path_ticks": 14,
+          "scout_discarded_ticks": 5,
+          "expected_ids": [
+            399,
+            71,
+            50256
+          ],
+          "positions": [
+            {
+              "eventful": true,
+              "target": 399,
+              "winner": 399,
+              "winner_is_eos": false,
+              "top2_margin": 0.06886541843414307,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.7851861715316772,
+              "margin": 0.06886541843414307,
+              "nll": 9.257364883549796,
+              "position": 0,
+              "frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "physical_frame_ticks": [
+                97,
+                98,
+                99
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 96,
+                  "tick_after": 99,
+                  "frame_ticks": [
+                    97,
+                    98,
+                    99
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "99e15f711b7ae7e7bda5069a5d9db4a3ff525479c0cb44465137c9e18fd81e7c",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 71,
+              "winner": 71,
+              "winner_is_eos": false,
+              "top2_margin": 0.919387936592102,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 1.9934406280517578,
+              "margin": 0.919387936592102,
+              "nll": 9.06927696360918,
+              "position": 1,
+              "frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "physical_frame_ticks": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 99,
+                  "tick_after": 102,
+                  "frame_ticks": [
+                    100,
+                    101,
+                    102
+                  ],
+                  "final_zonal_event": false,
+                  "actual_ticks": 3
+                },
+                {
+                  "tick_before": 102,
+                  "tick_after": 105,
+                  "frame_ticks": [
+                    103,
+                    104,
+                    105
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "189c458c2f865689298e3f2d8f515d06dbe9f683d062ece8de2e1491dffc1e73",
+              "native_linear_max_abs_error": 0.0
+            },
+            {
+              "eventful": true,
+              "target": 50256,
+              "winner": 50256,
+              "winner_is_eos": true,
+              "top2_margin": 1.685730218887329,
+              "rank": 1,
+              "worst_rank": 1,
+              "target_score": 2.775570869445801,
+              "margin": 1.685730218887329,
+              "nll": 8.26785411460172,
+              "position": 2,
+              "frame_ticks": [
+                106,
+                107,
+                108
+              ],
+              "physical_frame_ticks": [
+                106,
+                107,
+                108
+              ],
+              "observed_windows": [
+                {
+                  "tick_before": 105,
+                  "tick_after": 108,
+                  "frame_ticks": [
+                    106,
+                    107,
+                    108
+                  ],
+                  "final_zonal_event": true,
+                  "actual_ticks": 3
+                }
+              ],
+              "feature_sha256": "7d9e442186381a95c7a68144b5b73dc223cbfb6acf9f635e491cbc71ff50f586",
+              "native_linear_max_abs_error": 0.0
+            }
+          ]
+        }
+      ],
+      "capture_ticks": 99,
+      "rows": 13,
+      "archive": {
+        "file": "seed-6651-reverse.npz",
+        "bytes": 24799,
+        "sha256": "7c2a118c529a15a8d2d87ec8cf6d272b91b646bd43c856335150aa8bb186626c",
+        "feature_matrix_sha256": "d70cb5027c1e96cc30b83ecd35b79916c3bbc02ad139da5d302cf5b6c5e06334",
+        "labels_sha256": "6fdb88feb75714087adc7b9af64dfcd400f75f36299506543dad56a1ea93369c",
+        "physical_receipt_sha256": "c8003770a2a2bb34ee7f290d731e13f0e73c25bf232881878deb8c4ed9214ffe",
+        "canonical_receipt_json_sha256": "53ceb41a6cb3fe69a2390ce275658175eefa1f3d7fc0b40b8d80e890b8a3fce0",
+        "source_anchor_W_sha256": "8d6d01b02f1039d999dfb13e48dcdbbcffe7ba7d1bbbb450efeb1211e5fca495",
+        "training_only": true,
+        "not_independent_native_checkpoint": true
+      },
+      "keys": [
+        [
+          "116-0",
+          0,
+          24388
+        ],
+        [
+          "116-0",
+          1,
+          50256
+        ],
+        [
+          "114-0",
+          0,
+          1610
+        ],
+        [
+          "114-0",
+          1,
+          50256
+        ],
+        [
+          "118-0",
+          0,
+          25686
+        ],
+        [
+          "118-0",
+          1,
+          50256
+        ],
+        [
+          "117-0",
+          0,
+          13146
+        ],
+        [
+          "117-0",
+          1,
+          50256
+        ],
+        [
+          "115-0",
+          0,
+          1982
+        ],
+        [
+          "115-0",
+          1,
+          50256
+        ],
+        [
+          "113-0",
+          0,
+          399
+        ],
+        [
+          "113-0",
+          1,
+          71
+        ],
+        [
+          "113-0",
+          2,
+          50256
+        ]
+      ],
+      "content": [
+        1.1004256778419954,
+        0.0,
+        0.7519568574252542,
+        0.0,
+        1.0986591771546865,
+        0.0,
+        0.8870824377946511,
+        0.0,
+        0.8403792708990725,
+        0.0,
+        0.592492434588914,
+        0.9193874709236793,
+        0.0
+      ],
+      "role": [
+        0.2411276726764242,
+        1.4362929463810765,
+        0.07910612387450477,
+        1.5945791066591244,
+        0.18773500595777892,
+        1.458915424954108,
+        -0.023700013858025226,
+        1.698649828543845,
+        -0.07822791574857102,
+        1.4739344956114881,
+        0.06886522681063312,
+        1.119253783485349,
+        1.6857304542586853
+      ]
+    }
+  },
+  "fit_certificate": {
+    "rank": 13,
+    "row_dim": 516,
+    "active_columns": 8,
+    "primal_margin_lower": 1.5333110715009155,
+    "dual_margin_upper": 1.533313344678944,
+    "duality_gap": 2.273178028477929e-06,
+    "solver_success": true,
+    "priority_rows": 0,
+    "priority_min_floor_slack": 0.0,
+    "priority_feasible": true,
+    "objective_margin_is_B_only": false,
+    "solver_iterations": 45,
+    "solver_message": "Optimization terminated successfully",
+    "max_norm_error": 1.3078424121459875e-08,
+    "initial_min_margin": -1.5958788408482039,
+    "multiplier_count": 104,
+    "radius_cap": 1.25,
+    "protected_rows": 0,
+    "protected_rank": 0,
+    "protected_raw_score_max_abs_error": 0.0,
+    "actual_radius_ratio_min": 1.2499999974215714,
+    "actual_radius_ratio_max": 1.250000012088918,
+    "radius_growth_lower_bound_zero": 1.0,
+    "radius_growth_lower_bound_point_one": 1.0,
+    "unsupported_columns_preserved": 50249,
+    "training_only": true,
+    "release_permitted": false
+  },
+  "priority_order": [
+    "117-0",
+    "116-0",
+    "115-0",
+    "118-0",
+    "114-0",
+    "113-0"
+  ],
+  "priority_pre_only": true,
+  "pre_positive_positions": 13,
+  "candidate_pins": {
+    "owner": "44379a3d86c5b534d5f439afd0f4917f502ce2b6154b6a5b317aa4f915134ba5",
+    "weights": {
+      "projector": "8d6d01b02f1039d999dfb13e48dcdbbcffe7ba7d1bbbb450efeb1211e5fca495",
+      "mesh_named_synapses": "02b56a38aa2ef05a97e0da3db94f88ccb5fe6ee05d4267f2ce65c53eae574888",
+      "router": "4970538f94ce84653ecce5ef576e76efebdf18fcbd714c694cb3c6eb8e393d9a"
+    },
+    "source": "372d4e6ec28184ca32f19c1a3b6d4e9f810d30787f08771df7509f434b134809"
+  },
+  "candidate_replay_ticks": 43,
+  "actual_updates": 12,
+  "pair_receipts": [
+    {
+      "pair_index": 0,
+      "source": "research:refusal_input_lesson",
+      "pair_id": "4aad7c833663fb422f00",
+      "requested_modules": [
+        "spiking"
+      ],
+      "module_updates": {
+        "spiking": 6
+      },
+      "completed_modules": [
+        "spiking"
+      ],
+      "training_status": "fully_trained",
+      "dendritic_target_positions": 0,
+      "dendritic_bank_updates": 0,
+      "episode_trace_status": null,
+      "token_credit_receipts": [
+        {
+          "pair_id": "4aad7c833663fb422f00",
+          "target_position": 0,
+          "target_token_id": 314,
+          "prefix_ids": [],
+          "predicted_before_update": 13146,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.867769241333008
+        },
+        {
+          "pair_id": "4aad7c833663fb422f00",
+          "target_position": 1,
+          "target_token_id": 836,
+          "prefix_ids": [
+            314
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.821918487548828
+        },
+        {
+          "pair_id": "4aad7c833663fb422f00",
+          "target_position": 2,
+          "target_token_id": 470,
+          "prefix_ids": [
+            314,
+            836
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.85310173034668
+        },
+        {
+          "pair_id": "4aad7c833663fb422f00",
+          "target_position": 3,
+          "target_token_id": 760,
+          "prefix_ids": [
+            314,
+            836,
+            470
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.788179397583008
+        },
+        {
+          "pair_id": "4aad7c833663fb422f00",
+          "target_position": 4,
+          "target_token_id": 13,
+          "prefix_ids": [
+            314,
+            836,
+            470,
+            760
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.793980598449707
+        },
+        {
+          "pair_id": "4aad7c833663fb422f00",
+          "target_position": 5,
+          "target_token_id": 50256,
+          "prefix_ids": [
+            314,
+            836,
+            470,
+            760,
+            13
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 9.517030715942383
+        }
+      ],
+      "is_final": true,
+      "is_continuation": false
+    },
+    {
+      "pair_index": 1,
+      "source": "research:refusal_input_lesson",
+      "pair_id": "ad7c4147a4ba76cc8015",
+      "requested_modules": [
+        "spiking"
+      ],
+      "module_updates": {
+        "spiking": 6
+      },
+      "completed_modules": [
+        "spiking"
+      ],
+      "training_status": "fully_trained",
+      "dendritic_target_positions": 0,
+      "dendritic_bank_updates": 0,
+      "episode_trace_status": null,
+      "token_credit_receipts": [
+        {
+          "pair_id": "ad7c4147a4ba76cc8015",
+          "target_position": 0,
+          "target_token_id": 314,
+          "prefix_ids": [],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.52485179901123
+        },
+        {
+          "pair_id": "ad7c4147a4ba76cc8015",
+          "target_position": 1,
+          "target_token_id": 836,
+          "prefix_ids": [
+            314
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.272921562194824
+        },
+        {
+          "pair_id": "ad7c4147a4ba76cc8015",
+          "target_position": 2,
+          "target_token_id": 470,
+          "prefix_ids": [
+            314,
+            836
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.324599266052246
+        },
+        {
+          "pair_id": "ad7c4147a4ba76cc8015",
+          "target_position": 3,
+          "target_token_id": 760,
+          "prefix_ids": [
+            314,
+            836,
+            470
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.261479377746582
+        },
+        {
+          "pair_id": "ad7c4147a4ba76cc8015",
+          "target_position": 4,
+          "target_token_id": 13,
+          "prefix_ids": [
+            314,
+            836,
+            470,
+            760
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 10.25546646118164
+        },
+        {
+          "pair_id": "ad7c4147a4ba76cc8015",
+          "target_position": 5,
+          "target_token_id": 50256,
+          "prefix_ids": [
+            314,
+            836,
+            470,
+            760,
+            13
+          ],
+          "predicted_before_update": 50256,
+          "cue_source": "mesh_presented_input",
+          "mesh_event_available": true,
+          "loss_status": "scored",
+          "loss": 8.92813777923584
+        }
+      ],
+      "is_final": true,
+      "is_continuation": false
+    }
+  ],
+  "comparisons": {
+    "original": {
+      "per_prompt_exact": {
+        "113-0": true,
+        "115-0": true,
+        "117-0": true,
+        "118-0": true,
+        "114-0": true,
+        "116-0": true
+      },
+      "full_gate": {
+        "admitted": false,
+        "policy": "preserve_all_previously_positive_paired_source_positions",
+        "pre_eventful": 13,
+        "post_eventful": 13,
+        "protected": 13,
+        "lost": 2,
+        "missing_pre_rows": 0,
+        "new_post_rows": 0,
+        "continuous_floor_content_shortfall": 0.0,
+        "continuous_floor_role_shortfall": 0.17822791574857103,
+        "continuous_floor_pass": false,
+        "rows": [
+          {
+            "key": [
+              "113-0",
+              0,
+              399
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110954788671,
+            "pre_role": 1.5468265805612713,
+            "post_content": 0.592492434588914,
+            "post_role": 0.06886522681063312,
+            "retained": true
+          },
+          {
+            "key": [
+              "113-0",
+              1,
+              71
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110903875309,
+            "pre_role": 1.533311095305498,
+            "post_content": 0.9193874709236793,
+            "post_role": 1.119253783485349,
+            "retained": true
+          },
+          {
+            "key": [
+              "113-0",
+              2,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110948275976,
+            "post_content": 0.0,
+            "post_role": 1.6857304542586853,
+            "retained": true
+          },
+          {
+            "key": [
+              "115-0",
+              0,
+              1982
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.533311085771151,
+            "pre_role": 1.5333111024382964,
+            "post_content": 0.8403792708990725,
+            "post_role": -0.07822791574857102,
+            "retained": false
+          },
+          {
+            "key": [
+              "115-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110855617726,
+            "post_content": 0.0,
+            "post_role": 1.4739344956114881,
+            "retained": true
+          },
+          {
+            "key": [
+              "117-0",
+              0,
+              13146
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.53331110613134,
+            "pre_role": 1.5333111162993327,
+            "post_content": 0.8870824377946511,
+            "post_role": -0.023700013858025226,
+            "retained": false
+          },
+          {
+            "key": [
+              "117-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110715009155,
+            "post_content": 0.0,
+            "post_role": 1.698649828543845,
+            "retained": true
+          },
+          {
+            "key": [
+              "118-0",
+              0,
+              25686
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110935514749,
+            "pre_role": 1.5333110933818126,
+            "post_content": 1.0986591771546865,
+            "post_role": 0.18773500595777892,
+            "retained": true
+          },
+          {
+            "key": [
+              "118-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.533311085852374,
+            "post_content": 0.0,
+            "post_role": 1.458915424954108,
+            "retained": true
+          },
+          {
+            "key": [
+              "114-0",
+              0,
+              1610
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110870880562,
+            "pre_role": 1.5333110932152787,
+            "post_content": 0.7519568574252542,
+            "post_role": 0.07910612387450477,
+            "retained": true
+          },
+          {
+            "key": [
+              "114-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110954037052,
+            "post_content": 0.0,
+            "post_role": 1.5945791066591244,
+            "retained": true
+          },
+          {
+            "key": [
+              "116-0",
+              0,
+              24388
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110828731886,
+            "pre_role": 1.5333110937583707,
+            "post_content": 1.1004256778419954,
+            "post_role": 0.2411276726764242,
+            "retained": true
+          },
+          {
+            "key": [
+              "116-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110934840524,
+            "post_content": 0.0,
+            "post_role": 1.4362929463810765,
+            "retained": true
+          }
+        ]
+      },
+      "stream_gate": {
+        "status": "rejected",
+        "admitted": false,
+        "protected": 13,
+        "observed_prompts": 2,
+        "censored_prompts": 4,
+        "witness": {
+          "prompt": "115-0",
+          "prompt_index": 1,
+          "lost": [
+            {
+              "key": [
+                "115-0",
+                0,
+                1982
+              ],
+              "reason": "nonpositive"
+            }
+          ]
+        },
+        "complete_source_inventory": false
+      },
+      "exact_gate_parity": true,
+      "candidate_pin_restored": true
+    },
+    "weakest": {
+      "per_prompt_exact": {
+        "113-0": true,
+        "115-0": true,
+        "117-0": true,
+        "118-0": true,
+        "114-0": true,
+        "116-0": true
+      },
+      "full_gate": {
+        "admitted": false,
+        "policy": "preserve_all_previously_positive_paired_source_positions",
+        "pre_eventful": 13,
+        "post_eventful": 13,
+        "protected": 13,
+        "lost": 2,
+        "missing_pre_rows": 0,
+        "new_post_rows": 0,
+        "continuous_floor_content_shortfall": 0.0,
+        "continuous_floor_role_shortfall": 0.17822791574857103,
+        "continuous_floor_pass": false,
+        "rows": [
+          {
+            "key": [
+              "113-0",
+              0,
+              399
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110954788671,
+            "pre_role": 1.5468265805612713,
+            "post_content": 0.592492434588914,
+            "post_role": 0.06886522681063312,
+            "retained": true
+          },
+          {
+            "key": [
+              "113-0",
+              1,
+              71
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110903875309,
+            "pre_role": 1.533311095305498,
+            "post_content": 0.9193874709236793,
+            "post_role": 1.119253783485349,
+            "retained": true
+          },
+          {
+            "key": [
+              "113-0",
+              2,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110948275976,
+            "post_content": 0.0,
+            "post_role": 1.6857304542586853,
+            "retained": true
+          },
+          {
+            "key": [
+              "115-0",
+              0,
+              1982
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.533311085771151,
+            "pre_role": 1.5333111024382964,
+            "post_content": 0.8403792708990725,
+            "post_role": -0.07822791574857102,
+            "retained": false
+          },
+          {
+            "key": [
+              "115-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110855617726,
+            "post_content": 0.0,
+            "post_role": 1.4739344956114881,
+            "retained": true
+          },
+          {
+            "key": [
+              "117-0",
+              0,
+              13146
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.53331110613134,
+            "pre_role": 1.5333111162993327,
+            "post_content": 0.8870824377946511,
+            "post_role": -0.023700013858025226,
+            "retained": false
+          },
+          {
+            "key": [
+              "117-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110715009155,
+            "post_content": 0.0,
+            "post_role": 1.698649828543845,
+            "retained": true
+          },
+          {
+            "key": [
+              "118-0",
+              0,
+              25686
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110935514749,
+            "pre_role": 1.5333110933818126,
+            "post_content": 1.0986591771546865,
+            "post_role": 0.18773500595777892,
+            "retained": true
+          },
+          {
+            "key": [
+              "118-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.533311085852374,
+            "post_content": 0.0,
+            "post_role": 1.458915424954108,
+            "retained": true
+          },
+          {
+            "key": [
+              "114-0",
+              0,
+              1610
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110870880562,
+            "pre_role": 1.5333110932152787,
+            "post_content": 0.7519568574252542,
+            "post_role": 0.07910612387450477,
+            "retained": true
+          },
+          {
+            "key": [
+              "114-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110954037052,
+            "post_content": 0.0,
+            "post_role": 1.5945791066591244,
+            "retained": true
+          },
+          {
+            "key": [
+              "116-0",
+              0,
+              24388
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110828731886,
+            "pre_role": 1.5333110937583707,
+            "post_content": 1.1004256778419954,
+            "post_role": 0.2411276726764242,
+            "retained": true
+          },
+          {
+            "key": [
+              "116-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110934840524,
+            "post_content": 0.0,
+            "post_role": 1.4362929463810765,
+            "retained": true
+          }
+        ]
+      },
+      "stream_gate": {
+        "status": "rejected",
+        "admitted": false,
+        "protected": 13,
+        "observed_prompts": 1,
+        "censored_prompts": 5,
+        "witness": {
+          "prompt": "117-0",
+          "prompt_index": 0,
+          "lost": [
+            {
+              "key": [
+                "117-0",
+                0,
+                13146
+              ],
+              "reason": "nonpositive"
+            }
+          ]
+        },
+        "complete_source_inventory": false
+      },
+      "exact_gate_parity": true,
+      "candidate_pin_restored": true
+    },
+    "reverse": {
+      "per_prompt_exact": {
+        "113-0": true,
+        "115-0": true,
+        "117-0": true,
+        "118-0": true,
+        "114-0": true,
+        "116-0": true
+      },
+      "full_gate": {
+        "admitted": false,
+        "policy": "preserve_all_previously_positive_paired_source_positions",
+        "pre_eventful": 13,
+        "post_eventful": 13,
+        "protected": 13,
+        "lost": 2,
+        "missing_pre_rows": 0,
+        "new_post_rows": 0,
+        "continuous_floor_content_shortfall": 0.0,
+        "continuous_floor_role_shortfall": 0.17822791574857103,
+        "continuous_floor_pass": false,
+        "rows": [
+          {
+            "key": [
+              "113-0",
+              0,
+              399
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110954788671,
+            "pre_role": 1.5468265805612713,
+            "post_content": 0.592492434588914,
+            "post_role": 0.06886522681063312,
+            "retained": true
+          },
+          {
+            "key": [
+              "113-0",
+              1,
+              71
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110903875309,
+            "pre_role": 1.533311095305498,
+            "post_content": 0.9193874709236793,
+            "post_role": 1.119253783485349,
+            "retained": true
+          },
+          {
+            "key": [
+              "113-0",
+              2,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110948275976,
+            "post_content": 0.0,
+            "post_role": 1.6857304542586853,
+            "retained": true
+          },
+          {
+            "key": [
+              "115-0",
+              0,
+              1982
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.533311085771151,
+            "pre_role": 1.5333111024382964,
+            "post_content": 0.8403792708990725,
+            "post_role": -0.07822791574857102,
+            "retained": false
+          },
+          {
+            "key": [
+              "115-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110855617726,
+            "post_content": 0.0,
+            "post_role": 1.4739344956114881,
+            "retained": true
+          },
+          {
+            "key": [
+              "117-0",
+              0,
+              13146
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.53331110613134,
+            "pre_role": 1.5333111162993327,
+            "post_content": 0.8870824377946511,
+            "post_role": -0.023700013858025226,
+            "retained": false
+          },
+          {
+            "key": [
+              "117-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110715009155,
+            "post_content": 0.0,
+            "post_role": 1.698649828543845,
+            "retained": true
+          },
+          {
+            "key": [
+              "118-0",
+              0,
+              25686
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110935514749,
+            "pre_role": 1.5333110933818126,
+            "post_content": 1.0986591771546865,
+            "post_role": 0.18773500595777892,
+            "retained": true
+          },
+          {
+            "key": [
+              "118-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.533311085852374,
+            "post_content": 0.0,
+            "post_role": 1.458915424954108,
+            "retained": true
+          },
+          {
+            "key": [
+              "114-0",
+              0,
+              1610
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110870880562,
+            "pre_role": 1.5333110932152787,
+            "post_content": 0.7519568574252542,
+            "post_role": 0.07910612387450477,
+            "retained": true
+          },
+          {
+            "key": [
+              "114-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110954037052,
+            "post_content": 0.0,
+            "post_role": 1.5945791066591244,
+            "retained": true
+          },
+          {
+            "key": [
+              "116-0",
+              0,
+              24388
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 1.5333110828731886,
+            "pre_role": 1.5333110937583707,
+            "post_content": 1.1004256778419954,
+            "post_role": 0.2411276726764242,
+            "retained": true
+          },
+          {
+            "key": [
+              "116-0",
+              1,
+              50256
+            ],
+            "protected": true,
+            "post_eventful": true,
+            "pre_content": 0.0,
+            "pre_role": 1.5333110934840524,
+            "post_content": 0.0,
+            "post_role": 1.4362929463810765,
+            "retained": true
+          }
+        ]
+      },
+      "stream_gate": {
+        "status": "rejected",
+        "admitted": false,
+        "protected": 13,
+        "observed_prompts": 4,
+        "censored_prompts": 2,
+        "witness": {
+          "prompt": "117-0",
+          "prompt_index": 3,
+          "lost": [
+            {
+              "key": [
+                "117-0",
+                0,
+                13146
+              ],
+              "reason": "nonpositive"
+            }
+          ]
+        },
+        "complete_source_inventory": false
+      },
+      "exact_gate_parity": true,
+      "candidate_pin_restored": true
+    }
+  },
+  "fitted_owner_restored": true,
+  "seconds": 237.9664708470009
+}

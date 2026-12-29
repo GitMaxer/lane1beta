@@ -27,9 +27,9 @@ from tools.probes.deep_research.native_source_reject_priority import source_prio
 from tools.probes.deep_research.native_source_stream_receipt_contract import ReceiptQualifiedSourceStream
 
 
-def run(seed,assets,out):
+def run(seed,assets,out,*,early_stop=False):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
-    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False)
+    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,early_stop_experiment=early_stop)
     def save():out.write_text(json.dumps(state,indent=2)+"\n")
     save()
     with tempfile.TemporaryDirectory(prefix="v665-source-order-") as tmp:
@@ -69,7 +69,7 @@ def run(seed,assets,out):
             def pins():
                 return dict(owner=digest(core),weights=weight_pins(core),source=memory_pin(core))
             def capture(label,keys):
-                pin=pins();records=[]
+                pin=pins();records=[];capture_start=time.monotonic()
                 with ExternalEvaluationBackupCache() as cache:
                     for key in keys:
                         if pins()!=pin:raise RuntimeError("before-capture candidate pin drift")
@@ -82,9 +82,49 @@ def run(seed,assets,out):
                        capture_ticks=sum(r["physical_ticks"] for r in receipts),rows=len(Y))
                 m["archive"]=save_features(out.with_name(f"{out.stem}-{label}.npz"),X,Y,receipts,pin["weights"]["projector"])
                 C,R=full_source_gaps(loop.w_projector,X,torch.tensor([loop.token_to_col[t] for t in Y]),loop.token_to_col[core.eos_token_id])
-                m.update(keys=eventful_keys(receipts),content=C.tolist(),role=R.tolist())
+                m.update(keys=eventful_keys(receipts),content=C.tolist(),role=R.tolist(),wall_seconds=time.monotonic()-capture_start)
                 state["capture"][label]=m;save()
                 return X,Y,records,m
+            def early_capture(label,seq,prior,full):
+                """Experimental actual short-circuit. Full comparator is checked only after each observation."""
+                pin=pins()
+                pre_receipts={r["key"]:r for r in prior["receipts"]};pre_values={tuple(k):(c,r) for k,c,r in zip(prior["keys"],prior["content"],prior["role"],strict=True)}
+                t=lambda x:torch.tensor(x,dtype=torch.float64)
+                ordered_pre=[pre_receipts[k] for k in seq];pk=eventful_keys(ordered_pre)
+                gate=ReceiptQualifiedSourceStream(ordered_pre,pk,t([pre_values[k][0] for k in pk]),t([pre_values[k][1] for k in pk]),eos_token=core.eos_token_id)
+                # Full comparator not accessed until AFTER a real prompt capture and score calculation.
+                actual=[];records=[];cvals=[];rvals=[];capture_start=time.monotonic()
+                with ExternalEvaluationBackupCache() as cache:
+                    for key in seq:
+                        if pins()!=pin:raise RuntimeError("before early capture candidate pin drift")
+                        x,y,r=capture_sequence(core,mapping[key],ids,cache,query_mode="phase");r["key"]=key
+                        if pins()!=pin:raise RuntimeError("after early capture candidate pin drift")
+                        X=torch.stack(x) if x else torch.empty((0,loop.d_features),dtype=loop.w_projector.dtype)
+                        C,R=full_source_gaps(loop.w_projector,X,torch.tensor([loop.token_to_col[t] for t in y],dtype=torch.long),loop.token_to_col[core.eos_token_id])
+                        pos=eventful_keys([r])
+                        z=gate.observe(r,pos,C,R)
+                        records.append((x,y,r));actual.append(r);cvals.extend(C.tolist());rvals.extend(R.tolist())
+                        if z["status"]=="rejected":break
+                physical_ticks=sum(r["physical_ticks"] for r in actual)
+                if records and any(y for _,y,_ in records):
+                    X,Y=training_arrays(records)
+                    archive=save_features(out.with_name(f"{out.stem}-{label}.npz"),X,Y,actual,pin["weights"]["projector"])
+                else:archive=None
+                wall=time.monotonic()-capture_start
+                full_receipts={r["key"]:r for r in full["receipts"]}
+                full_gaps={tuple(k):(c,r) for k,c,r in zip(full["keys"],full["content"],full["role"],strict=True)}
+                exact_r=all(r==full_receipts[r["key"]] for r in actual)
+                keys=eventful_keys(actual)
+                exact_g=all((c,r)==full_gaps[k] for k,c,r in zip(keys,cvals,rvals,strict=True))
+                expected=source_state_admission(prior["keys"],t(prior["content"]),t(prior["role"]),full["keys"],t(full["content"]),t(full["role"]),eos_token=core.eos_token_id)
+                z=gate.status()
+                state.setdefault("early_capture",{})[label]=dict(order=list(seq),pins=pin,pin_before_after_each=True,receipts=actual,rows=len(keys),keys=keys,
+                    content=cvals,role=rvals,archive=archive,capture_ticks=physical_ticks,wall_seconds=wall,gate=z,
+                    full_reference_gate_admitted=expected["admitted"],raw_receipts_equal=exact_r,gaps_equal=exact_g,exact_candidate_restored=pins()==pin)
+                save()
+                if not exact_r or not exact_g or z["admitted"]!=expected["admitted"] or pins()!=pin:
+                    raise RuntimeError("early native capture failed full-source parity")
+                return z
             with torch.no_grad():
                 X,Y,_,_=capture("fit",order)
                 anchor=loop.w_projector.detach().clone();nonW=digest(core,omit_W=True)
@@ -99,6 +139,9 @@ def run(seed,assets,out):
             priority=source_priority(order,pre["keys"],pre["content"],pre["role"],eos=core.eos_token_id,policy="weakest")
             state.update(priority_order=priority,priority_pre_only=True,pre_positive_positions=positive);save()
             initial=core.export_runtime_state();initial_pin=pins();initial_sha=data_sha256(initial)
+            if early_stop:
+                sham=early_capture("early_sham",priority,pre,pre)
+                if not sham["admitted"] or not sham["complete_source_inventory"]:raise RuntimeError("sham full source acceptance failed")
             learn(True);tick=core.chemistry.tick
             wave=core.train_wave_with_neuromodulator_reward(pairs,training_modules=["spiking"],query_preparation_mode="phase",mesh_recovery_extra_windows=1)
             elapsed=core.chemistry.tick-tick;learn(False)
@@ -129,6 +172,9 @@ def run(seed,assets,out):
                 save()
                 if not all(exact.values()) or not state["comparisons"][label]["exact_gate_parity"] or pins()!=candidate:
                     raise RuntimeError("native source order parity failed")
+            if early_stop:
+                for label,seq in (("original",order),("weakest",priority)):
+                    early_capture("early_"+label,seq,pre,state["capture"][label])
             core.load_runtime_state(initial,remove_missing_attributes=True)
             if pins()!=initial_pin or data_sha256(initial)!=initial_sha:raise RuntimeError("final fitted-owner rollback failed")
             state.update(status="complete",fitted_owner_restored=True,seconds=time.monotonic()-t0);save()
@@ -136,5 +182,5 @@ def run(seed,assets,out):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--seed",type=int,default=6651)
-    a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out)
+    p.add_argument("--early-stop",action="store_true");a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,early_stop=a.early_stop)
 if __name__=="__main__":main()
