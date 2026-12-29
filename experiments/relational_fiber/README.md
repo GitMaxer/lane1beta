@@ -142,3 +142,12 @@ budget-certified adaptive nearest-two index, and exact observed-edge
 portal overlays with a confirmed-only RFC-05 controller adapter. Run
 `affordance_audit.py` with all previous audits. Predictive costs remain
 hypotheses; no remote sensor, native wiring, or guaranteed viability.
+
+## RFC-07
+
+[Continual Affordance Plasticity & Adaptive Hierarchical Connectome](RFC07.md)
+adds a bounded prequential expert bank, evidence-driven refitting and recall,
+shared geometric features, local witnessed topology repair, region cover
+birth/merge and a recurrent confirmed-only adapter. Run
+plasticity_audit.py after RFC-01–06. All retained edge evidence stays
+scope-pinned; no native wiring or biochemical/language claim.
