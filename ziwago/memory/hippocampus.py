@@ -2429,37 +2429,42 @@ class SBCVSAShardedHippocampus:
         parent_map: Dict[int, int] = {k: k for k in p0_ep}
         # Session-local canonical adjacency; the graph is read-only throughout
         # recall, so no persistent index or invalidation contract is needed.
-        from ..research.cam_compiled_ppr import compiled_neighbors_if_scoped
-        cam_neighbors = compiled_neighbors_if_scoped(self, cam_allowed, cam_temporal)
-        from ..research.cam_dht_batch_similarity import ppr_cache_if_scoped, record_ppr_rows_if_scoped
-        if cam_neighbors is None:
-            cam_neighbors = ppr_cache_if_scoped(self,cam_allowed,cam_temporal,kind="episode")
-        canonical_neighbors = {} if cam_neighbors is None else cam_neighbors
-        cam_episode_before=len(canonical_neighbors)
+        from ..research.cam_dht_batch_similarity import csr_propagate_if_scoped
+        cam_csr=csr_propagate_if_scoped(self,p0_ep,alpha,n_iters,cam_allowed,cam_temporal,kind="episode")
+        if cam_csr is not None:
+            p_curr,parent_map=cam_csr
+        else:
+            from ..research.cam_compiled_ppr import compiled_neighbors_if_scoped
+            cam_neighbors = compiled_neighbors_if_scoped(self, cam_allowed, cam_temporal)
+            from ..research.cam_dht_batch_similarity import ppr_cache_if_scoped, record_ppr_rows_if_scoped
+            if cam_neighbors is None:
+                cam_neighbors = ppr_cache_if_scoped(self,cam_allowed,cam_temporal,kind="episode")
+            canonical_neighbors = {} if cam_neighbors is None else cam_neighbors
+            cam_episode_before=len(canonical_neighbors)
 
-        for _ in range(n_iters):
-            p_next: Dict[int, float] = {k: (1.0 - alpha) * v for k, v in p0_ep.items()}
-            for u, pu in sorted(p_curr.items()):
-                if pu < 1e-6:
-                    continue
-                if u not in canonical_neighbors:
-                    ordered = sorted((v, w) for v, w in self.ppr_adj.get(u, {}).items()
-                                     if v in self.episodes_vsa and (cam_allowed is None or v in cam_allowed))
-                    native_neighbors = self._ppr_normalized_neighbors(ordered)
-                    canonical_neighbors[u] = temporal_neighbors_if_scoped(self, cam_temporal, u, native_neighbors, cam_allowed)
-                nbrs = canonical_neighbors[u]
-                source_flow = alpha * pu
-                if not nbrs:
-                    p_next[u] = p_next.get(u, 0.0) + source_flow
-                    continue
-                for v, ratio in nbrs:
-                    flow = source_flow * ratio
-                    p_next[v] = p_next.get(v, 0.0) + flow
-                    if v not in parent_map and u in parent_map:
-                        parent_map[v] = u
-            p_curr = p_next
+            for _ in range(n_iters):
+                p_next: Dict[int, float] = {k: (1.0 - alpha) * v for k, v in p0_ep.items()}
+                for u, pu in sorted(p_curr.items()):
+                    if pu < 1e-6:
+                        continue
+                    if u not in canonical_neighbors:
+                        ordered = sorted((v, w) for v, w in self.ppr_adj.get(u, {}).items()
+                                         if v in self.episodes_vsa and (cam_allowed is None or v in cam_allowed))
+                        native_neighbors = self._ppr_normalized_neighbors(ordered)
+                        canonical_neighbors[u] = temporal_neighbors_if_scoped(self, cam_temporal, u, native_neighbors, cam_allowed)
+                    nbrs = canonical_neighbors[u]
+                    source_flow = alpha * pu
+                    if not nbrs:
+                        p_next[u] = p_next.get(u, 0.0) + source_flow
+                        continue
+                    for v, ratio in nbrs:
+                        flow = source_flow * ratio
+                        p_next[v] = p_next.get(v, 0.0) + flow
+                        if v not in parent_map and u in parent_map:
+                            parent_map[v] = u
+                p_curr = p_next
 
-        record_ppr_rows_if_scoped(self,"episode",cam_episode_before,len(canonical_neighbors))
+            record_ppr_rows_if_scoped(self,"episode",cam_episode_before,len(canonical_neighbors))
         ranked_eps = heapq.nsmallest(max(1, int(top_k)), p_curr.items(),
                                      key=lambda kv: (-kv[1], kv[0]))
 
@@ -2474,29 +2479,33 @@ class SBCVSAShardedHippocampus:
                 c_p0 = {c: 1.0 / len(c_seeds) for c in c_seeds}
                 c_curr = dict(c_p0)
                 c_parent: Dict[str, str] = {c: c for c in c_seeds}
-                from ..research.cam_compiled_ppr import compiled_concept_neighbors_if_scoped
-                cam_concept_neighbors = compiled_concept_neighbors_if_scoped(self)
-                if cam_concept_neighbors is None:
-                    cam_concept_neighbors=ppr_cache_if_scoped(self,cam_allowed,cam_temporal,kind="concept")
-                canonical_concept_neighbors = {} if cam_concept_neighbors is None else cam_concept_neighbors
-                cam_concept_before=len(canonical_concept_neighbors)
-                for _ in range(n_iters):
-                    c_next: Dict[str, float] = {c: (1.0 - alpha) * v for c, v in c_p0.items()}
-                    for cu, p_cu in sorted(c_curr.items()):
-                        if cu not in canonical_concept_neighbors:
-                            ordered = sorted(self.concept_adj.get(cu, {}).items())
-                            canonical_concept_neighbors[cu] = self._ppr_normalized_neighbors(ordered)
-                        cnbrs = canonical_concept_neighbors[cu]
-                        source_flow = alpha * p_cu
-                        if not cnbrs:
-                            c_next[cu] = c_next.get(cu, 0.0) + source_flow
-                            continue
-                        for cv, ratio in cnbrs:
-                            c_next[cv] = c_next.get(cv, 0.0) + source_flow * ratio
-                            if cv not in c_parent:
-                                c_parent[cv] = cu
-                    c_curr = c_next
-                record_ppr_rows_if_scoped(self,"concept",cam_concept_before,len(canonical_concept_neighbors))
+                cam_concept_csr=csr_propagate_if_scoped(self,c_p0,alpha,n_iters,cam_allowed,cam_temporal,kind="concept")
+                if cam_concept_csr is not None:
+                    c_curr,c_parent=cam_concept_csr
+                else:
+                    from ..research.cam_compiled_ppr import compiled_concept_neighbors_if_scoped
+                    cam_concept_neighbors = compiled_concept_neighbors_if_scoped(self)
+                    if cam_concept_neighbors is None:
+                        cam_concept_neighbors=ppr_cache_if_scoped(self,cam_allowed,cam_temporal,kind="concept")
+                    canonical_concept_neighbors = {} if cam_concept_neighbors is None else cam_concept_neighbors
+                    cam_concept_before=len(canonical_concept_neighbors)
+                    for _ in range(n_iters):
+                        c_next: Dict[str, float] = {c: (1.0 - alpha) * v for c, v in c_p0.items()}
+                        for cu, p_cu in sorted(c_curr.items()):
+                            if cu not in canonical_concept_neighbors:
+                                ordered = sorted(self.concept_adj.get(cu, {}).items())
+                                canonical_concept_neighbors[cu] = self._ppr_normalized_neighbors(ordered)
+                            cnbrs = canonical_concept_neighbors[cu]
+                            source_flow = alpha * p_cu
+                            if not cnbrs:
+                                c_next[cu] = c_next.get(cu, 0.0) + source_flow
+                                continue
+                            for cv, ratio in cnbrs:
+                                c_next[cv] = c_next.get(cv, 0.0) + source_flow * ratio
+                                if cv not in c_parent:
+                                    c_parent[cv] = cu
+                        c_curr = c_next
+                    record_ppr_rows_if_scoped(self,"concept",cam_concept_before,len(canonical_concept_neighbors))
                 # Находим лучшую многошаговую ассоциативную цепочку (длины >= 3: Concept A -> Concept B -> Concept C),
                 # взвешенную по стационарным вероятностям Personalized PageRank
                 best_chain: List[str] = []

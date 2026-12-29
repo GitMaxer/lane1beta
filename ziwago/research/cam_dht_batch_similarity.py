@@ -16,8 +16,9 @@ import numpy as np
 _SCOPE=ContextVar("cam_dht_batch_similarity",default=None)
 MODES=("native","query_local","compiled")
 PPR_MODES=("ppr_cache","compiled_both")
-_ALL_MODES=MODES+PPR_MODES
-_VECTOR_MODES=("query_local","compiled","compiled_both")
+CSR_MODES=("csr","csr_both","csr_verify")
+_ALL_MODES=MODES+PPR_MODES+CSR_MODES
+_VECTOR_MODES=("query_local","compiled","compiled_both","csr_both","csr_verify")
 MIN_BATCH=32
 
 
@@ -84,7 +85,7 @@ def score_actual_candidates(dht,query,entries,*,sparse_activity,similarity_fn):
         s["scalar_fallback_rows"]+=len(codes)
         return [similarity_fn(query,c,sparse_activity=sparse_activity) for c in codes]
     if len(codes)<MIN_BATCH or not _canonical(query,n,bl):return scalar()
-    if s["mode"] in ("compiled","compiled_both"):
+    if s["mode"] in ("compiled","compiled_both","csr_both","csr_verify"):
         matrix,ids=s["compiled"];indices=[]
         for code in codes:
             found=ids.get(id(code))
@@ -125,6 +126,24 @@ def record_ppr_rows_if_scoped(dht,kind,before,after):
         raise RuntimeError("Closed PPR row bound exceeded")
 
 
+def csr_propagate_if_scoped(dht,p0,alpha,n_iters,allowed,temporal,*,kind):
+    s=_SCOPE.get()
+    if s is None or s["owner"] is not dht or s["mode"] not in CSR_MODES:return None
+    if allowed is not None or temporal is not None or kind not in ("episode","concept"):
+        raise ValueError("Closed native CSR cannot mix eligibility or temporal policy")
+    from .cam_dht_csr_ppr import propagate,scalar_reference,witness_hash
+    g=s["csr"][kind]
+    result=propagate(g,p0,alpha,n_iters,prune=(kind=="episode"))
+    s["csr_"+kind+"_calls"]+=1;s["csr_"+kind+"_edges"]+=result[2]
+    if s["mode"]=="csr_verify":
+        reference=scalar_reference(g,p0,alpha,n_iters,prune=(kind=="episode"))
+        actual_hash=witness_hash(result);reference_hash=witness_hash(reference)
+        if actual_hash!=reference_hash:raise RuntimeError("Raw ordered CSR recurrence diverged from native scalar")
+        s["csr_exact_checks"]+=1
+        s["csr_witnesses"].append(dict(kind=kind,actual_sha256=actual_hash,reference_sha256=reference_hash,edges=result[2]))
+    return result[:2]
+
+
 def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=False):
     """Synchronous bounded read-only native direct+PPR queries; exact exit pin."""
     from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
@@ -144,15 +163,20 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
         raise ValueError("Query geometry differs from native owner")
     if runtime_source_sha256()!=source_sha256 or digest()!=owner_sha256:
         raise ValueError("Native query owner/source pin mismatch")
-    if mode in PPR_MODES and (len(dht.ppr_adj)>32768 or len(dht.concept_adj)>32768
+    if mode in (*PPR_MODES,*CSR_MODES) and (len(dht.ppr_adj)>32768 or len(dht.concept_adj)>32768
             or sum(map(len,dht.ppr_adj.values()))+sum(map(len,dht.concept_adj.values()))>1_000_000):
         raise ValueError("Bounded same-snapshot native PPR cache")
-    begin=perf_counter();compiled=_compile(dht) if mode in ("compiled","compiled_both") else None
+    begin=perf_counter();compiled=_compile(dht) if mode in ("compiled","compiled_both","csr_both","csr_verify") else None
+    if mode in CSR_MODES:
+        from .cam_dht_csr_ppr import compile_native
+        csr=compile_native(dht)
+    else:csr=None
     compile_ms=(perf_counter()-begin)*1000
     s=dict(owner=dht,mode=mode,compiled=compiled,candidate_rows=0,shard_batches=0,
         scalar_fallback_rows=0,vector_rows=0,unique_vector_rows=0,
         episode_neighbors={},concept_neighbors={},episode_new_rows=0,concept_new_rows=0,
-        episode_calls=0,concept_calls=0,episode_peak_rows=0,concept_peak_rows=0)
+        episode_calls=0,concept_calls=0,episode_peak_rows=0,concept_peak_rows=0,
+        csr=csr,csr_episode_calls=0,csr_concept_calls=0,csr_episode_edges=0,csr_concept_edges=0,csr_exact_checks=0,csr_witnesses=[])
     token=_SCOPE.set(s);results=[];direct_ms=0.;graph_ms=0.;kernel=perf_counter()
     try:
         for q in queries:
@@ -169,7 +193,9 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
     caches=(s["episode_neighbors"],s["concept_neighbors"])
     cache_bytes=sum(sys.getsizeof(c)+sum(sys.getsizeof(row)+sum(sys.getsizeof(p)+sys.getsizeof(p[1]) for p in row) for row in c.values()) for c in caches) if mode in PPR_MODES else 0
     receipt.update({k:s[k] for k in ("episode_new_rows","concept_new_rows","episode_calls","concept_calls","episode_peak_rows","concept_peak_rows")})
-    receipt.update(mode=mode,owner_sha256=owner_sha256,query_pairs=len(results),ppr_cache_bytes=cache_bytes,
+    receipt.update({k:s[k] for k in ("csr_episode_calls","csr_concept_calls","csr_episode_edges","csr_concept_edges","csr_exact_checks")})
+    receipt.update(mode=mode,owner_sha256=owner_sha256,query_pairs=len(results),ppr_cache_bytes=cache_bytes,csr_witnesses=s["csr_witnesses"],
+        csr_array_bytes=0 if csr is None else sum(g.array_bytes for g in csr.values()),
         matrix_bytes=0 if compiled is None else compiled[0].nbytes,
         compiled_identities=0 if compiled is None else len(compiled[1]),
         compile_ms=compile_ms,direct_ms=direct_ms,graph_ms=graph_ms,kernel_ms=kernel_ms,total_ms=(perf_counter()-t0)*1000)
