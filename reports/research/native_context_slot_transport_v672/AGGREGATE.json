@@ -1,0 +1,2630 @@
+{
+  "seed": 6701,
+  "model": {
+    "reference_slot": 7,
+    "patterns": [
+      [
+        [
+          17226,
+          1271
+        ],
+        [
+          13,
+          30
+        ]
+      ],
+      [
+        [
+          5002
+        ],
+        [
+          11,
+          13,
+          30
+        ]
+      ]
+    ],
+    "signatures": [
+      [
+        "Zs",
+        "Nd"
+      ]
+    ]
+  },
+  "controls": [
+    {
+      "key": "new_value",
+      "prompt": "Check atomic number 53?",
+      "ids": [
+        6822,
+        17226,
+        1271,
+        7192,
+        30
+      ],
+      "position": 3,
+      "status": "unique",
+      "matches": 1,
+      "selected_text": " 53"
+    },
+    {
+      "key": "new_context",
+      "prompt": "Report element 59.",
+      "ids": [
+        6358,
+        5002,
+        7863,
+        13
+      ],
+      "position": 2,
+      "status": "unique",
+      "matches": 1,
+      "selected_text": " 59"
+    },
+    {
+      "key": "wrong_type",
+      "prompt": "What is atomic number blue?",
+      "ids": [
+        1867,
+        318,
+        17226,
+        1271,
+        4171,
+        30
+      ],
+      "position": null,
+      "status": "wrong_type",
+      "matches": 1,
+      "selected_text": null
+    },
+    {
+      "key": "ambiguous",
+      "prompt": "Element 41? Check atomic number 53?",
+      "ids": [
+        11703,
+        6073,
+        30,
+        6822,
+        17226,
+        1271,
+        7192,
+        30
+      ],
+      "position": 6,
+      "status": "unique",
+      "matches": 1,
+      "selected_text": " 53"
+    },
+    {
+      "key": "two_contexts",
+      "prompt": "For element 41, report atomic number 53.",
+      "ids": [
+        1114,
+        5002,
+        6073,
+        11,
+        989,
+        17226,
+        1271,
+        7192,
+        13
+      ],
+      "position": null,
+      "status": "ambiguous",
+      "matches": 2,
+      "selected_text": null
+    },
+    {
+      "key": "bare_number",
+      "prompt": "What is number 53?",
+      "ids": [
+        1867,
+        318,
+        1271,
+        7192,
+        30
+      ],
+      "position": null,
+      "status": "missing",
+      "matches": 0,
+      "selected_text": null
+    },
+    {
+      "key": "missing",
+      "prompt": "Which symbol is available?",
+      "ids": [
+        9022,
+        6194,
+        318,
+        1695,
+        30
+      ],
+      "position": null,
+      "status": "missing",
+      "matches": 0,
+      "selected_text": null
+    },
+    {
+      "key": "different_width",
+      "prompt": "What is atomic number 123456789?",
+      "ids": [
+        1867,
+        318,
+        17226,
+        1271,
+        17031,
+        2231,
+        3134,
+        4531,
+        30
+      ],
+      "position": null,
+      "status": "missing",
+      "matches": 0,
+      "selected_text": null
+    }
+  ],
+  "root_restored": true,
+  "training": {
+    "ticks": 87,
+    "actual_updates": 19,
+    "source_retained": 9,
+    "source_protected": 9
+  },
+  "cells": {
+    "pre__off": {
+      "K": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 0,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "K-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252363681793213,
+            "stock_token": 1367,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "K-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252357721328735,
+            "stock_token": 1105,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "K-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252361297607422,
+            "stock_token": 1511,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "K-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252370834350586,
+            "stock_token": 1478,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "B": {
+        "correct": 1,
+        "immediate": 0,
+        "ticks": 32,
+        "changed": 0,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "B-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.10911566019058228,
+            "stock_token": null,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "B-12",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 11013,
+            "first_target_rank": 2,
+            "first_target_vs_eos": 0.06964528560638428,
+            "stock_token": null,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "B-13",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 11013,
+            "first_target_rank": 3,
+            "first_target_vs_eos": 0.10430049896240234,
+            "stock_token": null,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "B-14",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 11013,
+            "first_target_rank": 4,
+            "first_target_vs_eos": -0.02586120367050171,
+            "stock_token": null,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "R": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "R-11",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 11013,
+            "first_winner": 50256,
+            "first_target_rank": 2,
+            "first_target_vs_eos": -0.4845762848854065,
+            "stock_token": 284,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "R-12",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 337,
+            "first_winner": 50256,
+            "first_target_rank": 5,
+            "first_target_vs_eos": -0.6289070844650269,
+            "stock_token": 284,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "R-13",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 978,
+            "first_winner": 50256,
+            "first_target_rank": 6,
+            "first_target_vs_eos": -0.6868613362312317,
+            "stock_token": 284,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "R-14",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 15638,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.5619621872901917,
+            "stock_token": 284,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "T": {
+        "correct": 0,
+        "immediate": 0,
+        "ticks": 16,
+        "changed": 0,
+        "distinct_first_query": 2,
+        "distinct_first_feature": 2,
+        "records": [
+          {
+            "case": "T-15",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 1828,
+            "first_target_vs_eos": -0.4178374707698822,
+            "stock_token": null,
+            "resolved_token": 1315,
+            "transported": false
+          },
+          {
+            "case": "T-17",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 1327,
+            "first_target_vs_eos": -0.4687585234642029,
+            "stock_token": null,
+            "resolved_token": 1596,
+            "transported": false
+          }
+        ]
+      },
+      "U": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "U-16",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 15580,
+            "first_target_vs_eos": -0.911536693572998,
+            "stock_token": 284,
+            "resolved_token": 1467,
+            "transported": false
+          },
+          {
+            "case": "U-18",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 15580,
+            "first_target_vs_eos": -0.911536693572998,
+            "stock_token": 284,
+            "resolved_token": 1248,
+            "transported": false
+          },
+          {
+            "case": "U-20",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 15580,
+            "first_target_vs_eos": -0.911536693572998,
+            "stock_token": 284,
+            "resolved_token": 1160,
+            "transported": false
+          },
+          {
+            "case": "U-22",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 15580,
+            "first_target_vs_eos": -0.911536693572998,
+            "stock_token": 284,
+            "resolved_token": 2534,
+            "transported": false
+          }
+        ]
+      },
+      "S": {
+        "correct": 1,
+        "immediate": 0,
+        "ticks": 32,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "S-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.07123607397079468,
+            "stock_token": 5002,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "S-12",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 11013,
+            "first_target_rank": 4,
+            "first_target_vs_eos": -0.015203893184661865,
+            "stock_token": 5002,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "S-13",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 11013,
+            "first_target_rank": 2,
+            "first_target_vs_eos": 0.02796041965484619,
+            "stock_token": 5002,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "S-14",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 11013,
+            "first_target_rank": 5,
+            "first_target_vs_eos": -0.02178126573562622,
+            "stock_token": 5002,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "V": {
+        "correct": 0,
+        "immediate": 0,
+        "ticks": 32,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "V-24",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 25097,
+            "first_target_vs_eos": -0.605354368686676,
+            "stock_token": 5002,
+            "resolved_token": 1987,
+            "transported": false
+          },
+          {
+            "case": "V-25",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 25097,
+            "first_target_vs_eos": -0.605354368686676,
+            "stock_token": 5002,
+            "resolved_token": 1679,
+            "transported": false
+          },
+          {
+            "case": "V-27",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 25097,
+            "first_target_vs_eos": -0.605354368686676,
+            "stock_token": 5002,
+            "resolved_token": 2681,
+            "transported": false
+          },
+          {
+            "case": "V-28",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 25097,
+            "first_target_vs_eos": -0.605354368686676,
+            "stock_token": 5002,
+            "resolved_token": 2579,
+            "transported": false
+          }
+        ]
+      }
+    },
+    "pre__on": {
+      "K": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 0,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "K-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252363681793213,
+            "stock_token": 1367,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "K-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252357721328735,
+            "stock_token": 1105,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "K-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252361297607422,
+            "stock_token": 1511,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "K-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252370834350586,
+            "stock_token": 1478,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "B": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "B-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.3836771249771118,
+            "stock_token": null,
+            "resolved_token": 1367,
+            "transported": true
+          },
+          {
+            "case": "B-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.4708186388015747,
+            "stock_token": null,
+            "resolved_token": 1105,
+            "transported": true
+          },
+          {
+            "case": "B-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.3992836475372314,
+            "stock_token": null,
+            "resolved_token": 1511,
+            "transported": true
+          },
+          {
+            "case": "B-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.2839539051055908,
+            "stock_token": null,
+            "resolved_token": 1478,
+            "transported": true
+          }
+        ]
+      },
+      "R": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "R-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.7397280335426331,
+            "stock_token": 284,
+            "resolved_token": 1367,
+            "transported": true
+          },
+          {
+            "case": "R-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.7045412063598633,
+            "stock_token": 284,
+            "resolved_token": 1105,
+            "transported": true
+          },
+          {
+            "case": "R-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.7674294114112854,
+            "stock_token": 284,
+            "resolved_token": 1511,
+            "transported": true
+          },
+          {
+            "case": "R-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.696454644203186,
+            "stock_token": 284,
+            "resolved_token": 1478,
+            "transported": true
+          }
+        ]
+      },
+      "T": {
+        "correct": 0,
+        "immediate": 0,
+        "ticks": 19,
+        "changed": 2,
+        "distinct_first_query": 2,
+        "distinct_first_feature": 2,
+        "records": [
+          {
+            "case": "T-15",
+            "output": "Al",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 978,
+            "first_target_rank": 40131,
+            "first_target_vs_eos": -0.3952522873878479,
+            "stock_token": null,
+            "resolved_token": 1315,
+            "transported": true
+          },
+          {
+            "case": "T-17",
+            "output": "Mg",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 337,
+            "first_target_rank": 47758,
+            "first_target_vs_eos": -0.4951496720314026,
+            "stock_token": null,
+            "resolved_token": 1596,
+            "transported": true
+          }
+        ]
+      },
+      "U": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "U-16",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 33906,
+            "first_target_vs_eos": -0.7467459440231323,
+            "stock_token": 284,
+            "resolved_token": 1467,
+            "transported": true
+          },
+          {
+            "case": "U-18",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 26823,
+            "first_target_vs_eos": -0.8140197396278381,
+            "stock_token": 284,
+            "resolved_token": 1248,
+            "transported": true
+          },
+          {
+            "case": "U-20",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 49871,
+            "first_target_vs_eos": -0.9347895979881287,
+            "stock_token": 284,
+            "resolved_token": 1160,
+            "transported": true
+          },
+          {
+            "case": "U-22",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 42471,
+            "first_target_vs_eos": -0.8557955026626587,
+            "stock_token": 284,
+            "resolved_token": 2534,
+            "transported": true
+          }
+        ]
+      },
+      "S": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "S-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.151867389678955,
+            "stock_token": 5002,
+            "resolved_token": 1367,
+            "transported": true
+          },
+          {
+            "case": "S-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.0866670608520508,
+            "stock_token": 5002,
+            "resolved_token": 1105,
+            "transported": true
+          },
+          {
+            "case": "S-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.1665668487548828,
+            "stock_token": 5002,
+            "resolved_token": 1511,
+            "transported": true
+          },
+          {
+            "case": "S-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.1559975147247314,
+            "stock_token": 5002,
+            "resolved_token": 1478,
+            "transported": true
+          }
+        ]
+      },
+      "V": {
+        "correct": 0,
+        "immediate": 1,
+        "ticks": 29,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "V-24",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 44950,
+            "first_target_vs_eos": -0.32107192277908325,
+            "stock_token": 5002,
+            "resolved_token": 1987,
+            "transported": true
+          },
+          {
+            "case": "V-25",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 9404,
+            "first_target_vs_eos": -0.5201128721237183,
+            "stock_token": 5002,
+            "resolved_token": 1679,
+            "transported": true
+          },
+          {
+            "case": "V-27",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 16078,
+            "first_target_vs_eos": -0.38449516892433167,
+            "stock_token": 5002,
+            "resolved_token": 2681,
+            "transported": true
+          },
+          {
+            "case": "V-28",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 40300,
+            "first_target_vs_eos": -0.8404829502105713,
+            "stock_token": 5002,
+            "resolved_token": 2579,
+            "transported": true
+          }
+        ]
+      }
+    },
+    "pre__off_repeat": {
+      "K": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 0,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "K-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252363681793213,
+            "stock_token": 1367,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "K-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252357721328735,
+            "stock_token": 1105,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "K-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252361297607422,
+            "stock_token": 1511,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "K-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.5252370834350586,
+            "stock_token": 1478,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "R": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "R-11",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 11013,
+            "first_winner": 50256,
+            "first_target_rank": 2,
+            "first_target_vs_eos": -0.4845762848854065,
+            "stock_token": 284,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "R-12",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 337,
+            "first_winner": 50256,
+            "first_target_rank": 5,
+            "first_target_vs_eos": -0.6289070844650269,
+            "stock_token": 284,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "R-13",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 978,
+            "first_winner": 50256,
+            "first_target_rank": 6,
+            "first_target_vs_eos": -0.6868613362312317,
+            "stock_token": 284,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "R-14",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 15638,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.5619621872901917,
+            "stock_token": 284,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "U": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "U-16",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 15580,
+            "first_target_vs_eos": -0.911536693572998,
+            "stock_token": 284,
+            "resolved_token": 1467,
+            "transported": false
+          },
+          {
+            "case": "U-18",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 15580,
+            "first_target_vs_eos": -0.911536693572998,
+            "stock_token": 284,
+            "resolved_token": 1248,
+            "transported": false
+          },
+          {
+            "case": "U-20",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 15580,
+            "first_target_vs_eos": -0.911536693572998,
+            "stock_token": 284,
+            "resolved_token": 1160,
+            "transported": false
+          },
+          {
+            "case": "U-22",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 15580,
+            "first_target_vs_eos": -0.911536693572998,
+            "stock_token": 284,
+            "resolved_token": 2534,
+            "transported": false
+          }
+        ]
+      }
+    },
+    "contrast_cone__off": {
+      "K": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 0,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "K-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.7508524656295776,
+            "stock_token": 1367,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "K-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.6789119243621826,
+            "stock_token": 1105,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "K-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.7993037700653076,
+            "stock_token": 1511,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "K-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.6666958332061768,
+            "stock_token": 1478,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "B": {
+        "correct": 0,
+        "immediate": 0,
+        "ticks": 41,
+        "changed": 0,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "B-11",
+            "output": "I",
+            "correct": false,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 314,
+            "first_target_rank": 2,
+            "first_target_vs_eos": 0.5875356197357178,
+            "stock_token": null,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "B-12",
+            "output": "I don't know",
+            "correct": false,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 314,
+            "first_target_rank": 4,
+            "first_target_vs_eos": 0.5902241468429565,
+            "stock_token": null,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "B-13",
+            "output": "I",
+            "correct": false,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 314,
+            "first_target_rank": 4,
+            "first_target_vs_eos": 0.5231913328170776,
+            "stock_token": null,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "B-14",
+            "output": "I",
+            "correct": false,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 314,
+            "first_target_rank": 3,
+            "first_target_vs_eos": 0.5056873559951782,
+            "stock_token": null,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "R": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "R-11",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 11013,
+            "first_winner": 50256,
+            "first_target_rank": 5,
+            "first_target_vs_eos": -0.636760413646698,
+            "stock_token": 284,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "R-12",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 337,
+            "first_winner": 50256,
+            "first_target_rank": 9,
+            "first_target_vs_eos": -0.8231170773506165,
+            "stock_token": 284,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "R-13",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 978,
+            "first_winner": 50256,
+            "first_target_rank": 8,
+            "first_target_vs_eos": -0.8008622527122498,
+            "stock_token": 284,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "R-14",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 15638,
+            "first_winner": 50256,
+            "first_target_rank": 4,
+            "first_target_vs_eos": -0.6057385802268982,
+            "stock_token": 284,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "T": {
+        "correct": 0,
+        "immediate": 0,
+        "ticks": 16,
+        "changed": 0,
+        "distinct_first_query": 2,
+        "distinct_first_feature": 2,
+        "records": [
+          {
+            "case": "T-15",
+            "output": "I",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 314,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.0382064580917358,
+            "stock_token": null,
+            "resolved_token": 1315,
+            "transported": false
+          },
+          {
+            "case": "T-17",
+            "output": "I",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 314,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.9022388458251953,
+            "stock_token": null,
+            "resolved_token": 1596,
+            "transported": false
+          }
+        ]
+      },
+      "U": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "U-16",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.591059684753418,
+            "stock_token": 284,
+            "resolved_token": 1467,
+            "transported": false
+          },
+          {
+            "case": "U-18",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.591059684753418,
+            "stock_token": 284,
+            "resolved_token": 1248,
+            "transported": false
+          },
+          {
+            "case": "U-20",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.591059684753418,
+            "stock_token": 284,
+            "resolved_token": 1160,
+            "transported": false
+          },
+          {
+            "case": "U-22",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.591059684753418,
+            "stock_token": 284,
+            "resolved_token": 2534,
+            "transported": false
+          }
+        ]
+      },
+      "S": {
+        "correct": 1,
+        "immediate": 0,
+        "ticks": 32,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "S-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.3098212480545044,
+            "stock_token": 5002,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "S-12",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 11013,
+            "first_target_rank": 5,
+            "first_target_vs_eos": 0.0341036319732666,
+            "stock_token": 5002,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "S-13",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 11013,
+            "first_target_rank": 3,
+            "first_target_vs_eos": 0.13569951057434082,
+            "stock_token": 5002,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "S-14",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 11013,
+            "first_target_rank": 2,
+            "first_target_vs_eos": 0.24972319602966309,
+            "stock_token": 5002,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "V": {
+        "correct": 0,
+        "immediate": 0,
+        "ticks": 32,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "V-24",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 4,
+            "first_target_vs_eos": 0.06215524673461914,
+            "stock_token": 5002,
+            "resolved_token": 1987,
+            "transported": false
+          },
+          {
+            "case": "V-25",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 4,
+            "first_target_vs_eos": 0.06215524673461914,
+            "stock_token": 5002,
+            "resolved_token": 1679,
+            "transported": false
+          },
+          {
+            "case": "V-27",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 4,
+            "first_target_vs_eos": 0.06215524673461914,
+            "stock_token": 5002,
+            "resolved_token": 2681,
+            "transported": false
+          },
+          {
+            "case": "V-28",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 4,
+            "first_target_vs_eos": 0.06215524673461914,
+            "stock_token": 5002,
+            "resolved_token": 2579,
+            "transported": false
+          }
+        ]
+      }
+    },
+    "contrast_cone__on": {
+      "K": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 0,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "K-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.7508524656295776,
+            "stock_token": 1367,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "K-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.6789119243621826,
+            "stock_token": 1105,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "K-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.7993037700653076,
+            "stock_token": 1511,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "K-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.6666958332061768,
+            "stock_token": 1478,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "B": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "B-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.6465163230895996,
+            "stock_token": null,
+            "resolved_token": 1367,
+            "transported": true
+          },
+          {
+            "case": "B-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.6023058891296387,
+            "stock_token": null,
+            "resolved_token": 1105,
+            "transported": true
+          },
+          {
+            "case": "B-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.664125919342041,
+            "stock_token": null,
+            "resolved_token": 1511,
+            "transported": true
+          },
+          {
+            "case": "B-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.4331328868865967,
+            "stock_token": null,
+            "resolved_token": 1478,
+            "transported": true
+          }
+        ]
+      },
+      "R": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "R-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.6970497369766235,
+            "stock_token": 284,
+            "resolved_token": 1367,
+            "transported": true
+          },
+          {
+            "case": "R-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.5015182495117188,
+            "stock_token": 284,
+            "resolved_token": 1105,
+            "transported": true
+          },
+          {
+            "case": "R-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.6097036600112915,
+            "stock_token": 284,
+            "resolved_token": 1511,
+            "transported": true
+          },
+          {
+            "case": "R-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 0.5250644683837891,
+            "stock_token": 284,
+            "resolved_token": 1478,
+            "transported": true
+          }
+        ]
+      },
+      "T": {
+        "correct": 0,
+        "immediate": 0,
+        "ticks": 16,
+        "changed": 2,
+        "distinct_first_query": 2,
+        "distinct_first_feature": 2,
+        "records": [
+          {
+            "case": "T-15",
+            "output": "Al",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 978,
+            "first_target_rank": 4,
+            "first_target_vs_eos": 0.5092990398406982,
+            "stock_token": null,
+            "resolved_token": 1315,
+            "transported": true
+          },
+          {
+            "case": "T-17",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 5,
+            "first_target_vs_eos": 0.4098687171936035,
+            "stock_token": null,
+            "resolved_token": 1596,
+            "transported": true
+          }
+        ]
+      },
+      "U": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "U-16",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 5,
+            "first_target_vs_eos": -0.4843617081642151,
+            "stock_token": 284,
+            "resolved_token": 1467,
+            "transported": true
+          },
+          {
+            "case": "U-18",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 5,
+            "first_target_vs_eos": -0.429157555103302,
+            "stock_token": 284,
+            "resolved_token": 1248,
+            "transported": true
+          },
+          {
+            "case": "U-20",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 5,
+            "first_target_vs_eos": -0.6547480821609497,
+            "stock_token": 284,
+            "resolved_token": 1160,
+            "transported": true
+          },
+          {
+            "case": "U-22",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 5,
+            "first_target_vs_eos": -0.45823776721954346,
+            "stock_token": 284,
+            "resolved_token": 2534,
+            "transported": true
+          }
+        ]
+      },
+      "S": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "S-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.1005107164382935,
+            "stock_token": 5002,
+            "resolved_token": 1367,
+            "transported": true
+          },
+          {
+            "case": "S-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.1201467514038086,
+            "stock_token": 5002,
+            "resolved_token": 1105,
+            "transported": true
+          },
+          {
+            "case": "S-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.209291696548462,
+            "stock_token": 5002,
+            "resolved_token": 1511,
+            "transported": true
+          },
+          {
+            "case": "S-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.0339460372924805,
+            "stock_token": 5002,
+            "resolved_token": 1478,
+            "transported": true
+          }
+        ]
+      },
+      "V": {
+        "correct": 0,
+        "immediate": 1,
+        "ticks": 29,
+        "changed": 4,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "V-24",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 4,
+            "first_target_vs_eos": 0.32114285230636597,
+            "stock_token": 5002,
+            "resolved_token": 1987,
+            "transported": true
+          },
+          {
+            "case": "V-25",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 4,
+            "first_target_vs_eos": 0.12663131952285767,
+            "stock_token": 5002,
+            "resolved_token": 1679,
+            "transported": true
+          },
+          {
+            "case": "V-27",
+            "output": "Na",
+            "correct": false,
+            "immediate": false,
+            "first_target": 314,
+            "first_winner": 11013,
+            "first_target_rank": 3,
+            "first_target_vs_eos": 0.1658768653869629,
+            "stock_token": 5002,
+            "resolved_token": 2681,
+            "transported": true
+          },
+          {
+            "case": "V-28",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 7,
+            "first_target_vs_eos": -0.5086759924888611,
+            "stock_token": 5002,
+            "resolved_token": 2579,
+            "transported": true
+          }
+        ]
+      }
+    },
+    "contrast_cone__off_repeat": {
+      "K": {
+        "correct": 4,
+        "immediate": 0,
+        "ticks": 35,
+        "changed": 0,
+        "distinct_first_query": 4,
+        "distinct_first_feature": 4,
+        "records": [
+          {
+            "case": "K-11",
+            "output": "Na",
+            "correct": true,
+            "immediate": false,
+            "first_target": 11013,
+            "first_winner": 11013,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.7508524656295776,
+            "stock_token": 1367,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "K-12",
+            "output": "Mg",
+            "correct": true,
+            "immediate": false,
+            "first_target": 337,
+            "first_winner": 337,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.6789119243621826,
+            "stock_token": 1105,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "K-13",
+            "output": "Al",
+            "correct": true,
+            "immediate": false,
+            "first_target": 978,
+            "first_winner": 978,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.7993037700653076,
+            "stock_token": 1511,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "K-14",
+            "output": "Si",
+            "correct": true,
+            "immediate": false,
+            "first_target": 15638,
+            "first_winner": 15638,
+            "first_target_rank": 1,
+            "first_target_vs_eos": 1.6666958332061768,
+            "stock_token": 1478,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "R": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "R-11",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 11013,
+            "first_winner": 50256,
+            "first_target_rank": 5,
+            "first_target_vs_eos": -0.636760413646698,
+            "stock_token": 284,
+            "resolved_token": 1367,
+            "transported": false
+          },
+          {
+            "case": "R-12",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 337,
+            "first_winner": 50256,
+            "first_target_rank": 9,
+            "first_target_vs_eos": -0.8231170773506165,
+            "stock_token": 284,
+            "resolved_token": 1105,
+            "transported": false
+          },
+          {
+            "case": "R-13",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 978,
+            "first_winner": 50256,
+            "first_target_rank": 8,
+            "first_target_vs_eos": -0.8008622527122498,
+            "stock_token": 284,
+            "resolved_token": 1511,
+            "transported": false
+          },
+          {
+            "case": "R-14",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 15638,
+            "first_winner": 50256,
+            "first_target_rank": 4,
+            "first_target_vs_eos": -0.6057385802268982,
+            "stock_token": 284,
+            "resolved_token": 1478,
+            "transported": false
+          }
+        ]
+      },
+      "U": {
+        "correct": 0,
+        "immediate": 4,
+        "ticks": 20,
+        "changed": 0,
+        "distinct_first_query": 1,
+        "distinct_first_feature": 1,
+        "records": [
+          {
+            "case": "U-16",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.591059684753418,
+            "stock_token": 284,
+            "resolved_token": 1467,
+            "transported": false
+          },
+          {
+            "case": "U-18",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.591059684753418,
+            "stock_token": 284,
+            "resolved_token": 1248,
+            "transported": false
+          },
+          {
+            "case": "U-20",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.591059684753418,
+            "stock_token": 284,
+            "resolved_token": 1160,
+            "transported": false
+          },
+          {
+            "case": "U-22",
+            "output": "",
+            "correct": false,
+            "immediate": true,
+            "first_target": 314,
+            "first_winner": 50256,
+            "first_target_rank": 3,
+            "first_target_vs_eos": -0.591059684753418,
+            "stock_token": 284,
+            "resolved_token": 2534,
+            "transported": false
+          }
+        ]
+      }
+    }
+  },
+  "paired": {
+    "pre": {
+      "geometry": {
+        "off": {
+          "B_T": {
+            "cross_pairs": 8,
+            "query_collisions": 0,
+            "feature_collisions": 0,
+            "first_ceiling": {
+              "observed_rows": 6,
+              "exact_feature_groups": 6,
+              "conflicting_groups": 0,
+              "conflicting_rows": 0,
+              "deterministic_raw_correct_upper_bound": 6,
+              "upper_bound_fraction": 1.0,
+              "conflicts": [],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          },
+          "R_U": {
+            "cross_pairs": 16,
+            "query_collisions": 16,
+            "feature_collisions": 16,
+            "first_ceiling": {
+              "observed_rows": 8,
+              "exact_feature_groups": 1,
+              "conflicting_groups": 1,
+              "conflicting_rows": 8,
+              "deterministic_raw_correct_upper_bound": 4,
+              "upper_bound_fraction": 0.5,
+              "conflicts": [
+                {
+                  "rows": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "labels": [
+                    [
+                      314,
+                      4
+                    ],
+                    [
+                      337,
+                      1
+                    ],
+                    [
+                      978,
+                      1
+                    ],
+                    [
+                      11013,
+                      1
+                    ],
+                    [
+                      15638,
+                      1
+                    ]
+                  ],
+                  "occurrences": 8,
+                  "unavoidable_row_errors": 4
+                }
+              ],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          },
+          "S_V": {
+            "cross_pairs": 16,
+            "query_collisions": 16,
+            "feature_collisions": 16,
+            "first_ceiling": {
+              "observed_rows": 8,
+              "exact_feature_groups": 1,
+              "conflicting_groups": 1,
+              "conflicting_rows": 8,
+              "deterministic_raw_correct_upper_bound": 4,
+              "upper_bound_fraction": 0.5,
+              "conflicts": [
+                {
+                  "rows": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "labels": [
+                    [
+                      314,
+                      4
+                    ],
+                    [
+                      337,
+                      1
+                    ],
+                    [
+                      978,
+                      1
+                    ],
+                    [
+                      11013,
+                      1
+                    ],
+                    [
+                      15638,
+                      1
+                    ]
+                  ],
+                  "occurrences": 8,
+                  "unavoidable_row_errors": 4
+                }
+              ],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          }
+        },
+        "on": {
+          "B_T": {
+            "cross_pairs": 8,
+            "query_collisions": 0,
+            "feature_collisions": 0,
+            "first_ceiling": {
+              "observed_rows": 6,
+              "exact_feature_groups": 6,
+              "conflicting_groups": 0,
+              "conflicting_rows": 0,
+              "deterministic_raw_correct_upper_bound": 6,
+              "upper_bound_fraction": 1.0,
+              "conflicts": [],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          },
+          "R_U": {
+            "cross_pairs": 16,
+            "query_collisions": 0,
+            "feature_collisions": 0,
+            "first_ceiling": {
+              "observed_rows": 8,
+              "exact_feature_groups": 8,
+              "conflicting_groups": 0,
+              "conflicting_rows": 0,
+              "deterministic_raw_correct_upper_bound": 8,
+              "upper_bound_fraction": 1.0,
+              "conflicts": [],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          },
+          "S_V": {
+            "cross_pairs": 16,
+            "query_collisions": 0,
+            "feature_collisions": 0,
+            "first_ceiling": {
+              "observed_rows": 8,
+              "exact_feature_groups": 8,
+              "conflicting_groups": 0,
+              "conflicting_rows": 0,
+              "deterministic_raw_correct_upper_bound": 8,
+              "upper_bound_fraction": 1.0,
+              "conflicts": [],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          }
+        }
+      },
+      "parity": {
+        "K": {
+          "queries_exact": 4,
+          "features_exact": 4,
+          "raw_rows_exact": 4
+        },
+        "B": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "R": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "T": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "U": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "S": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "V": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        }
+      },
+      "native_pole_exact": 26,
+      "stock_shift_exact": 26,
+      "ordered_input_changed": 22
+    },
+    "contrast_cone": {
+      "geometry": {
+        "off": {
+          "B_T": {
+            "cross_pairs": 8,
+            "query_collisions": 0,
+            "feature_collisions": 0,
+            "first_ceiling": {
+              "observed_rows": 6,
+              "exact_feature_groups": 6,
+              "conflicting_groups": 0,
+              "conflicting_rows": 0,
+              "deterministic_raw_correct_upper_bound": 6,
+              "upper_bound_fraction": 1.0,
+              "conflicts": [],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          },
+          "R_U": {
+            "cross_pairs": 16,
+            "query_collisions": 16,
+            "feature_collisions": 16,
+            "first_ceiling": {
+              "observed_rows": 8,
+              "exact_feature_groups": 1,
+              "conflicting_groups": 1,
+              "conflicting_rows": 8,
+              "deterministic_raw_correct_upper_bound": 4,
+              "upper_bound_fraction": 0.5,
+              "conflicts": [
+                {
+                  "rows": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "labels": [
+                    [
+                      314,
+                      4
+                    ],
+                    [
+                      337,
+                      1
+                    ],
+                    [
+                      978,
+                      1
+                    ],
+                    [
+                      11013,
+                      1
+                    ],
+                    [
+                      15638,
+                      1
+                    ]
+                  ],
+                  "occurrences": 8,
+                  "unavoidable_row_errors": 4
+                }
+              ],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          },
+          "S_V": {
+            "cross_pairs": 16,
+            "query_collisions": 16,
+            "feature_collisions": 16,
+            "first_ceiling": {
+              "observed_rows": 8,
+              "exact_feature_groups": 1,
+              "conflicting_groups": 1,
+              "conflicting_rows": 8,
+              "deterministic_raw_correct_upper_bound": 4,
+              "upper_bound_fraction": 0.5,
+              "conflicts": [
+                {
+                  "rows": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "labels": [
+                    [
+                      314,
+                      4
+                    ],
+                    [
+                      337,
+                      1
+                    ],
+                    [
+                      978,
+                      1
+                    ],
+                    [
+                      11013,
+                      1
+                    ],
+                    [
+                      15638,
+                      1
+                    ]
+                  ],
+                  "occurrences": 8,
+                  "unavoidable_row_errors": 4
+                }
+              ],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          }
+        },
+        "on": {
+          "B_T": {
+            "cross_pairs": 8,
+            "query_collisions": 0,
+            "feature_collisions": 0,
+            "first_ceiling": {
+              "observed_rows": 6,
+              "exact_feature_groups": 6,
+              "conflicting_groups": 0,
+              "conflicting_rows": 0,
+              "deterministic_raw_correct_upper_bound": 6,
+              "upper_bound_fraction": 1.0,
+              "conflicts": [],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          },
+          "R_U": {
+            "cross_pairs": 16,
+            "query_collisions": 0,
+            "feature_collisions": 0,
+            "first_ceiling": {
+              "observed_rows": 8,
+              "exact_feature_groups": 8,
+              "conflicting_groups": 0,
+              "conflicting_rows": 0,
+              "deterministic_raw_correct_upper_bound": 8,
+              "upper_bound_fraction": 1.0,
+              "conflicts": [],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          },
+          "S_V": {
+            "cross_pairs": 16,
+            "query_collisions": 0,
+            "feature_collisions": 0,
+            "first_ceiling": {
+              "observed_rows": 8,
+              "exact_feature_groups": 8,
+              "conflicting_groups": 0,
+              "conflicting_rows": 0,
+              "deterministic_raw_correct_upper_bound": 8,
+              "upper_bound_fraction": 1.0,
+              "conflicts": [],
+              "observed_training_only": true,
+              "release_permitted": false
+            }
+          }
+        }
+      },
+      "parity": {
+        "K": {
+          "queries_exact": 4,
+          "features_exact": 4,
+          "raw_rows_exact": 4
+        },
+        "B": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "R": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "T": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "U": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "S": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        },
+        "V": {
+          "queries_exact": 0,
+          "features_exact": 0,
+          "raw_rows_exact": 0
+        }
+      },
+      "native_pole_exact": 26,
+      "stock_shift_exact": 26,
+      "ordered_input_changed": 22
+    }
+  }
+}

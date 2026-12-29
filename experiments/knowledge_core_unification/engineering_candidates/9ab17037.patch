@@ -1,0 +1,443 @@
+diff --git a/reports/research/NATIVE_CORRECTNESS_CANDIDATE_20261229.md b/reports/research/NATIVE_CORRECTNESS_CANDIDATE_20261229.md
+new file mode 100644
+index 00000000..f24b4926
+--- /dev/null
++++ b/reports/research/NATIVE_CORRECTNESS_CANDIDATE_20261229.md
+@@ -0,0 +1,53 @@
++# Native correctness candidate — HOLD pending explicit source qualification
++
++This is a research branch, not main or an approved runtime replacement.
++Base c6e3abbd86e6c25e02516b6f3d1fc92c2b45c5b7, native source aggregate
++87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71.
++Joint candidate native package c1cd3005c749f31390b129b7649d64973abd095d3ff07381dcff32aa4f0ca31a
++over 233 Python files. Four native source paths differ; unchanged workflows
++and historical Wave42 qualification records intentionally reject the new source.
++No G3, GPU, master or default release is claimed.
++
++## Selective fixes and evidence
++
++1. Explicit observed role precedence (4b723f59795bcf71ffe4aaf639184795e1d0e712).
++   Conflicting claims and invalid explicit fillers now refuse before physical
++   ticks and online imprint; real public BPE prompt changes the actual source
++   rewrite on valid override. Role-only independent five Wave42 consumer
++   comparisons were exact except wall timing, 2,304 genuine Mesh frames and
++   25,344 hashes per source; complete repeated owner rollback. Same-source
++   pointer identity is process-local, recorded and not silently normalized
++   as strict cross-process state equality.
++2. #39 residual raw learning rate: canonical constructor stores float,
++   but mutable raw values can pass float-conversion preflight and fail
++   after actual credit consumption. Three independent invalid cases (str,
++   Decimal, custom float subclass) changed owner and consumed credit on
++   current main. Candidate rejects all before state and RNG mutation,
++   retains exact valid retry, frozen-writer behavior unchanged.
++   Red 6/9; green 36/36 including scalar/preexisting prediction tests.
++3. #38 trusted ordinary non-mmap reader: uses bounded regular descriptor
++   admission, hashes exactly the private temporary snapshot passed to the
++   true weights-only parser, keeps canonical validation. Synthetic public
++   parser boundary red 1/1 and green 10/10 with legacy tests; independent
++   actual complete small self-generated checkpoint roundtrip passed.
++   Provisional ordinary-copy 8 GiB bound, desktop no POSIX no-follow claim
++   when absent. Mmap, adoption, preloaded and explicit VSA override remain
++   separate contracts; the actual current trainer uses mmap and #38 stays
++   open. No accepted substituted master claim.
++
++Joint focused regression 57/57 CPU PASS. Independent provisional source
++envelope reproduces five historical consumer families under exact candidate
++aggregate, without replacing an accepted record; no non-timing differences.
++Independent raw joint audit: 2,304 captured actual Mesh frames/source, 25,344
++per-field hashes each, six valid SLL→Mesh settlement arms and 18 negative
++controls; complete raw row dictionaries exact against sealed baseline.
++Four real public same-owner evaluations restore strict full owner and
++physical tick, identical complete outputs. Cross-process inside-evaluation
++hash difference is solely apical id/data_ptr, live pointer verified;
++normalized comparison separately recorded. Independent 37 focused plus 20
++provisional/historical tests PASS. Full evidence archive SHA-256
++9178c711cc078f365fae1ce457e0769383ffd5d4f3189f1f6d4d46f63e09befa.
++
++Do not merge until the candidate source and evidence are sealed, reviewed,
++and all required source-specific native/G3 and release CI gates pass.
++This branch deliberately does not weaken the existing source guard.
+diff --git a/tests/test_checkpoint_exact_ordinary.py b/tests/test_checkpoint_exact_ordinary.py
+new file mode 100644
+index 00000000..52b7b943
+--- /dev/null
++++ b/tests/test_checkpoint_exact_ordinary.py
+@@ -0,0 +1,65 @@
++"""Synthetic, safe ordinary checkpoint parser-boundary regressions."""
++import hashlib
++from pathlib import Path
++from types import SimpleNamespace
++import pytest
++import torch
++from ziwago.organism import flat as fm
++from ziwago.evaluation.gates import CheckpointCompatibilityError
++
++def make(path,value=7):
++    torch.save({'x':torch.tensor([value])},path)
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++def test_verified_ordinary_snapshot(tmp_path, monkeypatch):
++    p=tmp_path/'ordinary.pt'; expected=make(p); actual=torch.load; handles=[]
++    def observing_load(handle, **kw):
++        assert hasattr(handle,'read') and handle.seekable() and handle.tell()==0
++        assert kw=={'map_location':'cpu','weights_only':True}; handles.append(handle)
++        make(p,9)
++        return actual(handle,**kw)
++    monkeypatch.setattr(fm.torch,'load',observing_load)
++    payload,mmap=fm._load_trusted_ordinary_checkpoint_payload(p,expected)
++    assert payload['x'].item()==7 and mmap is False and len(handles)==1 and handles[0].closed
++
++@pytest.mark.parametrize('which',['digest','bound','nonregular','symlink','malformed_digest'])
++def test_admission_precedes_parse(tmp_path,monkeypatch,which):
++    p=tmp_path/'ordinary.pt'; expected=make(p); options={}
++    if which=='digest': expected='0'*64
++    elif which=='bound': options['max_bytes']=1
++    elif which=='nonregular': p=tmp_path
++    elif which=='malformed_digest': expected='invalid'
++    else:
++        link=tmp_path/'link.pt'
++        try:link.symlink_to(p)
++        except OSError:pytest.skip('symlink not available')
++        p=link
++    def forbidden(*args,**kwargs): pytest.fail('parser invoked on rejected input')
++    monkeypatch.setattr(fm.torch,'load',forbidden)
++    with pytest.raises(CheckpointCompatibilityError): fm._load_trusted_ordinary_checkpoint_payload(p,expected,**options)
++
++def test_parser_failure_closes_snapshot(tmp_path,monkeypatch):
++    p=tmp_path/'ordinary.pt'; p.write_bytes(b'not a checkpoint')
++    expected=hashlib.sha256(p.read_bytes()).hexdigest(); handles=[]
++    def fail(handle,**kw): handles.append(handle); raise RuntimeError('parse failed')
++    monkeypatch.setattr(fm.torch,'load',fail)
++    with pytest.raises(RuntimeError,match='parse failed'): fm._load_trusted_ordinary_checkpoint_payload(p,expected)
++    assert len(handles)==1 and handles[0].closed
++
++def test_public_seam_canonical_validation_reads_verified_snapshot(tmp_path,monkeypatch):
++    p=tmp_path/'ordinary.pt'; expected=make(p); actual=torch.load; calls=[]
++    def observing_load(handle,**kw):
++        assert not isinstance(handle,(str,Path))
++        make(p,9)
++        return actual(handle,**kw)
++    monkeypatch.setattr(fm.torch,'load',observing_load)
++    monkeypatch.setattr(fm,'require_quiescent_prediction_credit',lambda *args:None)
++    class StopBeforeAcceptance(Exception):pass
++    def validate(payload,**kw):
++        calls.append(payload['x'].item()); assert kw['expected_tokenizer_sha256']=='synthetic'
++        raise StopBeforeAcceptance
++    monkeypatch.setattr(fm,'validate_self_contained_checkpoint',validate)
++    owner=SimpleNamespace(spiking_language_loop=None,tokenizer_sha256='synthetic')
++    with pytest.raises(StopBeforeAcceptance):
++        fm.ZiwagoPureSynapticDialogueOrganismV14.load_self_contained_checkpoint(owner,p,trusted_sha256=expected)
++    assert calls==[7] and vars(owner)==dict(spiking_language_loop=None,tokenizer_sha256='synthetic')
+diff --git a/tests/test_explicit_role_precedence.py b/tests/test_explicit_role_precedence.py
+new file mode 100644
+index 00000000..c48a992c
+--- /dev/null
++++ b/tests/test_explicit_role_precedence.py
+@@ -0,0 +1,32 @@
++import pytest
++from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder, merge_role_bindings_for_utterance
++
++def test_explicit_same_observed_source_span_wins():
++    utterance='store sealed folder inside cabinet'
++    b=ThetaGammaRoleFillerBinder()
++    implicit={'directory':'folder'}
++    explicit={'archive':'folder'}
++    assert b.rewrite_utterance_to_canonical_for_ca3(utterance,dict(implicit,**explicit))=='store sealed directory inside cabinet'
++    result=merge_role_bindings_for_utterance(utterance,implicit,explicit)
++    assert result==explicit
++    assert b.rewrite_utterance_to_canonical_for_ca3(utterance,result)=='store sealed archive inside cabinet'
++
++def test_no_explicit_preserves_implicit_and_distinct_spans():
++    p='folder branch'
++    old={'directory':'folder','tree':'branch'}
++    assert merge_role_bindings_for_utterance(p,old,None)==old
++    assert merge_role_bindings_for_utterance(p,old,{})==old
++    assert merge_role_bindings_for_utterance(p,old,{'archive':'Folder'})=={'tree':'branch','archive':'Folder'}
++
++def test_unicode_casefold_is_not_source_identity():
++    assert merge_role_bindings_for_utterance('Straße Strasse',{'street':'Straße'},{'road':'Strasse'})=={'street':'Straße','road':'Strasse'}
++    assert merge_role_bindings_for_utterance('folder',{'directory':'folder'},{'archive':'different'})=={'directory':'folder','archive':'different'}
++
++def test_explicit_conflict_on_observed_span_refused():
++    with pytest.raises(ValueError,match='conflicting explicit roles'):
++        merge_role_bindings_for_utterance('folder',{}, {'archive':'folder','directory':'Folder'})
++
++def test_different_length_overlaps_unchanged():
++    p='new folder'
++    old={'directory':'folder'};new={'archive':'new folder'}
++    assert merge_role_bindings_for_utterance(p,old,new)=={'directory':'folder','archive':'new folder'}
+diff --git a/tests/test_sll_learning_raw_rate.py b/tests/test_sll_learning_raw_rate.py
+new file mode 100644
+index 00000000..8f34700e
+--- /dev/null
++++ b/tests/test_sll_learning_raw_rate.py
+@@ -0,0 +1,71 @@
++"""Narrow actual SLL raw learning-rate scalar admission, exact current main receiver."""
++from decimal import Decimal
++import pytest
++import torch
++from test_wave36_prediction_provenance import fixture, sha
++from test_sll_learning_scalar_admission import state, tensor_ids
++from ziwago.cortex.spiking_language import SpikingLanguageLoop, _PREDICTIONS
++
++class InvalidFloat(float):
++    def __mul__(self, value):
++        raise TypeError("raw scalar arithmetic is not supported")
++
++def tracked_state(m,l,canonical):
++    # Decimal/subclass cannot enter runtime codec. Inspect all other owner
++    # state with only the exact invalid scalar temporarily replaced.
++    raw=l.learning_rate
++    l.learning_rate=canonical
++    try:return state(m,l)
++    finally:l.learning_rate=raw
++
++@pytest.mark.parametrize("rate", ["0.1", Decimal("0.1"), InvalidFloat(.1)], ids=["string","decimal","subclass"])
++def test_noncanonical_raw_learning_rate_before_credit_and_exact_retry(rate):
++    # Actual scored multi-frame native owner; current branch before correction
++    # accepts float(rate) but uses rate * mod later. Do not repair fixture state.
++    m,out,l=fixture(compact=True)
++    rm,rout,ref=fixture(compact=True)
++    prior=l.learning_rate
++    l.learning_rate=rate
++    before=tracked_state(m,l,prior);ids=tensor_ids(l);receipt=_PREDICTIONS[l]
++    host=torch.get_rng_state().clone()
++    with pytest.raises(ValueError,match="learning_rate"):
++        l.learn(out,102,l.token_ids)
++    assert l.learning_rate is rate
++    assert tracked_state(m,l,prior)==before and tensor_ids(l)==ids
++    assert _PREDICTIONS[l] is receipt and not getattr(out,"_credit_used",False)
++    assert torch.equal(torch.get_rng_state(),host)
++    l.learning_rate=prior
++    assert l.learn(out,102,l.token_ids)==ref.learn(rout,102,ref.token_ids)
++    assert state(m,l)==state(rm,ref)
++    assert l not in _PREDICTIONS and getattr(out,"_credit_used",False)
++
++@pytest.mark.parametrize("rate", ["0.1", Decimal("0.1"), InvalidFloat(.1)], ids=["string","decimal","subclass"])
++def test_noncanonical_raw_learning_rate_before_batch_vocab_and_step(rate):
++    m,_,observed=fixture()
++    l=SpikingLanguageLoop(m,seed=20);l.ensure_tokens([101,102])
++    prior=l.learning_rate
++    l.learning_rate=rate
++    before=tracked_state(m,l,prior);ids=tensor_ids(l);host=torch.get_rng_state().clone()
++    w=observed.last_features.reshape(1,1,-1).clone()
++    with pytest.raises(ValueError,match="learning_rate"):
++        l.learn_batch(w,torch.tensor([[103]]),[101,102,103])
++    assert l.learning_rate is rate and tracked_state(m,l,prior)==before and tensor_ids(l)==ids and l.token_ids==[101,102]
++    assert torch.equal(torch.get_rng_state(),host)
++    called=[]
++    def physical(_):called.append(True);raise AssertionError("not authorized")
++    with pytest.raises(ValueError,match="learning_rate"):
++        l.step(torch.ones(8),[101,102,103],103,learn=True,cortical_step=physical)
++    assert not called and tracked_state(m,l,prior)==before and tensor_ids(l)==ids and l.token_ids==[101,102]
++
++@pytest.mark.parametrize("rate", ["0.1", Decimal("0.1"), InvalidFloat(.1)], ids=["string","decimal","subclass"])
++def test_noncanonical_raw_learning_rate_inactive_writers_remains_unconsumed(rate):
++    m,out,l=fixture(compact=True);rm,rout,ref=fixture(compact=True)
++    for x in (l,ref):
++        x.representation_updates_enabled=False
++        x.projector_updates_enabled=False
++    l.learning_rate=rate
++    result=l.learn(out,102,l.token_ids)
++    expected=ref.learn(rout,102,ref.token_ids)
++    assert result==expected and sha(m)==sha(rm)
++    assert torch.equal(l.w_projector,ref.w_projector)
++    assert l.learning_rate is rate
+diff --git a/ziwago/cognition/memory/role_filler.py b/ziwago/cognition/memory/role_filler.py
+index 2aaded62..f20dd4c6 100644
+--- a/ziwago/cognition/memory/role_filler.py
++++ b/ziwago/cognition/memory/role_filler.py
+@@ -16,6 +16,39 @@ def _literal_span_pattern(text: str) -> str:
+     return r"(?<!\w)" + re.escape(text) + r"(?!\w)"
+ 
+ 
++def merge_role_bindings_for_utterance(
++    utterance: str, implicit: Dict[str, str], explicit: Dict[str, str] | None,
++) -> Dict[str, str]:
++    """Explicit bindings own identical observed literal source spans.
++
++    Do not identify distinct Unicode surfaces by casefolding, and do not infer
++    semantics from matching text. Different-length overlaps still follow the
++    existing occurrence precedence. Refuse an ambiguous explicit claim before
++    generation; an absent explicit claim leaves implicit behavior unchanged.
++    """
++    if not explicit:
++        return dict(implicit)
++
++    def spans(label: str) -> set[tuple[int, int]]:
++        if not isinstance(label, str):
++            raise TypeError("role filler must be a string")
++        return {m.span() for m in re.finditer(
++            _literal_span_pattern(label), utterance, flags=re.I)} if label else set()
++
++    claimed: Dict[tuple[int, int], str] = {}
++    for canonical, filler in explicit.items():
++        if not isinstance(canonical, str) or not canonical:
++            raise ValueError("role label must be a nonempty string")
++        for span in spans(filler):
++            if span in claimed and claimed[span] != canonical:
++                raise ValueError("conflicting explicit roles for one observed filler span")
++            claimed[span] = canonical
++    result = {canonical: filler for canonical, filler in implicit.items()
++              if not (spans(filler) & claimed.keys())}
++    result.update(explicit)
++    return result
++
++
+ class ThetaGammaRoleFillerBinder:
+     """Тета-Гамма Связыватель Синтаксических Ролей и Переменных Слотов (`BA44/BA46 Theta-Frame x BA22 Gamma-Filler`):
+       - В коре человека медленная тета-волна (4–8 Гц) из префронтальной коры и зоны Брока удерживает
+diff --git a/ziwago/cortex/spiking_language.py b/ziwago/cortex/spiking_language.py
+index 47a8148f..0459e88a 100644
+--- a/ziwago/cortex/spiking_language.py
++++ b/ziwago/cortex/spiking_language.py
+@@ -633,6 +633,11 @@ class SpikingLanguageLoop:
+             return
+         gain_scale = min(2.5, max(0.0, float(modulation)))
+         try:
++            # The constructor canonicalizes learning_rate to float, and the
++            # writers below consume the raw attribute in Python arithmetic.
++            # Do not admit a merely float-convertible nonnumeric mutation.
++            if type(self.learning_rate) not in (int, float, bool):
++                raise ValueError("SLL learning_rate must be a canonical Python numeric scalar")
+             rate = float(self.learning_rate)
+             if not math.isfinite(rate):
+                 raise ValueError("learning_rate must be finite")
+diff --git a/ziwago/organism/flat.py b/ziwago/organism/flat.py
+index 7d4d69a8..d68493b0 100644
+--- a/ziwago/organism/flat.py
++++ b/ziwago/organism/flat.py
+@@ -20,6 +20,7 @@ import os
+ from pathlib import Path
+ import random
+ import re
++import stat
+ import tempfile
+ import time
+ import threading
+@@ -66,7 +67,7 @@ from ziwago.app.tokenizer import (
+ )
+ import ziwago.app.tokenizer as _gpt2_mod
+ from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
+-from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
++from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder, merge_role_bindings_for_utterance
+ from ziwago.cognition.dialogue import ConversationalDialogueState
+ 
+ 
+@@ -402,6 +403,48 @@ def _sha256_checkpoint_file(ckpt_path: Path) -> str:
+     return digest.hexdigest()
+ 
+ 
++def _load_trusted_ordinary_checkpoint_payload(
++    ckpt_path: Path, expected_sha256: str, *, max_bytes: int = 8 * 1024**3,
++):
++    """Parse exactly the hashed private snapshot; ordinary non-mmap only.
++
++    The explicit provisional 8 GiB ordinary-copy bound is not an mmap
++    capability. No POSIX no-follow guarantee is claimed on other platforms;
++    descriptor identity and the exact copied-byte digest are still checked.
++    """
++    expected = str(expected_sha256).lower()
++    if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
++        raise CheckpointCompatibilityError("Expected checkpoint SHA-256 must be 64 hex characters")
++    if type(max_bytes) is not int or max_bytes < 1:
++        raise ValueError("max_bytes must be a positive integer")
++    path = Path(ckpt_path)
++    def fingerprint(st):
++        return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
++    initial = path.lstat()
++    if not stat.S_ISREG(initial.st_mode) or initial.st_size > max_bytes:
++        raise CheckpointCompatibilityError("Expected a bounded regular checkpoint file")
++    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
++    with tempfile.TemporaryFile(mode="w+b") as snapshot:
++        with os.fdopen(os.open(path, flags), "rb") as source:
++            before = os.fstat(source.fileno())
++            if not stat.S_ISREG(before.st_mode) or fingerprint(before) != fingerprint(initial):
++                raise CheckpointCompatibilityError("Checkpoint changed before snapshot")
++            digest = hashlib.sha256()
++            count = 0
++            while chunk := source.read(1024 * 1024):
++                count += len(chunk)
++                if count > max_bytes or count > before.st_size or snapshot.write(chunk) != len(chunk):
++                    raise CheckpointCompatibilityError("Checkpoint exceeds bound or snapshot write incomplete")
++                digest.update(chunk)
++            if count != before.st_size or fingerprint(os.fstat(source.fileno())) != fingerprint(before):
++                raise CheckpointCompatibilityError("Checkpoint changed during snapshot")
++            if digest.hexdigest() != expected:
++                raise CheckpointCompatibilityError("Checkpoint bytes do not match the explicitly trusted SHA-256")
++        snapshot.flush()
++        snapshot.seek(0)
++        return torch.load(snapshot, map_location="cpu", weights_only=True), False
++
++
+ def _load_checkpoint_payload(ckpt_path: Path, *, mmap: bool = False):
+     """Load a checkpoint, using read-only file-backed tensors when supported.
+ 
+@@ -6024,6 +6067,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
+                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
+         if type(release_adaptation) is not bool:
+             raise TypeError("release_adaptation must be boolean")
++        # Validate explicit source ownership before online teaching or physical state changes.
++        merge_role_bindings_for_utterance(user_utterance, {}, role_filler_bindings)
+         with generation_snapshot_scope(self, beam_width, branch_factor):
+             started_at = time.perf_counter()
+             imprinted = self._online_dopamine_imprint_from_user(user_utterance)
+@@ -6179,8 +6224,9 @@ class ZiwagoPureSynapticDialogueOrganismV14:
+                                    if release_adaptation else
+                                    {"applied": False, "mechanism": "preserve_continuous_alif"})
+ 
+-        slot_bindings = self.role_filler_binder.extract_slot_bindings(user_utterance)
+-        slot_bindings.update(role_filler_bindings or {})
++        slot_bindings = merge_role_bindings_for_utterance(
++            user_utterance, self.role_filler_binder.extract_slot_bindings(user_utterance),
++            role_filler_bindings)
+         # Role/filler bindings remain part of query/context preparation. They
+         # no longer replace decoder-selected canonical tokens in the motor
+         # buffer; the mesh decoder owns every emitted surface token.
+@@ -7454,10 +7500,15 @@ class ZiwagoPureSynapticDialogueOrganismV14:
+             raise RuntimeError("Checkpoint loading is forbidden during evaluation.")
+         ckpt_path = Path(ckpt_path)
+         mmap_used = False
++        trusted_ordinary = (preloaded_payload is None and not mmap
++                            and not adopt_checkpoint_tensors and trusted_sha256 is not None)
+         if preloaded_payload is None:
+             if not ckpt_path.exists():
+                 raise CheckpointCompatibilityError(f"Checkpoint file not found: {ckpt_path}")
+-            raw_payload, mmap_used = _load_checkpoint_payload(ckpt_path, mmap=mmap)
++            if trusted_ordinary:
++                raw_payload, mmap_used = _load_trusted_ordinary_checkpoint_payload(ckpt_path, trusted_sha256)
++            else:
++                raw_payload, mmap_used = _load_checkpoint_payload(ckpt_path, mmap=mmap)
+         else:
+             raw_payload = preloaded_payload
+             mmap_used = bool(mmap)
+@@ -7466,7 +7517,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
+         # copy checkpoint bytes into ordinary organism-owned buffers so later
+         # forward mutations cannot touch mmap pages.
+         mmap_backed = bool(adopt_checkpoint_tensors)
+-        if trusted_sha256 is not None:
++        if trusted_sha256 is not None and not trusted_ordinary:
+             actual_sha256 = _sha256_checkpoint_file(ckpt_path)
+             if actual_sha256.lower() != str(trusted_sha256).lower():
+                 raise CheckpointCompatibilityError(
+diff --git a/ziwago/organism_core.py b/ziwago/organism_core.py
+index da47944a..79a9204e 100644
+--- a/ziwago/organism_core.py
++++ b/ziwago/organism_core.py
+@@ -34,6 +34,7 @@ if str(ROOT) not in sys.path:
+     sys.path.insert(0, str(ROOT))
+ 
+ from ziwago.cognition.language.content_form import ContentFormComposer, RoleFiller
++from ziwago.cognition.memory.role_filler import merge_role_bindings_for_utterance
+ from ziwago.cortex.genesis_engine import (
+     BA10CounterfactualInterventionSimulator,
+     BidirectionalMeaningClosureVerifier,
+@@ -794,7 +795,7 @@ class ZiwagoOrganism:
+         if role_filler_bindings is not None:
+             if not isinstance(role_filler_bindings, dict):
+                 raise TypeError("role_filler_bindings must be a dict[str, str]")
+-            bindings.update(role_filler_bindings)
++            bindings = merge_role_bindings_for_utterance(prompt, bindings, role_filler_bindings)
+         result = self.core_organism.pure_neural_generate_response(
+             prompt, max_tokens=max_tokens, use_ngrams=False,
+             enable_multi_hop=bool(enable_multi_hop),
