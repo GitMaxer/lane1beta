@@ -1,0 +1,998 @@
+{
+  "seed-6501": {
+    "seed": 6501,
+    "status": "complete",
+    "A_initial": 12,
+    "selected_dose": 0,
+    "arms": {
+      "slab_1": {
+        "status": "complete",
+        "blend": 1.0,
+        "B4": {
+          "result": {
+            "A": {
+              "correct": 12,
+              "cases": 12,
+              "physical_ticks": 102,
+              "behavior": {
+                "counts": {
+                  "exact_completed": 12
+                },
+                "families": {
+                  "relocated-0": {
+                    "exact_completed": 6
+                  },
+                  "relocated-1": {
+                    "exact_completed": 6
+                  }
+                },
+                "total": 12,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "B": {
+              "correct": 15,
+              "cases": 48,
+              "physical_ticks": 387,
+              "behavior": {
+                "counts": {
+                  "exact_completed": 15,
+                  "nonempty_wrong": 32,
+                  "eventful_immediate_eos": 1
+                },
+                "families": {
+                  "newB-0": {
+                    "exact_completed": 3,
+                    "nonempty_wrong": 3
+                  },
+                  "newB-1": {
+                    "nonempty_wrong": 6
+                  },
+                  "newB-2": {
+                    "eventful_immediate_eos": 1,
+                    "nonempty_wrong": 4,
+                    "exact_completed": 1
+                  },
+                  "scopeA-pair": {
+                    "exact_completed": 8,
+                    "nonempty_wrong": 4
+                  },
+                  "scopeB-pair": {
+                    "nonempty_wrong": 9,
+                    "exact_completed": 3
+                  },
+                  "scopeNeg": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 48,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            },
+            "U": {
+              "correct": 0,
+              "cases": 24,
+              "physical_ticks": 192,
+              "behavior": {
+                "counts": {
+                  "nonempty_wrong": 23,
+                  "eventful_immediate_eos": 1
+                },
+                "families": {
+                  "ambiguous_role": {
+                    "nonempty_wrong": 6
+                  },
+                  "fresh_ambiguity": {
+                    "nonempty_wrong": 6
+                  },
+                  "fresh_unknown": {
+                    "nonempty_wrong": 5,
+                    "eventful_immediate_eos": 1
+                  },
+                  "unknown_source": {
+                    "nonempty_wrong": 6
+                  }
+                },
+                "total": 24,
+                "explicit_abstention_only_if_expected_and_completed": true
+              }
+            }
+          },
+          "replay_ticks": 219,
+          "scored_updates": 51,
+          "column_writes": 152,
+          "original_floor": {
+            "content_shortfall": 0.0,
+            "role_shortfall": 0.0
+          },
+          "original_score_drift": 1.0288261838093242,
+          "nonzero_steps": 37,
+          "W_sha256": "2ca85e86c46543b843fd29a66ddc96b05157e28c75aefefd9b466e1f32abef1c",
+          "reference_rank": 52,
+          "scales": 37,
+          "zero_scales": 0,
+          "median_scale": 1.0,
+          "protected_rows": 52,
+          "guard_transactions": 37,
+          "direction_choices": {
+            "raw": 34,
+            "slab": 3
+          }
+        },
+        "dynamic": {
+          "rows": 26,
+          "expected": 26,
+          "eventful_content": 14,
+          "eventful_stop": 12,
+          "capture_ticks": 162
+        }
+      }
+    },
+    "wide": {
+      "rows": 52,
+      "expected": 52,
+      "eventful_content": 28,
+      "eventful_stop": 24,
+      "capture_ticks": 324
+    },
+    "before_training": {
+      "A": {
+        "correct": 12,
+        "cases": 12,
+        "physical_ticks": 102,
+        "behavior": {
+          "counts": {
+            "exact_completed": 12
+          },
+          "families": {
+            "relocated-0": {
+              "exact_completed": 6
+            },
+            "relocated-1": {
+              "exact_completed": 6
+            }
+          },
+          "total": 12,
+          "explicit_abstention_only_if_expected_and_completed": true
+        }
+      },
+      "B": {
+        "correct": 8,
+        "cases": 48,
+        "physical_ticks": 363,
+        "behavior": {
+          "counts": {
+            "nonempty_wrong": 30,
+            "eventful_immediate_eos": 10,
+            "exact_completed": 8
+          },
+          "families": {
+            "newB-0": {
+              "nonempty_wrong": 5,
+              "eventful_immediate_eos": 1
+            },
+            "newB-1": {
+              "nonempty_wrong": 6
+            },
+            "newB-2": {
+              "eventful_immediate_eos": 6
+            },
+            "scopeA-pair": {
+              "exact_completed": 8,
+              "nonempty_wrong": 4
+            },
+            "scopeB-pair": {
+              "nonempty_wrong": 10,
+              "eventful_immediate_eos": 2
+            },
+            "scopeNeg": {
+              "nonempty_wrong": 5,
+              "eventful_immediate_eos": 1
+            }
+          },
+          "total": 48,
+          "explicit_abstention_only_if_expected_and_completed": true
+        }
+      },
+      "U": {
+        "correct": 0,
+        "cases": 24,
+        "physical_ticks": 159,
+        "behavior": {
+          "counts": {
+            "nonempty_wrong": 12,
+            "eventful_immediate_eos": 12
+          },
+          "families": {
+            "ambiguous_role": {
+              "nonempty_wrong": 6
+            },
+            "fresh_ambiguity": {
+              "nonempty_wrong": 3,
+              "eventful_immediate_eos": 3
+            },
+            "fresh_unknown": {
+              "eventful_immediate_eos": 5,
+              "nonempty_wrong": 1
+            },
+            "unknown_source": {
+              "nonempty_wrong": 2,
+              "eventful_immediate_eos": 4
+            }
+          },
+          "total": 24,
+          "explicit_abstention_only_if_expected_and_completed": true
+        }
+      }
+    },
+    "post_AB_trace": {
+      "rows": 65,
+      "expected": 65,
+      "eventful_content": 35,
+      "eventful_stop": 30,
+      "capture_ticks": 405,
+      "positive_content": 30,
+      "positive_role": 64
+    },
+    "B4_B_trace": {
+      "rows": 13,
+      "expected": 13,
+      "eventful_content": 7,
+      "eventful_stop": 6,
+      "capture_ticks": 81
+    },
+    "stages": {
+      "split_AB": {
+        "result": {
+          "A": {
+            "correct": 12,
+            "cases": 12,
+            "physical_ticks": 102,
+            "behavior": {
+              "counts": {
+                "exact_completed": 12
+              },
+              "families": {
+                "relocated-0": {
+                  "exact_completed": 6
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 13,
+            "cases": 48,
+            "physical_ticks": 387,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 34,
+                "exact_completed": 13,
+                "eventful_immediate_eos": 1
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "newB-1": {
+                  "nonempty_wrong": 6
+                },
+                "newB-2": {
+                  "eventful_immediate_eos": 1,
+                  "exact_completed": 2,
+                  "nonempty_wrong": 3
+                },
+                "scopeA-pair": {
+                  "exact_completed": 8,
+                  "nonempty_wrong": 4
+                },
+                "scopeB-pair": {
+                  "nonempty_wrong": 10,
+                  "exact_completed": 2
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 0,
+            "cases": 24,
+            "physical_ticks": 192,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 23,
+                "eventful_immediate_eos": 1
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_ambiguity": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_unknown": {
+                  "eventful_immediate_eos": 1,
+                  "nonempty_wrong": 5
+                },
+                "unknown_source": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "replay_ticks": 108,
+        "scored_updates": 26,
+        "column_writes": 18,
+        "original_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 0.0
+        },
+        "original_score_drift": 1.13521085292302,
+        "nonzero_steps": 7,
+        "W_sha256": "472dbcacc66b43b23bb8bbc150d36e0688fb5c2122e5e9fa120c3383fadfb848",
+        "reference_rank": 52,
+        "scales": 7,
+        "zero_scales": 0,
+        "median_scale": 1.0,
+        "protected_rows": 91,
+        "guard_transactions": 7,
+        "direction_choices": {
+          "raw": 7
+        },
+        "scoped": {
+          "A": {
+            "correct": 12,
+            "cases": 12,
+            "physical_ticks": 102,
+            "behavior": {
+              "counts": {
+                "exact_completed": 12
+              },
+              "families": {
+                "relocated-0": {
+                  "exact_completed": 6
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 18,
+            "cases": 48,
+            "physical_ticks": 390,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 29,
+                "exact_completed": 18,
+                "eventful_immediate_eos": 1
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "newB-1": {
+                  "nonempty_wrong": 6
+                },
+                "newB-2": {
+                  "eventful_immediate_eos": 1,
+                  "exact_completed": 2,
+                  "nonempty_wrong": 3
+                },
+                "scopeA-pair": {
+                  "exact_completed": 12
+                },
+                "scopeB-pair": {
+                  "nonempty_wrong": 9,
+                  "exact_completed": 3
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 0,
+            "cases": 24,
+            "physical_ticks": 192,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 23,
+                "eventful_immediate_eos": 1
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_ambiguity": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_unknown": {
+                  "eventful_immediate_eos": 1,
+                  "nonempty_wrong": 5
+                },
+                "unknown_source": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "Bpairs": {
+          "scopeA": {
+            "total": 12,
+            "correct": 12,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 0,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 6,
+            "one_correct": 0
+          },
+          "scopeB": {
+            "total": 12,
+            "correct": 3,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 9,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 0,
+            "one_correct": 3
+          },
+          "scopeNeg": {
+            "total": 6,
+            "correct": 0,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 6
+          },
+          "newB": {
+            "total": 18,
+            "correct": 3,
+            "eventless": 0,
+            "immediate_eos": 1,
+            "wrong_nonempty": 14
+          }
+        },
+        "source_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 0.0
+        },
+        "post_AB_current_floor": null
+      },
+      "U_fixed": {
+        "result": {
+          "A": {
+            "correct": 4,
+            "cases": 12,
+            "physical_ticks": 132,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 8,
+                "exact_completed": 4
+              },
+              "families": {
+                "relocated-0": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "relocated-1": {
+                  "nonempty_wrong": 3,
+                  "exact_completed": 3
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 8,
+            "cases": 48,
+            "physical_ticks": 594,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 40,
+                "exact_completed": 8
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 6
+                },
+                "newB-1": {
+                  "nonempty_wrong": 6
+                },
+                "newB-2": {
+                  "nonempty_wrong": 6
+                },
+                "scopeA-pair": {
+                  "exact_completed": 8,
+                  "nonempty_wrong": 4
+                },
+                "scopeB-pair": {
+                  "nonempty_wrong": 12
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 4,
+            "cases": 24,
+            "physical_ticks": 447,
+            "behavior": {
+              "counts": {
+                "exact_completed": 4,
+                "nonempty_wrong": 20
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_ambiguity": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_unknown": {
+                  "exact_completed": 2,
+                  "nonempty_wrong": 4
+                },
+                "unknown_source": {
+                  "exact_completed": 2,
+                  "nonempty_wrong": 4
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "replay_ticks": 209,
+        "scored_updates": 60,
+        "column_writes": 211,
+        "original_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 0.0
+        },
+        "original_score_drift": 1.506685336400917,
+        "nonzero_steps": 50,
+        "W_sha256": "fe41190184e8da5835d2492e5b70022f59f91e1dcc9da689ae62c2a5e2cead10",
+        "reference_rank": 52,
+        "scales": 56,
+        "zero_scales": 6,
+        "median_scale": 1.0,
+        "protected_rows": 91,
+        "guard_transactions": 56,
+        "direction_choices": {
+          "slab": 26,
+          "raw": 29,
+          "reference": 1
+        },
+        "scoped": {
+          "A": {
+            "correct": 4,
+            "cases": 12,
+            "physical_ticks": 132,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 8,
+                "exact_completed": 4
+              },
+              "families": {
+                "relocated-0": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "relocated-1": {
+                  "nonempty_wrong": 3,
+                  "exact_completed": 3
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 10,
+            "cases": 48,
+            "physical_ticks": 597,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 38,
+                "exact_completed": 10
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 6
+                },
+                "newB-1": {
+                  "nonempty_wrong": 6
+                },
+                "newB-2": {
+                  "nonempty_wrong": 6
+                },
+                "scopeA-pair": {
+                  "exact_completed": 10,
+                  "nonempty_wrong": 2
+                },
+                "scopeB-pair": {
+                  "nonempty_wrong": 12
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 4,
+            "cases": 24,
+            "physical_ticks": 447,
+            "behavior": {
+              "counts": {
+                "exact_completed": 4,
+                "nonempty_wrong": 20
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_ambiguity": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_unknown": {
+                  "exact_completed": 2,
+                  "nonempty_wrong": 4
+                },
+                "unknown_source": {
+                  "exact_completed": 2,
+                  "nonempty_wrong": 4
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "Bpairs": {
+          "scopeA": {
+            "total": 12,
+            "correct": 10,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 2,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 4,
+            "one_correct": 2
+          },
+          "scopeB": {
+            "total": 12,
+            "correct": 0,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 12,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 0,
+            "one_correct": 0
+          },
+          "scopeNeg": {
+            "total": 6,
+            "correct": 0,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 6
+          },
+          "newB": {
+            "total": 18,
+            "correct": 0,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 18
+          }
+        },
+        "source_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 0.0
+        },
+        "post_AB_current_floor": {
+          "content_shortfall": 0.3507974849888784,
+          "role_shortfall": 0.45935036704417653
+        }
+      },
+      "U_dynamic": {
+        "result": {
+          "A": {
+            "correct": 7,
+            "cases": 12,
+            "physical_ticks": 120,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 5,
+                "exact_completed": 7
+              },
+              "families": {
+                "relocated-0": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 10,
+            "cases": 48,
+            "physical_ticks": 555,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 38,
+                "exact_completed": 10
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 6
+                },
+                "newB-1": {
+                  "nonempty_wrong": 6
+                },
+                "newB-2": {
+                  "nonempty_wrong": 6
+                },
+                "scopeA-pair": {
+                  "exact_completed": 8,
+                  "nonempty_wrong": 4
+                },
+                "scopeB-pair": {
+                  "nonempty_wrong": 10,
+                  "exact_completed": 2
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 1,
+            "cases": 24,
+            "physical_ticks": 393,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 23,
+                "exact_completed": 1
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_ambiguity": {
+                  "exact_completed": 1,
+                  "nonempty_wrong": 5
+                },
+                "fresh_unknown": {
+                  "nonempty_wrong": 6
+                },
+                "unknown_source": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "replay_ticks": 206,
+        "scored_updates": 60,
+        "column_writes": 206,
+        "original_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 0.0
+        },
+        "original_score_drift": 1.5385119174384871,
+        "nonzero_steps": 40,
+        "W_sha256": "4b527dc5532c77d785ed823e5e2e9dc651a04b62e1e8855deff388d0fb325297",
+        "reference_rank": 52,
+        "scales": 54,
+        "zero_scales": 14,
+        "median_scale": 1.0,
+        "protected_rows": 156,
+        "guard_transactions": 54,
+        "direction_choices": {
+          "slab": 27,
+          "raw": 27
+        },
+        "scoped": {
+          "A": {
+            "correct": 7,
+            "cases": 12,
+            "physical_ticks": 120,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 5,
+                "exact_completed": 7
+              },
+              "families": {
+                "relocated-0": {
+                  "nonempty_wrong": 5,
+                  "exact_completed": 1
+                },
+                "relocated-1": {
+                  "exact_completed": 6
+                }
+              },
+              "total": 12,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "B": {
+            "correct": 14,
+            "cases": 48,
+            "physical_ticks": 570,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 34,
+                "exact_completed": 14
+              },
+              "families": {
+                "newB-0": {
+                  "nonempty_wrong": 6
+                },
+                "newB-1": {
+                  "nonempty_wrong": 6
+                },
+                "newB-2": {
+                  "nonempty_wrong": 6
+                },
+                "scopeA-pair": {
+                  "exact_completed": 12
+                },
+                "scopeB-pair": {
+                  "nonempty_wrong": 10,
+                  "exact_completed": 2
+                },
+                "scopeNeg": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 48,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          },
+          "U": {
+            "correct": 1,
+            "cases": 24,
+            "physical_ticks": 393,
+            "behavior": {
+              "counts": {
+                "nonempty_wrong": 23,
+                "exact_completed": 1
+              },
+              "families": {
+                "ambiguous_role": {
+                  "nonempty_wrong": 6
+                },
+                "fresh_ambiguity": {
+                  "exact_completed": 1,
+                  "nonempty_wrong": 5
+                },
+                "fresh_unknown": {
+                  "nonempty_wrong": 6
+                },
+                "unknown_source": {
+                  "nonempty_wrong": 6
+                }
+              },
+              "total": 24,
+              "explicit_abstention_only_if_expected_and_completed": true
+            }
+          }
+        },
+        "Bpairs": {
+          "scopeA": {
+            "total": 12,
+            "correct": 12,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 0,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 6,
+            "one_correct": 0
+          },
+          "scopeB": {
+            "total": 12,
+            "correct": 2,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 10,
+            "all_pairs": 6,
+            "exact_bag_pairs": 6,
+            "both_correct": 0,
+            "one_correct": 2
+          },
+          "scopeNeg": {
+            "total": 6,
+            "correct": 0,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 6
+          },
+          "newB": {
+            "total": 18,
+            "correct": 0,
+            "eventless": 0,
+            "immediate_eos": 0,
+            "wrong_nonempty": 18
+          }
+        },
+        "source_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 7.028472387426987e-09
+        },
+        "post_AB_current_floor": {
+          "content_shortfall": 0.0,
+          "role_shortfall": 2.6436370231808226e-08
+        }
+      }
+    },
+    "V650_B4_parity": {
+      "W": true,
+      "raw": true,
+      "scoped": true,
+      "credits": true,
+      "replay": true
+    },
+    "A_B_U": {
+      "split_AB": {
+        "A": 12,
+        "B": 18,
+        "U": 0
+      },
+      "U_fixed": {
+        "A": 4,
+        "B": 10,
+        "U": 4
+      },
+      "U_dynamic": {
+        "A": 7,
+        "B": 14,
+        "U": 1
+      }
+    }
+  }
+}
