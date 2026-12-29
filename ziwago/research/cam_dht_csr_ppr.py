@@ -61,8 +61,9 @@ def _validate(g,p0,alpha,n_iters,prune):
         raise ValueError("Invalid exact native CSR propagation")
 
 
-def propagate(g,p0,alpha,n_iters,*,prune):
+def propagate(g,p0,alpha,n_iters,*,prune,strategy="first_sort"):
     _validate(g,p0,alpha,n_iters,prune)
+    if strategy not in ("first_sort","first_scatter"):raise ValueError("Unknown ordered CSR strategy")
     n=len(g.nodes);seed=np.asarray([g.index[k] for k in p0],dtype=np.int64)
     seed_values=np.asarray(list(p0.values()),dtype=np.float64)
     base=np.asarray([(1.0-alpha)*v for v in p0.values()],dtype=np.float64)
@@ -78,22 +79,40 @@ def propagate(g,p0,alpha,n_iters,*,prune):
         total=int(count.sum());edge_visits+=total
         nxt=np.zeros(n,dtype=np.float64);nxt[seed]=base
         if total:
-            sources=np.repeat(u,count)
-            row_start=np.repeat(g.offsets[u],count)
-            group_start=np.repeat(np.cumsum(count)-count,count)
-            edges=row_start+np.arange(total,dtype=np.int64)-group_start
-            targets=g.columns[edges]
-            flows=(alpha*current[sources])*g.ratios[edges]
-            # Do not use sum/bincount/CSR matvec: native Python add order is
-            # authoritative and repeated targets must not be buffered.
-            np.add.at(nxt,targets,flows)
-            _,first=np.unique(targets,return_index=True)
-            first=np.sort(first)
-            reached=targets[first]
-            if np.any(parent[sources]<0):raise RuntimeError("Native parent witness missing")
-            flag=parent[reached]<0
-            new=first[flag]
-            parent[targets[new]]=sources[new]
+            if strategy=="first_scatter":
+                # Same ordered edge addresses with one repeated index vector,
+                # not one source and two offset vectors for every edge.
+                ends=np.cumsum(count)
+                positions=np.arange(total,dtype=np.int64)
+                edges=np.repeat(g.offsets[u]-(ends-count),count)+positions
+                targets=g.columns[edges]
+                flows=np.repeat(alpha*current[u],count)*g.ratios[edges]
+                np.add.at(nxt,targets,flows)
+                # First occurrence is the minimum integer edge position for
+                # each target. Only distinct first positions need sorting.
+                first_by_target=np.full(n,total,dtype=np.int64)
+                np.minimum.at(first_by_target,targets,positions)
+                first=np.sort(first_by_target[first_by_target<total])
+                reached=targets[first]
+                if np.any(parent[u]<0):raise RuntimeError("Native parent witness missing")
+                new=first[parent[reached]<0]
+                parent[targets[new]]=u[np.searchsorted(ends,new,side="right")]
+            else:
+                sources=np.repeat(u,count)
+                row_start=np.repeat(g.offsets[u],count)
+                group_start=np.repeat(np.cumsum(count)-count,count)
+                edges=row_start+np.arange(total,dtype=np.int64)-group_start
+                targets=g.columns[edges]
+                flows=(alpha*current[sources])*g.ratios[edges]
+                # Do not use sum/bincount/CSR matvec: native Python add order is
+                # authoritative and repeated targets must not be buffered.
+                np.add.at(nxt,targets,flows)
+                _,first=np.unique(targets,return_index=True)
+                first=np.sort(first)
+                reached=targets[first]
+                if np.any(parent[sources]<0):raise RuntimeError("Native parent witness missing")
+                new=first[parent[reached]<0]
+                parent[targets[new]]=sources[new]
             parent_order.extend(targets[new].tolist())
             order=np.concatenate((seed,reached[~seed_mask[reached]]))
         else:

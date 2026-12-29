@@ -16,9 +16,9 @@ import numpy as np
 _SCOPE=ContextVar("cam_dht_batch_similarity",default=None)
 MODES=("native","query_local","compiled")
 PPR_MODES=("ppr_cache","compiled_both")
-CSR_MODES=("csr","csr_both","csr_verify")
+CSR_MODES=("csr","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify")
 _ALL_MODES=MODES+PPR_MODES+CSR_MODES
-_VECTOR_MODES=("query_local","compiled","compiled_both","csr_both","csr_verify")
+_VECTOR_MODES=("query_local","compiled","compiled_both","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify")
 MIN_BATCH=32
 
 
@@ -85,7 +85,7 @@ def score_actual_candidates(dht,query,entries,*,sparse_activity,similarity_fn):
         s["scalar_fallback_rows"]+=len(codes)
         return [similarity_fn(query,c,sparse_activity=sparse_activity) for c in codes]
     if len(codes)<MIN_BATCH or not _canonical(query,n,bl):return scalar()
-    if s["mode"] in ("compiled","compiled_both","csr_both","csr_verify"):
+    if s["mode"] in ("compiled","compiled_both","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify"):
         matrix,ids=s["compiled"];indices=[]
         for code in codes:
             found=ids.get(id(code))
@@ -133,9 +133,12 @@ def csr_propagate_if_scoped(dht,p0,alpha,n_iters,allowed,temporal,*,kind):
         raise ValueError("Closed native CSR cannot mix eligibility or temporal policy")
     from .cam_dht_csr_ppr import propagate,scalar_reference,witness_hash
     g=s["csr"][kind]
-    result=propagate(g,p0,alpha,n_iters,prune=(kind=="episode"))
+    strategy="first_scatter" if s["mode"] in ("csr_scatter_both","csr_scatter_verify") else "first_sort"
+    start=perf_counter()
+    result=propagate(g,p0,alpha,n_iters,prune=(kind=="episode"),strategy=strategy)
+    s["csr_propagation_ms"]+=(perf_counter()-start)*1000
     s["csr_"+kind+"_calls"]+=1;s["csr_"+kind+"_edges"]+=result[2]
-    if s["mode"]=="csr_verify":
+    if s["mode"] in ("csr_verify","csr_scatter_verify"):
         reference=scalar_reference(g,p0,alpha,n_iters,prune=(kind=="episode"))
         actual_hash=witness_hash(result);reference_hash=witness_hash(reference)
         if actual_hash!=reference_hash:raise RuntimeError("Raw ordered CSR recurrence diverged from native scalar")
@@ -166,7 +169,7 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
     if mode in (*PPR_MODES,*CSR_MODES) and (len(dht.ppr_adj)>32768 or len(dht.concept_adj)>32768
             or sum(map(len,dht.ppr_adj.values()))+sum(map(len,dht.concept_adj.values()))>1_000_000):
         raise ValueError("Bounded same-snapshot native PPR cache")
-    begin=perf_counter();compiled=_compile(dht) if mode in ("compiled","compiled_both","csr_both","csr_verify") else None
+    begin=perf_counter();compiled=_compile(dht) if mode in ("compiled","compiled_both","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify") else None
     if mode in CSR_MODES:
         from .cam_dht_csr_ppr import compile_native
         csr=compile_native(dht)
@@ -176,7 +179,7 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
         scalar_fallback_rows=0,vector_rows=0,unique_vector_rows=0,
         episode_neighbors={},concept_neighbors={},episode_new_rows=0,concept_new_rows=0,
         episode_calls=0,concept_calls=0,episode_peak_rows=0,concept_peak_rows=0,
-        csr=csr,csr_episode_calls=0,csr_concept_calls=0,csr_episode_edges=0,csr_concept_edges=0,csr_exact_checks=0,csr_witnesses=[])
+        csr=csr,csr_episode_calls=0,csr_concept_calls=0,csr_episode_edges=0,csr_concept_edges=0,csr_exact_checks=0,csr_witnesses=[],csr_propagation_ms=0.)
     token=_SCOPE.set(s);results=[];direct_ms=0.;graph_ms=0.;kernel=perf_counter()
     try:
         for q in queries:
@@ -194,7 +197,7 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
     cache_bytes=sum(sys.getsizeof(c)+sum(sys.getsizeof(row)+sum(sys.getsizeof(p)+sys.getsizeof(p[1]) for p in row) for row in c.values()) for c in caches) if mode in PPR_MODES else 0
     receipt.update({k:s[k] for k in ("episode_new_rows","concept_new_rows","episode_calls","concept_calls","episode_peak_rows","concept_peak_rows")})
     receipt.update({k:s[k] for k in ("csr_episode_calls","csr_concept_calls","csr_episode_edges","csr_concept_edges","csr_exact_checks")})
-    receipt.update(mode=mode,owner_sha256=owner_sha256,query_pairs=len(results),ppr_cache_bytes=cache_bytes,csr_witnesses=s["csr_witnesses"],
+    receipt.update(mode=mode,owner_sha256=owner_sha256,query_pairs=len(results),ppr_cache_bytes=cache_bytes,csr_witnesses=s["csr_witnesses"],csr_propagation_ms=s["csr_propagation_ms"],
         csr_array_bytes=0 if csr is None else sum(g.array_bytes for g in csr.values()),
         matrix_bytes=0 if compiled is None else compiled[0].nbytes,
         compiled_identities=0 if compiled is None else len(compiled[1]),
