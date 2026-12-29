@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/7b694b023602/overnight-wave09-structural-ingress/public_probe.py", line 19, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seeds',type=int,nargs='+',default=[105,106]);run(p.parse_args())
+                                                                                                                                                                                                                                                     ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b694b023602/overnight-wave09-structural-ingress/public_probe.py", line 15, in run
+    rows.append(case(a,seed,i,side,arm,public=True));print(seed,i,side,arm,rows[-1]['output'],flush=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b694b023602/lane-web-r2-deps/torch/utils/_contextlib.py", line 157, in no_grad
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b694b023602/overnight-wave09-structural-ingress/probe.py", line 59, in case
+    c.spiking_language_loop.ensure_tokens(sorted(c._id_to_token_raw));result=c.pure_neural_generate_response(source,max_tokens=1,query_preparation_mode=mode)
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 81, in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane-chronology-4aa429/ziwago/organism/flat.py", line 6032, in pure_neural_generate_response
+    result = self._pure_neural_generate_response_impl(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane-chronology-4aa429/ziwago/organism/flat.py", line 6283, in _pure_neural_generate_response_impl
+    neural_beams = self._synthesize_neural_beam_search(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane-chronology-4aa429/ziwago/organism/flat.py", line 5189, in _synthesize_neural_beam_search
+    token_ids, logits, token_moe, l5_vec = self._language_token_distribution(
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lane-chronology-4aa429/ziwago/organism/flat.py", line 3603, in _language_token_distribution
+    raise RuntimeError(
+RuntimeError: The mesh decoder has no learned vocabulary; train the new architecture first.

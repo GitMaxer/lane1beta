@@ -1,0 +1,2 @@
+## Direct regression follow-up
+Retest the specific 64-common-word scale families (not just the separate heldout structural set) on original seeds111/112 plus new seeds115/116, fixed detail policy already specified. Native layout and detail each with canonical and counterfactual byte-only tokenization; compare actual query/EC/DG/CA3/context, same-source versus opposite contrast. No slope tuning, no filtering of failures. Old-seed baseline exactly matched to earlier receipt; new seeds act as replication, not disjoint semantic corpus. 
