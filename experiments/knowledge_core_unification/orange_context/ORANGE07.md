@@ -41,3 +41,5 @@ The shared stable identity/role architecture is mechanically viable in this actu
 ## Reproduction
 
 `prepare_shared_sources.sh` into an empty temp directory, put that directory and the other Orange paths in PYTHONPATH as in `run_shared_checks.sh`. `python shared_stable_probe.py --assets PATH_TO_GPT2 --seed 7601 --out NEW_RESULT.json`, then `python verify_shared_stable.py NEW_RESULT.json`; use identical source SHA pins. Raw `SHARED_NATIVE_7601.json` includes native teacher trace receipts, actual source BPE IDs, actual physical mesh frame/feature/score digests, source admission, and exact owner root restore. Receipt verifier checks lineage/physics metadata, not independent full organism reconstruction. No release authorization arises from one small seed or source-layer result.
+
+Verified follow-up: [Orange-08 — acquired-owner fixed context/sham and native source-only revocation](ORANGE08.md).

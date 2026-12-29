@@ -157,3 +157,7 @@ Follow-up: [Orange-03 — scoped native Flat CA3/trace transaction and apical ca
 [Orange-06 — shared stable CA3/fact-slot source compatibility](ORANGE06.md): exact shared peer pins; 40/40 direct slots, 14 refusals, revision proof and 80 BPE spans. Physical admission is a separate gate.
 
 [Orange-07 — actual shared stable CA3/fact-trace pilot](ORANGE07.md): 2 stable rows per arm, 4 real fact traces each, 16/16 known correct trace reads; free speech remains unqualified.
+
+[Orange-08 — fixed acquired-owner context causality plus source-only revocation](ORANGE08.md): independent seed 7603, 2/2 exact-repeat physical comparisons and selective fact cue revocation with exact unaffected sibling.
+
+[Русская сводка часового цикла](CYCLE_2026-12-29_ORANGE_RU.md).
