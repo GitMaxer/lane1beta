@@ -81,7 +81,7 @@ def _compare(core, a, b, *, drives=False):
             "drives": compare_drives(a["recall"], b["recall"]) if matched and drives else None}
 
 
-def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False):
+def retention_factorial(core, *, journal, intact, observe, applied_mass, check_time, threshold_gain=False, threshold_observe=False, origin_match=False, selective_clearance=False):
     threshold_probe=threshold_gain or threshold_observe
     import torch
     from ziwago.organism.native_slot_bundle import export_native_bundle
@@ -103,13 +103,21 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
         _require(journal is not None and threshold_observe and not threshold_gain,
                  "Wave71 requires exclusive passive journal endpoint")
         origin_edits,origin_receipt=plan_origin_reversals(journal)
+    clearance_plan=None
+    modes=("stock", "autonomous_ff")
+    if selective_clearance:
+        from ziwago.organism.replay_clearance import ClearancePlan
+        _require(journal is not None and threshold_observe and not threshold_gain and not origin_match,
+                 "Wave73 requires exclusive passive certified replay endpoint")
+        clearance_plan=ClearancePlan(journal, DELAY_TICKS)
+        modes=(*modes,"selective_ff")
     support = [{"column_id": c, "contacts": int(mask.sum()), "indices_sha256": data_sha256(mask.nonzero())}
                for c, mask, *_ in pairs]
     previous = core.life.cfg.replay_interval_ms
     _require(core.chemistry.time_ms + DELAY_TICKS*1000 < DELAY_REPLAY_INTERVAL_MS,
              "Wave68 bounded replay admission hold unavailable")
     arms, vectors = {}, {}
-    for mode in ("stock", "autonomous_ff"):
+    for mode in modes:
         designs=[("intact",[])]
         if journal is not None:
             designs.append(("pair_reversed",pairs))
@@ -127,7 +135,8 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                     v0 = _snapshot_pairs(core, pairs)
                 try:
                     core.life.cfg.replay_interval_ms = DELAY_REPLAY_INTERVAL_MS
-                    with aging_scope(core, mode, ticks=DELAY_TICKS) as scope:
+                    with aging_scope(core, mode, ticks=DELAY_TICKS,
+                                     clearance_plan=clearance_plan if mode=="selective_ff" else None) as scope:
                         wait = _retention_wait(core, sleep=False, ticks=DELAY_TICKS, check_time=check_time)
                     clocks = scope.summary()
                 finally:
@@ -171,7 +180,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                                            drives=journal is not None)}
     mass = {}
     if journal is not None:
-        for mode in ("stock", "autonomous_ff"):
+        for mode in modes:
             i, r = mode+"_intact", mode+"_pair_reversed"
             mass[mode] = {"before": compare_pair_reservoirs(vectors[i][0], vectors[r][0]),
                           "after": compare_pair_reservoirs(vectors[i][1], vectors[r][1])}
@@ -180,8 +189,14 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
         _require(journal.endpoint() == certificate and not journal.active, "Wave68 changed source replay journal")
         _require(mass["stock"]["before"] == mass["autonomous_ff"]["before"],
                  "Wave68 unequal starting paired dose")
+        if selective_clearance:
+            _require(mass["autonomous_ff"]["before"]==mass["selective_ff"]["before"],
+                     "Wave73 unmatched starting paired dose")
+            for suffix in ("intact","pair_reversed"):
+                a,b=(arms[age+"_"+suffix] for age in ("autonomous_ff","selective_ff"))
+                comparison["selective_vs_autonomous_"+suffix]=_compare(core,a,b,drives=True)
         if not pairs:
-            for mode in ("stock", "autonomous_ff"):
+            for mode in modes:
                 _require(arms[mode+"_intact"]["recall"] == arms[mode+"_pair_reversed"]["recall"],
                          "Null Wave68 reversal changed recall")
     matched = all(v["matched_awake"] for v in comparison.values())
@@ -203,13 +218,44 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
                 for mode,panel in arm["gain_reads"].items():
                     threshold_comparisons[name+"_"+mode]=compare(arm["recall"],panel)
         if journal is not None:
-            for age in ("stock","autonomous_ff"):
+            for age in modes:
                 a,b=arms[age+"_pair_reversed"],arms[age+"_intact"]
                 if _match(a,b):
                     threshold_comparisons[age+"_pair_observe"]=compare(a["recall"],b["recall"])
                     for mode in MODES[1:]:
                         if mode in a["gain_reads"] and mode in b["gain_reads"]:
                             threshold_comparisons[age+"_pair_"+mode]=compare(a["gain_reads"][mode],b["gain_reads"][mode])
+    clearance_report=None
+    if selective_clearance:
+        # Difference of paired differences (intact minus reversal), with
+        # identical source and fixed rates. Report realized dose separately:
+        # multiplicative rates do not guarantee equal absolute mass removal.
+        controls={suffix:arms["selective_ff_"+suffix]["clock"]
+                  for suffix in ("intact","pair_reversed")}
+        _require(all(c["clearance_plan"]==clearance_plan.receipt for c in controls.values()),
+                 "Wave73 changed rate plan between histories")
+        pairs_matched=all(comparison.get(k,{}).get("matched_awake",False)
+                          for k in ("autonomous_ff_pair","selective_ff_pair",
+                                    "selective_vs_autonomous_intact","selective_vs_autonomous_pair_reversed"))
+        contrast=None
+        if pairs_matched:
+            contrast={field:mass["selective_ff"]["after"][field]["difference_l1"]-
+                        mass["autonomous_ff"]["after"][field]["difference_l1"]
+                      for field in ("slow","fast","sum","effective")}
+        for suffix in ("intact","pair_reversed"):
+            a,b=(arms[age+"_"+suffix] for age in ("autonomous_ff","selective_ff"))
+            if _match(a,b):
+                threshold_comparisons["selective_vs_autonomous_"+suffix]=compare(a["recall"],b["recall"])
+        clearance_report={"plan":clearance_plan.receipt,"physical_ticks":2*DELAY_TICKS,
+            "actual_extra_l1":{k:c["extra_fast_l1"] for k,c in controls.items()},
+            "actual_clearance_writes":{k:c["clearance_writes"] for k,c in controls.items()},
+            "same_rates":True,"paired_matched_awake":pairs_matched,"paired_difference_l1_change":contrast,
+            "status":"MATCHED_LOCAL_RATE_FACTORIAL" if pairs_matched else "INCONCLUSIVE_PHASE_TRANSITION",
+            "release_permitted":False}
+        if pairs_matched and not clearance_plan.receipt["eligible_contacts"]:
+            for suffix in ("intact","pair_reversed"):
+                _require(arms["autonomous_ff_"+suffix]["recall"]==arms["selective_ff_"+suffix]["recall"],
+                         "Empty Wave73 rate plan changed recall")
     origin_report=None
     if origin_match:
         origin_report={"plan":origin_receipt,"comparisons":{},"physical_ticks":len(origin_edits)*2*DELAY_TICKS,
@@ -252,6 +298,7 @@ def retention_factorial(core, *, journal, intact, observe, applied_mass, check_t
             "matched_awake": matched, "mass_interaction": interaction,
             **({"threshold_comparisons":threshold_comparisons} if threshold_probe else {}),
             **({"origin_probe":origin_report} if origin_match else {}),
+            **({"clearance_probe":clearance_report} if selective_clearance else {}),
             "status": "MATCHED_NATIVE_FACTORIAL_ONLY" if matched else "INCONCLUSIVE_PHASE_TRANSITION"}
 
 

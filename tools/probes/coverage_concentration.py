@@ -36,5 +36,5 @@ def coverage_comparison(branches):
            "matched_aging":a["matched_awake"] and b["matched_awake"]}
     return {"same_prewrite":local,"capacity_policy":a,"coverage_policy":b,**gates,
             "matched_dose_and_schedule":all(gates.values()),
-            "origin_status":new["aging_factorial"]["origin_probe"]["status"],
+            "origin_status":new["aging_factorial"].get("origin_probe",{}).get("status"),
             "cross_policy_semantics":"descriptive_different_native_histories","release_permitted":False}

@@ -26,7 +26,7 @@ from ..core.synapse import GenesisSynapse
 from .lfp import EphapticLFP
 from . import afferent_delivery
 from ..organism.compartment_probe import observe_ff_drive
-from ..organism.retention_aging import before_aging, after_aging
+from ..organism.retention_aging import before_aging, after_aging, commit_clearance
 from ..organism.threshold_recall import start_ff, record_basal
 
 
@@ -611,6 +611,7 @@ class CorticalColumn:
                              plasticity_enabled=plasticity_enabled,
                              spend_resource=True,
                              pre_active=zone_gate)
+            commit_clearance(receipt, syn)
             after_aging(receipt, syn)
 
     def advance_idle_synaptic_clock(self, dt_ms: float, *, decay_weights: bool = True,
