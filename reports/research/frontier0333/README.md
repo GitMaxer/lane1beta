@@ -1,5 +1,15 @@
 # Frontier 03.3.3 · Bidirectional relational retrieval
 
+**The bounded adapter failed the primary decision. No installation.**
+It located all 320 addresses. None of the 160 reciprocal pairs passed.
+A stronger readout solved the first four-word ablation. Its performance
+on the new cohorts is reported separately.
+
+[Findings and decision](RESULTS.md) · [Native measurements](MEASUREMENTS.md)
+· [Methods](METHODS.md) · [Exploratory ablation](ECHO.md)
+· [Independent cohorts](TRANSFER.md)
+· [Design at launch](https://github.com/GitMaxer/lane1beta/blob/7d69d39470c02720344fa98f467385477c791514/reports/research/frontier0333/README.md)
+
 ## Fixed design
 
 Research only, stacked on 03.3.2 at 93ccadfe903f1bf99b792bf1677308566637dc9f.

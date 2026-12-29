@@ -15,7 +15,8 @@ def ledger(rows, path):
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow("phase stage arm case target_id foil_id output_json decisions_json exact_eos "
-                        "ticks eventless first_event rank margin gap status role row ca3_json".split())
+                        "ticks eventless first_event rank margin gap status role row ca3_json "
+                        "rotation feature_sha256".split())
         for r in rows:
             stage = r["stage"]
             if stage not in ("case", "lexical", "negative"):
@@ -31,7 +32,7 @@ def ledger(rows, path):
                                  x.get("exact"), x["ticks"], x["eventless"], x["eventful"],
                                  rank.get("rank"), rank.get("margin"), x.get("gap"),
                                  route.get("status"), route.get("source"), route.get("row"),
-                                 json.dumps(x["ca3"])])
+                                 json.dumps(x["ca3"]), x.get("rotation"), rank.get("feature_sha256")])
 
 
 def prompts(path):

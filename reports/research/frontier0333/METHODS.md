@@ -145,3 +145,53 @@ check full within-owner equality. The offline auditor checks completeness
 and consistency. It cannot verify the authenticity of arbitrary logs or
 recover unreported vectors. Repeated prompts share owners and lexical
 histories. All numerical comparisons are descriptive.
+
+## Follow-up runs
+
+The [ablation](ECHO.md) was designed after observing one primary run.
+The [four fresh cohorts](TRANSFER.md) were specified after seeing two
+ablation runs. The primary gate applies exclusively to the initial four
+sequential curricula. Each follow-up has its own new training sessions.
+Run the following with the four main logs in the directories above, and
+the two follow-up sets in directories prefixed with echo- and transfer-.
+The tools require Python 3.10 or newer and the repository root on the
+import path.
+
+    python -m tools.probes.frontier_echo_audit --main 1885/geometry.log 1886/geometry.log 1887/geometry.log 1888/geometry.log --echo echo-1885/geometry.log echo-1886/geometry.log echo-1887/geometry.log echo-1888/geometry.log --out reproduced/echo.csv > echo.json
+    python -m tools.probes.frontier_echo_audit --transfer transfer-1889/geometry.log transfer-1890/geometry.log transfer-1891/geometry.log transfer-1892/geometry.log --out reproduced/transfer.csv > transfer.json
+    python -m unittest discover -s tests -p 'test_frontier*.py'
+
+Each follow-up log has 94 records, including 64 relational responses,
+16 lexical observations and eight verification repeats. Both experiments
+use the same small-phase schedule, with the cohort vocabulary substituted
+position by position. In these ledgers phase includes the seed. Match case
+to [prompts.csv](prompts.csv) or [transfer-prompts.csv](transfer-prompts.csv)
+for the replication. For question q, the source word is the target of
+its inverse question. A copy is a first emitted ID equal to that word's
+ID, irrespective of how generation terminated. The opposite answer with
+EOS requires the full sequence [foil_id, 50256].
+
+The rotation column in the two follow-up ledgers reports cosine distance
+from the original late query. Its range is 0 to 2. Axis and anti have the
+same norm and opposite sign, hence their two distances sum to 2. The
+direction uses a bounded position-weighted mean over the unit vectors of
+the tokens in each whole clause, normalized before taking contrasts. For
+two equal-length aligned clauses, shared terms can largely cancel. The
+remaining direction may be close to a difference of two lexical vectors.
+The design makes it possible to read an answer directly from the supplied
+scene. It cannot distinguish that computation from a learned semantic
+representation unless the stimulus and controls are changed.
+
+The pair of runs sharing a seed need not reproduce the same complete
+runtime state. Agreement covers output, decision IDs, elapsed ticks,
+first frames, CA3 indices and event availability. Separately compare the
+first-read feature hashes, absolute gap and margin differences and the
+owner digests. Equality checks for restoration apply within each physical
+run. The two independent training runs are never assumed bit-identical.
+The ledger field feature_sha256 comes from the first-decision receipt.
+The post-hoc intervention comparison always stays inside one run.
+
+For all CSV ledgers, decode output_json and decisions_json using JSON
+after CSV decoding to retain leading whitespace, exact EOS markers and
+empty strings. A blank rank or margin with no first event is missing,
+never a zero. The unscored negative controls have no target or rank.
