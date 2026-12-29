@@ -1,0 +1,33 @@
+--- a/ziwago/cognition/language/parts/readout_math.py
++++ b/ziwago/cognition/language/parts/readout_math.py
+@@ -70,7 +70,7 @@
+                 q_weighted = F.normalize(q_sdr2048 * idf_col + 1e-8, p=2, dim=0)
+                 row_weighted = readout.w_ca3_sdr * idf_col
+                 row_l2 = row_weighted.norm(p=2, dim=1).clamp(min=1e-8)
+-                sdr_drive = (row_weighted @ q_weighted) / row_l2
++                sdr_drive = ((row_weighted @ q_weighted) / row_l2).to(cos_sim)
+                 raw_sdr_overlap = sdr_drive > 0.0125
+                 sdr_drive = torch.where(
+                     cos_sim > 0.01, sdr_drive, torch.zeros_like(sdr_drive))
+--- a/ziwago/cognition/language/query_preparation.py
++++ b/ziwago/cognition/language/query_preparation.py
+@@ -120,7 +120,7 @@
+     carries deviations at sites that varied during calibration. No padding
+     vector counts as a sensory observation.
+     """
+-    center, rms = phase["center"].numpy(), phase["rms"].numpy()
++    center, rms = phase["center"].detach().cpu().numpy(), phase["rms"].detach().cpu().numpy()
+     x = np.stack([_unit_np(v) for v in token_vectors])
+     affinity = center @ x.T
+     offsets = range(1-len(center), len(x))
+--- a/ziwago/cortex/next16_core.py
++++ b/ziwago/cortex/next16_core.py
+@@ -1072,7 +1072,7 @@
+             return self.domains[key]["bank"]
+         if not self.domains:
+             return 0
+-        nearest = max(self.domains.values(), key=lambda d: float(torch.dot(pole, d["pole"])))
++        nearest = max(self.domains.values(), key=lambda d: float(torch.dot(pole, d["pole"].to(pole))))
+         return nearest["bank"]
+ 
+     def compute_bank_distribution(self, ca3_attractors: torch.Tensor) -> Dict[int, int]:

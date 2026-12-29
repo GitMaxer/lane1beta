@@ -30,3 +30,11 @@ GPU peak allocated 240.70 MiB at 4×256, guarded process RSS1903.68MiB,
 178.52s including CPU acquisition; no performance comparison from mixed time.
 Short async RPC polling successfully transferred and SHA-verified full
 compressed raw receipts; own disposable runtime deleted, active runtimes0.
+
+Engineering handoff: `candidate-device-boundaries.patch` contains only the
+three actually tested source expressions. `git apply --check` succeeded
+against this research checkout; patch is NOT applied to living code or main.
+The router transient CPU copy is minimal correctness-first evidence, not a
+performance recommendation; investigate preserving the whole CPU-owned router
+contract in Flat.to before optimizing GPU path. Full panel and GPU-native
+training qualification remain pending.
