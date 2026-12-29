@@ -68,7 +68,7 @@ def energy_release(atp, ado, floor):
 
 
 class FreshReplay:
-    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False,contact_policy=None):
+    def __init__(self, core, mode, fresh, namespace="wave55", specificity=None, *, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False,contact_policy=None,write_journal=None):
         if (mode not in (*MODES,SPECIFIC_MODE,CLOSURE_MODE,EPISODIC_MODE,PERSISTENT_MODE) or namespace not in NAMESPACES
                 or (namespace in ("wave56","wave57")) != (specificity is not None)
                 or mode==SPECIFIC_MODE and namespace not in ("wave56","wave57")
@@ -102,6 +102,13 @@ class FreshReplay:
                 or not contact_audit or lead_mode!="adaptive_lead"):
             raise ValueError("Contact specialization requires matched adaptive replay")
         self.contact_policy=contact_policy
+        if write_journal is not None:
+            from .replay_write_journal import ReplayWriteJournal
+            if (not isinstance(write_journal,ReplayWriteJournal) or write_journal.core is not core
+                    or write_journal.writes or write_journal.active or contact_policy is None
+                    or contact_policy.mode!="specificity_post" or mode!=PERSISTENT_MODE):
+                raise ValueError("Wave66 requires an empty owner-bound native specificity journal")
+        self.write_journal=write_journal
         self.selected_masks={}
         self.allocation_actual=[]
         self.allocation_seen=set()
@@ -380,6 +387,22 @@ class FreshReplay:
         return factor
 
     def capture_function(self, record):
+        fn=self._capture_function(record)
+        if self.write_journal is None:
+            return fn
+        if self.pending is None or self.pending[0] is not record:
+            raise RuntimeError("Write journal lacks exact selected replay")
+        row=self.pending[1]
+        def logged(syn,cue,factor,return_stats=True):
+            ids=[item["id"] for item in record["columns"] if self.core.moe_cortex.columns[item["id"]].w_ff is syn]
+            if len(ids)!=1:
+                raise RuntimeError("Write journal lacks exact native column")
+            return self.write_journal.capture(ids[0],syn,cue,factor,fn,cohort=row["selected"],
+                post_mask=self.selected_masks.get(id(syn)),tick=row["tick"],
+                presentation_id=row.get("presentation_id"),return_stats=return_stats)
+        return logged
+
+    def _capture_function(self, record):
         from .replay_qualification import qualified_capture
         if not self.wave58 or self.mode!=PERSISTENT_MODE:
             return qualified_capture
@@ -453,6 +476,8 @@ class FreshReplay:
                 self.allocation_actual.clear()
                 self.allocation_seen.clear()
             self.applied_mass+=applied
+            if self.write_journal is not None and abs(self.write_journal.native_l1-self.applied_mass)>MASS_TOL:
+                raise RuntimeError("Unreconciled cumulative Wave66 journal transfer")
             row={**row,"mass_receipt":{**self.mass_plan,"after":self.applied_mass}}
             self.mass_plan=None
         if self.capacity_mode is not None:
@@ -487,11 +512,11 @@ def current_fresh_replay(core):
 
 
 @contextmanager
-def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False,contact_policy=None):
+def fresh_replay_scope(core, mode, fresh, *, namespace="wave55", specificity=None, wave58=False, mass_cap=None, pace_cycles=None, pace_cycle_ticks=None, event_mass_fair=False, capacity_mode=None, lead_mode=None, contact_audit=False,contact_policy=None,write_journal=None):
     if (_SCOPE.get() is not None or getattr(core,"_evaluation_depth",0)
             or not core.chemistry.is_awake):
         raise RuntimeError("Exclusive awake replay experiment required")
-    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap,pace_cycles=pace_cycles,pace_cycle_ticks=pace_cycle_ticks,event_mass_fair=event_mass_fair,capacity_mode=capacity_mode,lead_mode=lead_mode,contact_audit=contact_audit,contact_policy=contact_policy)
+    scope = FreshReplay(core,mode,fresh,namespace,specificity,wave58=wave58,mass_cap=mass_cap,pace_cycles=pace_cycles,pace_cycle_ticks=pace_cycle_ticks,event_mass_fair=event_mass_fair,capacity_mode=capacity_mode,lead_mode=lead_mode,contact_audit=contact_audit,contact_policy=contact_policy,write_journal=write_journal)
     token = _SCOPE.set(scope)
     try:
         current_fresh_replay(core)
