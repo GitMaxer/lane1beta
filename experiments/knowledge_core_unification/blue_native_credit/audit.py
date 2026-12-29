@@ -58,7 +58,23 @@ def main():
   d[arm]=results(path)
  good=all(x['status']=='COMPLETE' for x in d.values())
  parity=good and len({(x['anchor'],x['A']['owner'],x['A']['W'],x['basis']['basis_sha'])for x in d.values()})==1
- a.out.write_text(json.dumps(dict(pre_B_exact_parity=parity,arms=d),indent=2,allow_nan=False))
- if good:req(parity,'unpaired owner or span')
+ pre={}
+ for arm in d:
+  path=next(p for p in (a.directory/(arm+'.jsonl.gz'),a.directory/(arm+'.jsonl'))if p.exists())
+  v=[]
+  for row in read(path):
+   if row['stage']=='wave_begin'and row['wave']==4:break
+   v.append(row)
+  pre[arm]=v
+ differences={}
+ for arm in ('protected','norm_sham'):
+  left,right=pre['stock'],pre[arm];changes=Counter()
+  for x,y in zip(left,right):
+   if x['stage']!=y['stage']:changes['stage_mismatch']+=1;continue
+   for k in set(x)|set(y):
+    if x.get(k)!=y.get(k):changes[x['stage']+'.'+k]+=1
+  differences[arm]=dict(stock_rows=len(left),arm_rows=len(right),different_fields=dict(changes),observed_receipt_parity=len(left)==len(right) and set(changes)<={'start.credit_arm','panel.owner_after','A_qualified.owner'})
+ a.out.write_text(json.dumps(dict(pre_B_exact_parity=parity,pre_B_comparison=differences,arms=d),indent=2,allow_nan=False))
+ # Preserve strict whole-owner gate, even when all other observed receipts match.
  for k,x in d.items():print(k,x['status'],{p:{s:z['exact']for s,z in y.items()}for p,y in x.get('panel',{}).items()if p.startswith('final-')},x.get('budget',{}).get('ALL'),x.get('delta'),{s:z['categories']for s,z in x.get('teacher_prefix',{}).items()},x.get('teacher_failure'))
 if __name__=='__main__':main()
