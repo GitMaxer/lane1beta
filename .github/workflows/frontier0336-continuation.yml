@@ -1,0 +1,111 @@
+name: Frontier 03.3.6 position and continuation
+
+on:
+  push:
+    branches:
+      - research/frontier-0336-continuation
+    paths:
+      - tools/probes/frontier_continuation.py
+      - tools/probes/frontier_continuation_native.py
+      - tests/test_frontier_continuation.py
+      - .github/workflows/frontier0336-continuation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-native:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        condition: [reference, credit, focus, combined, recovery]
+        seed: [1910, 1911, 1912]
+    runs-on: ubuntu-latest
+    timeout-minutes: 74
+    env:
+      PROBE_MODULE: tools.probes.frontier_continuation_native
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: tests:.
+      CUDA_VISIBLE_DEVICES: ""
+      PINNED_MAIN: 7a30b5f6a17fd754ae465d53cf2972f32e7eccf7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+          python -m pip install psutil
+      - name: Verify native runtime matches pinned main and 03.1 capture byte-for-byte
+        run: |
+          git fetch --no-tags --depth=1 origin "$PINNED_MAIN"
+          git diff --exit-code "$PINNED_MAIN" HEAD -- ziwago
+          git diff --exit-code HEAD -- ziwago
+          test "$(git hash-object tools/probes/frontier_geometry_native.py)" = 99442feb0b3466dcb096e111f2ec32edaeb95667
+          test "$(git hash-object tools/probes/frontier_sparse_events.py)" = 3b84fa71a818f0fce8007c22a23e64b22b093408
+          test "$(git hash-object tools/probes/frontier_role_index_contract.py)" = 524af01507c5b7f05dcd5e4e4b9734b1648340c8
+          test "$(git hash-object tools/probes/frontier_factor.py)" = ed48458e5975727438eafa6ed8dc9b7169e3e7e1
+          test "$(git hash-object tools/probes/frontier_initiation_native.py)" = 45510edea58a1ccab9085ba31c5b58c70fe48e1e
+          test "$(git hash-object tools/probes/frontier_role_space.py)" = c372dc86b17c04a325d2f0b6f3ec830cb78a48fe
+          test "$(git hash-object tools/probes/frontier_role_space_panel.py)" = ce1feda5267fd4f130c1966c5e2abb9cb710ef64
+          test "$(git hash-object tools/probes/frontier_lexical_native.py)" = 60763011f7ffe570348bdac4cf72049cd292fc5b
+          test "$(git hash-object tools/probes/frontier_episode_native.py)" = 99c76d9cad4bb6a84eddee3fe5f914f7f24b057c
+          test "$(git hash-object tools/probes/frontier_episode.py)" = 653cabc748b00cbaffe5b95ca763eca114c8d83d
+          test "$(git hash-object tools/probes/frontier_episode_panel.py)" = c6499bb1cd2c4191697a1ad8e97fc319efa5d4ef
+          git rev-parse HEAD
+      - name: Geometry, role-index and native receipt contracts
+        run: python -m pytest -q tests/test_frontier_bidirectional.py tests/test_frontier_factor.py tests/test_frontier_sparse_events.py tests/test_frontier_role_index_contract.py tests/test_frontier_geometry_contract.py tests/test_frontier_geometry_audit.py tests/test_native_full_vocab_retention_probe.py tests/test_role_alignment.py
+      - name: Initiation, geometry and timing contracts
+        run: python -m pytest -q tests/test_frontier_continuation.py tests/test_frontier_role_space.py tests/test_frontier_initiation.py
+      - name: Prepare isolated resource guard
+        run: |
+          mkdir -p frontier0336-evidence
+          cat > "$RUNNER_TEMP/frontier0336_guard.py" <<'PY'
+          import subprocess,time,psutil,sys
+          p=subprocess.Popen(sys.argv[2:])
+          start=time.monotonic();peak=0;limit=int(sys.argv[1])
+          while p.poll() is None:
+              try:
+                  q=psutil.Process(p.pid)
+                  rss=sum(x.memory_info().rss for x in [q]+q.children(recursive=True) if x.is_running())
+                  peak=max(peak,rss)
+                  if rss>3.5*1024**3 or time.monotonic()-start>limit:
+                      print("FRONTIER0336_GUARD stop: RSS or wall limit",flush=True)
+                      p.terminate()
+                      try:p.wait(timeout=10)
+                      except subprocess.TimeoutExpired:p.kill()
+                      break
+              except psutil.NoSuchProcess:
+                  break
+              time.sleep(.2)
+          rc=p.wait()
+          print("FRONTIER0336_GUARD peak_RSS_MiB",round(peak/2**20,1),"seconds",round(time.monotonic()-start,2),"exit",rc,flush=True)
+          sys.exit(rc)
+          PY
+      - name: Obtain public GPT-2 BPE assets only; verify historical SHA-256
+        run: |
+          mkdir -p "$RUNNER_TEMP/frontier0336-assets/data/gpt2"
+          cd "$RUNNER_TEMP/frontier0336-assets/data/gpt2"
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/vocab.json -o vocab.json
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/merges.txt -o merges.txt
+          printf '%s\n' '196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783  vocab.json' '1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5  merges.txt' | sha256sum --check
+      - name: Measure second-position learning and free continuation
+        run: |
+          set -o pipefail
+          python "$RUNNER_TEMP/frontier0336_guard.py" 3900 python -m "$PROBE_MODULE" --assets "$RUNNER_TEMP/frontier0336-assets" --condition '${{ matrix.condition }}' --seed '${{ matrix.seed }}' 2>&1 | tee frontier0336-evidence/geometry.log
+      - name: Upload aggregate evidence including negative results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: continuation-${{ matrix.seed }}-${{ matrix.condition }}-evidence
+          path: frontier0336-evidence/
+          if-no-files-found: warn
