@@ -22,12 +22,10 @@
      offsets = range(1-len(center), len(x))
 --- a/ziwago/cortex/next16_core.py
 +++ b/ziwago/cortex/next16_core.py
-@@ -1072,7 +1072,7 @@
+@@ -1072,5 +1072,5 @@
              return self.domains[key]["bank"]
          if not self.domains:
              return 0
 -        nearest = max(self.domains.values(), key=lambda d: float(torch.dot(pole, d["pole"])))
 +        nearest = max(self.domains.values(), key=lambda d: float(torch.dot(pole, d["pole"].to(pole))))
          return nearest["bank"]
- 
-     def compute_bank_distribution(self, ca3_attractors: torch.Tensor) -> Dict[int, int]:
