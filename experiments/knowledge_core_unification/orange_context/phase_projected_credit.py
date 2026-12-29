@@ -27,7 +27,7 @@ def orthogonal_direction(x,witnesses):
 
 class PhaseCredit:
     def __init__(self,mode):
-        if mode not in ('phase_projected','phase_sham'):raise ValueError('projection mode')
+        if mode not in ('phase_projected','phase_sham','phase_balanced'):raise ValueError('projection mode')
         self.mode=mode;self.receipts=[];self.onsets=[];self.context=None
     @contextmanager
     def scope(self,loop,eos_id):
@@ -53,13 +53,28 @@ class PhaseCredit:
             active['calls']+=1;y=loop.token_to_col[active['target']];norm=float(x.double().norm());budget=float(gain)*norm*float(error.double().norm());old_margin=float(gaps(scores[None,:],torch.tensor([y],device=scores.device))[0]);eos_gap=float(scores[eos]-scores[y])if y!=eos else old_margin
             phase='stop'if y==eos else'content';selected=[r for r in self.onsets if phase=='stop'or r['context']!=self.context]
             span=torch.stack([r['feature']for r in selected]).to(x)if selected else torch.empty((0,x.numel()),dtype=x.dtype,device=x.device)
-            d,cert=orthogonal_direction(x,span);cert.update(stock_budget=budget,phase=phase,source_context=self.context,witness_count=len(selected),witnesses=[dict(source=r['source'],feature_sha=r['feature_sha'],context=r['context'])for r in selected]);requested=applied=move=0.;changed=0;rejected=False
+            d,cert=orthogonal_direction(x,span)
+            if self.mode=='phase_balanced' and phase=='content':
+                same=[r for r in self.onsets if r['context']==self.context]
+                cert['balanced_content']=True
+                if d is not None and len(same)==1:
+                    live=same[0]['feature'].to(x);b,same_cert=orthogonal_direction(live,span)
+                    if b is not None and float((d+b).norm())>1e-6:
+                        candidate=(d+b)/(d+b).norm();t=float(x.double()@candidate);q=float(live.double()@candidate)
+                        if t>1e-10 and q>1e-10:
+                            cert.update(projected_teacher_support=cert['effective_norm'],projected_live_support=float(live.double()@d),balanced_live_support=q,balanced_source=same[0]['source'],balanced_feature_sha=same[0]['feature_sha'],effective_norm=t)
+                            d=candidate
+                        else:d=None
+                    else:d=None
+                else:d=None
+                if d is None:cert.update(excluded=True,effective_norm=0.)
+            cert.update(stock_budget=budget,phase=phase,source_context=self.context,witness_count=len(selected),witnesses=[dict(source=r['source'],feature_sha=r['feature_sha'],context=r['context'])for r in selected]);requested=applied=move=0.;changed=0;rejected=False
             if d is not None:
-                h,wf=waterfill(scores,y,cert['effective_norm'],budget);cert.update(wf);direction=d if self.mode=='phase_projected'else x.double()/norm
+                h,wf=waterfill(scores,y,cert['effective_norm'],budget);cert.update(wf);direction=d if self.mode!='phase_sham'else x.double()/norm
                 cols=torch.where(h!=0)[0];old=weights[:,cols].clone();before=span@weights if len(span)else None
                 if len(cols):
                     proposal=(old.double()+direction[:,None]*h[cols][None,:]).to(weights);weights[:,cols]=proposal;applied=float((proposal-old).double().norm());requested=float(h.norm());move=float((span@weights-before).abs().max())if before is not None else 0.
-                    if applied>budget+2e-6 or(self.mode=='phase_projected'and move>4e-6):weights[:,cols]=old;applied=0.;rejected=True
+                    if applied>budget+2e-6 or(self.mode!='phase_sham'and move>4e-6):weights[:,cols]=old;applied=0.;rejected=True
                     changed=int((weights[:,cols]!=old).any(dim=0).sum())
                 if rejected:move=float((span@weights-before).abs().max())if before is not None else 0.
             after=x@weights;cert.update(actual_norm=applied,rounded_rejected=rejected,protected_score_move=move)

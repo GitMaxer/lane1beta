@@ -22,7 +22,7 @@ from fast_state_digest import parity as digest_parity
 from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 
-WITNESSES=A[:2];MODES=('phase_projected','phase_sham')
+WITNESSES=A[:2];MODES=('phase_projected','phase_sham','phase_balanced')
 def run(seed,assets,out,modes,waves,shape):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets)
  pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
@@ -68,4 +68,4 @@ def run(seed,assets,out,modes,waves,shape):
    report['status']='complete';report['seconds']=time.monotonic()-start;save()
   finally:core.close()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--modes',nargs='+',choices=MODES,default=MODES);p.add_argument('--waves',type=int,default=4);p.add_argument('--shape',type=int,nargs=2,default=(4,256));a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.modes),a.waves,a.shape)
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--modes',nargs='+',choices=MODES,default=('phase_projected','phase_sham'));p.add_argument('--waves',type=int,default=4);p.add_argument('--shape',type=int,nargs=2,default=(4,256));a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.modes),a.waves,a.shape)
