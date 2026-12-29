@@ -46,7 +46,7 @@ def inventory():
     return facts,alternate,cases,lessons
 
 
-def run(seed,assets,out):
+def run(seed,assets,out,*,study=None):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic()
     facts,alternate,cases,lessons=inventory();state=dict(seed=seed,status='in_progress',release_permitted=False,source_url=SOURCE,declared_cases={g:[asdict(c) for c in v] for g,v in cases.items()},lessons=lessons,heldout_used=False,capture={},arms={})
     def save():out.write_text(json.dumps(state,indent=2)+'\n')
@@ -79,6 +79,9 @@ def run(seed,assets,out):
                 X,Y=training_arrays(records);receipts=[a[2] for a in records];C,R=full_source_gaps(loop.w_projector,X,torch.tensor([loop.token_to_col[t] for t in Y]),loop.token_to_col[core.eos_token_id]);m=dict(pins=before,receipts=receipts,pin_before_after_each=True,keys=eventful_keys(receipts),content=C.tolist(),role=R.tolist(),capture_ticks=sum(r['physical_ticks'] for r in receipts),archive=save_features(out.with_name(f'{out.stem}-{label}.npz'),X,Y,receipts,before['weights']['projector']))
                 state['capture'][label]=m;save();return X,Y,m
             def behavior(label):
+                if study is not None:
+                    study(core=core,label=label,cases=cases,pins=pins,state=state,save=save)
+                    return
                 p=pins();res={}
                 with ExternalEvaluationBackupCache() as cache:
                     for g,v in cases.items():
@@ -93,17 +96,20 @@ def run(seed,assets,out):
             expected_positions=sum(len(r['expected_ids']) for r in base['receipts']);state['declared_source_positions']=expected_positions;save()
             if positive!=len(Y) or len(Y)!=expected_positions:state['status']='held_source_anchor_not_qualified';save();return
             snapshot=core.export_runtime_state();root_pin=pins();root_sha=data_sha256(snapshot);state['root_pin']=root_pin;state['root_snapshot_sha']=root_sha;save();behavior('pre')
-            for label,seq,mode in (('contrast_stock','contrast','stock'),('repeat_cone','repeat','cone'),('contrast_cone','contrast','cone'),('contrast_pair','contrast','cone_paired')):
+            plan=(('contrast_stock','contrast','stock',1),('repeat_cone','repeat','cone',1),('contrast_cone','contrast','cone',1),('contrast_pair','contrast','cone_paired',1)) if study is None else (('contrast_cone','contrast','cone',1),('contrast_cone_cap3','contrast','cone',3))
+            for label,seq,mode,recovery in plan:
                 core.load_runtime_state(snapshot,remove_missing_attributes=True)
                 if pins()!=root_pin or data_sha256(snapshot)!=root_sha:raise RuntimeError('root drift')
                 learn(True);tick=core.chemistry.tick
                 with scoped_credit(loop,core.eos_token_id,X,Y,mode) as receipts:
-                    wave=core.train_wave_with_neuromodulator_reward(pairs[seq],training_modules=['spiking'],query_preparation_mode='phase',mesh_recovery_extra_windows=1)
+                    wave=core.train_wave_with_neuromodulator_reward(pairs[seq],training_modules=['spiking'],query_preparation_mode='phase',mesh_recovery_extra_windows=recovery)
                 delta=core.chemistry.tick-tick;learn(False);p=pins()
                 if p['source']!=root_pin['source'] or sum(r['native_updated'] for r in receipts)!=wave['spiking_token_updates']:raise RuntimeError('source or local receipt changed')
                 actual=[r['local'] for r in receipts if r['local'] is not None];XX=torch.tensor([r['feature'] for r in actual],dtype=X.dtype);YY=tuple(r['target'] for r in actual)
                 geom=feature_geometry(loop.w_projector,XX,YY,ids,core.eos_token_id);collision=exact_collision_ceiling(XX,YY)
-                arm=dict(sequence=seq,mode=mode,pins=p,replay_ticks=delta,actual_updates=wave['spiking_token_updates'],pair_receipts=wave['pair_training_statuses'],local_receipts=receipts,local_collision=collision,local_geometry=geom);state['arms'][label]=arm;save()
+                arm=dict(sequence=seq,mode=mode,pins=p,replay_ticks=delta,actual_updates=wave['spiking_token_updates'],pair_receipts=wave['pair_training_statuses'],local_receipts=receipts,local_collision=collision,local_geometry=geom)
+                if study is not None:arm.update(recovery_cap=recovery,native_recovery_fields={k:v for k,v in wave.items() if 'recover' in k or 'eventless' in k})
+                state['arms'][label]=arm;save()
                 _,_,m=capture(label,facts);t=lambda x:torch.tensor(x,dtype=torch.float64);gate=source_state_admission(base['keys'],t(base['content']),t(base['role']),m['keys'],t(m['content']),t(m['role']),eos_token=core.eos_token_id);arm['source_gate']=gate;behavior(label)
                 if pins()!=p:raise RuntimeError('evaluation owner drift')
                 core.load_runtime_state(snapshot,remove_missing_attributes=True)
