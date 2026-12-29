@@ -147,3 +147,5 @@ RESULTS.json SHA256 `b038f3e21f304c37af188c1f05837f647a9590e3668ebc7fedc1a70330e
 
 Follow-up: [Orange-02 — reversible BPE grounding and exact native row-to-trace handoff](ORANGE02.md).
 The default Orange-01 literal-only contract and its evidence remain exact.
+
+Follow-up: [Orange-03 — scoped native Flat CA3/trace transaction and apical cache test](ORANGE03.md), including two actual acquired-owner experiments and fail-closed source-only revocation. No runtime default activation.
