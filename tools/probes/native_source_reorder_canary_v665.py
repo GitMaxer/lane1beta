@@ -27,9 +27,9 @@ from tools.probes.deep_research.native_source_reject_priority import source_prio
 from tools.probes.deep_research.native_source_stream_receipt_contract import ReceiptQualifiedSourceStream
 
 
-def run(seed,assets,out,*,early_stop=False):
+def run(seed,assets,out,*,early_stop=False,fresh_source=False):
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
-    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,early_stop_experiment=early_stop)
+    t0=time.monotonic();state=dict(seed=seed,status="in_progress",release_permitted=False,early_stop_experiment=early_stop,fresh_source=fresh_source)
     def save():out.write_text(json.dumps(state,indent=2)+"\n")
     save()
     with tempfile.TemporaryDirectory(prefix="v665-source-order-") as tmp:
@@ -42,6 +42,9 @@ def run(seed,assets,out,*,early_stop=False):
             ids=tuple(sorted(core._id_to_token_raw));loop=core.spiking_language_loop
             loop.ensure_tokens(ids);assert len(ids)==50257
             old,new=facts();current=tuple(new)+tuple(f for f in old if int(f.key[0]) in STABLE)
+            if fresh_source:
+                from tools.probes.native_role_crossover_v635 import inventory
+                current=inventory()[0]
             train=tuple((f"{f.key[0]}-0",f) for f in current)
             mapping=dict(train);order=tuple(mapping)
             state.update(source_inventory=[dict(key=k,prompt=f.prompt,source_record_sha256=f.digest()) for k,f in train],
@@ -182,5 +185,5 @@ def run(seed,assets,out,*,early_stop=False):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--seed",type=int,default=6651)
-    p.add_argument("--early-stop",action="store_true");a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,early_stop=a.early_stop)
+    p.add_argument("--early-stop",action="store_true");p.add_argument("--fresh-source",action="store_true");a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,early_stop=a.early_stop,fresh_source=a.fresh_source)
 if __name__=="__main__":main()
