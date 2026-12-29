@@ -16,7 +16,7 @@ def one(path):
  req(all(len(x['lessons'])==len(set(x['lessons']))==24 and x['physical_ticks']==240 for x in train),'physical equal A72')
  keys={};contexts=defaultdict(set)
  for w,z,n in zip(writes,traces,native):
-  req(w['source']==z['source'] and w['row']==z['row'] and w['context']==z['context'] and z['fact_status']=='unique','actual context fact capture')
+  req(w['source']==z['source'] and w['row']==z['row'] and w['context']==z['context'] and z['fact_status']=='QUALIFIED','actual context fact capture')
   req(z['actual_training_target_ids']==cases[w['source']]['response_ids']+[50256] and [x['target_token_id']for x in n['actual']]==z['actual_training_target_ids'],'actual native teacher payload')
   key=tuple(w['key']);req(w['row'] not in keys or keys[w['row']]==key,'cross-identity row collapse')
   keys[w['row']]=key;contexts[w['row']].add(w['context'])
