@@ -1,0 +1,128 @@
+--- a/ziwago/cognition/memory/role_filler.py
++++ b/ziwago/cognition/memory/role_filler.py
+@@ -16,6 +16,39 @@
+     return r"(?<!\w)" + re.escape(text) + r"(?!\w)"
+ 
+ 
++def merge_role_bindings_for_utterance(
++    utterance: str, implicit: Dict[str, str], explicit: Dict[str, str] | None,
++) -> Dict[str, str]:
++    """Explicit bindings own identical observed literal source spans.
++
++    Do not identify distinct Unicode surfaces by casefolding, and do not infer
++    semantics from matching text. Different-length overlaps still follow the
++    existing occurrence precedence. Refuse an ambiguous explicit claim before
++    generation; an absent explicit claim leaves implicit behavior unchanged.
++    """
++    if not explicit:
++        return dict(implicit)
++
++    def spans(label: str) -> set[tuple[int, int]]:
++        if not isinstance(label, str):
++            raise TypeError("role filler must be a string")
++        return {m.span() for m in re.finditer(
++            _literal_span_pattern(label), utterance, flags=re.I)} if label else set()
++
++    claimed: Dict[tuple[int, int], str] = {}
++    for canonical, filler in explicit.items():
++        if not isinstance(canonical, str) or not canonical:
++            raise ValueError("role label must be a nonempty string")
++        for span in spans(filler):
++            if span in claimed and claimed[span] != canonical:
++                raise ValueError("conflicting explicit roles for one observed filler span")
++            claimed[span] = canonical
++    result = {canonical: filler for canonical, filler in implicit.items()
++              if not (spans(filler) & claimed.keys())}
++    result.update(explicit)
++    return result
++
++
+ class ThetaGammaRoleFillerBinder:
+     """Тета-Гамма Связыватель Синтаксических Ролей и Переменных Слотов (`BA44/BA46 Theta-Frame x BA22 Gamma-Filler`):
+       - В коре человека медленная тета-волна (4–8 Гц) из префронтальной коры и зоны Брока удерживает
+--- a/ziwago/organism/flat.py
++++ b/ziwago/organism/flat.py
+@@ -66,7 +66,7 @@
+ )
+ import ziwago.app.tokenizer as _gpt2_mod
+ from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
+-from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
++from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder, merge_role_bindings_for_utterance
+ from ziwago.cognition.dialogue import ConversationalDialogueState
+ 
+ 
+@@ -6024,6 +6024,8 @@
+                 f"query_preparation_mode must be one of {sorted(self.QUERY_PREPARATION_MODES)}")
+         if type(release_adaptation) is not bool:
+             raise TypeError("release_adaptation must be boolean")
++        # Validate explicit source ownership before online teaching or physical state changes.
++        merge_role_bindings_for_utterance(user_utterance, {}, role_filler_bindings)
+         with generation_snapshot_scope(self, beam_width, branch_factor):
+             started_at = time.perf_counter()
+             imprinted = self._online_dopamine_imprint_from_user(user_utterance)
+@@ -6179,8 +6181,9 @@
+                                    if release_adaptation else
+                                    {"applied": False, "mechanism": "preserve_continuous_alif"})
+ 
+-        slot_bindings = self.role_filler_binder.extract_slot_bindings(user_utterance)
+-        slot_bindings.update(role_filler_bindings or {})
++        slot_bindings = merge_role_bindings_for_utterance(
++            user_utterance, self.role_filler_binder.extract_slot_bindings(user_utterance),
++            role_filler_bindings)
+         # Role/filler bindings remain part of query/context preparation. They
+         # no longer replace decoder-selected canonical tokens in the motor
+         # buffer; the mesh decoder owns every emitted surface token.
+--- a/ziwago/organism_core.py
++++ b/ziwago/organism_core.py
+@@ -34,6 +34,7 @@
+     sys.path.insert(0, str(ROOT))
+ 
+ from ziwago.cognition.language.content_form import ContentFormComposer, RoleFiller
++from ziwago.cognition.memory.role_filler import merge_role_bindings_for_utterance
+ from ziwago.cortex.genesis_engine import (
+     BA10CounterfactualInterventionSimulator,
+     BidirectionalMeaningClosureVerifier,
+@@ -794,7 +795,7 @@
+         if role_filler_bindings is not None:
+             if not isinstance(role_filler_bindings, dict):
+                 raise TypeError("role_filler_bindings must be a dict[str, str]")
+-            bindings.update(role_filler_bindings)
++            bindings = merge_role_bindings_for_utterance(prompt, bindings, role_filler_bindings)
+         result = self.core_organism.pure_neural_generate_response(
+             prompt, max_tokens=max_tokens, use_ngrams=False,
+             enable_multi_hop=bool(enable_multi_hop),
+--- /dev/null
++++ b/tests/test_explicit_role_precedence.py
+@@ -0,0 +1,32 @@
++import pytest
++from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder, merge_role_bindings_for_utterance
++
++def test_explicit_same_observed_source_span_wins():
++    utterance='store sealed folder inside cabinet'
++    b=ThetaGammaRoleFillerBinder()
++    implicit={'directory':'folder'}
++    explicit={'archive':'folder'}
++    assert b.rewrite_utterance_to_canonical_for_ca3(utterance,dict(implicit,**explicit))=='store sealed directory inside cabinet'
++    result=merge_role_bindings_for_utterance(utterance,implicit,explicit)
++    assert result==explicit
++    assert b.rewrite_utterance_to_canonical_for_ca3(utterance,result)=='store sealed archive inside cabinet'
++
++def test_no_explicit_preserves_implicit_and_distinct_spans():
++    p='folder branch'
++    old={'directory':'folder','tree':'branch'}
++    assert merge_role_bindings_for_utterance(p,old,None)==old
++    assert merge_role_bindings_for_utterance(p,old,{})==old
++    assert merge_role_bindings_for_utterance(p,old,{'archive':'Folder'})=={'tree':'branch','archive':'Folder'}
++
++def test_unicode_casefold_is_not_source_identity():
++    assert merge_role_bindings_for_utterance('Straße Strasse',{'street':'Straße'},{'road':'Strasse'})=={'street':'Straße','road':'Strasse'}
++    assert merge_role_bindings_for_utterance('folder',{'directory':'folder'},{'archive':'different'})=={'directory':'folder','archive':'different'}
++
++def test_explicit_conflict_on_observed_span_refused():
++    with pytest.raises(ValueError,match='conflicting explicit roles'):
++        merge_role_bindings_for_utterance('folder',{}, {'archive':'folder','directory':'Folder'})
++
++def test_different_length_overlaps_unchanged():
++    p='new folder'
++    old={'directory':'folder'};new={'archive':'new folder'}
++    assert merge_role_bindings_for_utterance(p,old,new)=={'directory':'folder','archive':'new folder'}

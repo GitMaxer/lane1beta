@@ -1,0 +1,119 @@
+{
+  "base_source": "4aa429014f4a06ddc96b5140081389e98d477b6b",
+  "candidate_commit": "4b723f59795bcf71ffe4aaf639184795e1d0e712",
+  "patched_runtime_source_sha256": "8a8eb0a7b55bd7f84a52ca9facb0e5d943cda59a59d6a2f7bf57a4f4bdf564c8",
+  "verified_priority_hook_parity": 16,
+  "physical_ticks": 368,
+  "sll_updates": 54,
+  "manual": {
+    "training": [
+      {
+        "before": 0,
+        "after": 10,
+        "sll_updates": 2,
+        "status": "partially_trained",
+        "role_map": {}
+      },
+      {
+        "before": 10,
+        "after": 20,
+        "sll_updates": 2,
+        "status": "partially_trained",
+        "role_map": {
+          "folder": "archive"
+        }
+      },
+      {
+        "before": 20,
+        "after": 30,
+        "sll_updates": 2,
+        "status": "partially_trained",
+        "role_map": {
+          "folder": "archive"
+        }
+      },
+      {
+        "before": 30,
+        "after": 40,
+        "sll_updates": 2,
+        "status": "partially_trained",
+        "role_map": {
+          "folder": "directory"
+        }
+      }
+    ],
+    "manual": {
+      "before": 40,
+      "after": 46,
+      "applied": {
+        "manual_role": "folder"
+      },
+      "rewrite": [
+        "store sealed folder inside cabinet",
+        {
+          "manual_role": "folder"
+        },
+        "store sealed manual_role inside cabinet"
+      ],
+      "updates_before": 8,
+      "updates_after": 8
+    },
+    "rejections": [
+      {
+        "path": "wrapper",
+        "error": "conflicting explicit roles for one observed filler span",
+        "before": 46,
+        "after": 46,
+        "updates_before": 8,
+        "updates_after": 8
+      },
+      {
+        "path": "flat",
+        "error": "conflicting explicit roles for one observed filler span",
+        "before": 46,
+        "after": 46,
+        "updates_before": 8,
+        "updates_after": 8
+      }
+    ],
+    "physical_ticks": 46,
+    "sll_updates": 8
+  },
+  "observed_homonym": [
+    {
+      "source": "store sealed folder inside cabinet",
+      "applied": {
+        "archive": "folder"
+      },
+      "rewrites": [
+        {
+          "text": "store sealed folder inside cabinet",
+          "bindings": {
+            "archive": "folder"
+          },
+          "result": "store sealed archive inside cabinet"
+        }
+      ],
+      "query": {
+        "before": 226,
+        "after": 228,
+        "bindings": {
+          "archive": "folder"
+        },
+        "raw_sha": "e53da4164c667a3c27c6d37930752a1698549904ee22567c06df6f873e8db7cc",
+        "resolved_sha": "8440c81671da2ffb1980b62fbb51a0057c662948fca5f3140fae40b432c032fc",
+        "hashes": [
+          "11661977daca3fa4800ed6f11367c00f50d23694b8bb8624378f638eaf9d940e",
+          "2967e7bff0cd3a3563d014ecd05d45a942dc828abd4bb1830ad1b4265354f73e",
+          "9182bee845e8503c6ff88fe0c75d07a5235d7c68723036f7f2ed52f397490aef",
+          "48f827999285303beba8d45cd9f90bf09415add21ecf26049ab03b2d39d39877"
+        ]
+      },
+      "decoder": [
+        50256
+      ]
+    }
+  ],
+  "baseline_failure_reproduced": "test_v22_run_ziwago_v19.py::test_genesis_response_forwards_generation_options",
+  "passed_tests": 69
+}
