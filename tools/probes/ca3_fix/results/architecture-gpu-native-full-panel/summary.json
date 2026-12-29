@@ -1,0 +1,567 @@
+{
+  "cpu_free": 0,
+  "gpu_free": 16,
+  "eval_ticks": 144,
+  "train_ticks": 360,
+  "updates": 70,
+  "device_receipt": {
+    "stage": "post_imprint_devices",
+    "devices": {
+      "w_ca3_attractors": "cuda:0",
+      "w_ca3_sdr": "cpu",
+      "w_ca3_salience": "cpu",
+      "sdr_column_usage": "cpu"
+    },
+    "hashes": {
+      "w_ca3_attractors": "3ee47931664c734485ee75728abb37b8f5bdefd5457e4bd8433a01713eae2308",
+      "w_ca3_sdr": "2bf707ca3374aff9933ae8fb7808792576a218d2a6f2fde866fb85a22f1c4794",
+      "w_ca3_salience": "540f50b6d093f8a45daa60918400979d4b5aa2798cd93a41ca99e82c66ad881d",
+      "sdr_column_usage": "10abf9d8b8185db06684ff7d9bdea9fe17b51883e88889d0ad220e96a1ea1289"
+    }
+  },
+  "fix": {
+    "stage": "salience_boundary",
+    "applied": true,
+    "devices_after": {
+      "w_ca3_attractors": "cuda:0",
+      "w_ca3_sdr": "cpu",
+      "w_ca3_salience": "cuda:0",
+      "sdr_column_usage": "cpu"
+    },
+    "exact_hashes": true,
+    "old": "torch.tensor([float(f_mod)], dtype=torch.float32)",
+    "new": "torch.tensor([float(f_mod)], dtype=torch.float32, device=query.device)"
+  },
+  "train_compare_cpu": [
+    {
+      "wave": 1,
+      "same_updates": true,
+      "W_exact": false,
+      "dense_exact": false,
+      "sparse_exact": true,
+      "clock_exact": true
+    },
+    {
+      "wave": 2,
+      "same_updates": true,
+      "W_exact": false,
+      "dense_exact": false,
+      "sparse_exact": true,
+      "clock_exact": true
+    },
+    {
+      "wave": 3,
+      "same_updates": true,
+      "W_exact": false,
+      "dense_exact": false,
+      "sparse_exact": true,
+      "clock_exact": true
+    }
+  ],
+  "pairs": [
+    {
+      "case": "train-pen-active-0-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.336181640625,
+          0.4863901138305664
+        ],
+        [
+          3.3258094787597656,
+          3.2824811935424805
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "train-pen-active-0-1",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.11656475067138672,
+          0.06017875671386719
+        ],
+        [
+          3.6366138458251953,
+          3.416105270385742
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "train-pen-active-1-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.6879472732543945,
+          0.6146106719970703
+        ],
+        [
+          2.8802928924560547,
+          2.6535682678222656
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "train-pen-active-1-1",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": false,
+      "gpu_exact": false,
+      "margins": [
+        [
+          -0.2124490737915039,
+          -0.1683034896850586
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "ranks": [
+        [
+          2,
+          2
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-bowl-active-0-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.028772354125976562,
+          0.14200592041015625
+        ],
+        [
+          3.857180595397949,
+          3.8095083236694336
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-bowl-active-0-1",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": false,
+      "gpu_exact": false,
+      "margins": [
+        [
+          -0.12226104736328125,
+          -0.17393875122070312
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "ranks": [
+        [
+          3,
+          3
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-bowl-active-1-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.3612518310546875,
+          0.3594837188720703
+        ],
+        [
+          3.6913928985595703,
+          3.459482192993164
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-bowl-active-1-1",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": false,
+      "gpu_exact": false,
+      "margins": [
+        [
+          -0.18696308135986328,
+          -0.17409515380859375
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "ranks": [
+        [
+          2,
+          2
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-bowl-passive-0-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.028772354125976562,
+          0.14200592041015625
+        ],
+        [
+          3.857180595397949,
+          3.8095083236694336
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-bowl-passive-0-1",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": false,
+      "gpu_exact": false,
+      "margins": [
+        [
+          -0.12226104736328125,
+          -0.17393875122070312
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "ranks": [
+        [
+          3,
+          3
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-bowl-passive-1-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.3612518310546875,
+          0.3594837188720703
+        ],
+        [
+          3.6913928985595703,
+          3.459482192993164
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-bowl-passive-1-1",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": false,
+      "gpu_exact": false,
+      "margins": [
+        [
+          -0.18696308135986328,
+          -0.17409515380859375
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "ranks": [
+        [
+          2,
+          2
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-pen-passive-0-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.336181640625,
+          0.4863901138305664
+        ],
+        [
+          3.3258094787597656,
+          3.2824811935424805
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-pen-passive-0-1",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.11656475067138672,
+          0.06017780303955078
+        ],
+        [
+          3.6366138458251953,
+          3.416105270385742
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-pen-passive-1-0",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": true,
+      "gpu_exact": true,
+      "margins": [
+        [
+          0.6879472732543945,
+          0.6146106719970703
+        ],
+        [
+          2.8802928924560547,
+          2.6535682678222656
+        ]
+      ],
+      "ranks": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "case": "heldout-pen-passive-1-1",
+      "same_decisions": true,
+      "same_ticks": true,
+      "cpu_exact": false,
+      "gpu_exact": false,
+      "margins": [
+        [
+          -0.2124490737915039,
+          -0.1683034896850586
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "ranks": [
+        [
+          2,
+          2
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "feature_exact": [
+        false,
+        false
+      ]
+    }
+  ],
+  "gpu_summary": {
+    "stage": "summary",
+    "completed_waves": 3,
+    "full_panel": 16,
+    "exact": 10,
+    "gpu_peak_mib": 238.13525390625
+  },
+  "cleanup": "deleted"
+}
