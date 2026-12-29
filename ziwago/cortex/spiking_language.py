@@ -783,7 +783,11 @@ class SpikingLanguageLoop:
             self.last_loss = float(-torch.log_softmax(logits, dim=0)[target_position])
             # Local transpose credit assignment at the token synapse; no global BPTT.
             device_error = error.to(weights)
-            credit = self.decoder_input((weights @ device_error).to(features))
+            from ziwago.research.cam_yoked_training import local_feedback_if_scoped
+            local_transport = local_feedback_if_scoped(self, device_error, cortical_out, int(target_token))
+            if local_transport is None:
+                local_transport = weights @ device_error
+            credit = self.decoder_input(local_transport.to(features))
             if coincidence is None:
                 pattern_credit = credit[:self.pattern_feature_dim]
                 rate_credit = credit[self.pattern_feature_dim:]
