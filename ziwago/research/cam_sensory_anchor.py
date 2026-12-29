@@ -27,15 +27,21 @@ class SensoryPolicy:
     modal_weights:tuple=(1.,0.,0.,0.)
     geometry_kind:str="relative"
     geometry_threshold:float=.5
+    radial_kind:str="nearest"
+    radial_limit:float=.5
     def __post_init__(self):
         from .cam_sensory_modal_fusion import valid_weights
         from .cam_sensory_geometry import KINDS
-        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw","certified_raw","raw_scan_only","modal_observe","modal_fusion","geometry_observe","geometry_admit")
+        from .cam_sensory_radial import RADIAL_KINDS
+        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw","certified_raw","raw_scan_only","modal_observe","modal_fusion","geometry_observe","geometry_admit","radial_observe","radial_admit")
             or not valid_weights(self.modal_weights)
             or self.geometry_kind not in KINDS
             or type(self.geometry_threshold) not in (int,float) or not math.isfinite(self.geometry_threshold)
             or not 0<=self.geometry_threshold<=2
-            or (self.mode=="geometry_admit" and self.margin<.005)
+            or self.radial_kind not in RADIAL_KINDS
+            or type(self.radial_limit) not in (int,float) or not math.isfinite(self.radial_limit)
+            or not 0<=self.radial_limit<=2
+            or (self.mode in ("geometry_admit","radial_admit") and self.margin<.005)
             or self.fallback not in ("centered","native")
             or type(self.threshold) not in (int,float) or not math.isfinite(self.threshold) or not 0<=self.threshold<=1
             or type(self.margin) not in (int,float) or not math.isfinite(self.margin) or not 0<=self.margin<=2
@@ -115,7 +121,7 @@ def sensory_read_trial(owner,policy,*,disposable=False,manifest=None,expected_ma
         index=CertifiedAnchorIndex({eid:entry["input"] for eid,(_,entry,_) in active.items()},
                                    fraction=policy.projection_fraction)
     geometry=None
-    if policy.mode in ("geometry_observe","geometry_admit"):
+    if policy.mode in ("geometry_observe","geometry_admit","radial_observe","radial_admit"):
         from .cam_sensory_geometry import AnchorGeometry
         geometry=AnchorGeometry(owner,active)
     report=[];s=dict(owner=owner,mode="read",policy=policy,report=report,active=active,rejected=rejected,
@@ -199,12 +205,16 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
     from .cam_context import capture_dht_address
     s=scope[0];policy=s["policy"];active=s["active"]
     raw_bits=(owner._binarize(ca3)>0).float().reshape(native_output.shape)
-    certificate=None;modalities=None;geometry=None
-    if policy.mode in ("geometry_observe","geometry_admit"):
+    certificate=None;modalities=None;geometry=None;radial=None
+    if policy.mode in ("geometry_observe","geometry_admit","radial_observe","radial_admit"):
         from .cam_sensory_geometry import geometry_choose
         ranked,geometry=s["geometry_index"].scan(owner,raw_input)
         ranks={policy.mode:ranked};dht=None
         chosen=geometry_choose(ranked,geometry,policy) if policy.mode=="geometry_admit" else None
+        if policy.mode in ("radial_observe","radial_admit"):
+            from .cam_sensory_radial import radial_choose
+            radial=s["geometry_index"].radial(ranked,geometry)
+            if policy.mode=="radial_admit":chosen=radial_choose(ranked,geometry,radial,policy)
     elif policy.mode in ("modal_observe","modal_fusion"):
         from .cam_sensory_modal_fusion import observed_modal_scores,rank_modal
         modalities=observed_modal_scores(raw_input,ec,dg,ca3,active,owner.episodes)
@@ -247,7 +257,7 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
         dht_ids=[eid for eid in dht["top_episode_ids"] if eid in active]
         ranks=dict(raw_scan=_rank(raw_scores,active),grid_scan=_rank(grid_scores,active),dht_raw=_rank(raw_scores,dht_ids))
         chosen=select_ranked(ranks[policy.mode],policy) if policy.mode in ranks else None
-    output=native_output if policy.mode in ("native","observe","modal_observe","geometry_observe") or policy.fallback=="native" else raw_bits
+    output=native_output if policy.mode in ("native","observe","modal_observe","geometry_observe","radial_observe") or policy.fallback=="native" else raw_bits
     source="native" if output is native_output else "centered_cue"
     if policy.mode=="centered":output=raw_bits;source="centered_cue"
     if chosen is not None:
@@ -266,6 +276,7 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
     if geometry is not None:
         row["geometry"]=geometry
         row["geometry_witness"]=raw_input.detach().flatten().cpu().tolist()
+    if radial is not None:row["radial"]=radial
     if certificate is not None:row["certificate"]=certificate
     if modalities is not None:
         row["modalities"]=modalities

@@ -63,6 +63,12 @@ class AnchorGeometry:
             self.delta=(1.-(unit@unit.T).clamp(-1.,1.)).tolist()
         else:self.delta=[]
 
+    def radial(self,ranks,metrics):
+        from .cam_sensory_radial import radial_metrics
+        if not ranks:return radial_metrics(ranks,{},metrics)
+        idx=self.ids.index(ranks[0][0])
+        return radial_metrics(ranks,{eid:self.delta[idx][j] for j,eid in enumerate(self.ids)},metrics)
+
     def scan(self,owner,q):
         from .cam_sensory_anchor import _cos,_rank
         ledger=owner.cam_sensory_anchors
