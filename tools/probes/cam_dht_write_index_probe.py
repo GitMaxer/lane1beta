@@ -40,7 +40,7 @@ def workload(h,ops,source,repeats):
         repeats=rows,queries=queries,initial_restored=True)
 
 
-def native(seed,load):
+def native(seed,load,*,workload_fn=workload):
     from tools.probes.cam_native_phase9 import _build_forks,curriculum,_wave,_same_exposure,POLICIES,inventory
     from ziwago.research.cam_stepwise import _identity
     c,old,*_=_build_forks(seed);wave,*_=inventory();source=runtime_source_sha256()
@@ -64,13 +64,13 @@ def native(seed,load):
         # Subsequent detached native DHT writes are not extra physical ticks.
         ops=tuple(Write(tuple(h.episode_slot_codes[i]),float(h.episodes_vsa[i][1]),.25,
                   tuple(h.episode_to_concepts.get(i,()))) for i in sorted(h.episodes_vsa))
-        result=workload(h,ops,source,2);assert _identity(c)==anchor
+        result=workload_fn(h,ops,source,2);assert _identity(c)==anchor
         return dict(kind="native_acquired_address_replay",seed=seed,load=load,actual_acquisition_ticks=ticks,
             source_sha256=source,core_owner_preserved=True,**result)
     finally:restore(origin,init)
 
 
-def stress(seed,load):
+def stress(seed,load,*,workload_fn=workload):
     source=runtime_source_sha256();h=SBCVSAShardedHippocampus(shard_capacity=load,seed=seed)
     rng=random.Random(seed)
     def op(i):
@@ -83,7 +83,7 @@ def stress(seed,load):
         x=op(i);h.store_composite_episode(x.slots,x.salience,x.mismatch,x.concepts)
     ops=tuple(op(i) for i in range(load,load+128))
     return dict(kind="synthetic_input_native_storage_scale",seed=seed,load=load,actual_acquisition_ticks=0,
-        source_sha256=source,**workload(h,ops,source,2))
+        source_sha256=source,**workload_fn(h,ops,source,2))
 
 
 def main():

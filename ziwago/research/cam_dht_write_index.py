@@ -11,6 +11,8 @@ from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass
 import math
+import hashlib
+import json
 from time import perf_counter
 
 _SCOPE=ContextVar("cam_dht_closed_write",default=None)
@@ -47,7 +49,25 @@ def _freeze(value):
     raise ValueError("Unexpected native DHT owner data")
 
 
-def owner_sha(dht):
+FINGERPRINT_SCHEMES=("framed_v1","canonical_json_v2")
+
+
+def canonical_owner_bytes(dht):
+    """Versioned finite, typed, ordered data-only encoding, no object memo IDs.
+
+    _freeze tags every container including tuple/list/dict/set; JSON primitive
+    syntax distinguishes int/float/bool/str/null. Finite binary64 floats use
+    Python's round-trip decimal representation, including signed zero.
+    Nonfinite state or invalid Unicode is rejected in this explicit scheme.
+    """
+    return json.dumps(_freeze(vars(dht)),ensure_ascii=False,allow_nan=False,
+        separators=(",",":")).encode("utf-8","strict")
+
+
+def owner_sha(dht,*,scheme="framed_v1"):
+    if scheme=="canonical_json_v2":
+        return hashlib.sha256(b"ziwago.cam.dht-owner.canonical-json.v2\0"+canonical_owner_bytes(dht)).hexdigest()
+    if scheme!="framed_v1":raise ValueError("Unknown exact DHT fingerprint scheme")
     from ziwago.organism.trainer_handoff import data_sha256
     return data_sha256(_freeze(vars(dht)))
 
@@ -109,7 +129,7 @@ def evict_postings_if_scoped(dht,ep_id):
     return True
 
 
-def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposable=False):
+def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposable=False,fingerprint_scheme="framed_v1"):
     """A closed sequential copy; no callback, live write or concurrent guarantee."""
     from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
     from ziwago.organism.trainer_handoff import runtime_source_sha256
@@ -118,14 +138,14 @@ def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposab
     from .cam_compiled_block_similarity import _SCOPE as block
     start=perf_counter()
     if (type(dht) is not SBCVSAShardedHippocampus or disposable is not True
-            or mode not in ("native","indexed") or _SCOPE.get() is not None
+            or mode not in ("native","indexed") or fingerprint_scheme not in FINGERPRINT_SCHEMES or _SCOPE.get() is not None
             or any(scope.get() is not None for scope in (chronology,version,block))
             or not 0<=len(dht.episodes_vsa)<=MAX_OWNER
             or not 1<=dht.shard_capacity<=MAX_OWNER
             or type(operations) is not tuple or not 1<=len(operations)<=MAX_BATCH
             or any(type(op) is not Write for op in operations)):
         raise ValueError("Exact bounded closed native DHT copy required")
-    if runtime_source_sha256()!=source_sha256 or owner_sha(dht)!=owner_sha256:
+    if runtime_source_sha256()!=source_sha256 or owner_sha(dht,scheme=fingerprint_scheme)!=owner_sha256:
         raise ValueError("Native DHT closure source or owner pin mismatch")
     initial_links=validate_postings(dht)
     dht._validate_next_episode_id()
@@ -148,11 +168,11 @@ def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposab
         _SCOPE.reset(t)
     kernel_ms=(perf_counter()-kernel)*1000
     links=validate_postings(owner);owner._validate_next_episode_id()
-    if state["allocator_checks"]!=len(operations) or runtime_source_sha256()!=source_sha256 or owner_sha(dht)!=owner_sha256:
+    if state["allocator_checks"]!=len(operations) or runtime_source_sha256()!=source_sha256 or owner_sha(dht,scheme=fingerprint_scheme)!=owner_sha256:
         raise RuntimeError("Incomplete closed DHT batch or source mutation")
-    final=owner_sha(owner)
+    final=owner_sha(owner,scheme=fingerprint_scheme)
     result={k:state[k] for k in ("allocator_checks","allocator_global_entries","evictions","concept_keys_reviewed")}
-    result.update(mode=mode,initial_sha256=owner_sha256,final_sha256=final,
+    result.update(mode=mode,fingerprint_scheme=fingerprint_scheme,initial_sha256=owner_sha256,final_sha256=final,
         native_write_ids=ids,initial_links=initial_links,final_links=links,
         kernel_ms=kernel_ms,total_ms=(perf_counter()-start)*1000)
     return owner,result
