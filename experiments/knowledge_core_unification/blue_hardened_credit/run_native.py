@@ -1,5 +1,5 @@
 """Blue03A prospective same-source conditional association under native continual training."""
-import argparse,hashlib,json,random,resource,time,contextlib
+import argparse,hashlib,json,random,resource,time,contextlib,os
 import torch
 from live_credit import LiveScope
 from protection_geometry import rows as actual_reads
@@ -68,7 +68,7 @@ def run(a,emit):
  torch,Flat,Pair,GenerationCase,score_raw,nr,observe=orig.ar.source(a.repo,a.assets)
  torch.set_num_threads(1);torch.set_num_interop_threads(1);random.seed(SEED);np.random.seed(SEED);torch.manual_seed(SEED)
  start=time.monotonic();req(available()>=4194304,'resource start')
- def guard():req(time.monotonic()-start<1660 and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=2936012 and available()>=1572864,'bounded fresh owner')
+ def guard():req(time.monotonic()-start<min(1660,int(os.environ.get("BLUE05_LIMIT_S","1680"))-10) and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=2936012 and available()>=1572864,'bounded fresh owner')
  core=Flat(root=a.assets,workers=1,cpu_threads=1,seed=SEED,cortical_shape=(4,256),speech_representation='coincidence',collect_telemetry=False);writer=None
  try:
   ids=list(range(50257));core.spiking_language_loop.ensure_tokens(ids);nr.check_vocab(core,ids)
