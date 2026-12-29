@@ -297,5 +297,312 @@
       }
     },
     "guard": "GUARD peak RSS MiB 792.1 exit 0\n"
+  },
+  "2213-focus": {
+    "free": 64,
+    "eval_ticks": 710,
+    "train_ticks": 384,
+    "updates": 71,
+    "historical": {
+      "stage": "historical_gate",
+      "raw_initial": 16,
+      "raw_final": 16,
+      "W_exact": true,
+      "bank_exact": true,
+      "clock_exact": true
+    },
+    "fit_gate": {
+      "stage": "fit_gate",
+      "qualified": true,
+      "margin_gate": {
+        "unconstrained": {
+          "status": true,
+          "message": "Optimization terminated successfully",
+          "norms": [
+            3.3409351724734457,
+            3.3409351724734457,
+            0.0
+          ],
+          "min_slack": -1.7791323969618134e-14,
+          "stop_error": 1.4299672557172016e-13,
+          "max_cap_ratio": 0.7607838688666096,
+          "active_constraints": [
+            [
+              "A-train-0-0-David",
+              5335
+            ],
+            [
+              "A-train-0-0-Mary",
+              3271
+            ],
+            [
+              "A-train-0-1-David",
+              5335
+            ],
+            [
+              "A-train-0-1-Mary",
+              3271
+            ]
+          ],
+          "minimum_actual_margin": 0.0999999999999801,
+          "total_norm": 4.724795831921242
+        },
+        "bounded": {
+          "status": true,
+          "message": "Optimization terminated successfully",
+          "norms": [
+            3.3409351724734457,
+            3.3409351724734457,
+            0.0
+          ],
+          "min_slack": -1.7791323969618134e-14,
+          "stop_error": 1.4299672557172016e-13,
+          "max_cap_ratio": 0.7607838688666096,
+          "active_constraints": [
+            [
+              "A-train-0-0-David",
+              5335
+            ],
+            [
+              "A-train-0-0-Mary",
+              3271
+            ],
+            [
+              "A-train-0-1-David",
+              5335
+            ],
+            [
+              "A-train-0-1-Mary",
+              3271
+            ]
+          ],
+          "minimum_actual_margin": 0.0999999999999801,
+          "total_norm": 4.724795831921242,
+          "qualified": true
+        },
+        "STOP_rank": 4,
+        "train_rank": 4,
+        "caps": [
+          4.413540542475341,
+          4.391437974954252,
+          5.13793928074883
+        ],
+        "constraint_count": 12
+      },
+      "teacher_STOP_correct": 4
+    },
+    "teacher_stop_after": [
+      {
+        "stage": "teacher_stop_after",
+        "mode": "capacity_margin",
+        "case": "A-train-0-0-David",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "5a507f29691dc6c9813d1c22c4f46851e75f491b3a9ca1a888d8c2232713da9c",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.5621166229248047
+          }
+        ],
+        "physical_ticks": 10,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "capacity_margin",
+        "case": "A-train-0-0-Mary",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "eefb4d7b8b5fcdde55d0bd94da49e1e614e794b3e09bb62da8c922cc083ce048",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.754754066467285
+          }
+        ],
+        "physical_ticks": 10,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "capacity_margin",
+        "case": "A-train-0-1-David",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "e908354059cfff9245087d0a04f9d9f2413988c9000f36528086e805febccd9f",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.6597747802734375
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "capacity_margin",
+        "case": "A-train-0-1-Mary",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "e6733594c1d4d86d283f93f3a701c31a18fa4c0739e0ece9524c8f0a33c967e8",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.856808662414551
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "norm_sham",
+        "case": "A-train-0-0-David",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "5a507f29691dc6c9813d1c22c4f46851e75f491b3a9ca1a888d8c2232713da9c",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.5621166229248047
+          }
+        ],
+        "physical_ticks": 10,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "norm_sham",
+        "case": "A-train-0-0-Mary",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "eefb4d7b8b5fcdde55d0bd94da49e1e614e794b3e09bb62da8c922cc083ce048",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.7547550201416016
+          }
+        ],
+        "physical_ticks": 10,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "norm_sham",
+        "case": "A-train-0-1-David",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "e908354059cfff9245087d0a04f9d9f2413988c9000f36528086e805febccd9f",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.6597652435302734
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      },
+      {
+        "stage": "teacher_stop_after",
+        "mode": "norm_sham",
+        "case": "A-train-0-1-Mary",
+        "rows": [
+          {
+            "eventful": true,
+            "feature_sha": "e6733594c1d4d86d283f93f3a701c31a18fa4c0739e0ece9524c8f0a33c967e8",
+            "dot_error": 0.0,
+            "winner": 50256,
+            "EOS_margin": 3.8568153381347656
+          }
+        ],
+        "physical_ticks": 11,
+        "exact_owner": true
+      }
+    ],
+    "fit": [
+      {
+        "stage": "fit",
+        "mode": "capacity_margin",
+        "actual_norms": [
+          3.34093520437061,
+          3.3409351865207912,
+          0.0
+        ],
+        "actual_continue_margins": [
+          0.09999994709072979,
+          0.10000000754928351,
+          0.09999996460559224,
+          0.10000003733070884
+        ],
+        "actual_STOP_margins": [
+          3.562116539698094,
+          3.754760714646576,
+          3.659768032058185,
+          3.8568162681519027
+        ],
+        "actual_STOP_score_delta_max": 8.322671169076756e-08,
+        "delta_sha": "cef3bd2d101764936c92a901177738460d812fae2f283c580cd8335056fb3e92"
+      },
+      {
+        "stage": "fit",
+        "mode": "norm_sham",
+        "actual_norms": [
+          3.340935179357396,
+          3.340935182982333,
+          0.0
+        ],
+        "actual_continue_margins": [
+          -0.10382562730113065,
+          -0.13744062169348226,
+          -0.002305088644618536,
+          0.004475650858408287
+        ],
+        "actual_STOP_margins": [
+          3.562116616467243,
+          3.7547607601939283,
+          3.659768095677048,
+          3.8568163121843746
+        ],
+        "actual_STOP_score_delta_max": 2.7442723836423877e-08,
+        "delta_sha": "4d6434458630fd8a81ec4a4d00d33c430f541df8482328b344d31fbf28fea5fa"
+      }
+    ],
+    "panels": {
+      "initial": {
+        "available": 16,
+        "exact": 0,
+        "heldout": 0,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 0
+      },
+      "after_A360": {
+        "available": 16,
+        "exact": 4,
+        "heldout": 3,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 16
+      },
+      "fit_capacity_margin": {
+        "available": 16,
+        "exact": 16,
+        "heldout": 12,
+        "both": 8,
+        "heldout_both": 6,
+        "first_feature_same_as_baseline": 16
+      },
+      "fit_norm_sham": {
+        "available": 16,
+        "exact": 4,
+        "heldout": 3,
+        "both": 0,
+        "heldout_both": 0,
+        "first_feature_same_as_baseline": 16
+      }
+    },
+    "guard": "GUARD peak RSS MiB 784.0 exit 0\n"
   }
 }
