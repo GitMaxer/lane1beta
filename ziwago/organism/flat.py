@@ -1512,6 +1512,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # generation of the owner while its state is only partially restored.
         if hasattr(self, "external_scco_epoch"):
             self.external_scco_epoch += 1
+        if not getattr(self, "_evaluation_depth", 0):
+            vars(self).pop("external_operator_stream", None)
 
     @staticmethod
     def _language_son_dynamic_paths(include_reservoir: bool = False) -> Tuple[Tuple[str, ...], ...]:
@@ -4867,6 +4869,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             raise RuntimeError("Cannot change online-learning policy during evaluation")
         self.external_online_learning_allowed = enabled
         self.external_online_learning_passes = passes
+        if not enabled:
+            vars(self).pop("external_operator_stream", None)
+
+    def observe_operator_stream(self, chunk: str, *, final: bool = False,
+                                max_delay: int = 8) -> dict:
+        """Consume unpaired fragments of one transcribed speech stream."""
+        from ziwago.cognition.language.operator_stream import observe_stream
+        return observe_stream(self, chunk, final=final, max_delay=max_delay)
 
     def observe_operator_pair(self, statement: str, observation: str) -> dict:
         """Explicit opt-in plasticity on two descriptions of a stable attribute."""

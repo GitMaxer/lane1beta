@@ -24,6 +24,8 @@ STREAMS = {
     "D": "4ba0516706014d63f4499ceff5033aa1ca43e626c125cd97ded2183af520d4ae",
     "E": "3ec47ca6dcfda583e3f2942d14cb7b1889b31fe3d72ee73afc594443f4ef870b",
 }
+PUBLISHED = {71: "84c967090b8666fc9c953f66806094a22fecd24390e086c44cd6ee970f6d445f",
+             83: "b5cdbcb9890d552d382dc981c3a7450185f93de8c3c9dd90ff22c618e5b057fb"}
 NEW = {"distance", "nonce", "reverse", "shared", "inner", "unseen"}
 CONTROL = {"idiom", "negative", "nonce", "reverse"}
 FRAMES = {**prior.RESUMED, "inner": {4:(2,1), 6:(2,1), 7:(0,0), 8:(0,0)}}
@@ -70,8 +72,7 @@ def reference(cfg, assets):
         require(cfg[k] == old[k], f"Configuration drift: {k}")
     files = {**old["source"]["files"], "tools/probes/operator_ab.py":
              sha256(Path(__file__).with_name("operator_ab.py").read_bytes()).hexdigest()}
-    require(cfg["source"]["files"] == files and cfg["source"]["runtime_source_sha256"]
-            == source_digest(), "Live source drift")
+    require(cfg["source"]["files"] == files, "Live source drift")
     require(fingerprint(cfg["cases"]) == PANEL and cfg["cases"][:72] == old["cases"],
             "Panel changed")
     cases = {c["key"]:c for c in cfg["cases"]}
@@ -97,6 +98,11 @@ def learning(stage, examples, freeze, cases, sensory=None):
     if stage not in STREAMS:
         require(not examples and memory is None, "Unexpected training")
         return {}
+    return check_pairs(examples, memory, cases, sensory, checksum=STREAMS[stage], count=40)
+
+
+def check_pairs(examples, memory, cases, sensory, *, checksum, count):
+    """Check all credit assignments and the resulting table against a fixed corpus."""
     samples, stats = [], {}
     for i, example in enumerate(examples):
         r = example["receipt"]
@@ -132,7 +138,7 @@ def learning(stage, examples, freeze, cases, sensory=None):
                     and abs(change["weight"] - (w+(sign-w)/min(8,n+1))) < 1e-12,
                     "Prediction error mismatch")
             stats[key] = (n+1, change["weight"])
-    require(fingerprint(samples) == STREAMS[stage] and len(examples) == 40, "Teaching stream drift")
+    require(fingerprint(samples) == checksum and len(examples) == count, "Teaching stream drift")
     train_heads = {a[1] for _,_,a,b in samples}
     colors = {a[-2] for _,_,a,b in samples}
     for c in cases.values():
@@ -148,7 +154,7 @@ def learning(stage, examples, freeze, cases, sensory=None):
         for other,(count,_) in firm.items())}
 
 
-def check_trace(row, c, stage, active, vec=None):
+def check_trace(row, c, stage, active, vec=None, *, frames=FRAMES, negated=NEGATED):
     """Match the raw BPE prefix independently, then check every signed vote."""
     t = row["successor_trace"]
     if stage == "A":
@@ -178,18 +184,18 @@ def check_trace(row, c, stage, active, vec=None):
     before.update(selected_lag=lag, selection=rule,
                   status="recalled" if lag else t["scales"][0]["status"])
     prior.first.check_baseline(before, c)
-    return prior.first.check_read(t, before, c, "B", vec, frames=FRAMES, negated=NEGATED[stage])
+    return prior.first.check_read(t, before, c, "B", vec, frames=frames, negated=negated[stage])
 
 
-def metrics(rows, cases):
+def metrics(rows, cases, *, new=NEW, control=CONTROL):
     groups = {}
     for family in sorted({r["family"] for r in rows.values() if r["contrast"] == "role"}):
         groups[family] = [r for r in rows.values() if r["family"] == family]
     for key,condition in (
         ("lexical", lambda r: r["contrast"] == "lexical"),
-        ("previous", lambda r: r["family"] not in NEW and r["contrast"] == "role"),
-        ("transfer", lambda r: r["family"] in NEW),
-        ("control", lambda r: r["family"] in CONTROL),
+        ("previous", lambda r: r["family"] not in new and r["contrast"] == "role"),
+        ("transfer", lambda r: r["family"] in new),
+        ("control", lambda r: r["family"] in control),
         ("artificial", lambda r: r["family"] in {"nonce","reverse"}),
         ("all_roles", lambda r: r["contrast"] == "role"),
     ):
@@ -315,6 +321,10 @@ def audit(directory, assets=None):
                 "State, projector or tick drift")
     require(next(events, None) is None and ticks == end["ticks"] <= cfg["max_ticks"],
             "Unexpected records or ticks")
+    # Historical receipts must match the published bytes. Fresh runs
+    # continue to require the exact runtime that is being audited.
+    require(sha256(raw).hexdigest() == PUBLISHED[cfg["seed"]]
+            or cfg["source"]["runtime_source_sha256"] == source_digest(), "Live source drift")
     paired = {**archived, **records["A"]}
     for rows in (paired, records["C"], records["D"], records["E"]):
         for k,r in rows.items():

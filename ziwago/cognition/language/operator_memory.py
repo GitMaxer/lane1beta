@@ -116,13 +116,17 @@ def _observation(core, ids):
     return ids[pos[0]], ids[pos[0]+2:pos[-1]], F.normalize(scores[pos[-1]], dim=0)
 
 
-@torch.no_grad()
-def observe_pair(core, statement, observation):
-    """Learn only on the explicit training channel. Never called by generation."""
+def require_operator_learning(core):
     if (getattr(core, "_evaluation_depth", 0) or not core.learning_enabled
             or not core.online_learning_enabled
             or not getattr(core, "external_online_learning_allowed", False)):
         raise RuntimeError("Operator learning is disabled")
+
+
+@torch.no_grad()
+def observe_pair(core, statement, observation):
+    """Learn only on the explicit training channel. Never called by generation."""
+    require_operator_learning(core)
     if any(not isinstance(s, str) or len(s) > 256 or "?" in s for s in (statement, observation)):
         raise ValueError("Expected two short statements")
     a, b = [core.encode_text(s) for s in (statement, observation)]
