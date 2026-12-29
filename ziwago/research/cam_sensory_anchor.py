@@ -29,11 +29,15 @@ class SensoryPolicy:
     geometry_threshold:float=.5
     radial_kind:str="nearest"
     radial_limit:float=.5
+    pair_kind:str="mean"
+    pair_agreement:float=0.
+    pair_view_floor:float=.4
     def __post_init__(self):
         from .cam_sensory_modal_fusion import valid_weights
         from .cam_sensory_geometry import KINDS
         from .cam_sensory_radial import RADIAL_KINDS
-        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw","certified_raw","raw_scan_only","modal_observe","modal_fusion","geometry_observe","geometry_admit","radial_observe","radial_admit")
+        from .cam_sensory_pair import PAIR_KINDS
+        if (self.mode not in ("observe","native","centered","raw_scan","grid_scan","dht_raw","certified_raw","raw_scan_only","modal_observe","modal_fusion","geometry_observe","geometry_admit","radial_observe","radial_admit","pair_observe","pair_admit")
             or not valid_weights(self.modal_weights)
             or self.geometry_kind not in KINDS
             or type(self.geometry_threshold) not in (int,float) or not math.isfinite(self.geometry_threshold)
@@ -41,7 +45,10 @@ class SensoryPolicy:
             or self.radial_kind not in RADIAL_KINDS
             or type(self.radial_limit) not in (int,float) or not math.isfinite(self.radial_limit)
             or not 0<=self.radial_limit<=2
-            or (self.mode in ("geometry_admit","radial_admit") and self.margin<.005)
+            or self.pair_kind not in PAIR_KINDS
+            or type(self.pair_agreement) not in (int,float) or not math.isfinite(self.pair_agreement) or not -1<=self.pair_agreement<=1
+            or type(self.pair_view_floor) not in (int,float) or not math.isfinite(self.pair_view_floor) or not 0<=self.pair_view_floor<=1
+            or (self.mode in ("geometry_admit","radial_admit","pair_admit") and self.margin<.005)
             or self.fallback not in ("centered","native")
             or type(self.threshold) not in (int,float) or not math.isfinite(self.threshold) or not 0<=self.threshold<=1
             or type(self.margin) not in (int,float) or not math.isfinite(self.margin) or not 0<=self.margin<=2
@@ -121,11 +128,11 @@ def sensory_read_trial(owner,policy,*,disposable=False,manifest=None,expected_ma
         index=CertifiedAnchorIndex({eid:entry["input"] for eid,(_,entry,_) in active.items()},
                                    fraction=policy.projection_fraction)
     geometry=None
-    if policy.mode in ("geometry_observe","geometry_admit","radial_observe","radial_admit"):
+    if policy.mode in ("geometry_observe","geometry_admit","radial_observe","radial_admit","pair_observe","pair_admit"):
         from .cam_sensory_geometry import AnchorGeometry
         geometry=AnchorGeometry(owner,active)
     report=[];s=dict(owner=owner,mode="read",policy=policy,report=report,active=active,rejected=rejected,
-                     bank_id=id(owner.episodes),ledger_id=id(owner.cam_sensory_anchors),certified_index=index,geometry_index=geometry)
+                     bank_id=id(owner.episodes),ledger_id=id(owner.cam_sensory_anchors),certified_index=index,geometry_index=geometry,pair_group=None)
     token=_SCOPE.set(s)
     try:yield report
     finally:_SCOPE.reset(token)
@@ -139,8 +146,13 @@ def sensory_preflight(owner,ec_in,learn):
     from .cam_ca3_bitguard import _ACTIVE as bitguard
     if any(x.get() is not None for x in (fixed,adaptive,bitguard)):
         raise RuntimeError("No stacked sensory read control")
+    pair_mode=s["mode"]=="read" and s["policy"].mode in ("pair_observe","pair_admit")
+    if pair_mode:
+        from .cam_sensory_pair import preflight,invalidate
+        preflight(s,owner)
     if (ec_in.device.type!="cpu" or ec_in.dtype!=torch.float32 or tuple(ec_in.shape)!=(1,owner.cfg.n_ec)
         or not bool(torch.isfinite(ec_in).all()) or not bool(ec_in.double().norm()>0)):
+        if pair_mode:invalidate(s)
         raise ValueError("One finite nonzero native FP32 sensory input required")
     if s["mode"]=="write":
         if (not learn or len(s["report"])>=s["count"] or len(owner.episodes)!=len(s["report"])
@@ -149,6 +161,7 @@ def sensory_preflight(owner,ec_in,learn):
             raise RuntimeError("Sensory write scope requires exact next physical observation")
         return (s,int(owner.n_stored))
     if learn or id(owner.episodes)!=s["bank_id"] or id(owner.cam_sensory_anchors)!=s["ledger_id"]:
+        if pair_mode:invalidate(s)
         raise RuntimeError("Sensory read scope forbids learning or bank replacement")
     return (s,None)
 
@@ -205,8 +218,13 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
     from .cam_context import capture_dht_address
     s=scope[0];policy=s["policy"];active=s["active"]
     raw_bits=(owner._binarize(ca3)>0).float().reshape(native_output.shape)
-    certificate=None;modalities=None;geometry=None;radial=None
-    if policy.mode in ("geometry_observe","geometry_admit","radial_observe","radial_admit"):
+    certificate=None;modalities=None;geometry=None;radial=None;pair_current=None;pair=None
+    if policy.mode in ("pair_observe","pair_admit"):
+        from .cam_sensory_pair import pair_snapshot,choose_pair
+        pair_current,pair=pair_snapshot(s,owner,raw_input)
+        ranks={policy.mode:pair_current["ranks"]};dht=None
+        chosen=choose_pair(pair,policy) if policy.mode=="pair_admit" else None
+    elif policy.mode in ("geometry_observe","geometry_admit","radial_observe","radial_admit"):
         from .cam_sensory_geometry import geometry_choose
         ranked,geometry=s["geometry_index"].scan(owner,raw_input)
         ranks={policy.mode:ranked};dht=None
@@ -277,6 +295,10 @@ def sensory_read_if_scoped(owner,scope,raw_input,ec,dg,ca3,native_output):
         row["geometry"]=geometry
         row["geometry_witness"]=raw_input.detach().flatten().cpu().tolist()
     if radial is not None:row["radial"]=radial
+    if pair_current is not None:
+        row["pair_current"]=pair_current
+        row["pair_witness"]=raw_input.detach().flatten().cpu().tolist()
+        row["pair"]=pair
     if certificate is not None:row["certificate"]=certificate
     if modalities is not None:
         row["modalities"]=modalities

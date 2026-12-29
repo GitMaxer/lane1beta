@@ -63,6 +63,11 @@ class AnchorGeometry:
             self.delta=(1.-(unit@unit.T).clamp(-1.,1.)).tolist()
         else:self.delta=[]
 
+    def metrics_for_rank(self,ranks):
+        if len(ranks)<2:return geometry_metrics(ranks,{})
+        idx=self.ids.index(ranks[0][0])
+        return geometry_metrics(ranks,{eid:self.delta[idx][j] for j,eid in enumerate(self.ids)})
+
     def radial(self,ranks,metrics):
         from .cam_sensory_radial import radial_metrics
         if not ranks:return radial_metrics(ranks,{},metrics)
