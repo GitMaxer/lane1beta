@@ -64,10 +64,17 @@ def canonical_owner_bytes(dht):
         separators=(",",":")).encode("utf-8","strict")
 
 
-def owner_sha(dht,*,scheme="framed_v1"):
+def owner_sha(dht,*,scheme="framed_v1",implementation="buffered"):
     if scheme=="canonical_json_v2":
-        return hashlib.sha256(b"ziwago.cam.dht-owner.canonical-json.v2\0"+canonical_owner_bytes(dht)).hexdigest()
-    if scheme!="framed_v1":raise ValueError("Unknown exact DHT fingerprint scheme")
+        if implementation=="buffered":
+            return hashlib.sha256(b"ziwago.cam.dht-owner.canonical-json.v2\0"+canonical_owner_bytes(dht)).hexdigest()
+        if implementation=="streamed":
+            from .cam_dht_stream_fingerprint import iter_canonical_owner_chunks
+            h=hashlib.sha256(b"ziwago.cam.dht-owner.canonical-json.v2\0")
+            for part in iter_canonical_owner_chunks(dht):h.update(part)
+            return h.hexdigest()
+        raise ValueError("Unknown canonical JSON fingerprint implementation")
+    if scheme!="framed_v1" or implementation!="buffered":raise ValueError("Unknown exact DHT fingerprint scheme")
     from ziwago.organism.trainer_handoff import data_sha256
     return data_sha256(_freeze(vars(dht)))
 
@@ -129,7 +136,7 @@ def evict_postings_if_scoped(dht,ep_id):
     return True
 
 
-def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposable=False,fingerprint_scheme="framed_v1"):
+def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposable=False,fingerprint_scheme="framed_v1",fingerprint_implementation="buffered"):
     """A closed sequential copy; no callback, live write or concurrent guarantee."""
     from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
     from ziwago.organism.trainer_handoff import runtime_source_sha256
@@ -138,14 +145,16 @@ def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposab
     from .cam_compiled_block_similarity import _SCOPE as block
     start=perf_counter()
     if (type(dht) is not SBCVSAShardedHippocampus or disposable is not True
-            or mode not in ("native","indexed") or fingerprint_scheme not in FINGERPRINT_SCHEMES or _SCOPE.get() is not None
+            or mode not in ("native","indexed") or fingerprint_scheme not in FINGERPRINT_SCHEMES
+            or fingerprint_implementation not in ("buffered","streamed")
+            or (fingerprint_implementation=="streamed" and fingerprint_scheme!="canonical_json_v2") or _SCOPE.get() is not None
             or any(scope.get() is not None for scope in (chronology,version,block))
             or not 0<=len(dht.episodes_vsa)<=MAX_OWNER
             or not 1<=dht.shard_capacity<=MAX_OWNER
             or type(operations) is not tuple or not 1<=len(operations)<=MAX_BATCH
             or any(type(op) is not Write for op in operations)):
         raise ValueError("Exact bounded closed native DHT copy required")
-    if runtime_source_sha256()!=source_sha256 or owner_sha(dht,scheme=fingerprint_scheme)!=owner_sha256:
+    if runtime_source_sha256()!=source_sha256 or owner_sha(dht,scheme=fingerprint_scheme,implementation=fingerprint_implementation)!=owner_sha256:
         raise ValueError("Native DHT closure source or owner pin mismatch")
     initial_links=validate_postings(dht)
     dht._validate_next_episode_id()
@@ -168,11 +177,11 @@ def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposab
         _SCOPE.reset(t)
     kernel_ms=(perf_counter()-kernel)*1000
     links=validate_postings(owner);owner._validate_next_episode_id()
-    if state["allocator_checks"]!=len(operations) or runtime_source_sha256()!=source_sha256 or owner_sha(dht,scheme=fingerprint_scheme)!=owner_sha256:
+    if state["allocator_checks"]!=len(operations) or runtime_source_sha256()!=source_sha256 or owner_sha(dht,scheme=fingerprint_scheme,implementation=fingerprint_implementation)!=owner_sha256:
         raise RuntimeError("Incomplete closed DHT batch or source mutation")
-    final=owner_sha(owner,scheme=fingerprint_scheme)
+    final=owner_sha(owner,scheme=fingerprint_scheme,implementation=fingerprint_implementation)
     result={k:state[k] for k in ("allocator_checks","allocator_global_entries","evictions","concept_keys_reviewed")}
-    result.update(mode=mode,fingerprint_scheme=fingerprint_scheme,initial_sha256=owner_sha256,final_sha256=final,
+    result.update(mode=mode,fingerprint_scheme=fingerprint_scheme,fingerprint_implementation=fingerprint_implementation,initial_sha256=owner_sha256,final_sha256=final,
         native_write_ids=ids,initial_links=initial_links,final_links=links,
         kernel_ms=kernel_ms,total_ms=(perf_counter()-start)*1000)
     return owner,result
