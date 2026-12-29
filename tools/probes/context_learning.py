@@ -227,7 +227,7 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                          compare_adaptive_theta=False, compare_read_first=False, compare_contextual_sequence=False,
                          compare_position_credit=False, compare_transition_credit=False, compare_sequence_closure=False,
                          compare_episodic_competition=False, competition_replication=False,
-                         compare_shared_interference=False, shared_replication=False, compare_residual_replay=False, compare_residual_learning=False, compare_contact_budget=False, compare_codec_specialization=False,compare_codec_qualification=False,compare_contact_allocation=False,compare_specificity_consolidation=False,compare_readout_coupling=False,compare_compartment_readout=False,compare_retention_aging=False,compare_threshold_recall=False,compare_replay_concentration=False,compare_origin_retention=False):
+                         compare_shared_interference=False, shared_replication=False, compare_residual_replay=False, compare_residual_learning=False, compare_contact_budget=False, compare_codec_specialization=False,compare_codec_qualification=False,compare_contact_allocation=False,compare_specificity_consolidation=False,compare_readout_coupling=False,compare_compartment_readout=False,compare_retention_aging=False,compare_threshold_recall=False,compare_replay_concentration=False,compare_origin_retention=False,compare_coverage_concentration=False):
     """Exact source, four arms, fixed order and opportunities; no held-out fit.
 
     Caller must use an exclusive disposable recipient. Hard tick budgets
@@ -242,12 +242,12 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
              and 1 <= max_train_ticks <= 8192 and type(max_eval_ticks) is int
              and 1 <= max_eval_ticks <= 65536 and type(max_seconds) in (float, int)
              and math.isfinite(max_seconds) and max_seconds > 0, "Invalid Wave50 experiment budget")
-    _require(all(type(b) is bool for b in (compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit, compare_transition_credit, compare_sequence_closure, compare_episodic_competition, compare_shared_interference, compare_residual_replay, compare_residual_learning, compare_contact_budget, compare_codec_specialization,compare_codec_qualification,compare_contact_allocation,compare_specificity_consolidation,compare_readout_coupling,compare_compartment_readout,compare_retention_aging,compare_threshold_recall,compare_replay_concentration,compare_origin_retention))
-             and sum((compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit, compare_transition_credit, compare_sequence_closure, compare_episodic_competition, compare_shared_interference, compare_residual_replay, compare_residual_learning, compare_contact_budget, compare_codec_specialization,compare_codec_qualification,compare_contact_allocation,compare_specificity_consolidation,compare_readout_coupling,compare_compartment_readout,compare_retention_aging,compare_threshold_recall,compare_replay_concentration,compare_origin_retention)) <= 1
+    _require(all(type(b) is bool for b in (compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit, compare_transition_credit, compare_sequence_closure, compare_episodic_competition, compare_shared_interference, compare_residual_replay, compare_residual_learning, compare_contact_budget, compare_codec_specialization,compare_codec_qualification,compare_contact_allocation,compare_specificity_consolidation,compare_readout_coupling,compare_compartment_readout,compare_retention_aging,compare_threshold_recall,compare_replay_concentration,compare_origin_retention,compare_coverage_concentration))
+             and sum((compare_role_address, compare_adaptive_theta, compare_read_first, compare_contextual_sequence, compare_position_credit, compare_transition_credit, compare_sequence_closure, compare_episodic_competition, compare_shared_interference, compare_residual_replay, compare_residual_learning, compare_contact_budget, compare_codec_specialization,compare_codec_qualification,compare_contact_allocation,compare_specificity_consolidation,compare_readout_coupling,compare_compartment_readout,compare_retention_aging,compare_threshold_recall,compare_replay_concentration,compare_origin_retention,compare_coverage_concentration)) <= 1
              and type(competition_replication) is bool and (not competition_replication or compare_episodic_competition)
              and type(shared_replication) is bool and (not shared_replication or compare_shared_interference),
              "Invalid or conflicting query comparison flags")
-    fixed_learned = compare_read_first or compare_contextual_sequence or compare_position_credit or compare_transition_credit or compare_sequence_closure or compare_episodic_competition or compare_shared_interference or compare_residual_replay or compare_residual_learning or compare_contact_budget or compare_codec_specialization or compare_codec_qualification or compare_contact_allocation or compare_specificity_consolidation or compare_readout_coupling or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention
+    fixed_learned = compare_read_first or compare_contextual_sequence or compare_position_credit or compare_transition_credit or compare_sequence_closure or compare_episodic_competition or compare_shared_interference or compare_residual_replay or compare_residual_learning or compare_contact_budget or compare_codec_specialization or compare_codec_qualification or compare_contact_allocation or compare_specificity_consolidation or compare_readout_coupling or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention or compare_coverage_concentration
     role_comparison = compare_role_address or compare_adaptive_theta or fixed_learned
     for hook in ("external_sleep_phase_fn", "external_grounding_verifier_fn", "external_think_resolver_fn"):
         _require(getattr(core, hook, None) is None, "Nontransactional external callback: " + hook)
@@ -313,8 +313,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
         nonlocal eval_ticks
         _require(type(token_cues_off) is bool and (not token_cues_off or compare_readout_coupling),
                  "Token-cue ablation is restricted to Wave66")
-        _require(drive_journal is None or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention,"Drive observer restricted to Wave67–71")
-        _require(threshold_mode is None or compare_threshold_recall or compare_replay_concentration or compare_origin_retention,"Threshold mode restricted to Wave69–71")
+        _require(drive_journal is None or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention or compare_coverage_concentration,"Drive observer restricted to Wave67–72")
+        _require(threshold_mode is None or compare_threshold_recall or compare_replay_concentration or compare_origin_retention or compare_coverage_concentration,"Threshold mode restricted to Wave69–72")
         if compare_shared_interference and probe_arm=="baseline":
             probe_arm="prefix_observe"
         results = {}
@@ -343,7 +343,7 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                 with recall_probe(core, probe_arm, max_eval_ticks-eval_ticks,
                                   capture_context_discrimination=True,
                                   capture_role_addressing=role_comparison, residual_bank=residual_bank,
-                                  capture_native_scores=compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention) as scope, drive_context as drive_scope, threshold_context as threshold:
+                                  capture_native_scores=compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention or compare_coverage_concentration) as scope, drive_context as drive_scope, threshold_context as threshold:
                     start = int(core.chemistry.tick)
                     output = core.pure_neural_generate_response(
                         prompt, max_tokens=max_tokens, use_ngrams=False,
@@ -373,13 +373,13 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                     "decoder_ids": output.get("selected_decoder_decision_token_ids"),
                     "diagnostic": d, "first_stage": loc["stage"], "first": first,
                     "selected_ticks": ticks, "executed_ticks": executed}
-                if compare_residual_replay or compare_residual_learning or compare_contact_budget or compare_codec_specialization or compare_codec_qualification or compare_contact_allocation or compare_specificity_consolidation or compare_readout_coupling or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention:
+                if compare_residual_replay or compare_residual_learning or compare_contact_budget or compare_codec_specialization or compare_codec_qualification or compare_contact_allocation or compare_specificity_consolidation or compare_readout_coupling or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention or compare_coverage_concentration:
                     from tools.probes.residual_replay import compact_trace
                     results[case_id]["wave60_trace"] = compact_trace(output)
-                if compare_readout_coupling or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention:
+                if compare_readout_coupling or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention or compare_coverage_concentration:
                     from ziwago.organism.readout_coupling import compact_readout
                     results[case_id]["wave66_trace"] = compact_readout(output)
-                if compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention:
+                if compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention or compare_coverage_concentration:
                     from ziwago.organism.decoder_margin import margin_rows,associate_drive
                     trace=results[case_id]["wave66_trace"]
                     results[case_id]["wave67_margin"]=margin_rows(trace,options,eos)
@@ -526,11 +526,11 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
                     reports[arm]["residual_replay"] = run_residual_replay(
                         core,native,[p.key for p in plan.pairs],after,measure=measure,
                         check_time=check_time,max_ticks=max_train_ticks-train_ticks)
-                if compare_residual_learning or compare_contact_budget or compare_codec_specialization or compare_codec_qualification or compare_contact_allocation or compare_specificity_consolidation or compare_readout_coupling or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention:
+                if compare_residual_learning or compare_contact_budget or compare_codec_specialization or compare_codec_qualification or compare_contact_allocation or compare_specificity_consolidation or compare_readout_coupling or compare_compartment_readout or compare_retention_aging or compare_threshold_recall or compare_replay_concentration or compare_origin_retention or compare_coverage_concentration:
                     from tools.probes.residual_learning import run_residual_learning
-                    reports[arm]["origin_retention" if compare_origin_retention else "replay_concentration" if compare_replay_concentration else "threshold_recall" if compare_threshold_recall else "retention_aging" if compare_retention_aging else "compartment_readout" if compare_compartment_readout else "readout_coupling" if compare_readout_coupling else "specificity_consolidation" if compare_specificity_consolidation else "contact_allocation" if compare_contact_allocation else "codec_qualification" if compare_codec_qualification else "codec_specialization" if compare_codec_specialization else "contact_budget" if compare_contact_budget else "residual_learning"] = run_residual_learning(
+                    reports[arm]["coverage_concentration" if compare_coverage_concentration else "origin_retention" if compare_origin_retention else "replay_concentration" if compare_replay_concentration else "threshold_recall" if compare_threshold_recall else "retention_aging" if compare_retention_aging else "compartment_readout" if compare_compartment_readout else "readout_coupling" if compare_readout_coupling else "specificity_consolidation" if compare_specificity_consolidation else "contact_allocation" if compare_contact_allocation else "codec_qualification" if compare_codec_qualification else "codec_specialization" if compare_codec_specialization else "contact_budget" if compare_contact_budget else "residual_learning"] = run_residual_learning(
                         core,native,[p.key for p in plan.pairs],after,measure=measure,
-                        check_time=check_time,max_ticks=max_train_ticks-train_ticks,wave62=compare_contact_budget,wave63=compare_codec_specialization,wave63b=compare_codec_qualification,wave64=compare_contact_allocation,wave65=compare_specificity_consolidation,wave66=compare_readout_coupling,wave67=compare_compartment_readout,wave68=compare_retention_aging,wave69=compare_threshold_recall,wave70=compare_replay_concentration,wave71=compare_origin_retention)
+                        check_time=check_time,max_ticks=max_train_ticks-train_ticks,wave62=compare_contact_budget,wave63=compare_codec_specialization,wave63b=compare_codec_qualification,wave64=compare_contact_allocation,wave65=compare_specificity_consolidation,wave66=compare_readout_coupling,wave67=compare_compartment_readout,wave68=compare_retention_aging,wave69=compare_threshold_recall,wave70=compare_replay_concentration,wave71=compare_origin_retention,wave72=compare_coverage_concentration)
                 raise _RollbackArm()
         except _RollbackArm:
             pass
@@ -538,7 +538,8 @@ def run_context_learning(core, corpus, keys, protected, *, expected_corpus_sha25
             assert_current(core, anchor_receipt)
     _require(len({r["schedule_sha256"] for r in reports.values()}) == 1, "Unmatched native training schedule")
     scored = any(r["credit"][k]["scored"] for r in reports.values() for k in KINDS)
-    return {"schema": ("ziwago.native_origin_retention.v1" if compare_origin_retention else
+    return {"schema": ("ziwago.native_coverage_concentration.v1" if compare_coverage_concentration else
+                        "ziwago.native_origin_retention.v1" if compare_origin_retention else
                         "ziwago.native_replay_concentration.v1" if compare_replay_concentration else
                         "ziwago.native_threshold_recall.v1" if compare_threshold_recall else
                         "ziwago.native_retention_aging.v1" if compare_retention_aging else

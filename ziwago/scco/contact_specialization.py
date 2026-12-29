@@ -40,10 +40,13 @@ def record_contacts(core, out, record, evidence):
 
 
 class ContactPolicy:
-    def __init__(self, core, fresh, evidence, mode, *, concentrate_post=False):
+    def __init__(self, core, fresh, evidence, mode, *, concentrate_post=False, preserve_post_rows=False):
         if type(concentrate_post) is not bool or concentrate_post and mode!=SPECIFICITY_MODE:
             raise ValueError("Concentration requires fresh specificity allocation")
+        if type(preserve_post_rows) is not bool or preserve_post_rows and not concentrate_post:
+            raise ValueError("Row coverage requires active fresh concentration")
         self.concentrate_post=concentrate_post
+        self.preserve_post_rows=preserve_post_rows
         if mode not in ("observe","strict","fallback",*SUPPORT_SHARE,SPECIFICITY_MODE) or not set(fresh)<=set(evidence):
             raise ValueError("Missing or invalid specialization evidence")
         self.core=core

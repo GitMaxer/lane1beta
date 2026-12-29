@@ -373,7 +373,12 @@ class FreshReplay:
                 plan=plan_split(post_preview,support_preview,native_factor,remaining,self.contact_policy.support_share)
             if self.contact_policy.concentrate_post:
                 from .replay_concentration import plan_post_concentration
-                self.concentrated_masks,receipt=plan_post_concentration(
+                if self.contact_policy.preserve_post_rows:
+                    from .coverage_concentration import plan_coverage_concentration
+                    planner=plan_coverage_concentration
+                else:
+                    planner=plan_post_concentration
+                self.concentrated_masks,receipt=planner(
                     [(item["id"],columns[item["id"]].w_ff,item["pre"]) for item in items],
                     self.selected_masks,plan["post_factor"],plan["post_predicted_l1"])
                 plan={**plan,"concentration":receipt,"post_predicted_l1":receipt["predicted_post_l1"],
@@ -427,13 +432,24 @@ class FreshReplay:
                     raise RuntimeError("Invalid allocated capture write")
                 mask=self.selected_masks[sid]
                 focus=allocation.get("concentration")
+                coverage=focus.get("coverage") if focus else None
+                before=syn.w_slow.clone() if coverage is not None else None
                 p=guarded_capture(syn,cue,focus["factor"] if focus else allocation["post_factor"],
                                   self.concentrated_masks[sid] if focus else mask,reserve)
+                row_receipt={}
+                if coverage is not None:
+                    from .coverage_concentration import delta_rows
+                    cid,=[item["id"] for item in record["columns"] if self.core.moe_cortex.columns[item["id"]].w_ff is syn]
+                    actual_rows=delta_rows(cid,syn.w_slow-before)
+                    expected=[r for r in coverage["actual"]["rows"] if r["column_id"]==cid]
+                    if actual_rows!=expected:
+                        raise RuntimeError("Wave72 actual post row write disagrees with native plan")
+                    row_receipt={"actual_post_rows":actual_rows}
                 s=guarded_capture(syn,cue,allocation["support_factor"],~mask,reserve)
                 result={k:p[k]+s[k] for k in p}
                 self.allocation_seen.add(sid)
                 self.allocation_actual.append({"post_l1":p["applied_transfer_l1"],"support_l1":s["applied_transfer_l1"],
-                    "post_contacts":p["matching_synapses"],"support_contacts":s["matching_synapses"]})
+                    "post_contacts":p["matching_synapses"],"support_contacts":s["matching_synapses"],**row_receipt})
                 if reserve:
                     self.reserve_receipts.append({k:result[k] for k in
                         ("reserved_contacts","reserved_tag_l1","tag_before_l1","tag_after_l1","applied_transfer_l1")})
