@@ -4881,6 +4881,19 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         from ziwago.cognition.language.operator_stream import observe_stream
         return observe_stream(self, chunk, final=final, max_delay=max_delay)
 
+    def observe_dependence_stream(self, chunk: str, *, final: bool = False, sources=(),
+                                  witness=None, budget: int = 42, seed: int = 0,
+                                  grouped: bool = True) -> dict:
+        """Check speaker dependence on a shared panel with an optional external witness."""
+        from ziwago.cognition.language.dependence import observe_dependence_stream
+        return observe_dependence_stream(self, chunk, final=final, sources=sources,
+                                         witness=witness, budget=budget, seed=seed, grouped=grouped)
+
+    def answer_dependence(self, question: dict, source: str, same: bool | None) -> dict:
+        """Submit a panel response from the requested speaker or witness."""
+        from ziwago.cognition.language.dependence import answer_dependence
+        return answer_dependence(self, question, source, same)
+
     def observe_trust_stream(self, chunk: str, *, final: bool = False, sources=(),
                              budget: int = 42) -> dict:
         """Ask multiple named sources, then check whether the decision is stable."""

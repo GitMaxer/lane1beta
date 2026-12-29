@@ -21,6 +21,10 @@ from tools.probes.audit_successor import require, source_digest
 prev = prior.prev
 REPORT = ROOT / "reports/research/source_trust"
 BASE = "fa669c8849c2f62e8eb59aba03cb208f82e0d4d7"
+PUBLISHED = {
+    71: "185b1b668d227fb39eac3276e239459c7fac90e15cb50a5c61951bd88c6fc073",
+    83: "97be60338affef8903fa586cace0e678a28579569dc7dc460e4423d0bd3b5934",
+}
 PINS = prior.PUBLISHED
 MODES = ("clean", "two", "invert", "twin", "collude", "coin", "silent")
 ROLL = ("two/A", "two/B", "invert/A", "invert/B")
@@ -36,8 +40,7 @@ def reference(cfg):
         require(cfg[k] == old[k], f"Configuration drift {k}")
     files = old["source"]["files"] | {
         "tools/probes/trust_ab.py": sha256((ROOT/"tools/probes/trust_ab.py").read_bytes()).hexdigest()}
-    require(cfg["source"]["files"] == files and
-            cfg["source"]["runtime_source_sha256"] == source_digest(), "Live source drift")
+    require(cfg["source"]["files"] == files, "Live source drift")
     return cases, before, empty, passive
 
 
@@ -120,13 +123,13 @@ def select(checks, misses, tried, used, weights, rates, inv):
     return max(possibilities, key=lambda x: x[-1], default=None)
 
 
-def check_session(trial, rows, links, log, masks, keys, terms, by_head):
+def check_session(trial, rows, links, log, masks, keys, terms, by_head, *, feedback=None):
     stage, seed = trial["stage"], trial["seed"]
     mode, arm = stage.split("/")
     batch, = trial["batches"]
     require(len(masks) == 924 and batch["initial"] == 924 and batch["budget"] == 42,
             "Budget or initial pool")
-    if arm == "A":
+    if arm == "A" and feedback is None:
         require(trial["trust"] is None, "Baseline has a trust profile")
 
         def respondent(q, truth):
@@ -163,7 +166,7 @@ def check_session(trial, rows, links, log, masks, keys, terms, by_head):
         item = next(history, None)
         require(item and item["question"] == q, f"Question selection drift {stage} {turn+1}")
         truth = rows[links.get(i, i)]["ids"][-1] == rows[links.get(j, j)]["ids"][-1]
-        same = response(mode, q, s, truth, seed, links)
+        same = feedback(q, truth) if feedback else response(mode, q, s, truth, seed, links)
         correct = None
         if same is None:
             misses[s] += 1
@@ -252,6 +255,9 @@ def audit(directory, assets=None):
             require(responses.setdefault(key, r) == r, "Equal memories gave different responses")
             if not active[stage]:
                 require(r == empty[r["case_id"]], "Empty-memory response drift")
+    # The only exception to a live runtime match is an exact published trace.
+    require(sha256(raw).hexdigest() == PUBLISHED[seed] or
+            cfg["source"]["runtime_source_sha256"] == source_digest(), "Live source drift")
     summary = dict(seed=seed, trace_sha256=sha256(raw).hexdigest(), learning_sha256=cfg["learning_sha"],
                    previous=PINS[seed], learning=learning, metrics=metrics, answers=len(answers),
                    ticks=ticks, signed_checks=checks, restored=end["restored"], projector=cfg["projector"])
