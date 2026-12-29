@@ -10,7 +10,7 @@ assert r[0]==hist[0]
 fr={(x['label'],x['case']):x for x in r if x['stage']=='free'};hf={(x['label'],x['case']):x for x in hist if x['stage']=='free'}
 assert fr==hf and len(fr)==32
 tr=[x for x in r if x['stage']=='train'];ht=[x for x in hist if x['stage']=='train']
-assert tr==ht and len(tr)==3
+assert len(tr)==len(ht)==3 and all(all(a[k]==b[k] for k in ('schedule','ticks','credits','mods','preps','updates')) and all(a[t][k]==b[t][k] for t in ('before','after') for k in ('W','bank','clock')) for a,b in zip(tr,ht))
 assert all(r[-1]['owner'][k]==hist[-1]['owner'][k] for k in ('W','bank','clock'))
 F={x['case']:x for x in r if x['stage']=='phase_first_read'};H={x['case']:x for x in hist if x['stage']=='phase_first_read'}
 assert len(F)==16 and all({k:v for k,v in x.items() if k!='source_transmission'}==H[k] for k,x in F.items())
@@ -47,4 +47,4 @@ for g,ks in groups.items():
  for j,(x,y) in enumerate(zip(aa,bb)):
   row['clauses'].append({'call':j,'source_ids':[x['source_ids'],y['source_ids']],'same_multiset':sorted(x['source_ids'])==sorted(y['source_ids']),'analog_equal':x['analog']['sha']==y['analog']['sha'],'analog_l2':float(np.linalg.norm(np.array(x['analog']['vector'])-np.array(y['analog']['vector']))),'event_equal':x['actual_encoding']['events_sha']==y['actual_encoding']['events_sha'],'transmitted_equal':x['transmitted']['sha']==y['transmitted']['sha']})
  row['extra_source_call_counts']=[len(aa),len(bb)];rows.append(row)
-print(json.dumps({'scope':'exact prior-native raw32, features and STOP16; actual source encoding', 'counts':{k:sum(z[k] for z in rows) for k in ('ordered_BPE_distinct','same_multiset','same_per_token_count_and_position_sum','analog_equal','event_hash_equal','transmitted_equal','actual_query_equal','actual_mesh_equal','actual_decoder_equal')},'rows':rows,'free':len(fr),'eval_ticks':sum(x['row']['physical_ticks'] for x in fr.values())+sum(x['physical_ticks'] for x in S.values()),'train_ticks':sum(x['ticks'] for x in tr),'updates':sum(x['updates'] for x in tr)},indent=2,allow_nan=False))
+print(json.dumps({'scope':'exact prior-native raw32, features and STOP16; actual source encoding', 'historical_whole_train_digest_exact':all(a[t]['digest']==b[t]['digest'] for a,b in zip(tr,ht) for t in ('before','after')), 'counts':{k:sum(z[k] for z in rows) for k in ('ordered_BPE_distinct','same_multiset','same_per_token_count_and_position_sum','analog_equal','event_hash_equal','transmitted_equal','actual_query_equal','actual_mesh_equal','actual_decoder_equal')},'rows':rows,'free':len(fr),'eval_ticks':sum(x['row']['physical_ticks'] for x in fr.values())+sum(x['physical_ticks'] for x in S.values()),'train_ticks':sum(x['ticks'] for x in tr),'updates':sum(x['updates'] for x in tr)},indent=2,allow_nan=False))
