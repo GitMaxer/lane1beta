@@ -1,0 +1,7057 @@
+{
+  "seed": 6297,
+  "input_only": true,
+  "release_permitted": false,
+  "calibration": {
+    "base_forms": [
+      "What is the chemical symbol for element {n}?",
+      "Element {n}: state its chemical symbol.",
+      "State the symbol for atomic number {n}.",
+      "For element {n}, report its symbol.",
+      "The element with atomic number {n} has what symbol?"
+    ],
+    "expanded_forms": [
+      "What is the chemical symbol for element {n}?",
+      "Element {n}: state its chemical symbol.",
+      "State the symbol for atomic number {n}.",
+      "For element {n}, report its symbol.",
+      "The element with atomic number {n} has what symbol?",
+      "Element number {n} is indicated by which chemical symbol?",
+      "For the element numbered {n}, give its chemical symbol.",
+      "The element whose atomic number is {n} has which symbol?",
+      "Which chemical symbol corresponds to atomic number {n}?",
+      "For atomic number {n}, identify its symbol.",
+      "For element {n}, provide the chemical symbol.",
+      "Give the symbol of the chemical element with atomic number {n}."
+    ],
+    "negative_training_forms": [
+      "What is the atomic mass of element {n}?",
+      "Element {n}: state its density.",
+      "For the element numbered {n}, give its name.",
+      "The element whose atomic number is {n} has which atomic weight?",
+      "Which period contains atomic number {n}?"
+    ],
+    "train_values": [
+      113,
+      114,
+      115,
+      116,
+      117,
+      118
+    ],
+    "phase_pin": "c0b15047030a96271ccb449d27eeee3ae9ef02324793b98f35057fe5c3309f56",
+    "marker_count": 1,
+    "guard": "ContextGuard(markers=('37d80f4a2aeefc08577643344401af2c25aa4360e4138d89da05cf3fac41e82b',), positive_count=72, negative_count=30)",
+    "answer_used": false,
+    "heldout_used": false,
+    "model_input": "actual BPE/VSA"
+  },
+  "rows": [
+    {
+      "kind": "dev-0",
+      "prompt": "Chemical element 14 is represented by what symbol?",
+      "token_pieces": [
+        " Chemical",
+        " element",
+        " 14",
+        " is",
+        " represented",
+        " by",
+        " what",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-1",
+      "prompt": "Which chemical symbol is used for element numbered 14?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " symbol",
+        " is",
+        " used",
+        " for",
+        " element",
+        " numbered",
+        " 14",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-2",
+      "prompt": "Which symbol identifies the element with atomic number 14?",
+      "token_pieces": [
+        " Which",
+        " symbol",
+        " identifies",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 14",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 8,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 8,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.8284671532846716,
+            "adjacent_anchors": 2,
+            "form": 8,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-0",
+      "prompt": "Chemical element 22 is represented by what symbol?",
+      "token_pieces": [
+        " Chemical",
+        " element",
+        " 22",
+        " is",
+        " represented",
+        " by",
+        " what",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-1",
+      "prompt": "Which chemical symbol is used for element numbered 22?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " symbol",
+        " is",
+        " used",
+        " for",
+        " element",
+        " numbered",
+        " 22",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-2",
+      "prompt": "Which symbol identifies the element with atomic number 22?",
+      "token_pieces": [
+        " Which",
+        " symbol",
+        " identifies",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 22",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 8,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 8,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.8284671532846716,
+            "adjacent_anchors": 2,
+            "form": 8,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-0",
+      "prompt": "Chemical element 24 is represented by what symbol?",
+      "token_pieces": [
+        " Chemical",
+        " element",
+        " 24",
+        " is",
+        " represented",
+        " by",
+        " what",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-1",
+      "prompt": "Which chemical symbol is used for element numbered 24?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " symbol",
+        " is",
+        " used",
+        " for",
+        " element",
+        " numbered",
+        " 24",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-2",
+      "prompt": "Which symbol identifies the element with atomic number 24?",
+      "token_pieces": [
+        " Which",
+        " symbol",
+        " identifies",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 24",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 8,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 8,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.8284671532846716,
+            "adjacent_anchors": 2,
+            "form": 8,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-0",
+      "prompt": "Chemical element 25 is represented by what symbol?",
+      "token_pieces": [
+        " Chemical",
+        " element",
+        " 25",
+        " is",
+        " represented",
+        " by",
+        " what",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-1",
+      "prompt": "Which chemical symbol is used for element numbered 25?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " symbol",
+        " is",
+        " used",
+        " for",
+        " element",
+        " numbered",
+        " 25",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-2",
+      "prompt": "Which symbol identifies the element with atomic number 25?",
+      "token_pieces": [
+        " Which",
+        " symbol",
+        " identifies",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 25",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 8,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 8,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.8284671532846716,
+            "adjacent_anchors": 2,
+            "form": 8,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-0",
+      "prompt": "Chemical element 27 is represented by what symbol?",
+      "token_pieces": [
+        " Chemical",
+        " element",
+        " 27",
+        " is",
+        " represented",
+        " by",
+        " what",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-1",
+      "prompt": "Which chemical symbol is used for element numbered 27?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " symbol",
+        " is",
+        " used",
+        " for",
+        " element",
+        " numbered",
+        " 27",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-2",
+      "prompt": "Which symbol identifies the element with atomic number 27?",
+      "token_pieces": [
+        " Which",
+        " symbol",
+        " identifies",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 27",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 8,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 8,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.8284671532846716,
+            "adjacent_anchors": 2,
+            "form": 8,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-0",
+      "prompt": "Chemical element 34 is represented by what symbol?",
+      "token_pieces": [
+        " Chemical",
+        " element",
+        " 34",
+        " is",
+        " represented",
+        " by",
+        " what",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6253041362530414,
+            "left_form": 10,
+            "right_form": 5,
+            "left": 0.6666666666666666,
+            "right": 0.583941605839416
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-1",
+      "prompt": "Which chemical symbol is used for element numbered 34?",
+      "token_pieces": [
+        " Which",
+        " chemical",
+        " symbol",
+        " is",
+        " used",
+        " for",
+        " element",
+        " numbered",
+        " 34",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.86,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.72,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 7,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "dev-2",
+      "prompt": "Which symbol identifies the element with atomic number 34?",
+      "token_pieces": [
+        " Which",
+        " symbol",
+        " identifies",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 34",
+        "?"
+      ],
+      "expected_position": 8,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 8,
+      "expanded_position": 8,
+      "guarded_position": 8,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 0,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 8,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 8,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 8,
+        "candidates": [
+          {
+            "position": 8,
+            "score": 0.8284671532846716,
+            "adjacent_anchors": 2,
+            "form": 8,
+            "left": 0.6569343065693432,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-0",
+      "prompt": "Atomic number 19: what is its chemical symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 19",
+        ":",
+        " what",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 2,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5491831769204032,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": 2,
+      "guarded_aligned_position": 2,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-1",
+      "prompt": "For atomic number 19, which symbol denotes the element?",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 19",
+        ",",
+        " which",
+        " symbol",
+        " denotes",
+        " the",
+        " element",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": 3,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6100104275286757,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 3,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "adjacent_anchors": 2,
+            "form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-2",
+      "prompt": "Name the chemical symbol of the element whose atomic number is 19.",
+      "token_pieces": [
+        " Name",
+        " the",
+        " chemical",
+        " symbol",
+        " of",
+        " the",
+        " element",
+        " whose",
+        " atomic",
+        " number",
+        " is",
+        " 19",
+        "."
+      ],
+      "expected_position": 11,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 11,
+      "guarded_position": 11,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7055961070559611,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7822384428223844,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.5644768856447688,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-3",
+      "prompt": "Which abbreviation represents element 19?",
+      "token_pieces": [
+        " Which",
+        " abbre",
+        "viation",
+        " represents",
+        " element",
+        " 19",
+        "?"
+      ],
+      "expected_position": 5,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 5,
+      "expanded_position": 5,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 5,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.718978102189781,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.43795620437956206,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "fresh-4",
+      "prompt": "What is the symbol of element number 19 in chemistry?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " symbol",
+        " of",
+        " element",
+        " number",
+        " 19",
+        " in",
+        " chemistry",
+        "?"
+      ],
+      "expected_position": 7,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "negative-0",
+      "prompt": "What is the density of element 19?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " density",
+        " of",
+        " element",
+        " 19",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 6,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7676399026763991,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.5352798053527982,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-1",
+      "prompt": "Determine the mass of the element with atomic number 19.",
+      "token_pieces": [
+        " Deter",
+        "mine",
+        " the",
+        " mass",
+        " of",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 19",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 10,
+      "expanded_position": 10,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 2,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 11,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 10,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.8722627737226277,
+            "adjacent_anchors": 2,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-2",
+      "prompt": "For atomic number 19, identify its period.",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 19",
+        ",",
+        " identify",
+        " its",
+        " period",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6642335766423357,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.6715328467153284
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.9452554744525548,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.8905109489051095
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-3",
+      "prompt": "Which period contains the element numbered 19?",
+      "token_pieces": [
+        " Which",
+        " period",
+        " contains",
+        " the",
+        " element",
+        " numbered",
+        " 19",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.94,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.8799999999999999,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7007299270072993,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.40145985401459855,
+            "right": 1.0
+          },
+          {
+            "position": 5,
+            "score": 0.6148766075773375,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.5630865484880083,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two_roles",
+      "prompt": "What is the chemical symbol for element 19? What is the chemical symbol for element 21?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 19",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 21",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-0",
+      "prompt": "Atomic number 21: what is its chemical symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 21",
+        ":",
+        " what",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 2,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5491831769204032,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": 2,
+      "guarded_aligned_position": 2,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-1",
+      "prompt": "For atomic number 21, which symbol denotes the element?",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 21",
+        ",",
+        " which",
+        " symbol",
+        " denotes",
+        " the",
+        " element",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": 3,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6100104275286757,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 3,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "adjacent_anchors": 2,
+            "form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-2",
+      "prompt": "Name the chemical symbol of the element whose atomic number is 21.",
+      "token_pieces": [
+        " Name",
+        " the",
+        " chemical",
+        " symbol",
+        " of",
+        " the",
+        " element",
+        " whose",
+        " atomic",
+        " number",
+        " is",
+        " 21",
+        "."
+      ],
+      "expected_position": 11,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 11,
+      "guarded_position": 11,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7055961070559611,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7822384428223844,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.5644768856447688,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-3",
+      "prompt": "Which abbreviation represents element 21?",
+      "token_pieces": [
+        " Which",
+        " abbre",
+        "viation",
+        " represents",
+        " element",
+        " 21",
+        "?"
+      ],
+      "expected_position": 5,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 5,
+      "expanded_position": 5,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 5,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.718978102189781,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.43795620437956206,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "fresh-4",
+      "prompt": "What is the symbol of element number 21 in chemistry?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " symbol",
+        " of",
+        " element",
+        " number",
+        " 21",
+        " in",
+        " chemistry",
+        "?"
+      ],
+      "expected_position": 7,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "negative-0",
+      "prompt": "What is the density of element 21?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " density",
+        " of",
+        " element",
+        " 21",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 6,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7676399026763991,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.5352798053527982,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-1",
+      "prompt": "Determine the mass of the element with atomic number 21.",
+      "token_pieces": [
+        " Deter",
+        "mine",
+        " the",
+        " mass",
+        " of",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 21",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 10,
+      "expanded_position": 10,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 2,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 11,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 10,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.8722627737226277,
+            "adjacent_anchors": 2,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-2",
+      "prompt": "For atomic number 21, identify its period.",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 21",
+        ",",
+        " identify",
+        " its",
+        " period",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6642335766423357,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.6715328467153284
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.9452554744525548,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.8905109489051095
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-3",
+      "prompt": "Which period contains the element numbered 21?",
+      "token_pieces": [
+        " Which",
+        " period",
+        " contains",
+        " the",
+        " element",
+        " numbered",
+        " 21",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.94,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.8799999999999999,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7007299270072993,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.40145985401459855,
+            "right": 1.0
+          },
+          {
+            "position": 5,
+            "score": 0.6148766075773375,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.5630865484880083,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two_roles",
+      "prompt": "What is the chemical symbol for element 21? What is the chemical symbol for element 23?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 21",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 23",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-0",
+      "prompt": "Atomic number 23: what is its chemical symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 23",
+        ":",
+        " what",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 2,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5491831769204032,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": 2,
+      "guarded_aligned_position": 2,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-1",
+      "prompt": "For atomic number 23, which symbol denotes the element?",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 23",
+        ",",
+        " which",
+        " symbol",
+        " denotes",
+        " the",
+        " element",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": 3,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6100104275286757,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 3,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "adjacent_anchors": 2,
+            "form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-2",
+      "prompt": "Name the chemical symbol of the element whose atomic number is 23.",
+      "token_pieces": [
+        " Name",
+        " the",
+        " chemical",
+        " symbol",
+        " of",
+        " the",
+        " element",
+        " whose",
+        " atomic",
+        " number",
+        " is",
+        " 23",
+        "."
+      ],
+      "expected_position": 11,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 11,
+      "guarded_position": 11,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7055961070559611,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7822384428223844,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.5644768856447688,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-3",
+      "prompt": "Which abbreviation represents element 23?",
+      "token_pieces": [
+        " Which",
+        " abbre",
+        "viation",
+        " represents",
+        " element",
+        " 23",
+        "?"
+      ],
+      "expected_position": 5,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 5,
+      "expanded_position": 5,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 5,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.718978102189781,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.43795620437956206,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "fresh-4",
+      "prompt": "What is the symbol of element number 23 in chemistry?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " symbol",
+        " of",
+        " element",
+        " number",
+        " 23",
+        " in",
+        " chemistry",
+        "?"
+      ],
+      "expected_position": 7,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "negative-0",
+      "prompt": "What is the density of element 23?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " density",
+        " of",
+        " element",
+        " 23",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 6,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7676399026763991,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.5352798053527982,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-1",
+      "prompt": "Determine the mass of the element with atomic number 23.",
+      "token_pieces": [
+        " Deter",
+        "mine",
+        " the",
+        " mass",
+        " of",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 23",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 10,
+      "expanded_position": 10,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 2,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 11,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 10,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.8722627737226277,
+            "adjacent_anchors": 2,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-2",
+      "prompt": "For atomic number 23, identify its period.",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 23",
+        ",",
+        " identify",
+        " its",
+        " period",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6642335766423357,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.6715328467153284
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.9452554744525548,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.8905109489051095
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-3",
+      "prompt": "Which period contains the element numbered 23?",
+      "token_pieces": [
+        " Which",
+        " period",
+        " contains",
+        " the",
+        " element",
+        " numbered",
+        " 23",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.94,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.8799999999999999,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7007299270072993,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.40145985401459855,
+            "right": 1.0
+          },
+          {
+            "position": 5,
+            "score": 0.6148766075773375,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.5630865484880083,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two_roles",
+      "prompt": "What is the chemical symbol for element 23? What is the chemical symbol for element 26?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 23",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 26",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-0",
+      "prompt": "Atomic number 26: what is its chemical symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 26",
+        ":",
+        " what",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 2,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5491831769204032,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": 2,
+      "guarded_aligned_position": 2,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-1",
+      "prompt": "For atomic number 26, which symbol denotes the element?",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 26",
+        ",",
+        " which",
+        " symbol",
+        " denotes",
+        " the",
+        " element",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": 3,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6100104275286757,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 3,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "adjacent_anchors": 2,
+            "form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-2",
+      "prompt": "Name the chemical symbol of the element whose atomic number is 26.",
+      "token_pieces": [
+        " Name",
+        " the",
+        " chemical",
+        " symbol",
+        " of",
+        " the",
+        " element",
+        " whose",
+        " atomic",
+        " number",
+        " is",
+        " 26",
+        "."
+      ],
+      "expected_position": 11,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 11,
+      "guarded_position": 11,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7055961070559611,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7822384428223844,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.5644768856447688,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-3",
+      "prompt": "Which abbreviation represents element 26?",
+      "token_pieces": [
+        " Which",
+        " abbre",
+        "viation",
+        " represents",
+        " element",
+        " 26",
+        "?"
+      ],
+      "expected_position": 5,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 5,
+      "expanded_position": 5,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 5,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.718978102189781,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.43795620437956206,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "fresh-4",
+      "prompt": "What is the symbol of element number 26 in chemistry?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " symbol",
+        " of",
+        " element",
+        " number",
+        " 26",
+        " in",
+        " chemistry",
+        "?"
+      ],
+      "expected_position": 7,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "negative-0",
+      "prompt": "What is the density of element 26?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " density",
+        " of",
+        " element",
+        " 26",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 6,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7676399026763991,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.5352798053527982,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-1",
+      "prompt": "Determine the mass of the element with atomic number 26.",
+      "token_pieces": [
+        " Deter",
+        "mine",
+        " the",
+        " mass",
+        " of",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 26",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 10,
+      "expanded_position": 10,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 2,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 11,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 10,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.8722627737226277,
+            "adjacent_anchors": 2,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-2",
+      "prompt": "For atomic number 26, identify its period.",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 26",
+        ",",
+        " identify",
+        " its",
+        " period",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6642335766423357,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.6715328467153284
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.9452554744525548,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.8905109489051095
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-3",
+      "prompt": "Which period contains the element numbered 26?",
+      "token_pieces": [
+        " Which",
+        " period",
+        " contains",
+        " the",
+        " element",
+        " numbered",
+        " 26",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.94,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.8799999999999999,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7007299270072993,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.40145985401459855,
+            "right": 1.0
+          },
+          {
+            "position": 5,
+            "score": 0.6148766075773375,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.5630865484880083,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two_roles",
+      "prompt": "What is the chemical symbol for element 26? What is the chemical symbol for element 31?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 26",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 31",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-0",
+      "prompt": "Atomic number 31: what is its chemical symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 31",
+        ":",
+        " what",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 2,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5491831769204032,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": 2,
+      "guarded_aligned_position": 2,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-1",
+      "prompt": "For atomic number 31, which symbol denotes the element?",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 31",
+        ",",
+        " which",
+        " symbol",
+        " denotes",
+        " the",
+        " element",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": 3,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6100104275286757,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 3,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "adjacent_anchors": 2,
+            "form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-2",
+      "prompt": "Name the chemical symbol of the element whose atomic number is 31.",
+      "token_pieces": [
+        " Name",
+        " the",
+        " chemical",
+        " symbol",
+        " of",
+        " the",
+        " element",
+        " whose",
+        " atomic",
+        " number",
+        " is",
+        " 31",
+        "."
+      ],
+      "expected_position": 11,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 11,
+      "guarded_position": 11,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7055961070559611,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7822384428223844,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.5644768856447688,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-3",
+      "prompt": "Which abbreviation represents element 31?",
+      "token_pieces": [
+        " Which",
+        " abbre",
+        "viation",
+        " represents",
+        " element",
+        " 31",
+        "?"
+      ],
+      "expected_position": 5,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 5,
+      "expanded_position": 5,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 5,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.718978102189781,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.43795620437956206,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "fresh-4",
+      "prompt": "What is the symbol of element number 31 in chemistry?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " symbol",
+        " of",
+        " element",
+        " number",
+        " 31",
+        " in",
+        " chemistry",
+        "?"
+      ],
+      "expected_position": 7,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "negative-0",
+      "prompt": "What is the density of element 31?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " density",
+        " of",
+        " element",
+        " 31",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 6,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7676399026763991,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.5352798053527982,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-1",
+      "prompt": "Determine the mass of the element with atomic number 31.",
+      "token_pieces": [
+        " Deter",
+        "mine",
+        " the",
+        " mass",
+        " of",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 31",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 10,
+      "expanded_position": 10,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 2,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 11,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 10,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.8722627737226277,
+            "adjacent_anchors": 2,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-2",
+      "prompt": "For atomic number 31, identify its period.",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 31",
+        ",",
+        " identify",
+        " its",
+        " period",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6642335766423357,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.6715328467153284
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.9452554744525548,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.8905109489051095
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-3",
+      "prompt": "Which period contains the element numbered 31?",
+      "token_pieces": [
+        " Which",
+        " period",
+        " contains",
+        " the",
+        " element",
+        " numbered",
+        " 31",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.94,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.8799999999999999,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7007299270072993,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.40145985401459855,
+            "right": 1.0
+          },
+          {
+            "position": 5,
+            "score": 0.6148766075773375,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.5630865484880083,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two_roles",
+      "prompt": "What is the chemical symbol for element 31? What is the chemical symbol for element 32?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 31",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 32",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-0",
+      "prompt": "Atomic number 32: what is its chemical symbol?",
+      "token_pieces": [
+        " Atomic",
+        " number",
+        " 32",
+        ":",
+        " what",
+        " is",
+        " its",
+        " chemical",
+        " symbol",
+        "?"
+      ],
+      "expected_position": 2,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 2,
+      "expanded_position": 2,
+      "guarded_position": 2,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.5491831769204032,
+            "left_form": 4,
+            "right_form": 1,
+            "left": 0.43795620437956206,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.6635384080639555,
+            "left_form": 5,
+            "right_form": 1,
+            "left": 0.6666666666666666,
+            "right": 0.6604101494612443
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": 2,
+      "guarded_aligned_position": 2,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 2,
+        "candidates": [
+          {
+            "position": 2,
+            "score": 0.338978102189781,
+            "adjacent_anchors": 1,
+            "form": 4,
+            "left": 0.43795620437956206,
+            "right": 0.24
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-1",
+      "prompt": "For atomic number 32, which symbol denotes the element?",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 32",
+        ",",
+        " which",
+        " symbol",
+        " denotes",
+        " the",
+        " element",
+        "?"
+      ],
+      "expected_position": 3,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": 3,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6100104275286757,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": 3,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.7815432742440042,
+            "adjacent_anchors": 2,
+            "form": 9,
+            "left": 1.0,
+            "right": 0.5630865484880083
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-2",
+      "prompt": "Name the chemical symbol of the element whose atomic number is 32.",
+      "token_pieces": [
+        " Name",
+        " the",
+        " chemical",
+        " symbol",
+        " of",
+        " the",
+        " element",
+        " whose",
+        " atomic",
+        " number",
+        " is",
+        " 32",
+        "."
+      ],
+      "expected_position": 11,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 11,
+      "guarded_position": 11,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "unique",
+        "observed_position": 11,
+        "candidates": [
+          {
+            "position": 11,
+            "score": 1.0,
+            "left_form": 7,
+            "right_form": 11,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7335766423357665,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.4671532846715329,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7055961070559611,
+            "adjacent_anchors": 1,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 11,
+            "score": 0.7822384428223844,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.5644768856447688,
+            "right": 1.0
+          },
+          {
+            "position": 10,
+            "score": 0.7165450121654502,
+            "adjacent_anchors": 1,
+            "form": 11,
+            "left": 0.7664233576642336,
+            "right": 0.6666666666666666
+          }
+        ],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "fresh-3",
+      "prompt": "Which abbreviation represents element 32?",
+      "token_pieces": [
+        " Which",
+        " abbre",
+        "viation",
+        " represents",
+        " element",
+        " 32",
+        "?"
+      ],
+      "expected_position": 5,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": 5,
+      "expanded_position": 5,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 5,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 5,
+        "candidates": [
+          {
+            "position": 5,
+            "score": 0.718978102189781,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.43795620437956206,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "fresh-4",
+      "prompt": "What is the symbol of element number 32 in chemistry?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " symbol",
+        " of",
+        " element",
+        " number",
+        " 32",
+        " in",
+        " chemistry",
+        "?"
+      ],
+      "expected_position": 7,
+      "single_token_supported": true,
+      "negative": false,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "missing",
+        "candidates": [],
+        "marker_matches": 1
+      }
+    },
+    {
+      "kind": "negative-0",
+      "prompt": "What is the density of element 32?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " density",
+        " of",
+        " element",
+        " 32",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 6,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 3,
+            "right_form": 0,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.8333333333333333,
+            "left_form": 10,
+            "right_form": 8,
+            "left": 0.6666666666666666,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7676399026763991,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 0.5352798053527982,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-1",
+      "prompt": "Determine the mass of the element with atomic number 32.",
+      "token_pieces": [
+        " Deter",
+        "mine",
+        " the",
+        " mass",
+        " of",
+        " the",
+        " element",
+        " with",
+        " atomic",
+        " number",
+        " 32",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 10,
+      "expanded_position": 10,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 4,
+            "right_form": 2,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.9562043795620437,
+            "left_form": 11,
+            "right_form": 11,
+            "left": 0.9124087591240875,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 10,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 10,
+        "candidates": [
+          {
+            "position": 10,
+            "score": 0.8722627737226277,
+            "adjacent_anchors": 2,
+            "form": 2,
+            "left": 0.7445255474452555,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-2",
+      "prompt": "For atomic number 32, identify its period.",
+      "token_pieces": [
+        " For",
+        " atomic",
+        " number",
+        " 32",
+        ",",
+        " identify",
+        " its",
+        " period",
+        "."
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": 3,
+      "expanded_position": 3,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.6642335766423357,
+            "left_form": 4,
+            "right_form": 3,
+            "left": 0.6569343065693432,
+            "right": 0.6715328467153284
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 3,
+        "candidates": [
+          {
+            "position": 3,
+            "score": 0.9452554744525548,
+            "left_form": 9,
+            "right_form": 9,
+            "left": 1.0,
+            "right": 0.8905109489051095
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "negative-3",
+      "prompt": "Which period contains the element numbered 32?",
+      "token_pieces": [
+        " Which",
+        " period",
+        " contains",
+        " the",
+        " element",
+        " numbered",
+        " 32",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": 6,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "missing",
+        "candidates": []
+      },
+      "expanded_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.94,
+            "left_form": 6,
+            "right_form": 8,
+            "left": 0.8799999999999999,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      },
+      "aligned_position": 6,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "unique",
+        "observed_position": 6,
+        "candidates": [
+          {
+            "position": 6,
+            "score": 0.7007299270072993,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.40145985401459855,
+            "right": 1.0
+          },
+          {
+            "position": 5,
+            "score": 0.6148766075773375,
+            "adjacent_anchors": 1,
+            "form": 0,
+            "left": 0.5630865484880083,
+            "right": 0.6666666666666666
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "context_declined",
+        "marker_matches": 0,
+        "candidates": []
+      }
+    },
+    {
+      "kind": "two_roles",
+      "prompt": "What is the chemical symbol for element 32? What is the chemical symbol for element 19?",
+      "token_pieces": [
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 32",
+        "?",
+        " What",
+        " is",
+        " the",
+        " chemical",
+        " symbol",
+        " for",
+        " element",
+        " 19",
+        "?"
+      ],
+      "expected_position": null,
+      "single_token_supported": true,
+      "negative": true,
+      "known_position": null,
+      "original_position": null,
+      "expanded_position": null,
+      "guarded_position": null,
+      "original_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "expanded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "left_form": 0,
+            "right_form": 8,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      },
+      "aligned_position": null,
+      "guarded_aligned_position": null,
+      "aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ]
+      },
+      "guarded_aligned_receipt": {
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "position": 7,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          },
+          {
+            "position": 16,
+            "score": 1.0,
+            "adjacent_anchors": 2,
+            "form": 0,
+            "left": 1.0,
+            "right": 1.0
+          }
+        ],
+        "marker_matches": 1
+      }
+    }
+  ],
+  "summary": {
+    "dev-0": {
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "dev-1": {
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "dev-2": {
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      }
+    },
+    "fresh-0": {
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      }
+    },
+    "fresh-1": {
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      }
+    },
+    "fresh-2": {
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "fresh-3": {
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 6,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "fresh-4": {
+      "known": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 0,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "negative-0": {
+      "known": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "negative-1": {
+      "known": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "negative-2": {
+      "known": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "negative-3": {
+      "known": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 0,
+        "declined": 0,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      }
+    },
+    "two_roles": {
+      "known": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "original": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "expanded": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "aligned": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      },
+      "guarded_aligned": {
+        "correct": 6,
+        "declined": 6,
+        "total": 6
+      }
+    }
+  }
+}
