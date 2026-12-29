@@ -1,0 +1,7 @@
+# Stage94 — independent fixed source-view augmentation gate (2333)
+
+Runtime c91c016ec8b575663ba53bac8a9e4cf8255dbcddfa8ef65fb87a01170051691a, CPU, fixed2333 different source from exploratory Stage87 seed2339. Actual historical initial/training sequence and final native raw16/16, W/bank/clock exact, all eight genuine teacher STOP responses EOS, all actual first events. Stage87 augmented EOS was promising, but on this source only base train-free EOS fitted within the unchanged predeclared cap (4.394≤5.468); augmented exact EOS requires6.043>5.468, joint exact delta also fails. Thus augmented W and its matched sham are intentionally not installed; no efficacy or matched sham claim on this seed.
+
+Original0/16, base actual4/16 (all four trained; heldout0/12), extra train view0/4. Exact owner restores and guard exit0. Actual56 free402 eval including teacher,360 train67 updates.
+
+Follow-on detached train-only feasibility: true multiclass margin≥.20 on actual eight train-free views, exact all eight legitimate STOP feature nullspace, no heldout fitting, same individual column caps. Feasible independent2333 with norms1.223/.823/1.460/1.304/4.462, max cap ratio .81607 and STOP dot error<4e−15. This independently reproduces that exact delta rather than true margin can overconstrain capacity; it does not demonstrate native gain. Stage95 native true joint inequality and matched norm sham initiated separately on both fixed sources.
