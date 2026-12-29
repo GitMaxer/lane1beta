@@ -261,3 +261,12 @@ mixture handles a single ambiguous action group. Matched dense,
 hard-context, persistence, actual source-readback and held-out lexical
 role-binding controls; exact observation-journal replay. Research only;
 no native wiring, trainer or main changes.
+
+## RFC-19 — adaptive compositional semantic manifolds
+
+See [RFC19.md](RFC19.md). Bounded multi-group assignment beam and
+grouped alternate trajectories, shared prefix evaluation, two-axis
+prior credit, persistence shrinkage and fast evidence-triggered veto.
+Frozen RFC18 banks and exact endpoint-journal replay; actual common
+UKC source/occurrence bridge, not native trace authority. Independent
+normal and abrupt-shock controls retain negative evidence. Opt-in only.

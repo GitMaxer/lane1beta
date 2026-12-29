@@ -7,10 +7,12 @@ on:
       - multidimensional
     paths:
       - 'experiments/relational_fiber/**'
+      - 'experiments/knowledge_core_unification/operator_routing/**'
       - '.github/workflows/zano-relational-fiber-audit.yml'
   pull_request:
     paths:
       - 'experiments/relational_fiber/**'
+      - 'experiments/knowledge_core_unification/operator_routing/**'
       - '.github/workflows/zano-relational-fiber-audit.yml'
   workflow_dispatch:
 permissions:
@@ -213,3 +215,35 @@ jobs:
           path: |
             rfc18-operators.json
             rfc18-checkpoints/*.json
+  rfc19:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0
+      - name: Current-source common core bridge
+        run: |
+          E="$PWD/experiments"
+          export PYTHONPATH="$E/knowledge_core_unification/vendored_frontier:$E/knowledge_core_unification/core:$E/relational_fiber:$E/multidimensional_knowledge/fabric:$E/multidimensional_knowledge/fabric/integrated"
+          python -P -m unittest discover -s "$E/knowledge_core_unification/operator_routing" -p 'test_*.py' -v
+      - run: python experiments/relational_fiber/routing_audit.py --out rfc19-normal.json --checkpoint-dir rfc19-normal
+      - run: python experiments/relational_fiber/routing_audit.py --shock --seeds 2221 2237 2239 --out rfc19-shock.json --checkpoint-dir rfc19-shock
+      - run: python experiments/relational_fiber/source_routing_audit.py --out rfc19-source.json --checkpoint-dir rfc19-source
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rfc19-evidence
+          path: |
+            rfc19-normal.json
+            rfc19-shock.json
+            rfc19-source.json
+            rfc19-normal/*.json
+            rfc19-shock/*.json
+            rfc19-source/*.json
