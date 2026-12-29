@@ -27,6 +27,7 @@ jobs:
       - run: python experiments/relational_fiber/role_audit.py --out rfc02-audit.json
       - run: python experiments/relational_fiber/manifold_audit.py --out rfc03-audit.json
       - run: python experiments/relational_fiber/transport_audit.py --out rfc04-audit.json
+      - run: python experiments/relational_fiber/planning_audit.py --out rfc05-audit.json
       - uses: actions/upload-artifact@v4
         with:
           name: rfc-audit
@@ -35,3 +36,4 @@ jobs:
             rfc02-audit.json
             rfc03-audit.json
             rfc04-audit.json
+            rfc05-audit.json

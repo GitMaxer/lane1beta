@@ -122,3 +122,13 @@ operator-cycle hypotheses and independent interior observation checkpoints.
 Run `transport_audit.py` along with all previous audits. Predicted destinations
 remain geometric candidates; native training, physical wiring and main are
 untouched.
+
+## RFC-05
+
+[Recurrent Geometric Path Integration & Evidence-Gated Planning](RFC05.md)
+adds bounded multi-hypothesis search, cached optimistic reverse potential,
+external observation receipts with sticky conflicts, one-action-at-a-time
+recurrent planning, optional separately budgeted availability inspections,
+and evidence-checked route engrams. Run `planning_audit.py` along with all
+previous audits. The stronger inspection interface is optional and not a
+native capability. Traversal-only planning cannot guarantee viability.
