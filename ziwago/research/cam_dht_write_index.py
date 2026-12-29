@@ -136,7 +136,7 @@ def evict_postings_if_scoped(dht,ep_id):
     return True
 
 
-def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposable=False,fingerprint_scheme="framed_v1",fingerprint_implementation="buffered"):
+def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposable=False,fingerprint_scheme="framed_v1",fingerprint_implementation="buffered",copy_implementation="deepcopy"):
     """A closed sequential copy; no callback, live write or concurrent guarantee."""
     from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
     from ziwago.organism.trainer_handoff import runtime_source_sha256
@@ -147,6 +147,7 @@ def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposab
     if (type(dht) is not SBCVSAShardedHippocampus or disposable is not True
             or mode not in ("native","indexed") or fingerprint_scheme not in FINGERPRINT_SCHEMES
             or fingerprint_implementation not in ("buffered","streamed")
+            or copy_implementation not in ("deepcopy","data_only")
             or (fingerprint_implementation=="streamed" and fingerprint_scheme!="canonical_json_v2") or _SCOPE.get() is not None
             or any(scope.get() is not None for scope in (chronology,version,block))
             or not 0<=len(dht.episodes_vsa)<=MAX_OWNER
@@ -161,7 +162,13 @@ def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposab
     if any(any(len(c)!=dht.n_blocks or any(v>=dht.block_len for v in c)
                for c in op.slots) for op in operations):
         raise ValueError("Operation geometry differs from native owner")
-    owner=deepcopy(dht)
+    copy_start=perf_counter()
+    if copy_implementation=="data_only":
+        from .cam_dht_data_clone import clone_native_dht
+        owner=clone_native_dht(dht)
+    else:
+        owner=deepcopy(dht)
+    copy_ms=(perf_counter()-copy_start)*1000
     state=dict(owner=owner,mode=mode,expected_next=owner.next_ep_id,
                allocator_checks=0,allocator_global_entries=0,evictions=0,concept_keys_reviewed=0)
     t=_SCOPE.set(state)
@@ -181,7 +188,7 @@ def closed_write_batch(dht,operations,*,mode,owner_sha256,source_sha256,disposab
         raise RuntimeError("Incomplete closed DHT batch or source mutation")
     final=owner_sha(owner,scheme=fingerprint_scheme,implementation=fingerprint_implementation)
     result={k:state[k] for k in ("allocator_checks","allocator_global_entries","evictions","concept_keys_reviewed")}
-    result.update(mode=mode,fingerprint_scheme=fingerprint_scheme,fingerprint_implementation=fingerprint_implementation,initial_sha256=owner_sha256,final_sha256=final,
+    result.update(mode=mode,fingerprint_scheme=fingerprint_scheme,fingerprint_implementation=fingerprint_implementation,copy_implementation=copy_implementation,copy_ms=copy_ms,initial_sha256=owner_sha256,final_sha256=final,
         native_write_ids=ids,initial_links=initial_links,final_links=links,
         kernel_ms=kernel_ms,total_ms=(perf_counter()-start)*1000)
     return owner,result
