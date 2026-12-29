@@ -54,6 +54,8 @@ def auto_begin_if_scoped(owner,ec_in,learn):
         or owner.tick_n!=s["start"]+len(s["rows"]) or len(s["rows"])>=len(s["schedule"])
         or data_sha256(ec_in.detach().flatten())!=s["schedule"][len(s["rows"])]):
         raise ValueError("Actual native input and reset must match local writer plan")
+    from .cam_ca3_dose import preflight as dose_preflight
+    dose_preflight(owner)
     s["pending"]=dict(tick=owner.tick_n+1,before_count=owner.n_stored,input_sha256=s["schedule"][len(s["rows"])],
          pre_auto_sha256=data_sha256(owner.w_ca3),pre_seq_sha256=data_sha256(owner.w_ca3_seq),pre_assoc_sha256=data_sha256(owner.w_ca3_assoc))
     return s
@@ -97,9 +99,12 @@ def auto_delta_if_scoped(owner,xi,native_delta):
     information_delta = information_delta_if_scoped(owner, xi, delta)
     if information_delta is not None:
         delta = information_delta
+    from .cam_ca3_dose import delta_if_scoped as dose_delta_if_scoped
+    dose_delta=dose_delta_if_scoped(owner,xi,delta)
+    if dose_delta is not None:delta=dose_delta
     p.update(code_sha256=data_sha256(xi),writer_code=xi.int().tolist(),decayed_auto_sha256=data_sha256(owner.w_ca3),
              delta_sha256=data_sha256(delta),delta_norm=float(delta.norm()))
-    return native_delta if s["policy"].mode=="native" and subspace_delta is None else delta
+    return native_delta if s["policy"].mode=="native" and subspace_delta is None and dose_delta is None else delta
 
 def auto_finish_if_scoped(owner,s):
     if s is None:return

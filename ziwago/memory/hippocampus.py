@@ -464,8 +464,11 @@ class Hippocampus:
         p = ca3.mean(0) if ca3.dim() == 2 else ca3
         dw = (torch.outer(xi, xi) / max(1, c.n_ca3))
         dw.fill_diagonal_(0.0)
-        if self.n_stored >= self.capacity:
-            self.w_ca3.mul_(self.capacity / (self.capacity + 1.0))
+        from ziwago.research.cam_ca3_dose import prepare_if_scoped
+        native_decay = self.capacity / (self.capacity + 1.0) if self.n_stored >= self.capacity else 1.0
+        write_decay = prepare_if_scoped(self, xi, native_decay)
+        if self.n_stored >= self.capacity and write_decay != 1.0:
+            self.w_ca3.mul_(write_decay)
         from ziwago.research.cam_ca3_auto_writer import auto_delta_if_scoped
         dw = auto_delta_if_scoped(self, xi, dw)
         self.w_ca3 += dw
