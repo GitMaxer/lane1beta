@@ -24,7 +24,7 @@ def checker(f,t,mode,*,portable=False):
     if mode=="projector_native":return training_audit(f,t,mode,portable=portable)
     W=torch.tensor(f["initial_projector"],dtype=torch.float32)
     rows=t["physical"];p=f["pilot"]["physical"];v=f["vocab"];eos=v.index(f["eos_id"])
-    guarded=mode=="projector_deferred_guard";eps=2e-5 if portable else TOL
+    guarded=mode in ("projector_deferred_guard","projector_deferred_virtual_guard");eps=2e-5 if portable else TOL
     assert len(rows)==len(p)==80 and t["ticks"]==f["pilot"]["ticks"]
     assert len(t["chronology"])==len(t["queries"])==40
     history=[];actual_hash=data_sha256(W);exact=True;events=[];indices=[]

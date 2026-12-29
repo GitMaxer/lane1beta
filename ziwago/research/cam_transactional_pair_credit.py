@@ -182,7 +182,8 @@ def finish_event(s, loop, row, update):
             torch.tensor(d["error"],dtype=W.dtype),d["requested_gain"],loop.token_to_col[r["target_token_id"]]))
         indices.append(r["index"])
     history=s.setdefault("terminal_history",[])
-    guarded=s["mode"]=="projector_deferred_guard"
+    from .cam_pair_feedback import GUARDED_MODE
+    guarded=s["mode"] in ("projector_deferred_guard",GUARDED_MODE)
     candidate,receipt=joint_step(W,events,eos=eos,history=[(v,f) for _,v,f in history],guarded=guarded)
     W.copy_(candidate)
     margin=receipt["current_eos_after"]

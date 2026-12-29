@@ -37,7 +37,7 @@ def feedback_audit(f,t,mode,*,portable=False):
             else:
                 selected=start.clone()
                 if events:
-                    xx,ee,gg=events[0]
+                    xx,ee,gg,_=events[0]
                     selected.add_(torch.outer(xx,ee),alpha=gg)
                 assert actual_hash==start_hash
                 if not portable:assert data_sha256(selected)==receipt["feedback_sha256"]
@@ -54,7 +54,7 @@ def feedback_audit(f,t,mode,*,portable=False):
                 changed+=int(delta>0.);norm+=delta
                 if not events:assert delta==0.
             else:assert delta==0.
-            events.append((x,e,g))
+            events.append((x,e,g,f["vocab"].index(r["target_token_id"])))
             if immediate:
                 W.add_(torch.outer(x,e),alpha=g)
                 actual_hash=d["after_sha256"]
@@ -66,7 +66,18 @@ def feedback_audit(f,t,mode,*,portable=False):
             if not immediate:
                 q=r["projector_transaction"]
                 D=torch.zeros_like(W,dtype=torch.float64)
-                for x,e,g in events:D+=(x[:,None]*e[None,:]).double()*g
+                for x,e,g,_ in events:D+=(x[:,None]*e[None,:]).double()*g
+                if q["projection_coefficients"]:
+                    eos=f["vocab"].index(f["eos_id"])
+                    normals=[]
+                    if events and events[0][3]!=eos:
+                        x,_,_,y=events[0];normals.append((x,y,eos))
+                    if events and events[-1][3]==eos:
+                        x=events[-1][0];z=x@W
+                        rival=max((c for c in range(len(z)) if c!=eos),key=lambda c:float(z[c]))
+                        normals.append((x,eos,rival))
+                    for a,(x,y,c) in zip(q["projection_coefficients"],normals*12,strict=True):
+                        D[:,y]+=a*x.double();D[:,c]-=a*x.double()
                 W.add_(D.float(),alpha=q["scale"])
                 actual_hash=q["after_sha256"]
                 if not portable:assert data_sha256(W)==actual_hash

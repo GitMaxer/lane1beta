@@ -9,6 +9,8 @@ from __future__ import annotations
 import torch
 
 MODES=("projector_feedback_pair_start","projector_deferred_virtual_feedback")
+GUARDED_MODE="projector_deferred_virtual_guard"
+ALL_MODES=MODES+(GUARDED_MODE,)
 
 
 def begin(s,loop,row):
@@ -40,7 +42,7 @@ def feedback(s,loop,row,error):
         selected=W
     elif s["mode"]==MODES[0]:
         selected=start
-    elif s["mode"]==MODES[1]:
+    elif s["mode"] in (MODES[1],GUARDED_MODE):
         if not torch.equal(W,start):
             raise RuntimeError("Deferred forward W changed before terminal feedback")
         selected=start.clone()
