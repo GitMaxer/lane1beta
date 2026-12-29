@@ -112,3 +112,13 @@ audit is `role_audit.py`; the original RFC-01 audit remains a regression gate.
 charts, low-rank metric interpolation, independent confidence and novelty
 gates, reversible access/energy modulation, and replay-protected local
 metric revisions. Run `manifold_audit.py` in addition to RFC-01/02.
+
+## RFC-04
+
+[Noncommutative Relational Geometry](RFC04.md) adds evidence-fitted low-rank
+directed operators, norm-bounded reversible/dissipative mode selection,
+RFC-03 metric frame transport, ordered reusable path compilation,
+operator-cycle hypotheses and independent interior observation checkpoints.
+Run `transport_audit.py` along with all previous audits. Predicted destinations
+remain geometric candidates; native training, physical wiring and main are
+untouched.
