@@ -20,6 +20,11 @@ from tools.probes.audit_successor import check_free, require, source_digest, sum
 
 REPORT = ROOT / "reports/research/episodic_memory"
 BASE = "2b3864f6c5345a30f0cfc9c314da5e4a847b67d9"
+PUBLISHED = {
+    71: "639f4b8711d5a840c6e925055223e463416845b4de872495cdda0116f24d4092",
+    83: "e2e94df1235f4a23f8040e30768edaab92823d752f3df77d75337e448213387d",
+}
+ORIGINAL_DRIVER = "7418767c508ecdbcde0528f16cf859b0e951da9cea3fcd7fb47da4a0a02bb14a"
 ORDERS = {71:"efc3cf7c6efaf7da1719825ee2ba09a242e4c48564faf9308565580d4599e06d",
           83:"b267c0c78073ef6248eb2af3c874084e878a2917152f3b58edeb028296142f30"}
 INPUTS = {71:"9ca555a81daeb4bc4d208fe8d29bf972a648dd1eddd98a205b7ae65b330b3aeb",
@@ -53,8 +58,8 @@ def check_config(cfg, archived):
     files = archived["source"]["files"].copy()
     for name in ("episode_ab.py","stream_order.py"):
         files["tools/probes/"+name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-    require(files == cfg["source"]["files"] and cfg["source"]["runtime_source_sha256"]
-            == source_digest(), "Live source drift")
+    historical = {**files, "tools/probes/episode_ab.py": ORIGINAL_DRIVER}
+    require(cfg["source"]["files"] in (files, historical), "Live source drift")
     require(all(sha256((ROOT/p).read_bytes()).hexdigest()==v for p,v in files.items()),
             "Generator source changed")
     expected = [c for c in archived["cases"] if c["family"] in {"negative","idiom","unseen","foil"}]
@@ -83,10 +88,12 @@ def assignment(rows, ids):
     return best[-1][1]
 
 
-def verify_plan(trial, rows):
+def verify_plan(trial, rows, *, at=114, cutoff=114, revise=None):
     """The synthetic context vocabulary is known only to the auditor and probe."""
     batch, = trial["batches"]
-    require(batch["at"] == batch["cutoff"] == 114 and not batch["retained"], "Window drift")
+    require(batch["at"] == at and batch["cutoff"] == cutoff, "Window drift")
+    if revise is None:
+        revise = trial["stage"].endswith("/B")
     temporal, places = defaultdict(list), defaultdict(list)
     for i,r in rows.items():
         if r["status"] != "stored":
@@ -123,7 +130,7 @@ def verify_plan(trial, rows):
         it = iter(range(len(track)))
         for i in it:
             a,b = track[i]
-            if trial["stage"].endswith("/B") and i+1<len(track):
+            if revise and i+1<len(track):
                 c,d = track[i+1]
                 votes = [predict(a),predict(c)]
                 if (max(abs(a-d),abs(c-b))<=16 and any(votes) and
@@ -157,13 +164,13 @@ def verify_plan(trial, rows):
         scenes.append(dict(kind="context",slot=ids[0],pairs=pairs,
                            status="accepted" if pairs else "unresolved"))
     require(batch["episodes"]==scenes, "Invalid event boundary or context")
-    edges = [p for s in scenes if s["status"]=="accepted" for p in s["pairs"]]
+    edges = [p for s in scenes if s["status"]=="accepted" for p in s["pairs"] if min(p)<=cutoff]
     require(sorted(edges,key=max) == [[w["claim"],w["fact"]] for w in batch["writes"]],
             "Incorrect consolidation")
     used = [i for pair in edges for i in pair]
-    require(len(used)==len(set(used)) and batch["discarded"]==
-            [i for i,r in rows.items() if r["status"]=="stored" and i not in used],
-            "Unaccounted or reused event")
+    unused = [i for i,r in rows.items() if r["status"]=="stored" and i not in used]
+    require(len(used)==len(set(used)) and batch["discarded"]==[i for i in unused if i<=cutoff]
+            and batch["retained"]==[i for i in unused if i>cutoff], "Unaccounted or reused event")
     return [(e["claim"],e["fact"],e) for e in batch["writes"]]
 
 
@@ -362,6 +369,48 @@ def scene_chart(seed, trials, truth):
     return "\n".join(svg + ["</svg>", ""])
 
 
+def check_rollouts(cfg, events, end, stages, cases, before, by_name, active, *,
+                   reader=None, vec=None, identical=("original/B","place/B")):
+    """Same audit of native readout and rollback for both acquisition protocols."""
+    ticks,checks,answers,metrics = 0,0,[],{}
+    records = iter(events)
+
+    def take(kind,stage):
+        e = next(records,None)
+        require(e and (e["kind"],e["stage"])==(kind,stage),"Stage coverage")
+        return e
+
+    for stage in stages:
+        freeze = take("freeze",stage)
+        require(all(freeze[k]==by_name[stage][k] for k in ("memory","memory_sha"))
+                and (freeze["state"]==cfg["fixed"])==(freeze["memory"] is None),"State mismatch")
+        rows = []
+        for k,c in cases.items():
+            r = take("free",stage)["row"]
+            require(r["case_id"]==k,"Question order")
+            check_free(r,c,cfg,"induced",cfg["eos"])
+            compare(before[k],r)
+            if stage in identical:
+                require(r==before[k],"Original response changed")
+            if reader is not None:
+                require(reader.decode_tokens(r["surface_ids"]).strip()==r["observed_output"],
+                        "Surface drift")
+            checks += check_read(r,c,active[stage],vec)
+            ticks += r["physical_ticks"]
+            rows.append(r)
+            answers.append([stage,k,c["family"],c["prompt"],c["color"],r["observed_output"],
+                            json.dumps(r["decision_ids"]),r["finish_reason"],r["exact_eos"],
+                            c["gap"]+1,r["successor_trace"]["selected_lag"],r["physical_ticks"]])
+        restore = take("restore",stage)
+        require(restore["state"]==freeze["state"] and restore["cleared"]==cfg["fixed"]
+                and restore["projector"]==cfg["projector"] and restore["ticks"]==ticks,
+                "Restoration or tick drift")
+        metrics[stage] = summarize(rows)
+        metrics[stage]["by_family"] = dict(Counter(r["family"] for r in rows if r["exact_eos"]))
+    require(next(records,None) is None and ticks==end["ticks"]<=cfg["max_ticks"], "Budget or tail drift")
+    return ticks, checks, answers, metrics
+
+
 def audit(directory, assets=None):
     raw = (directory/"trace.jsonl").read_bytes()
     learned = (directory/"learning.jsonl").read_bytes()
@@ -397,42 +446,15 @@ def audit(directory, assets=None):
     for condition in VARIANTS[4:]:
         require(by_name[condition+"/A"]["memory"] == by_name["random/A"]["memory"],
                 "Location control mismatch")
-    ticks,checks,answers,metrics = 0,0,[],{}
-    records = iter(events)
-
-    def take(kind,stage):
-        e = next(records,None)
-        require(e and (e["kind"],e["stage"])==(kind,stage),"Stage coverage")
-        return e
-
-    for stage in ROLL:
-        freeze = take("freeze",stage)
-        require(all(freeze[k]==by_name[stage][k] for k in ("memory","memory_sha"))
-                and (freeze["state"]==cfg["fixed"])==(freeze["memory"] is None),"State mismatch")
-        rows = []
-        for k,c in cases.items():
-            r = take("free",stage)["row"]
-            require(r["case_id"]==k,"Question order")
-            check_free(r,c,cfg,"induced",cfg["eos"])
-            compare(before[k],r)
-            if stage in ("original/B","place/B"):
-                require(r==before[k],"Original response changed")
-            if assets:
-                require(reader.decode_tokens(r["surface_ids"]).strip()==r["observed_output"],
-                        "Surface drift")
-            checks += check_read(r,c,active[stage],vec)
-            ticks += r["physical_ticks"]
-            rows.append(r)
-            answers.append([stage,k,c["family"],c["prompt"],c["color"],r["observed_output"],
-                            json.dumps(r["decision_ids"]),r["finish_reason"],r["exact_eos"],
-                            c["gap"]+1,r["successor_trace"]["selected_lag"],r["physical_ticks"]])
-        restore = take("restore",stage)
-        require(restore["state"]==freeze["state"] and restore["cleared"]==cfg["fixed"]
-                and restore["projector"]==cfg["projector"] and restore["ticks"]==ticks,
-                "Restoration or tick drift")
-        metrics[stage] = summarize(rows)
-        metrics[stage]["by_family"] = dict(Counter(r["family"] for r in rows if r["exact_eos"]))
-    require(next(records,None) is None and ticks==end["ticks"]<=cfg["max_ticks"], "Budget or tail drift")
+    ticks,checks,answers,metrics = check_rollouts(
+        cfg, events, end, ROLL, cases, before, by_name, active,
+        reader=reader if assets else None, vec=vec)
+    # The unmodified published transcript predates the shared native harness.
+    # Any other transcript must match the complete current source.
+    require(sha256(raw).hexdigest() == PUBLISHED[seed] or (
+        cfg["source"]["runtime_source_sha256"] == source_digest() and
+        all(sha256((ROOT/p).read_bytes()).hexdigest() == h
+            for p,h in cfg["source"]["files"].items())), "Live source drift")
     summary = dict(seed=seed, trace_sha256=sha256(raw).hexdigest(), learning_sha256=cfg["learning_sha"],
                    previous=old.PUBLISHED[seed], links=stats, metrics=metrics, answers=len(answers),
                    ticks=ticks, signed_checks=checks, restored=end["restored"], projector=cfg["projector"])

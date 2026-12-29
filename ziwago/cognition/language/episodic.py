@@ -217,12 +217,12 @@ class Session:
     visits: list[Visit] = field(default_factory=list)
     batches: list[dict] = field(default_factory=list)
 
-    def close_unit(self, core, delimiter, memory):
+    def read_unit(self, core, delimiter):
         text = self.partial.strip()
         overflow = self.overflow
         self.partial, self.overflow = "", False
         if not text and not overflow:
-            return memory, None
+            return None
         self.clock += 1
         event = dict(at=self.clock)
         if overflow or delimiter == "?":
@@ -236,7 +236,11 @@ class Session:
                 head,span,axis = obs
                 self.visits.append(Visit(self.clock,head,tuple(span),axis,context))
                 event.update(status="stored", head=head, span=span, context=sorted(context))
-        if self.clock >= CAPACITY and (self.clock-CAPACITY) % (CAPACITY-OVERLAP) == 0:
+        return event
+
+    def close_unit(self, core, delimiter, memory):
+        event = self.read_unit(core, delimiter)
+        if event and self.clock >= CAPACITY and (self.clock-CAPACITY) % (CAPACITY-OVERLAP) == 0:
             memory = self.consolidate(memory,self.clock-OVERLAP)
         return memory, event
 
@@ -264,7 +268,7 @@ def observe_episodic_stream(core, chunk, *, final=False, revise=True):
     if not isinstance(chunk,str) or type(final) is not bool or type(revise) is not bool:
         raise TypeError("Expected text and boolean flags")
     live = getattr(core,"external_operator_stream",None)
-    if live is not None and (not isinstance(live,Session) or live.revise != revise):
+    if live is not None and (type(live) is not Session or live.revise != revise):
         raise ValueError("Finish the current stream before switching modes")
     session = replace(live, visits=live.visits.copy(), batches=[]) if live else Session(revise)
     before = getattr(core,"operator_memory",None)

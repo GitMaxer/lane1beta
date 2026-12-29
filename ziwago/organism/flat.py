@@ -4878,6 +4878,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         from ziwago.cognition.language.operator_stream import observe_stream
         return observe_stream(self, chunk, final=final, max_delay=max_delay)
 
+    def observe_predictive_stream(self, chunk: str, *, final: bool = False) -> dict:
+        """Resolve unordered statements by consensus over competing predictions."""
+        from ziwago.cognition.language.predictive import observe_predictive_stream
+        return observe_predictive_stream(self, chunk, final=final)
+
     def observe_episodic_stream(self, chunk: str, *, final: bool = False,
                                  revise: bool = True) -> dict:
         """Infer scene membership before committing operator learning."""

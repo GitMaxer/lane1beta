@@ -43,11 +43,12 @@ def validated_index(state):
     return rows
 
 
-def _update(state, span, agreement):
+def _update(state, span, agreement, *, whole_only=False):
     """One local prediction error per distinct fragment per observation."""
     rows = validated_index(state)
     changes = []
-    for size in range(1, MAX_SPAN+1):
+    sizes = (len(span),) if whole_only else range(1, MAX_SPAN+1)
+    for size in sizes:
         keys = (tuple(span[i:i+size]) for i in range(len(span)-size+1))
         for key in dict.fromkeys(keys):
             n, previous = rows.pop(key, (0, 0.))

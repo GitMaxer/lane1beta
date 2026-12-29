@@ -117,14 +117,17 @@ def source():
 
 
 @torch.no_grad()
-def run(core, seed, out, assets):
+def run(core, seed, out, assets, *, protocol=None):
+    """Use one native decoder and the same rollback checks across acquisition protocols."""
+    if protocol is None:
+        protocol = sys.modules[__name__]
     started = time.monotonic()
-    files = source()
+    files = protocol.source()
     panel,meta,training,heads = stream.build_panel(core)
     cases = [c for c in panel if c.family in FAMILIES]
     if len(cases) != 16:
         raise ValueError("Panel coverage")
-    for _,_,sentences in inputs(seed):
+    for _,_,sentences in protocol.inputs(seed):
         for sentence in sentences:
             core.encode_text(sentence[:-1])
     ids = tuple(range(native.VOCAB_SIZE))
@@ -149,10 +152,10 @@ def run(core, seed, out, assets):
         loop.w_projector.copy_(w)
         fixed = native.digest(core)
         path = Path(out.name).with_name("learning.jsonl")
-        banks = acquire(core,seed,path)
+        banks = protocol.acquire(core,seed,path)
         if native.digest(core) != fixed:
             raise RuntimeError("Training changed unrelated state")
-        legacy.write_line(out, kind="config", learning_sha=legacy.sha(path), base=BASE, seed=seed, source=files, assets=assets,
+        legacy.write_line(out, kind="config", learning_sha=legacy.sha(path), base=protocol.BASE, seed=seed, source=files, assets=assets,
                           versions=dict(python=platform.python_version(), torch=torch.__version__,
                                         numpy=np.__version__, platform=sys.platform),
                           shape=legacy.SHAPE, vocab=len(ids), eos=core.eos_token_id,
@@ -166,7 +169,7 @@ def run(core, seed, out, assets):
                                       cycle=prev.MIN_CYCLE, key=prev.MIN_KEY, lag=prior.MAX_LAG,
                                       energy=prior.MIN_ENERGY, drive=MIN_DRIVE, degree=4),
                           cases=[dict(**asdict(c), **meta[c.key]) for c in cases])
-        for stage in ROLL:
+        for stage in protocol.ROLL:
             selected = cases
             memory = banks[stage]
             if memory is not None:
@@ -201,13 +204,13 @@ def run(core, seed, out, assets):
         if hasattr(core, "operator_memory"):
             del core.operator_memory
     restored = native.digest(core)
-    if restored != initial or source() != files:
+    if restored != initial or protocol.source() != files:
         raise RuntimeError("Rollback failed or source changed")
     legacy.write_line(out, kind="end", ticks=ticks, restored=restored, release_permitted=False,
                       swr_skipped_reason="read_only_free_generation_no_sleep_requested")
 
 
-def main():
+def main(protocol=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
@@ -226,7 +229,7 @@ def main():
         speech_representation="coincidence", collect_telemetry=False)
     try:
         with (args.out / "trace.jsonl").open("x", encoding="utf-8") as out:
-            run(core, args.seed, out, assets)
+            run(core, args.seed, out, assets, protocol=protocol)
     finally:
         core.close()
     print("trace.jsonl", legacy.sha(args.out / "trace.jsonl"))
