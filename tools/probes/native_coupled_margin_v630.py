@@ -23,7 +23,8 @@ from tools.probes.deep_research.native_coupled_margin_projector import scoped_co
 from tools.probes.deep_research.native_event_recovery import weight_pins,idle_tick
 from tools.probes.deep_research.native_event_admission import choose_idle_dose,scout_first_event
 
-def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False):
+def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,save,archive_base,fresh,blends,slab=False,role_switch=None,crossover_only=False,refusal_sets=None,crossover_variant="guarded",retain_b4=False,retention_order_test=False,preview_mode="full"):
+    if retention_order_test and not retain_b4:raise ValueError("ordering requires B4 retention")
     if retain_b4 and (not crossover_only or not slab or crossover_variant!="scoped" or role_switch is None):
         raise ValueError("B4 retention experiment requires isolated slab scope crossover")
     learn(False)
@@ -52,7 +53,8 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     Bpairs=[pair("IUPAC:replay",f.prompt,f.answer) for f in Bfacts]
     Apairs=[pair("IUPAC:replay",f.prompt,f.answer) for _,f in canonical]
     Upairs=[pair("research:refusal_input_lesson",p,REFUSAL) for p in u_train]
-    mixed=Upairs+[p for ab in zip(Apairs,Bpairs,strict=True) for p in ab]
+    ab_mixed=[p for ab in zip(Apairs,Bpairs,strict=True) for p in ab]
+    mixed=Upairs+ab_mixed
     def restore_storage():
         core.load_runtime_state(snapshot,remove_missing_attributes=True)
         if digest(core)!=anchor or data_sha256(snapshot)!=pin or memory_pin(core)!=mem or weight_pins(core)!=weights:
@@ -73,7 +75,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
     state["coupled_protocol"]=dict(anchor=anchor,source_pin=mem,weight_pins=weights,prompts=prompts,
         selected_dose=selected,candidates=candidates,search_physical_ticks=sum(v["physical_ticks"] for v in candidates.values()),
         target_used_for_choice=False,heldout_used_for_choice=False,actual_training_visits=[len(Bpairs)]*4+[len(mixed)],
-        fresh_source_inventory=fresh,blends=blends,source_radius_cap=1.25,reference="exact_wide_score")
+        fresh_source_inventory=fresh,blends=blends,source_radius_cap=1.25,reference="exact_wide_score",preview_mode=preview_mode)
     state["coupled_arms"]={};save()
     if selected is None:
         state["coupled_protocol"]["status"]="held_no_event_admission";restore_storage()
@@ -164,7 +166,7 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             x=wide if Z is None else torch.cat([wide,Z],dim=0)
             y=yt if zy is None else torch.cat([yt,zy],dim=0)
             return scoped_coupled_projector(loop,core.eos_token_id,features=x,targets=y,reference_features=wide,
-                source_norms=norms,summary=summary,blend=blend,direction_policy="slab" if name=="slab_1" else "raw")
+                source_norms=norms,summary=summary,blend=blend,direction_policy="slab" if name=="slab_1" else "raw",preview_mode=preview_mode)
         bsum={};waves=[]
         with scope(bsum) as rec:
             for _ in range(4):waves.append(wave(Bpairs))
@@ -202,6 +204,20 @@ def protocol(*,core,ids,train_A,Bfacts,Aheld,Bheld,learn,evaluate,cache,state,sa
             save()
         if Z is None:
             row["status"]="held_no_dynamic_rows"
+        elif retention_order_test:
+            row["B4_retention_protocol"]["ordering_test"]=True
+            for order,lessons in (("U_first",mixed),("U_last",ab_mixed+Upairs)):
+                restore_B4();ss={}
+                with scope(ss,torch.cat([Z,ZB]),torch.cat([zy,zyB])) as rec:
+                    r=wave(lessons);rr=list(rec)
+                name2="mixed_"+order
+                row[name2]=dict(result=evaluate_all(),replay=[r],local_receipts=rr,certificate=ss,
+                    audit=audit(rr,W4),original_floor=floor_audit(),
+                    original_score_drift=full_score_drift(wide,loop.w_projector,W0),
+                    final_W_sha256=data_sha256(loop.w_projector),B4_source_floor=source_B_floor_audit(require=True))
+                row[name2]["role_crossover"]=role_crossover(row[name2]["result"])
+                restore_B4();row[name2]["B4_anchor_restored"]=True;save()
+            row["status"]="complete"
         else:
             with scope(summary,Z,zy) as rec:
                 r=wave(mixed);rr=list(rec)

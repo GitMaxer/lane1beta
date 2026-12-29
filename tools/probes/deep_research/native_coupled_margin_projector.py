@@ -43,7 +43,7 @@ def matched_direction(read,q,blend=1.):
 
 @torch.no_grad()
 def coupled_local_delta(weights,read,scores,target,eos,*,gain,anchor_norms,guard,q,
-                        cap=1.25,content_margin=.1,stop_margin=.1,blend=1.,direction_policy="raw",guard_q=None):
+                        cap=1.25,content_margin=.1,stop_margin=.1,blend=1.,direction_policy="raw",guard_q=None,preview_mode="full"):
     if (weights.ndim!=2 or tuple(weights.shape)!=(len(read),len(scores))
             or type(target) is not int or type(eos) is not int or not 0<=target<len(scores)
             or not 0<=eos<len(scores) or not 0<gain<=2.5 or not 1<=cap<=2
@@ -93,7 +93,7 @@ def coupled_local_delta(weights,read,scores,target,eos,*,gain,anchor_norms,guard
             ref_norm=float(ref.norm())
             ref=ref*(math.sqrt(budget)/ref_norm) if ref_norm>1e-12 else torch.zeros_like(ref)
             d,selection=select_slab_candidate(guard,weights,x,s,target,eos,coefs,d,ref,radii,
-                        content_margin=content_margin,stop_margin=stop_margin,budget_sq=budget)
+                        content_margin=content_margin,stop_margin=stop_margin,budget_sq=budget,preview_mode=preview_mode)
             actual=float(d.square().sum())
             if actual>budget+1e-8*max(1.,budget):
                 raise RuntimeError("slab selected outside reference displacement budget")
@@ -138,7 +138,7 @@ def coupled_local_delta(weights,read,scores,target,eos,*,gain,anchor_norms,guard
 
 @contextmanager
 def scoped_coupled_projector(loop,eos_token_id,*,features,targets,reference_features=None,
-                             source_norms,summary,cap=1.25,blend=1.,content_margin=.1,stop_margin=.1,direction_policy="raw"):
+                             source_norms,summary,cap=1.25,blend=1.,content_margin=.1,stop_margin=.1,direction_policy="raw",preview_mode="full"):
     """Own only the native _update_projector call for actual/latest predictions."""
     if eos_token_id not in loop.token_to_col or len(loop.token_ids)!=len(loop.token_to_col):
         raise ValueError("registered full vocabulary required")
@@ -181,7 +181,7 @@ def scoped_coupled_projector(loop,eos_token_id,*,features,targets,reference_feat
         active["call_count"]+=1
         r=coupled_local_delta(w,features,active["scores"],active["target"],eos,gain=float(gain),
                   anchor_norms=norms,guard=guard,q=q,cap=cap,blend=blend,
-                  content_margin=content_margin,stop_margin=stop_margin,direction_policy=direction_policy,guard_q=guard_q)
+                  content_margin=content_margin,stop_margin=stop_margin,direction_policy=direction_policy,guard_q=guard_q,preview_mode=preview_mode)
         active["local"]=r
         return r["requested_delta_norm"],r["actual_delta_norm"]
     sl.SpikingLanguageLoop.learn=learn;sl._update_projector=update
