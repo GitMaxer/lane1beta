@@ -12,6 +12,9 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
+      transfer:
+        type: boolean
+        default: false
       echo:
         type: boolean
         default: false
@@ -25,7 +28,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        seed: [1885, 1886, 1887, 1888]
+        seed: ${{ fromJSON(inputs.transfer && '[1889,1890,1891,1892]' || '[1885,1886,1887,1888]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 74
     env:
@@ -64,6 +67,9 @@ jobs:
       - name: Late ablation contracts
         if: inputs.echo
         run: python -m pytest -q tests/test_frontier_echo.py
+      - name: New cohort contracts
+        if: inputs.transfer
+        run: python -m pytest -q tests/test_frontier_transfer.py
       - name: Prepare isolated resource guard
         run: |
           mkdir -p frontier0333-evidence
@@ -104,6 +110,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: frontier0333-${{ matrix.seed }}-${{ inputs.echo && 'echo' || 'native' }}-evidence
+          name: frontier0333-${{ matrix.seed }}-${{ inputs.transfer && 'transfer' || inputs.echo && 'echo' || 'native' }}-evidence
           path: frontier0333-evidence/
           if-no-files-found: warn

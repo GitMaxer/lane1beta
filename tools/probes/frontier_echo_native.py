@@ -14,6 +14,7 @@ from tools.probes.frontier_bidirectional_native import (
     PIN, emit, gap, lexicon, observation, scores)
 from tools.probes.frontier_bidirectional_panel import PHASES, SEEDS, WORDS, lexical, panel, schedule
 from tools.probes.frontier_echo import ARMS, intervene
+from tools.probes.frontier_transfer import COHORTS, transfer
 from tools.probes.frontier_geometry_contract import distance
 from tools.probes.frontier_geometry_native import (
     Flat, ExternalEvaluationBackupCache, STAGES, capture, case, hook, pair,
@@ -58,7 +59,7 @@ def run(root, seed):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-    emit("start", study="echo", seed=seed, pin=PIN, source=identity, arms=ARMS,
+    emit("start", study="transfer" if seed in COHORTS else "echo", seed=seed, pin=PIN, source=identity, arms=ARMS,
          vocab=50257, shape=[4, 256])
     core = Flat(root=root, workers=1, cpu_threads=1, seed=seed, cortical_shape=(4, 256),
                 speech_representation="coincidence", collect_telemetry=False)
@@ -73,11 +74,14 @@ def run(root, seed):
         emit("labels", mapping=labels)
         phase, words = "small", PHASES["small"]
         trials = list(panel(phase))
+        if seed in COHORTS:
+            words, trials = transfer(seed)
+        mapping = dict(zip(PHASES[phase], words, strict=True))
         cases = {t.key: case(core, t.key, t.prompt, t.target) for t in trials}
         require(len({tuple(core.encode_text(c.prompt)) for c in cases.values()}) == len(trials),
                 "duplicate tokenized prompt")
         for wave in range(1, 4):
-            seq = [pair(core, tests[w, v]) for w, v in schedule(phase, wave)]
+            seq = [pair(core, tests[mapping[w], v]) for w, v in schedule(phase, wave)]
             tick = int(core.chemistry.tick)
             r = train_wave(core, seq, wave)
             emit("train", phase=phase, wave=wave, presentations=len(seq),
@@ -122,6 +126,6 @@ def run(root, seed):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--assets", type=Path, required=True)
-    cli.add_argument("--seed", type=int, choices=SEEDS, required=True)
+    cli.add_argument("--seed", type=int, choices=SEEDS+tuple(COHORTS), required=True)
     args = cli.parse_args()
     run(args.assets, args.seed)
