@@ -16,9 +16,9 @@ import numpy as np
 _SCOPE=ContextVar("cam_dht_batch_similarity",default=None)
 MODES=("native","query_local","compiled")
 PPR_MODES=("ppr_cache","compiled_both")
-CSR_MODES=("csr","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify")
+CSR_MODES=("csr","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify","csr_mixed_both","csr_mixed_verify")
 _ALL_MODES=MODES+PPR_MODES+CSR_MODES
-_VECTOR_MODES=("query_local","compiled","compiled_both","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify")
+_VECTOR_MODES=("query_local","compiled","compiled_both","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify","csr_mixed_both","csr_mixed_verify")
 MIN_BATCH=32
 
 
@@ -85,7 +85,7 @@ def score_actual_candidates(dht,query,entries,*,sparse_activity,similarity_fn):
         s["scalar_fallback_rows"]+=len(codes)
         return [similarity_fn(query,c,sparse_activity=sparse_activity) for c in codes]
     if len(codes)<MIN_BATCH or not _canonical(query,n,bl):return scalar()
-    if s["mode"] in ("compiled","compiled_both","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify"):
+    if s["mode"] in ("compiled","compiled_both","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify","csr_mixed_both","csr_mixed_verify"):
         matrix,ids=s["compiled"];indices=[]
         for code in codes:
             found=ids.get(id(code))
@@ -133,12 +133,13 @@ def csr_propagate_if_scoped(dht,p0,alpha,n_iters,allowed,temporal,*,kind):
         raise ValueError("Closed native CSR cannot mix eligibility or temporal policy")
     from .cam_dht_csr_ppr import propagate,scalar_reference,witness_hash
     g=s["csr"][kind]
-    strategy="first_scatter" if s["mode"] in ("csr_scatter_both","csr_scatter_verify") else "first_sort"
+    strategy="first_scatter" if (s["mode"] in ("csr_scatter_both","csr_scatter_verify")
+        or (s["mode"] in ("csr_mixed_both","csr_mixed_verify") and kind=="episode")) else "first_sort"
     start=perf_counter()
     result=propagate(g,p0,alpha,n_iters,prune=(kind=="episode"),strategy=strategy)
     s["csr_propagation_ms"]+=(perf_counter()-start)*1000
     s["csr_"+kind+"_calls"]+=1;s["csr_"+kind+"_edges"]+=result[2]
-    if s["mode"] in ("csr_verify","csr_scatter_verify"):
+    if s["mode"] in ("csr_verify","csr_scatter_verify","csr_mixed_verify"):
         reference=scalar_reference(g,p0,alpha,n_iters,prune=(kind=="episode"))
         actual_hash=witness_hash(result);reference_hash=witness_hash(reference)
         if actual_hash!=reference_hash:raise RuntimeError("Raw ordered CSR recurrence diverged from native scalar")
@@ -169,7 +170,7 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
     if mode in (*PPR_MODES,*CSR_MODES) and (len(dht.ppr_adj)>32768 or len(dht.concept_adj)>32768
             or sum(map(len,dht.ppr_adj.values()))+sum(map(len,dht.concept_adj.values()))>1_000_000):
         raise ValueError("Bounded same-snapshot native PPR cache")
-    begin=perf_counter();compiled=_compile(dht) if mode in ("compiled","compiled_both","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify") else None
+    begin=perf_counter();compiled=_compile(dht) if mode in ("compiled","compiled_both","csr_both","csr_verify","csr_scatter_both","csr_scatter_verify","csr_mixed_both","csr_mixed_verify") else None
     if mode in CSR_MODES:
         from .cam_dht_csr_ppr import compile_native
         csr=compile_native(dht)
@@ -202,4 +203,6 @@ def closed_query_batch(dht,queries,*,mode,owner_sha256,source_sha256,disposable=
         matrix_bytes=0 if compiled is None else compiled[0].nbytes,
         compiled_identities=0 if compiled is None else len(compiled[1]),
         compile_ms=compile_ms,direct_ms=direct_ms,graph_ms=graph_ms,kernel_ms=kernel_ms,total_ms=(perf_counter()-t0)*1000)
+    if mode in ("csr_mixed_both","csr_mixed_verify"):
+        receipt["csr_strategy_by_kind"]={"episode":"first_scatter","concept":"first_sort"}
     return results,receipt
