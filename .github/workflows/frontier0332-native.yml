@@ -1,0 +1,100 @@
+name: Frontier 03.3.2 identity-attribute factorization
+
+on:
+  push:
+    branches:
+      - research/frontier-0332-identity-attribute
+    paths:
+      - tools/probes/frontier_factor_native.py
+      - tools/probes/frontier_factor.py
+      - tools/probes/frontier_factor_panel.py
+      - tests/test_frontier_factor.py
+      - .github/workflows/frontier0332-native.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-native:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        seed: [1885, 1886, 1887, 1888]
+    runs-on: ubuntu-latest
+    timeout-minutes: 48
+    env:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: tests:.
+      CUDA_VISIBLE_DEVICES: ""
+      PINNED_MAIN: 7a30b5f6a17fd754ae465d53cf2972f32e7eccf7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+          python -m pip install psutil
+      - name: Verify native runtime matches pinned main and 03.1 capture byte-for-byte
+        run: |
+          git fetch --no-tags --depth=1 origin "$PINNED_MAIN"
+          git diff --exit-code "$PINNED_MAIN" HEAD -- ziwago
+          git diff --exit-code HEAD -- ziwago
+          test "$(git hash-object tools/probes/frontier_geometry_native.py)" = 99442feb0b3466dcb096e111f2ec32edaeb95667
+          test "$(git hash-object tools/probes/frontier_sparse_events.py)" = 3b84fa71a818f0fce8007c22a23e64b22b093408
+          test "$(git hash-object tools/probes/frontier_role_index_contract.py)" = 524af01507c5b7f05dcd5e4e4b9734b1648340c8
+          git rev-parse HEAD
+      - name: Geometry, role-index and native receipt contracts
+        run: python -m pytest -q tests/test_frontier_factor.py tests/test_frontier_sparse_events.py tests/test_frontier_role_index_contract.py tests/test_frontier_geometry_contract.py tests/test_frontier_geometry_audit.py tests/test_native_full_vocab_retention_probe.py tests/test_role_alignment.py
+      - name: Prepare isolated resource guard
+        run: |
+          mkdir -p frontier0332-evidence
+          cat > "$RUNNER_TEMP/frontier0332_guard.py" <<'PY'
+          import subprocess,time,psutil,sys
+          p=subprocess.Popen(sys.argv[2:])
+          start=time.monotonic();peak=0;limit=int(sys.argv[1])
+          while p.poll() is None:
+              try:
+                  q=psutil.Process(p.pid)
+                  rss=sum(x.memory_info().rss for x in [q]+q.children(recursive=True) if x.is_running())
+                  peak=max(peak,rss)
+                  if rss>3.5*1024**3 or time.monotonic()-start>limit:
+                      print("FRONTIER0332_GUARD stop: RSS or wall limit",flush=True)
+                      p.terminate()
+                      try:p.wait(timeout=10)
+                      except subprocess.TimeoutExpired:p.kill()
+                      break
+              except psutil.NoSuchProcess:
+                  break
+              time.sleep(.2)
+          rc=p.wait()
+          print("FRONTIER0332_GUARD peak_RSS_MiB",round(peak/2**20,1),"seconds",round(time.monotonic()-start,2),"exit",rc,flush=True)
+          sys.exit(rc)
+          PY
+      - name: Obtain public GPT-2 BPE assets only; verify historical SHA-256
+        run: |
+          mkdir -p "$RUNNER_TEMP/frontier0332-assets/data/gpt2"
+          cd "$RUNNER_TEMP/frontier0332-assets/data/gpt2"
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/vocab.json -o vocab.json
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/merges.txt -o merges.txt
+          printf '%s\n' '196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783  vocab.json' '1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5  merges.txt' | sha256sum --check
+      - name: Full-vocabulary identity and value intervention
+        run: |
+          set -o pipefail
+          python "$RUNNER_TEMP/frontier0332_guard.py" 2400 python -m tools.probes.frontier_factor_native --assets "$RUNNER_TEMP/frontier0332-assets" --seed '${{ matrix.seed }}' 2>&1 | tee frontier0332-evidence/geometry.log
+      - name: Upload aggregate evidence including negative results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontier0332-${{ matrix.seed }}-native-evidence
+          path: frontier0332-evidence/
+          if-no-files-found: warn
