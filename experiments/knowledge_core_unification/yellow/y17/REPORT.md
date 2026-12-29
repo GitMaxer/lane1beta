@@ -14,3 +14,6 @@ No paired exact free answers in this original 96-pair inventory. Center geometry
 
 ## Supplemental frozen analysis
 8 additional actual owners (Y12 two × four matched read modes, Y15 six × two read modes), 80 actual pair diagnostics. Y12 protected-training owner median .05 bound .3064; two exact pair receipts across context/continuation modes of one actual seed, i.e. one independent acquired pair. Y15 pair-stock .4578, selective pair protect .7272, dose .6397, all paired outputs0. Positive pair margin preservation alone does not reduce required competing held-column update in dynamically changed read states; it may make acquisition harder. Preserve negative result. No new geometry/weights selected from these held diagnostic rows.
+
+## Combined Y18 follow-through
+Six more actual owners (3131/3143 × raw/center/sham fixed pair-protect), 48 pair diagnostics, no paired exact answers. Median .05 lower bound now raw .6697, center .7832, sham1.8405. Thus the same frozen center does not consistently improve the bound after actual local competing-credit and recurrent learning; Y10's lower bound cannot stand in for combined results. Exact complete source/feature/score receipt diagnostics in combined_bounds.json; no applied vector or held-driven training.
