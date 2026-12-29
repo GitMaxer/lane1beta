@@ -1,0 +1,17 @@
+# Wave 26 — readout-visible drift, using actual native same-W receipts
+
+Wave24 measured input-map protection but not the functional subspace of the live readout. To distinguish these, take the actual **same factor-trained W** (sha-verified, 516×50257), old lexical training token IDs including EOS, and span of their logit contrasts relative to EOS. Rank is 3 in each seed. This uses only prior acquired lexical targets and no held-out labels to construct the basis. Compare actual previously recorded matched-prefix reads across native hosts. No new native ticks; this is a post-hoc measurement, not a new decoding or learning intervention.
+
+| Host pair, same W | Actual matched correct-prefix rows | Newly correct native argmax | Regressed | Median visible Δread norm fraction | Median corrected margin gain |
+|---|---:|---:|---:|---:|---:|
+|194 factor → mesh-encoder writer freeze |24|8 (position 1 only)|0|0.428|+1.2824|
+|194 factor → both representation/mesh freeze |24|8 (position 1 only)|0|0.422|+1.2548|
+|193 factor → both freeze |31|0|0|0.200|not applicable|
+
+All 79 actual matched-prefix reads have exact known source owner, same W donor, and selected native dot-product logits reverified to float tolerance as well as native full-vocabulary argmax. All 79 strongest wrong competitors are acquired IDs in this specific small vocabulary-trained setting, not a universal property. The 16 corrected positions (two counterfactual host comparisons of the same eight source-mode cases) were **all continuation position 1**, not first onset. Median cosine between failed and improved reads at correction remains 0.9835–0.9838. Median norm fraction visible to old contrasts among corrected positions is 0.433 and 0.427. Orthogonal residual modifies the selected old pairwise contrasts by at most 2.12e-8. These are mathematical checks with actual read vectors and actual native W, not causal evidence that all orthogonal movement is harmless in the full 50k vocab or future time.
+
+The strongest opponent at those rescued suffix positions is EOS. The actual readout contrast shift is fully explained by the visible component; first-token evidence alone is not sufficient. In this small case, preserving live prior task-relevant margins may be a more useful restriction than a fixed observed input subspace or average cosine. **Next engineering proposal:** one isolated transactional native pre/post acquisition replay, old independent anchors across onset/suffix/EOS, contrast margins and full-vocab negative controls, compare equal norm cap, full freeze, and source/position-specific live readout-visible cap. Use a fixed old acquired anchor only; do not gate from held-out answers or create an artificial readout. A learning rule must account for native nonlinear normalization, recurrence and other writers. Test on independent nonshared-suffix states before promotion.
+
+Primary papers: [Anthes et al., CoLLAs 2025](https://proceedings.mlr.press/v274/anthes25a.html) motivate decomposition by readout-relevant subspaces; [Lu et al., ICML 2025](https://proceedings.mlr.press/v267/lu25t.html) motivate architecture-level stability/plasticity separation. Both are different systems, not validations of Ziwago. Actual measurements derive from Wave22 receipts, not from either paper.
+
+No additional physical ticks or SLL updates counted, no re-count of owner instances. Local original W tensors and inputs stay local; SHA-identified sources, compact numerical summary and executable verification published.
