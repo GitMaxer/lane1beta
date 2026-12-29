@@ -114,5 +114,7 @@ def auto_finish_if_scoped(owner,s):
         or data_sha256(owner.w_ca3_seq)!=p["pre_seq_sha256"] or data_sha256(owner.w_ca3_assoc)!=p["pre_assoc_sha256"]
         or not torch.equal(owner.w_ca3,owner.w_ca3.T) or not bool((owner.w_ca3.diag()==0).all())):
         raise RuntimeError("Actual local auto writer altered an unapproved matrix or event")
+    from .cam_ca3_dose import finish_if_scoped as dose_finish
+    dose_finish(owner)
     p["after_auto_sha256"]=data_sha256(owner.w_ca3)
     s["rows"].append(p);s["pending"]=None

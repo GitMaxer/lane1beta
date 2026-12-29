@@ -19,7 +19,7 @@ MODES=("adaptive","native","uniform","shuffled","delta_only","decay_only")
 SEEDS=(2393,2399,2411,2417,2423)
 
 
-def make_fixture(seed,width,n,scenario,source):
+def make_fixture(seed,width,n,scenario,source,*,modes=MODES):
     rng=np.random.default_rng(np.random.SeedSequence([seed,width,n,143,int(scenario=="cluster")]))
     count=OLD+n+DISTRACTORS+NOVEL
     if scenario=="iid":
@@ -50,23 +50,27 @@ def make_fixture(seed,width,n,scenario,source):
             for i in q_rng.permutation(ids):
                 e=q_rng.normal(size=width);q=(centers[i].astype(np.float64)+noise*e*np.sqrt(width)/np.linalg.norm(e)).astype(np.float32)
                 panel.append((int(i) if i<OLD+n else -1,noise,repeat,q))
+    assert modes[0]=="adaptive"
     arms={};expected_codes=None;null=None
-    for mode in MODES:
+    for mode in modes:
         h=copy.deepcopy(initial);captured=[];post=None;baseline=None
         yoke=()
-        if mode in ("uniform","shuffled"):
-            adaptive=[r["dose"] for r in arms["adaptive"]["dose_receipts"][start:stop]]
+        yoke_source={"uniform":"adaptive","shuffled":"adaptive",
+                     "field_uniform":"field_deficit","field_shuffled":"field_deficit",
+                     "protected_uniform":"field_protected","protected_shuffled":"field_protected"}.get(mode)
+        if yoke_source is not None:
+            adaptive=[r["dose"] for r in arms[yoke_source]["dose_receipts"][start:stop]]
             split=max(0,min(len(adaptive),h.capacity-start))
             chunks=[adaptive[:split],adaptive[split:]]
             rng2=np.random.default_rng(np.random.SeedSequence([seed,width,n,14302,int(scenario=="cluster")]))
-            if mode=="uniform":
+            if mode.endswith("uniform"):
                 yoke=tuple(d for group in chunks if group for d in [math.fsum(group)/len(group)]*len(group))
             else:
                 yoke=tuple(float(d) for group in chunks if group for d in rng2.permutation(group))
         with auto_writer_trial(h,policy=AutoPolicy("native"),schedule=schedule,source_sha256=source,
                                anchor_sha256=auto_owner_sha(h),disposable=True) as rs:
             scope=(nullcontext([]) if mode=="native" else dose_writer_trial(h,
-                mode="yoked" if mode in ("uniform","shuffled") else mode,start=start,stop=stop,
+                mode="yoked" if yoke_source is not None else mode,start=start,stop=stop,
                 yoked=yoke,disposable=True))
             with scope as doses:
                 for t,(family,x) in enumerate(samples,1):

@@ -23,6 +23,7 @@ def audit_writes(f,mode):
     width=codes.shape[1];W=torch.zeros(width,width)
     start,stop=f["start"],f["stop"];capacity=f["capacity"]
     masses=[];decays=[];changed=0;zero=0;zero_same=0;comparisons=0
+    protected_bits=0;limited=0;proposals=[];field_receipts=0;field_discrepancy=0.;attempt_count=0
     for t,(r,sample) in enumerate(zip(rows,f["samples"],strict=True)):
         assert r["before_count"]==t and r["tick"]==t+1 and r["family"]==sample["family"]
         assert data_sha256(torch.tensor(sample["input"],dtype=torch.float32))==r["input_sha256"]
@@ -39,7 +40,40 @@ def audit_writes(f,mode):
             novelty=1-max([0,*((dots*dots-width).tolist())])/(width*(width-1))
             assert d["novelty"]==novelty and d["comparisons"]==t and d["active"]==active
             assert d["source_sha256"]==r["code_sha256"] and d["tick"]==r["tick"]
-            if mode not in ("uniform","shuffled"):assert d["dose"]==(novelty if active else 1.)
+            yoke_modes=("uniform","shuffled","field_uniform","field_shuffled","protected_uniform","protected_shuffled")
+            if mode in ("field_deficit","field_protected") and active:
+                margins=xi*(W@xi)
+                # Independent FP64 calculation validates FP32 roundoff,
+                # exact reported dose uses the actual FP32 local field.
+                oracle=xi.double()*(W.double()@xi.double())
+                field_discrepancy=max(field_discrepancy,float((oracle-margins.double()).abs().max()))
+                assert field_discrepancy<1e-4
+                proposal=math.fsum(float(min(1.,max(0.,1.-v))) for v in margins.tolist())/width
+                # Actual implementation applies FP32 subtraction/clamp.
+                exact=math.fsum((1.-margins).clamp(0,1).tolist())/width
+                assert abs(proposal-exact)<1e-7
+                assert d["field_margins"]==margins.tolist() and d["field_proposal"]==exact
+                proposals.append(exact);field_receipts+=1
+                if mode=="field_deficit":assert d["dose"]==exact
+                else:
+                    bank=torch.tensor(codes[:start],dtype=torch.float32)
+                    protected=bank*(bank@W.T)>.1
+                    assert int(protected.sum())==d["protected_bits"]
+                    dw=xi[:,None]*xi[None,:]/width;dw.fill_diagonal_(0.)
+                    validated=[]
+                    for fraction in (1.,.75,.5,.25,0.):
+                        dose_=exact*fraction
+                        cand=W.clone();factor_=base**dose_
+                        if factor_!=1.:cand.mul_(factor_)
+                        cand+=(dw if dose_==1. else dw*dose_)
+                        cand.clamp_(-1.,1.)
+                        lost=int((protected&(bank*(bank@cand.T)<0)).sum())
+                        validated.append(dict(dose=dose_,lost=lost))
+                        if lost==0:break
+                    assert validated==d["attempts"] and d["dose"]==validated[-1]["dose"]
+                    assert data_sha256(cand)==d["expected_auto_sha256"]==r["after_auto_sha256"]
+                    protected_bits+=int(protected.sum());limited+=d["dose"]<exact;attempt_count+=len(validated)
+            elif mode not in yoke_modes:assert d["dose"]==(novelty if active else 1.)
             if not active:assert d["dose"]==1.
             dose=d["dose"]
             delta_dose=1. if mode=="decay_only" else dose
@@ -66,27 +100,30 @@ def audit_writes(f,mode):
     return dict(training_ticks=len(rows),actual_novelty_comparisons=comparisons,
                 active_ticks=stop-start,nonzero_delta_count=len(masses)-zero,
                 matrix_changed_count=changed,zero_delta=zero,zero_delta_no_decay_same=zero_same,
-                delta_mass=math.fsum(masses),decay_log_mass=math.fsum(decays))
+                delta_mass=math.fsum(masses),decay_log_mass=math.fsum(decays),
+                field_receipts=field_receipts,field_proposal_mass=math.fsum(proposals),field_max_fp64_delta=field_discrepancy,
+                protected_bits=protected_bits,limited=limited,attempt_count=attempt_count)
 
 
-def fixture(f,policies,metrics):
+def fixture(f,policies,metrics,*,modes=MODES,yokes=None):
     start,stop=f["start"],f["stop"];width=len(f["anchors"][0]["writer_code"])
     bank=[int.from_bytes(np.packbits(np.asarray(r["writer_code"])>0).tobytes(),"big") for r in f["anchors"]]
     cells=[r["concept"] for r in f["anchors"]]
     hashes=[data_sha256(torch.tensor(v["input"],dtype=torch.float32)) for v in f["panel"]]
     training_hashes={data_sha256(torch.tensor(v["input"],dtype=torch.float32)) for v in f["samples"]}
     assert all(pin not in training_hashes for q,pin in zip(f["panel"],hashes) if q["noise"]>0)
-    audit={m:audit_writes(f,m) for m in MODES}
-    adaptive=f["arms"]["adaptive"]["dose_receipts"]
-    for mode in ("uniform","shuffled"):
+    audit={m:audit_writes(f,m) for m in modes}
+    if yokes is None:yokes={"uniform":"adaptive","shuffled":"adaptive"}
+    for mode,source_mode in yokes.items():
+        adaptive=f["arms"][source_mode]["dose_receipts"]
         control=f["arms"][mode]["dose_receipts"]
         for lo,hi in ((start,max(start,min(stop,f["capacity"]))),(max(start,min(stop,f["capacity"])),stop)):
             a=[r["dose"] for r in adaptive[lo:hi]];b=[r["dose"] for r in control[lo:hi]]
             assert abs(math.fsum(a)-math.fsum(b))<1e-12
-            if mode=="shuffled":assert sorted(a)==sorted(b)
+            if mode.endswith("shuffled"):assert sorted(a)==sorted(b)
             elif b:assert len(set(b))==1
-        assert abs(audit[mode]["delta_mass"]-audit["adaptive"]["delta_mass"])<1e-12
-        assert abs(audit[mode]["decay_log_mass"]-audit["adaptive"]["decay_log_mass"])<1e-12
+        assert abs(audit[mode]["delta_mass"]-audit[source_mode]["delta_mass"])<1e-12
+        assert abs(audit[mode]["decay_log_mass"]-audit[source_mode]["decay_log_mass"])<1e-12
     raw_witness={}
     read_ticks=0
     def read(mode,stage,receipt):
@@ -112,7 +149,7 @@ def fixture(f,policies,metrics):
                     if bitacc is not None:v["bit_matches"]+=round(bitacc*width);v["bit_total"]+=width
     read("common","baseline",f["baseline"])
     assert f["baseline"]["start_tick"]==start
-    for mode in MODES:
+    for mode in modes:
         arm=f["arms"][mode]
         assert arm["post"]["start_tick"]==stop and arm["retention"]["start_tick"]==len(f["samples"])
         read(mode,"post",arm["post"])
