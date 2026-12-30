@@ -29,6 +29,11 @@ class NativeWindowTests(unittest.TestCase):
    elif mode=='allocator':h.next_ep_id=i
    else:h.role_codes[0]=tuple((n+1)%64 for n in h.role_codes[0])
    with self.assertRaises(ValueError):w.query(h,(q,))
+ def test_vectorized_gate(self):
+  h,q=self.fixture();base=NativeDHTWindow(h);fast=NativeDHTWindow(h,validator="vectorized");self.assertEqual(base.query(h,(q,)).receipts,fast.query(h,(q,)).receipts)
+  with self.assertRaises(ValueError):fast.query(copy.deepcopy(h),(q,))
+  h.store_composite_episode(list(q),.5)
+  with self.assertRaises(ValueError):fast.query(h,(q,))
  def test_graph_outside_scope(self):
   h,q=self.fixture();w=NativeDHTWindow(h);a=w.query(h,(q,));keys=list(h.episodes_vsa);h.link_episodes(keys[0],keys[-1],weight=.99);b=w.query(h,(q,));self.assertEqual(a.receipts,b.receipts)
   with self.assertRaises(ValueError):w.query(h,((q[0],),))

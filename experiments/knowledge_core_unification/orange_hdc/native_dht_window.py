@@ -46,15 +46,19 @@ class WindowResult:
  quiescent_diagnostic:bool=True
 
 class NativeDHTWindow:
- def __init__(self,owner,build_bitmap=True):
-  require(type(build_bitmap)is bool,"bitmap construction option")
+ def __init__(self,owner,build_bitmap=True,validator="scalar"):
+  require(type(build_bitmap)is bool and validator in ("scalar","vectorized"),"bitmap/validator construction option")
+  if validator=="vectorized":
+   from canonical_vectorized import canonical_vectorized
+   self._canonical=canonical_vectorized
+  else:self._canonical=canonical
   self._owner=weakref.ref(owner);self._tid=threading.get_ident();self._closed=False;self._broken=False
-  t=time.perf_counter();source,rows,g=canonical(owner);self.validation_s=time.perf_counter()-t
+  t=time.perf_counter();source,rows,g=self._canonical(owner);self.validation_s=time.perf_counter()-t
   self.source_sha=source;self.history=HistoricalExactDHT(rows,source_receipt_sha256=source,shards=g[0],blocks=g[1],block_len=g[2]);self.bitmap=BitmapSBC(self.history)if build_bitmap else None
  def _check(self,owner):
   require(not self._closed and not self._broken and self._owner()is owner and self._tid==threading.get_ident(),'expired/foreign/thread native source window')
   try:
-   pin,rows,g=canonical(owner);require(pin==self.source_sha and rows==self.history._rows and g==self.history.geometry,'stale native resident-source window')
+   pin,rows,g=self._canonical(owner);require(pin==self.source_sha and rows==self.history._rows and g==self.history.geometry,'stale native resident-source window')
   except BaseException:
    self._broken=True;raise
  def query(self,owner,queries,top_k=5,mode='bitmap'):
