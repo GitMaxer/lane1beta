@@ -1,0 +1,25 @@
+# P20 — независимый G13e prospective design / actual donor mechanism review
+
+Ни одного нового native owner. G13e fresh acquisition seed3665 ещё не проверен данным пакетом. No author audit duplication, no activation, no shared changes. Exact preregistered G13e authority choice and actual G13d raw donor; P19 independently verified source/geometry/physical read. Under predeclared hierarchy G13d full_descriptive passes actual source12/12 fully typed, 12 singleton native actual rows0 ambiguous, 12/12 typed source-qualified routes, raw exact original owner/W/tick restored, source language training0. Full_descriptive has no clean matched both-facets sham: only descriptive combined source selection, same exact input mode across later order controls. Fresh source authority must be requalified on new owner.
+
+## Independent actual source design
+
+Reconstructed all48 raw source BPE and all standalone event clause BPE with independently pinned public GPT2 assets, exact raw SHA and visible label token. 24 exact first↔last pairs differ only marker bytes in query; all two ordered event clause bytes and BPE identical, same group/template/order. The query token marker is literal source provenance, not proof it reached physical decoder logic.
+
+Prospective query-first teacher cohort train8 sources groups0–3 AB/BA template0; four visible labels each exactly two train instances, balanced repeat6→48 lessons. Exact source-only fit refs R44–47, cal R48–51, heldout R52–55 disjoint. Held template-only8, ref-group-only4, both4 separate. Ref groups4–5 nevertheless pre-observed by source-only native memory writer as specified; these are unseen **linguistic teaching** compositions, not entirely new memory-visible entities or hidden knowledge. Teacher content is visible source label BPE already in input. No claim independent role parsing or hidden relational acquisition.
+
+## Actual motor consequence: order package not pure two-input permutation
+
+From exact complete G13d raw SHA743179a7… 12 actual full_descriptive query-first native panels, all three physical prep input tensors independently hashed and joined actual selected live rows; native motor input analytically recomputed exactly using actual last selected source pole and pinned Torch normalize(roll), bitwise match12/12. Six AB/BA pairs: first two actual event inputs exactly reversed6/6, native unordered decoder sum raw hash exact6/6, **third native derived motor tensor changes6/6**. Thus any future ordered-vs-order_sham treatment using native reversal changes order plus derived native motor state, not pure permutation of an identical physical multiset. Legitimate native order-package diagnostic at matched ticks, not isolated order-only effect. To isolate motor versus event order later, preregister a separately matched motor control; do not modify after results. All actual donor panels query-first; no marker effect is demonstrated by donor.
+
+Native _prepare_language_query computes full prompt _language_concept_labels(self.encode_text(prompt)) and passes concepts into physical preparation. Marker first/last may survive via these concepts even when selected poles/decoder sum are same. Actual query marker comparison must explicitly capture source BPE and literal marker, actual concepts kw, raw q, actual selected source rows and ordered prep/motor tensors, native first read/full 50257 score and physical event windows; no erasure claim from same decoder sum alone. If full prompt BPE repeated views differ or source route falls back, no authority and no candidate writer from that source. Require before ordinary native teacher, restore entire disposable arm on conflict; do not reinterpret a partial arm as efficacy.
+
+## Spiking-only module scope (static exact source inspection)
+
+Pinned native _train_wave_with_neuromodulator_reward: learn_spiking selected true, learn_dendritic / learn_hippocampus / onset / BA44 disabled, actual _prepare_language_query passes hippocampal learning override; native imprint_response_batch_vectorized conditional on learn_dendritic. Native spiking writer still updates Mesh/temporal/vector encoders, cortical_learning=spiking, physiology and W. Thus mechanism is ordinary native local SLL/cortical learning ablation, NOT W-only readout or whole-organism learning. Actual source-only pole/SDR/salience/usage/trace and exact row/ledger ownership must be rechecked before and after each lesson. Native teacher condition visibly source-labeled, not hidden. No dose equality assumed from tick equality or vice versa; record real writer/mesh/temporal/physiology receipts, actual updates and eventless. Independent strict held exact+EOS and previous instance retention, same owner/seed/control as prereg, no false comparator. 
+
+Reproduce:
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python review_g13e.py /path/3663.jsonl --vocab /path/gpt2/vocab.json --out /tmp/3663.design.json
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python test_g13e.py /path/gpt2/vocab.json
+
+3/3 source inventory and adversarial tamper tests. Frozen native source/prereg/component unchanged. No actual marker comparison or G13e outcome claimed.
