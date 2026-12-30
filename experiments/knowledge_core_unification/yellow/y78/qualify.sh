@@ -6,7 +6,7 @@ export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NU
 : "${YELLOW_PYTHON:?}" "${TMPDIR:?}"
 raw="$1"; base=$(basename "$raw" .jsonl); dest="$PWD/yellow/y78/evidence"; mkdir -p "$dest"
 if [[ ! -e "$dest/$base.chain.json" ]]; then "$YELLOW_PYTHON" yellow/y78/audit_chain.py "$raw" --out "$dest/$base.chain.json"; fi
-if [[ ! -e "$dest/$base.receipts.json" ]]; then "$YELLOW_PYTHON" yellow/y78/audit_receipts.py "$raw" --out "$dest/$base.receipts.json"; fi
+if [[ ! -e "$dest/$base.receipts.json" ]]; then "$YELLOW_PYTHON" yellow/y92/stream_receipts.py "$raw" --protocol y78 --out "$dest/$base.receipts.json"; fi
 "$YELLOW_PYTHON" -c 'import json,sys,hashlib; h=hashlib.sha256(); f=open(sys.argv[1],"rb"); [h.update(b) for b in iter(lambda:f.read(1024**2),b"")]; a=json.load(open(sys.argv[2])); b=json.load(open(sys.argv[3])); assert a["status"]=="INDEPENDENT_Y78_FULL_CHAIN_PASS" and b["status"]=="INDEPENDENT_Y78_RECEIPT_PASS" and a["raw_sha256"]==b["raw_sha256"]==h.hexdigest()' "$raw" "$dest/$base.chain.json" "$dest/$base.receipts.json"
 # Y91 uses bounded existing Y42 codec, never widens the original
 # 450MiB single-receipt cap; segment exact raw lines only if necessary.
