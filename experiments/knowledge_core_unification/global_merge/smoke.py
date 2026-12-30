@@ -16,6 +16,7 @@ SHARED = (ROOT, BASE/'core', BASE/'chart', BASE/'next_index', BASE/'vendored_fro
           BASE/'fact_trace_bank', BASE/'native_bridge', BASE/'source_lineage', BASE/'operator_routing', BASE/'native_trajectory')
 PURE = (
     ('hmce', BASE/'hmce', 'test_*.py'),
+    ('microfield', BASE/'microfield', 'test_*.py'),
     ('virtual-geometry', FAB, 'test_virtual_geometry.py'),
     ('relational', REL, 'test_*.py'), ('core', BASE/'core', 'test_*.py'),
     ('indexed', BASE/'next_index', 'test_indexed_core.py'),
@@ -86,6 +87,7 @@ WAVE4 = (
     ('continuation-physiology-review', BASE/'continuation_physiology_review', 'test_qualification.py'),
 )
 NATIVE += WAVE4
+HISTORICAL_FLAT_SHA = '65a3d70f2b944a4e4b4f0421fe7eeb1f2cc2354c4b087f61d2ec62b12165dd30'
 @contextlib.contextmanager
 def pinned_native_fixture(enabled):
     """Historical tests use source/main/flat.py. Supply only exact local public bytes.
@@ -95,13 +97,15 @@ def pinned_native_fixture(enabled):
     """
     if not enabled:
         yield;return
-    expected='65a3d70f2b944a4e4b4f0421fe7eeb1f2cc2354c4b087f61d2ec62b12165dd30'
+    expected=HISTORICAL_FLAT_SHA
     original=ROOT/'ziwago/organism/flat.py';source=BASE/'source';relative=Path('main/ziwago/organism/flat.py')
-    if hashlib.sha256(original.read_bytes()).hexdigest()!=expected:raise RuntimeError('unqualified native source bytes')
+    # Historical archive witnesses are independent of the live runtime under
+    # test. Prefer a separately supplied exact historical fixture, never repin.
     if source.exists() or source.is_symlink():
         target=source/relative
         if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest()!=expected:raise RuntimeError('unqualified historical source fixture')
         yield;return
+    if hashlib.sha256(original.read_bytes()).hexdigest()!=expected:raise RuntimeError('historical fixture required: live source is not the historical pin')
     with tempfile.TemporaryDirectory(prefix='ukc-native-pin-') as td:
         dest=Path(td)/relative;dest.parent.mkdir(parents=True);shutil.copyfile(original,dest)
         source.symlink_to(td,target_is_directory=True)
@@ -114,7 +118,7 @@ def run(suites):
     for name,directory,pattern in suites:
         if not directory.is_dir():raise RuntimeError('missing named suite: '+name)
         extra=()
-        if name=='hmce':extra=(ROOT/'experiments/hmce/typed_atlas',ROOT/'experiments/hmce/ukc_bridge')
+        if name in ('hmce','microfield'):extra=(ROOT/'experiments/hmce/typed_atlas',ROOT/'experiments/hmce/ukc_bridge')
         elif name=='hmce-ca3':extra=(BASE/'ca3',)
         elif name=='blue04-native-credit':
             extra=(BASE/'next_native',BASE/'blue_facet',BASE/'blue_credit_candidate',BASE/'blue_read_geometry',BASE/'blue_slack_credit',BASE/'blue_native_credit')
