@@ -16,6 +16,12 @@ def comparison(v):
   require(dt.tzinfo is not None and dt.utcoffset()==timezone.utc.utcoffset(dt),"native observed_at must be explicit UTC")
   paths.append(("core","language_memory_records",i,"observed_at"));stamps.append((i,s))
  full=data_sha256(v)
- return dict(schema="Y152_EXPLICIT_WALL_CLOCK_COMPARISON_ONLY",full_sha=full,comparison_sha=data_sha256(v,omit_paths=paths),timestamp_count=len(stamps),timestamp_sha=data_sha256(tuple(stamps)),omitted_path_sha=data_sha256(tuple(paths)),execution_permitted=False)
+ # Production omit_paths deliberately accepts tensors only. Keep its
+ # contract untouched. Copy just the record dictionaries and replace
+ # the explicit wall-time field with a typed constant in this separate
+ # comparison tree, never changing any actual runtime state/tensor.
+ projected=dict(v);projected["core"]=dict(v["core"])
+ projected["core"]["language_memory_records"]=[dict(r,observed_at="Y152_COMPARISON_WALL_CLOCK_IGNORED")for r in records]
+ return dict(schema="Y152_EXPLICIT_WALL_CLOCK_COMPARISON_ONLY",full_sha=full,comparison_sha=data_sha256(projected),timestamp_count=len(stamps),timestamp_sha=data_sha256(tuple(stamps)),omitted_path_sha=data_sha256(tuple(paths)),execution_permitted=False)
 def owner_comparison(core):
  v=core.export_runtime_state(reuse_tensors=True,versions={});return comparison(v)
