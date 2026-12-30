@@ -161,6 +161,10 @@ def _credit_stamp(loop, out, scores):
         basis+=(_stamp(loop.partner_trace),_stamp(loop.partner_gate))
     if getattr(loop, "decoder_axis", None) is not None:
         basis += (_stamp(loop.decoder_axis),)
+    from ziwago.core.sequence_attractor import current_frame
+    frame = current_frame(loop)
+    if frame is not None:
+        basis += (frame.pin,)
     output_ids = tuple(getattr(out, "active_expert_ids", ()) or ())
     legacy = (() if frames else (
         _owner_credit_stamp(loop, output_ids, None),
@@ -319,7 +323,13 @@ class SpikingLanguageLoop:
         Keep the physiological observation intact for recurrent history. An
         absent event stays zero. Old snapshots have no axis and use identity.
         """
+        from ziwago.core.sequence_attractor import current_frame
+        frame = current_frame(self)
         axis = getattr(self, "decoder_axis", None)
+        if frame is not None:
+            if axis is not None:
+                raise ValueError("phase frame and frozen axis require an explicit composed adjoint")
+            return frame.transform(vector)
         if axis is None:
             return vector
         u = axis.to(vector)
@@ -1443,6 +1453,9 @@ class SpikingLanguageLoop:
         projector = state.get("w_projector")
         if "decoder_axis" in state:
             self._validate_axis(state["decoder_axis"])
+        if "hmce5_eligibility" in state:
+            from ziwago.core.sequence_attractor import validate_memory
+            validate_memory(state["hmce5_eligibility"], self.d_features, self.moe_cortex.n_columns)
         mesh_vector_encoder = state.get("mesh_vector_encoder")
         encoder = state.get("temporal_encoder")
         if (not isinstance(projector, torch.Tensor) or projector.ndim != 2
@@ -1526,3 +1539,5 @@ class SpikingLanguageLoop:
         # checkpoint. The default non-strict loader retains missing fields.
         if "decoder_axis" not in state:
             vars(self).pop("decoder_axis", None)
+        if "hmce5_eligibility" not in state:
+            vars(self).pop("hmce5_eligibility", None)

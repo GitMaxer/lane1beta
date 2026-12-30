@@ -359,6 +359,9 @@ class DendriticTree:
         if binding_shift is not None:
             th = th - binding_shift.unsqueeze(1)
 
+        if binding is not None and hasattr(binding, "threshold"):
+            th = binding.threshold(self, raw_branch_in, th)
+
         # 4. Локальные Ca²⁺/NMDA-спайки на ветвях: ветвь > θ_Ca зажигает плато длиной plateau_ms
         # Нелинейный NMDA Mg²⁺-блок Яра–Стивенса на уровне каждой дендритной ветви:
         mg_branch_gate = 1.0 / (1.0 + (1.0 / 3.57) * torch.exp(-0.062 * next_v))
@@ -375,7 +378,10 @@ class DendriticTree:
         branch_nonlin = torch.sigmoid(v - th / 50.0) * (1.0 + 1.5 * mg_branch_gate + 2.0 * on)  # [B, N, K]
         # I-06 opt-in: remove the instantaneous zero-drive tonic component
         # before the saturating sum. Preserve the plateau term and Mg gate.
-        if bool(getattr(self, "center_basal_drive", False)):
+        if binding is not None and hasattr(binding, "contrast"):
+            tonic = torch.sigmoid(-th / 50.0) * (1.0 + 1.5 * mg_branch_gate)
+            branch_drive = binding.contrast(self, branch_nonlin, tonic, raw_branch_in)
+        elif bool(getattr(self, "center_basal_drive", False)):
             tonic = torch.sigmoid(-th / 50.0) * (1.0 + 1.5 * mg_branch_gate)
             branch_drive = (branch_nonlin - tonic).clamp_min(0.0)
         else:
