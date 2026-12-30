@@ -4,6 +4,7 @@ A/B gate; then mixed-length STOP and explicit source-availability abstention.
 Start-admission is cutoff-bounded, no source changes or external commits.
 """
 import argparse,json,sys,time,subprocess,fcntl,os
+from native_deadline_child import run_until_deadline
 from pathlib import Path
 from run_native_queue import state,verified as verify_simple
 
@@ -163,7 +164,9 @@ def main(root,assets,deadline,control,predecessor):
     if not blue or not Path(blue,'run_native.py').is_file():record['status']='blocked_peer_export';save();continue
     env=os.environ.copy();env['PYTHONPATH']=os.pathsep.join([blue,str(next_native),env.get('PYTHONPATH','')]);args+=['--repo',str(repo),'--seconds',str(min(3500,int(deadline-time.time())-60))]
     if kind=='tagged_mechanical':args+=['--mechanical']
-   p=subprocess.run(args,check=False,env=env);record.update(returncode=p.returncode,end_epoch=time.time(),status='complete'if p.returncode==0 and ok(state(target))else'failed');save()
+   rc,cutoff=run_until_deadline(args,deadline,env)
+   record.update(returncode=rc,end_epoch=time.time(),status='cutoff_partial'if cutoff else'complete'if rc==0 and ok(state(target))else'failed');save()
+   if cutoff:report['status']='deadline_partial';save();return
    if record['status']!='complete':report['status']='running_with_failures';save()
   report['status']='complete' if all(j['status']in ('complete','already_complete','skipped_full_prior')for j in report['jobs'])else'complete_with_failures';save()
 if __name__=='__main__':
