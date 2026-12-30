@@ -16,9 +16,9 @@ def digest(bank):
     return hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()
 
 class NativeSourceSynapticBank:
-    def __init__(self,core,bridge,new_identity,capacity=1024,packed_reads=False,strict_dependencies=False):
-        require(core is bridge.core and type(new_identity)is str and new_identity and type(packed_reads)is bool and type(strict_dependencies)is bool,'original actual source bank owner')
-        self.core=core;self.bridge=bridge;self.new_identity=new_identity;self.packed_reads=packed_reads;self.packed_trace=[];self.native_tiles=None;self.strict_dependencies=strict_dependencies;self.dependencies={};self.dependency_commits=0
+    def __init__(self,core,bridge,new_identity,capacity=1024,packed_reads=False,strict_dependencies=False,dependency_leases=False):
+        require(core is bridge.core and type(new_identity)is str and new_identity and type(packed_reads)is bool and type(strict_dependencies)is bool and type(dependency_leases)is bool and (not dependency_leases or strict_dependencies),'original actual source bank owner')
+        self.core=core;self.bridge=bridge;self.new_identity=new_identity;self.packed_reads=packed_reads;self.packed_trace=[];self.native_tiles=None;self.strict_dependencies=strict_dependencies;self.dependencies={};self.dependency_commits=0;self.dependency_leases=dependency_leases
         from native_private_dependencies import pin as dependency_pin
         self.dependency_pin=dependency_pin(self.dependencies)
         self.bank=ExactSynapticBank(core.spiking_language_loop,capacity,max_banks=1);self.trace=[]
@@ -80,15 +80,21 @@ class NativeSourceSynapticBank:
             require(t_sha(q_vec.detach().float().flatten())==proof['selected_sha'],'actual physical preparation must equal exact selected source')
             if not entry['opened']:
                 if self.strict_dependencies:
-                    from native_private_dependencies import from_proof,requalify,pin as dependency_pin
-                    require(dependency_pin(self.dependencies)==self.dependency_pin and self.bank.commits==self.dependency_commits and all(requalify(bridge,d)for d in self.dependencies.values()),'historical source dependency stale before physical private bank activation')
+                    from native_private_dependencies import from_proof,requalify,pin as dependency_pin,DependencyLeaseWindow
+                    require(dependency_pin(self.dependencies)==self.dependency_pin and self.bank.commits==self.dependency_commits,'exact private dependency generation before activation')
+                    if self.dependency_leases:
+                        window=DependencyLeaseWindow(bridge,self.dependencies);entry['dependency_window']=entry['stack'].enter_context(window.scope())
+                    else:require(all(requalify(bridge,d)for d in self.dependencies.values()),'historical source dependency stale before physical private bank activation')
                     dep=from_proof(proof);require(dep.source not in self.dependencies or self.dependencies[dep.source]==dep,'changed historical dependency before private bank activation');entry['dependency']=dep
                 permit=BankPermit(loop,self.new_identity,proof['source_id'],proof['revision'],proof['raw_sha'],proof['fact_evidence'],entry['call'])
                 def supplier():
                     if source_proof(core,bridge,binding)!=proof:return None
                     if self.strict_dependencies:
                         from native_private_dependencies import requalify,pin as dependency_pin
-                        if dependency_pin(self.dependencies)!=self.dependency_pin or self.bank.commits!=self.dependency_commits or not all(requalify(bridge,d)for d in self.dependencies.values()):return None
+                        if dependency_pin(self.dependencies)!=self.dependency_pin or self.bank.commits!=self.dependency_commits:return None
+                        if self.dependency_leases:
+                            if not entry['dependency_window'].current():return None
+                        elif not all(requalify(bridge,d)for d in self.dependencies.values()):return None
                     return permit
                 packed=self.packed_reads and not entry['writing']
                 if not packed:entry['stack'].enter_context(self.bank.scope(self.new_identity,permit,supplier,writing=entry['writing']))

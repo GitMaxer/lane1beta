@@ -9,11 +9,11 @@ from native_private_dependencies import requalify
 from ziwago.cortex.spiking_language import without_prediction_credit
 @unittest.skipUnless(os.environ.get('ORANGE_BPE_ASSETS'),'actual BPE assets')
 class ActualHistoricalDependency(unittest.TestCase):
- def make(self,transition_only=False):
+ def make(self,transition_only=False,dependency_leases=False):
     helper=RealSourceBank();c,l,b,q,cue,ctx=helper.make();q2=b.declared['train-1-1-giver-0']
     if transition_only:l.w_projector[:128].zero_();l.w_projector[384:].zero_()
     occ=list(b.query_registry._occ.values());a=next(z for z in occ if z.source_id==q2.source_id and z.role==q2.cue.role);v=next(z for z in occ if z.source_id==q2.source_id and z.role=='context')
-    b.query[q2.source_id]=(a,v);router=NativeSourceSynapticBank(c,b,q.cue.literal,strict_dependencies=True)
+    b.query[q2.source_id]=(a,v);router=NativeSourceSynapticBank(c,b,q.cue.literal,strict_dependencies=True,dependency_leases=dependency_leases)
     for source,aa,bb in ((q,cue,ctx),(q2,a,v)):
       s,p,chosen=helper.selected(c,b,source,aa,bb)
       try:

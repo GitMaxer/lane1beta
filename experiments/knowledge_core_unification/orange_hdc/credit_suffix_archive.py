@@ -1,6 +1,7 @@
 """Externally pinned exact B1/B3 credit suffix; initial receiver is actual A W."""
 from dataclasses import replace
 import hashlib,struct
+from pathlib import Path
 from native_flat_scope import require
 from native_credit_ledger import Ledger,Lesson,Record,RECORD,LHEAD,F,MAX_BYTES,sha,digest,validate_record
 MAGIC=b'ORHDC211';HEAD=struct.Struct('<8sHHHH32s32s32s32s32s32s')
@@ -29,3 +30,8 @@ def decode(raw,expected_sha,*,full_sha,source_sha,initial_sha,A_sha,B1_sha,B3_sh
     require(pos==len(raw),'no trailing B credit suffix')
     # Archive receiver is the exact current historical A W, not original initial W; no A receipts invented.
     return Ledger(source_sha,full_sha,A_sha,A_sha,B1_sha,B3_sha,tuple(ls))
+
+def load(path,expected_sha,**pins):
+    p=Path(path);require(p.is_file()and 0<p.stat().st_size<=MAX_BYTES,'bounded exact credit suffix file')
+    with p.open('rb')as f:raw=f.read(MAX_BYTES+1)
+    return decode(raw,expected_sha,**pins)
