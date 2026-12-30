@@ -3,7 +3,7 @@ Prioritize retention guard only if independent identity-only runs fail full
 A/B gate; then mixed-length STOP and explicit source-availability abstention.
 Start-admission is cutoff-bounded, no source changes or external commits.
 """
-import argparse,json,sys,time,subprocess,fcntl
+import argparse,json,sys,time,subprocess,fcntl,os
 from pathlib import Path
 from run_native_queue import state,verified as verify_simple
 
@@ -34,12 +34,28 @@ def main(root,assets,deadline,control,predecessor):
    for seed in(8921,9081):jobs.append((f'HDC30_NATIVE_{seed}.json','native_peer_phase_fork.py',seed,2400,'peer_phase'))
   else:report['guard_skipped']='independent identity-only gate full';save()
   jobs.extend((f'HDC27_NATIVE_{s}.json','native_dht_live_probe.py',s,1200,'physical_dht')for s in(9121,9123))
+  jobs.append(('HDC33_MECHANICAL_9153.jsonl','run_tagged_native_map.py',9153,1200,'tagged_mechanical'))
   jobs.extend((f'HDC25_NATIVE_{s}.json','native_phase_probe.py',s,1800,'phase')for s in(9101,9103));jobs.extend((f'HDC26_NATIVE_{s}.json','native_epistemic_fork.py',s,2400,'epistemic')for s in(9111,9113))
+  jobs.append(('HDC33_NATIVE_9153.jsonl','run_tagged_native_map.py',9153,3600,'tagged_full'))
   if not full:
    jobs.extend(((f'HDC24_NATIVE_9083.json','native_identity_guard_fork.py',9083,2400,'guard'),(f'HDC30_NATIVE_9083.json','native_peer_phase_fork.py',9083,2400,'peer_phase')))
   for filename,script,seed,minimum,kind in jobs:
    target=root/filename;record=dict(seed=seed,report=filename,kind=kind);report['jobs'].append(record)
+   def tagged_terminal(path):
+    try:
+     with path.open()as f:
+      last=None;start=None;restore=0;parity=False
+      for line in f:
+       last=json.loads(line)
+       if last.get('stage')=='start':start=last
+       if last.get('stage')=='arm_restored'and start and last.get('owner')==start['owner']and last.get('W')==start['W']and last.get('clock')==0:restore+=1
+       if last.get('stage')=='stock_off_parity'and last.get('status')=='PASS':parity=True
+      if not last or not parity or restore!=4 or last.get('stage')!='terminal'or last.get('status')not in ('COMPLETE','MECHANICAL_COMPLETE')or last.get('owner')!=start['owner']:return None
+      return last
+    except (OSError,ValueError,TypeError,KeyError):return None
+   if kind=='tagged_full'and tagged_terminal(root/'HDC33_MECHANICAL_9153.jsonl')is None:record['status']='blocked_mechanical';save();continue
    def ok(x):
+    if kind.startswith('tagged_'):return bool(tagged_terminal(target))
     if kind=='guard':return verify_fork(x,('identity_context','identity_projected'))
     if kind=='peer_phase':return verify_fork(x,('phase_off','phase_on'))
     if kind=='physical_dht':return bool(x and x.get('status')=='complete'and x.get('root_restored')and not x.get('failure')and 'live_query_shadow'in x)
@@ -51,7 +67,13 @@ def main(root,assets,deadline,control,predecessor):
    if deadline-time.time()<minimum:record['status']='deadline_before_start';report['status']='deadline';save();return
    record.update(status='running',start_epoch=time.time());report['status']='running';save();args=[sys.executable,'-u',str(root/script),'--assets',str(assets),'--out',str(target),'--seed',str(seed)]
    if kind in ('guard','peer_phase'):args+=['--reference',str(root/f'HDC22_NATIVE_{seed}.json')]
-   p=subprocess.run(args,check=False);record.update(returncode=p.returncode,end_epoch=time.time(),status='complete'if p.returncode==0 and ok(state(target))else'failed');save()
+   env=None
+   if kind.startswith('tagged_'):
+    repo=root.parents[2];next_native=root.parent/'next_native';blue=os.environ.get('ORANGE_WAVE5_BLUE');
+    if not blue or not Path(blue,'run_native.py').is_file():record['status']='blocked_peer_export';save();continue
+    env=os.environ.copy();env['PYTHONPATH']=os.pathsep.join([blue,str(next_native),env.get('PYTHONPATH','')]);args+=['--repo',str(repo),'--seconds',str(min(3500,int(deadline-time.time())-60))]
+    if kind=='tagged_mechanical':args+=['--mechanical']
+   p=subprocess.run(args,check=False,env=env);record.update(returncode=p.returncode,end_epoch=time.time(),status='complete'if p.returncode==0 and ok(state(target))else'failed');save()
    if record['status']!='complete':report['status']='running_with_failures';save()
   report['status']='complete' if all(j['status']in ('complete','already_complete')for j in report['jobs'])else'complete_with_failures';save()
 if __name__=='__main__':
