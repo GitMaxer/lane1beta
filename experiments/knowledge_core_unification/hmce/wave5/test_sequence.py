@@ -123,3 +123,42 @@ def test_phase_credit_bounded_overlap_and_factors():
     assert b.readout(read) is read
     c=PhaseCredit(loop,trees,**kw,factor="mesh_off");c.bind(SimpleNamespace(_credit_used=True))
     d=torch.rand(2,4);assert c.population(c.out,(),d) is d
+
+def test_native_eligibility_checkpoint_roundtrip_and_old_state_removal():
+    from ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop
+    trees=tuple(SimpleNamespace(k=7) for _ in range(2))
+    moe=SimpleNamespace(n_columns=2,neurons_per_column=128,n_in=64,
+                        columns=[SimpleNamespace(dendrite=t) for t in trees])
+    loop=CoincidenceLanguageLoop(moe,seed=64);loop.ensure_tokens([101,102])
+    before=loop.export_state_dict()
+    p=profile();mem=NativeEligibility(loop,trees,p);q=torch.arange(64,dtype=torch.float32)
+    assert mem.commit(frame=SequenceFrame(loop,p,0,True),phase=0,
+                      read=torch.ones(loop.d_features),query=q,trace={0:.7})
+    saved=loop.export_state_dict()
+    loop.validate_state_dict(saved)
+    with pytest.raises(ValueError):loop.validate_state_dict({**saved,STATE:{'bad':1}})
+    loop.load_state_dict(before,remove_missing_attributes=False)
+    assert not hasattr(loop,STATE)
+    loop.load_state_dict(saved,remove_missing_attributes=True)
+    b=binding(trees,p)
+    assert mem.recall(b,q)=='exact' and b.trace=={0:.5}
+    loop.load_state_dict(before,remove_missing_attributes=True)
+    assert not hasattr(loop,STATE)
+
+
+def test_scored_native_ticket_rejects_wrong_frame_then_accepts_exact_frame():
+    # Real native multiframe, physical receipt and full actual prediction.
+    from test_wave36_prediction_provenance import fixture
+    from ziwago.organism.trainer_handoff import data_sha256
+    from ziwago.cortex.spiking_language import _PREDICTIONS
+    _,out,loop=fixture(compact=True)
+    p=profile();fr=SequenceFrame(loop,p,1,True)
+    with fr.activate():loop.predict(out,loop.token_ids)
+    before=data_sha256(loop.w_projector)
+    with SequenceFrame(loop,p,2,True).activate():
+        with pytest.raises(ValueError,match='Changed weights, event'):
+            loop.learn(out,102,loop.token_ids)
+    assert data_sha256(loop.w_projector)==before and loop in _PREDICTIONS
+    assert not getattr(out,'_credit_used',False)
+    with fr.activate():assert loop.learn(out,102,loop.token_ids)['updated']
+    assert loop not in _PREDICTIONS

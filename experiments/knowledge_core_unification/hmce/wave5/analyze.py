@@ -6,12 +6,12 @@ import argparse,gzip,json
 import numpy as np
 LAYERS=("D_raw","D_drive","D_plateau","formal_l5","deep_l5_l6","mesh","features","read_features")
 def read(paths):
-    rows=[]
+    chunks=[]
     for p in paths:
         b=Path(p).read_bytes()
         if str(p).endswith(".gz"):b=gzip.decompress(b)
-        rows.extend(json.loads(l) for l in b.splitlines())
-    return rows
+        chunks.append(b)
+    return [json.loads(l) for l in b"".join(chunks).splitlines()]
 
 def distance(a,b):
     if a is None or b is None:return None
@@ -30,7 +30,8 @@ def count(row,case):
     # diagnostic never feeds references into the free generation path.
     target3=50256 if len(ref)==3 else ref[3]
     reached3=len(got)>3;correct_prefix3=(n>=3 and reached3)
-    return Counter(cases=1,first=int(n>=1),two=int(n>=2),content=int(n==len(ref)),
+    return Counter(cases=1,first=int(n>=1),two=int(n>=2),reference_prefix=int(n==len(ref)),content=int(row["content_exact"]),
+        learned_eos=int(row["learned_eos"]),token_budget=int(row["finish_reason"]=="token_budget"),
         complete=int(row["completed_correct"]),immediate_eos=int(row["immediate_eos"]),
         early_eos=int(50256 in got and got.index(50256)<len(ref)),
         eos_at_length=int(len(got)>len(ref) and got[len(ref)]==50256),
@@ -51,6 +52,9 @@ def receipt_stats(sessions):
             v["before_norm"]+=u["norm_before"];v["after_norm"]+=u["norm_after"]
             v["budget_violations"]+=u["norm_after"]>u["norm_before"]+1e-6
     return dict(calls=len(all_c),updates=sum(c["updated"] for c in all_c),
+                phase_calls=dict(Counter(c["phase"] for c in all_c)),
+                skipped_by_phase=dict(Counter(c["phase"] for c in all_c if not c["updated"])),
+                skipped_by_reason=dict(Counter(str(c["skip"]) for c in all_c if not c["updated"])),
                 retained=sum(c["retained"] for c in all_c),
                 applied_basal=sum(sum(c["applied_basal"]) for c in all_c),
                 applied_apical=sum(sum(c["applied_apical"]) for c in all_c),
@@ -82,6 +86,8 @@ def analysis(rows):
                     if c["case_id"].startswith("B-held2"):
                         groups["extra_scene"].update(z)
                     raw.append(dict(case=c["case_id"],output=c["observed_output"],decisions=c["decision_ids"],finish=c["finish_reason"],correct=c["completed_correct"]))
+                assert groups["all"]["complete"]==rr["report"]["completed_correct"]
+                assert groups["all"]["content"]==rr["report"]["content_exact"]
                 arm["stage_counts"][stage]={"counts":{k:dict(v) for k,v in groups.items()},"outputs":raw}
                 sessions=rr["route_records"]
                 ret=defaultdict(Counter)
