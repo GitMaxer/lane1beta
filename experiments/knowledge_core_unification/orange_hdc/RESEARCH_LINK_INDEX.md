@@ -4,6 +4,7 @@ Links cited in the Orange HDC preregistrations, reports and integration notes. A
 
 - [https://aclanthology.org/2021.naacl-main.200/](https://aclanthology.org/2021.naacl-main.200/) — [`HDC141_PREREG.md`](HDC141_PREREG.md)
 - [https://aclanthology.org/2023.findings-emnlp.715/](https://aclanthology.org/2023.findings-emnlp.715/) — [`HDC106_PREREG.md`](HDC106_PREREG.md)
+- [https://arxiv.org/abs/1207.0137](https://arxiv.org/abs/1207.0137) — [`HDC158_PREREG.md`](HDC158_PREREG.md)
 - [https://arxiv.org/abs/1307.2982](https://arxiv.org/abs/1307.2982) — [`HDC05_PREREG.md`](HDC05_PREREG.md), [`HDC05_REPORT.md`](HDC05_REPORT.md)
 - [https://arxiv.org/abs/1402.4073](https://arxiv.org/abs/1402.4073) — [`HDC05_PREREG.md`](HDC05_PREREG.md), [`HDC05_REPORT.md`](HDC05_REPORT.md)
 - [https://arxiv.org/abs/1402.4466](https://arxiv.org/abs/1402.4466) — [`HDC05_PREREG.md`](HDC05_PREREG.md), [`HDC05_REPORT.md`](HDC05_REPORT.md)
@@ -108,3 +109,4 @@ Links cited in the Orange HDC preregistrations, reports and integration notes. A
 - [https://www.nature.com/articles/s41598-026-42970-6](https://www.nature.com/articles/s41598-026-42970-6) — [`HDC147_RESEARCH_RU.md`](HDC147_RESEARCH_RU.md)
 - [https://www.nature.com/articles/s42256-024-00848-0](https://www.nature.com/articles/s42256-024-00848-0) — [`HDC13_PREREG.md`](HDC13_PREREG.md), [`HDC13_REPORT.md`](HDC13_REPORT.md)
 - [https://www.nature.com/articles/s42256-026-01255-3](https://www.nature.com/articles/s42256-026-01255-3) — [`INTEGRATION_PLAN_RU.md`](INTEGRATION_PLAN_RU.md)
+- [https://www.sciencedirect.com/science/article/pii/S0306437917303897](https://www.sciencedirect.com/science/article/pii/S0306437917303897) — [`HDC158_PREREG.md`](HDC158_PREREG.md)

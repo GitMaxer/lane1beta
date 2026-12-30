@@ -7,6 +7,26 @@ import torch
 from native_flat_scope import require,t_sha
 from transactional_retention import exec_id
 from ziwago.cortex.spiking_language import SpikingLanguageLoop,_PREDICTIONS
+from ziwago.cognition.language.coincidence_sll import CoincidenceLanguageLoop
+_COINCIDENCE_PREDICT=CoincidenceLanguageLoop.predict
+
+def reviewed_owner(loop):
+    # Explicit reviewed concrete types only; no arbitrary subclass admission.
+    if type(loop)is SpikingLanguageLoop:return loop.d_features==516
+    return (type(loop)is CoincidenceLanguageLoop and loop.d_features==516
+            and loop.architecture_id==CoincidenceLanguageLoop.ARCHITECTURE
+            and CoincidenceLanguageLoop.predict is _COINCIDENCE_PREDICT
+            and 'learn' not in CoincidenceLanguageLoop.__dict__)
+
+def owner_guard_fields(loop):
+    w=getattr(loop,'w_projector',None)
+    return dict(concrete_type=type(loop).__name__,reviewed=reviewed_owner(loop),
+                architecture=getattr(loop,'architecture_id',None),features=getattr(loop,'d_features',None),
+                optimizer=getattr(loop,'projector_optimizer',None),decay=getattr(loop,'projector_weight_decay',None),
+                tensor=isinstance(w,torch.Tensor),shape=list(w.shape)if isinstance(w,torch.Tensor)else None,
+                dtype=str(w.dtype)if isinstance(w,torch.Tensor)else None,device=str(w.device)if isinstance(w,torch.Tensor)else None,
+                contiguous=bool(w.is_contiguous())if isinstance(w,torch.Tensor)else False,
+                tokens=len(getattr(loop,'token_ids',())),pending=loop in _PREDICTIONS)
 
 @dataclass(frozen=True,eq=False)
 class BankPermit:
@@ -22,18 +42,18 @@ class BankPermit:
 
 class ExactSynapticBank:
     def __init__(self,loop,capacity=1024,max_banks=8):
-        require(type(loop)is SpikingLanguageLoop and type(capacity)is int and 1<=capacity<=4096
+        require(reviewed_owner(loop) and type(capacity)is int and 1<=capacity<=4096
                 and loop.projector_optimizer=='sgd' and loop.projector_weight_decay==0.
                 and isinstance(loop.w_projector,torch.Tensor)and loop.w_projector.dtype==torch.float32
-                and loop.w_projector.is_contiguous() and loop.w_projector.shape==(516,50257)
-                and len(loop.token_ids)==50257 and loop not in _PREDICTIONS and type(max_banks)is int and 1<=max_banks<=16,
+                and loop.w_projector.device.type=='cpu' and loop.w_projector.is_contiguous() and loop.w_projector.shape==(516,50257)
+                and len(loop.token_ids)==50257 and loop.token_to_col=={t:i for i,t in enumerate(loop.token_ids)} and loop not in _PREDICTIONS and type(max_banks)is int and 1<=max_banks<=16,
                 'exact quiescent full native SGD projector owner')
         self.loop=loop;self.ref=weakref.ref(loop);self.base=loop.w_projector
         self.base_sha=t_sha(self.base);self.token_order=tuple(loop.token_ids);self.capacity=capacity
         self.execution=exec_id();self.banks={};self.max_banks=max_banks;self.active=False;self.closed=False;self.receipts=[];self.commits=0
     def _identity(self):
         require(not self.closed and self.execution==exec_id()and self.loop is self.ref()
-                and tuple(self.loop.token_ids)==self.token_order and self.loop.projector_optimizer=='sgd'
+                and reviewed_owner(self.loop) and tuple(self.loop.token_ids)==self.token_order and self.loop.projector_optimizer=='sgd'
                 and self.loop.projector_weight_decay==0.,'exact original native bank owner/order')
     def _base(self):
         self._identity();require(self.loop.w_projector is self.base and t_sha(self.base)==self.base_sha,

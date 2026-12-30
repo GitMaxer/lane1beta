@@ -53,6 +53,8 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
     a0=cp.restore();require(a0==report['fork_root'],'matched common A fork start')
     from native_source_synaptic_bank import NativeSourceSynapticBank,digest
     from native_flat_scope import t_sha
+    from native_synaptic_bank import owner_guard_fields
+    report['source_bank_owner_guard']=owner_guard_fields(core.spiking_language_loop);save()
     bank=NativeSourceSynapticBank(core,bridge,other);p=copy.deepcopy(policy);arm=dict(root=a0,lessons=[],evaluations={});report['B_arms']['source_synaptic_bank']=arm
     base_W=t_sha(loop.w_projector);arm['base_W']=base_W
     map0=NativeIdentityMAP(core,bridge,'identity_context')
