@@ -83,3 +83,13 @@ HDC136 actual fresh owner13601 source-bound candidate return six correct slots, 
 
 ## 06:35 — full native boot parity and source directory
 HDC142 full native corrected stock-format cache initial root and physical pre/teacher/post exact, 8 free queries and one native teacher, restore; prior HDC54 failed branch not hidden. Stock cache memory kept, 71s vs177s indicative. HDC145 exact two full BPE source archived lookup-fold100514 columns/normalized init W/native cache; HDC150 cold source archive fresh receiver helper unit pass, actual full cold boot separate. HDC146 structural direct metadata slot equivalence first actual HDC1366/6, raw within-slot exact score reproduction pending second. HDC148/149 exact detached typed slot directory current fact digest, external source/snapshot and candidate row stable requalification, stale row explicit exclusion/revival refuses, actual archived6/6 independent source proof fixture. No live authority from historic data, no native default.
+
+## 07:07 — new prioritized review packages
+
+**Cold boot HDC150** strongest engineering candidate. Fresh independently compiled externally pinned source archive21.4MB, full new actual native Flat stock-compatible initial and trained runtime roots, physical 8 pre/post free prompts and 1 true teacher exactly matched, overall restore. Cold11.45s excl source compile, prior177.4s cross-run only. Independent receiver/format/security review and matched resource metrology still required.
+
+**Native current source memory** HDC136 repeat actual positive source purity (2 inside/28 outside→24 inside/0 outside native episode incidences, Mesh exact lineage) and first margins improved, no strict language gain; HDC144 extra matched wave negative, HDC100 zero local W repeated updates still old3/6. HDC154/156/157 third-owner native conditional candidate route active, no runtime default.
+
+**Detached source evidence** HDC158 exact observed panel status/digest162/162; HDC160 strict direct same-epoch adversarial content+identity checks all refuse, small actual slow and larger synthetic gains; HDC161 memo digest exact, mixed modest. HDC162 detached COW dependency delta full slot evidence exact77 decisions, explicit rollback, 1.00–1.65× synthetic whole transition, actual1.32×. Separate authority/transaction/current concurrency gate remains. Do not mint live permits from detached status/digest.
+
+**Private native source W** original HDC107 current actual full owner refused before B. HDC159 reviewed Coincidence class component correction exact with actual isolated states, future full actual retry, no merge.
