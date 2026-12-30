@@ -127,3 +127,6 @@ HDC79 max-support signed-slab 120 actual source-geometry+synthetic score cases: 
 - HDC80 exact dual upper gap: 120 fresh synthetic score cases с actual source geometry, ε=.001 skips98/120 max observed support loss .0007102, bound arithmetic median .183ms. Уменьшает число дорогих решателей, не native timing/learning.
 
 HDC81: два exact actual G11 archives, 32 panels/5760 pair comparisons через actual standalone TTFS. .01 rad все движения квантуются в исходный token; .125 на обеих выборках 480/480 distinct от базы, simplex устраняет32/32 same-input cross-source aliases vs0/32 common sham, сильнее projected direction post-codec cosine .9787/.9780. Это component counterfactual, не реально новый native organism; поддержка HDC73 выбранного угла.
+
+### 04:15 UTC — второй native HDC12 завершён и независимо проверен
+- 288 actual lessons,546 scored updates,1392 full-vocab ordinary score rows,4284 actual frame ticks,771 feature SHA. Typed sign 12/12 A acquired +12/12 B, A retained6/12; functional rebase sham6/12 A/B, old0; contextual involution9/12 B, old6. Fixed-owner swap15/24→0, reverse exact; negative learned refusals0/40. Native root and physical control verified. HDC22 seed8921 automatically started after predecessor terminal, one heavy owner only. Main/shared untouched.

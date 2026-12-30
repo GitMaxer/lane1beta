@@ -60,3 +60,5 @@ HDC74/75/76: native archived common state drift сильный, source residual 
 HDC77 exact byte-plane witness archive cold only; HDC78 mean projection improves B support but leakage, HDC79/80 exact full-vocab interval support with bounded conditional solver (synthetic W/score). Wave9 replicates G11 narrow visible cue and Y43 sequential actual rehearsal, strengthens HDC70/73 priorities, not hidden partner guarantee.
 
 HDC81 confirms both exact observed G11 source archives survive standalone real TTFS at .125, simplex stronger same-input separation than projected; actual Orange Mesh/learning downstream remains separate HDC73 gate.
+
+HDC12 paired actual result complete seed8981/8983: typed sign acquisition12/12 A+B vs6/12 controls, old retention6/12, 0/40 learned refusal. Do not select complex involution (B9/12). HDC22 active for identity×context; prioritize true retention/unknown over more codebook variants.

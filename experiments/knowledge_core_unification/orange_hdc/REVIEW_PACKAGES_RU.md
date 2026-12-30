@@ -47,3 +47,5 @@ Additional negative algebra route: HDC55 finite signed-permutation GHRR-inspired
 - HDC77 cold feature archive exact 1648 actual FP32 rows. HDC78–80 rank-minimal geometry/maximum-support exact ideal slabs and conditional dual gap, native rounded writer/learning not yet verified. Wave9 alignment.
 
 - HDC81 two actual peer source-archive standalone native TTFS counterfactuals, .125 survives both; source simplex better geometry, not new native language.
+
+- HDC12 two actual native seeds verified: stronger functional matched control, 288 lessons, 546 actual updates, typed sign acquisition reproducible, old retention and explicit refusal not solved. Both native archives and verifier results remain separate proof, HDC22 active.
