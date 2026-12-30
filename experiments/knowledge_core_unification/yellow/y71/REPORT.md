@@ -40,3 +40,16 @@ margin, infeasible input refusal, inactive negative margin.
 Next actual matched native known-seed localization with previous
 qualified training-only probes and unchanged STOP/forward, no held
 labels; local effects not guaranteed to preserve free speech.
+
+## Relationship to prior Yellow Y23
+Y23 already compressed selected pairwise rival constraints to scalar
+bounds, with five content columns, Q4, fixed earlier training ONSET
+features and joint ONSET/STOP protection. Its fresh-seed result was
+positive (38/40 vs34/40 base) but known seed3233 regressed17→11/20
+with six actual ONSET-silent outputs. This is not a new general
+projection principle. New Y71 scope is strongest true rival across
+the entire 50,257-column vocabulary, a single floor per source, and
+Y72 prospectively tests actual read-refreshed original training
+source probes, 8-context Q8, ONSET-only to avoid altering the prior
+STOP guard. Physiological event support and complete speech are
+mandatory outcomes, independently of local margin feasibility.
