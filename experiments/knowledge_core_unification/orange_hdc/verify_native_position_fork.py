@@ -6,7 +6,7 @@ from native_flat_scope import require
 from verify_native_source_dht_fork import run as base
 
 def run(path,assets):
-    baseline=base(path,assets,True);raw=path.read_bytes();x=json.loads(raw);require(x['position_shadow_exact'],'exact native bound passive observer witness')
+    raw=path.read_bytes();x=json.loads(raw);baseline=base(path,assets,True,'cue_token_strict'in x['arms'],'cue_token_predecision'in x['arms']);require(x['position_shadow_exact'],'exact native bound passive observer witness')
     a=x['arms']['cue_token_bound'];o=x['arms']['cue_token_position_shadow'];p=x['arms']['cue_token_position']
     require(all(a[k]==o[k]for k in ('evaluations','actual_retrieval','actual_vote_trace','actual_mesh_recall_trace','preconditions')),'full native shadow parity')
     require(x['negative']==x['negative_position'] and all(z['status']!='qualified_position_return'for z in x['negative_position_trace']),'negative free behavior parity and no projection')

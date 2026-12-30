@@ -10,8 +10,8 @@ from bpe_input import BPECodec
 from source_bound_sbc import transform
 MODES=('stock','cue_control','cue_token_stock','cue_token_raw','cue_token_bound')
 def sha(x):return hashlib.sha256(x).hexdigest()
-def run(path,assets,position_extension=False):
-    modes=MODES+(("cue_token_position_shadow","cue_token_position") if position_extension else ());raw=path.read_bytes();x=json.loads(raw);require(x['status']=='complete'and x['root_restored']and x['source_pins']==PINNED and not x.get('failure')and tuple(x['arms'])==modes,'complete actual current source DHT rank fork')
+def run(path,assets,position_extension=False,strict_extension=False,predecision_extension=False):
+    modes=MODES+(("cue_token_position_shadow","cue_token_position") if position_extension else ())+(("cue_token_strict",)if strict_extension else ())+(("cue_token_predecision",)if predecision_extension else ());raw=path.read_bytes();x=json.loads(raw);require(x['status']=='complete'and x['root_restored']and x['source_pins']==PINNED and not x.get('failure')and tuple(x['arms'])==modes,'complete actual current source DHT rank fork')
     p={q.source_id:q for q in rp.source_panel()};facts=rp.observed_facts();codec=BPECodec(assets);source={}
     for lesson in x['lessons']:
         sid=lesson['sid'];q=p[sid];ids=list(codec.tokens(q.raw)[0]);prep=lesson['preparation'][0];require(prep['actual_source_ids']==ids and len(lesson['actual_source_write_witnesses'])==1,'actual source BPE matched store')
@@ -30,9 +30,9 @@ def run(path,assets,position_extension=False):
             require(set(r['native'])<=set(source)and set(r['returned'])<=set(source),'actual native current roster ranking')
             require(r.get('exact_source_ids',ids)==ids and r.get('slot_ids',slots)==slots,'same observed source slot join')
             if r['research_override']:
-                z=r['source_proof'];require(name in ('cue_token_raw','cue_token_bound','cue_token_position_shadow','cue_token_position')and r['qualified']and z['source_id']==sid and z['raw_sha']==sha(q.raw)and z['source_bpe']==list(codec.tokens(q.raw)[0])and z['fact_evidence']==expected_fact(q,facts),'actual source-current independent fact/raw before experimental rank')
+                z=r['source_proof'];require(name in ('cue_token_raw','cue_token_bound','cue_token_position_shadow','cue_token_position','cue_token_strict','cue_token_predecision')and r['qualified']and z['source_id']==sid and z['raw_sha']==sha(q.raw)and z['source_bpe']==list(codec.tokens(q.raw)[0])and z['fact_evidence']==expected_fact(q,facts),'actual source-current independent fact/raw before experimental rank')
                 code=tuple(tuple(c)for c in r['query'])
-                if name!='cue_token_raw':code=transform(code,key,len(code[0]),64,13101,True)
+                if name not in ('cue_token_raw','cue_token_strict'):code=transform(code,key,len(code[0]),64,13101,True)
                 first.setdefault(name,{})
                 if sid not in first[name]:first[name][sid]=code
             else:require(r['returned']==r['native'],'unqualified source unchanged original rank')
