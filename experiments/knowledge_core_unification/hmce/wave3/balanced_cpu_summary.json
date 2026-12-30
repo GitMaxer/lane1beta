@@ -1,0 +1,1152 @@
+{
+  "raw_bytes": 384276,
+  "raw_sha256": "1b103fe6f8d6fbf9bf79c3e035433f5dc4f004c7b75d76476ab2de1db84a5e3c",
+  "release_permitted": false,
+  "row_count": 36,
+  "seeds": [
+    {
+      "complete": true,
+      "content_first": true,
+      "device": "cpu",
+      "fixed_dwell": 4,
+      "known_profile_count": 6,
+      "modes": [
+        {
+          "active_fallback_profile": true,
+          "branch": {
+            "calls": 564,
+            "channels_used": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "first_trace_withheld": true,
+            "mean_drive": [
+              0.6786402464969784,
+              0.6748229831668502,
+              0.6704495174030886,
+              0.6773388091976761,
+              0.6725850807014087,
+              0.6814903615848392,
+              0.6821197487995134
+            ],
+            "mean_plateau": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "mean_raw": [
+              0.0016722508685975848,
+              -0.008558625948172829,
+              -0.015392927222568145,
+              0.0016524432565940953,
+              -0.013928191189766459,
+              0.005599262417058364,
+              0.005491722605301807
+            ],
+            "mean_shift": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "mean_voltage": [
+              -69.89264957617361,
+              -70.53782187116907,
+              -71.35652517765126,
+              -70.22824762222615,
+              -70.90190848222015,
+              -69.44792127947436,
+              -69.46670649914032
+            ],
+            "route_status": {
+              "stock": 21
+            },
+            "shift_l1": 0.0,
+            "shift_l2_sum": 0.0
+          },
+          "eval": {
+            "after_A": {
+              "case_count": 4,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 1,
+                "token_budget": 3
+              },
+              "immediate_eos": 0,
+              "learned_eos": 1,
+              "observed": [
+                {
+                  "case": "A-train-1",
+                  "exact": false,
+                  "finish": "token_budget",
+                  "out": "caution requires caution requires routine"
+                },
+                {
+                  "case": "A-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "routine remains remains"
+                },
+                {
+                  "case": "A-held-1",
+                  "exact": false,
+                  "finish": "token_budget",
+                  "out": "caution requires routine remains routine"
+                },
+                {
+                  "case": "A-held--1",
+                  "exact": false,
+                  "finish": "token_budget",
+                  "out": "caution requires routine routine remains"
+                }
+              ],
+              "physical_ticks": 84
+            },
+            "after_B": {
+              "case_count": 8,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 5,
+              "finish_reasons": {
+                "learned_eos": 8
+              },
+              "immediate_eos": 5,
+              "learned_eos": 8,
+              "observed": [
+                {
+                  "case": "A-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "caution requires"
+                },
+                {
+                  "case": "A-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "A-held-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "A-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "B-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "sender"
+                },
+                {
+                  "case": "B-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "receiver"
+                },
+                {
+                  "case": "B-held-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "B-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                }
+              ],
+              "physical_ticks": 64
+            },
+            "before_A": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "token_budget": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 0,
+              "physical_ticks": 22
+            },
+            "fallback_no_grant": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 1,
+              "physical_ticks": 14
+            },
+            "fallback_stock": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 1,
+              "physical_ticks": 14
+            }
+          },
+          "fallback_branch_exact": true,
+          "fallback_exact": true,
+          "mode": "stock",
+          "rollback_exact": true,
+          "train": {
+            "train_A": {
+              "branch_calls": 112,
+              "changed_readout": true,
+              "chemistry": {
+                "ACh": 0.5322762374546166,
+                "DA": 0.5
+              },
+              "curriculum": [
+                {
+                  "curriculum": "content_open",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.011175,
+                  "spiking_readout_applied_delta_norm_sum": 1.203934,
+                  "spiking_token_updates": 4,
+                  "synaptic_mesh_update_norm_sum": 0.0
+                },
+                {
+                  "curriculum": "final",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.027216,
+                  "spiking_readout_applied_delta_norm_sum": 2.743184,
+                  "spiking_token_updates": 8,
+                  "synaptic_mesh_update_norm_sum": 0.00036
+                }
+              ],
+              "ticks": 56
+            },
+            "train_B": {
+              "branch_calls": 112,
+              "changed_readout": true,
+              "chemistry": {
+                "ACh": 0.5612710188457656,
+                "DA": 0.5
+              },
+              "curriculum": [
+                {
+                  "curriculum": "content_open",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.014286,
+                  "spiking_readout_applied_delta_norm_sum": 1.497572,
+                  "spiking_token_updates": 4,
+                  "synaptic_mesh_update_norm_sum": 1e-06
+                },
+                {
+                  "curriculum": "final",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 1,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.026857,
+                  "spiking_readout_applied_delta_norm_sum": 2.767071,
+                  "spiking_token_updates": 7,
+                  "synaptic_mesh_update_norm_sum": 0.000303
+                }
+              ],
+              "ticks": 56
+            }
+          }
+        },
+        {
+          "active_fallback_profile": true,
+          "branch": {
+            "calls": 556,
+            "channels_used": [
+              396,
+              236,
+              24,
+              184,
+              396,
+              212,
+              366
+            ],
+            "first_trace_withheld": true,
+            "mean_drive": [
+              0.6894980312036953,
+              0.6803834708474523,
+              0.6708435753909804,
+              0.6770741087284019,
+              0.6936912271830675,
+              0.6866446548014236,
+              0.6896600261223402
+            ],
+            "mean_plateau": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "mean_raw": [
+              0.0015420488216608542,
+              -0.008061433360047585,
+              -0.015420905798472625,
+              0.00014827876534353164,
+              -0.014233132688832811,
+              0.004465161393297729,
+              0.00501651214410571
+            ],
+            "mean_shift": [
+              2.1366906474820144,
+              1.079136690647482,
+              0.0,
+              -0.04116507056805727,
+              4.273381294964029,
+              1.079136690647482,
+              1.4800485785273338
+            ],
+            "mean_voltage": [
+              -69.89219911149938,
+              -70.53235141836483,
+              -71.36972268193746,
+              -70.26476518370265,
+              -70.89919350987715,
+              -69.47031941859842,
+              -69.4786300796399
+            ],
+            "route_status": {
+              "candidate_applied": 15,
+              "unknown_or_silent": 6
+            },
+            "shift_l1": 7761.01416260004,
+            "shift_l2_sum": 38589.43381092542
+          },
+          "eval": {
+            "after_A": {
+              "case_count": 4,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 1,
+                "token_budget": 3
+              },
+              "immediate_eos": 0,
+              "learned_eos": 1,
+              "observed": [
+                {
+                  "case": "A-train-1",
+                  "exact": false,
+                  "finish": "token_budget",
+                  "out": "caution requires caution requires routine"
+                },
+                {
+                  "case": "A-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "routine remains remains"
+                },
+                {
+                  "case": "A-held-1",
+                  "exact": false,
+                  "finish": "token_budget",
+                  "out": "caution requires routine remains routine"
+                },
+                {
+                  "case": "A-held--1",
+                  "exact": false,
+                  "finish": "token_budget",
+                  "out": "caution requires routine routine remains"
+                }
+              ],
+              "physical_ticks": 84
+            },
+            "after_B": {
+              "case_count": 8,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 6,
+              "finish_reasons": {
+                "learned_eos": 8
+              },
+              "immediate_eos": 6,
+              "learned_eos": 8,
+              "observed": [
+                {
+                  "case": "A-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "A-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "A-held-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "A-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "B-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "sender"
+                },
+                {
+                  "case": "B-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "receiver accepts"
+                },
+                {
+                  "case": "B-held-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "B-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                }
+              ],
+              "physical_ticks": 60
+            },
+            "before_A": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "token_budget": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 0,
+              "physical_ticks": 22
+            },
+            "fallback_no_grant": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 1,
+              "finish_reasons": {
+                "learned_eos": 1
+              },
+              "immediate_eos": 1,
+              "learned_eos": 1,
+              "physical_ticks": 6
+            },
+            "fallback_stock": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 1,
+              "finish_reasons": {
+                "learned_eos": 1
+              },
+              "immediate_eos": 1,
+              "learned_eos": 1,
+              "physical_ticks": 6
+            }
+          },
+          "fallback_branch_exact": true,
+          "fallback_exact": true,
+          "mode": "typed",
+          "rollback_exact": true,
+          "train": {
+            "train_A": {
+              "branch_calls": 112,
+              "changed_readout": true,
+              "chemistry": {
+                "ACh": 0.5322820626961741,
+                "DA": 0.5
+              },
+              "curriculum": [
+                {
+                  "curriculum": "content_open",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.011172,
+                  "spiking_readout_applied_delta_norm_sum": 1.203883,
+                  "spiking_token_updates": 4,
+                  "synaptic_mesh_update_norm_sum": 0.0
+                },
+                {
+                  "curriculum": "final",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.02706,
+                  "spiking_readout_applied_delta_norm_sum": 2.744103,
+                  "spiking_token_updates": 8,
+                  "synaptic_mesh_update_norm_sum": 0.000381
+                }
+              ],
+              "ticks": 56
+            },
+            "train_B": {
+              "branch_calls": 112,
+              "changed_readout": true,
+              "chemistry": {
+                "ACh": 0.5612964313791418,
+                "DA": 0.5
+              },
+              "curriculum": [
+                {
+                  "curriculum": "content_open",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.01429,
+                  "spiking_readout_applied_delta_norm_sum": 1.49849,
+                  "spiking_token_updates": 4,
+                  "synaptic_mesh_update_norm_sum": 3e-06
+                },
+                {
+                  "curriculum": "final",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.030796,
+                  "spiking_readout_applied_delta_norm_sum": 3.167224,
+                  "spiking_token_updates": 8,
+                  "synaptic_mesh_update_norm_sum": 0.000414
+                }
+              ],
+              "ticks": 56
+            }
+          }
+        }
+      ],
+      "rounds": 1,
+      "runtime": [
+        "505a685b5fcaaca8c9c5fd0e28fec3bd0b8103ef02219895612a7bcc187ffe48",
+        234
+      ],
+      "seconds": 78.05959236799981,
+      "seed": 8311,
+      "source_sha": "57bfa8bcdc1ead94bf8ef63c8c874af575cf09b4aa9cd760509a9e9c4f07ed42"
+    },
+    {
+      "complete": true,
+      "content_first": true,
+      "device": "cpu",
+      "fixed_dwell": 4,
+      "known_profile_count": 6,
+      "modes": [
+        {
+          "active_fallback_profile": true,
+          "branch": {
+            "calls": 564,
+            "channels_used": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "first_trace_withheld": true,
+            "mean_drive": [
+              0.6784263864053902,
+              0.6786305168841748,
+              0.6790735955145342,
+              0.6856095868010893,
+              0.6774201863412316,
+              0.6818194390400082,
+              0.6760460463821465
+            ],
+            "mean_plateau": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "mean_raw": [
+              -0.003938660049333785,
+              -0.0035149379185869865,
+              -0.0026098914493572177,
+              0.016573426382716683,
+              -0.006075979933594287,
+              0.0007086600458636673,
+              -0.006303460737192881
+            ],
+            "mean_shift": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "mean_voltage": [
+              -70.07660288168184,
+              -70.18566872887578,
+              -70.07198578584278,
+              -69.06489725315825,
+              -70.37453267253036,
+              -69.63865411366132,
+              -70.49075771899933
+            ],
+            "route_status": {
+              "stock": 21
+            },
+            "shift_l1": 0.0,
+            "shift_l2_sum": 0.0
+          },
+          "eval": {
+            "after_A": {
+              "case_count": 4,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 2,
+                "token_budget": 2
+              },
+              "immediate_eos": 0,
+              "learned_eos": 2,
+              "observed": [
+                {
+                  "case": "A-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "caution requires requires"
+                },
+                {
+                  "case": "A-train--1",
+                  "exact": false,
+                  "finish": "token_budget",
+                  "out": "routine remains remains routine routine"
+                },
+                {
+                  "case": "A-held-1",
+                  "exact": false,
+                  "finish": "token_budget",
+                  "out": "requires requires requires requires remains"
+                },
+                {
+                  "case": "A-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "remains"
+                }
+              ],
+              "physical_ticks": 72
+            },
+            "after_B": {
+              "case_count": 8,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 4,
+              "finish_reasons": {
+                "learned_eos": 8
+              },
+              "immediate_eos": 4,
+              "learned_eos": 8,
+              "observed": [
+                {
+                  "case": "A-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "caution requires"
+                },
+                {
+                  "case": "A-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "routine remains"
+                },
+                {
+                  "case": "A-held-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "A-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "B-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "sender gives"
+                },
+                {
+                  "case": "B-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "receiver"
+                },
+                {
+                  "case": "B-held-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "B-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                }
+              ],
+              "physical_ticks": 76
+            },
+            "before_A": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "token_budget": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 0,
+              "physical_ticks": 22
+            },
+            "fallback_no_grant": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 1,
+              "physical_ticks": 14
+            },
+            "fallback_stock": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 1,
+              "physical_ticks": 14
+            }
+          },
+          "fallback_branch_exact": true,
+          "fallback_exact": true,
+          "mode": "stock",
+          "rollback_exact": true,
+          "train": {
+            "train_A": {
+              "branch_calls": 112,
+              "changed_readout": true,
+              "chemistry": {
+                "ACh": 0.5324089198982245,
+                "DA": 0.5
+              },
+              "curriculum": [
+                {
+                  "curriculum": "content_open",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.012526,
+                  "spiking_readout_applied_delta_norm_sum": 1.20392,
+                  "spiking_token_updates": 4,
+                  "synaptic_mesh_update_norm_sum": 0.0
+                },
+                {
+                  "curriculum": "final",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.027649,
+                  "spiking_readout_applied_delta_norm_sum": 2.75088,
+                  "spiking_token_updates": 8,
+                  "synaptic_mesh_update_norm_sum": 0.000362
+                }
+              ],
+              "ticks": 56
+            },
+            "train_B": {
+              "branch_calls": 112,
+              "changed_readout": true,
+              "chemistry": {
+                "ACh": 0.5614724081819569,
+                "DA": 0.5
+              },
+              "curriculum": [
+                {
+                  "curriculum": "content_open",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.013786,
+                  "spiking_readout_applied_delta_norm_sum": 1.502598,
+                  "spiking_token_updates": 4,
+                  "synaptic_mesh_update_norm_sum": 2e-06
+                },
+                {
+                  "curriculum": "final",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 1,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.028418,
+                  "spiking_readout_applied_delta_norm_sum": 2.772376,
+                  "spiking_token_updates": 7,
+                  "synaptic_mesh_update_norm_sum": 0.000484
+                }
+              ],
+              "ticks": 56
+            }
+          }
+        },
+        {
+          "active_fallback_profile": true,
+          "branch": {
+            "calls": 556,
+            "channels_used": [
+              372,
+              220,
+              24,
+              176,
+              372,
+              196,
+              342
+            ],
+            "first_trace_withheld": true,
+            "mean_drive": [
+              0.6874421438296064,
+              0.684615118147658,
+              0.6780965461147775,
+              0.6843936509794468,
+              0.6958470537508135,
+              0.6878941255293304,
+              0.6824953676127702
+            ],
+            "mean_plateau": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "mean_raw": [
+              -0.0035557412574228515,
+              -0.0028061765587801555,
+              -0.0026831293818641373,
+              0.017081013727953478,
+              -0.006450951653938881,
+              0.0008380846582100184,
+              -0.0063535616576203425
+            ],
+            "mean_shift": [
+              2.0071942446043165,
+              1.4244604316546763,
+              0.0,
+              -0.09234083299156573,
+              4.014388489208633,
+              1.4244604316546763,
+              1.51436556103847
+            ],
+            "mean_voltage": [
+              -70.07115004560073,
+              -70.15728048969515,
+              -70.08499609309135,
+              -69.0338028283428,
+              -70.39043164424758,
+              -69.61266096375829,
+              -70.487600751918
+            ],
+            "route_status": {
+              "candidate_applied": 15,
+              "unknown_or_silent": 6
+            },
+            "shift_l1": 7399.641382873058,
+            "shift_l2_sum": 36866.365596073716
+          },
+          "eval": {
+            "after_A": {
+              "case_count": 4,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 3,
+                "token_budget": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 3,
+              "observed": [
+                {
+                  "case": "A-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "caution requires requires"
+                },
+                {
+                  "case": "A-train--1",
+                  "exact": false,
+                  "finish": "token_budget",
+                  "out": "routine remains remains routine routine"
+                },
+                {
+                  "case": "A-held-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "requires caution requires requires"
+                },
+                {
+                  "case": "A-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "remains"
+                }
+              ],
+              "physical_ticks": 72
+            },
+            "after_B": {
+              "case_count": 8,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 5,
+              "finish_reasons": {
+                "learned_eos": 8
+              },
+              "immediate_eos": 5,
+              "learned_eos": 8,
+              "observed": [
+                {
+                  "case": "A-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "caution requires"
+                },
+                {
+                  "case": "A-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "routine remains"
+                },
+                {
+                  "case": "A-held-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "A-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "B-train-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "B-train--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": "receiver accepts"
+                },
+                {
+                  "case": "B-held-1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                },
+                {
+                  "case": "B-held--1",
+                  "exact": false,
+                  "finish": "learned_eos",
+                  "out": ""
+                }
+              ],
+              "physical_ticks": 72
+            },
+            "before_A": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "token_budget": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 0,
+              "physical_ticks": 22
+            },
+            "fallback_no_grant": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 1,
+              "physical_ticks": 14
+            },
+            "fallback_stock": {
+              "case_count": 1,
+              "completed_correct": 0,
+              "content_exact": 0,
+              "empty": 0,
+              "finish_reasons": {
+                "learned_eos": 1
+              },
+              "immediate_eos": 0,
+              "learned_eos": 1,
+              "physical_ticks": 14
+            }
+          },
+          "fallback_branch_exact": true,
+          "fallback_exact": true,
+          "mode": "typed",
+          "rollback_exact": true,
+          "train": {
+            "train_A": {
+              "branch_calls": 112,
+              "changed_readout": true,
+              "chemistry": {
+                "ACh": 0.5324339444334489,
+                "DA": 0.5
+              },
+              "curriculum": [
+                {
+                  "curriculum": "content_open",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.012505,
+                  "spiking_readout_applied_delta_norm_sum": 1.203863,
+                  "spiking_token_updates": 4,
+                  "synaptic_mesh_update_norm_sum": 0.0
+                },
+                {
+                  "curriculum": "final",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 0,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.027708,
+                  "spiking_readout_applied_delta_norm_sum": 2.749517,
+                  "spiking_token_updates": 8,
+                  "synaptic_mesh_update_norm_sum": 0.000327
+                }
+              ],
+              "ticks": 56
+            },
+            "train_B": {
+              "branch_calls": 112,
+              "changed_readout": true,
+              "chemistry": {
+                "ACh": 0.5615291751384665,
+                "DA": 0.5
+              },
+              "curriculum": [
+                {
+                  "curriculum": "content_open",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 1,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.010178,
+                  "spiking_readout_applied_delta_norm_sum": 1.126687,
+                  "spiking_token_updates": 3,
+                  "synaptic_mesh_update_norm_sum": 1e-06
+                },
+                {
+                  "curriculum": "final",
+                  "eos_targets_trained": 0,
+                  "response_tokens_trained": 0,
+                  "spiking_eventless_tokens": 2,
+                  "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.022276,
+                  "spiking_readout_applied_delta_norm_sum": 2.37963,
+                  "spiking_token_updates": 6,
+                  "synaptic_mesh_update_norm_sum": 0.000388
+                }
+              ],
+              "ticks": 56
+            }
+          }
+        }
+      ],
+      "rounds": 1,
+      "runtime": [
+        "505a685b5fcaaca8c9c5fd0e28fec3bd0b8103ef02219895612a7bcc187ffe48",
+        234
+      ],
+      "seconds": 75.83300734799968,
+      "seed": 8317,
+      "source_sha": "57bfa8bcdc1ead94bf8ef63c8c874af575cf09b4aa9cd760509a9e9c4f07ed42"
+    }
+  ],
+  "shards": [
+    {
+      "compressed_sha256": "51206ddb3bb3c717eb4282d00f26e1c3961afb55f3d558440bc4c3980592595d",
+      "file": "balanced_cpu_seed8311.jsonl.gz",
+      "raw_bytes": 190821,
+      "raw_sha256": "80dbdd041b2b2e2293c02a3ea86029fcf9be397bbaa27e9764fdecf98bf1b436",
+      "seed": 8311
+    },
+    {
+      "compressed_sha256": "c5d7bb6c525991ab70f40db006c1c8369af89668df2dd118a923ec516ddb727a",
+      "file": "balanced_cpu_seed8317.jsonl.gz",
+      "raw_bytes": 193455,
+      "raw_sha256": "a6119e5b2c46ba39de51e4a8e66d5b6aef013ca6493c0e15fab43e53127300fd",
+      "seed": 8317
+    }
+  ]
+}

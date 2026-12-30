@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "audit_badge.py", line 419, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "audit_badge.py", line 411, in main
+    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('--vocab',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--prefix-bytes',type=int);a=p.parse_args();d=load(a.input,BPE(a.vocab),a.prefix_bytes);r=summarize(d);raw=json.dumps(r,separators=(',',':'),allow_nan=False).encode()
+                                                                                                                                                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "audit_badge.py", line 319, in load
+    z=free_panel(r,zero_inv['meta'][key],bpe,pending,zero_inv['directions'][key],TRANSPORT[name]);pending=None;same_owner_panel(z,acquired['owner'],acquired['W'],acquired['tick']);req(r['sidecar_after']=='NO_GATE_NATIVE_STOCK_BANK','zero native stock bank no role address authority');zero_rows[name][key]=z
+                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "audit_badge.py", line 277, in same_owner_panel
+    def same_owner_panel(z,owner,W,tick):req(z['owner_after']==owner and z['W_after']==W and z['clock_before']==tick,'actual same native owner/W/clock free read')
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "audit_badge.py", line 13, in req
+    if not c:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: actual same native owner/W/clock free read

@@ -1,0 +1,1 @@
+Compact independent audits and reports only. Original full audit checksum list is retained as historical reference; original fixture logs not all duplicated. Verify actual included files using SUBSET_SHA256SUMS. No live owner/learning authority.

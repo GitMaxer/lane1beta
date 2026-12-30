@@ -1,0 +1,17 @@
+test_actual_clause_roles_and_same_prep (test_task_clause.Tests.test_actual_clause_roles_and_same_prep) ... FAIL
+test_identical_poles_and_ambiguous_refuse (test_task_clause.Tests.test_identical_poles_and_ambiguous_refuse) ... ok
+test_true_two_event_and_unknown_stock (test_task_clause.Tests.test_true_two_event_and_unknown_stock) ... ok
+
+======================================================================
+FAIL: test_actual_clause_roles_and_same_prep (test_task_clause.Tests.test_actual_clause_roles_and_same_prep)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_task_clause/test_task_clause.py", line 22, in test_actual_clause_roles_and_same_prep
+    self.assertTrue(torch.equal(preps['stock'],preps['content']));self.assertTrue(torch.equal(preps['stock'],preps['sham']));self.assertTrue(torch.equal(results['content'],Core().a));self.assertAlmostEqual(float(results['stock']@results['content']),float(results['stock']@results['sham']),places=6)
+                                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+FAILED (failures=1)
