@@ -1,8 +1,11 @@
 # Frontier 03.3.6 · Position-resolved synaptic plasticity and continuation geometry
 
+[Findings](RESULTS.md) · [Measured tables](MEASUREMENTS.md) · [Response map](continuation.svg)
+· [Independent vocabulary](TRANSFER.md) · [Reproduction and exclusions](METHODS.md)
+
 ## Protocol before collection
 
-Following [03.3.5](../frontier0335/RESULTS.md), locate a failure at the
+Following [03.3.5](https://github.com/GitMaxer/lane1beta/blob/0faf7f3edcf2f0eb2772fe51d33570c854416359/reports/research/frontier0335/RESULTS.md), locate a failure at the
 second speech decision. In 52 original and 54 retrained matched requests
 the speaker produced different second physical features but always
 selected EOS. The previous missing-event total mixed two kinds of
@@ -12,7 +15,7 @@ word while retaining the ability to stop.
 
 Use 15 new Flat 4×256 instances in separate CPU processes. Pair conditions
 by seed 1910–1912, retaining all instances. Use the same 10 waves and
-180 Echo presentations as in [terminal teaching](../frontier0335/TERMINAL.md).
+180 Echo presentations as in [terminal teaching](https://github.com/GitMaxer/lane1beta/blob/0faf7f3edcf2f0eb2772fe51d33570c854416359/reports/research/frontier0335/TERMINAL.md).
 All nine words are familiar. Each wave includes nine single words and
 nine same-class pairs. The 18 cross-class test pairs per seed do not
 occur in teaching. Keep the assigned BPE vocabulary of 50,257 tokens,
@@ -28,7 +31,7 @@ timing prior changes the previous protocol. Hold retains the previous
 second direction to measure its influence. Each neutral phase is a real
 input and can emit a word. The first decision and native generation loop
 are unchanged. Facts and instruction prototypes use the [same external
-four-factor memory](../frontier0335/EPISODE.md). Context facts are outside
+four-factor memory](https://github.com/GitMaxer/lane1beta/blob/0faf7f3edcf2f0eb2772fe51d33570c854416359/reports/research/frontier0335/EPISODE.md). Context facts are outside
 Flat. Echo prompts supply their own input directions. No facts, test
 questions, requested silences or expected test answers enter training.
 
