@@ -26,6 +26,7 @@ from pair_probe import recover_pair
 from projector_guard import sha
 from global_select import optimize
 from order import schedule
+from comparison_digest import owner_comparison
 SEEDS=(3809,)
 ARMS=("historical_sorted","optimal_replaced")
 def req(v,m):
@@ -66,6 +67,7 @@ def run(a,emit):
             emit(r)
         train_ctrl=ol.OctQuery(core,writer,"context",log);ctrl=ol.OctQuery(core,writer,"fact",emit)
         emit(dict(stage="start",seed=a.seed,arm=a.arm,regime="q8",geometry_version=ol.VERSION,owner=nr.digest(core),source=orig.ar.RUNTIME,observer_repair=a.observer_pin,cases=[mapping[e.source_id]for e in events],source_declaration=[e.declare()for e in events],fact_declaration=[dict(source_id=f.source_id,group=f.group,raw=f.raw.decode(),giver=vars(f.giver),receiver=vars(f.receiver),context=vars(f.context))for f in facts],execution_permitted=False))
+        emit(dict(stage="comparison_anchor",label="initial",clock=core.chemistry.tick,**owner_comparison(core)))
         original_scope=orig.ar.PositionScope;original_update=sl._update_projector
         def train(wave,scheduled,guard):
             oldtick=core.chemistry.tick
@@ -80,6 +82,7 @@ def run(a,emit):
             for lesson,g in onsets.items():risk.observe(g,pairs[lesson])
             req(core.chemistry.tick==oldtick+10*len(scheduled) and writer.fact_bank.counts()["events"]==len(ledger.records),"actual fixed acquisition")
             emit(dict(stage="wave_anchor",wave=wave,owner=nr.digest(core),clock=core.chemistry.tick,bank=capture_bank(writer.ro).digest(),sidecar=writer._digest_rows(),fact_counts=writer.fact_bank.counts(),index_counts=writer.index.counts(),acquisitions=[vars(x)for x in acq],feature_bytes=risk.feature_bytes,projector_sha=nr.data_sha256(core.spiking_language_loop.w_projector)))
+            if wave<=6:emit(dict(stage="comparison_anchor",label=f"wave{wave}",clock=core.chemistry.tick,**owner_comparison(core)))
         def panel(key,range_contexts):
             rs=[mapping[e.source_id]for e in events if e.split=="held_wrapper"and e.context.literal in range_contexts]
             return orig.panel(core,Flat,rs,ids,nr,observe,GenerationCase,score_raw,key,"fact",ctrl,emit,limit,max_tokens=2)
@@ -163,6 +166,7 @@ def run(a,emit):
         req(set(qualify())==qualified and nr.data_sha256(loop.w_projector)==rr_projector,"exact paired pre-rehearsal restore")
         postB=panel("B",contexts)
         req(set(qualify())==qualified and nr.data_sha256(loop.w_projector)==rr_projector and all(writer.leaf_current(sid)for sid in chosen),"current source before actual rehearsal")
+        emit(dict(stage="comparison_anchor",label="predose",clock=core.chemistry.tick,**owner_comparison(core)))
         emit(dict(stage="projector_chain_anchor",phase=2,weight_sha=sha(loop.w_projector),logical_sha=rr_projector,shape=list(loop.w_projector.shape),execution_permitted=False))
         train(7,[mapping[sid]for sid in chosen],Guard("stock",log,writer,probes,2))
         req(core.chemistry.tick==1080+20*q and len(ledger.records)==108+2*q and len(writer.rows)==36,"actual native teacher dose")
