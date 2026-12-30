@@ -62,3 +62,9 @@ HDC77 exact byte-plane witness archive cold only; HDC78 mean projection improves
 HDC81 confirms both exact observed G11 source archives survive standalone real TTFS at .125, simplex stronger same-input separation than projected; actual Orange Mesh/learning downstream remains separate HDC73 gate.
 
 HDC12 paired actual result complete seed8981/8983: typed sign acquisition12/12 A+B vs6/12 controls, old retention6/12, 0/40 learned refusal. Do not select complex involution (B9/12). HDC22 active for identity×context; prioritize true retention/unknown over more codebook variants.
+
+HDC83/84/85: strict detached current owner/graph checks remain full scans, new versioned binary pin faster in actual synthetic-address native DHT, full COW transaction benchmark pending. HDC90 outer native replay link transaction fixes dangling indices without erasing history; HDC93 multi-concept guarded COW binary exact parity 320 decisions, 1.91–3.34× vs hardened strict deep reference. Explicit historical concept bound is fail-closed, not a production semantic forgetting policy. Whole Flat source lifecycle and concurrency still not qualified.
+
+HDC91/92/94: new LegHD November 2026 fixed Legendre temporal reservoir. Actual local feature history beyond small exact ring poorly reconstructed, do not replace exact factual history. Actual ordered NMDA hop aggregate with steady init has low centered delay-error .058 vs .864 shuffled, same state width, only ordinal archive; investigate real current owner and other cohorts before native physiology context.
+
+HDC96 RS×Hadamard histogram recovery based on Deng/Raviv: strict known bounded independent source-pointer shard load/error, finite-field exact interpolation, no fact inference. Compare same code exhaustive baseline and direct protected records before recommendation.

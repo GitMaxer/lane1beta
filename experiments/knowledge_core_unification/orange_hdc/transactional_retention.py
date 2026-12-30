@@ -68,15 +68,25 @@ class TransactionalRetention:
   return tuple(sorted(lost))
  def _all_current(self,receipts):return all(self.qualifier.current(q)for q in receipts.values())
  def _stage(self,h,codes,group,evict):return copy.deepcopy(h),lambda:None
+ def _supports_native_metadata(self):return type(self)is TransactionalRetention
+ def _stage_explicit(self,h,codes,evict,concepts):return self._stage(h,codes,None,evict)
+ def _check_native_metadata(self,h,concepts):
+  require(concepts is None or(type(concepts)in(tuple,list)and len(concepts)<=16 and len(set(concepts))==len(concepts)and all(type(x)is str and 0<len(x.encode('utf-8'))<=256 for x in concepts)),'bounded explicit native concepts')
+  cs=set(concepts or ());existing=set(h.concept_adj)|set(h.concept_to_episodes);edges=sum(len(v)for v in h.concept_adj.values())
+  require(len(existing|cs)<=2*h.shard_capacity and edges<=16*h.shard_capacity,'bounded historical native concept graph')
+  added={(x,y)for a,b in zip(concepts or (), (concepts or ())[1:]) for x,y in ((a,b),(b,a)) if y not in h.concept_adj.get(x,{})}
+  require(edges+len(added)<=16*h.shard_capacity,'bounded native concept edges')
  def refresh(self):
   with self._scope():
    g=dict(self.groups);r=dict(self.receipts);c=dict(self.counters);lost=self._demote(g,r,c);self._scope_identity();require(self._all_current(r)and self._fingerprint(self.owner)==self.pin,'refresh current receipts cannot mutate native history');self.groups,self.receipts,self.counters=g,r,c;self.epoch+=bool(lost);return lost
- def store(self,codes,salience,receipt,inject=None):
+ def store(self,codes,salience,receipt,inject=None,*,native_metadata=None):
   require(inject in(None,'after_evict','mid_store','after_insert','before_commit','after_owner_swap'),'fixed research failure point')
   with self._scope():
    h=self.owner;require(type(receipt)is RetentionReceipt or receipt is None,'explicit source permit or explicit unqualified');
    if receipt is not None:require(receipt.observation.adapter is self.seal and self.qualifier.current(receipt),'stale/foreign supplied source receipt')
-   require(type(codes)in(list,tuple)and 1<=len(codes)<=16 and type(salience)in(int,float),'bounded native write');normalized,sa,mismatch=h._validate_episode_write(codes,float(salience),.1,None);before_dict=h.__dict__;before_pin=self.pin;before_meta=(self.groups,self.receipts,self.counters,self.epoch,self.pin);g=dict(self.groups);r=dict(self.receipts);c=dict(self.counters);lost=self._demote(g,r,c);ok=receipt is not None;group=receipt.group_id if ok else -1;stale=sorted(i for i,v in g.items()if v==-2);unknown=sorted(i for i,v in g.items()if v==-1);known=sorted(i for i,v in g.items()if v>=0);old=known[:-self.recent]if len(known)>self.recent else [];evict=None
+   require(type(codes)in(list,tuple)and 1<=len(codes)<=16 and type(salience)in(int,float),'bounded native write');require(native_metadata is None or(self._supports_native_metadata() and type(native_metadata)is tuple and len(native_metadata)==2),'native metadata supported only on strict deep stage');input_mismatch,input_concepts=(.1,None)if native_metadata is None else native_metadata;normalized,sa,mismatch=h._validate_episode_write(codes,float(salience),input_mismatch,input_concepts);
+   if native_metadata is not None:self._check_native_metadata(h,input_concepts)
+   before_dict=h.__dict__;before_pin=self.pin;before_meta=(self.groups,self.receipts,self.counters,self.epoch,self.pin);g=dict(self.groups);r=dict(self.receipts);c=dict(self.counters);lost=self._demote(g,r,c);ok=receipt is not None;group=receipt.group_id if ok else -1;stale=sorted(i for i,v in g.items()if v==-2);unknown=sorted(i for i,v in g.items()if v==-1);known=sorted(i for i,v in g.items()if v>=0);old=known[:-self.recent]if len(known)>self.recent else [];evict=None
    if not ok and len(unknown)>=self.cap:evict=unknown[0]
    elif len(g)==h.shard_capacity:
     if stale:evict=stale[0]
@@ -89,7 +99,7 @@ class TransactionalRetention:
       else:
        c['refusals']+=1;self._scope_identity();require(self._all_current(r)and self._fingerprint(h)==before_pin,'exact refused store state');self.groups,self.receipts,self.counters=g,r,c;self.epoch+=bool(lost);return None
      else:c['pressure']+=1;evict=min(old or known,key=lambda i:(h.episodes_vsa[i][1],i))
-   stage,finalize=self._stage(h,normalized,group if ok else None,evict)
+   stage,finalize=self._stage(h,normalized,group if ok else None,evict)if native_metadata is None else self._stage_explicit(h,normalized,evict,input_concepts)
    if evict is not None:
     stage._evict_episode(evict);c['evictions']+=1;c['demoted_evicted']+=g[evict]==-2;del g[evict];r.pop(evict,None)
    require(inject!='after_evict','injected after native staged eviction')
@@ -100,7 +110,7 @@ class TransactionalRetention:
      if calls[0]==2:raise ValueError('injected during actual native bucket write')
      return orig(*a)
     stage.bind=fail
-   eid=stage.store_composite_episode(normalized,salience=sa,ca1_mismatch=mismatch,concepts=[f'qualified-group:{group}']if ok else None);g[eid]=group
+   eid=stage.store_composite_episode(normalized,salience=sa,ca1_mismatch=mismatch,concepts=([f'qualified-group:{group}']if ok else None)if native_metadata is None else input_concepts);g[eid]=group
    if ok:r[eid]=receipt
    require(inject!='after_insert','injected after actual native staged store');finalize();newpin,_=self._validate(stage);require(set(stage.episodes_vsa)==set(g)and set(r)=={i for i,k in g.items()if k>=0}and sum(v==-1 for v in g.values())<=self.cap and stage.gamma_tick_counter==h.gamma_tick_counter and stage.theta_bindings_completed==h.theta_bindings_completed,'exact staged native+sidecar and replay clock');self._scope_identity();require((receipt is None or self.qualifier.current(receipt))and self._all_current(r)and self._fingerprint(h)==before_pin and h.__dict__ is before_dict,'unchanged current source and owner before publication');require(inject!='before_commit','injected prepublish')
    try:
