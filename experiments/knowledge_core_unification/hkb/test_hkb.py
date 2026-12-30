@@ -4,6 +4,7 @@ import unittest
 from dataclasses import replace
 
 import numpy as np
+
 from experiments.knowledge_core_unification.hkb.body import KnowledgeBody
 from experiments.knowledge_core_unification.hkb.contract import (
     INDEX,
