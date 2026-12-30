@@ -53,6 +53,8 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
     reference_arm=r['B_arms']['identity_context'];start_receipt=cp.restore();require(start_receipt==report['fork_root'],'matched common A fork start')
     pol=copy.deepcopy(policy);arm=dict(root=start_receipt,lessons=[],evaluations={},gate_receipts=[]);report['B_arms']['train_gate_zero']=arm
     map0=NativeIdentityMAP(core,bridge,'identity_context');gated=False
+    from actual_score_crossover import capture,crossover
+    first_score=None
     from native_flat_scope import t_sha
     from acquisition_stop_gate import train_gate,current_facts
     with map0.scope():
@@ -80,7 +82,11 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
       if wave in (1,b_waves):
        # Held results occur only after gate decision was saved.
        full=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH);arm['evaluations']['B'+str(wave)]=full;save()
-       if wave==1:require(receipt_equal(full,reference_arm['evaluations']['B1']),'actual original B1 full receipt after fixed decision')
+       if wave==1:
+        require(receipt_equal(full,reference_arm['evaluations']['B1']),'actual original B1 full receipt after fixed decision')
+        first_score=capture(core,bridge,full,{'all':loop.w_projector})
+       elif wave==b_waves and first_score is not None:
+        arm['observed_score_crossover']=crossover(first_score,capture(core,bridge,full,{'all':loop.w_projector}));first_score=None;save()
        print(seed,'train_gate_zero',wave,strict(full),'gate',arm.get('gate_wave'),flush=True)
      arm['map_receipts']=map0.summary
      final=arm['evaluations']['B'+str(b_waves)];old=[s for s in A+AH if last[s]['correct']]

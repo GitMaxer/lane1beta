@@ -78,6 +78,8 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
     a0=cp.restore();require(a0==report['fork_root'],'matched common A fork start')
     p=copy.deepcopy(policy);arm=dict(root=a0,lessons=[],evaluations={});report['B_arms']['balanced_identity']=arm
     map0=NativeBalancedIdentityMAP(core,bridge,other,sign)
+    from actual_score_crossover import capture,crossover
+    first_score=None
     with map0.scope():
      before=ex.evaluate(A+AH,features_for=A+AH);require(receipt_equal(before,{s:last[s]for s in A+AH}),'optimized new identity changed A geometry');arm['A_pre_exact']=True
      arm['B_zero']=ex.evaluate(B+BH,features_for=B+BH);save()
@@ -86,6 +88,9 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
        l=ex.teach(sid,len(report['A_lessons'])+len(arm['lessons'])+1,p);l.update(phase='B',wave=wave);arm['lessons'].append(l);save()
       if wave==1 or wave==b_waves:
        q=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH);arm['evaluations']['B'+str(wave)]=q;save();print(seed,'balanced_identity',wave,strict(q),flush=True)
+       if wave==1:first_score=capture(core,bridge,q,{'all':loop.w_projector})
+       elif first_score is not None:
+        arm['observed_score_crossover']=crossover(first_score,capture(core,bridge,q,{'all':loop.w_projector}));first_score=None;save()
      arm['map_receipts']=map0.summary;arm['same_hop_stamps']=map0.hops
      final=arm['evaluations']['B'+str(b_waves)];old=[s for s in A+AH if last[s]['correct']]
      arm['outcome']=dict(A_previous=len(old),A_retained=sum(final[s]['correct']for s in old),A_all=sum(final[s]['correct']for s in A+AH),B_all=sum(final[s]['correct']for s in B+BH))

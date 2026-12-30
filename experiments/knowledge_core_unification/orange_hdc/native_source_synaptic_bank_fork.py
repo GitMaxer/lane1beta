@@ -56,6 +56,8 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
     bank=NativeSourceSynapticBank(core,bridge,other);p=copy.deepcopy(policy);arm=dict(root=a0,lessons=[],evaluations={});report['B_arms']['source_synaptic_bank']=arm
     base_W=t_sha(loop.w_projector);arm['base_W']=base_W
     map0=NativeIdentityMAP(core,bridge,'identity_context')
+    from actual_score_crossover import capture,crossover
+    first_score=None
     try:
      with map0.scope(),bank.scope():
       before=ex.evaluate(A+AH,features_for=A+AH);require(receipt_equal(before,{s:last[s]for s in A+AH})and t_sha(loop.w_projector)==base_W,'source bank old anchor A exact');arm['A_pre_exact']=True
@@ -68,6 +70,11 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
        if wave==1 or wave==b_waves:
         bd=digest(bank.bank);q=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH);require(bd==digest(bank.bank)and t_sha(loop.w_projector)==base_W,'readonly native bank exact state')
         arm['evaluations']['B'+str(wave)]=q;save();print(seed,'source_synaptic_bank',wave,strict(q),flush=True)
+        weights={'old':loop.w_projector,'new':bank.bank._restore(other)}
+        if wave==1:first_score=capture(core,bridge,q,weights)
+        elif first_score is not None:
+         arm['observed_score_crossover']=crossover(first_score,capture(core,bridge,q,weights),private_ablation=True);first_score=None;save()
+        del weights
       arm['map_receipts']=map0.summary
       final=arm['evaluations']['B'+str(b_waves)];old=[s for s in A+AH if last[s]['correct']]
       arm['outcome']=dict(A_previous=len(old),A_retained=sum(final[s]['correct']for s in old),A_all=sum(final[s]['correct']for s in A+AH),B_all=sum(final[s]['correct']for s in B+BH))
