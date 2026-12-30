@@ -13,7 +13,8 @@ and the same two short templates as before.
 On first encounter measure all eight new questions before training. Each
 lesson uses three ordinary 120-tick waves. Revisited native episode keys
 are deduplicated. New families alone add four labelled shared contexts.
-An early STOP may trigger the existing daytime correction. Keep the
+[Waking protection](WAKING.md) checks earlier answers and premature STOP
+after every lesson. Keep the
 best intact training response across all visits for the forgetting
 estimate. Every night measure the entire seen training set before sleep.
 After every wake measure both training and heldout sets. Collect additional
@@ -107,12 +108,15 @@ the restored state against the carry receipt. The digest cannot authenticate
 an untrusted file. The resumed log includes the prior prefix and excludes
 wall time spent between processes.
 
-### Waking interference check
+### Standalone waking interference check
 
 The fourth day exposed a failure mode of the early-stop correction.
 A repeated lesson can pass all four of its own questions while disrupting
 the other families. To isolate this case, start a separate process from
-the third wake. Only use a local snapshot made by the same checkout.
+the third wake. Use a local snapshot made by the same checkout and
+repeat the original `--wake-policy` and `--compare-wake` settings. The
+standalone diagnostic requires full acquisition on this particular
+lesson. The integrated controller has no such requirement.
 
 ```powershell
 python tools/limited_run.py --ram-pct 45 --ram-free-pct 55 --cpu-pct 50 --log review.log -- python -m tools.probes.cycles.review --assets X:\public --snapshot X:\private\run\night-03.snapshot --out review.jsonl

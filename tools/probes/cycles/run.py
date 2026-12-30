@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+from copy import copy
 from dataclasses import asdict
 import hashlib
 from itertools import permutations
@@ -25,6 +26,7 @@ from tools.probes.wake.run import advance, finish, provenance, record
 from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism_core import ZiwagoOrganism
 from .adaptive import CONTROLS, SCHEDULE
+from .waking import TEN, THREE, decide, stored_margins, verdict
 from .restart import restore_night, save_night
 from .memory import TraceBank, four_lessons, lessons, propose, reference, revised, shared_context
 
@@ -32,7 +34,7 @@ from .memory import TraceBank, four_lessons, lessons, propose, reference, revise
 def source():
     return dict(provenance(True), cycles={
         name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-        for name in ("run.py", "memory.py", "adaptive.py", "restart.py")})
+        for name in ("run.py", "memory.py", "adaptive.py", "restart.py", "waking.py")})
 
 
 def wait_for_sleep(core):
@@ -76,6 +78,69 @@ def correct_early_stop(runtime, memory, new, acquired, emit):
     if entry["tick"] != end["tick"] or entry["outer"] != end["outer"] or memory.snapshot()[1] != trace:
         raise RuntimeError("waking correction changed clock, outer state or memory")
     emit("day", name="day", stop=stop, skip=skip, before=entry, end=end, trace=trace, fit=fit)
+
+
+@torch.no_grad()
+def protect_lesson(runtime, memory, new, acquired, observed, prior, after, emit, *, control=False):
+    """Decide on a private decoder, before observing any other free training answers."""
+    c = runtime.core_organism
+    loop = c.spiking_language_loop
+    if (runtime.evaluation_depth or not c.chemistry.is_awake
+            or not c.learning_enabled or not c.life.learning_enabled):
+        raise RuntimeError("expected an active waking lesson")
+    banks, trace = memory.snapshot()
+    entry = owner(runtime)
+    stop = [q.key for q in new if acquired[q.key]["decision_ids"] == [c.eos_token_id]]
+    signal = decide(prior, after, stop, [q.target for q in new],
+                    [q.target for q in new if q.key in observed])
+    skip = signal["skip"]
+    # A missing complete pair for a stopping prompt cannot be repaired using
+    # its own onset. Other complete examples of the same target may still help.
+    supported = [k for k in stop if k in observed]
+    fit = fork = None
+    if not skip:
+        shadow = copy(loop)
+        shadow.w_projector = loop.w_projector.clone()
+        fit = protected_fit(shadow, banks, [], {"cross": {}}, daytime=True)
+        skip = verdict(fit, signal["degraded"], supported)
+        if owner(runtime) != entry or memory.snapshot()[1] != trace:
+            raise RuntimeError("preview changed owner or memory")
+        if not skip:
+            if control and signal["degraded"] and not stop:
+                fork = Snapshot(runtime)
+            # Copy only the proposed columns. Keep the live projector identity.
+            w = loop.w_projector
+            cols = fit["proposal"]["columns"]
+            saved = w[:, cols]
+            try:
+                w[:, cols] = shadow.w_projector[:, cols]
+                if not torch.equal(w, shadow.w_projector) or data_sha256(w) != fit["after"]:
+                    raise RuntimeError("waking install differed from preview")
+            except BaseException:
+                w[:, cols] = saved
+                raise
+    end = owner(runtime)
+    if (entry["tick"] != end["tick"] or entry["outer"] != end["outer"]
+            or memory.snapshot()[1] != trace or (skip and end != entry)):
+        raise RuntimeError("invalid waking transition")
+    emit("day", name="day", stop=stop, signal=signal, skip=skip, before=entry,
+         end=end, trace=trace, fit=fit, control=fork is not None)
+    return fork
+
+
+def contrast_waking(runtime, fork, samples, seen, ids, emit):
+    """Compare an untreated copy only after the guarded decision and rest."""
+    protected = Snapshot(runtime)
+    try:
+        fork.restore()
+        control = wait_for_sleep(runtime.core_organism)
+        if control != samples:
+            raise RuntimeError("unmatched waking physiology")
+        emit("wake_control", fork=fork.entry, protected=protected.entry,
+             end=owner(runtime), samples=control)
+        measure(runtime, seen, ids, "untreated", emit)
+    finally:
+        protected.restore()
 
 
 def recovery_mode(atp, threshold):
@@ -214,6 +279,24 @@ def night(runtime, train, seen, ids, risks, memory, final, emit, *, cycle=None):
     return end
 
 
+def run_header(args, initial, cases, pin):
+    policy = args.wake_policy
+    guarding = policy == "adaptive"
+    adaptive = args.order == SCHEDULE
+    if guarding:
+        schema = TEN if adaptive else THREE
+    elif adaptive:
+        schema = "flat.reconsolidation.v1" if policy == "early-stop" else "flat.reconsolidation.off.v1"
+    else:
+        schema = "flat.cycles.day.v3" if policy == "early-stop" else "flat.cycles.v3"
+    header = dict(schema=schema, owner=initial, order=args.order,
+                  seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
+                  source=pin, cases=[asdict(q) for q in cases])
+    if guarding:
+        header["compare_wake"] = args.compare_wake
+    return header
+
+
 def run(runtime, args, pin, emit, *, resume=None):
     core = runtime.core_organism
     ids = list(range(VOCAB_SIZE))
@@ -222,16 +305,13 @@ def run(runtime, args, pin, emit, *, resume=None):
     if core.eos_token_id != 50256 or set(core._id_to_token_raw) != set(ids):
         raise RuntimeError("expected public BPE vocabulary")
     adaptive = args.order == SCHEDULE
-    if adaptive and not args.day:
-        raise ValueError("the ten-cycle protocol includes waking correction")
+    policy = args.wake_policy
+    guarding = policy == "adaptive"
+    if policy not in ("adaptive", "early-stop", "off") or (args.compare_wake and not guarding):
+        raise ValueError("invalid waking policy")
     cases = four_lessons(core) if adaptive else lessons(core)
     initial = Snapshot(runtime)
-    schema = "flat.cycles.day.v3" if args.day else "flat.cycles.v3"
-    if adaptive:
-        schema = "flat.reconsolidation.v1"
-    header = dict(schema=schema, owner=initial.entry, order=args.order,
-                  seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
-                  source=pin, cases=[asdict(q) for q in cases])
+    header = run_header(args, initial.entry, cases, pin)
     memory, past = TraceBank(), {}
     seen, train, shared = [], [], []
     previous, completed = initial.entry, 0
@@ -258,20 +338,34 @@ def run(runtime, args, pin, emit, *, resume=None):
         emit("lesson", family=family, entry=previous, shared=[asdict(q) for q in aug])
         if novel:
             measure(runtime, fresh, ids, "baseline", emit)
+        if guarding:
+            older = [q for q in train if q.family != family]
+            prior = stored_margins(core.spiking_language_loop, memory, older, previous["tick"])
         teach(core, new, family, i*3, emit)
+        if guarding:
+            rescored = stored_margins(core.spiking_language_loop, memory, older, previous["tick"])
         acquired, correct = monitor(runtime, new, ids, "acquired", emit)
         errors = [q for q in new if q.key not in correct]
         if errors:
             correct.update(record(runtime, errors, ids, emit, acquired))
         memory.add(new, correct, int(core.chemistry.tick))
-        if args.day:
+        fork = None
+        if guarding:
+            fork = protect_lesson(runtime, memory, new, acquired, correct, prior, rescored, emit,
+                                  control=args.compare_wake)
+        elif policy == "early-stop":
             correct_early_stop(runtime, memory, new, acquired, emit)
         for q in new:
             past[q.key] = (acquired[q.key] if novel else
                            reference([past[q.key], acquired[q.key]], core.eos_token_id))
-        emit("rest", samples=wait_for_sleep(core))
+        rest = wait_for_sleep(core)
+        emit("rest", samples=rest)
+        compared = fork is not None
+        if compared:
+            contrast_waking(runtime, fork, rest, seen, ids, emit)
+            del fork
         before, correct = monitor(runtime, train, ids, "pre", emit)
-        if not adaptive or i+1 in CONTROLS:
+        if not adaptive or i+1 in CONTROLS or compared:
             measure(runtime, hold, ids, "pre_hold", emit)
         risks = {q.key: forgetting([past[q.key]], before[q.key], core.eos_token_id) for q in train}
         # Only training errors / ties need a teacher path. Shared cues are
@@ -309,18 +403,28 @@ def run(runtime, args, pin, emit, *, resume=None):
     emit("complete", source=pin, restored=owner(runtime))
 
 
+def add_wake_options(parser):
+    policy = parser.add_mutually_exclusive_group()
+    policy.add_argument("--wake-policy", choices=["adaptive", "early-stop", "off"],
+                        default="adaptive", help="waking protection, default adaptive")
+    policy.add_argument("--day", dest="wake_policy", action="store_const", const="adaptive",
+                        help="compatibility alias for the default waking protection")
+    parser.add_argument("--compare-wake", action="store_true",
+                        help="also measure an untreated fork for isolated interference repairs")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--order", choices=[SCHEDULE]+["".join(p) for p in permutations("ABC")], required=True)
     parser.add_argument("--seed", type=int, default=1877)
-    parser.add_argument("--day", action="store_true", help="correct premature EOS after an active lesson")
+    add_wake_options(parser)
     parser.add_argument("--save-nights", type=Path, help="new private directory for per-night snapshots")
     parser.add_argument("--resume", type=Path, help="trusted local night snapshot from this build")
     args = parser.parse_args()
-    if args.order == SCHEDULE and not args.day:
-        parser.error("use --day with the ten-cycle schedule")
+    if args.compare_wake and args.wake_policy != "adaptive":
+        parser.error("--compare-wake requires adaptive waking protection")
     if not 0 <= args.seed < 2**32:
         parser.error("invalid seed")
     for name, digest in LOCAL_ASSET_SHA.items():

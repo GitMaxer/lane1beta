@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
 import hashlib
 import io
 import json
@@ -16,34 +15,12 @@ import torch
 from tools.probes.cycles.adaptive import SCHEDULE
 from tools.probes.cycles.memory import TraceBank, four_lessons
 from tools.probes.cycles.restart import restore_night
-from tools.probes.cycles.run import monitor, source, wait_for_sleep
+from tools.probes.cycles.run import add_wake_options, monitor, run_header, source, wait_for_sleep
 from tools.probes.native_full_vocab_retention import LOCAL_ASSET_SHA, VOCAB_SIZE, check_vocab
 from tools.probes.swr.run import Snapshot, measure, owner, teach
-from tools.probes.wake.protection import protected_fit, score
+from tools.probes.wake.protection import protected_fit
 from ziwago.organism_core import ZiwagoOrganism
-
-
-def stored_margins(loop, memory, cases, tick):
-    """Only score training inputs actually collected on the immediately preceding wake."""
-    if any(q.split != "train" for q in cases):
-        raise ValueError("unexpected heldout cue")
-    margins = {}
-    for q in cases:
-        rows = memory.items.get(q.key)
-        if rows and rows[-1][0] == tick:
-            _, x, y = rows[-1]
-            if y != (q.target, 50256):
-                raise ValueError("unmatched trace")
-            margins[q.key] = score(loop.w_projector, x, y)[0]
-    return margins
-
-
-def interference(before, after):
-    """An old sequence fails when either its word or its STOP loses."""
-    if (before.keys() != after.keys() or any(len(v) != 2 or not np.isfinite(v).all()
-                                            for d in (before, after) for v in d.values())):
-        raise ValueError("inconsistent old pairs")
-    return [k for k in before if min(before[k]) > 0 >= min(after[k])]
+from tools.probes.cycles.waking import interference, stored_margins
 
 
 def review(runtime, args, emit):
@@ -54,9 +31,7 @@ def review(runtime, args, emit):
     cases = four_lessons(core)
     pin = source()
     initial = Snapshot(runtime)
-    header = dict(schema="flat.reconsolidation.v1", owner=initial.entry, order=SCHEDULE,
-                  seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
-                  source=pin, cases=[asdict(q) for q in cases])
+    header = run_header(args, initial.entry, cases, pin)
     memory, prefix = TraceBank(), io.StringIO()
     n, _, carry = restore_night(args.snapshot, header, runtime, memory, prefix)
     if n not in range(3, 9):
@@ -113,6 +88,8 @@ def main():
     parser.add_argument("--snapshot", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--seed", type=int, default=1877)
+    add_wake_options(parser)
+    parser.set_defaults(order=SCHEDULE)
     args = parser.parse_args()
     for name, digest in LOCAL_ASSET_SHA.items():
         if hashlib.sha256((args.assets/"data/gpt2"/name).read_bytes()).hexdigest() != digest:
