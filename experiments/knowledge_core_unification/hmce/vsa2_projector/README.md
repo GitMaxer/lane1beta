@@ -171,3 +171,11 @@ SHA checks passed. The two full-stock input-only seeds yielded:
 This is a technical CI pass but **not a native semantic qualification**.
 The classifier abstained on all axes in one seed. The contextual extension is
 a measured follow-up hypothesis rather than a claimed fix.
+
+## Stage 2 — Versioned Adaptive Semantic Atlas
+
+See [SEMANTIC_ATLAS.md](SEMANTIC_ATLAS.md) for the detached evolving-space
+catalog, immutable versioned addresses, calibrated space birth/refinement/split,
+learned distributed chart links, protected publication gate, and frozen-input
+synthetic counterfactual/composition evidence. Stage 1 typing and its native
+qualification status remain unchanged. No HKB or native writer is introduced.

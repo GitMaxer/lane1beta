@@ -67,3 +67,19 @@ def candidate_typed64(proposal: Proposal, *, observed_levels, observed_reliabili
     _observed_subset(proposal,observed_levels,observed_reliability)
     field=Microfield.from_weights({k:proposal.weights()[k] for k in observed_levels})
     return Typed64.from_microfield(field,dict(observed_levels),dict(observed_reliability))
+
+
+def adaptive_navigation(catalog, view64, context, *, proposal=None, budget=2):
+    """Separate an observed numerical VSA cue from optional typed candidates.
+
+    No flattening/guessing HKB codec; no existing category ID is reassigned.
+    The caller must pass the actual observation view, not a predicted identity
+    or a signed salience vector recast as an observation.
+    """
+    from .semantic_atlas import Catalog
+    if type(catalog) is not Catalog or (proposal is not None and type(proposal) is not Proposal):
+        raise ValueError("explicit catalog and optional complete typing proposal required")
+    route=catalog.route(view64,context,budget=budget)
+    return {"version":"vsa2.adaptive-navigation.v1","authority":"candidate_only",
+            "semantic_spaces":catalog.wire(route),
+            "typing":None if proposal is None else router_sidecar(proposal)}

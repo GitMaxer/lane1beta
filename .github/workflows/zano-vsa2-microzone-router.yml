@@ -29,6 +29,9 @@ jobs:
           python -m unittest -v "${MOD}.test_projector" 2>&1 | tee vsa2-contract.log
           python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_projector.py -v 2>&1 | tee vsa2-discovery.log
           python -m "${MOD}.benchmark" --seeds 2027 2028 2029 --out vsa2-synthetic.json | tee vsa2-synthetic.log
+          python -m unittest -v "${MOD}.test_semantic_atlas" 2>&1 | tee vsa2-atlas-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_semantic_atlas.py -v 2>&1 | tee vsa2-atlas-discovery.log
+          python -m "${MOD}.atlas_benchmark" --seeds 2033 2034 2035 --noise .008 --out vsa2-atlas-held.json | tee vsa2-atlas-held.log
       - uses: actions/checkout@v4
         with:
           ref: 858850f8f3d4930beabe4bb1ee9ba8b88809bc75
@@ -66,6 +69,10 @@ jobs:
             vsa2-synthetic.json
             vsa2-synthetic.log
             vsa2-bridges.log
+            vsa2-atlas-contract.log
+            vsa2-atlas-discovery.log
+            vsa2-atlas-held.json
+            vsa2-atlas-held.log
   native-input:
     needs: contracts
     runs-on: ubuntu-latest
