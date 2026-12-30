@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_event_context/run.py", line 104, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_event_context/run.py", line 101, in main
+    try:run(a,emit)
+        ^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_event_context/run.py", line 72, in run
+    guard();schedule=[mapping[e.source_id]for e in schedule(events,wave)]
+                                                   ^^^^^^^^
+UnboundLocalError: cannot access local variable 'schedule' where it is not associated with a value
+GUARD peak RSS MiB 709.7 exit 1

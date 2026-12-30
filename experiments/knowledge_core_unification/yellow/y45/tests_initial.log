@@ -1,0 +1,23 @@
+test_window_policy (unittest.loader._FailedTest.test_window_policy) ... ERROR
+
+======================================================================
+ERROR: test_window_policy (unittest.loader._FailedTest.test_window_policy)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_window_policy
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y45/test_window_policy.py", line 2, in <module>
+    from window_policy import average_rank,propose
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y45/window_policy.py", line 3, in <module>
+    from selection import margins,utility,require
+ModuleNotFoundError: No module named 'selection'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

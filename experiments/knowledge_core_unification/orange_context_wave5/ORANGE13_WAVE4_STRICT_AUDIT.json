@@ -1,0 +1,149 @@
+{
+  "seed": 7611,
+  "shape": [
+    4,
+    256
+  ],
+  "waves": 2,
+  "cache_parity": {
+    "exact": true,
+    "per_source": {
+      "train-0-0-giver-0": true,
+      "train-1-0-giver-0": true
+    },
+    "manual_seconds": 33.513603507999505,
+    "cached_seconds": 16.766023994001443,
+    "digest_parity": {
+      "exact": true,
+      "full_seconds": 5.115654351997364,
+      "reference_seconds": 4.963704404995951,
+      "full_sha": "62536e1b108848609a33365daabfad11aaaddfae7da4e1e1c829f82e966d6bb7",
+      "reference_sha": "62536e1b108848609a33365daabfad11aaaddfae7da4e1e1c829f82e966d6bb7",
+      "runtime_version": 19,
+      "method": "native trainer_handoff._runtime_digests"
+    },
+    "cache": {
+      "hits": 1,
+      "misses": 1,
+      "bytes_written": 114216208,
+      "owner_sha": "62536e1b108848609a33365daabfad11aaaddfae7da4e1e1c829f82e966d6bb7",
+      "sidecar_sha": "f758c09c292732c8691d87f5851915c11e3f22b52bba240dfa86ffb4bb9e8e1b"
+    }
+  },
+  "witness_strategy": "native_cache",
+  "arms": {
+    "phase_balanced": {
+      "outcome": {
+        "train": 4,
+        "held": 2,
+        "slots": [
+          0,
+          1
+        ]
+      },
+      "digest_parity": {
+        "2": {
+          "exact": true,
+          "full_seconds": 4.535737764002988,
+          "reference_seconds": 3.9784731999970973,
+          "full_sha": "dddd73940e0a0ded80328de2ffca6b2df0b191fc45b9ac4a3d40ce8c103342a6",
+          "reference_sha": "dddd73940e0a0ded80328de2ffca6b2df0b191fc45b9ac4a3d40ce8c103342a6",
+          "runtime_version": 19,
+          "method": "native trainer_handoff._runtime_digests"
+        }
+      },
+      "cache_witness_groups": 8,
+      "native_scored": 16,
+      "train_ticks": 64,
+      "witness_ticks": 80,
+      "phase": {
+        "content": {
+          "scored": 8,
+          "protected_updates": 8,
+          "rejected": 0,
+          "median_residual_ratio": 0.21564982448484055,
+          "max_actual_protected_score_move": 3.2782554626464844e-07,
+          "median_actual_protected_score_move": 2.384185791015625e-07,
+          "applied_norm_sum": 1.6772586984847673
+        },
+        "stop": {
+          "scored": 8,
+          "protected_updates": 8,
+          "rejected": 0,
+          "median_residual_ratio": 0.7527942943020995,
+          "max_actual_protected_score_move": 2.980232238769531e-07,
+          "median_actual_protected_score_move": 8.940696716308594e-08,
+          "applied_norm_sum": 0.3172607572139216
+        }
+      },
+      "free_by_wave": {
+        "2": {
+          "train": 4,
+          "held": 2
+        }
+      },
+      "B_transaction": {
+        "outcome": {
+          "A_previous_correct": 6,
+          "A_retained": 6,
+          "B_correct": 3,
+          "accepted": 2,
+          "attempted": 4
+        },
+        "attempted_train_ticks": 32,
+        "committed_train_ticks": 16,
+        "rejected_train_ticks": 16,
+        "attempted_scored": 8,
+        "committed_scored": 4,
+        "gate_read_ticks": 128,
+        "old_witness_ticks": 64,
+        "initial_parity_ticks": 16,
+        "final_read_ticks": 96,
+        "exact_control_prefix": 2,
+        "attempts": [
+          {
+            "sid": "train-0-1-giver-0",
+            "accepted": true,
+            "gate_correct": 4,
+            "failed": [],
+            "attempt_ticks": 8
+          },
+          {
+            "sid": "train-1-1-giver-0",
+            "accepted": false,
+            "gate_correct": 0,
+            "failed": [
+              "train-0-0-giver-0",
+              "train-1-0-giver-0",
+              "train-0-0-giver-1",
+              "train-1-0-giver-1"
+            ],
+            "attempt_ticks": 8
+          },
+          {
+            "sid": "train-0-1-giver-1",
+            "accepted": true,
+            "gate_correct": 4,
+            "failed": [],
+            "attempt_ticks": 8
+          },
+          {
+            "sid": "train-1-1-giver-1",
+            "accepted": false,
+            "gate_correct": 0,
+            "failed": [
+              "train-0-0-giver-0",
+              "train-1-0-giver-0",
+              "train-0-0-giver-1",
+              "train-1-0-giver-1"
+            ],
+            "attempt_ticks": 8
+          }
+        ]
+      }
+    }
+  },
+  "strict_shared_links": true,
+  "exact_prior_A_and_B_checkpoint": true,
+  "exact_reference_control_prefix": 2
+}

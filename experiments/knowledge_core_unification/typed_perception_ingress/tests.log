@@ -1,0 +1,46 @@
+FF...                                                                    [100%]
+=================================== FAILURES ===================================
+____________ IngressTests.test_exact_unicode_bpe_matched_and_stock _____________
+
+self = <test_ingress.IngressTests testMethod=test_exact_unicode_bpe_matched_and_stock>
+
+    def test_exact_unicode_bpe_matched_and_stock(self):
+        o,p=witnessed(self.bind,'s1','confirmed: BODY.');ids,stock=self.make(o)
+        s,a,z=[self.ingress.plan(o,p,ids,stock,mode=mode)for mode in ('stock','preserve','sham')]
+        self.assertEqual(s.chosen_ids,stock);self.assertEqual(a.dose_status,'qualified');self.assertEqual(len(a.added_sites),len(z.added_sites));self.assertTrue(set(a.added_sites).issubset(a.protected_sites));self.assertTrue(set(z.added_sites).isdisjoint(a.protected_sites));self.assertFalse(a.authority or a.execution_permitted)
+>       self.assertEqual([x.scope_status for x in a.literal_spans],['asserted_candidate_only']*2);self.assertEqual(a.literal_spans[0].raw,'Ána'.encode());self.assertTrue(self.ingress.current(a,o,p,ids,stock))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Lists differ: ['unknown_scope', 'unknown_scope'] != ['asserted_candidate_only', 'asserted_candidate_only']
+E       
+E       First differing element 0:
+E       'unknown_scope'
+E       'asserted_candidate_only'
+E       
+E       - ['unknown_scope', 'unknown_scope']
+E       + ['asserted_candidate_only', 'asserted_candidate_only']
+
+knowledge-core-unification-20261229/global_cam_audit/wave6_orange_yellow/typed_perception_ingress/test_ingress.py:24: AssertionError
+_________ IngressTests.test_nonassertive_preserved_but_not_authorized __________
+
+self = <test_ingress.IngressTests testMethod=test_nonassertive_preserved_but_not_authorized>
+
+    def test_nonassertive_preserved_but_not_authorized(self):
+        for sid,wrap,want in [('s1','not that BODY;','scope_withheld'),('s2','if «BODY» then','scope_withheld'),('s3','BODY','unknown_scope'),('s4','perhaps [BODY]','scope_withheld'),('s5','confirmed: BODY.','asserted_candidate_only')]:
+            o,p=witnessed(self.bind,sid,wrap);ids,stock=self.make(o);x=self.ingress.plan(o,p,ids,stock,variant='typed_literal_scope',mode='preserve');self.assertFalse(x.authority or x.execution_permitted)
+>           self.assertTrue(all(k.scope_status==want for k in x.literal_spans if k.kind!='scope_delimiter'))
+E           AssertionError: False is not true
+
+knowledge-core-unification-20261229/global_cam_audit/wave6_orange_yellow/typed_perception_ingress/test_ingress.py:28: AssertionError
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED knowledge-core-unification-20261229/global_cam_audit/wave6_orange_yellow/typed_perception_ingress/test_ingress.py::IngressTests::test_exact_unicode_bpe_matched_and_stock
+FAILED knowledge-core-unification-20261229/global_cam_audit/wave6_orange_yellow/typed_perception_ingress/test_ingress.py::IngressTests::test_nonassertive_preserved_but_not_authorized
+2 failed, 3 passed, 1 warning in 0.43s

@@ -1,0 +1,4663 @@
+{
+  "source": {
+    "archive_sha": "813ebb7d00ed9172114b68d27ab3213170d6c220b8b23907dce91e9838cd48ab",
+    "csv_sha": "d79afe6494903b988de68d4a8ab133167151a1bb620ba413e5cefd15003d07b3",
+    "entities": 90,
+    "raw_features": 9000,
+    "generic_summary_features": 60,
+    "axis_cardinality": [
+      6,
+      3
+    ],
+    "samples_per_product": 5,
+    "exact_duplicate_rows": 0
+  },
+  "rows": [
+    {
+      "test_combo": 0,
+      "val_combo": 4,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 0,
+      "missing_axis": 1,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.1832548829637801e-14,
+      "revision_max_diff": 2.6957602816679582e-15,
+      "incremental_s": 0.0005358480000268173,
+      "full_replay_s": 0.0006352880000122241,
+      "revision_s": 0.00013306000005286478,
+      "logistic_refit_s": 0.014743941999995513,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.375,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            1.0,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.025287208999998256,
+          "payload": 8896,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 27
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0021682090000467724,
+          "payload": 31104,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 27
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.6875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.025330529000029856,
+          "payload": 5424,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.625
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0008034410000163916,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 23
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.6875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.6666666666666666
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.625
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 23
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.75,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.625
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 22
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.625
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 23
+        }
+      }
+    },
+    {
+      "test_combo": 1,
+      "val_combo": 5,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 1,
+      "missing_axis": 0,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 8.340550472496489e-15,
+      "revision_max_diff": 4.010680676458378e-15,
+      "incremental_s": 0.00013956099996903504,
+      "full_replay_s": 0.0002775280000832936,
+      "revision_s": 0.00011812800005372992,
+      "logistic_refit_s": 0.011433099999976548,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.01638097000000016,
+          "payload": 8896,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 26
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.002461070999970616,
+          "payload": 31104,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 25
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.028987787999994907,
+          "payload": 5424,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 1.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0003906139999116931,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 25
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 25
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 25
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 25
+        }
+      }
+    },
+    {
+      "test_combo": 2,
+      "val_combo": 3,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 0,
+      "missing_axis": 1,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.1324274851176597e-14,
+      "revision_max_diff": 3.226585665316861e-15,
+      "incremental_s": 0.0001311479999230869,
+      "full_replay_s": 0.000268473999994967,
+      "revision_s": 0.00022600099998726364,
+      "logistic_refit_s": 0.008525326000039968,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 1.0,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 16,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 1.0,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            1.0,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.02446952599996166,
+          "payload": 8896,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 31
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 1.0,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 16,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 1.0,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.3125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            1.0,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.003267907000008563,
+          "payload": 30500,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 31
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.96875,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 15,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.9375,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.8125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            1.0,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.01617065300001741,
+          "payload": 5424,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 31
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.6875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.00023047699994549475,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 29
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 1.0,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 3,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 1.0,
+          "known_child_exact_accepted": 0.75,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 1.0,
+          "unknown_partial_correct_n": 3,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            1.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 30
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.96875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 15,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.9375,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 30
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.96875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 15,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.9375,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 30
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.96875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 15,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.9375,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 30
+        }
+      }
+    },
+    {
+      "test_combo": 3,
+      "val_combo": 7,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 1,
+      "missing_axis": 0,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.0325074129013956e-14,
+      "revision_max_diff": 1.915134717478395e-15,
+      "incremental_s": 0.00011089700001321035,
+      "full_replay_s": 0.0002595109999674605,
+      "revision_s": 0.0001057489999993777,
+      "logistic_refit_s": 0.004827970000064852,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.75,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 9,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.5625,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.023090472000035334,
+          "payload": 8896,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 22,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 23
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.003979619999995521,
+          "payload": 30500,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 22,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 24
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 1.0,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 3,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 1.0,
+          "known_child_exact_accepted": 0.375,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 1.0,
+          "unknown_partial_correct_n": 3,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.01557249999996202,
+          "payload": 5424,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 28
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 1.0,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 3,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 1.0,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 1.0,
+          "unknown_partial_correct_n": 3,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.00022805300000072748,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 25
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 1.0,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 3,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 1.0,
+          "known_child_exact_accepted": 0.375,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 1.0,
+          "unknown_partial_correct_n": 3,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            1.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 28
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 1.0,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 3,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 1.0,
+          "known_child_exact_accepted": 0.6875,
+          "known_child_wrong": 0.25,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 1.0,
+          "unknown_partial_correct_n": 3,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 25
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 25
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 1.0,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 3,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 1.0,
+          "known_child_exact_accepted": 0.6875,
+          "known_child_wrong": 0.25,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 1.0,
+          "unknown_partial_correct_n": 3,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 25
+        }
+      }
+    },
+    {
+      "test_combo": 4,
+      "val_combo": 8,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 0,
+      "missing_axis": 1,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.1728465421079193e-14,
+      "revision_max_diff": 3.571795637036246e-15,
+      "incremental_s": 0.0012414120000130424,
+      "full_replay_s": 0.0003509389999862833,
+      "revision_s": 0.00010910499997862644,
+      "logistic_refit_s": 0.013435059000016736,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.25,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.011618289000011828,
+          "payload": 8896,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 28
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 1.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0027503759999945032,
+          "payload": 30500,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 25
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.16666666666666666,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.3125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.02363156199999139,
+          "payload": 5424,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 1.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0004420259999733389,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 28
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.25,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.3333333333333333
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 27
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 27
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 27
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 27
+        }
+      }
+    },
+    {
+      "test_combo": 5,
+      "val_combo": 6,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 1,
+      "missing_axis": 0,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 9.485467966641181e-15,
+      "revision_max_diff": 5.828670879282072e-15,
+      "incremental_s": 0.0001222340000595068,
+      "full_replay_s": 0.0002648199999839562,
+      "revision_s": 9.776800004601682e-05,
+      "logistic_refit_s": 0.00790411800005586,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.01412407100008295,
+          "payload": 8896,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 28
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.4375,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0022524759999669186,
+          "payload": 30500,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 28
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.75,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.017215948000057324,
+          "payload": 5424,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.000582308000048215,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 25
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.75,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 25
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 25
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 25
+        }
+      }
+    },
+    {
+      "test_combo": 6,
+      "val_combo": 10,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 0,
+      "missing_axis": 1,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.5010562237627312e-14,
+      "revision_max_diff": 3.927413949611491e-15,
+      "incremental_s": 0.00010943499989934935,
+      "full_replay_s": 0.0003928620000124283,
+      "revision_s": 9.998100006214372e-05,
+      "logistic_refit_s": 0.01385503599999538,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.012868272999980945,
+          "payload": 8896,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 27
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.003275118000033217,
+          "payload": 31104,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 26
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.96875,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 15,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.9375,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            1.0,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.016323372999977437,
+          "payload": 5424,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 31
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.00035767999997915467,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 27
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.96875,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 15,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.9375,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            1.0,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.6666666666666666
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 31
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.3333333333333333
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 25
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.3333333333333333
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 26
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.3333333333333333
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 25
+        }
+      }
+    },
+    {
+      "test_combo": 7,
+      "val_combo": 11,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 1,
+      "missing_axis": 0,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.2883791256079746e-14,
+      "revision_max_diff": 3.6012859361278515e-15,
+      "incremental_s": 0.00013459299998430652,
+      "full_replay_s": 0.00027160900003764255,
+      "revision_s": 9.951899994575797e-05,
+      "logistic_refit_s": 0.010145557999976518,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.25,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.014260567000064839,
+          "payload": 8896,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0018463540000084322,
+          "payload": 31104,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.019415901000002123,
+          "payload": 5424,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.00129278899999008,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 26
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        }
+      }
+    },
+    {
+      "test_combo": 8,
+      "val_combo": 9,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 0,
+      "missing_axis": 1,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.5466794511809212e-14,
+      "revision_max_diff": 3.427813588530171e-15,
+      "incremental_s": 0.00011242899995522748,
+      "full_replay_s": 0.000258610000059889,
+      "revision_s": 0.0001417140000512518,
+      "logistic_refit_s": 0.012890496999943934,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.017014594999977817,
+          "payload": 8896,
+          "ridge_old_anchor": 29,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 27
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0017066629999362704,
+          "payload": 31104,
+          "ridge_old_anchor": 29,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 29
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.75,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.01611967700000605,
+          "payload": 5424,
+          "ridge_old_anchor": 29,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 30
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.00023735799993573892,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 29,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 28
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.75,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 29,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 29
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 29,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 27
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 29,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 28
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 29,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 27
+        }
+      }
+    },
+    {
+      "test_combo": 9,
+      "val_combo": 13,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 1,
+      "missing_axis": 0,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.0207112932647533e-14,
+      "revision_max_diff": 5.1486592766991635e-15,
+      "incremental_s": 0.00011218899999221321,
+      "full_replay_s": 0.00034786499998062936,
+      "revision_s": 9.720700006710103e-05,
+      "logistic_refit_s": 0.005530998999915937,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.375,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.018481446999999207,
+          "payload": 8896,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 26
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0024179559999311095,
+          "payload": 29896,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.02759767199995622,
+          "payload": 5424,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.00023254999996424885,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 25
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.625,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.3333333333333333
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 9,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.5625,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.6875
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.3333333333333333
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 23
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        }
+      }
+    },
+    {
+      "test_combo": 10,
+      "val_combo": 14,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 0,
+      "missing_axis": 1,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.511551300792391e-14,
+      "revision_max_diff": 4.15639744844043e-15,
+      "incremental_s": 0.00011711599995578581,
+      "full_replay_s": 0.00026596099996822886,
+      "revision_s": 9.918000000652683e-05,
+      "logistic_refit_s": 0.009054923000007875,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.375,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 1.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.016654182000024775,
+          "payload": 8896,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 24
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.375,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0023290919999681137,
+          "payload": 29896,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 24
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.375,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.01467766100006429,
+          "payload": 5424,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 26
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0004262620000190509,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 23
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.375,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 26
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 23
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 23
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 27,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 23
+        }
+      }
+    },
+    {
+      "test_combo": 11,
+      "val_combo": 12,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 1,
+      "missing_axis": 0,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.2389395065426356e-14,
+      "revision_max_diff": 3.25434124093249e-15,
+      "incremental_s": 0.0004627380000101766,
+      "full_replay_s": 0.0012110970000094312,
+      "revision_s": 9.729699991112284e-05,
+      "logistic_refit_s": 0.01049679200002629,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.014135133999957361,
+          "payload": 8896,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 25
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0022430020000001605,
+          "payload": 31104,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 25
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.6875,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.02406166100001883,
+          "payload": 5424,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 26
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0002340129999538476,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 24
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.6875,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 26
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 24
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 9,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.5625,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.3333333333333333
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 23
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 24
+        }
+      }
+    },
+    {
+      "test_combo": 12,
+      "val_combo": 16,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 0,
+      "missing_axis": 1,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.0810796702287462e-14,
+      "revision_max_diff": 1.7763568394002505e-15,
+      "incremental_s": 0.0018916919999583115,
+      "full_replay_s": 0.0003178489999982048,
+      "revision_s": 0.0021998569999368556,
+      "logistic_refit_s": 0.014308649999975387,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.02677385000004051,
+          "payload": 8896,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 26
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.0,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.1875,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.002353819000063595,
+          "payload": 30500,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 22,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 25
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0233319600000641,
+          "payload": 5424,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.00026815500007160153,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 1.0,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 3,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 1.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 1.0,
+          "unknown_partial_correct_n": 3,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            1.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 27
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.6666666666666666,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 1,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.3333333333333333,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.3333333333333333,
+          "unknown_partial_correct_n": 1,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 25,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 27,
+          "logistic_old_retained": 24
+        }
+      }
+    },
+    {
+      "test_combo": 13,
+      "val_combo": 17,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 1,
+      "missing_axis": 0,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.3107570584480754e-14,
+      "revision_max_diff": 3.937822290467352e-15,
+      "incremental_s": 0.00011331099995004479,
+      "full_replay_s": 0.00026050299993585213,
+      "revision_s": 9.764700007508509e-05,
+      "logistic_refit_s": 0.007885149000003366,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.017952683999965302,
+          "payload": 8896,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 28
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.3125,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 1.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.002716265999993084,
+          "payload": 29896,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 29
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.96875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 15,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.9375,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.018954180000037013,
+          "payload": 5424,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 31
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0002512590000378623,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 29
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.96875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 15,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.9375,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 31
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 28
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 28
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 31,
+          "logistic_old_retained": 28
+        }
+      }
+    },
+    {
+      "test_combo": 14,
+      "val_combo": 15,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 0,
+      "missing_axis": 1,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.0748346657152297e-14,
+      "revision_max_diff": 3.2205141331509424e-15,
+      "incremental_s": 0.00011885899994013016,
+      "full_replay_s": 0.0002874830000791917,
+      "revision_s": 0.00010007100001985236,
+      "logistic_refit_s": 0.024405157999922267,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.0,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.01321392400006971,
+          "payload": 8896,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.16666666666666666,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.75,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0018335040000465597,
+          "payload": 30500,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.6875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.03365990400004648,
+          "payload": 5424,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0007210570000779626,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.8333333333333334,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 2,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.6666666666666666,
+          "known_child_exact_accepted": 0.6875,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.6666666666666666,
+          "unknown_partial_correct_n": 2,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            1.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 29,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5,
+          "known_child_wrong": 0.125,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            0.6666666666666666
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 30,
+          "ridge_old_retained": 30,
+          "logistic_old_anchor": 29,
+          "logistic_old_retained": 29
+        }
+      }
+    },
+    {
+      "test_combo": 15,
+      "val_combo": 1,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 1,
+      "missing_axis": 0,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.777744618181032e-14,
+      "revision_max_diff": 5.336009412104659e-15,
+      "incremental_s": 0.00014382699998805037,
+      "full_replay_s": 0.00046151599997301673,
+      "revision_s": 9.753699998782395e-05,
+      "logistic_refit_s": 0.0068624069999714266,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.022628580000059628,
+          "payload": 8896,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 28
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.003635531999975683,
+          "payload": 30500,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 28
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.018915665999998055,
+          "payload": 5424,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 28
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.3333333333333333
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0002910489999976562,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 25
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 28
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.3333333333333333
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 25
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.25,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.3333333333333333
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 25
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 10,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.625,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.3333333333333333
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 28,
+          "logistic_old_retained": 25
+        }
+      }
+    },
+    {
+      "test_combo": 16,
+      "val_combo": 2,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 0,
+      "missing_axis": 1,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 1.5265566588595902e-14,
+      "revision_max_diff": 3.69712940817557e-15,
+      "incremental_s": 0.00012111299997741298,
+      "full_replay_s": 0.0002636169999732374,
+      "revision_s": 0.00014756200005194842,
+      "logistic_refit_s": 0.012639327999977468,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.3125,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 1.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.75
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.017682261999993898,
+          "payload": 8896,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 26
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.90625,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.9375,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.002240138000047409,
+          "payload": 30500,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 28
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.027603540999962206,
+          "payload": 5424,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 30
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 1.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0014609520000021803,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 27
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.9375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 14,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.875,
+            1.0
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 27,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 30
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 1.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 27
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.3333333333333333,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            0.6666666666666666,
+            0.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 27
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.875,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 13,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.8125,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 1.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.9375
+          ],
+          "per_axis_unknown_accuracy": [
+            1.0,
+            0.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 28,
+          "ridge_old_retained": 28,
+          "logistic_old_anchor": 30,
+          "logistic_old_retained": 27
+        }
+      }
+    },
+    {
+      "test_combo": 17,
+      "val_combo": 0,
+      "counts": [
+        48,
+        21,
+        2,
+        19
+      ],
+      "observed_axis": 1,
+      "missing_axis": 0,
+      "missing_exact": true,
+      "revision_gram_exact": true,
+      "replay_max_diff": 7.620640229966114e-15,
+      "revision_max_diff": 2.9559688030644793e-15,
+      "incremental_s": 0.0002757060000249112,
+      "full_replay_s": 0.00027387299996917136,
+      "revision_s": 0.00011358099993685755,
+      "logistic_refit_s": 0.011055370000008224,
+      "models": {
+        "flat_logistic": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.78125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.1875,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.014937774000031823,
+          "payload": 8896,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 24
+        },
+        "flat_rbf": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.84375,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.5625,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.0021155800000087766,
+          "payload": 31104,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 24,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 25
+        },
+        "logistic_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.125,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.014340833999995084,
+          "payload": 5424,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 26
+        },
+        "ridge_before": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.25,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "val_unknown_fa": 0.0,
+          "fit_s": 0.00028303700003107224,
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 23
+        },
+        "logistic_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.0625,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.0,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.75,
+            0.875
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5424,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 23,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 26
+        },
+        "ridge_partial": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.25,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 24
+        },
+        "ridge_wrong": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 12,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.75,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.25,
+          "known_child_wrong": 0.0,
+          "unknown_child_false_accept": 0.3333333333333333,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 26,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 23
+        },
+        "ridge_corrected": {
+          "known_n": 16,
+          "unknown_n": 3,
+          "known_axis_accuracy": 0.8125,
+          "unknown_axis_accuracy": 0.5,
+          "known_axes_correct": 11,
+          "unknown_axes_correct": 0,
+          "known_composition_accuracy": 0.6875,
+          "unknown_composition_accuracy": 0.0,
+          "known_child_exact_accepted": 0.25,
+          "known_child_wrong": 0.0625,
+          "unknown_child_false_accept": 0.6666666666666666,
+          "unknown_partial_correct": 0.0,
+          "unknown_partial_correct_n": 0,
+          "per_axis_known_accuracy": [
+            0.8125,
+            0.8125
+          ],
+          "per_axis_unknown_accuracy": [
+            0.0,
+            1.0
+          ],
+          "payload": 5352,
+          "learning_stats": 63928,
+          "ridge_old_anchor": 26,
+          "ridge_old_retained": 25,
+          "logistic_old_anchor": 26,
+          "logistic_old_retained": 24
+        }
+      }
+    }
+  ],
+  "runtime_s": 1.9749322789999724,
+  "peak_rss_kib": 200356
+}

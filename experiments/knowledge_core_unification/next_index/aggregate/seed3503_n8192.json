@@ -1,0 +1,147 @@
+{
+  "source_sha": "c4d767f0e1eebe348335df147865e40c885ee46587f8f3d16ca2ad2570320971",
+  "benchmark_sha": "5819655eb163fe124d65ad1ca7a931cdfcf2d1f17f3bee8cca841e4841288147",
+  "raw_sha": "dfeb41515deb757f378e52f8b5c731b1025793372e620df474da5cef8e8dc920",
+  "rows": 254,
+  "start": {
+    "anchors": 1601,
+    "build_ms": 1095.986096,
+    "events": 16411,
+    "n": 8192,
+    "rss": 172416,
+    "seed": 3503,
+    "type": "start"
+  },
+  "phase": [
+    {
+      "derived_rebuilds": 5,
+      "dirty_updates": 0,
+      "memory": {
+        "adapter_derived_python_est": 961595,
+        "anchor_matrix_bytes": 409856,
+        "authoritative_python_est": 23394545,
+        "baseline_derived_python_est": 15460328,
+        "role_matrix_bytes": 49212,
+        "scope_delta_rows": 0
+      },
+      "phase": 0,
+      "rss": 228844,
+      "type": "phase",
+      "verified_scope_rows": {
+        "controls": 8,
+        "path-a": 1,
+        "path-b": 1,
+        "world-0": 4096,
+        "world-1": 4096
+      }
+    },
+    {
+      "derived_rebuilds": 5,
+      "dirty_updates": 49,
+      "memory": {
+        "adapter_derived_python_est": 963915,
+        "anchor_matrix_bytes": 409856,
+        "authoritative_python_est": 23471774,
+        "baseline_derived_python_est": 15458816,
+        "role_matrix_bytes": 49212,
+        "scope_delta_rows": 25
+      },
+      "phase": 1,
+      "rss": 235508,
+      "type": "phase",
+      "verified_scope_rows": {
+        "controls": 8,
+        "path-a": 1,
+        "path-b": 1,
+        "world-0": 4095,
+        "world-1": 4096
+      }
+    },
+    {
+      "derived_rebuilds": 5,
+      "dirty_updates": 98,
+      "memory": {
+        "adapter_derived_python_est": 965851,
+        "anchor_matrix_bytes": 409856,
+        "authoritative_python_est": 23552104,
+        "baseline_derived_python_est": 15456048,
+        "role_matrix_bytes": 49212,
+        "scope_delta_rows": 50
+      },
+      "phase": 2,
+      "rss": 235960,
+      "type": "phase",
+      "verified_scope_rows": {
+        "controls": 8,
+        "path-a": 1,
+        "path-b": 1,
+        "world-0": 4094,
+        "world-1": 4096
+      }
+    },
+    {
+      "derived_rebuilds": 6,
+      "dirty_updates": 98,
+      "memory": {
+        "adapter_derived_python_est": 964600,
+        "anchor_matrix_bytes": 409856,
+        "authoritative_python_est": 23584546,
+        "baseline_derived_python_est": 15455792,
+        "role_matrix_bytes": 49206,
+        "scope_delta_rows": 38
+      },
+      "phase": 3,
+      "rss": 236796,
+      "type": "phase",
+      "verified_scope_rows": {
+        "controls": 8,
+        "path-a": 1,
+        "path-b": 1,
+        "world-0": 4094,
+        "world-1": 4095
+      }
+    }
+  ],
+  "mutations": [
+    {
+      "actual_observe_plus_derived_ms": 1.7010359999999995,
+      "anchor_bytes_exact": true,
+      "base_rows_exact": true,
+      "changed": 24,
+      "derived_rebuilds": 5,
+      "dirty_updates": 49,
+      "historical_duplicate_no_revive": true,
+      "phase": 1,
+      "source_updates": 49,
+      "type": "mutation"
+    },
+    {
+      "actual_observe_plus_derived_ms": 2.775677,
+      "anchor_bytes_exact": true,
+      "base_rows_exact": true,
+      "changed": 24,
+      "derived_rebuilds": 5,
+      "dirty_updates": 98,
+      "historical_duplicate_no_revive": true,
+      "phase": 2,
+      "source_updates": 49,
+      "type": "mutation"
+    }
+  ],
+  "compaction": [
+    {
+      "compactions": 2,
+      "ms": 113.954335,
+      "same_all_answers": true,
+      "scopes": 2,
+      "type": "compaction"
+    }
+  ],
+  "terminal": {
+    "n": 8192,
+    "rss": 236796,
+    "seed": 3503,
+    "status": "PASS_ACTUAL_UKC_DERIVED_INDEX",
+    "type": "terminal"
+  }
+}

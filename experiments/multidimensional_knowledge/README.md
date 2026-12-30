@@ -1,27 +1,48 @@
-# Multidimensional knowledge — isolated research admission
+# Multidimensional knowledge geometry — independent first three waves
+Base Lane1beta d8bce5d6c5147b59b21cd331584a1efc85435c44. Offline synthetic research only. No native runtime change.
 
-This is a selected, self-contained experimental package from
-[exact research tip 27112a65](https://github.com/GitMaxer/lane1beta/tree/27112a65c6c6093aba9c50a81d75fc2127062e2d/experiments/multidimensional_knowledge).
-No native runtime imports these models and no behavioral default is changed.
-Remaining charts, hardware/index experiments, raw native output, other
-hierarchy waves, and role/trajectory research stay at the originating
-branch. See [the full research architecture index](https://github.com/GitMaxer/lane1beta/blob/27112a65c6c6093aba9c50a81d75fc2127062e2d/experiments/multidimensional_knowledge/ARCHITECTURE_RESEARCH.md).
+## Hypothesis and evidence
+An identity can remain an address in a stable chart, with context in separate dimensions. Same-identity training groups supply weak supervision for invariant axes. This is a linear discriminant-style generalized covariance problem (not a new claim of unsupervised disentanglement). Context-dependent nonlinear interactions require local chart transport. Group membership and context labels are available only in fitting; the inference entry consumes raw observations. Explicit synthetic group-pair supervision is stronger than what the current organism has demonstrated.
 
-- `fabric/`: W15–W26 exact synthetic laws, active selection, compiled
-  coordinates, expandable scope/heads, source witness lifecycle, contextual
-  rank-3 learning and independent qualification. Both positive and negative
-  results are preserved. In-class sparse exact algebra is not arbitrary
-  knowledge storage. W25 and W26 are detached learned synthetic models.
-- `hierarchy/wave_a18`, `wave_a19`, `wave_a20`: partial label observation,
-  sufficient-statistics adaptation and controlled shift/retention baselines.
-  Preserve the ordered dependency chain and the failed hypotheses.
-- `hierarchy/wave_a30`: independent coarse/fine chart responses on actual
-  CIFAR-100 image features (aggregate only). Official data not redistributed.
-- Large original W26 raw predictions are in the private verified Q4/W26
-  reproduction archive; the original SHA manifest is preserved. The
-  experimental branch holds the other released evidence. Q1–Q4 are component
-  investigations, not full owner training/language generation.
+Prior inspiration: [TEM, Cell 2020](https://doi.org/10.1016/j.cell.2020.10.024), [Weakly-Supervised Disentanglement Without Compromises, ICML 2020](https://proceedings.mlr.press/v119/locatello20a.html), and [Abstract representations emerge in human hippocampal neurons during inference, Nature 2024](https://doi.org/10.1038/s41586-024-07799-x). Their biological findings do not establish this architecture.
 
-Run focused contracts with the isolated Multidimensional Research Contracts
-workflow. The heavy experiments are not part of standard CI. Exact source
-pins and evidence conditions live in each wave's preregistration and report.
+* Wave 01: five seeds, 96 identities x 8 contexts x 3 repeats, 64 identities for fitting, 16 new identities with two observations in one context each, 16 unrelated unknown identities. 12D paired identity projector: new cross-context identity top1 100% additive / 99.70% overlapping / 22.08% nonlinear vs 64D raw 0.18% / 0.48% / 2.56%. Dense supervised ridge identity: 100% / 98.93% / 18.57%. Context learned separately, 100% positive control. Shuffled pairs degrade identity. Training-calibrated rejection is optimistic/mismatched support; not final.
+* Wave 02: separate five seeds, learned local chart route, true route never passed at inference; nonlinear fresh top1 53.57% vs paired 19.46%, but this initial threshold was calibrated on fitting identities and is NOT independent. Wrong-route control severe. Wave 03 fixes that issue.
+* Wave 03: five fresh seeds, split 48 fitting, 16 independent calibration, 16 fresh test, 16 unknown IDs. Calibration uses same two-shot support protocol and unseen identities, fixed 90th percentile. Consensus local distance MDS chart (12D) vs paired, centered, pooled, one-hot chart. Additive/overlap: 100/99.82% fresh top1, accepted-correct 89.82/89.82%, unknown accepts 0/0.31%. Nonlinear: 62.98% top1 vs paired 22.80%, local pair chart 58.69%, one-hot chart 30.30%, pooled consensus 22.86%, incorrect route 4.23%. Independently calibrated nonlinear accepted-correct 58.15%, **unknown false acceptance 65.57%**, AUROC .7246. Therefore not safe for unknown admission, and not a universal representation law. Context route is 100% in these synthetic worlds; noisy/novel routes remain unqualified. MDS requires overlapping chart identities and quadratic training matrix; no scale claim. 
+* Eight deterministic CPU tests pass, including inference-label permutation and fit isolation from nontraining inputs. 5 seeds per wave, exact splits and raw metrics in JSON. No native owner, no language training, no hardware test. Next: route confidence, multi-witness rejection, heldout contexts, incremental chart addition without anchor rewriting.
+
+## Reproduce (NumPy)
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python pair_geometry.py --output /tmp/wave01.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python chart_geometry.py --output /tmp/wave02.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python chart_consensus.py --output /tmp/wave03.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v test_pair_geometry test_chart_consensus
+```
+
+## Wave 04–05: growth and open-set admission
+Wave 04 excludes new context 7 entirely from base fitting. Append one chart with 0/4/8/16/32/48 known-identity correspondences, never calibration/test identity. Five new seeds, 15 worlds, 90 arms: existing anchor and all old maps exact, old routes stable in these easy route worlds and old outcomes unchanged. 32 witnesses give 100% new identity top1 in additive/overlap, unknown acceptance 0/.42%; with four witnesses only24.58/26.67% top1 and 80.42/78.75% unknown acceptance. Nonlinear with all48 witnesses still62.92% top1 and64.17% false unknown; **new context should not be admitted merely because it has a new geometric chart.**
+
+Wave 05 uses a *different* fixed five-seed cohort, 112 identities split 48 fit/16 cal-known/16 cal-unknown/16 test-known/16 test-unknown. Calibrate rejection only on unseen cal identities, target empirical false accept ≤1%, no population guarantee. Reverse sensory reconstruction is another witness, trained on same data (not statistically independent). Additive/overlap chart accepts correct98.87/98.81% with test unknown0.10/.36%, no wrong in known. Nonlinear chart top1 66.96%, but safe-calibrated accepted-correct only6.55%, unknown1.87%; dual+margin accepts correct9.17%, wrong0.48%, unknown2.08%. Thus the nonlinear chart can improve ranking but does not support reliable identity admission. Reverse witness alone worse. Detector needs substantially better evidence; no default activation. Total 13/13 deterministic tests. Reproduce:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python chart_growth.py --output /tmp/wave04.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python chart_admission.py --output /tmp/wave05.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v test_pair_geometry test_chart_consensus test_chart_growth test_chart_admission
+```
+
+## Waves 06–10: nonlinear mapping, independent evidence, and source-level uncertainty
+
+All new seed panels disjoint from earlier waves; synthetic controlled worlds only. Each fit uses training identity groups; no target label at inference.
+
+- **06** local kernel ridge and fixed chart/onehot comparison. Model selection on 16 disjoint identities, calibration on separate known/unknown, fresh test. Nonlinear local linear anchor top1 .6464, accepted-correct .1149; kernel anchor .5964/.0774. Nonlinear flexibility alone did not help. Positive artificial worlds ~100% ranking.
+- **07** source-bound acquisition with 1/2/4/7 actual observations; equal view budget across contexts or repeat context. Nonlinear 1-view .6625 top1 / .1375 accepted-correct; 7 distinct context views .8196/.4393, wrong .0304 and unknown .0125; fixed agreement gate .2929 correct/.0018 wrong/.0143 unknown. Seven same-context views .7071/.1625. Different context evidence helps disambiguate, but external acquisition grouping is supplied, not inferred.
+- **08** two equal support observations, append evidence fibers vs single virtual mean; query 6 distinct contexts, nontrivial nonlinear fresh seeds. Different-context support virtual mean .9271 top1, .4708 accepted-correct, .0021 wrong/.0083 unknown; two separate fibers .9292/.3271 with zero observed wrong or unknown. Equal-budget repeated-context support .8667 top1 and .3104 correct. Stable identity address separate from evidence; virtual mean need not rewrite anchor. 
+- **09** corrupted second support association (0/25/50%) reveals uncontrolled centroid danger. At 50% corrupted additive/overlap: virtual mean wrong known .1854/.2021, unknown .1271/.1208; strict dual fiber zero wrong and unknown but only .4604/.4333 accepted-correct; base anchor alone ignores corrupted second evidence. Nonlinear remains unreliable, 50% strict wrong .0125, unknown .0083, accepted-correct .2687. Variance-corrected fiber sum mathematically equals virtual centroid (component assertion); they are not independent witnesses. Calibration on only16 unknown groups often yields optimistic risk.
+- **10** fixed gallery and 256 independent unknown calibration sources vs128 unknown test sources, calibration score = minimum over all 8 correlated query groups per source, strict conformal kth order statistic k=2, marginal source admission bound2/257 conditional on fixed fitted chart/gallery and exchangeability. Nonlinear virtual mean top1 .9812; pooled-row gate accepted-correct .6922 but unknown source acceptance .0297; group gate correct .3594, known wrong0, unknown source .0063. Additive/overlap correct1.0, unknown source .0078. Spread-sum group nonlinear unknown .0109 (finite-sample variation vs marginal bound), correct .2594. Deliberately exact sensory aliases accepted at same rate as known, including 100% in additive/overlap: **no geometry-only guarantee against identical evidence**. Source identity/provenance is indispensable. Group gate has no guarantee under distribution shift or corrupted gallery.
+
+19/19 deterministic tests. Reproduce using each `chart_*.py --output /tmp/name.json`, with one BLAS thread; `test_chart_extended.py` adds six checks. No native language/production result.
+
+## Waves 11–12: relational witnesses as evidence, not identity proof
+Wave11 learned observed synthetic graph endpoint witnesses from raw repeated sensor readings, same fixed gallery and calibrated geometry source threshold. Independent sensory exact aliases: geometry accepts100% additive/overlap, 70% nonlinear; two matching relational witnesses reduce this to0% in all three worlds while known correct stays100/99.53/38.59% respectively. Partial coherent copy still3.12%; exact fully coherent sensory+relational alias accepted99.38/99.38/69.37%. Graph alone accepts independent unknown2.81%, known correct94.37%; nonlinear geometry gate lowers coverage. Mixed witness acceptance1.25/.63% for two edges, not zero. Actual source provenance or abstention remains required. These are learned synthetic observed edges, not semantic proof.
+
+Wave12 costed four relation probes: initial implementation failed to enforce fixed1/2 budgets on unavailable measurements; raw exploratory result retained, corrected source uses hard fixed caps and fresh5 seeds. At noise.1 greedy finds100% known with avg2.11 probes/cost2.84 vs fixed4 cost8.5, but accepts independent aliases23.13%, partial77.81%. Fixed risk heuristic requires ≥8 bits of training marginal rarity and ≥2 observed matches: known100%, cost4.54, independent1.87%, partial8.13%; coherent aliases100%. At noise.25 risk gate known89.69% vs ordinary greedy96.88%, cost5.98 vs3.83; partial5.94% vs57.5%. Summed bits not formal risk if evidence correlated. Controls fixed4 reject all independent/partial observed here but require all four and lower coverage. At high noise no robust gain. No active or native evidence claim. Five focused tests pass including hard fixed probe caps and coherent negative.

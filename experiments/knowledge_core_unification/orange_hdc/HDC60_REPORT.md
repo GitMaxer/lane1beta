@@ -1,0 +1,5 @@
+# HDC60 — portable exact banked pointer state, integrity not authority
+
+16 complete panels (four seeds × two loads × two vocabularies). 540,672 full-vocabulary scalar scores exact after restore; all 16 continuations byte-identical after replacement/reinsertion; 1,024 stale revision refusals. Archive bounded binary read, independent caller source digest and export frame pin, little-endian exact int16 traces, deterministic codebook; no pickle. Unit tests cover corruption, stale/foreign source, no-overwrite and continuation. Neither SHA nor recovery authenticates observed reality or currently active owner.
+
+Median sizes: M1024 ~92,985 B (84,742 directory + 8,192 trace), M4096 ~356,184 B (347,941 directory + 8,192 trace). V128 omitted packed book 4,096 B; V4096 omitted 131,072 B. Median restore ~21 ms or 95–98 ms; export 13–59 ms. Header dominates and greatly exceeds raw value lower bound: not a claim of overall compression. Research candidate for portable detached recoverable state, not runtime/native promotion.

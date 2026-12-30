@@ -1,0 +1,21 @@
+let n=0;function ck(x,m){assert(x,m);n++}
+const seed=269,w=Array.from({length:4},(_,i)=>createWorld(seed,i)),p=physicalPlant(),m=new Memory("versioned");
+ck(typeof p.issue==="undefined","producer issue private");
+let t=collectTrain(p,w[0],seed,0),v=buildVersion(t);m.admit(v);
+ck(v.approved&&m.storage().versions===1&&m.storage().baseCoefficients===30&&m.storage().deltaEntries===0,"initial actual approved base");
+let a=actualQuery(w[0],8,["a","b"]);ck(m.choose(a.p,a.b,a.r,a.q).value===actualTruth(w[0],8,["a","b"]),"initial actual query");
+ck(m.choose(a.p,a.b,[a.r[0],{...a.r[1]}],a.q).status==="bad_source_scope","copied receipt refused");
+ck(m.choose(a.p,a.b,[a.r[1],a.r[0]],a.q).status==="bad_source_scope","reordered refused");
+let b=actualQuery(w[1],8,["a","b"]);ck(m.choose(b.p,b.b,b.r,b.q).status==="version_unavailable","unadmitted real switch");
+m.admit(buildVersion(collectTrain(p,w[1],seed,1)));
+ck(m.choose(a.p,a.b,a.r,a.q).value===actualTruth(w[0],8,["a","b"]),"old source retained");
+ck(m.choose(b.p,b.b,b.r,b.q).value===actualTruth(w[1],8,["a","b"]),"current source learned");
+m.admit(buildVersion(collectTrain(p,w[2],seed,2)));m.admit(buildVersion(collectTrain(p,w[3],seed,3)));
+ck(m.storage().versions===3&&m.storage().evictions===1&&m.storage().deltaEntries===14&&m.storage().fullOperatorCoefficients===0,"bounded exact deltas");
+ck(m.choose(a.p,a.b,a.r,a.q).status==="version_unavailable","evicted old not reconstructed");
+let c=actualQuery(w[2],8,["a","b"],false);ck(m.choose(c.p,c.b,c.r,c.q).status==="ambiguous_missing_witness","unknown missing evidence");
+let q=actualQuery(w[3],8,["a","b"]);q.p.begin(w[2]);ck(m.choose(q.p,q.b,q.r,q.q).status==="bad_source_scope","stale query");
+let r=evaluate(seed);ck(r.adversary.result.versioned.value!==r.adversary.truth,"same-signature unseen irregular counterexample retained");
+ck(r.conflictRows.versioned.same_signature.refused===46&&r.conflictRows.versioned.unrelated_old.correct===1,"actual conflicting independent version quarantine local");
+ck(r.finalStorage.versioned.versions===3&&r.finalStorage.versioned.conflictKeys===1&&r.finalStorage.versioned.changeLog<=8,"bounded conflict bookkeeping");
+return n;

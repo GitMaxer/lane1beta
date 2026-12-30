@@ -1,0 +1,865 @@
+{
+  "schema": "amnl.native.pilot.v1",
+  "status": "exploratory_NOT_ACCEPTED",
+  "seed": 71,
+  "shape": [
+    2,
+    128
+  ],
+  "threads": 1,
+  "torch": "2.14.1+cpu",
+  "asset_sha256": {
+    "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+    "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+  },
+  "fresh_organism": true,
+  "pretrained_checkpoint": false,
+  "runtime_source_sha256": "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+  "probe_source_sha256": "0cb8572180c94cfa12aa1cc2ede8a6396b88bb2af6ed0e3991e1d0111c335918",
+  "same_input_bytes_tokenizer_comparison": {
+    "gpt2_native": {
+      "source_bytes": 43,
+      "native_tokens": 10,
+      "distinct_native_ids": 8,
+      "ticks": 40,
+      "eventful_cases": 6,
+      "collisions": {
+        "input": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "ca3": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "mesh": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "decoder": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        }
+      },
+      "cases": [
+        {
+          "raw": "20416c696365",
+          "tokens": 1,
+          "ticks": 4,
+          "input": "ee0f8f1154dd0f0cb4b92596ec8279e26c2cf160f25d1cfe194dbcf57f149fbd",
+          "ca3": "f6c1cfe49924f8a828d77e2813879ec6f8f2abb06b769671075939cea4b618b8",
+          "mesh": "5c33fd136b05fc0f31186c6b1b442085e16b21d050103e5673e8e387160dffaa",
+          "decoder": "9e25bfda008ed2fdce94301125de955d8f0f8ec3a630e706a8c5096407e345cd",
+          "eventful": true
+        },
+        {
+          "raw": "20416c69636961",
+          "tokens": 1,
+          "ticks": 4,
+          "input": "a8e55652aaafd65609eb4ab07d2c5db110f909989e679eac43cf1266d7673f38",
+          "ca3": "1e7f93ec9745b693d45aeb9bbd2cd5688d2a0fe12ab455f3333e6122f097feeb",
+          "mesh": "8dfdb8c0051c0d3f12dc84f8ed527b99456b3dbb49db608396f4136c4c501e96",
+          "decoder": "1b39be8bfd26efec1265d89b7fff023e38f7b8e07d4ea0eb8fdd04be741fe597",
+          "eventful": true
+        },
+        {
+          "raw": "20426f62",
+          "tokens": 1,
+          "ticks": 4,
+          "input": "b307dbdf792b9217ba63c07f5360645c9dade88bc3d710aff73577cf2a1d53a9",
+          "ca3": "a383334f016384df9405f8289b6e3834e4eb5f95cf8dfe505e42c0250695d0fb",
+          "mesh": "931fb2f69ff92cb23dfba4ed340a1bfced4e2b09f5e551d756793aa8e7f99f2e",
+          "decoder": "d2f7bc95fc92f17202a2a4faf30d61a70f190d7ce0d0a8e8098704e61863e5e3",
+          "eventful": true
+        },
+        {
+          "raw": "20416e6e61",
+          "tokens": 1,
+          "ticks": 4,
+          "input": "7ee03f463b8ef7124850ddb9d75af056f4f9f72556df99b0de6b97343841cd3c",
+          "ca3": "25c44720efddb0bb4e1a91a5c0f768a7de097d856a013b0fb931112d8b7ca3a1",
+          "mesh": "427880320099dd26cb124381f682563dd13b1501235daffd5ff269e2a47b6e81",
+          "decoder": "25161b3f323c1bad0f3c1663ae0bfc4c80ecb44dd21751aa71208d7d73c5103b",
+          "eventful": true
+        },
+        {
+          "raw": "206e6f7420416c696365",
+          "tokens": 2,
+          "ticks": 8,
+          "input": "43d60465e1fcf8a2a634c1ca21460a48d4a50ee2c81174bd0cf3c48254dd4401",
+          "ca3": "86d228a9090ee75149853a3373792ecb668e4bd97ece0312badd8545b13a5aa0",
+          "mesh": "c709ba859dda3b99e03cdd542629c664d286ae39005ce39823d9d26734b478bb",
+          "decoder": "c6bd1a8c6694e39cac40ab219964f96c074b3ab9b45d6bec3b39ec0ef970bcba",
+          "eventful": true
+        },
+        {
+          "raw": "20d0bdd0b520416c696365",
+          "tokens": 4,
+          "ticks": 16,
+          "input": "84b48d012f5c75ef5615d4aefcd971c20aefb9cd0eebd228d4025579d0fafcb2",
+          "ca3": "754ce0c6f6f4dfaa2a6327ba77a55848a6d1411b2baee2072a89b83bb5ca9b43",
+          "mesh": "70bd04542fdf0044b61ef26eed89214c0fd97318313536547be53537ab6ee030",
+          "decoder": "139a11b4ed70211015033b7888210c324d2c46b18c8fd8a451a2e0722f6a4401",
+          "eventful": true
+        }
+      ]
+    },
+    "bytes": {
+      "source_bytes": 43,
+      "native_tokens": 43,
+      "distinct_native_ids": 15,
+      "ticks": 172,
+      "eventful_cases": 6,
+      "collisions": {
+        "input": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "ca3": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 1
+        },
+        "mesh": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "decoder": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        }
+      },
+      "cases": [
+        {
+          "raw": "20416c696365",
+          "tokens": 6,
+          "ticks": 24,
+          "input": "3b439025cd96ef990c8bc23bfa3a70fe2ed8b4783f13e930af9f36b2c12c9e00",
+          "ca3": "c1d498d18ad8023ed56cfec87c16f094e2e9ebfb6c1d001f43f959b2afc9f694",
+          "mesh": "ab589a484e62bd1c1fa0b374717b5a1581e630a4d97f22472a3ae1412418e0f5",
+          "decoder": "ac50ca1a2b0062daec26df1451bc1453010ce5134aa3d8966871a47e378b2296",
+          "eventful": true
+        },
+        {
+          "raw": "20416c69636961",
+          "tokens": 7,
+          "ticks": 28,
+          "input": "727820a42fc40be533074cbf477dcc09ec5d2a49a3232b8e5874f974e1ba29d8",
+          "ca3": "c2f12b90132c5993c45fbcd454aa63895a2138fe022ba6acb4be31a002d244e2",
+          "mesh": "53e3c516bf3037ddf2f4807feadc5593ebda6de0aeaf5d60a0f4a3131cab1030",
+          "decoder": "69f352142a1f308dfe6650e18f534d80a50d8215440a683f4270b902e45cf720",
+          "eventful": true
+        },
+        {
+          "raw": "20426f62",
+          "tokens": 4,
+          "ticks": 16,
+          "input": "b3df9f4710e054c7a7def2a341e338bdf54a1e29b747b2862210dfeb4e023cac",
+          "ca3": "802609e565ae0cdc41161475a0d74c8841978f1ea21135dd016affa881e2539e",
+          "mesh": "4ecf79052c326a94f1a7e6839b1e7fff6a893fab233207a25f39a53f7a292577",
+          "decoder": "dd32fd496dcb35e69067047a8f1919831b0beb1dc6119d3d0f62cad1ccb00477",
+          "eventful": true
+        },
+        {
+          "raw": "20416e6e61",
+          "tokens": 5,
+          "ticks": 20,
+          "input": "f2656abc737cd737fd98183e53d7760ba746f0272144446cbe655f29294d6a5e",
+          "ca3": "a6eb123fa20a438096fc942cb56c4068f8b34d0956b8c521f9378d24fa34bbb7",
+          "mesh": "f261cefb01d91686ff05b81e90051d26ef5c2f3d6f52811c70841219912960d1",
+          "decoder": "38cccfb1810f2286b344b78048b2b2c2a183cada223f92f876f093ca0183cce1",
+          "eventful": true
+        },
+        {
+          "raw": "206e6f7420416c696365",
+          "tokens": 10,
+          "ticks": 40,
+          "input": "4beb76531ad34fa40be8fdde643973355bac6fd5759a1e9ce73d7ff8e41466f2",
+          "ca3": "1b781d0e15a9e673c1c042f31908b76f624b40ac93a61545b6347861d94acd93",
+          "mesh": "698a49c5f8732be9d6d4c153c73323f42ff3a2873eb607b686bc738449ca576b",
+          "decoder": "3a2c32e868489c82ff13e9daeaefd7485eef7406dcd86dd3e67da9cb864d6a09",
+          "eventful": true
+        },
+        {
+          "raw": "20d0bdd0b520416c696365",
+          "tokens": 11,
+          "ticks": 44,
+          "input": "7afa228ab3e8536cee9ff94f34952415d07f428634eb025dbd7f908b0bebee33",
+          "ca3": "1b781d0e15a9e673c1c042f31908b76f624b40ac93a61545b6347861d94acd93",
+          "mesh": "19b1fca3abf1a9579f06c4d7736b8bee004ad0595841bc4c60e13f075b98f732",
+          "decoder": "147e888879f7ba8364d6f60a6fb7abb2c3dd981345636c570164c7af44a42772",
+          "eventful": true
+        }
+      ]
+    },
+    "byte_bpe": {
+      "source_bytes": 43,
+      "native_tokens": 20,
+      "distinct_native_ids": 15,
+      "ticks": 80,
+      "eventful_cases": 6,
+      "collisions": {
+        "input": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "ca3": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "mesh": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "decoder": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        }
+      },
+      "cases": [
+        {
+          "raw": "20416c696365",
+          "tokens": 1,
+          "ticks": 4,
+          "input": "ee0f8f1154dd0f0cb4b92596ec8279e26c2cf160f25d1cfe194dbcf57f149fbd",
+          "ca3": "f6c1cfe49924f8a828d77e2813879ec6f8f2abb06b769671075939cea4b618b8",
+          "mesh": "5c33fd136b05fc0f31186c6b1b442085e16b21d050103e5673e8e387160dffaa",
+          "decoder": "9e25bfda008ed2fdce94301125de955d8f0f8ec3a630e706a8c5096407e345cd",
+          "eventful": true
+        },
+        {
+          "raw": "20416c69636961",
+          "tokens": 6,
+          "ticks": 24,
+          "input": "299b5cffcec93de63113cca4c21135018a4d677675fa49b52aa7a6c19795f98b",
+          "ca3": "95ee030b3916247977edec581f3eee1fa0f2d02577cbdb40690cd4033ab4cf1c",
+          "mesh": "37053cf34837a508d9e0dec20a32b64824cb53e6493a1448cf3cdf1aee136201",
+          "decoder": "fe8ff3e8be23b4872ae0f19adb67831cd048869b5e5a6fbd6eb871f60d55565a",
+          "eventful": true
+        },
+        {
+          "raw": "20426f62",
+          "tokens": 1,
+          "ticks": 4,
+          "input": "b307dbdf792b9217ba63c07f5360645c9dade88bc3d710aff73577cf2a1d53a9",
+          "ca3": "a383334f016384df9405f8289b6e3834e4eb5f95cf8dfe505e42c0250695d0fb",
+          "mesh": "931fb2f69ff92cb23dfba4ed340a1bfced4e2b09f5e551d756793aa8e7f99f2e",
+          "decoder": "d2f7bc95fc92f17202a2a4faf30d61a70f190d7ce0d0a8e8098704e61863e5e3",
+          "eventful": true
+        },
+        {
+          "raw": "20416e6e61",
+          "tokens": 1,
+          "ticks": 4,
+          "input": "7ee03f463b8ef7124850ddb9d75af056f4f9f72556df99b0de6b97343841cd3c",
+          "ca3": "25c44720efddb0bb4e1a91a5c0f768a7de097d856a013b0fb931112d8b7ca3a1",
+          "mesh": "427880320099dd26cb124381f682563dd13b1501235daffd5ff269e2a47b6e81",
+          "decoder": "25161b3f323c1bad0f3c1663ae0bfc4c80ecb44dd21751aa71208d7d73c5103b",
+          "eventful": true
+        },
+        {
+          "raw": "206e6f7420416c696365",
+          "tokens": 5,
+          "ticks": 20,
+          "input": "5bfc2f228ff255e2bee148f3cd5de472288e046700ae2b9db97e35670dec7184",
+          "ca3": "31f8bda58fc6e5aa68b0e2df9f4571a0becac230d610c49c9fc9c4650e8d1d81",
+          "mesh": "739b29cdfffac5af268e7d79b38c6fbca54737bf14cfbf351ee1e5522d13da44",
+          "decoder": "b3d561ee4c18717390ab51ffd37e55a5106b0cf0ee0427ed80ac715c3b29eada",
+          "eventful": true
+        },
+        {
+          "raw": "20d0bdd0b520416c696365",
+          "tokens": 6,
+          "ticks": 24,
+          "input": "7687dcaf13e26eb38d8d19609e399f6740e4e57d0653f933f205c96316df2572",
+          "ca3": "17e3afc5a59ce444bdcf319fed7d1016dbf2490f094cb2aa39919eff5915989e",
+          "mesh": "efebd0dcb6ff549dd4dd50d1f6e6760cd8887396992335c1fda17462799c06b3",
+          "decoder": "3f0ec399fc439f7f9710a31ccbad955eb7a49ac7c364be08b4f571d14bbc3a12",
+          "eventful": true
+        }
+      ]
+    },
+    "reference_unigram": {
+      "source_bytes": 43,
+      "native_tokens": 24,
+      "distinct_native_ids": 14,
+      "ticks": 96,
+      "eventful_cases": 6,
+      "collisions": {
+        "input": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "ca3": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "mesh": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "decoder": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        }
+      },
+      "cases": [
+        {
+          "raw": "20416c696365",
+          "tokens": 1,
+          "ticks": 4,
+          "input": "ee0f8f1154dd0f0cb4b92596ec8279e26c2cf160f25d1cfe194dbcf57f149fbd",
+          "ca3": "f6c1cfe49924f8a828d77e2813879ec6f8f2abb06b769671075939cea4b618b8",
+          "mesh": "5c33fd136b05fc0f31186c6b1b442085e16b21d050103e5673e8e387160dffaa",
+          "decoder": "9e25bfda008ed2fdce94301125de955d8f0f8ec3a630e706a8c5096407e345cd",
+          "eventful": true
+        },
+        {
+          "raw": "20416c69636961",
+          "tokens": 3,
+          "ticks": 12,
+          "input": "6d5be08fa15d88aa1a745a6ac029623a2a482d51438bad909f9ec903267f7579",
+          "ca3": "0a4946af870c8bd1115eed1ca13cde16f8d081a499f6b5654761917eca716b6b",
+          "mesh": "b71ea4c764cd5aa7ba2a98da243f88b21a11392748e9e74c6e34ecc329f65af8",
+          "decoder": "f570314299d31864b30e6ff0e21b3240f2604f5bbac5826dcd85d8a0c5fad0a3",
+          "eventful": true
+        },
+        {
+          "raw": "20426f62",
+          "tokens": 4,
+          "ticks": 16,
+          "input": "b3df9f4710e054c7a7def2a341e338bdf54a1e29b747b2862210dfeb4e023cac",
+          "ca3": "802609e565ae0cdc41161475a0d74c8841978f1ea21135dd016affa881e2539e",
+          "mesh": "4ecf79052c326a94f1a7e6839b1e7fff6a893fab233207a25f39a53f7a292577",
+          "decoder": "dd32fd496dcb35e69067047a8f1919831b0beb1dc6119d3d0f62cad1ccb00477",
+          "eventful": true
+        },
+        {
+          "raw": "20416e6e61",
+          "tokens": 5,
+          "ticks": 20,
+          "input": "f2656abc737cd737fd98183e53d7760ba746f0272144446cbe655f29294d6a5e",
+          "ca3": "a6eb123fa20a438096fc942cb56c4068f8b34d0956b8c521f9378d24fa34bbb7",
+          "mesh": "f261cefb01d91686ff05b81e90051d26ef5c2f3d6f52811c70841219912960d1",
+          "decoder": "38cccfb1810f2286b344b78048b2b2c2a183cada223f92f876f093ca0183cce1",
+          "eventful": true
+        },
+        {
+          "raw": "206e6f7420416c696365",
+          "tokens": 5,
+          "ticks": 20,
+          "input": "5bfc2f228ff255e2bee148f3cd5de472288e046700ae2b9db97e35670dec7184",
+          "ca3": "31f8bda58fc6e5aa68b0e2df9f4571a0becac230d610c49c9fc9c4650e8d1d81",
+          "mesh": "739b29cdfffac5af268e7d79b38c6fbca54737bf14cfbf351ee1e5522d13da44",
+          "decoder": "b3d561ee4c18717390ab51ffd37e55a5106b0cf0ee0427ed80ac715c3b29eada",
+          "eventful": true
+        },
+        {
+          "raw": "20d0bdd0b520416c696365",
+          "tokens": 6,
+          "ticks": 24,
+          "input": "7687dcaf13e26eb38d8d19609e399f6740e4e57d0653f933f205c96316df2572",
+          "ca3": "17e3afc5a59ce444bdcf319fed7d1016dbf2490f094cb2aa39919eff5915989e",
+          "mesh": "efebd0dcb6ff549dd4dd50d1f6e6760cd8887396992335c1fda17462799c06b3",
+          "decoder": "3f0ec399fc439f7f9710a31ccbad955eb7a49ac7c364be08b4f571d14bbc3a12",
+          "eventful": true
+        }
+      ]
+    },
+    "frequency_amnl": {
+      "source_bytes": 43,
+      "native_tokens": 24,
+      "distinct_native_ids": 14,
+      "ticks": 96,
+      "eventful_cases": 6,
+      "collisions": {
+        "input": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "ca3": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "mesh": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        },
+        "decoder": {
+          "available_cases": 6,
+          "total_cases": 6,
+          "eligible_pairs": 15,
+          "exact_equal_pairs": 0
+        }
+      },
+      "cases": [
+        {
+          "raw": "20416c696365",
+          "tokens": 1,
+          "ticks": 4,
+          "input": "ee0f8f1154dd0f0cb4b92596ec8279e26c2cf160f25d1cfe194dbcf57f149fbd",
+          "ca3": "f6c1cfe49924f8a828d77e2813879ec6f8f2abb06b769671075939cea4b618b8",
+          "mesh": "5c33fd136b05fc0f31186c6b1b442085e16b21d050103e5673e8e387160dffaa",
+          "decoder": "9e25bfda008ed2fdce94301125de955d8f0f8ec3a630e706a8c5096407e345cd",
+          "eventful": true
+        },
+        {
+          "raw": "20416c69636961",
+          "tokens": 3,
+          "ticks": 12,
+          "input": "6d5be08fa15d88aa1a745a6ac029623a2a482d51438bad909f9ec903267f7579",
+          "ca3": "0a4946af870c8bd1115eed1ca13cde16f8d081a499f6b5654761917eca716b6b",
+          "mesh": "b71ea4c764cd5aa7ba2a98da243f88b21a11392748e9e74c6e34ecc329f65af8",
+          "decoder": "f570314299d31864b30e6ff0e21b3240f2604f5bbac5826dcd85d8a0c5fad0a3",
+          "eventful": true
+        },
+        {
+          "raw": "20426f62",
+          "tokens": 4,
+          "ticks": 16,
+          "input": "b3df9f4710e054c7a7def2a341e338bdf54a1e29b747b2862210dfeb4e023cac",
+          "ca3": "802609e565ae0cdc41161475a0d74c8841978f1ea21135dd016affa881e2539e",
+          "mesh": "4ecf79052c326a94f1a7e6839b1e7fff6a893fab233207a25f39a53f7a292577",
+          "decoder": "dd32fd496dcb35e69067047a8f1919831b0beb1dc6119d3d0f62cad1ccb00477",
+          "eventful": true
+        },
+        {
+          "raw": "20416e6e61",
+          "tokens": 5,
+          "ticks": 20,
+          "input": "f2656abc737cd737fd98183e53d7760ba746f0272144446cbe655f29294d6a5e",
+          "ca3": "a6eb123fa20a438096fc942cb56c4068f8b34d0956b8c521f9378d24fa34bbb7",
+          "mesh": "f261cefb01d91686ff05b81e90051d26ef5c2f3d6f52811c70841219912960d1",
+          "decoder": "38cccfb1810f2286b344b78048b2b2c2a183cada223f92f876f093ca0183cce1",
+          "eventful": true
+        },
+        {
+          "raw": "206e6f7420416c696365",
+          "tokens": 5,
+          "ticks": 20,
+          "input": "5bfc2f228ff255e2bee148f3cd5de472288e046700ae2b9db97e35670dec7184",
+          "ca3": "31f8bda58fc6e5aa68b0e2df9f4571a0becac230d610c49c9fc9c4650e8d1d81",
+          "mesh": "739b29cdfffac5af268e7d79b38c6fbca54737bf14cfbf351ee1e5522d13da44",
+          "decoder": "b3d561ee4c18717390ab51ffd37e55a5106b0cf0ee0427ed80ac715c3b29eada",
+          "eventful": true
+        },
+        {
+          "raw": "20d0bdd0b520416c696365",
+          "tokens": 6,
+          "ticks": 24,
+          "input": "7687dcaf13e26eb38d8d19609e399f6740e4e57d0653f933f205c96316df2572",
+          "ca3": "17e3afc5a59ce444bdcf319fed7d1016dbf2490f094cb2aa39919eff5915989e",
+          "mesh": "efebd0dcb6ff549dd4dd50d1f6e6760cd8887396992335c1fda17462799c06b3",
+          "decoder": "3f0ec399fc439f7f9710a31ccbad955eb7a49ac7c364be08b4f571d14bbc3a12",
+          "eventful": true
+        }
+      ]
+    },
+    "inventory": {
+      "gpt2_native_size": 50257,
+      "bpe_lexicon_size": 272,
+      "amnl_lexicon_size": 272,
+      "unigram_lexicon_size": 272,
+      "unigram_training": "fixed train-only substring candidates; 10 EM iterations; not SentencePiece",
+      "bpe_composites_in_native_vocab": 12,
+      "amnl_composites_in_native_vocab": 4,
+      "unigram_composites_in_native_vocab": 4,
+      "fallback": "native GPT-2 byte IDs",
+      "gpt2_eos": 50256
+    }
+  },
+  "ca3_retention": {
+    "equal_bytes_no_expansion": {
+      "expanded": false,
+      "presentations": 1,
+      "source_bytes": 6,
+      "token_ids": [
+        220,
+        32,
+        75,
+        72,
+        66,
+        68
+      ],
+      "actual_training_ticks": 24,
+      "old_cues": 3,
+      "old_ca3_stored": 3,
+      "final_ca3_stored": 27,
+      "distinct_old_ca3_cues": 3,
+      "decoder_growth": {
+        "native_decoder_columns_before": 4,
+        "native_decoder_columns_after": 4,
+        "old_decoder_columns_bit_identical": true,
+        "max_old_decoder_weight_delta": 0.0,
+        "old_feature_count": 3,
+        "max_old_logit_delta_fixed_features": 0.0,
+        "old_features_new_column_wins": 0,
+        "ca3_weights_unchanged_by_growth": true
+      },
+      "initial": {
+        "cue_digests": [
+          "a383334f016384df9405f8289b6e3834e4eb5f95cf8dfe505e42c0250695d0fb",
+          "25c44720efddb0bb4e1a91a5c0f768a7de097d856a013b0fb931112d8b7ca3a1",
+          "4bd39bf9ed2363dede61f9fd802a98fcf6750a41362bbfa55ba157c1d43b00a7"
+        ],
+        "decoder_feature_digests": [
+          "d2f7bc95fc92f17202a2a4faf30d61a70f190d7ce0d0a8e8098704e61863e5e3",
+          "25161b3f323c1bad0f3c1663ae0bfc4c80ecb44dd21751aa71208d7d73c5103b",
+          "c8ca59a00c4f6aa998a4662c63ece1a641b94ffc3081bb3e27c720f631c224ef"
+        ],
+        "decoder_ids": [
+          5811,
+          11735,
+          12882,
+          50256
+        ],
+        "decoder_weights_digest": "b4a3b295721e502b5687dbbe9e4398ddadfb3742f465f36ea215f46e28809097",
+        "w_ca3_digest": "310d15f6881874134df8ba3621bc2c753c6a0f92252e51a75aa49afab19e8670",
+        "w_ca3_seq_digest": "68ea6fb503e7fff21db62858d723d16142ee4ec1174fdc54aaacc23c06ad8178",
+        "w_ca3_assoc_digest": null,
+        "conditions": {
+          "ach": 1.0,
+          "adenosine": 0.0,
+          "theta_osc": 0.0
+        }
+      },
+      "final_conditions": {
+        "ach": 0.516606741399458,
+        "adenosine": 0.00033905478091731783,
+        "theta_osc": 0.9510565162951533
+      },
+      "final_w_ca3_digest": "857c0386a26073c38c5a497af6cda8cd3faa316d8cf63cc46e773d63d1b5a03f",
+      "old_streams_decodable": 3,
+      "before_recall": {
+        "own_cosine": [
+          1.0,
+          0.9999999403953552,
+          1.0
+        ],
+        "similarity_matrix": [
+          [
+            1.0,
+            0.4375374913215637,
+            0.5153881907463074
+          ],
+          [
+            0.4375374913215637,
+            0.9999999403953552,
+            0.5679301023483276
+          ],
+          [
+            0.5153881907463074,
+            0.5679301023483276,
+            1.0
+          ]
+        ],
+        "strict_top1_correct": 3,
+        "tied_queries": 0,
+        "queries": 3
+      },
+      "after_recall": {
+        "own_cosine": [
+          0.6421295404434204,
+          0.6027637720108032,
+          0.6251201629638672
+        ],
+        "similarity_matrix": [
+          [
+            0.6421295404434204,
+            0.6027637720108032,
+            0.6251201629638672
+          ],
+          [
+            0.6421295404434204,
+            0.6027637720108032,
+            0.6251201629638672
+          ],
+          [
+            0.6421295404434204,
+            0.6027637720108032,
+            0.6251201629638672
+          ]
+        ],
+        "strict_top1_correct": 1,
+        "tied_queries": 0,
+        "queries": 3
+      },
+      "note": "CA3 completion on stored physical cues; growth adds an existing GPT-2 ID to the active SLL, not a new token to GPT-2; no QA or full-organism retained-knowledge claim"
+    },
+    "equal_bytes_expansion": {
+      "expanded": true,
+      "presentations": 1,
+      "source_bytes": 6,
+      "token_ids": [
+        14862
+      ],
+      "actual_training_ticks": 4,
+      "old_cues": 3,
+      "old_ca3_stored": 3,
+      "final_ca3_stored": 7,
+      "distinct_old_ca3_cues": 3,
+      "decoder_growth": {
+        "native_decoder_columns_before": 4,
+        "native_decoder_columns_after": 5,
+        "old_decoder_columns_bit_identical": false,
+        "max_old_decoder_weight_delta": 5.364418029785156e-07,
+        "old_feature_count": 3,
+        "max_old_logit_delta_fixed_features": 1.6391277313232422e-07,
+        "old_features_new_column_wins": 0,
+        "ca3_weights_unchanged_by_growth": true
+      },
+      "initial": {
+        "cue_digests": [
+          "a383334f016384df9405f8289b6e3834e4eb5f95cf8dfe505e42c0250695d0fb",
+          "25c44720efddb0bb4e1a91a5c0f768a7de097d856a013b0fb931112d8b7ca3a1",
+          "4bd39bf9ed2363dede61f9fd802a98fcf6750a41362bbfa55ba157c1d43b00a7"
+        ],
+        "decoder_feature_digests": [
+          "d2f7bc95fc92f17202a2a4faf30d61a70f190d7ce0d0a8e8098704e61863e5e3",
+          "25161b3f323c1bad0f3c1663ae0bfc4c80ecb44dd21751aa71208d7d73c5103b",
+          "c8ca59a00c4f6aa998a4662c63ece1a641b94ffc3081bb3e27c720f631c224ef"
+        ],
+        "decoder_ids": [
+          5811,
+          11735,
+          12882,
+          50256
+        ],
+        "decoder_weights_digest": "b4a3b295721e502b5687dbbe9e4398ddadfb3742f465f36ea215f46e28809097",
+        "w_ca3_digest": "310d15f6881874134df8ba3621bc2c753c6a0f92252e51a75aa49afab19e8670",
+        "w_ca3_seq_digest": "68ea6fb503e7fff21db62858d723d16142ee4ec1174fdc54aaacc23c06ad8178",
+        "w_ca3_assoc_digest": null,
+        "conditions": {
+          "ach": 1.0,
+          "adenosine": 0.0,
+          "theta_osc": 0.0
+        }
+      },
+      "final_conditions": {
+        "ach": 0.501662753236633,
+        "adenosine": 7.824854639786483e-06,
+        "theta_osc": -0.9510565162951535
+      },
+      "final_w_ca3_digest": "54b538a1165cc70e2506ee341bb439183407794d6648639986165e814ccd62ad",
+      "old_streams_decodable": 3,
+      "before_recall": {
+        "own_cosine": [
+          1.0,
+          0.9999999403953552,
+          1.0
+        ],
+        "similarity_matrix": [
+          [
+            1.0,
+            0.4375374913215637,
+            0.5153881907463074
+          ],
+          [
+            0.4375374913215637,
+            0.9999999403953552,
+            0.5679301023483276
+          ],
+          [
+            0.5153881907463074,
+            0.5679301023483276,
+            1.0
+          ]
+        ],
+        "strict_top1_correct": 3,
+        "tied_queries": 0,
+        "queries": 3
+      },
+      "after_recall": {
+        "own_cosine": [
+          0.5884490013122559,
+          0.5763903856277466,
+          0.5930802226066589
+        ],
+        "similarity_matrix": [
+          [
+            0.5884490013122559,
+            0.5763903856277466,
+            0.5930802226066589
+          ],
+          [
+            0.5884490013122559,
+            0.5763903856277466,
+            0.5930802226066589
+          ],
+          [
+            0.5884490013122559,
+            0.5763903856277466,
+            0.5930802226066589
+          ]
+        ],
+        "strict_top1_correct": 1,
+        "tied_queries": 0,
+        "queries": 3
+      },
+      "note": "CA3 completion on stored physical cues; growth adds an existing GPT-2 ID to the active SLL, not a new token to GPT-2; no QA or full-organism retained-knowledge claim"
+    },
+    "equal_tick_budget_expansion": {
+      "expanded": true,
+      "presentations": 6,
+      "source_bytes": 36,
+      "token_ids": [
+        14862
+      ],
+      "actual_training_ticks": 24,
+      "old_cues": 3,
+      "old_ca3_stored": 3,
+      "final_ca3_stored": 27,
+      "distinct_old_ca3_cues": 3,
+      "decoder_growth": {
+        "native_decoder_columns_before": 4,
+        "native_decoder_columns_after": 5,
+        "old_decoder_columns_bit_identical": false,
+        "max_old_decoder_weight_delta": 5.364418029785156e-07,
+        "old_feature_count": 3,
+        "max_old_logit_delta_fixed_features": 1.6391277313232422e-07,
+        "old_features_new_column_wins": 0,
+        "ca3_weights_unchanged_by_growth": true
+      },
+      "initial": {
+        "cue_digests": [
+          "a383334f016384df9405f8289b6e3834e4eb5f95cf8dfe505e42c0250695d0fb",
+          "25c44720efddb0bb4e1a91a5c0f768a7de097d856a013b0fb931112d8b7ca3a1",
+          "4bd39bf9ed2363dede61f9fd802a98fcf6750a41362bbfa55ba157c1d43b00a7"
+        ],
+        "decoder_feature_digests": [
+          "d2f7bc95fc92f17202a2a4faf30d61a70f190d7ce0d0a8e8098704e61863e5e3",
+          "25161b3f323c1bad0f3c1663ae0bfc4c80ecb44dd21751aa71208d7d73c5103b",
+          "c8ca59a00c4f6aa998a4662c63ece1a641b94ffc3081bb3e27c720f631c224ef"
+        ],
+        "decoder_ids": [
+          5811,
+          11735,
+          12882,
+          50256
+        ],
+        "decoder_weights_digest": "b4a3b295721e502b5687dbbe9e4398ddadfb3742f465f36ea215f46e28809097",
+        "w_ca3_digest": "310d15f6881874134df8ba3621bc2c753c6a0f92252e51a75aa49afab19e8670",
+        "w_ca3_seq_digest": "68ea6fb503e7fff21db62858d723d16142ee4ec1174fdc54aaacc23c06ad8178",
+        "w_ca3_assoc_digest": null,
+        "conditions": {
+          "ach": 1.0,
+          "adenosine": 0.0,
+          "theta_osc": 0.0
+        }
+      },
+      "final_conditions": {
+        "ach": 0.51379802215658,
+        "adenosine": 0.0003406790476807285,
+        "theta_osc": 0.9510565162951533
+      },
+      "final_w_ca3_digest": "86398f218090feb3b0f2f431a69b704b77377d9e32d51afe30ebb37483484c8c",
+      "old_streams_decodable": 3,
+      "before_recall": {
+        "own_cosine": [
+          1.0,
+          0.9999999403953552,
+          1.0
+        ],
+        "similarity_matrix": [
+          [
+            1.0,
+            0.4375374913215637,
+            0.5153881907463074
+          ],
+          [
+            0.4375374913215637,
+            0.9999999403953552,
+            0.5679301023483276
+          ],
+          [
+            0.5153881907463074,
+            0.5679301023483276,
+            1.0
+          ]
+        ],
+        "strict_top1_correct": 3,
+        "tied_queries": 0,
+        "queries": 3
+      },
+      "after_recall": {
+        "own_cosine": [
+          0.5954131484031677,
+          0.5832118391990662,
+          0.5728219747543335
+        ],
+        "similarity_matrix": [
+          [
+            0.5954131484031677,
+            0.5832118391990662,
+            0.5728219747543335
+          ],
+          [
+            0.5954131484031677,
+            0.5832118391990662,
+            0.5728219747543335
+          ],
+          [
+            0.5954131484031677,
+            0.5832118391990662,
+            0.5728219747543335
+          ]
+        ],
+        "strict_top1_correct": 1,
+        "tied_queries": 0,
+        "queries": 3
+      },
+      "note": "CA3 completion on stored physical cues; growth adds an existing GPT-2 ID to the active SLL, not a new token to GPT-2; no QA or full-organism retained-knowledge claim"
+    }
+  },
+  "seconds": 64.83,
+  "limitations": [
+    "single seed",
+    "small synthetic cases",
+    "fresh Flat, not trained checkpoint",
+    "candidate units limited to existing GPT-2 IDs",
+    "external CA3 recall without physical ticks",
+    "SLL growth registers an existing GPT-2 ID; no GPT-2 vocabulary mutation",
+    "not learned language recall or free generation",
+    "input mean versus final CA3/Mesh/SLL window",
+    "in-sample autoassociation; state and chemistry evolve during training",
+    "non-byte GPT-2 front-end canonicalizes whitespace",
+    "reference Unigram is not SentencePiece"
+  ]
+}

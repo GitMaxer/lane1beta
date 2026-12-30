@@ -1,0 +1,3 @@
+# Selective Yellow Wave4 intake
+
+Exact detached Y12 phase policy, Y13 span proof, Y14 independence bitset, Y17 pair bound and Y19 adaptive dispatch with their tests. Y10/Y15/Y18 and Y16 retain original reports/designs/compact audit summaries only; raw archives, runners and unqualified learning policies remain at donor ac574771d114920d17fed341bb312092ba053610. The historical cycle manifest describes donor provenance and is not a completeness assertion about this selected shared tree. No default, speculative generation gain or whole-CPU speedup claimed. Original strict CE auditor remains strict; ISA-specific numerical evidence is a separate scientific observation.

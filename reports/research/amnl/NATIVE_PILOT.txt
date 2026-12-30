@@ -1,0 +1,122 @@
+AMNL native pilot: NOT_ACCEPTED, exploratory evidence only
+Date: 2026-12-29
+
+Reproduce on a checkout of this branch with CPU PyTorch and local GPT-2 assets:
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python tools/probes/amnl_native_pilot.py --assets /path/to/asset-root \
+    --seed 71 --output /new/path/native_pilot_71.json
+Use a fresh output filename, one process at a time. Asset root must contain
+data/gpt2/vocab.json and data/gpt2/merges.txt with the pinned checksums in the
+script. The working environment had 9.7 GiB physical RAM; trials used one CPU
+thread, a 6 GiB virtual-address limit and a 140-second timeout. The project's
+Windows Job Object launcher is Windows-specific and was not used on Linux.
+
+Source and state provenance
+The public GPT-2 vocabulary and merges were located in an existing local
+workspace; SHA-256 values match the project's native_full_vocab_retention.py
+pins. The native source checkout was d8c0bab7f6ee5cdabe9f3b6b8fed8980105dfd22;
+its 244 tracked ziwago/ blob IDs were compared against this branch's
+51884935304d5cc62033e7d913d607c71fdb2e16 and all matched. Runtime and pilot
+script digests are recorded in each JSON result. No pretrained/user checkpoint
+was found or loaded. The experiment constructs a fresh CPU Flat with real
+GPT-2 VSA, two zones, 128 neurons per zone and coincidence SLL, not the default
+16 x 1024 model. Nothing is imported into a persistent or master checkpoint.
+Local checks: 18 targeted pytest tests passed; the two JSON receipts were also
+checked for matching source hashes, clock sums, matched old-state fingerprints,
+matched comparison budgets and native-ID stream alignment.
+
+Tokenizer design and controls
+Each arm sees the same six short synthetic texts, as canonicalized by Flat:
+space + text.strip(), 43 UTF-8 bytes in total. Original Flat encode_text itself
+does not preserve boundary whitespace, and no byte-exact end-to-end interface
+is claimed. AMNL here uses a frequency-only ablation; it does not use physical
+evidence or adaptive contextual segmentation. Small byte BPE, frequency AMNL,
+and the reference byte-fallback unigram use 256 byte units plus 16 composites,
+trained on the same four synthetic text documents. The unigram has fixed
+train-derived substring candidates, ten forward/backward EM iterations and a
+Viterbi decoder; it is not SentencePiece. GPT-2 retains 50,257 fixed IDs and
+was trained elsewhere, so its vocabulary and training are not matched.
+
+The candidate token is presented as an EXISTING native GPT-2 ID only if its
+raw bytes match a GPT-2 vocabulary item exactly. Otherwise each byte falls
+back to its existing GPT-2 byte ID. Thus all arms use the real, unchanged
+GPT-2 VSA mapping and same original organism; this is a native-compatible subset
+adapter, not a fully general AMNL token-to-VSA migration. In the actual pilot,
+12 of 16 BPE, 4 of 16 AMNL and 4 of 16 unigram composites have native IDs;
+effective mapped vocabularies differ. Names and templates overlap between
+training and test; this is not an OOD test or a generalization result.
+
+Each text is presented from a rolled-back common evaluation state. Measure
+the physical chemistry clock delta, not token count used as an assumed clock.
+Collision test: compare equal exact digests for distinct entire source strings
+at the mean 64D input projection, last physical-window CA3 output, last-frame
+Mesh activity and eventful last-window SLL feature vector. The input and other
+stages use different aggregations, so this is not a token-aligned causal
+localization. Six source strings give 15 eligible pairs; zero/silent states are
+excluded and coverage is reported. Digest equality is used as an equality
+proxy; no near-collision distribution or readout-logit collision is measured.
+
+Seed 71, same 43 input bytes
+Arm                  Native IDs   Ticks   Eventful   CA3 pairs equal
+GPT-2                    10        40      6/6          0/15
+Bytes                    43       172      6/6          1/15
+Small byte BPE           20        80      6/6          0/15
+Reference Unigram        24        96      6/6          0/15
+Frequency-only AMNL      24        96      6/6          0/15
+At input, Mesh and SLL features all five arms have 0/15 digest-equal pairs
+on this seed. The byte CA3 duplicate was the final-window outputs for
+" not Alice" and " не Alice". There is no statistical confidence claim.
+Seed 72 has the same token/tick counts and 0/15 digest-equal pairs at all four
+stages for all five arms, with 6/6 eventful cases per arm.
+The two nominal AMNL and Unigram arms resolve to identical native ID streams
+on all 6/6 cases after vocabulary fallback. Therefore their identical scores
+are not independent confirmation that the algorithms have equivalent behavior.
+See native_token_alignment.json; reproduce with amnl_native_alignment.py.
+
+Native SLL expansion and CA3 retention
+From one rolled-back fresh state, capture three observed CA3 vectors and their
+eventful SLL features for Bob, Anna and Eve. Explicitly insert the actual CA3
+vectors through the native ca3_store rule; this external in-sample intervention
+is not learned question answering. Initialize active SLL columns for old IDs
+and EOS. Matched arms verify identical CA3 cues, CA3 weights, decoder columns,
+captured decoder features and CA3 recall conditions before the intervention.
+The baseline keeps a byte-only sidecar. The expansion arm adds b" Alice" to
+AMNL and adds its already-existing GPT-2 ID 14862 to the active native SLL.
+Old lexical IDs stay put. Before further presentation, record the old SLL
+column changes and old logits on fixed real decoder features; no optimizer or
+target label is involved. Both then physically present the same new string.
+
+The equal-byte comparison presents that string once in each arm: byte fallback
+uses 24 physical ticks, expansion 4. The equal-tick comparison repeats the
+expanded presentation six times (24 ticks) but sees 36 rather than 6 bytes.
+These are different controls; neither matches both exposures at once. Physics,
+theta and chemistry evolve during presentation. CA3 recall is called directly
+on stored cues without physical ticks; targets are their original thresholded
+CA3 patterns. Report strict unique top-1 over all three old targets and a full
+similarity matrix. This is in-sample autoassociation, not fresh questions,
+language generation or general retention. Tie handling and no-event cases are
+explicit. The CA3 content can change during the actual continued presentations.
+
+For seed 71, all three arms started with three distinct old cues and strict
+top-1 was 3/3 before continued presentation, falling to 1/3 in all three arms.
+For seed 72 it was 3/3 before, then 1/3 without expansion, 2/3 with expansion
+at equal bytes and 1/3 with expansion at equal ticks. These are three in-sample
+cues per arm, not evidence that the one-answer difference generalizes.
+Equal-byte no-expansion vs expansion used 24 vs 4 ticks; equal-tick expansion
+used 24 ticks and six exposures. Thus these limited observations do not support
+AMNL memory improvement. Before the new presentations, expanding the active
+SLL from 4 to 5 columns left the CA3 weight digest unchanged, but normalized
+old decoder columns changed by at most 5.3644e-7 and old logits on three fixed
+captured features by at most 1.6392e-7. This old-column change had the same
+measured maxima for seed 72. The new column won 0/3 fixed-feature comparisons
+for seed 71 and 1/3 for seed 72. That is a raw readout competition result on
+three stored features of a fresh model, not an observed generated response.
+The old-column change is numerical non-bit-identity, not by itself evidence
+of a behavioral regression. Per-arm conditions, raw scores,
+hashes, coverage, clocks and source pinning are in the JSON receipts.
+
+Still required: a validated trained original checkpoint and heldout old tasks;
+full new-token VSA/CA3/SLL identity migration with byte-exact codec; physical
+evidence-driven promotion; full-organism free generation; independent identity
+and negation challenges; near-collision distributions; actual population- and
+clock-matched corpus/compute trials; larger seeds and confidence intervals.

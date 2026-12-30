@@ -1,0 +1,149 @@
+{
+  "seed": 7605,
+  "route": "source_fallback",
+  "writer_source": "native",
+  "source_policy": "source_only",
+  "short": true,
+  "cold_gate": true,
+  "cold": {
+    "train-0-0-giver-0": {
+      "bound": true,
+      "original_clause_candidates": 1,
+      "fallback_source_status": "CANDIDATE_ONLY",
+      "actual_cleanup_calls": 3,
+      "selected_objects": [
+        2
+      ],
+      "physical_eventful": true,
+      "added_source_positions": 1
+    },
+    "train-1-0-giver-0": {
+      "bound": true,
+      "original_clause_candidates": 1,
+      "fallback_source_status": "CANDIDATE_ONLY",
+      "actual_cleanup_calls": 3,
+      "selected_objects": [
+        2
+      ],
+      "physical_eventful": true,
+      "added_source_positions": 1
+    }
+  },
+  "cold_stock_repeated": true,
+  "cold_first_stock_parity": false,
+  "acquisition_route": "source_fallback",
+  "actual_fixture_train_ticks": 16,
+  "rows": 1,
+  "facts": 2,
+  "acquired": {
+    "train-0-0-giver-0": {
+      "bound": true,
+      "trace_status": "unique",
+      "cue": true,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "acdf958c0480c99ec69f5b2e4f233df8a90d85e066952254ba1fd34c1ef0d3e3",
+      "cleanup_calls": 2
+    },
+    "train-1-0-giver-0": {
+      "bound": true,
+      "trace_status": "unique",
+      "cue": true,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "e6ebee003a5517be557f251410649f07d04a8663122dfc533ab2148d229512d8",
+      "cleanup_calls": 2
+    },
+    "held-0-0-giver": {
+      "bound": true,
+      "trace_status": "unique",
+      "cue": true,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "ec4c121a2b8198282951222126fffa5793338c994087c9d4787d1598ff301314",
+      "cleanup_calls": 2
+    },
+    "held-1-0-giver": {
+      "bound": true,
+      "trace_status": "unique",
+      "cue": true,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "d04a8059c3e5096aa4412e192ab514f3eea2b03659aa980e62ad48dd26334d53",
+      "cleanup_calls": 2
+    },
+    "neg-unknown-person": {
+      "bound": false,
+      "trace_status": "no_authority",
+      "cue": false,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "d79908b89c48d95a11dcb54c8b8939627370529f3fb7e0cf633536a4b5ba0e9a",
+      "cleanup_calls": 3
+    },
+    "neg-unknown-context": {
+      "bound": false,
+      "trace_status": "no_authority",
+      "cue": false,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "b5b931b9cefd04fd4f30d19a158a3bf013f6ad00aac48238e1417993fa6ad257",
+      "cleanup_calls": 3
+    },
+    "neg-ambiguous-context": {
+      "bound": false,
+      "trace_status": "no_authority",
+      "cue": false,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "a1a4c8e666d756da4bce0c9ae4608a9876da74687fd69ac8ad4c41a19507da75",
+      "cleanup_calls": 3
+    },
+    "neg-conflicting-relation": {
+      "bound": true,
+      "trace_status": "no_authority",
+      "cue": false,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "2d4380e9763bda3c6ab17f3f4a4472709b056cce2d3ff433f2dabafc58176637",
+      "cleanup_calls": 2
+    },
+    "neg-negated": {
+      "bound": false,
+      "trace_status": "no_authority",
+      "cue": false,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "6e441da7855bf67af795a4a07adb383cbc28a13e66a877b335ef365c7fee658d",
+      "cleanup_calls": 3
+    },
+    "neg-missing-relation": {
+      "bound": true,
+      "trace_status": "no_authority",
+      "cue": false,
+      "eventful": true,
+      "token": 50256,
+      "score_sha": "d9f90c56ebbd60944d882380ed6358f91931809f0635f6c7b3e69d015b833874",
+      "cleanup_calls": 3
+    }
+  },
+  "known_unique": 4,
+  "negative_cues": 0,
+  "fixed_pairs": {},
+  "cross_context_same_identity": {},
+  "revocations": {
+    "fact": {
+      "revoked": "fact-north archive-0-0",
+      "affected_bound": true,
+      "affected_transport": true,
+      "affected_cue": false,
+      "affected_status": "no_authority",
+      "sibling": "held-1-0-giver",
+      "sibling_cue": true,
+      "sibling_exact": true
+    }
+  },
+  "revision": {},
+  "fault": {},
+  "read_ticks": 80
+}

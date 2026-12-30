@@ -1,0 +1,274 @@
+{
+  "scope": "replayed actual recorded seed3371 CA3 raw query, no new physical ticks and no whole-native speed claim",
+  "pins": {
+    "native_adapter.py": "7394c2fad115375691f9452fc6d22ef92d50a3713980433df780ab5bd871bd52",
+    "source_panel.py": "e94640c8bc973a95098e34aea8103956eb756a364cf3d2963e1826150b155bfc",
+    "results/mechanical_3371.part-000.jsonl.gz": "cb127388eda193aa0e22fe64bb644c1809cc9d88507ac7bdafdefb6546a7b981"
+  },
+  "model_sha": "d979a599cd4aaa7fb85839cb88c6eeb4b8cbe9487d15bdaded78b4e67786ed33",
+  "actual_cleanup_records": 16,
+  "sources": [
+    "A-train-0-0-recipient-1",
+    "A-train-0-0-sender-0",
+    "A-train-1-0-recipient-1",
+    "A-train-1-0-sender-0"
+  ],
+  "variants": [
+    "adaptive",
+    "sham"
+  ],
+  "all_recorded_receipts_exact": true,
+  "matched_checks": 4320,
+  "results": {
+    "baseline": {
+      "cold_median_us": 1574.13775,
+      "cold_values_us": [
+        1454.141375,
+        1364.301,
+        1849.5551875,
+        1578.1099375,
+        1574.13775
+      ],
+      "warm": {
+        "median_us": 1490.2403125,
+        "min_us": 1346.04825,
+        "max_us": 2967.337375,
+        "rows": 16,
+        "repetitions": 40
+      },
+      "cache": null,
+      "cold_speedup": 1.0,
+      "warm_speedup": 1.0
+    },
+    "typed": {
+      "cold_median_us": 845.7285625,
+      "cold_values_us": [
+        1126.6253125,
+        904.5134375,
+        845.7285625,
+        840.8325625,
+        837.6484375
+      ],
+      "warm": {
+        "median_us": 477.09015625,
+        "min_us": 426.101875,
+        "max_us": 566.5143125,
+        "rows": 16,
+        "repetitions": 40
+      },
+      "cache": {
+        "entries": 16,
+        "max_entries": 8192,
+        "max_bytes": 33554432,
+        "charged_bytes": 91684,
+        "accounted_reachable_bytes": 51453,
+        "entries_by_tier": {
+          "raw": 8,
+          "typed": 8
+        },
+        "charged_bytes_by_tier": {
+          "raw": 37432,
+          "typed": 54252
+        },
+        "tally": {
+          "invalidations": 38,
+          "typed_miss": 40,
+          "raw_miss": 40,
+          "typed_hit": 1400
+        }
+      },
+      "cold_speedup": 1.8612801078241936,
+      "warm_speedup": 3.123603144976857
+    },
+    "full": {
+      "cold_median_us": 899.4846875,
+      "cold_values_us": [
+        870.6475,
+        869.8569375,
+        1037.636875,
+        899.4846875,
+        910.784
+      ],
+      "warm": {
+        "median_us": 368.35734375000004,
+        "min_us": 321.92525,
+        "max_us": 894.97675,
+        "rows": 16,
+        "repetitions": 40
+      },
+      "cache": {
+        "entries": 56,
+        "max_entries": 8192,
+        "max_bytes": 33554432,
+        "charged_bytes": 170409,
+        "accounted_reachable_bytes": 82283,
+        "entries_by_tier": {
+          "raw": 8,
+          "typed": 8,
+          "code": 32,
+          "receipt": 8
+        },
+        "charged_bytes_by_tier": {
+          "raw": 37432,
+          "typed": 54252,
+          "code": 19801,
+          "receipt": 58924
+        },
+        "tally": {
+          "invalidations": 38,
+          "receipt_miss": 40,
+          "typed_miss": 40,
+          "raw_miss": 40,
+          "code_miss": 160,
+          "code_hit": 400,
+          "receipt_hit": 1400
+        }
+      },
+      "cold_speedup": 1.7500439661458942,
+      "warm_speedup": 4.045637579337659
+    },
+    "packed_typed": {
+      "cold_median_us": 876.15875,
+      "cold_values_us": [
+        796.3476875,
+        811.6616875,
+        951.0500625,
+        1119.4753125,
+        876.15875
+      ],
+      "warm": {
+        "median_us": 479.77290625,
+        "min_us": 440.654125,
+        "max_us": 689.1195625,
+        "rows": 16,
+        "repetitions": 40
+      },
+      "cache": {
+        "entries": 48,
+        "max_entries": 8192,
+        "max_bytes": 33554432,
+        "charged_bytes": 76641,
+        "accounted_reachable_bytes": 53889,
+        "entries_by_tier": {
+          "raw": 8,
+          "code": 32,
+          "typed": 8
+        },
+        "charged_bytes_by_tier": {
+          "raw": 19688,
+          "code": 19801,
+          "typed": 37152
+        },
+        "tally": {
+          "invalidations": 38,
+          "typed_miss": 40,
+          "raw_miss": 40,
+          "code_miss": 160,
+          "code_hit": 400,
+          "typed_hit": 1400
+        }
+      },
+      "cold_speedup": 1.7966353129498507,
+      "warm_speedup": 3.106136868269643
+    },
+    "packed_full": {
+      "cold_median_us": 758.2523125,
+      "cold_values_us": [
+        758.2523125,
+        765.71525,
+        715.199,
+        845.7229375,
+        711.685
+      ],
+      "warm": {
+        "median_us": 360.970125,
+        "min_us": 333.067375,
+        "max_us": 481.6163125,
+        "rows": 16,
+        "repetitions": 40
+      },
+      "cache": {
+        "entries": 56,
+        "max_entries": 8192,
+        "max_bytes": 33554432,
+        "charged_bytes": 118689,
+        "accounted_reachable_bytes": 70213,
+        "entries_by_tier": {
+          "raw": 8,
+          "typed": 8,
+          "code": 32,
+          "receipt": 8
+        },
+        "charged_bytes_by_tier": {
+          "raw": 19688,
+          "typed": 37152,
+          "code": 19801,
+          "receipt": 42048
+        },
+        "tally": {
+          "invalidations": 38,
+          "receipt_miss": 40,
+          "typed_miss": 40,
+          "raw_miss": 40,
+          "code_miss": 160,
+          "code_hit": 400,
+          "receipt_hit": 1400
+        }
+      },
+      "cold_speedup": 2.0760078460031073,
+      "warm_speedup": 4.128431161720101
+    },
+    "packed_second_hit": {
+      "cold_median_us": 831.3153125,
+      "cold_values_us": [
+        820.464125,
+        888.437625,
+        771.997125,
+        897.8034375,
+        831.3153125
+      ],
+      "warm": {
+        "median_us": 445.71009375,
+        "min_us": 334.031375,
+        "max_us": 673.1921875,
+        "rows": 16,
+        "repetitions": 40
+      },
+      "cache": {
+        "entries": 56,
+        "max_entries": 8192,
+        "max_bytes": 33554432,
+        "charged_bytes": 118689,
+        "accounted_reachable_bytes": 73559,
+        "entries_by_tier": {
+          "raw": 8,
+          "typed": 8,
+          "code": 32,
+          "receipt": 8
+        },
+        "charged_bytes_by_tier": {
+          "raw": 19688,
+          "typed": 37152,
+          "code": 19801,
+          "receipt": 42048
+        },
+        "tally": {
+          "invalidations": 38,
+          "receipt_miss": 80,
+          "seen_miss": 40,
+          "typed_miss": 40,
+          "raw_miss": 40,
+          "code_miss": 160,
+          "code_hit": 400,
+          "seen_hit": 40,
+          "typed_hit": 40,
+          "receipt_hit": 1360
+        }
+      },
+      "cold_speedup": 1.8935507698831182,
+      "warm_speedup": 3.343519326568987
+    }
+  },
+  "baseline_profile": "         1175681 function calls in 0.931 seconds\n\n   Ordered by: cumulative time\n   List reduced from 126 to 30 due to restriction <30>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n      320    0.003    0.000    0.949    0.003 replay_native_boundary.py:48(run_one)\n      320    0.010    0.000    0.907    0.003 native_adapter.py:76(direction)\n      640    0.009    0.000    0.707    0.001 typed_geometry.py:612(encode)\n      640    0.089    0.000    0.602    0.001 typed_geometry.py:538(_typed)\n      640    0.038    0.000    0.330    0.001 typed_geometry.py:298(_raw_blocks)\n     8960    0.056    0.000    0.202    0.000 typed_geometry.py:62(code)\n     2560    0.044    0.000    0.177    0.000 typed_geometry.py:143(validate)\n    33440    0.079    0.000    0.143    0.000 _linalg.py:2623(norm)\n     1280    0.009    0.000    0.133    0.000 typed_geometry.py:173(receipt_sha)\n    11520    0.009    0.000    0.095    0.000 typed_geometry.py:40(canon)\n      320    0.008    0.000    0.085    0.000 native_adapter.py:35(observations)\n    11520    0.017    0.000    0.084    0.000 __init__.py:183(dumps)\n    11520    0.014    0.000    0.063    0.000 encoder.py:183(encode)\n    42240    0.042    0.000    0.059    0.000 typed_geometry.py:76(text)\n     8960    0.018    0.000    0.059    0.000 typed_geometry.py:52(unit)\n     3200    0.008    0.000    0.045    0.000 fromnumeric.py:3735(mean)\n    47360    0.028    0.000    0.042    0.000 typed_geometry.py:32(valid_name)\n    11520    0.042    0.000    0.042    0.000 encoder.py:205(iterencode)\n     3200    0.015    0.000    0.038    0.000 typed_geometry.py:94(measured)\n     5760    0.012    0.000    0.038    0.000 typed_geometry.py:57(squash)\n      320    0.018    0.000    0.038    0.000 native_adapter.py:113(transport)\n     3200    0.015    0.000    0.037    0.000 _methods.py:117(_mean)\n     6400    0.010    0.000    0.032    0.000 typed_geometry.py:122(witnessed)\n    33440    0.030    0.000    0.030    0.000 {method 'dot' of 'numpy.ndarray' objects}\n      320    0.015    0.000    0.029    0.000 native_adapter.py:71(_binder)\n      320    0.003    0.000    0.019    0.000 source_panel.py:86(parse)\n    11520    0.010    0.000    0.018    0.000 {built-in method builtins.all}\n     5760    0.017    0.000    0.017    0.000 {method 'reduce' of 'numpy.ufunc' objects}\n     8960    0.005    0.000    0.017    0.000 typed_geometry.py:36(sha)\n    33440    0.008    0.000    0.016    0.000 _linalg.py:187(isComplexType)\n\n\n",
+  "peak_process_rss_kib": 44624
+}

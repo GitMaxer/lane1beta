@@ -182,3 +182,105 @@ prequential world-balanced failure correction and observed post-goal
 nonreturn feedback. Run `mission_audit.py` with RFC-01–09. The extra search
 and deliberate route changes are separately measured; neither greater
 coverage nor improved mission success is guaranteed. Research only.
+
+## RFC-11
+
+[Event-Triggered Epistemic Intelligence & Persistent Connectome Memory](RFC11.md)
+adds a bounded pre-search local event gate and baseline-first deferred
+secondary search under remaining compute budgets, along with versioned
+atomic checkpoint/restore of the protected expert bank, receipt replay,
+world-balanced tournaments, risk memory and replay-prevention state.
+Two independent paired audits check event/compute trade-offs and exact
+continuation across real disk restores. No native or in-flight trainer change.
+
+## RFC-12
+
+[Evidence-Calibrated Epistemic Credit & Adaptive Route Distillation](RFC12.md)
+adds sparse ordered role-pair addressing, geometric link parameter memory,
+separately credited search and physical receipts, verified transferable
+ordered route engrams, shadow-calibrated residual promotion, and persistent
+composite checkpoints. Controlled high-dimensional binding and two paired
+navigation audits exercise transfer, ablations and exact restoration.
+Raw policy transfer regresses on shifts; guarded and recall policies remain
+experimental, shadow-only is the default. No native or in-flight trainer change.
+
+## RFC-13
+
+[Factorized Semantic Atlas & Predictive Structural Compression](RFC13.md)
+adds evidence-selected role-pair coordinates, compact reversible quantized
+address lookup from shared anchors, independently calibrated contextual
+operators and autonomous compact refits, copy-on-write RFC12 memory indexing,
+and optional exact risk-cost route certification. Separate compositional,
+scale, autonomous-drift, navigation and controlled certificate audits verify
+behavior and exact checkpoint continuation. Native/trainer/main untouched.
+
+## RFC-14 — autonomous multiscale morphogenesis
+
+See [RFC14.md](RFC14.md). Extends RFC13 with prior-failure-gated structural
+probing, independently calibrated new pair/wedge/triangle topologies,
+immutable sparse versions and receipts, explicit multi-filler projection,
+and a matched fixed-topology / linear-only / actual RFC13 audit. Opt-in
+research only; no native wiring or trainer changes.
+
+## RFC-15 — contextual semantic genome
+
+See [RFC15.md](RFC15.md). Exact migration of quiescent RFC14 charts into
+content-addressed functional genes, frozen-module recombination with
+independent calibration and matched free-coordinate refit, compact-to-dense
+mutation fallback, bounded archive/resident separation, and past-only
+noisy-context retrieval. Opt-in research; no native wiring or trainer changes.
+
+## RFC-16 — counterfactual contextual arbitration and genome homeostasis
+
+See [RFC16.md](RFC16.md). Opt-in paired closed-world credit for cue versus
+persistence using the existing two-resident budget; bounded hot/cold
+functional indexing with probationary recall and retained structural
+evidence; exact affine gene certificates with independent verification,
+periodic checks, and revocation. RFC15 checkpoint migration preserves the
+inner bytes. Separate matched-policy, capacity-control and alias audits;
+no native wiring, trainer or main changes.
+
+## RFC-17 — evidence-guided functional modularization
+
+See [RFC17.md](RFC17.md). Adds opt-in shared scalar subspace execution
+for nonproportional genes, exact-rational residual envelopes, distinct
+closed-world paired certification, per-use re-audits and revocation.
+Transfers frozen source directions via independent output decoders,
+with matched whole-gene and free-coordinate controls and canonical
+materialized gene lineage. Source RFC16 state remains intact. Separate
+controlled execution and learned-archive transfer audits; no native,
+trainer or main changes.
+
+## RFC-18 — adaptive semantic operators and recurrent compositional credit
+
+See [RFC18.md](RFC18.md). Pins persistent source readout geometry,
+learns calibrated residual affine transforms with reusable frozen
+directions, composes ordered recurrent paths, and assigns terminal
+paired credit to grouped version alternatives. A prior-only soft
+mixture handles a single ambiguous action group. Matched dense,
+hard-context, persistence, actual source-readback and held-out lexical
+role-binding controls; exact observation-journal replay. Research only;
+no native wiring, trainer or main changes.
+
+## RFC-19 — adaptive compositional semantic manifolds
+
+See [RFC19.md](RFC19.md). Bounded multi-group assignment beam and
+grouped alternate trajectories, shared prefix evaluation, two-axis
+prior credit, persistence shrinkage and fast evidence-triggered veto.
+Frozen RFC18 banks and exact endpoint-journal replay; actual common
+UKC source/occurrence bridge, not native trace authority. Independent
+normal and abrupt-shock controls retain negative evidence. Opt-in only.
+
+### RFC20 — source-qualified positional semantic operators
+[RFC20](RFC20.md) · [prospective protocol and deviations](RFC20_PREREGISTRATION.md)
+Learns a norm-preserving factorization of action and hop position from
+paired evidence, with indexed vs shared-power hypothesis selection.
+Blue archived projections + constructed labels; detached candidate only.
+Actual UKC source-only capture bridge in
+`../knowledge_core_unification/operator_position/`.
+
+### RFC21 — native trajectory-grounded semantic operator plasticity
+[Research implementation](../knowledge_core_unification/native_trajectory/README.md)
+Strict pinned native archive frame ingestion and detached source-conditioned
+physical residual learning, independent wrapper/entity hold and protected
+shadow updates; no native authority. Dedicated RFC21 raw archive CI job.
