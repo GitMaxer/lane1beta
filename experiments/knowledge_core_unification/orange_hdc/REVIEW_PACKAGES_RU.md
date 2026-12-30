@@ -30,3 +30,8 @@ Additional negative algebra route: HDC55 finite signed-permutation GHRR-inspired
 
 - HDC57–59: отрицательный контроль дорогой HDC-геометрии на последовательностях; актуальные поля источника должны проверяться до ранжирования.
 - HDC60: detached portable banked pointer trace, точный roundtrip, внешний source digest и pin; не доказательство origin, размер directory является открытой задачей.
+
+- HDC61: conditional exact pair-tail capacity model and deliberately violating correlated control; research only. Wave7 independent HDC06/HDC37 audit confirms archived results and exact synthetic packed math, not additional native runs. See WAVE7_ALIGNMENT_RU.md.
+
+- HDC62 all-competitor exact sparse utility frozen test, native archived geometry only; prospective source-qualified matched awake rehearsal.
+- HDC63 compact banked detached archive v2, exact reconstruction; slower restore, no native default. HDC64 structured-address stress 104256 synthetic probes, no universal whole hash advantage.
