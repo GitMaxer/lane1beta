@@ -8,10 +8,11 @@ from native_context_map import atom
 from native_identity_map import identity_mask
 from ziwago.cortex.spiking_language import SpikingLanguageLoop,_PREDICTIONS
 MODES=('identity_context','epistemic')
+ACTION_MODE='epistemic_action'
 
 class NativeEpistemicMAP:
     def __init__(self,core,bridge,mode):
-        require(core is bridge.core and mode in MODES,'epistemic mode and owner')
+        require(core is bridge.core and mode in MODES+(ACTION_MODE,),'epistemic mode and owner')
         self.core=core;self.bridge=bridge;self.mode=mode;self.summary={};self.cache={};self.hops=[]
     @contextmanager
     def scope(self):
@@ -36,23 +37,27 @@ class NativeEpistemicMAP:
                 valid=call is old_call and source.declaration.source_id==sid and call.proposal is p and call.selected is actual and source.validate_current(c,p) and source.resolve_selected(c,actual)is p
             if not valid:
                 if call is None or not call.preparation or call.preparation[0].get('bound'):
-                    return (call,None,'UNAVAILABLE',None,None,None,None)
+                    return (call,None,'UNAVAILABLE',None,None,None,None,None)
                 q=self.bridge.declared[sid];actual_ids=tuple(call.preparation[0].get('actual_source_ids',()))
                 require(actual_ids==tuple(c.encode_text(q.prompt))and bool(actual_ids),'actual unqualified BPE source continuity')
-                return (call,None,'UNQUALIFIED_SOURCE',None,None,None,None)
+                from epistemic_action import from_source_status
+                action=from_source_status(getattr(q,'source_status',None),'UNQUALIFIED_SOURCE')if self.mode==ACTION_MODE else None
+                return (call,None,'UNQUALIFIED_SOURCE',None,None,None,None,action)
             identity=p.cue.identity;context=p.context.identity;role=p.cue.role;operation=p.operation
             status,permit=self.bridge.fact_registry.qualify(self.bridge.query_registry,p.cue,p.context,operation)
             if permit is not None:
                 try:require(status=='QUALIFIED'and self.bridge.fact_registry.current(permit,self.bridge.query_registry,p.cue,p.context,operation),'stale fact-status diagnostic')
                 finally:self.bridge.fact_registry.release(permit)
             else:require(status!='QUALIFIED','qualified source lacks current fact permit')
-            return (call,selected,status,identity,context,role,operation)
+            from epistemic_action import from_source_status
+            action=from_source_status(self.bridge.declared[sid].source_status,status)if self.mode==ACTION_MODE else None
+            return (call,selected,status,identity,context,role,operation,action)
         def same(a,b):
             if a[0]is not b[0]or a[2:]!=b[2:]:return False
             if a[1]is None or b[1]is None:return a[1]is b[1]
             return all(x is y for x,y in zip(a[1],b[1]))
         def mask_for(vector,s,record=True):
-            call,proof,status,identity,context,role,operation=s;sid=None if call is None else call.source_id
+            call,proof,status,identity,context,role,operation,action=s;sid=None if call is None else call.source_id
             receipt=self.summary.setdefault(str(sid),dict(qualified=0,unqualified=0,unavailable=0,mask_sha=None,status=None))
             if status=='UNAVAILABLE':
                 if record:receipt['unavailable']+=1
@@ -64,15 +69,18 @@ class NativeEpistemicMAP:
                 if receipt['status']is None:receipt['status']=status
                 else:require(receipt['status']==status,'evidence status changed during source arm')
             if self.mode=='identity_context' and proof is None:return None
-            unqualified=self.mode=='epistemic'and not qualified
-            key=('epistemic-unqualified',loop.d_features,str(vector.device),str(vector.dtype))if unqualified else(role,context,operation,identity,loop.d_features,str(vector.device),str(vector.dtype))
+            unqualified=self.mode in ('epistemic',ACTION_MODE)and not qualified
+            if self.mode==ACTION_MODE and unqualified:require(action is not None,'typed current source evidence action')
+            key=('epistemic-unqualified',action,loop.d_features,str(vector.device),str(vector.dtype))if unqualified else(role,context,operation,identity,loop.d_features,str(vector.device),str(vector.dtype))
             mask=self.cache.get(key)
             if mask is None:
-                mask=(atom(loop.d_features,'epistemic-source-availability','unqualified')if unqualified else identity_mask(loop.d_features,role,context,operation,identity,'identity_context')).to(vector)
+                mask=(atom(loop.d_features,'epistemic-source-action',action)if unqualified and self.mode==ACTION_MODE else atom(loop.d_features,'epistemic-source-availability','unqualified')if unqualified else identity_mask(loop.d_features,role,context,operation,identity,'identity_context')).to(vector)
                 self.cache[key]=mask;require(torch.equal(vector*mask*mask,vector),'evidence physical inverse')
             sha=t_sha(mask)
             if record:
-                if receipt['mask_sha']is None:receipt.update(mask_sha=sha,literal_context=context,literal_identity=identity,epistemic_axis=unqualified)
+                if receipt['mask_sha']is None:
+                    receipt.update(mask_sha=sha,literal_context=context,literal_identity=identity,epistemic_axis=unqualified)
+                    if self.mode==ACTION_MODE:receipt['epistemic_action']=action
                 require(receipt['mask_sha']==sha,'epistemic transform changed within source')
             return mask
         def predict(owner,out,*args,**kw):
