@@ -240,3 +240,6 @@ HDC209 exact compact compressed phase-chain snapshot storage/restore, HDC211 exa
 
 ### 09:16 UTC
 HDC216/217 exact random-access historical native W chain13 snapshots, all 52 balanced seeks exact, explicit stride storage/time trade. HDC218 shared Wave10 alignment: production native tree and five source/core paths exact, 49 peer RFC17–20 abstract coordinate/operator tests pass separately. Actual HDC165 matched position teacher arm still active; HDC26 known baseline A6 six and B3 12, negative arms pending. Extra queue waits actual HDC165 terminal, now time selects HDC205 signed onset challenge first.
+
+### 09:34 UTC
+HDC165 terminal exact outer/inner roots and independent verifier: complete position teacher and current memory omission causal fork, no baseline acquisition gain or untouched retention, held post omission improves1→2 rather than harms. HDC170 observed teacher/free mismatch, HDC198 independent seed16501 exact trained W replay62 scored records, HDC203 independent archived onset alternatives mixed (signed-linear base bound4/6 vs3 but position2/6 vs3; signed square/power4/6 both; post5/14 first still weak). Full actual signed-linear historical independent failure challenge HDC205 seed9081 started09:32, cold initial actual root exactly original. No claim until actual terminal.

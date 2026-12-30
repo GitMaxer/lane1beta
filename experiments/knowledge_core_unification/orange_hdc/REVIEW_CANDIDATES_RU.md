@@ -19,7 +19,7 @@
 - [HDC202](HDC202_REPORT.md): detached counterfactual equal recorded budget, старый первый токен3→6/6 и новый6/6; missing actual EOS positions не реконструировались. Это не доказанные новые свободные ответы. HDC204 у конкретной native basis orthogonal cosine .339→.003 при signed-linear, actual within-source .989→.993.
 - HDC205 — подготовлена native signed-linear проверка на независимом challenge seed9081, известном исходном failure A3/B6, обязательный исходный root и строгий A6 admission, затем настоящий B3 и EOS. Не default.
 - HDC185/190/200 — actual source-current cue preparation, выбор по TRAIN geometry и full-vocab score distance, matched physical sham; shadow победителя без новых решений. Не подмена признаков или логитов.
-- HDC165 — независимый реальный owner16501: исходные source/position arms не изменили strict3/6, active matched source-position teacher gate admitted4/4 TRAIN; последующие teaching/retention pending (state на 08:42 UTC).
+- HDC165 — независимый реальный owner16501: исходные source/position arms не изменили strict3/6, actual matched position teacher3/6 vs incompatible horizon1/6, исходные3/6, untouched3/8→0/8. Actual source cue/votes omission held pre3/6 unchanged; post1/6→2/6. Root exact, independent verifier passed: положительной необходимой causal role позиционной памяти в текущей речи не показано. HDC205 signed ONSET actual started.
 
 ## 3. Сохранённые отрицательные результаты
 
@@ -39,3 +39,5 @@ HDC209 exact compact phase snapshot chain360.5kB сверх исходной п�
 HDC216/217 расширили exact snapshot chain до 13 фактических нативных W (A + 12 записей частного банка). 52/52 сбалансированных полноразмерных seek digest exact: stride1 4.01MB +1 frame; stride4 1.36MB среднее2.38/worst4; stride8 .719MB 3.92/worst8; stride13 .399MB 7/worst13. Сверх общей палитры; не все физические состояния/история. HDC218 actual shared Wave10 immutable production ziwago tree exact, 49 peer RFC17–20 abstract operator tests pass, no merge; source-position semantic research complements actual HDC165 but not native output proof.
 
 HDC219 — clean-process paired verification and actual fresh artifact reproduction, exact pins for full-history HDC195/212. [Review card](FULL_HISTORY_PROJECTOR_REVIEW_CARD.md) documents exact original BPE assets, checked-in native report, generator, clean source imports and CPU profile, not whole-owner checkpoint. HDC211 hybrid and HDC217 seek remain separate history coverage.
+
+HDC198 независимый реальный owner16501: точный initial palette и 62/62 actual scored updates (48 base +7 horizon +7 position), dense/compact оба совпадают с независимо записанными native trained W. Это независимая арифметическая квалификация, не новое доказательство свободной речи; HDC165 terminal retained selected3/6 but untouched0/8, omission не ухудшает held.
