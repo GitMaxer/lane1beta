@@ -27,3 +27,10 @@ existing read-score utility. Next test conservative cap of already
 native-promising quarter dose rather than silently choose zero.
 No alternate W chain or native speech claim from these detached
 one-step experiments. No default/main/shared.
+
+Independent actual Y150 seed3823: 12 additional STOP events, all
+strict/positive/free utility optima zero despite real 22→24
+complete answers under quarter. 681/33,772,032 retained lines;
+original dose crossings7/floors19 vs actual quarter0/11.
+Own STOP gain .963274 full/.240818 quarter; aggregate utility
+−7.25581/−1.39756. All32 measured optima zero across three seeds.

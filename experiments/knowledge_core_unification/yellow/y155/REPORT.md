@@ -22,3 +22,8 @@ floor loss; frozen aggregate prior margin utility still negative.
 Prefer proven fixed-quarter native arm until independent actual
 causal controls, then optionally test positive cap with FP32 safety.
 No automatic activation or whole model/speech claim.
+
+Independent actual Y1503823: 12 events, positive-capped quarter
+keeps all3.0 scalar dose, same 0 crossings/11 floors and own gain
+.240818. Strict cap dose .809727, own gain .077829, zero floors.
+Positive cap remains non-superior to the observed quarter policy.

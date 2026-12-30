@@ -29,3 +29,10 @@ This is a compelling prospective native test of safe additional
 credit but not an alternate chained trajectory or actual speech
 proof, extra teacher dose could change later physical reads.
 Next native Y158 with actual write/guard audit. No default/main/shared.
+
+Independent actual Y1503823: all12 additional residual alpha=.75,
+rank37–48, quarter teacher dot12.000704 plus10.186647 (+84.88%);
+own observed STOP margin .240818 plus .170264 (+70.70%).
+No new STOP floor loss, FP32 represented direction margin
+error ≤4.36e−10. All32 measured events across three seeds now
+support this detached prospective prediction; native test ongoing.
