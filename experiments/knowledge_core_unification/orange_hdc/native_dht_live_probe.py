@@ -44,7 +44,14 @@ def run(seed,assets,out,shape):
     report['stored_address_audit']=audit(core);save()
     shadow=LiveDHTShadow(core,bridge)
     with shadow.scope():report['actual_free_eval']=ex.evaluate(train+held,max_tokens=3)
-    report['live_query_shadow']=dict(rows=shadow.rows,empty_queries=shadow.empty,extra_beyond_cap=shadow.extra);report['status']='complete';save()
+    report['live_query_shadow']=dict(rows=shadow.rows,empty_queries=shadow.empty,extra_beyond_cap=shadow.extra)
+    if seed==9123:
+     try:
+      from native_dht_current_history import audit as current_history_audit
+      report['current_history_lifecycle']=current_history_audit(core,bridge,report['lessons'])
+     except (ValueError,RuntimeError,TypeError,KeyError,AttributeError) as e:
+      report['current_history_lifecycle']=dict(status='refused_or_failed',reason=str(e),retention_permission=False)
+    report['status']='complete';save()
    except BaseException as e:report['failure']=dict(kind=type(e).__name__,reason=str(e),traceback=traceback.format_exc());save();raise
    finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()
   finally:core.close()

@@ -71,10 +71,16 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
         bd=digest(bank.bank);q=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH);require(bd==digest(bank.bank)and t_sha(loop.w_projector)==base_W,'readonly native bank exact state')
         arm['evaluations']['B'+str(wave)]=q;save();print(seed,'source_synaptic_bank',wave,strict(q),flush=True)
         weights={'old':loop.w_projector,'new':bank.bank._restore(other)}
-        if wave==1:first_score=capture(core,bridge,q,weights)
+        score_capture=capture(core,bridge,q,weights)
+        from actual_packed_bank_shadow import audit as packed_shadow_audit
+        try:
+         arm.setdefault('actual_packed_score_shadow',{})['B'+str(wave)]=packed_shadow_audit(score_capture,bank.bank,other)
+        except (ValueError,RuntimeError,TypeError,KeyError,AttributeError) as e:
+         arm.setdefault('actual_packed_score_shadow',{})['B'+str(wave)]=dict(status='refused_or_failed',reason=str(e),no_runtime_return=True)
+        if wave==1:first_score=score_capture
         elif first_score is not None:
-         arm['observed_score_crossover']=crossover(first_score,capture(core,bridge,q,weights),private_ablation=True);first_score=None;save()
-        del weights
+         arm['observed_score_crossover']=crossover(first_score,score_capture,private_ablation=True);first_score=None
+        save();del weights,score_capture
       arm['map_receipts']=map0.summary
       final=arm['evaluations']['B'+str(b_waves)];old=[s for s in A+AH if last[s]['correct']]
       arm['outcome']=dict(A_previous=len(old),A_retained=sum(final[s]['correct']for s in old),A_all=sum(final[s]['correct']for s in A+AH),B_all=sum(final[s]['correct']for s in B+BH))
