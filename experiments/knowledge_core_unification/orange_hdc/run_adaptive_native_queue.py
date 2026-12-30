@@ -34,8 +34,10 @@ def main(root,assets,deadline,control,predecessor):
    for seed in(8921,9081):jobs.append((f'HDC30_NATIVE_{seed}.json','native_peer_phase_fork.py',seed,2400,'peer_phase'))
   else:report['guard_skipped']='independent identity-only gate full';save()
   jobs.extend((f'HDC27_NATIVE_{s}.json','native_dht_live_probe.py',s,1200,'physical_dht')for s in(9121,9123))
+  if not full:jobs.append(('HDC50_NATIVE_8921.json','native_peer_slab_fork.py',8921,3600,'peer_slab'))
   jobs.append(('HDC33_MECHANICAL_9153.jsonl','run_tagged_native_map.py',9153,1200,'tagged_mechanical'))
   jobs.extend((f'HDC25_NATIVE_{s}.json','native_phase_probe.py',s,1800,'phase')for s in(9101,9103));jobs.extend((f'HDC26_NATIVE_{s}.json','native_epistemic_fork.py',s,2400,'epistemic')for s in(9111,9113))
+  if not full:jobs.append(('HDC50_NATIVE_9081.json','native_peer_slab_fork.py',9081,3600,'peer_slab'))
   jobs.append(('HDC33_NATIVE_9153.jsonl','run_tagged_native_map.py',9153,3600,'tagged_full'))
   if not full:
    jobs.extend(((f'HDC24_NATIVE_9083.json','native_identity_guard_fork.py',9083,2400,'guard'),(f'HDC30_NATIVE_9083.json','native_peer_phase_fork.py',9083,2400,'peer_phase')))
@@ -58,16 +60,32 @@ def main(root,assets,deadline,control,predecessor):
     if kind.startswith('tagged_'):return bool(tagged_terminal(target))
     if kind=='guard':return verify_fork(x,('identity_context','identity_projected'))
     if kind=='peer_phase':return verify_fork(x,('phase_off','phase_on'))
+    if kind=='peer_slab':return verify_fork(x,('slab_stock','slab_current_projection','slab_protected','slab_sham'))
     if kind=='physical_dht':return bool(x and x.get('status')=='complete'and x.get('root_restored')and not x.get('failure')and 'live_query_shadow'in x)
     if kind=='epistemic':return verify_fork(x,('identity_context','epistemic'),'arms')
     return verify_simple(x)
+   if kind=='peer_slab':
+    # Slab required only if an earlier alternative did not fully preserve both cohorts.
+    def full_prior(n,arm):
+     z=[state(root/f'HDC{n}_NATIVE_{ss}.json')for ss in (8921,9081)]
+     return all(x and x.get('status')=='complete'and x.get('B_arms',{}).get(arm,{}).get('outcome',{}).get('A_retained')==6 and x['B_arms'][arm]['outcome'].get('B_all')==6 for x in z)
+    if full_prior(24,'identity_projected') or full_prior(30,'phase_on'):
+     record['status']='skipped_full_prior';save();continue
+    if seed==9081:
+     x=state(root/'HDC50_NATIVE_8921.json')
+     if not x or x.get('status')!='complete':record['status']='blocked_slab_first';save();continue
    if target.exists():
     if ok(state(target)):record['status']='already_complete';save();continue
     record['status']='blocked_existing_partial';save();continue
-   if deadline-time.time()<minimum:record['status']='deadline_before_start';report['status']='deadline';save();return
+   if deadline-time.time()<minimum:
+    record['status']='deadline_before_start';save();continue
    record.update(status='running',start_epoch=time.time());report['status']='running';save();args=[sys.executable,'-u',str(root/script),'--assets',str(assets),'--out',str(target),'--seed',str(seed)]
-   if kind in ('guard','peer_phase'):args+=['--reference',str(root/f'HDC22_NATIVE_{seed}.json')]
+   if kind in ('guard','peer_phase','peer_slab'):args+=['--reference',str(root/f'HDC22_NATIVE_{seed}.json')]
    env=None
+   if kind=='peer_slab':
+    wave6=os.environ.get('ORANGE_WAVE6_CREDIT')
+    if not wave6 or not Path(wave6,'interval_credit.py').is_file():record['status']='blocked_peer_export';save();continue
+    env=os.environ.copy();env['PYTHONPATH']=os.pathsep.join([wave6,env.get('PYTHONPATH','')])
    if kind.startswith('tagged_'):
     repo=root.parents[2];next_native=root.parent/'next_native';blue=os.environ.get('ORANGE_WAVE5_BLUE');
     if not blue or not Path(blue,'run_native.py').is_file():record['status']='blocked_peer_export';save();continue
@@ -75,6 +93,6 @@ def main(root,assets,deadline,control,predecessor):
     if kind=='tagged_mechanical':args+=['--mechanical']
    p=subprocess.run(args,check=False,env=env);record.update(returncode=p.returncode,end_epoch=time.time(),status='complete'if p.returncode==0 and ok(state(target))else'failed');save()
    if record['status']!='complete':report['status']='running_with_failures';save()
-  report['status']='complete' if all(j['status']in ('complete','already_complete')for j in report['jobs'])else'complete_with_failures';save()
+  report['status']='complete' if all(j['status']in ('complete','already_complete','skipped_full_prior')for j in report['jobs'])else'complete_with_failures';save()
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--deadline-epoch',type=float,required=True);p.add_argument('--control',type=Path,required=True);p.add_argument('--predecessor',type=Path,required=True);a=p.parse_args();main(a.root.resolve(),a.assets.resolve(),a.deadline_epoch,a.control.resolve(),a.predecessor.resolve())
