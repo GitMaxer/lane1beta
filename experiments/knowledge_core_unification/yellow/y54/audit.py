@@ -3,6 +3,7 @@ import argparse,base64,hashlib,importlib.util,json,random
 from pathlib import Path
 import numpy as np
 import torch
+from ziwago.organism.trainer_handoff import data_sha256
 torch.set_num_threads(1)
 P=Path(__file__).resolve().parents[1]/"y24"/"audit.py"
 s=importlib.util.spec_from_file_location("y31_q8_reference",P);q=importlib.util.module_from_spec(s);s.loader.exec_module(q)

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y54/audit.py", line 178, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y54/audit.py", line 175, in main
+    p=argparse.ArgumentParser();p.add_argument("raw",type=Path);p.add_argument("--out",type=Path,required=True);a=p.parse_args();d=audit(a.raw)
+                                                                                                                                   ^^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y54/audit.py", line 121, in audit
+    req(end==50257 and data_sha256(torch.from_numpy(W))==riskrec["projector_sha"],"exact whole actual native projector digest")
+                       ^^^^^^^^^^^
+NameError: name 'data_sha256' is not defined
