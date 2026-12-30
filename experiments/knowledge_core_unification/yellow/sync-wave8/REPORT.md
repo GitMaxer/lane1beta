@@ -17,3 +17,8 @@ historical source panels without pretending current full W.
 Y62 prospective physically real bounded apical source residual,
 matched-angle sham/opposite on Y37 known source-local delta.
 Other branch work preserved. No native promotion.
+
+Additional local exact suites: precodec join13/13 (one Python warning),
+Frontier hardened verification8/8 after adding exact ordered_recall
+import path (initial setup error retained). Combined 43/43 focused
+local Wave8 tests, no model training or donor source modification.
