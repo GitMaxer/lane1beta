@@ -2997,7 +2997,16 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             reports.append(dict(window=attempt, actual_ticks=len(frames), final_zonal_event=event))
             if full:
                 windows.append(result)
-            if event or not observed or str(self.chemistry.phase) != "awake":
+            # HMCE6 is explicitly scoped to this native training owner. The
+            # stock/inference path remains the original event-qualified loop.
+            from ziwago.core.phase_recovery import current_recovery
+            policy = current_recovery(self) if full and cortical_learning is True else None
+            if policy is not None:
+                if policy.cap != extra_windows:
+                    raise ValueError("phase recovery window budget mismatch")
+                if not policy.decide(attempt, frames, event, observed):
+                    break
+            elif event or not observed or str(self.chemistry.phase) != "awake":
                 break
         output = copy.copy(result)
         total = sum(row["actual_ticks"] for row in reports)

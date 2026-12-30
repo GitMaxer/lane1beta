@@ -366,6 +366,8 @@ class DendriticTree:
         # Нелинейный NMDA Mg²⁺-блок Яра–Стивенса на уровне каждой дендритной ветви:
         mg_branch_gate = 1.0 / (1.0 + (1.0 / 3.57) * torch.exp(-0.062 * next_v))
         ignite = next_v > th
+        if binding is not None and hasattr(binding, "ignition"):
+            binding.ignition(self, next_v, th, ignite)
         next_plateau = torch.where(
             ignite,
             torch.full_like(prior_plateau, self.plateau_ms),
@@ -395,6 +397,9 @@ class DendriticTree:
             somatic_integrated = 8.0 * torch.tanh(0.18 * linear_sum + 0.025 * (linear_sum ** 2))
         else:
             somatic_integrated = linear_sum.clamp(0.0, 8.0)
+
+        if binding is not None and hasattr(binding, "somatic"):
+            somatic_integrated = binding.somatic(self, linear_sum, somatic_integrated)
 
         target = soma_spikes.detach().to(device=x_in.device, dtype=x_in.dtype, copy=True)
         # Clamps, tanh and event predicates can hide invalid input/overflows.
