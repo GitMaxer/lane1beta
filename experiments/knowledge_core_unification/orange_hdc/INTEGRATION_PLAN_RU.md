@@ -56,3 +56,7 @@ HDC66–68: balance detached Walsh source shards; strict conditional cap not aut
 Wave8: HDC70 prelaunch rectangular gate, no missing STOP fabrication. HDC71 exact lattice detector useful only for trusted current count/known rogue cells; no plausible-corruption guarantee. HDC72 source simplex spherical parallel transport rigorous same-input separation on actual G11 archived cues; prospective HDC73 actual Orange B Mesh matched angle while A and source writer unchanged, no geometry→speech claim.
 
 HDC74/75/76: native archived common state drift сильный, source residual мала, но наблюдаемая context geometry устойчивее после tangent comparison. Не заменять physical state, не нормализовать слабый residual без шумовой/actual learning проверки. Shared anchor low-bit encoding допустим лишь как approximate diagnostic/proposal with exact source fallback; source proof requires original bytes.
+
+HDC77 exact byte-plane witness archive cold only; HDC78 mean projection improves B support but leakage, HDC79/80 exact full-vocab interval support with bounded conditional solver (synthetic W/score). Wave9 replicates G11 narrow visible cue and Y43 sequential actual rehearsal, strengthens HDC70/73 priorities, not hidden partner guarantee.
+
+HDC81 confirms both exact observed G11 source archives survive standalone real TTFS at .125, simplex stronger same-input separation than projected; actual Orange Mesh/learning downstream remains separate HDC73 gate.

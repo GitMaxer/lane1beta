@@ -43,3 +43,7 @@ Additional negative algebra route: HDC55 finite signed-permutation GHRR-inspired
 - HDC71 robust counter read view with exact range/parity; plausible corruption remains unqualified. HDC72 actual archived peer G11 geometry with source simplex parallel transport, no native causal evidence; Wave8 alignment and rectangular HDC70 prelaunch amendment.
 
 - HDC74–76 actual archived source geometry: coherent common drift, distinct weak source residual, improved Q4 residual approximation; no native W/semantic inference or exact source proof.
+
+- HDC77 cold feature archive exact 1648 actual FP32 rows. HDC78–80 rank-minimal geometry/maximum-support exact ideal slabs and conditional dual gap, native rounded writer/learning not yet verified. Wave9 alignment.
+
+- HDC81 two actual peer source-archive standalone native TTFS counterfactuals, .125 survives both; source simplex better geometry, not new native language.

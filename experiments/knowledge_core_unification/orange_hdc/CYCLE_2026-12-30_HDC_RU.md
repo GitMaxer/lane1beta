@@ -119,3 +119,11 @@ HDC76: actual archive source features, state-residual Q4 0.00519 median relative
 ### 04:09 UTC — HDC77–78
 - Exact physical witness archive: 1648 actual FP32 rows/850368 cells, all native SHA exact. Byte-plane shuffle+zlib numeric3.40→2.51 MB, −16.4% vs plain zlib, XOR predictor хуже, restore медленнее raw; detached historical transport.
 - Mean-only rank1 projection B3: new support .842 vs .718 full span, old held drive .685→.00533, но full .000151. Нельзя заменить строгий margin guard. HDC79 сравнит bounded optimal max-support в точных signed slabs вместо одного closest direction.
+
+HDC79 max-support signed-slab 120 actual source-geometry+synthetic score cases: all protected exact ideal full-vocab floors, 23/120 gain >.05 vs strongest baseline, median gain≈.00017, CPU solve ~4ms. Нужен upper-bound gate, не всегда активировать. HDC80 проверит доказуемый dual support gap.
+
+### 04:13 UTC — Wave9/HDC80
+- Wave9 ee90b014: независимая перепроверка Orange Walsh150,771 exact, G11 4013+4019 visible source actual16/16 vs10 stock/12 key/sham; hidden role Ask evidence remains negative0/12 paired. Y43 actual benefit53/72 vs41 risk/7 random, equal physical ticks, strong direction. Не смешивать visible typing и скрытые знания. HDC81 actual standalone TTFS counterfactual на двух точных архивах в работе.
+- HDC80 exact dual upper gap: 120 fresh synthetic score cases с actual source geometry, ε=.001 skips98/120 max observed support loss .0007102, bound arithmetic median .183ms. Уменьшает число дорогих решателей, не native timing/learning.
+
+HDC81: два exact actual G11 archives, 32 panels/5760 pair comparisons через actual standalone TTFS. .01 rad все движения квантуются в исходный token; .125 на обеих выборках 480/480 distinct от базы, simplex устраняет32/32 same-input cross-source aliases vs0/32 common sham, сильнее projected direction post-codec cosine .9787/.9780. Это component counterfactual, не реально новый native organism; поддержка HDC73 выбранного угла.
