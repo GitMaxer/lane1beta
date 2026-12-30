@@ -1,0 +1,9 @@
+"""Explicit fixture supplier, not actual Flat source authority."""
+import os,unittest,dataclasses
+from types import SimpleNamespace
+import torch
+from source_gain_guard import current_witness,donor
+@unittest.skipUnless(os.environ.get('ORANGE_WAVE10_Y47'),'pinned peer guard export required')
+class Guard(unittest.TestCase):
+ def test_actual_supplier_boundaries_mock(self):
+  g=donor();core=SimpleNamespace();rr=SimpleNamespace(row=2,bank_sha256='1'*64,selected_vec_sha256='2'*64,registry_epoch=3);selected=object();lease=SimpleNamespace(resolve=lambda ro,x,r:(2,.7,'exact'));decision=SimpleNamespace(authority=True,receipt=rr);p=SimpleNamespace(qualification='source_only',slot_permit=None);call=SimpleNamespace(proposal=p,selected=selected,source_id='s',lease=lease,decision=decision,pos=0,prefix=());src=SimpleNamespace(declaration=SimpleNamespace(source_id='s'),validate_current=lambda *x:True,resolve_selected=lambda *x:p);permit=SimpleNamespace(evidence_digest='3'*64,fact_epoch=4);fact=SimpleNamespace(qualify=lambda *a:('QUALIFIED',permit),current=lambda *a:True,release=lambda *a:None);cue=SimpleNamespace(revision=0,raw_sha='4'*64);bridge=SimpleNamespace(core=core,active=call,ro=object(),declared={'s':SimpleNamespace(operation='partner')},query={'s':(cue,object())},query_registry=object(),fact_registry=fact);out=SimpleNamespace(language_onset=True);w=current_witness(g,core,bridge,src,p,selected,call,out,lease,decision);self.assertTrue(g.eligible(w));fact.current=lambda *a:False;self.assertIsNone(current_witness(g,core,bridge,src,p,selected,call,out,lease,decision));fact.current=lambda *a:True;call.lease=object();self.assertIsNone(current_witness(g,core,bridge,src,p,selected,call,out,lease,decision));call.lease=lease;lease.resolve=lambda *a:(None,0.,'revoked');self.assertIsNone(current_witness(g,core,bridge,src,p,selected,call,out,lease,decision))

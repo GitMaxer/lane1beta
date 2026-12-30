@@ -69,7 +69,7 @@ class Operator:
         return unit(y) if np.linalg.norm(y) > 1e-12 else v
 
 
-def _fit(pairs, src=None, dst=None, shuffle=False, *, quadratic=False):
+def _fit(pairs, src=None, dst=None, shuffle=False, *, quadratic=False, penalty=0.01):
     x = np.stack([p.x for p in pairs])
     y = np.stack([p.y for p in pairs])
     w = np.array([p.weight for p in pairs])
@@ -89,7 +89,7 @@ def _fit(pairs, src=None, dst=None, shuffle=False, *, quadratic=False):
     if dst is not None and not quadratic:
         delta = delta @ dst.basis
     ridge = z.T * w
-    coef = np.linalg.solve(ridge @ z + 0.01 * np.eye(z.shape[1]), ridge @ delta)
+    coef = np.linalg.solve(ridge @ z + penalty * np.eye(z.shape[1]), ridge @ delta)
     offset = mean_x @ coef
     if dst is not None and not quadratic:
         offset = offset @ dst.basis.T
@@ -111,6 +111,7 @@ class Link:
     quadratic: Operator | None = None
     wins: int | None = None
     tail: float | None = None
+    ambient: Operator | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -138,14 +139,14 @@ def _win_tail(wins, n):
 
 
 def _learn_link(
-    book, global_map, src, dst, rows, valid, *, shared, quadratic, consistent
+    book, global_map, src, dst, rows, valid, *, shared, quadratic, consistent, ambient
 ):
     wins = tail = None
     samples = [p for p in rows if p.target == dst]
     n = len(samples)
     hits = sum(p.target == dst for p in valid)
     a, b = book.spaces[src], book.spaces[dst]
-    op = sham = poly = None
+    op = sham = poly = full = None
     errors = ()
     if n < 8:
         status = "insufficient_support"
@@ -192,11 +193,23 @@ def _learn_link(
                     book.locate(poly.apply(p.x)).key == dst for p in valid
                 ):
                     status = "validated_quadratic"
+            if ambient:
+                # A union may need more dimensions than either rank-six frame.
+                full = _fit(samples, penalty=0.001)
+                permuted = _fit(samples, shuffle=True, penalty=0.001)
+                loss["shuffled_ambient"] = _loss(valid, permuted.apply)
+                reference = min(loss.values())
+                loss["ambient"] = _loss(valid, full.apply)
+                if loss["ambient"] + 1e-10 <= 0.9 * reference and all(
+                    book.locate(full.apply(p.x)).key == dst for p in valid
+                ):
+                    status = "validated_ambient"
             errors = tuple(loss.items())
     if consistent and status.startswith("validated"):
         selected = {
             "validated": op,
             "validated_quadratic": poly,
+            "validated_ambient": full,
             "validated_shared": global_map,
         }[status]
         # One departure per source group. Count ties as losses.
@@ -222,6 +235,7 @@ def _learn_link(
         poly,
         wins,
         tail,
+        full,
     )
 
 
@@ -252,6 +266,10 @@ class SpaceGraph:
             if multiscale
             else Dictionary(fit, neighborhood=neighborhood)
         )
+        self._compile(fit, calibration, shared, quadratic, consistent)
+
+    def _compile(self, fit, calibration, shared, quadratic, consistent, unions=()):
+        """Refit every edge against a single immutable partition."""
         train = _pairs(self.book, fit)
         cal = _pairs(self.book, calibration)
         # The global comparator sees every consecutive fit pair, including unknowns.
@@ -276,6 +294,7 @@ class SpaceGraph:
                     shared=shared,
                     quadratic=quadratic,
                     consistent=consistent,
+                    ambient=src in unions or dst in unions,
                 )
                 links[src, dst] = edge
                 if edge.operator is not None:
@@ -297,23 +316,29 @@ class SpaceGraph:
         src = current.key
         path = [src]
         for _ in range(steps):
-            dst = self._chosen.get(src)
-            if dst is None:
-                return Prediction("no_supported_route", path=tuple(path))
-            edge = self.links[src, dst]
-            if edge.status == "validated_shared":
-                x = self.global_map.apply(x)
-            elif edge.status == "validated_quadratic":
-                x = edge.quadratic.apply(x)
-            elif edge.status == "validated":
-                x = edge.operator.apply(x)
-            else:
-                return Prediction(edge.status, path=tuple(path))
+            dst, x, reason = self._advance(src, x)
+            if reason:
+                return Prediction(reason, path=tuple(path))
             if self.locate(x).key != dst:
                 return Prediction("outside_space", path=tuple(path))
             path.append(dst)
             src = dst
         return Prediction("forecast", x, tuple(path))
+
+    def _advance(self, src, x):
+        dst = self._chosen.get(src)
+        if dst is None:
+            return None, None, "no_supported_route"
+        edge = self.links[src, dst]
+        op = {
+            "validated_shared": self.global_map,
+            "validated_quadratic": edge.quadratic,
+            "validated_ambient": edge.ambient,
+            "validated": edge.operator,
+        }.get(edge.status)
+        if op is None:
+            return None, None, edge.status
+        return dst, op.apply(x), None
 
     def control(self, signal, mode):
         """One-step diagnostic comparators. No observations or membership updates."""

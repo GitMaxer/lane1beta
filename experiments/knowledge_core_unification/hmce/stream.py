@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .discovery import MAX_STEPS, MAX_TRACES, Trace
-from .operators import SpaceGraph
+from .evolution import EvolvingGraph
 
 
 @dataclass(frozen=True)
@@ -13,6 +13,7 @@ class _Window:
     events: tuple
     pins: tuple
     calibration: bool
+    selection: bool
 
 
 class SpaceStream:
@@ -34,7 +35,7 @@ class SpaceStream:
         notes = tuple(self._notes(w.events) for w in windows)
         if self._cached is not None and self._cached[0] == notes:
             return self._cached[1:]
-        train, cal, stale = [], [], []
+        train, cal, review, stale = [], [], [], []
         groups = set()
         for window, rows in zip(windows, notes, strict=True):
             if any(
@@ -53,28 +54,24 @@ class SpaceStream:
                 tuple(n.code.x for n in rows),
                 min(n.code.profile.gain for n in rows),
             )
-            (cal if window.calibration else train).append(trace)
-        graph = SpaceGraph(
-            tuple(train),
-            tuple(cal),
-            neighborhood=True,
-            shared=True,
-            quadratic=True,
-            consistent=True,
-        )
+            dest = review if window.selection else cal if window.calibration else train
+            dest.append(trace)
+        graph = EvolvingGraph(tuple(train), tuple(cal), tuple(review))
         self._cached = notes, graph, tuple(stale)
         return graph, tuple(stale)
 
-    def observe(self, events, *, calibration=False):
-        self.extend((events,), calibration=calibration)
+    def observe(self, events, *, calibration=False, selection=False):
+        self.extend((events,), calibration=calibration, selection=selection)
 
-    def extend(self, batch, *, calibration=False):
+    def extend(self, batch, *, calibration=False, selection=False):
         """Install the whole batch or leave the previous model available."""
         if (
             type(batch) is not tuple
             or not batch
             or len(batch) + len(self._windows) > MAX_TRACES
             or type(calibration) is not bool
+            or type(selection) is not bool
+            or (calibration and selection)
         ):
             raise ValueError("bounded batch required")
         windows = list(self._windows)
@@ -89,17 +86,24 @@ class SpaceStream:
             rows = self._notes(events)
             if any(n is None or n.code.profile.gain <= 0 for n in rows):
                 raise ValueError("current qualified observations required")
-            windows.append(_Window(events, tuple(n.source for n in rows), calibration))
+            windows.append(
+                _Window(events, tuple(n.source for n in rows), calibration, selection)
+            )
         self._build(windows)
         self._windows = tuple(windows)
 
     @property
     def diagnostics(self):
         graph, stale = self._build(self._windows)
-        book = graph.book
+        book = graph.initial
         return {
             "windows": len(self._windows),
             "stale": len(stale),
+            "initial_spaces": len(book.spaces),
+            "current_spaces": len(graph.book.spaces),
+            "revision_limit": graph.limited,
+            "donor_limit": graph.donor_limit,
+            "transfer_rejections": dict(graph.rejected),
             "limited": book.limited,
             "neighborhood": book.neighborhood,
             "unconfirmed": book.provisional,
@@ -120,6 +124,22 @@ class SpaceStream:
     @property
     def links(self):
         return self._build(self._windows)[0].links
+
+    @property
+    def trials(self):
+        return self._build(self._windows)[0].trials
+
+    @property
+    def concepts(self):
+        return self._build(self._windows)[0].concepts
+
+    @property
+    def rotation_classes(self):
+        return self._build(self._windows)[0].rotation_classes
+
+    @property
+    def transfers(self):
+        return self._build(self._windows)[0].transfers
 
     def locate(self, signal):
         return self._build(self._windows)[0].locate(signal)

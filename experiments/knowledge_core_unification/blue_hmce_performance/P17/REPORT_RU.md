@@ -1,0 +1,19 @@
+# P17 — actual donor witness adapter к строгому V17 (без активации)
+
+Actual independent source adapter PASS in limited donor scope, strict V17 factorial **NOT QUALIFIED**. No fixture or native V17 owner/Write/Acquired constructed. Exact published V17 component SHA b567dd92…, independent prior P14/P16 result SHA pinned, actual raw SHA43b4d43… and384035d3… respectively. No manufactured labels/owner stamps/phase candidate bytes.
+
+## Новое независимое подтверждение
+- V12e: all16 scored actual stock teacher positions, both onset/STOP, exact actual full vocabulary FP32 scores, actual cap/native read hashes and true paired pre-W scope. From each native score array, independently compute ordinary teacher error with pinned Torch2.14.1+cpu -softmax + onehot(target); resulting exact FP32 error bytes match recorded actual native error_sha and teacher component16/16. Frozen passive observer had checked this digest against actual loop.last_token_error before returning native writer receipt. Thus real stock LocalError base is recoverable and verified by actual digest; **not** evidence of phase/slack/sham modified candidate error bytes. Actual rounded delta certificate/digest and scalar norm, source, phase/pre/post W, physical receipts retained. No full matrices reconstructed.
+- Ask3679 exact same first B source before any B writes: actual source IDs/raw q/selected q/poles, prep physical payload bytes, actual input and candidate read hash, original native teacher error hash, prior W/native pair-credit (target, prefix, actual loss/event, score winner) identical across calibration/slack/phase/sham. This is native partial prewrite parity, but Ask raw does not retain full first pre-write score/read/error arrays nor modified error bytes. Cannot fill strict V17 Write from scalar/hash-only receipt. Ask cohort is not V17 G12 panel and not actual source-factor cells.
+- Equal final actual ONSET/STOP budgets: spread1.062e-8/1.239e-8. Wave1 per-phase spread ONSET.278741, STOP1.218042; wave2 same. Maximum cumulative actual slot spread ONSET1.386403024, STOP1.864436287. So matched final totals cannot establish equal temporal paths. Stronger separately preregistered per-wave/cumulative controls proposed; no retroactive tuning/forced writes.
+- Native old A held specific retention: phase8/8 vs both controls7/8, same lost held Vincent heldout-1-1-giver-2 in controls; final phase all A24, B12 incl four strictly individually pre/post acquired held. No intermediate B-wave A held checkpoint on donor, neither inferred nor fabricated. Strict joint A24+B24 fail. No V17 source-role authority/hidden factor/paired-strata data. Missing whole V17 owner components and full frozen source/teacher/guard receipts explicitly listed.
+- V17 status stays fixture-only with separate actual prerequisites. Await separate seed3681 verified terminal; no current native activation.
+
+INSTRUMENTATION_RU.md provides minimal actual future factorial receipt contract, including source cue scope independent of hidden label, exact raw full score/read/ordinary+consumed error bytes before W, actual rounded delta/tick lineage, guard train-only, fixed old A held checkpoints and temporal controls. Standalone export-only cold tree helper corrects future durable export gap without modifying historical V12e or launching owner. Detached tests validate exact canonical data serialization, no overwrite and refusal of changed noncache/W; does not execute actual cold export.
+
+Reproduce:
+
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python donor_witness_adapter.py /path/3601.jsonl /path/fresh3679.jsonl --out /tmp/p17.json
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python test_adapter.py /path/3601.jsonl
+
+Actual donor stock error and adversarial receipt/export tests6/6. No raw file duplicated; exact independent prior artifacts and V17 schema pins in manifest. No synthetic evidence promotion.

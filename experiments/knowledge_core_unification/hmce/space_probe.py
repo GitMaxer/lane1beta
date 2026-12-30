@@ -31,7 +31,7 @@ def _encode_ec(x, seed):
         return result.numpy()
 
 
-def _data(seed, world, count=6):
+def _data(seed, world, count=6, *, extra=0):
     rng = np.random.default_rng(seed)
     q = np.linalg.qr(rng.normal(size=(64, 64)))[0]
     rotations = np.stack(
@@ -41,7 +41,13 @@ def _data(seed, world, count=6):
     inputs = []
     labels = []
     # Draw every nuisance factor in every arm, including unused alternatives.
-    for n in (96, 48, 96):
+    # Extra review windows come after the original holdout. Preserve its RNG stream.
+    for index, n in enumerate((96, 48, 96, extra)):
+        if index == 3:
+            if not extra:
+                break
+            original = rng
+            rng = np.random.default_rng([seed, 8672])
         for start in rng.permutation(np.arange(n) % count):
             route = [int(start)]
             z = rng.normal(size=3)
@@ -63,6 +69,8 @@ def _data(seed, world, count=6):
                     random_next if world == "random_order" else (c + 1) % count
                 )
             labels.append(route[:3])
+    if extra:
+        rng = original
     # New centers occupy a disjoint subspace. No fit or model selection on them.
     for i in range(48):
         inputs.append(

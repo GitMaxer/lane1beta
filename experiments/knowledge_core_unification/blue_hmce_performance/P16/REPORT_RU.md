@@ -1,0 +1,32 @@
+# P16 — независимый V12e: actual same-owner teacher/free phase witness
+
+**SCOPED_SAME_OWNER_PHASE_WITNESS_COMPLETE**, не результат обучения/новой архитектуры и не разрешение активного phase credit. Native actual seed3601, CPU4×256, four prespecified train-known sources. 100 complete raw records / 17,129,757 bytes, SHA384035d3d63a71d58a98a446dbe4537c570e4a9b8208048f9833ad3547c24650, native wall595.046684632005s. No phase release; prior V12b/V12c strict failures preserved. No new native owner used in this independent audit.
+
+## Fresh portability gate, not a raw parity waiver
+
+Frozen actual P12 result SHA9e18adeed5d91d2f0091e544af75190421b2ddedce2f0402ef097a8a3406995d checked and joined exact pristine owner; actual current source inventory/pins and independent GPT2 BPE source reconstruction, four train rows, hidden target absent. Two fresh ordinary stock training arms of four lessons each, 40 physical ticks/8 positions each; exact actual writer/pair-credit receipts and same raw W, native counts, RNG, normalized provenance. Both independent complete 570,013-field historical raw export trees streamed, each 468,635 scalar native hashes recomputed, 98,142 container Merkle checks, 3,236 native tensor/long-scalar digest-only fingerprints. All six current dependency tensor content hashes/shape/dtype matched full exported leaves exactly; historical native cache object and whole exported cache subtree Merkle independently rebuilt. The passive raw strict equality fails again: six actual historical admission stamp differences only, four approved observed_at leaves; no normalization other than those four time leaves. Native portability scopes only: same historical payload, live tensor content and threshold, native training-cache call semantics, all four historical/cold direct native cache lookups first miss/recompute then hit, exact returned payload/signature. No hidden target authority and no raw equality claim.
+
+Native actual historical anchor SHA3df2eb6f9cd4eeba487c1de504a7efc389672930a011cacde142df90c2aa81b3 vs explicit cold SHA696eeae36382d8a5f7533978072cbd9848d365f293f71fb6c72811896a92f528; exact W712d9fd933422d916641898a0fc92b0856e0a028a17b012aca2ee0a73496f8d0/tick40/update8. Native reported cold full tree comparison has 92 actual cache-only typed leaf differences and zero timestamp exceptions. **Cold raw tree itself was constructed internally then discarded, not durably exported**: independent audit checks the recorded diff and native cache invalidation/actual owner/W/tick/update signatures, independently validates historical trees and physical parity, but cannot independently rewalk cold raw tree. Scope is limited to tested native portability, not general byte-parity. Export-only durable cold tree correction recommended prospectively before activating any phase writer. Do not retry merely to erase prior strict failures.
+
+## Actual pre-W source matched phase witnesses
+
+Each of four independent sources checked in historical and explicit-cold branches, same raw starting branch for its ordinary teacher and free probe; these are 4 independent paired source observations, not 8 independent replicates. Eight native free panels, 48 eval ticks, all eight complete 50257 FP32 score arrays with exact physical decoder read typed digest joins; native full vocabulary, unmasked, no teacher target supplied to free observation. All free immediate learned EOS, eventful. No free post-onset continuation; no free STOP phase observation. Eight disposable actual ordinary teacher lessons, 80 ticks, all sixteen ONSET and STOP actual pre-write score/read arrays, exact native cap-read joins for both phases, target/prefix, native represented W delta certificate and before-after chain. Teacher post W discarded, exact original historical owner restored after every pair, and exact pristine raw initial owner terminal. All four historical/cold actual teacher/free raw signature, cache semantics and native phase join exact; same-source teacher/free selected q and poles exact.
+
+| Source prefix | Read cosine (FP64 recompute) | Teacher onset target margin | Free onset target margin | Teacher STOP EOS margin after onset update |
+|---|---:|---:|---:|---:|
+| 228f5bc4 | .99193944 | -1.279837 | -1.277646 | +1.103883 |
+| b17c4a2a | .99123845 | -1.253755 | -1.273198 | +1.145561 |
+| a810b2fd | .99119486 | -1.165425 | -1.188374 | +.886531 |
+| b7661bbd | .99123502 | -1.232980 | -1.251582 | +1.029423 |
+
+All first full-vocab argmax EOS, both teacher onset and free first. The teacher read and score differ from free despite same before W/q/poles and physical input. Every four independent pair first preparation+onset ordinal6 frames: input bytes identical6/6; Mesh bytes exact1/6, router2/6, weights1/6, final zonal frame1/6, spikes1/6. Difference begins after first prep and must not be attributed to geometry or a specific physiological cause: ordinary teacher uses full_window/recovery0 and free release/recovery1; policies differ intentionally, no artificial matching. The physical result provides diagnostic evidence of train/free dynamics asymmetry.
+
+Four independent free onset windows have exactly 262 actual spikes each, 3/4 zonal+spike ticks; one recurrent-only tick each. Yet all four actual full free read and score hashes are distinct: identical gross activity is not a constant representation. Actual teacher onset spike totals 141/153/153/153, zonal ticks4/2/2/2, spike ticks4/3/3/3; STOP spike totals101/82/82/83, zonal ticks2/3/3/3 and spike ticks2/3/3/3. Actual represented teacher W-path update norms ONSET≈.34113-.34124, STOP≈.34842-.34851, discarded afterwards. STOP is **after** ordinary onset W update, not same W as free pre-onset. No replay, no phase-control tuning, no active credit and no efficacy. Scoped cold cache equivalence does not solve immediate EOS or prove hidden acquisition.
+
+## Reproduction
+Raw files and full historical field exports retained by root in approved archive; no duplicate raw here. From repository root:
+```bash
+OPENBLAS_NUM_THREADS=1 python experiments/knowledge_core_unification/blue_hmce_performance/P16/audit_v12e.py /path/3601.jsonl /path/3601-fields --vocab /path/gpt2/vocab.json --out /tmp/3601.result.json
+OPENBLAS_NUM_THREADS=1 python experiments/knowledge_core_unification/blue_hmce_performance/P16/test_phase_audit.py /path/3601.jsonl
+```
+Independent audit uses frozen P12/P10/P11 helpers and immutable P12 result; actual prefix partials preserved separately, terminal result exact, adversarial actual archive tests5/5. No broad normalization or promotion.
