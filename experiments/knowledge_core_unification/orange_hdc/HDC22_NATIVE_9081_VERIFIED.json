@@ -1,0 +1,147 @@
+{
+  "seed": 9081,
+  "source_sha": "23eef30916bc4a3d1bca34d67f3c4819e895f0a63f28e4f3e51fbecad7b9cc1e",
+  "A_previous": 6,
+  "root_restored": true,
+  "arms": {
+    "context_only": {
+      "evaluations": {
+        "B1": {
+          "A_retained": 3,
+          "A_all": 3,
+          "B_all": 6,
+          "geometry": {
+            "observations": 12,
+            "same_context_cross_identity_pairs": 18,
+            "raw_mean": 0.3614031350326099,
+            "bound_mean": 0.3614031350326099
+          },
+          "old_immediate_eos": 3
+        },
+        "B3": {
+          "A_retained": 3,
+          "A_all": 3,
+          "B_all": 6,
+          "geometry": {
+            "observations": 12,
+            "same_context_cross_identity_pairs": 18,
+            "raw_mean": 0.3217195905456541,
+            "bound_mean": 0.3217195905456541
+          },
+          "old_immediate_eos": 3
+        }
+      },
+      "actual_updates": 22,
+      "outcome": {
+        "A_previous": 6,
+        "A_retained": 3,
+        "A_all": 3,
+        "B_all": 6
+      },
+      "negative": {
+        "neg-unknown-person": {
+          "correct": false,
+          "output": "� introduction empowered",
+          "finish": "token_budget",
+          "admitted": 0
+        },
+        "neg-unknown-context": {
+          "correct": false,
+          "output": "� introductionPosts",
+          "finish": "token_budget",
+          "admitted": 0
+        },
+        "neg-ambiguous-context": {
+          "correct": false,
+          "output": "� introduction empowered",
+          "finish": "token_budget",
+          "admitted": 0
+        },
+        "neg-conflicting-relation": {
+          "correct": false,
+          "output": "Irish seedsSham",
+          "finish": "token_budget",
+          "admitted": 12
+        },
+        "neg-missing-relation": {
+          "correct": false,
+          "output": "Irish before Go",
+          "finish": "token_budget",
+          "admitted": 12
+        }
+      }
+    },
+    "identity_context": {
+      "evaluations": {
+        "B1": {
+          "A_retained": 3,
+          "A_all": 3,
+          "B_all": 3,
+          "geometry": {
+            "observations": 12,
+            "same_context_cross_identity_pairs": 18,
+            "raw_mean": 0.36374857893263585,
+            "bound_mean": 0.03441808204843532
+          },
+          "old_immediate_eos": 3
+        },
+        "B3": {
+          "A_retained": 3,
+          "A_all": 3,
+          "B_all": 6,
+          "geometry": {
+            "observations": 12,
+            "same_context_cross_identity_pairs": 18,
+            "raw_mean": 0.3228245474243297,
+            "bound_mean": 0.002142592642126606
+          },
+          "old_immediate_eos": 3
+        }
+      },
+      "actual_updates": 22,
+      "outcome": {
+        "A_previous": 6,
+        "A_retained": 3,
+        "A_all": 3,
+        "B_all": 6
+      },
+      "causal_swap": {
+        "original": 9,
+        "swapped": 0,
+        "repeat_exact": true
+      },
+      "negative": {
+        "neg-unknown-person": {
+          "correct": false,
+          "output": "� introduction empowered",
+          "finish": "token_budget",
+          "admitted": 0
+        },
+        "neg-unknown-context": {
+          "correct": false,
+          "output": "� introductionPosts",
+          "finish": "token_budget",
+          "admitted": 0
+        },
+        "neg-ambiguous-context": {
+          "correct": false,
+          "output": "� introduction empowered",
+          "finish": "token_budget",
+          "admitted": 0
+        },
+        "neg-conflicting-relation": {
+          "correct": false,
+          "output": "Irish seedsSham",
+          "finish": "token_budget",
+          "admitted": 12
+        },
+        "neg-missing-relation": {
+          "correct": false,
+          "output": "non introduction compute",
+          "finish": "token_budget",
+          "admitted": 12
+        }
+      }
+    }
+  }
+}
