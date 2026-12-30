@@ -59,7 +59,7 @@ def audit(path,original,prior_pairs,control_reader=control):
       rec[str(pos)]=dict(status=v["status"],target=target)
     probes[key]=dict(source=sid,row=d["row"],acquired_pair=d["acquired_pair"],authority=d["authority"],owner=d["owner"],projector_sha=d["projector_sha"],physical_eval_ticks=d["physical_eval_ticks"],positions=rec,learned_EOS=d["learned_EOS"])
    elif st=="terminal":t=d
- assert t["status"]=="COMPLETE"and t["arm"] in ("historical_sorted","optimal_replaced")and last_panel is None and len(probes)==72 and len(P)==90 and len(pre_onsets)==36
+ assert t["status"]=="COMPLETE"and t["arm"] in ("historical_sorted","optimal_replaced","historical_reverse")and last_panel is None and len(probes)==72 and len(P)==90 and len(pre_onsets)==36
  K=sorted(pre_onsets);assert set(probes)=={(phase,k)for phase in ("pre","post")for k in K}
  refsha,Q,ref=control_reader(original);assert t["seed"]==ref["seed"] and t["physical_ticks"]==ref["train_ticks"]==1200 and set(P)==set(Q) and t["B"]==ref["B"]
  prior=json.loads(prior_pairs.read_text());assert prior["status"]=="INDEPENDENT_Y108_ACTUAL_SOURCE_PAIR_PARITY_PASS"and prior["seed"]==t["seed"]and prior["original_sha256"]==refsha
