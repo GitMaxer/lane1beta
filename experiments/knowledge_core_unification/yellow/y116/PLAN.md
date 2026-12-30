@@ -1,0 +1,33 @@
+# Y116 explicit sparse actual history admission, same fresh seed
+
+Y114 current and historical guard both failed deterministically
+before any sleep or treatment on original prescribed seed3491:
+all18 source rows acquired, 35/36 native scored positions;
+train-1-8-giver-1 STOP was genuinely eventless. Preserve failed
+native streams and do not retry under original design or choose
+a replacement good seed. This version addresses the actual
+contract: risk window selection requires real ONSET feature of
+each acquired source, not a scored STOP for every source.
+
+Allow absent historical STOP only when original native pair
+records exact eventless/no Mesh event. Missing ONSET still
+fails; no fabricated feature, no zero pseudo-gradient for
+future update. Pre-sleep risk selection remains unchanged,
+partial historical utility diagnostic uses only actually
+observed scored updates. At wake if selected debt includes
+any incomplete historical pair, both forecasts abstain
+ABSTAIN_HISTORY_POSITION_UNAVAILABLE (current read unavailability
+also explicit), never pretend future STOP cannot score.
+Otherwise exact original historical/current gain full-vocab
+forecast on selected complete history. Fixed risk window,
+same seed3491, calibration, physical sleep/wake and postwake40
+ticks; no retuning. Unconditional debt and sensory controls
+independent. Separate independent audit verifies original
+native eventless position and exact remaining historical
+risk/source proof; archive actual incomplete outcome.
+No runtime/default/main/shared changes.
+
+Preflight: native launcher help/import and Python syntax passed.
+Original Y114 failed streams independently deficit-audited and
+exact archived. New version not yet qualified. Never continue
+with missing scored ONSET or non-eventless historical omission.
