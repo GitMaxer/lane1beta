@@ -22,3 +22,23 @@ measured physical read drift. Not a universally positive
 native replay rule:3491 sensory7 still wins,3511 local6 wins.
 Third chronological seed3533 and natural apical-only replay
 in progress. No default/main/shared changes.
+
+## Third independent seed 3533
+Same exact W-chain and actual read decomposition, original qualified
+native archives prove raw SHA. Four local updates versus four paid
+ordinary updates; sensory pays no teacher updates.
+| Measure | Debt | Local guard | Sensory |
+|---|---:|---:|---:|
+| Frozen-source utility |−1.027663|+.045145|0|
+| Positive crossings |2|0|0|
+| Frozen .05 floor losses |3|1|0|
+| Mean held absolute W effect |.091299|.074680|0|
+| Mean physical read cosine |.977922254|.977922254|.979480441|
+| Mean held absolute physical read effect |.128800|.132489|.079701|
+| Current correct first lost/recovered |3/0|3/0|2/0|
+| Complete native final |4/18|4/18|5/18|
+
+Actual local guard reduces write-induced harm on all three seeds
+(total source-positive crossings 9→0), but physical read drift
+persists; here unchanged final speech versus ordinary and below
+sensory. No universal live wake training admission.
