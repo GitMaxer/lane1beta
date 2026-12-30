@@ -25,3 +25,11 @@ matching baseline/midpoint with both Y117 controls. No
 conditional promise of improved native answers. If native
 gain weak or physical drift outside anchors remains, no
 promotion. No default/main/shared changes.
+
+Preflight09:20 EET: native imports/help and syntax passed;
+two focused witness authority/ordering/refusal tests PASS.
+Independent dual actual chain and full original receipts
+audit ready, same old/current fact seals separately checked,
+actual rounded full-vocab margins and original teacher floor,
+complete three-arm exact comparator. Known3803 native arm
+launched09:19, no native outcome yet.
