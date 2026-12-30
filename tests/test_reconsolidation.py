@@ -93,3 +93,66 @@ def test_snapshot_is_restricted_to_the_same_run_and_checks_digest(tmp_path):
     torch.save(archive, tmp_path / "altered.snapshot")
     with pytest.raises(ValueError, match="invalid run state"):
         read_night(tmp_path / "altered.snapshot", header)
+
+
+def test_reacquisition_does_not_count_as_uninterrupted_retention():
+    from tools.probes.cycles.audit import follow_recoveries
+
+    cycles = [
+        dict(lost_before_sleep=["a", "b", "c"], adaptive=["a", "b", "new"], pre=[]),
+        dict(lost_before_sleep=["b"], adaptive=["b"], pre=["a"]),
+        dict(lost_before_sleep=["a"], adaptive=["a", "b"], pre=["b"]),
+    ]
+    follow_recoveries(cycles, ["a", "b", "c", "new"])
+    assert cycles[0]["restored"] == ["a", "b"]
+    assert cycles[0]["next_pre"] == ["a"]
+    assert cycles[0]["unbroken_wakes_and_delay"] == ["b"]
+    assert cycles[2]["next_pre"] is None
+    assert cycles[2]["unbroken_wakes_and_delay"] == ["a"]
+
+
+def test_review_signal_uses_both_positions_and_rejects_missing_pairs():
+    from tools.probes.cycles.review import interference
+
+    before = {"a": [1., 1.], "b": [1., 1.], "c": [-1., 1.], "d": [1., 1.]}
+    after = {"a": [1., 0.], "b": [-1., 1.], "c": [-2., 1.], "d": [.1, .1]}
+    assert interference(before, after) == ["a", "b"]
+    for bad in (dict(after, d=[0.]), dict(after, e=[1., 2.]), dict(after, a=[float("nan"), 1.])):
+        with pytest.raises(ValueError):
+            interference(before, bad)
+
+
+def test_drift_excludes_unavailable_pairs_and_the_active_lesson():
+    from tools.probes.cycles.audit import check_drift
+
+    history = {
+        "a": dict(family="A", exact_eos=True, full_rank=[
+            dict(margin=1., feature_sha256=f) for f in ("word", "stop")
+        ]),
+        "b": dict(family="B", exact_eos=False),
+        "c": dict(family="C", exact_eos=True),
+    }
+    checks = [dict(key="a", position=i, before=1.-i, feature=f)
+              for i, f in enumerate(("word", "stop"))]
+    decision = dict(fits=dict(history=dict(checks=checks)))
+    assert check_drift(history, "C", decision, set()) == dict(
+        eligible=["a"], scored=["a"], predicted=["a"], lost=["a"])
+    checks[1]["feature"] = "different"
+    assert check_drift(history, "C", decision, set()) == dict(
+        eligible=["a"], scored=[], predicted=[], lost=[])
+
+
+def test_old_pair_must_come_from_the_last_wake_and_exclude_heldout():
+    from tools.probes.cycles.review import stored_margins
+
+    loop = SimpleNamespace(w_projector=torch.zeros(2, 50257))
+    loop.w_projector[0, 7] = 2.
+    loop.w_projector[1, 50256] = 1.
+    memory = TraceBank()
+    questions = [SimpleNamespace(key=k, target=7, split="train") for k in ("old", "new")]
+    for q, tick in zip(questions, (10, 20)):
+        memory.add([q], {q.key: (torch.eye(2), (7, 50256))}, tick)
+    assert stored_margins(loop, memory, questions, 20) == {"new": [2., 1.]}
+    questions[0].split = "heldout"
+    with pytest.raises(ValueError, match="heldout"):
+        stored_margins(loop, memory, questions, 20)

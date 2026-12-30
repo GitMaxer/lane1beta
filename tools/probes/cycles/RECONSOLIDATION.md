@@ -84,6 +84,15 @@ risk, raw decisions, feature identities, current margins, proposal
 support, the revision policy, physical installation and the chain of
 carried owners. It cannot recreate neural inputs from hashes.
 
+For each loss after a previous free success, the audit distinguishes
+recovery on this wake, correctness at the next pre-sleep panel, and
+correctness at all later wakes including the final delay. Reacquisition
+after a failed wake cannot count as unbroken retention. Counts are per
+question and night, so the same question can have multiple recoveries.
+The reader also checks old free training pairs against the pre-sleep
+projector by matching both feature hashes. It reports missing pairs
+separately from missed predictions.
+
 ### Local run recovery
 
 By default the probe saves no weights. To preserve complete nights
@@ -97,3 +106,24 @@ restricted tensor loading and checks data integrity, configuration and
 the restored state against the carry receipt. The digest cannot authenticate
 an untrusted file. The resumed log includes the prior prefix and excludes
 wall time spent between processes.
+
+### Waking interference check
+
+The fourth day exposed a failure mode of the early-stop correction.
+A repeated lesson can pass all four of its own questions while disrupting
+the other families. To isolate this case, start a separate process from
+the third wake. Only use a local snapshot made by the same checkout.
+
+```powershell
+python tools/limited_run.py --ram-pct 45 --ram-free-pct 55 --cpu-pct 50 --log review.log -- python -m tools.probes.cycles.review --assets X:\public --snapshot X:\private\run\night-03.snapshot --out review.jsonl
+```
+
+On the repeated lesson require all four new free observations to be
+correct with positive word and STOP margins. Score the preceding wake's
+other training pairs before and after the waves with the full projector.
+If a positive pair loses either position, try one guarded daytime fit
+with the existing memory and the four fresh successes. It receives
+neither new teacher captures nor replay credit. Evaluate both the
+intervention and an untreated copy of the exact same fork after identical
+awake ticks. Roll both back. This is a retrospective one-day test.
+The intervention never enters the ten-night trajectory.

@@ -76,6 +76,10 @@ def check_decision(decision, bank, fork, trace):
                          margins(fits["history"]), margins(fits["recent"]))
     require(decision["plans"] == plans and set(fits) == set(plans) | {"recent"},
             "unexpected retirement scope")
+    # Older features have to be rescored at this fork. All copies still start
+    # from one projector, even when pruning changes the number of input rows.
+    reference = {(r["key"], r["position"], r["feature"]): r["before"]
+                 for r in fits["history"]["checks"]}
     choices = {}
     for name, fit in fits.items():
         drop = plans.get(name, {})
@@ -84,6 +88,9 @@ def check_decision(decision, bank, fork, trace):
                      fork["replay"], None)
         require(fit["proposal"]["frozen_before"] == fits["history"]["proposal"]["frozen_before"],
                 "inconsistent frozen weights")
+        require(all(math.isclose(r["before"], reference[r["key"], r["position"], r["feature"]],
+                                 abs_tol=2e-6) for r in fit["checks"]),
+                "inconsistent initial margin across candidates")
     selected, outcomes = choose(plans, {m: margins(fits[m]) for m in plans})
     require(decision["selected"] == selected and decision["outcomes"] == outcomes,
             "decision does not follow observed margins")
@@ -138,6 +145,40 @@ def interrupted_run(records):
     return _audit(records, interrupted=True)
 
 
+def follow_recoveries(cycles, late):
+    """Track previously lost training answers without credit for a later relearning."""
+    surviving = set(late)
+    following = None
+    for cycle in reversed(cycles):
+        awake = set(cycle["adaptive"])
+        restored = awake.intersection(cycle["lost_before_sleep"])
+        cycle["restored"] = sorted(restored)
+        # A fresh lesson or a daytime correction can intervene before the next panel.
+        cycle["next_pre"] = (sorted(restored.intersection(following["pre"]))
+                             if following is not None else None)
+        cycle["unbroken_wakes_and_delay"] = sorted(restored & surviving)
+        surviving &= awake
+        following = cycle
+
+
+def check_drift(previous, family, decision, pre):
+    """Compare old wake inputs with new free behavior, without mixing their features."""
+    prior = {k: row["full_rank"] for k, row in previous.items()
+             if row["family"] != family and row["exact_eos"]
+             and all(r["margin"] > 0 for r in row["full_rank"])}
+    checks = decision["fits"]["history"]["checks"] if decision else []
+    gaps = {(r["key"], r["position"], r["feature"]): r["before"] for r in checks}
+    scored, failed = [], []
+    for k, pair in prior.items():
+        now = [gaps.get((k, i, p["feature_sha256"])) for i, p in enumerate(pair)]
+        if None not in now:
+            scored.append(k)
+            if min(now) <= 0:
+                failed.append(k)
+    return dict(eligible=sorted(prior), scored=sorted(scored), predicted=sorted(failed),
+                lost=sorted(set(scored)-pre))
+
+
 def _audit(records, *, interrupted):
     stream = iter(records)
 
@@ -164,7 +205,7 @@ def _audit(records, *, interrupted):
                 for f in order for s in ("train", "heldout")), "invalid curriculum")
     bank, past, seen, train, episodes = {}, {}, {}, {}, {}
     cycles, interleaved = [], 0
-    prior = set()
+    prior, last_train = set(), {}
 
     def panel(name, keys, tick, entry=None, observe=False):
         p = take("protection" if observe else "panel")
@@ -266,6 +307,8 @@ def _audit(records, *, interrupted):
             require(state["tick"] == fork["owner"]["tick"] and state["phase"] == "nrem"
                     and fork["threshold"] == .8 and 0 <= state["atp"] <= 1
                     and fork["recovery"] == policy, "unmatched recovery policy")
+        if adaptive:
+            require(window["gate"]["nrem_ticks"] == 1999, "incomplete SWR observation")
         if interrupted and i == 2:
             if not legacy:
                 failure = take("failure")
@@ -336,12 +379,16 @@ def _audit(records, *, interrupted):
         saved = take("carry")
         require(saved["owner"] == carry, "wake state changed")
         check_memory(saved["trace"], bank)
-        lost = {k for k in replay if risk[k]["reason"].startswith("lost_")}
+        forgotten = {k for k in train if risk[k]["reason"].startswith("lost_")}
+        lost = forgotten.intersection(replay)
         scores[modes[-1]] = sorted(correct)
         if adaptive:
             scores.update(novel=novel, pre_count=len(seen if compare else train),
+                          lost_before_sleep=sorted(forgotten),
+                          drift=check_drift(last_train, family, decision, pre),
                           selected=decision["selected"] if decision else None,
                           retired=decision["plans"][decision["selected"]] if decision and not fit["skip"] else {})
+            last_train = awake
         cycles.append(dict(family=family, baseline=sorted(baseline), acquired=sorted(learned),
                            pre=sorted(pre), replay=replay, lost_replayed=sorted(lost),
                            restored_replayed=sorted(correct & lost),
@@ -358,6 +405,8 @@ def _audit(records, *, interrupted):
     done = take("complete")
     require(done["source"] == header["source"] and done["restored"] == header["owner"]
             and next(stream, None) is None, "invalid source or final rollback")
+    if adaptive:
+        follow_recoveries(cycles, late)
     return dict(order=order, daytime=daytime, seed=header["seed"], seconds=done["seconds"], cycles=cycles,
                 late=sorted(late), retained_late=sorted(prior & late), lost_late=sorted(prior-late))
 
