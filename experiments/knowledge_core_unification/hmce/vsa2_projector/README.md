@@ -187,3 +187,14 @@ unlabeled experience discovery, protected automatic splits, 256/512D
 shared coordinate superposition with conditioned joint retrieval, and
 a read-only candidate frame. The actual Flat input-only follow-up is separate
 from synthetic geometry; no HKB facts or native weight/state writes.
+
+## Stage 4 — Adaptive Role Binding & Metabolic Hyperdimensional Resonance
+
+See [METABOLIC_RESONANCE.md](METABOLIC_RESONANCE.md): distinguish ambient
+coordinate width, intrinsic geometric rank, discrete category/level inventory
+and access cost. Numerically guarded squared Euclidean routing and pairwise
+kernels, coactivation-trained role subspace placement, 256/512D orthogonal
+superposition/FWHT decoding, immutable layout revisions and explicit
+ATP/Ado-budget deferral. No runtime or HKB authority change. Stage 3 actual
+Flat input verification completed but admitted zero held semantic candidates;
+Stage 4 must not hide that negative result with faster arithmetic.

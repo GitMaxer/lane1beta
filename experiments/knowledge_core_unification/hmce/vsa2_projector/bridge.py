@@ -109,3 +109,41 @@ def grounded_navigation(catalog, grounding, view64, context, *, key=None,
             "inferred_candidate":catalog.infer(view64,context,roles) if roles else None,
             "factual_authority":None,"memory_write_grant":False,
             "catalog_digest":catalog.digest(),"grounding_digest":grounding.digest()}
+
+
+def resonant_navigation(catalog,memory,view64,context,state,*,key=None,proposal=None,roles=(),budget=2):
+    """Experimental candidate frame for future dendritic/MESH consumers.
+
+    No native readout or HKB write. Explicitly defer when energy policy blocks
+    access; never replace a blocked 512D recall by a truncated 256D answer.
+    """
+    from dataclasses import asdict
+    from .resonant_binding import ResonantMemory,MetabolicState
+    from .grounding import Key
+    from .semantic_atlas import _vec
+    if (type(memory) is not ResonantMemory or memory.namespace!=catalog.namespace
+            or memory.context!=context or type(state) is not MetabolicState):
+        raise ValueError("compatible resonant memory and resource policy required")
+    if key is not None and (type(key) is not Key or key.context!=context):
+        raise ValueError("same-context memory key")
+    point=_vec(view64)
+    if proposal is not None and type(proposal) is not Proposal:
+        raise ValueError("complete typing proposal required")
+    permitted=state.ceiling()>0
+    nav=adaptive_navigation(catalog,point,context,proposal=proposal,budget=budget) if permitted else None
+    acquired=None if key is None else memory.read(catalog,key,state)
+    if acquired is not None and acquired["address"] is not None:
+        acquired=dict(acquired,address=asdict(acquired["address"]))
+    roles=tuple(roles)
+    return {"version":"vsa2.resonant-navigation.v1","authority":"candidate_only",
+            "current_cue64":list(point),"navigation":nav,
+            "navigation_status":"candidate" if permitted else "deferred_metabolic_budget",
+            "typing":None if proposal is None else router_sidecar(proposal),
+            "acquired_candidate":acquired,
+            "inferred_candidate":catalog.infer(point,context,roles) if roles and permitted else None,
+            "metabolic_policy":{**asdict(state),"width_ceiling":state.ceiling(),"physical_energy_measured":False},
+            "dimensions":{"cue_coordinate_width":64,"microzone_barycentric_coordinates":3,
+                          "microzone_affine_dimension":2,"codec_width_ceiling":state.ceiling(),
+                          "intrinsic_chart_dimension":None},
+            "factual_authority":None,"memory_write_grant":False,
+            "catalog_digest":catalog.digest(),"memory_digest":memory.digest()}

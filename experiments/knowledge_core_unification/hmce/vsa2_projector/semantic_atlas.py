@@ -14,6 +14,7 @@ import math
 import numpy as np
 
 from ..schema import LABELS
+from .metric_geometry import screening_sq
 
 D = 64
 ANCHOR_SCHEMA_SHA=sha256("\n".join(LABELS).encode()).hexdigest()
@@ -360,6 +361,7 @@ class Catalog:
         self._next_space=1
         self._next_link=1
         self._derived={}  # read-only numerical cache; not part of M or snapshot
+        self._coarse_cache={}
 
     def _geometry(self, ref):
         if ref not in self._derived:
@@ -484,15 +486,24 @@ class Catalog:
         # The circumscribed sphere is a necessary condition for the ellipsoid.
         # It never drops an in-support point except for numerical roundoff,
         # covered by the explicit relative tolerance. Coarse scan is O(KD).
-        for r in self.active():
-            c=self.chart(r)
-            if c.context!=context: continue
-            center,projection,extent=self._geometry(r)
-            delta=np.asarray(point)-center
-            if np.linalg.norm(delta)>extent*(1+1e-12):
-                coarse_rejected+=1
-            else:
-                possible.append((r,delta,projection))
+        refs=tuple(r for r in self.active() if self.chart(r).context==context)
+        if refs:
+            cache=self._coarse_cache.get(context)
+            if cache is None or cache[0]!=refs:
+                geom=tuple(self._geometry(r) for r in refs)
+                centers=np.stack([g[0] for g in geom]); limits=np.array([g[2]*(1+1e-12) for g in geom])
+                centers.setflags(write=False); limits.setflags(write=False)
+                cache=(refs,centers,limits)
+                self._coarse_cache[context]=cache
+            _,centers,limits=cache
+            deltas=np.asarray(point)-centers
+            rejected=screening_sq(deltas,limits)
+            coarse_rejected=int(rejected.sum())
+            indices=np.flatnonzero(~rejected)
+            # Do not evaluate dense metrics when the fixed exact budget is exceeded.
+            if len(indices)>self.policy.max_exact:
+                return Route(self.namespace,context,"compute_budget_exhausted",(),None,coarse_rejected,0,len(indices))
+            possible=[(refs[i],deltas[i],self._geometry(refs[i])[1]) for i in indices]
         if len(possible)>self.policy.max_exact:
             return Route(self.namespace,context,"compute_budget_exhausted",(),None,coarse_rejected,0,len(possible))
         for r,delta,projection in possible:
@@ -642,6 +653,7 @@ class Catalog:
         self._charts,self._active,self._links=(candidate._charts,candidate._active,candidate._links)
         self._next_space,self._next_link=candidate._next_space,candidate._next_link
         self._derived={}
+        self._coarse_cache={}
         return self.digest()
 
     def infer(self, point, context, roles):

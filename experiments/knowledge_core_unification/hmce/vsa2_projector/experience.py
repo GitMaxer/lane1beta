@@ -11,6 +11,7 @@ import math
 import numpy as np
 
 from .semantic_atlas import Catalog, Observation, Refused, _sha, _text, _vec
+from .metric_geometry import pairwise_sq
 
 VERSION = "vsa2.experience-morphogenesis.v1"
 
@@ -114,8 +115,7 @@ def _components(x, p, minimum):
     """Fit-only core graph. Non-core points are noise, not chained bridges."""
     if len(x) < max(minimum, p.neighbors + 1):
         return [], None, len(x)
-    dist_sq = np.maximum(0., np.sum(x*x, axis=1)[:,None] +
-                         np.sum(x*x, axis=1)[None,:] - 2*x@x.T)
+    dist_sq = pairwise_sq(x)
     np.fill_diagonal(dist_sq, np.inf)
     kth = np.sqrt(np.partition(dist_sq, p.neighbors-1, axis=1)[:,p.neighbors-1])
     radius = float(np.median(kth)*p.density_scale)
