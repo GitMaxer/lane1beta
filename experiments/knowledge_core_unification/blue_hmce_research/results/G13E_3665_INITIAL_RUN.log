@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<workspace>/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_research/run_g13e_native.py", line 119, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<workspace>/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_research/run_g13e_native.py", line 116, in main
+    finally:restore();emit(dict(stage='arm_restored',arm=arm,owner=common_owner,W=w,tick=tick,source_fingerprint=mem))
+            ^^^^^^^^^
+  File "<workspace>/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_research/run_g13e_native.py", line 89, in restore
+    core.load_runtime_state(snapshot,remove_missing_attributes=True);random.setstate(prng);np.random.set_state(nrng);torch.set_rng_state(trng);require(nr.digest(core)==common_owner and nr.data_sha256(snapshot)==snapshot_sha and nr.data_sha256(core.spiking_language_loop.w_projector)==w and core.chemistry.tick==tick,'exact common acquired owner and RNG restore');assert_source_authority(core.dendritic_plateau_readout,ledger,mem)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>/lane1-shared-md4/ziwago/organism/flat.py", line 1321, in load_runtime_state
+    require_quiescent_prediction_credit(self.spiking_language_loop, "runtime state restore")
+  File "<workspace>/lane1-shared-md4/ziwago/cortex/spiking_language.py", line 27, in require_quiescent_prediction_credit
+    raise RuntimeError(f"Consume outstanding SLL prediction credit before {operation}")
+RuntimeError: Consume outstanding SLL prediction credit before runtime state restore

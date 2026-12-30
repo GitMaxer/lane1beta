@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Independent actual partial G13e prewriter refusal and source marker diagnostics.
+No runtime restart, no pending-credit consumption, no new teacher update.
+"""
+import argparse,base64,collections,hashlib,json
+from pathlib import Path
+import numpy as np,torch
+from source_protocol_common import canonical,sha,require
+from event_only_admission import inventory,qualify_event,ledger_route_join
+from run_g13_chronology_native import signature
+from run_g13d_native import actual_route
+from run_g13e_native import PACKET,marker_pair_audit,committed_first_read
+from chronology_spiking_acquisition import INPUT_MODE,SEED,source_design,teacher_route_guard,RouteRefused
+from audit_g13c_native import audit_memory
+from audit_g13d_native import filter_audit
+from audit_g13e_native import marker_options_audit
+
+def main():
+ p=argparse.ArgumentParser();p.add_argument('raw',type=Path);p.add_argument('--log',required=True,type=Path);p.add_argument('--out',required=True,type=Path);a=p.parse_args();h=hashlib.sha256();by=collections.defaultdict(list);torch.set_num_threads(1)
+ with a.raw.open('rb')as f:
+  for l in f:h.update(l);r=json.loads(l);by[r['stage']].append(r)
+ s=by['start'][0];mt=by['memory_admission_terminal'][0];packet=json.loads(PACKET.read_text());sources,train,first,base,last=source_design(packet);events=inventory(packet);evmap={r['source']:r for r in events};require(s['seed']==SEED and s['input_choice']['input_mode']==INPUT_MODE and s['actual_native_ca3_rows']==0 and s['tick']==0 and not by['terminal'],'actual fresh owner partial refused run');obs={};counts=collections.Counter()
+ for r in by['event_observation']:
+  source=evmap[r['source']];v=r['receipt'];o=qualify_event(source,v['actual_ids'],v['actual_canonical'],v['actual_events'],v['start_tick'],v['end_tick'],v['owner_before'],v['owner_after'],v['W_before'],v['W_after']);require(o is not None and o.receipt_sha==r['receipt_sha']and o.protected_receipt==r['protected']and o.protected_receipt['overall'],'actual full typed sensory source authority');counts.update(filter_audit(sources[source['parent_source']],source,INPUT_MODE,r['filter'],v['actual_events']));obs[r['source']]=o
+ require(len(obs)==12,'actual source observation12');ledger=audit_memory(s,mt,by['event_admission_write'],obs);require(mt['actual_rows']==12 and all(len(v)==1 for v in ledger.rows.values()),'actual source memory singleton authority');panels=collections.defaultdict(dict);evalticks=0;scores=0
+ for r in by['panel']:
+  source=sources[r['key']];require(signature(r)==r['parity_sha']and r['owner_after']==mt['owner']and r['W_after']==mt['W']and r['ledger_after']==ledger.sha(),'same acquired source owner read and raw score signature');counts.update(filter_audit(source,None,INPUT_MODE,r['filter'],r['events']));marker_options_audit(r);j=ledger_route_join(source,r['chronology'],r,ledger);o,rec=actual_route(source,r['chronology'],r,mt['owner'],mt['W']);comm=committed_first_read(r);require(j==r['ledger_route']and j['qualified']and j['typed_source_evidence']and o is not None and rec==r['repeat_exact_bpe']and comm is not None and comm==r['committed_first_read']and r['qualified_route'],'actual qualified full typed read-only source route and committed feature join');phys=[x for x in r['events']if x['stage']=='physical'];evalticks+=len(phys)
+  for x in r['ranks']:
+   b=base64.b64decode(x['score_f32_b64'],validate=True);require(sha(b)==x['score_f32_sha256']and np.frombuffer(b,dtype='<f4').size==50257,'actual full score');scores+=1
+  panels[r['arm']][r['key']]=r
+ require(set(panels['baseline_ordered'])=={r['source_id']for r in first}and set(panels['baseline_query_last'])=={r['source_id']for r in last},'actual baseline and query marker cohorts complete');direct={r['source_id']:panels['baseline_ordered'][r['source_id']]for r in base};query=marker_pair_audit(direct,panels['baseline_query_last'],sources);require(query==by['query_marker_read_only'][0]['pairs'],'actual read-only marker pairs exact');
+ r=by['lesson_refused'][0];require(len(by['lesson_refused'])==1 and r['arm']=='ordered'and r['lesson']==1 and r['actual_ticks']==6 and r['W_before']==r['W_after']==s['W']and not r['writer_guards']and not r['partial_writer_receipts']and not by['writer']and not by['native_pair_credit']and not by['lesson_complete'],'actual prewriter refusal, zero teacher/W updates');require(by['arm_terminal'][0]['status']=='ABSTAIN_SOURCE_AUTHORITY'and by['arm_terminal'][0]['lessons']==0 and not by['arm_restored'],'strict affected arm refusal and no successful restore');log=a.log.read_text();require('Consume outstanding SLL prediction credit before runtime state restore' in log,'actual pending-credit restore refusal')
+ sc=r['chronology'];dup_i=next(i for i,x in enumerate(sc)if x['stage']=='g13c_duplicate_decision');bpe_i=[i for i,x in enumerate(sc)if x['stage']=='chronology_full_bpe'];require(bpe_i and all(i>dup_i for i in bpe_i)and all(sc[i]['exact']and sc[i]['actual_ids']==sources[r['key']]['bpe']['ids']for i in bpe_i),'actual full BPE receipt exact but arrives after duplicate selection');dec=sc[dup_i];require(dec['reason']=='actual canonical/full BPE'and not dec['source_authority']and dec['actual_duplicate'],'actual conservative duplicate refusal due witness timing');baseline=panels['baseline_ordered'][r['key']];bs=baseline['chronology'];bd=next(i for i,x in enumerate(bs)if x['stage']=='g13c_duplicate_decision');require(any(i<bd and x['stage']=='chronology_full_bpe'and x['exact']for i,x in enumerate(bs))and bs[bd]['source_authority']and not bs[bd]['actual_duplicate'],'same actual free source had BPE authority before selection');
+ def cleanups(x):return [v for v in x if v['stage']=='chronology_clause_cleanup'and v['ordinal']in(0,1)]
+ qc,bc=cleanups(sc),cleanups(bs);require(len(qc)==len(bc)==2 and all(q['object_authority']and q['protected']['overall']and q['row']==b['row']and q['q']['sha256']==b['q']['sha256']and q['sdr']['sha256']==b['sdr']['sha256']and q['selected']['sha256']==b['selected']['sha256']for q,b in zip(qc,bc)),'actual native teacher and prior free both correct full typed cleanup source object rows/q/SDR/poles exact');counts.update(filter_audit(sources[r['key']],None,INPUT_MODE,r['actual_filter'],r['events']));marker_options_audit(dict(r))
+ try:teacher_route_guard(sources[r['key']],sc,r['events'],ledger,'source_qualified',r['prep_options'])
+ except RouteRefused as e:require(str(e)==r['reason'],'independent frozen teacher route guard exact refusal')
+ else:raise RuntimeError('original strict prewriter refusal not reproduced')
+ result=dict(raw_sha256=h.hexdigest(),failure_log_sha256=sha(a.log.read_bytes()),terminal='PREWRITER_ABSTAIN_AND_NATIVE_RESTORE_REFUSED',actual_source_observations=12,actual_fully_typed_source_observations=12,actual_source_memory_writes=12,actual_singleton_rows=12,native_read_panels=36,native_eval_ticks=evalticks,full_score_arrays=scores,actual_teacher_physical_ticks_before_refusal=r['actual_ticks'],completed_teacher_lessons=0,actual_teacher_W_updates=0,W_before_after_exact=True,common_owner_restored_after_refusal=False,pending_credit_restore_refused=True,actual_filter_counts=dict(counts),query_marker_pairs=query,query_marker_summary={k:sum(x[k]is True for x in query)for k in ('qualified_routes','same_actual_selected_rows','same_native_decoder_sum','actual_concepts_equal','prep_inputs_equal','prep_physical_equal','committed_read_pair_available','first_read_equal','first_score_equal','free_decisions_equal','raw_query_equal')},refusal=dict(source=r['key'],reason=r['reason'],actual_teacher_full_bpe_indices=bpe_i,duplicate_decision_index=dup_i,baseline_duplicate_index=bd,baseline_full_bpe_before=True,actual_both_cleanup_q_sdr_poles_exact_baseline=True,teacher_selected_rows=[x['indices']for x in r['events']if x['stage']=='selected_query'],teacher_actual_prep_steps=sum(x['prep']for x in r['events']if x['stage']=='physical')),scope='actual partial source-conditioned training-route refusal before any teacher writer; no successful post-refusal restore, owner closed. No language training/acquisition claim. Exact read-only query marker downstream erasure for this cohort. No model or gate changes.')
+ a.out.write_text(canonical(result)+'\n');print(canonical({k:v for k,v in result.items()if k!='query_marker_pairs'}))
+if __name__=='__main__':main()
