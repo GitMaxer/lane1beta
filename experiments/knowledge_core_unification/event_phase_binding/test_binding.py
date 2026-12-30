@@ -112,18 +112,19 @@ class TestEventBinding(unittest.TestCase):
         self.assertEqual(retry(u*0, self.key, "source")[1], 0.)
 
     def test_frozen_crossover(self):
+        self.assertTrue(set(cohort.WORDS).isdisjoint(cohort.vocabulary(4721)))
         for seed, first in cohort.FIRST.items():
             for flip in (0, 1):
                 teach = [t for w in range(1, 13) for t in cohort.lessons(seed, w, flip)]
                 held = cohort.held(seed, False, flip)
                 self.assertEqual(len(set(t.prompt for t in held)), 16)
                 self.assertEqual(len(teach), 48)
-                self.assertEqual(Counter(t.answer[0] for t in teach), {w: 12 for w in cohort.WORDS})
+                self.assertEqual(Counter(t.answer[0] for t in teach), {w: 12 for w in cohort.vocabulary(seed)})
                 self.assertEqual(sum(len(t.answer)+1 for t in teach), 120)
                 self.assertFalse({t.prompt for t in teach} & {t.prompt for t in held})
                 for t in teach + held:
                     self.assertEqual(len(parse(t.prompt)), 1)
-                    self.assertFalse(any(w in t.prompt for w in cohort.WORDS))
+                    self.assertFalse(any(w in t.prompt for w in cohort.vocabulary(seed)))
                 for i, t in enumerate(teach):
                     self.assertIn(design.PEOPLE[first ^ int(i >= 24)], t.prompt)
                 for a, b in zip(held, cohort.held(seed, False, 1-flip), strict=True):

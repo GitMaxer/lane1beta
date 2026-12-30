@@ -82,7 +82,10 @@ def launch(root, seed, mode):
               for p in Path(__file__).parent.glob("*.py")}
     emit("setup", seed=seed, mode=mode, torch=str(torch.__version__), numpy=np.__version__,
          source=identity, scripts=hashes, assets=native.LOCAL_ASSET_SHA, vocab=50257, shape=[4, 256])
-    require(mode in ("bound", "unbound") or seed in cohort.FOLLOWUP, "unregistered policy")
+    policies = (("unbound", "onset") if seed in cohort.CONFIRM else
+                ("bound", "unbound") if seed in cohort.PRIMARY else
+                ("bound", "unbound", "onset", "shared"))
+    require(mode in policies, "unregistered policy")
     ctx = multiprocessing.get_context("spawn")
     initial = None
     for flip in (0, 1):

@@ -18,9 +18,17 @@ from prompts import parse
 
 EOS = 50256
 CODES = dict(zip(cohort.WORDS, [3619, 8049, 3409, 16693], strict=True))
+CODES.update(dict(zip(cohort.vocabulary(4721), [6233, 9121, 7967, 3561], strict=True)))
 MODES = ("bound", "unbound")
+FOLLOWUP_SHA = "81a75704b92101a4cffd2ad1141c08f93c0d1614"
+FOLLOWUP_PINS = {
+    "cohort.py": "95fef07458c805fd024830c3b967f05b3c5b0c59da652bfafafe0e33831984fb",
+    "launch.py": "7d81e500121758b8804705ec2a3a4c6041f6cc3185543c848161173228e81402",
+    "owner.py": "5f864453853a1be30b16afbb83a6aa48222984ceb7c03e47664969865b14fd66",
+}
 LEGACY = "45cd5ca48a38e3d6566eda4eeed35d5935828112"
-LEGACY_PINS = {'binding.py': 'a3dd1f7f605b699caea813fec803de0dae96855175f5308c57d7119f87d3906a',
+LEGACY_PINS = {'owner.py': FOLLOWUP_PINS['owner.py'],
+               'binding.py': 'a3dd1f7f605b699caea813fec803de0dae96855175f5308c57d7119f87d3906a',
                'cohort.py': 'c05d73cc658dd3af20fe0acadd9935aa1c4bf56b93875d1b618f4ae77b0aa0d2',
                'launch.py': 'bcbb5c4994fda40c8e61b1a7dc8f78a1654901a3a56d41c1600786f6ca672796'}
 
@@ -149,6 +157,8 @@ def read_log(path, seed, mode):
         expected = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         if setup["source"]["source_checkout_sha"] == LEGACY:
             expected = LEGACY_PINS.get(name, expected)
+        elif setup["source"]["source_checkout_sha"] == FOLLOWUP_SHA:
+            expected = FOLLOWUP_PINS.get(name, expected)
         check(setup["scripts"][name] == expected,
               "changed implementation "+name)
     check(setup["assets"] == {
@@ -163,7 +173,7 @@ def read_log(path, seed, mode):
     for flip in range(2):
         start = next(rows)
         check((start["stage"], start["seed"], start["mode"], start["flip"], start["labels"])
-              == ("start", seed, mode, flip, CODES), "owner")
+              == ("start", seed, mode, flip, {w: CODES[w] for w in cohort.vocabulary(seed)}), "owner")
         speech, waves = {}, []
         for n in range(1, 13):
             wave = next(rows)
@@ -320,16 +330,19 @@ def dependency(owners, block):
     return counts
 
 
-def analyze(folder, followup=False):
+def analyze(folder, followup=False, confirm=False):
     results, responses = {}, []
-    for seed in (cohort.FOLLOWUP if followup else cohort.PRIMARY):
+    seeds = cohort.CONFIRM if confirm else cohort.FOLLOWUP if followup else cohort.PRIMARY
+    modes = ("unbound", "onset") if confirm else MODES + ("onset", "shared") if followup else MODES
+    for seed in seeds:
         runs, environments = {}, []
-        for mode in (MODES + ("onset", "shared") if followup else MODES):
+        for mode in modes:
             path = folder / f"{seed}-{mode}.log.gz"
             if not path.exists():
                 path = folder / f"{seed}-{mode}.log"
             if not path.exists():
-                path = folder / f"event-phase-{seed}-{mode}" / "experiment.log"
+                path = (folder / f"confirm-{seed}" / f"{seed}-{mode}.log" if confirm else
+                        folder / f"event-phase-{seed}-{mode}" / "experiment.log")
             setup, runs[mode] = read_log(path, seed, mode)
             environments.append({k: setup[k] for k in ("torch", "numpy", "source", "assets")})
             for o in runs[mode]:
@@ -342,6 +355,13 @@ def analyze(folder, followup=False):
         check(all(e == environments[0] for e in environments), "different runtimes")
         initials = [o["start"] for owners in runs.values() for o in owners]
         matched = all(all(r[k] == initials[0][k] for k in ("initial", "axes", "labels")) for r in initials)
+        if confirm:
+            onset, base = [frontier(runs[m]) for m in ("onset", "unbound")]
+            passed = (matched and onset["pairs"] >= 8 and onset["pairs"] > base["pairs"]
+                      and onset["negatives"]["exact"] == 8 and len(onset["acquired"]) == 8
+                      and not onset["lost"] and onset["new"]["exact"] == 16)
+            results[seed] = dict(matched=matched, gate=passed, onset=onset, unbound=base)
+            continue
         if followup:
             panels = {m: frontier(pair) for m, pair in runs.items()}
             candidate = panels["shared"]
@@ -375,10 +395,13 @@ if __name__ == "__main__":
     cli.add_argument("folder", type=Path, help="directory with <seed>-<mode>.log or .log.gz")
     cli.add_argument("--out", type=Path, help="destination for computed tables (default: log folder)")
     cli.add_argument("--check", action="store_true")
-    cli.add_argument("--followup", action="store_true")
+    group = cli.add_mutually_exclusive_group()
+    group.add_argument("--followup", action="store_true")
+    group.add_argument("--confirm", action="store_true")
     args = cli.parse_args()
-    target = args.out or (args.folder / ("followup" if args.followup else "primary"))
-    for name, result in analyze(args.folder, args.followup).items():
+    panel = "confirm" if args.confirm else "followup" if args.followup else "primary"
+    target = args.out or (args.folder / panel)
+    for name, result in analyze(args.folder, args.followup, args.confirm).items():
         if args.check:
             check((target/name).read_text() == result, "stale "+name)
         else:

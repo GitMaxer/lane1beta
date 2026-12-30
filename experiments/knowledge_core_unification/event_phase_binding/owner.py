@@ -33,7 +33,7 @@ def fresh(root, seed):
                 "requires uncalibrated coincidence")
         loop.ensure_tokens(ids)
         native.check_vocab(core, ids)
-        labels = {w: observer.case(core, w, "Repeat "+w+"?", w).target for w in cohort.WORDS}
+        labels = {w: observer.case(core, w, "Repeat "+w+"?", w).target for w in cohort.vocabulary(seed)}
         require(len(set(labels.values())) == 4 and core.eos_token_id == EOS, "unique singletons")
         core.encode_text(observer.WORDS[0])
         axes = {w: unit(np.mean([vector(core.get_vec64(t)) for t in core.encode_text(w)], axis=0))

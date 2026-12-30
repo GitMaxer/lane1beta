@@ -15,12 +15,11 @@ permissions:
 jobs:
   crossover:
     runs-on: ubuntu-latest
-    timeout-minutes: 68
+    timeout-minutes: 125
     strategy:
       fail-fast: false
       matrix:
-        seed: [4613, 4621]
-        mode: [bound, unbound, onset, shared]
+        seed: [4721, 4729]
     env:
       STUDY: experiments/knowledge_core_unification/event_phase_binding
     steps:
@@ -55,11 +54,22 @@ jobs:
       - name: Paired CPU owners
         run: |
           set -o pipefail
-          bash "$STUDY/run.sh" --assets "$RUNNER_TEMP/assets" --seed ${{ matrix.seed }} --mode ${{ matrix.mode }} 2>&1 | tee experiment.log | cut -c1-160
+          mkdir -p receipts
+          for mode in unbound onset; do
+            bash "$STUDY/run.sh" --assets "$RUNNER_TEMP/assets" --seed ${{ matrix.seed }} --mode "$mode" 2>&1 | tee "receipts/${{ matrix.seed }}-$mode.log" | cut -c1-160
+          done
+          python - <<'PY'
+          import json, pathlib
+          starts = [json.loads(line[6:]) for p in pathlib.Path("receipts").glob("*.log")
+                    for line in p.read_text().splitlines() if line.startswith("EP339 ")
+                    and json.loads(line[6:])["stage"] == "start"]
+          if len(starts) != 4 or any(any(s[k] != starts[0][k] for k in ("initial", "axes", "labels")) for s in starts):
+              raise SystemExit("unmatched initial states")
+          PY
       - name: Preserve complete decisions and errors
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: event-phase-${{ matrix.seed }}-${{ matrix.mode }}
-          path: experiment.log
+          name: confirm-${{ matrix.seed }}
+          path: receipts/*.log
           if-no-files-found: warn
