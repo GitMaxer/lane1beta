@@ -53,7 +53,7 @@ def run(path):
  req(inventory and inventory["source_count"]==18 and inventory["scored_positions"]==sum(len(v)for v in hist.values())and inventory["missing"]==missing,"exact observed history inventory")
  incomplete=[r for r in missing if r["source"]in debt]
  d=forecast["decision"];cg=gainfore["decision"];rate=gainfore["learning_rate"];fmod=gainfore["f_mod"];mod=gainfore["task_modulation"];gain=gainfore["effective_gain"]
- req(t["seed"]==3491 and gainfore["clock"]==forecast["clock"] and gainfore["projector_sha"]==forecast["projector_sha"]and gainfore["debt"]==debt and gainfore["arm"]==t["arm"]and fmod==phys[0]["f_mod"] and abs(mod-min(2.2,2.2*fmod))<1e-12 and rate>0 and abs(gain-rate*min(2.5,max(0.,mod)))<1e-12,"observed current native wake gain contract")
+ req(t["seed"] in (3491,3511) and gainfore["clock"]==forecast["clock"] and gainfore["projector_sha"]==forecast["projector_sha"]and gainfore["debt"]==debt and gainfore["arm"]==t["arm"]and fmod==phys[0]["f_mod"] and abs(mod-min(2.2,2.2*fmod))<1e-12 and rate>0 and abs(gain-rate*min(2.5,max(0.,mod)))<1e-12,"observed current native wake gain contract")
  if unavailable:req(d["status"]==cg["status"]=="ABSTAIN_CURRENT_PROBE_UNAVAILABLE"and d["unavailable"]==cg["unavailable"]==unavailable,"no fabricated source probe")
  elif incomplete:req(d["status"]==cg["status"]=="ABSTAIN_HISTORY_POSITION_UNAVAILABLE"and d["missing"]==cg["missing"]==incomplete,"no fabricated historical position")
  else:

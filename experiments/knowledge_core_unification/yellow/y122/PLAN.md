@@ -39,3 +39,15 @@ source-probe features/authority, native actual local ONSET/STOP
 chain, original represented STOP radius and original teacher
 floors, exact final native physical/speech receipts. Eventless
 positions explicitly no W change. Not yet native-qualified.
+
+Independent extension09:12 EET: seed3491 local_guard native
+COMPLETE, audit chain0 current read floor losses/crosses across
+actual2 scored postwake updates; final4/18 vs paid debt1 and
+sensory7, pre-sleep retain3/4 and wake4/6 (full matched compare
+and archive in progress). Preregister seed3511, original Y116
+chronological independent cohort, unchanged native source rule,
+fixed sleep calibration, physical dose, local guard parameters.
+Current-gain-positive arm actual final3/18 after wake4; historical
+guard also3/18. Native actual controls still pending. No seed
+selection by favorable result, compare all five same-seed modes,
+no activation. Relax seed-specific audit constants only.
