@@ -312,7 +312,8 @@ class ZiwagoOrganism:
     def train_wave_with_neuromodulator_reward(self, pairs, wave_idx: int = 1,
                                              training_modules=None, *,
                                              query_preparation_mode: str = "native",
-                                             mesh_recovery_extra_windows: int = 0) -> Dict[str, object]:
+                                             mesh_recovery_extra_windows: int = 0,
+                                             waking_memory=None) -> Dict[str, object]:
         """Обучение волной + накопление ролевых связей ПО КОРПУСУ.
 
         До 2026-11-13 `sync_emergent_ontology_into_role_binder` не вызывался
@@ -331,6 +332,7 @@ class ZiwagoOrganism:
         pairs = list(pairs)
         result = self.core_organism.train_wave_with_neuromodulator_reward(
             pairs, wave_idx=wave_idx, training_modules=training_modules,
+            **({"waking_memory": waking_memory} if waking_memory is not None else {}),
             **({} if query_preparation_mode == "native" else
                {"query_preparation_mode": query_preparation_mode}),
             **({} if mesh_recovery_extra_windows == 0 else

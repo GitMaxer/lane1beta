@@ -4089,11 +4089,14 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                                              wave_idx: int = 1,
                                              training_modules=None, *,
                                              query_preparation_mode: str = "native",
-                                             mesh_recovery_extra_windows: int = 0) -> Dict[str, object]:
+                                             mesh_recovery_extra_windows: int = 0,
+                                             waking_memory=None) -> Dict[str, object]:
         require_evaluation_access(self)
         if query_preparation_mode not in self.QUERY_PREPARATION_MODES:
             raise ValueError("Unknown training query preparation mode")
         options = {} if query_preparation_mode == "native" else dict(query_preparation_mode=query_preparation_mode)
+        if waking_memory is not None:
+            options["waking_memory"] = waking_memory
         life = getattr(self, "life", None)
         if type(mesh_recovery_extra_windows) is not int or not 0 <= mesh_recovery_extra_windows <= 16:
             raise ValueError("mesh_recovery_extra_windows must be an integer in [0, 16]")
@@ -4124,6 +4127,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         wave_idx: int = 1,
         training_modules=None,
         *, query_preparation_mode: str = "native", mesh_recovery_extra_windows: int = 0,
+        waking_memory=None,
     ) -> Dict[str, object]:
         """Обучает синаптические матрицы организма на волне диалоговых пар `(Stimulus A -> Response B)`
         с модуляцией от биологических нейромедиаторов (`DA`, `ACh`, `NE`, `5-HT`, `ATP`) и удаляет сырые пары после записи!"""
@@ -4259,6 +4263,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Prepare its gather once per wave, after vocabulary registration.
         # Reordered or incomplete vocabularies retain the general alignment.
         loop = self.spiking_language_loop
+        # Session-owned memory is intentionally absent from checkpoints and evaluation.
+        waking = waking_memory.begin(self, pairs) if learn_spiking and waking_memory is not None else None
         aligned_ids = readout.col_to_tok.copy() if learn_dendritic else []
         aligned_cols = None
         if learn_dendritic and learn_spiking and all(t in loop.token_to_col for t in aligned_ids):
@@ -4461,6 +4467,8 @@ class ZiwagoPureSynapticDialogueOrganismV14:
                     spiking_update = self.spiking_language_loop.learn(
                         cortical_out, target_token, mesh_token_ids,
                         task_modulation=f_mod, modulators=self.modulator_bundle())
+                    if waking is not None:
+                        waking.observe(target_token, mesh_winners, spiking_update)
                     spiking_readout_update_norm_sum += float(
                         spiking_update.get("readout_update_norm", 0.0))
                     spiking_readout_applied_delta_norm_sum += float(
@@ -4675,6 +4683,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         # Уничтожаем ссылки на входной пакет пар — в памяти остаются ТОЛЬКО веса!
         del pairs
 
+        waking_result = waking.finish() if waking is not None else None
         elapsed = max(1e-4, time.perf_counter() - t0)
         # ── Давление сна от бута активности ────────────────────────────────────
         # Аденозин накапливается не по тику, а за bout активности: тик внутри
@@ -4707,6 +4716,7 @@ class ZiwagoPureSynapticDialogueOrganismV14:
         return {
             "wave_idx": wave_idx,
             "pairs": trained_pair_count,
+            **({"waking_protection": waking_result} if waking_result is not None else {}),
             "pair_training_statuses": pair_training_statuses,
             "pair_training_status_counts": status_counts,
             "pair_training_status_definition": (

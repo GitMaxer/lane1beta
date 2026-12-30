@@ -24,6 +24,7 @@ from ziwago.evaluation.gates import (
 )
 from train_ziwago_v14_pure_synaptic_dialogue import TokenizedDialogPair
 from ziwago.organism_core import ROOT
+from ziwago.organism.waking_memory import WakingMemory
 from ziwago.organism.verified import accept_candidate, file_sha256, stable_hash
 from ziwago_assistant import ZiwagoBiologicalSNNAssistant
 
@@ -322,7 +323,8 @@ def run_training(dataset: Path, acceptance: Path, output_dir: Path = ROOT / "Pro
                  runtime_version: int = 19, save_every: int = 0,
                  training_modules: str = "joint",
                  chemistry_actuation_enabled: bool = True,
-                 evaluation_chemistry_actuation_enabled: bool = True) -> dict:
+                 evaluation_chemistry_actuation_enabled: bool = True,
+                 waking_protection: bool = True) -> dict:
     if runtime_version not in (19, 20):
         raise ValueError("runtime_version must be 19 or 20")
     if runtime_version == 20 and promote:
@@ -348,6 +350,12 @@ def run_training(dataset: Path, acceptance: Path, output_dir: Path = ROOT / "Pro
     runtime, core = assistant.genesis, assistant.organism
     core.chemistry_actuation_enabled = bool(chemistry_actuation_enabled)
     selected_training_modules = sorted(core._normalize_training_modules(training_modules))
+    waking = WakingMemory(core) if waking_protection and "spiking" in selected_training_modules else None
+
+    def waking_report():
+        return (dict(enabled=True, **waking.report()) if waking is not None else
+                dict(enabled=False, reason="disabled" if not waking_protection else "no_spiking"))
+
     if ((source_checkpoint is not None and file_sha256(source_checkpoint) != checkpoint_hash)
             or file_sha256(dataset) != source_hashes["training"]
             or file_sha256(acceptance) != source_hashes["acceptance"]):
@@ -448,6 +456,7 @@ def run_training(dataset: Path, acceptance: Path, output_dir: Path = ROOT / "Pro
                 "source_hashes": source_hashes, "diagnostics": diagnostics,
                 "learning_metrics_unavailable": learning_metrics_unavailable,
                 "training_modules": selected_training_modules,
+                "waking_protection": waking_report(),
                 "chemistry_role": "dynamic_modulator_not_language_content",
                 "chemistry_training_actuation_enabled": bool(chemistry_actuation_enabled),
                 "chemistry_evaluation_actuation_enabled": bool(
@@ -518,7 +527,8 @@ def run_training(dataset: Path, acceptance: Path, output_dir: Path = ROOT / "Pro
                 graph_input[name] += count
             trained = runtime.train_wave_with_neuromodulator_reward(
                 [TokenizedDialogPair(item["source"], q_ids, r_ids, quality_reward_hint=2.0)],
-                wave_idx=epoch + 1, training_modules=training_modules)
+                wave_idx=epoch + 1, training_modules=training_modules,
+                **({"waking_memory": waking} if waking is not None else {}))
             for key in learning_counts:
                 learning_counts[key] += trained[key]
             if (runtime_version == 20 and "chemistry_policy" in selected_training_modules
@@ -581,6 +591,7 @@ def run_training(dataset: Path, acceptance: Path, output_dir: Path = ROOT / "Pro
                         "records_seen": pulse_seen, "intermediate": True,
                         "source_checkpoint_sha256": checkpoint_hash,
                         "training_modules": selected_training_modules,
+                        "waking_protection": waking_report(),
                         "chemistry_training_actuation_enabled": bool(chemistry_actuation_enabled),
                         "chemistry_evaluation_actuation_enabled": bool(
                             evaluation_chemistry_actuation_enabled)})
@@ -623,6 +634,7 @@ def run_training(dataset: Path, acceptance: Path, output_dir: Path = ROOT / "Pro
                          "sleep_cycles": sleep_cycles,
                          "last_sleep": {k: v for k, v in epoch_sleep.items() if k != "rem"},
                          "rem": epoch_sleep.get("rem"),
+                         "waking_protection": waking_report(),
                          "learning_counts": learning_counts})
         _write_json_atomic(progress_path, progress)
         print(json.dumps({"stage": "epoch_finished", "epoch": epoch + 1, "learning_counts": learning_counts}), flush=True)
@@ -639,6 +651,7 @@ def run_training(dataset: Path, acceptance: Path, output_dir: Path = ROOT / "Pro
     saved = runtime.save_candidate(candidate_path, extra_metadata={"source_hashes": source_hashes, "epochs": epochs,
                                                                 "source_checkpoint_sha256": checkpoint_hash,
                                                                 "training_modules": selected_training_modules,
+                                                                "waking_protection": waking_report(),
                                                                 "chemistry_role": "dynamic_modulator_not_language_content",
                                                                 "chemistry_training_actuation_enabled": bool(chemistry_actuation_enabled),
                                                                 "chemistry_evaluation_actuation_enabled": bool(
@@ -666,6 +679,7 @@ def run_training(dataset: Path, acceptance: Path, output_dir: Path = ROOT / "Pro
               "source_checkpoint_sha256": checkpoint_hash, "source_checkpoint_unchanged": True,
               "source_files_unchanged": True,
               "training_modules": selected_training_modules,
+              "waking_protection": waking_report(),
               "chemistry_role": "dynamic_modulator_not_language_content",
               "chemistry_training_actuation_enabled": bool(chemistry_actuation_enabled),
               "chemistry_evaluation_actuation_enabled": bool(
@@ -715,6 +729,8 @@ def main(default_version: int = 19) -> None:
                         help="сохранять промежуточного кандидата каждые N записей (0 = только в конце эпохи)")
     parser.add_argument("--train-modules", default="joint",
                         help="joint (default) or comma-separated: dendritic,spiking,pc,ba44,onset,hippocampus,chemistry_policy")
+    parser.add_argument("--waking-protection", action=argparse.BooleanOptionalAction, default=True,
+                        help="protect complete SLL training traces across waves (default on)")
     parser.add_argument("--chemistry-actuation", action=argparse.BooleanOptionalAction, default=True,
                         help="apply dynamic transmitter signals (use --no-chemistry-actuation for the control arm)")
     args = parser.parse_args()
@@ -733,6 +749,7 @@ def main(default_version: int = 19) -> None:
                               document_ranker_checkpoint=args.document_ranker,
                               runtime_version=args.runtime_version, save_every=args.save_every,
                               training_modules=args.train_modules,
+                              waking_protection=args.waking_protection,
                               chemistry_actuation_enabled=args.chemistry_actuation)
     print(json.dumps(result, indent=2, ensure_ascii=False))
     if not result["acceptance"].get("passed"):
