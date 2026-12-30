@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 
 import numpy as np
@@ -14,7 +14,7 @@ from .lattice import Field
 from .readplan import ReadPlan
 from .relation_learning import Pair, learn
 from .relations import MAX_DEPTH, _facts
-from .superposition import Memory, address, basis
+from .superposition import Memory, address, basis, TOL
 
 
 def _atoms(field):
@@ -56,14 +56,23 @@ class Program:
     groups: tuple
     proof: str
     digest: str
+    _binding: tuple = field(repr=False, compare=False)
 
     def current(self):
-        self.calibration._atlas._check(self.calibration._owner)
-        return self.epoch == self.calibration._atlas.epoch
+        try:
+            owner,atlas,epoch=self._binding
+            if (self.calibration._owner is not owner or self.calibration._atlas is not atlas
+                    or type(self.epoch) is not int or self.epoch != epoch or atlas.epoch != epoch):
+                return False
+            atlas._check(owner)
+            return self.digest == sha256(self.packed()).hexdigest()
+        except (AttributeError,TypeError,ValueError):
+            return False
 
     def content_current(self):
-        """Detect changed law/metadata bytes independently of calibration epoch."""
-        return sha256(self.packed()).hexdigest() == self.digest
+        """Digest compatibility check; current() additionally validates owner/epoch."""
+        try: return sha256(self.packed()).hexdigest() == self.digest
+        except (AttributeError,TypeError,ValueError): return False
 
     def packed(self):
         return encode(
@@ -145,19 +154,11 @@ def freeze(calibration, location, operators):
             )
         )
     proof = sha256(encode([calibration._owner.namespace, receipts])).hexdigest()
-    result = Program(
-        calibration, epoch, location, tuple(laws), tuple(sorted(groups)), proof, ""
-    )
-    require(result.current(), "concurrent calibration change")
-    return Program(
-        calibration,
-        epoch,
-        location,
-        result.laws,
-        result.groups,
-        proof,
-        sha256(result.packed()).hexdigest(),
-    )
+    result=Program(calibration,epoch,location,tuple(laws),tuple(sorted(groups)),proof,"",
+                   (calibration._owner,calibration._atlas,epoch))
+    result=replace(result,digest=sha256(result.packed()).hexdigest())
+    require(result.current(),"concurrent calibration change")
+    return result
 
 
 def signal(field, width):
@@ -254,8 +255,6 @@ def travel(memory, program, packet, path, *, inverse=False, plan=None):
 
     if not memory.current() or not program.current():
         return finish("stale")
-    if not program.content_current():
-        return finish("interference")
     if facts.evidence.status != "observed":
         return finish(facts.evidence.status)
     if address(q)[:3] != program.location:
@@ -272,6 +271,15 @@ def travel(memory, program, packet, path, *, inverse=False, plan=None):
     )
     if field is None:
         return finish(status)
+    # The distributed state is the computational input; the separate witness
+    # lane verifies that its recovered content actually belongs to this epoch.
+    # No substitution of expected values, including as a fallback.
+    expected,received=facts.paired.rows,field.rows
+    if len(received)!=len(expected) or any(
+        observed[:2]!=recovered[:2] or
+        not np.allclose(observed[2],recovered[2],rtol=0.0,atol=TOL)
+        for observed,recovered in zip(expected,received,strict=True)):
+        return finish("interference")
     start = condition(field, q)
     if start is None:
         return finish("incompatible_cue")
@@ -292,8 +300,6 @@ def trajectory_current(memory, program, prior, *, plan=None):
         or prior.status != "inferred"
         or not memory.current()
         or not program.current()
-        or not memory.content_current()
-        or not program.content_current()
     ):
         return False
     return prior == travel(

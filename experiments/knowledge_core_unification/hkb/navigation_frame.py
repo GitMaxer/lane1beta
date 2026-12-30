@@ -30,28 +30,28 @@ class NavigationFrame:
         )
 
 
-def navigate_read(body, packet, catalog, view64, *, proposal=None):
-    """Call the actual optional A bridge with an observed view and a separate grounded query.
-
-    A route never supplies a subject, context, level or authority to the factual lane.
-    """
+def _navigate_pinned(body, packet, catalog, view64, generation, *, proposal=None):
+    """Internal read on an already pinned generation (not a public authority)."""
     from ..hmce.vsa2_projector.bridge import adaptive_navigation
-
     joint = joint_read(body, packet)
     context = joint.cues[0][3]["context"]
-    generation = catalog.digest()
     route = adaptive_navigation(catalog, view64, context, proposal=proposal)
     require(
         route["version"] == "vsa2.adaptive-navigation.v1"
-        and route["authority"]
-        == route["semantic_spaces"]["authority"]
-        == "candidate_only"
-        and route["semantic_spaces"]["context"] == context
-        and generation == catalog.digest(),
-        "incompatible or stale candidate",
+        and route["authority"] == route["semantic_spaces"]["authority"] == "candidate_only"
+        and route["semantic_spaces"]["context"] == context,
+        "incompatible candidate",
     )
-    fingerprint = sha256(np.asarray(view64, dtype="<f8").tobytes()).hexdigest()
-    return NavigationFrame(generation, fingerprint, encode(route), joint)
+    fingerprint = sha256(np.asarray(view64,dtype="<f8").tobytes()).hexdigest()
+    return NavigationFrame(generation,fingerprint,encode(route),joint)
+
+
+def navigate_read(body, packet, catalog, view64, *, proposal=None):
+    """Read public mutable catalog; verify exact generation before and after."""
+    generation=catalog.digest()
+    frame=_navigate_pinned(body,packet,catalog,view64,generation,proposal=proposal)
+    require(generation==catalog.digest(),"incompatible or stale candidate")
+    return frame
 
 
 def navigation_current(body, packet, catalog, view64, prior, *, proposal=None):
