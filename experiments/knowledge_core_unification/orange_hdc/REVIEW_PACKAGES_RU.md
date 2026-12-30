@@ -39,3 +39,7 @@ Additional negative algebra route: HDC55 finite signed-permutation GHRR-inspired
 - HDC65 masked Walsh full-vocab exact cleanup: same-codebook optimized packed vs fast transform with independent dense int64 oracle, strong detached computation/storage gains, severe high-load recall limitation; HDC66/67/68 separate follow-ups.
 
 - HDC66/67: bounded source-pointer shard lifecycle and relocation with independent full counter oracle, no source authority inference or high-load default. HDC68 deterministic exact bent cross coherence, no robust recall gain. HDC70 prospective native sparse full-vocab benefit rehearsal vs shortlist/risk/random; queued, not yet actual result.
+
+- HDC71 robust counter read view with exact range/parity; plausible corruption remains unqualified. HDC72 actual archived peer G11 geometry with source simplex parallel transport, no native causal evidence; Wave8 alignment and rectangular HDC70 prelaunch amendment.
+
+- HDC74–76 actual archived source geometry: coherent common drift, distinct weak source residual, improved Q4 residual approximation; no native W/semantic inference or exact source proof.

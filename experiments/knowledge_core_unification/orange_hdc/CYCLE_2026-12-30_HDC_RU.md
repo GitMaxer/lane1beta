@@ -103,3 +103,19 @@
 - HDC70 новые seeds9501/9503: prospective real native matched rehearsal (source identity MAP + true rounded local sparse W deltas + exact all-vocab forecast), preflight unit/import PASS. После HDC22, HDC27 и HDC54; waiting adaptive queue переприоритизирована без остановки живой native работы. Нативных результатов HDC70 пока нет.
 
 HDC69: честный equal-cell damage контроль (53,248 probes). Для **точного известного адреса** direct replicated pointer при том же количестве 16-bit ячеек существенно лучше HDC при тяжёлой порче/удалениях. HDC польза остаётся в associative geometry, не обещаем lossless memory. HDC71 проверит точный инвариант lattice range/parity как детектор повреждённых счётчиков.
+
+### 03:59 UTC — shared Wave8, HDC71/72
+- HDC71: точный necessary lattice parity/range обнаруживает грубое повреждение без знания позиции, 28,672 probes. M64 50% случайных int16 замен 0→474/512, oracle477. Правдоподобная порча внутри lattice не обнаруживается. Direct replicas всё ещё лучше для точных адресов.
+- Wave8 1dbfa151: независимая перепроверка Orange HDC12/49, peer G11 actual6/8→8/8 на одном seed, и rectangular rehearsal. HDC70 **до запуска** уточнён: все actual ONSET и доступные STOP probes, только фактически парные candidates, никаких синтетических STOP; same matched quotas.
+- HDC72: 120 actual G11 archived cue receipts, fixed simplex parallel transport reduces exact alias cosine1→.843228 (peer .8856–.8892), тот же .35 angle, 32 pair-seed alias checks, 960 paired comparisons. Это геометрия, не новый native speech. HDC73 перспективный matched source-specific Mesh transport после A, сохраняет текущее A и fact/row provenance.
+
+### 04:04 UTC — HDC74: физический drift локализован в общей геометрии
+- 30 actual archive panels. A6→B3 held source raw cosine .8543, простая mean rotation .9995, train-only orthogonal .9997; неправильная source-pair sham тоже .9987. Значит большая общая компонентa дрейфа, а не доказанная семантическая устойчивость. Новые B vectors глобальный map сдвигает до .8879 относительно исходных. Не вставляем в inference; исследуем отдельную state direction и source residual.
+
+HDC75: actual A6→B3 common mean cosine .8533, source residual after tangent transport .7203, norm медиана .0332; cross-state различимость наблюдаемого context16/20→20/20, reversed labels sham0/20. Это не ответ на скрытый relation; нормировка слабого residual опасна для шума, state direction сохраняем отдельно.
+
+HDC76: actual archive source features, state-residual Q4 0.00519 median relative error vs global Q4 .27196 (~52×), visible context geometry60/60 vs48/60, payload7320 vs24768 raw (~3.38× including anchor). Это lossy proposal only; exact teacher/source receipts не заменять. HDC77 строит lossless вариант.
+
+### 04:09 UTC — HDC77–78
+- Exact physical witness archive: 1648 actual FP32 rows/850368 cells, all native SHA exact. Byte-plane shuffle+zlib numeric3.40→2.51 MB, −16.4% vs plain zlib, XOR predictor хуже, restore медленнее raw; detached historical transport.
+- Mean-only rank1 projection B3: new support .842 vs .718 full span, old held drive .685→.00533, но full .000151. Нельзя заменить строгий margin guard. HDC79 сравнит bounded optimal max-support в точных signed slabs вместо одного closest direction.

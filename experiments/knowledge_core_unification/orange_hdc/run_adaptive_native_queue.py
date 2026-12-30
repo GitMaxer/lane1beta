@@ -35,6 +35,7 @@ def main(root,assets,deadline,control,predecessor):
   jobs.append(('HDC54_NATIVE_9341.json','native_init_flat_parity.py',9341,1800,'boot_parity'))
   jobs.extend((f'HDC70_NATIVE_{s}.json','native_rehearsal_fork.py',s,3600,'rehearsal')for s in(9501,9503))
   if not full:
+   jobs.extend((f'HDC73_NATIVE_{s}.json','native_simplex_mesh_fork.py',s,3600,'simplex_mesh')for s in(9531,9533))
    for seed in(8921,9081):jobs.append((f'HDC24_NATIVE_{seed}.json','native_identity_guard_fork.py',seed,2400,'guard'))
    for seed in(8921,9081):jobs.append((f'HDC30_NATIVE_{seed}.json','native_peer_phase_fork.py',seed,2400,'peer_phase'))
   else:report['guard_skipped']='independent identity-only gate full';save()
@@ -67,6 +68,10 @@ def main(root,assets,deadline,control,predecessor):
     if kind=='peer_phase':return verify_fork(x,('phase_off','phase_on'))
     if kind=='peer_slab':return verify_fork(x,('slab_stock','slab_current_projection','slab_protected','slab_sham'))
     if kind=='boot_parity':return bool(x and x.get('status')=='complete'and x.get('exact_root_and_physical')and set(x.get('arms',{}))=={'stock','compact'}and all(a.get('root_restored')and not a.get('failure')for a in x['arms'].values()))
+    if kind=='simplex_mesh':
+     if not x or x.get('status')!='complete'or not x.get('root_restored')or x.get('failure'):return False
+     if x.get('qualification')=='NO_A_GATE':return not x.get('B_arms')
+     return verify_fork(x,('stock','simplex','common'))and x.get('qualification')=='OBSERVED_FORK'
     if kind=='rehearsal':
      if not x or x.get('status')!='complete'or not x.get('root_restored')or x.get('failure'):return False
      if x.get('qualification')in ('NO_A_GATE','MISSING_ACTUAL_SCORED_SOURCE_POSITIONS'):return not x.get('arms')
