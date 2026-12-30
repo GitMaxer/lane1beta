@@ -1,0 +1,64 @@
+name: Frontier 03.3.9 event phase
+on:
+  push:
+    branches: [research/multidimensional-frontier-0339]
+    paths:
+      - '.github/workflows/frontier0339.yml'
+      - 'experiments/knowledge_core_unification/event_phase_binding/launch.py'
+      - 'experiments/knowledge_core_unification/event_phase_binding/experiment339.py'
+      - 'experiments/knowledge_core_unification/event_phase_binding/binding.py'
+      - 'experiments/knowledge_core_unification/event_phase_binding/cohort.py'
+      - 'experiments/knowledge_core_unification/event_phase_binding/owner.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  crossover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 68
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [4547, 4561]
+        mode: [bound, unbound]
+    env:
+      STUDY: experiments/knowledge_core_unification/event_phase_binding
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /tests/
+            /training/
+            /ziwago/
+            /tools/*.py
+            /tools/probes/*.py
+            /experiments/knowledge_core_unification/event_phase_binding/
+            /experiments/knowledge_core_unification/*/*.py
+            /experiments/knowledge_core_unification/vendored_frontier/tools/probes/*.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU runtime and public vocabulary
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 PyYAML regex pyarrow psutil
+          test "$(git rev-parse HEAD:ziwago)" = ce85da1d6e40ccfb031fd356759c4c2862b54cc0
+          mkdir -p "$RUNNER_TEMP/assets/data/gpt2"
+          for name in vocab.json merges.txt; do
+            curl -fsSL --retry 3 --max-time 60 "https://huggingface.co/openai-community/gpt2/resolve/main/$name" -o "$RUNNER_TEMP/assets/data/gpt2/$name"
+          done
+      - name: Paired CPU owners
+        run: |
+          set -o pipefail
+          bash "$STUDY/run.sh" --assets "$RUNNER_TEMP/assets" --seed ${{ matrix.seed }} --mode ${{ matrix.mode }} 2>&1 | tee experiment.log | cut -c1-160
+      - name: Preserve complete decisions and errors
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: event-phase-${{ matrix.seed }}-${{ matrix.mode }}
+          path: experiment.log
+          if-no-files-found: warn
