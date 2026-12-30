@@ -1,0 +1,9 @@
+# Y208 research context: adaptive protection without suppressing plasticity
+Primary sources checked 2026-12-30:
+- [Lai et al., ICML 2026, MoCL](https://proceedings.mlr.press/v306/lai26d.html): factorized historical curvature and entropy-dependent gating address plasticity loss from blanket orthogonal projection. Motivation for selective active constraints; not import global Fisher, entropy hyperparameters or their neural model into the organism.
+- [Zheng et al., ICML 2026, PAPO](https://proceedings.mlr.press/v306/zheng26ac.html): investigates collapse of gradient singular directions and expands weak directions with polar operator. For a single native rank-one write, matrix polar expansion is not the appropriate mechanism; instead test permissible direction changes within the original vector norm.
+- [De Haan et al., ICML 2026, Continual Learning through Control Minimization](https://proceedings.mlr.press/v306/de-haan26a.html): activity dynamics encode historical curvature in feedback control. Source-local exact margin constraints are a narrower, measurable native analogue, not a proof of biological mechanism.
+- [Evron et al., ALT 2026](https://proceedings.mlr.press/v313/evron26a.html): forgetting rates rely on continual linear realizable settings; actual event-driven history can differ even with same inputs (Y200).
+- [CPLUS, arXiv 2609.32771](https://arxiv.org/abs/2609.32771) preprint: preserves prior behavior using self-probe gradients. For Yellow use only actually witnessed, acquired source probes; do not generate self-proclaimed training facts or target labels.
+
+Shared Wave11 f8f9b59 integrates HMCE typed split/merge and narrow native source evidence, with no core runtime changes. These results reinforce source/role authority and independent actual native controls; detached geometry is not autonomous speech. 
