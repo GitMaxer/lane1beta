@@ -27,6 +27,7 @@ class SealedMemory:
     """One validated immutable generation; sorted page starts, no unbound payload."""
     memory: Memory
     previous: InitVar[object] = None
+    geometry_copy: InitVar[bool] = False
     _pages: tuple=field(init=False,repr=False,compare=False)
     _namespace: str=field(init=False,repr=False)
     _epoch: int=field(init=False)
@@ -36,13 +37,14 @@ class SealedMemory:
     _slots: int=field(init=False,repr=False)
     _reused_geometry: int=field(init=False)
 
-    def __post_init__(self,previous):
+    def __post_init__(self,previous,geometry_copy):
         m=self.memory
         require(type(m) is Memory and m.current(),"stale source")
         require(type(m.pages) is tuple and m.content_current(),"invalid memory generation")
         require(previous is None or type(previous) is SealedMemory,"previous seal required")
+        require(type(geometry_copy) is bool,"explicit geometry-copy mode")
         previous_proofs={}
-        if (previous is not None and previous.memory.owner is m.owner
+        if (previous is not None and (previous.memory.owner is m.owner or geometry_copy)
                 and previous._namespace==m.owner._owner.namespace
                 and previous.memory.seed==m.seed and previous.memory.width==m.width
                 and previous.memory.pages is previous._pages
@@ -77,6 +79,16 @@ class SealedMemory:
 
     def reseal(self,memory):
         return SealedMemory(memory,self)
+
+    def reseal_copy(self,memory):
+        """Reuse only page geometry from an independent immutable owner.
+        
+        The new Memory's current source and full digest are checked as usual.
+        An identical page object plus byte digest and binding layout is
+        needed to skip its SVD. No prior factual authority or read plan is
+        carried across owners.
+        """
+        return SealedMemory(memory,self,True)
 
     def recover(self,plan,key):
         require(type(plan) is ReadPlan,"compiled plan required")
