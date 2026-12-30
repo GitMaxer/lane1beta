@@ -190,9 +190,11 @@ class World:
     receipts: dict
 
 
-def world(seed, n=12):
+def world(seed, n=12, *, reserved=()):
     states = draws(seed, n)
-    body = KnowledgeBody("measurement", [*states, "sensor"], {"sense": ROLES})
+    body = KnowledgeBody(
+        "measurement", [*states, *reserved, "sensor"], {"sense": ROLES}
+    )
     receipts = {
         who: record(body, "obs-" + who, who, state) for who, state in states.items()
     }

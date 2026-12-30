@@ -256,3 +256,54 @@ class DistributedTests(unittest.TestCase):
         self.assertEqual(travel(self.m, p, self.q, AB).status, "stale")
         with self.assertRaises(ValueError):
             freeze(training, HOME, ("a", "b"))
+
+
+class ReadPlanTests(unittest.TestCase):
+    def test_inverse_contains_no_stored_values(self):
+        from experiments.knowledge_core_unification.hkb.readplan import ReadPlan
+
+        w = world(9437, 4)
+        b = w.body
+        key = address(Query.parse(w.queries[WHO]))
+        m = Memory.acquire(b, ("sense",))
+        reader = ReadPlan.compile(m, key)
+        old = reader.recover(m, key)[1]
+        updated = {k: tuple(np.roll(p, 1).tolist()) for k, p in w.states[WHO].items()}
+        record(b, "obs-" + WHO, WHO, updated, 1)
+        self.assertEqual(reader.recover(m, key)[0], "stale")
+        m = m.refresh()
+        self.assertEqual(reader, ReadPlan.compile(m, key))
+        new = reader.recover(m, key)[1]
+        self.assertFalse(np.allclose(values(old), values(new)))
+        np.testing.assert_allclose(values(new), values(m.recover(key)[1]), atol=1e-10)
+        other = address(Query.parse(w.queries["held-2"]))
+        self.assertEqual(reader.recover(m, other)[0], "wrong_address")
+        b.revoke(w.receipts["held-2"][0])
+        self.assertEqual(reader.recover(m.refresh(), key)[0], "stale_layout")
+
+
+class ErasureTests(unittest.TestCase):
+    def test_microzone_constraint_after_known_erasures(self):
+        from experiments.knowledge_core_unification.hkb.erasure import restore
+
+        w = world(9491)
+        m = Memory.acquire(w.body, ("sense",), seed=9491)
+        (page,) = m.pages
+        damaged = page.vector.copy()
+        damaged[np.random.default_rng(9521).choice(256, 64, replace=False)] = np.nan
+        recovered = restore(page.slots, m.seed, damaged)
+        self.assertIsNotNone(recovered)
+        for key in w.queries.values():
+            expected = joint_read(w.body, key).facts.paired
+            np.testing.assert_allclose(
+                values(expected),
+                values(recovered[address(Query.parse(key))]),
+                atol=1e-8,
+                rtol=0.0,
+            )
+        # 128 surviving numbers cannot determine 144 free coordinates.
+        damaged[:128] = np.nan
+        self.assertIsNone(restore(page.slots, m.seed, damaged))
+        damaged[:] = np.nan
+        self.assertIsNone(restore(page.slots, m.seed, damaged))
+        self.assertTrue(m.current())

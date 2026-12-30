@@ -11,6 +11,7 @@ from .body import _id
 from .contract import LABELS, Query, decode, encode, integer, name, require
 from .joint import Facts, factual
 from .lattice import Field
+from .readplan import ReadPlan
 from .relation_learning import Pair, learn
 from .relations import MAX_DEPTH, _facts
 from .superposition import Memory, address, basis
@@ -226,7 +227,7 @@ class Trajectory:
         return encode(data)
 
 
-def travel(memory, program, packet, path, *, inverse=False):
+def travel(memory, program, packet, path, *, inverse=False, plan=None):
     """Addressed, exact factual lane plus a trajectory derived exclusively from M."""
     require(
         type(memory) is Memory and type(program) is Program, "typed memory and program"
@@ -259,7 +260,10 @@ def travel(memory, program, packet, path, *, inverse=False):
         return finish("disputed_field")
     if facts.micro_mask != facts.paired.mask or not facts.paired.rows:
         return finish("incomplete_field")
-    status, field = memory.recover(address(q))
+    require(plan is None or type(plan) is ReadPlan, "layout-only plan")
+    status, field = (
+        memory.recover(address(q)) if plan is None else plan.recover(memory, address(q))
+    )
     if field is None:
         return finish(status)
     start = condition(field, q)
@@ -276,7 +280,7 @@ def travel(memory, program, packet, path, *, inverse=False):
     return finish("inferred", recovered=field, inferred=components(z))
 
 
-def trajectory_current(memory, program, prior):
+def trajectory_current(memory, program, prior, *, plan=None):
     if (
         type(prior) is not Trajectory
         or prior.status != "inferred"
@@ -285,5 +289,10 @@ def trajectory_current(memory, program, prior):
     ):
         return False
     return prior == travel(
-        memory, program, prior.query.wire(), prior.path, inverse=prior.inverse
+        memory,
+        program,
+        prior.query.wire(),
+        prior.path,
+        inverse=prior.inverse,
+        plan=plan,
     )

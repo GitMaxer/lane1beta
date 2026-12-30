@@ -1,5 +1,14 @@
 # Stream B · Hyperdimensional Knowledge Body
 
+**[HKB-04 · Распределённая память и чтение при неизменных параметрах](BOUND.md)**
+
+[Совместный кадр](joint.py) · [Суперпозиция](superposition.py) · [Траектория](trajectory.py) · [Опыты](bound_results.json) · [Стык со Stream A](router_results.json)
+
+Исследовательское расширение поверх оператора [HKB-03](relation_learning.py).
+Отдельное состояние памяти обновляется по новым свидетельствам. В контролируемых
+опытах точная композиция на обычных полях пока дешевле при том же результате.
+Нативная активация не проводилась.
+
 **[HKB-02 · Обучаемые связи 256D и 512D](SPATIAL.md)**
 
 [Пакет Stream A](query_v2.json) · [Свидетельство](event_v2.json) · [Два варианта](alternatives.json) · [Сквозной пример](spatial_example.py) · [Измерения](spatial_results.json)
