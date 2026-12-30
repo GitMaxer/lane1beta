@@ -14,10 +14,11 @@ import event_row_source as es
 import event_row_support as sc
 import event_row_writer as sw
 import event_row_scope as esc
+import geometry_assignment as ga
 class QueryController(original.QueryController):
  def __init__(self,core,writer,mode,emit):
   req(type(writer)is sw.ScopedWriter and mode=='stable_role','event source owner')
-  req(all(sha(Path(m.__file__).read_bytes())==pin for m,pin in ((es,"358fbc747021f81fb6006f28c3bfe1a215cc0267e8242c15d51b2e9957009321"),(sc,"d13249cf9af84207f3bf7fa38474be173320d6d933abb03dc301dd7c980e1563"),(sw,"5a229348c6569dbb3380a7c872bdc142ac15ea2b26826c7d04c61bd849cfc912"),(esc,"a800532b28dea4f547ff7316ef08c4a18a898f01380e23616031f4f829cab30c"))),"exact event occurrence research source")
+  req(all(sha(Path(m.__file__).read_bytes())==pin for m,pin in ((es,"358fbc747021f81fb6006f28c3bfe1a215cc0267e8242c15d51b2e9957009321"),(sc,"23bf2a8a80156cade3c04ba7521c93dfebd3b90a0122f66db5d20b1cd85bf19a"),(sw,"5a229348c6569dbb3380a7c872bdc142ac15ea2b26826c7d04c61bd849cfc912"),(esc,"e0f5554a141b822c9646c72a4a6b38c46b48b12e7da39523a6fca3a095b98603"),(ga,"7ac29cc5b16092a0d9b8abbfff781e7aa0185c2d6e17a8f35e36f87b7c9164e1"))),"exact event occurrence research source")
   super().__init__(core,writer,mode,emit)
  def cleanup(self,q,q_sdr2048=None,beta=18.,recent_poles=None):
   req(self.lease is not None,"no current actual source lease")
@@ -29,7 +30,7 @@ class QueryController(original.QueryController):
   if self.receipt is not None and (self.writer.writer_active or self.writer.scope.eligible_rows(self.ro,self.writer.rows,self.receipt)):
    req(self.event is not None and self.event.selected() is not None,"source role operation")
    q,report=sc.address(self.core,self.event,self.prompt_ids,raw,_GPT2_BYTE_DECODER,self.receipt,self.writer.registry,self.writer.scope,sham=self.mode=="role_neutral")
-   geometry=dict(event_scope=report["event_scope"],binding=report["binding"],context_ids=list(report["context_ids"]),source_ids=list(report["source_ids"]),span_ids={k:list(v)for k,v in report["span_ids"].items()},role=report["role"],angle=report["angle"],anchor=data_sha256(report["anchor"]),context_residual=data_sha256(report["residual"]),raw_q=data_sha256(raw),mixed_q=data_sha256(q),actual_anchor_cosine=float((report["anchor"]*q).sum()))
+   geometry=dict(event_scope=report["event_scope"],binding=report["binding"],assignment=report["assignment"],phase=report["phase"],context_ids=list(report["context_ids"]),source_ids=list(report["source_ids"]),span_ids={k:list(v)for k,v in report["span_ids"].items()},role=report["role"],angle=report["angle"],anchor=data_sha256(report["anchor"]),context_residual=data_sha256(report["residual"]),raw_q=data_sha256(raw),mixed_q=data_sha256(q),actual_anchor_cosine=float((report["anchor"]*q).sum()))
   if self.receipt is None:
    # Active scoped owner must never call reader's STOCK_NO_WITNESS path.
    # The raw normalized sensory fallback has no eligible learned row.
