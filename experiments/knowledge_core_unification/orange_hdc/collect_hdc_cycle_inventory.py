@@ -32,6 +32,10 @@ def run(root,base,shared,main,tracked_only=False):
       except (OSError,ValueError):continue
       if not isinstance(x,dict)or 'status'not in x:continue
       status=x['status'];failure=x.get('failure');rootrest=x.get('root_restored')
+      # Some historical probe wrappers save failure on the active arm, not
+      # the outer status, which may remain 'in_progress' after strict abort.
+      if status!='complete' and not failure:
+        failure=any(isinstance(a,dict)and a.get('failure') for group in ('arms','B_arms') for a in x.get(group,{}).values())
       category='failed'if failure or status in('failed','refused_cold_root')else'complete_root_verified'if status=='complete'and rootrest is True else'complete_other_scope'if status=='complete'else'partial'
       native.append(dict(file=p.name,phase=phase(p),seed=x.get('seed'),status=status,root_restored=rootrest,qualification=x.get('qualification'),category=category,sha256=sha(p)))
     tests=[]
