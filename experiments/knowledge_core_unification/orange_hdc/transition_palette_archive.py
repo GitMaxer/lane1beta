@@ -42,7 +42,7 @@ class PreparedPalette:
     def check(self,e,expected):
         require(type(e)is E and self.encoder()is e and threading.get_ident()==self.thread and expected==self.archive_sha and fast_pin(e)==self.source_sha,'exact current owner/external palette source')
         require(self.w.shape==(516,len(self.ids))and self.w.dtype==torch.float32 and self.w.device.type=='cpu'and self.w.is_contiguous()and t_sha(self.w)==self.full_W_sha,'immutable actual palette value proof')
-def load(path,e,expected):
+def _parse(path,e,expected):
     require(hexd(expected)and type(e)is E,'explicit externally pinned source palette')
     p=Path(path);limit=len(MAGIC)+4+MAX_HEADER+MAX_PAYLOAD+32;require(p.is_file()and p.stat().st_size<=limit,'bounded source palette file')
     with p.open('rb')as f:raw=f.read(limit+1)
@@ -60,7 +60,11 @@ def load(path,e,expected):
     require(len(np.unique(pal,axis=0))==len(pal)and len(np.unique(pi))==len(pal),'canonical used deduplicated palettes')
     for i in range(N):require(np.all(np.diff(pos[off[i]:off[i+1]].astype(np.int32))>0)and np.all(pal[pi[i],counts[off[i]:off[i+1]]].view(np.float32)>0),'strict sorted unique positive residue bins')
     for a in(off,pos,counts,pi,pal):a.setflags(write=False)
-    pp=Palette(off,pos,counts,pi,pal,(256,N),h['transition_sha']);w=full_matrix(pp);require(t_sha(w)==h['full_W_sha'] and fast_pin(e)==h['source'],'exact materialized source projector')
+    pp=Palette(off,pos,counts,pi,pal,(256,N),h['transition_sha'])
+    return pp,h
+
+def load(path,e,expected):
+    pp,h=_parse(path,e,expected);ids=h['ids'];w=full_matrix(pp);require(t_sha(w)==h['full_W_sha'] and fast_pin(e)==h['source'],'exact materialized source projector')
     result=PreparedPalette(weakref.ref(e),threading.get_ident(),h['source'],expected,tuple(ids),h['transition_sha'],h['full_W_sha'],w);result.check(e,expected);return result
 def apply(loop,e,prepared,expected):
     require(type(prepared)is PreparedPalette and type(loop)in(SpikingLanguageLoop,CoincidenceLanguageLoop)and type(e)is E and loop.d_features==516 and loop.learning_enabled and not loop.freeze_vocab_growth and not loop.token_ids and not loop.token_to_col and loop.token_vsa_initialized_count==0 and loop.w_projector.shape==(516,0),'fresh exact native palette receiver')

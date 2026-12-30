@@ -16,9 +16,11 @@ def digest(bank):
     return hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()
 
 class NativeSourceSynapticBank:
-    def __init__(self,core,bridge,new_identity,capacity=1024,packed_reads=False):
-        require(core is bridge.core and type(new_identity)is str and new_identity and type(packed_reads)is bool,'original actual source bank owner')
-        self.core=core;self.bridge=bridge;self.new_identity=new_identity;self.packed_reads=packed_reads;self.packed_trace=[]
+    def __init__(self,core,bridge,new_identity,capacity=1024,packed_reads=False,strict_dependencies=False):
+        require(core is bridge.core and type(new_identity)is str and new_identity and type(packed_reads)is bool and type(strict_dependencies)is bool,'original actual source bank owner')
+        self.core=core;self.bridge=bridge;self.new_identity=new_identity;self.packed_reads=packed_reads;self.packed_trace=[];self.native_tiles=None;self.strict_dependencies=strict_dependencies;self.dependencies={};self.dependency_commits=0
+        from native_private_dependencies import pin as dependency_pin
+        self.dependency_pin=dependency_pin(self.dependencies)
         self.bank=ExactSynapticBank(core.spiking_language_loop,capacity,max_banks=1);self.trace=[]
     @contextmanager
     def scope(self):
@@ -30,6 +32,7 @@ class NativeSourceSynapticBank:
             nonlocal entry
             require(entry is None,'no nested source synaptic bank scope')
             writing=bool(kwargs.get('writing',False));self.bank._base();before=digest(self.bank)
+            checkpoint=(dict(self.bank.banks),self.bank.commits,list(self.bank.receipts),dict(self.dependencies),self.dependency_commits,self.dependency_pin)if self.strict_dependencies else None
             try:
                 with old_scope(sid,**kwargs) as call:
                     with ExitStack()as stack:
@@ -37,8 +40,20 @@ class NativeSourceSynapticBank:
                         yield call
                         if writing:require(entry['opened'],'new native teacher did not obtain current source bank')
                 self.bank._base();after=digest(self.bank)
+                if self.strict_dependencies and writing:
+                    # Bank scope transaction already validated the source supplier at publication.
+                    require(self.bank.commits==self.dependency_commits+1 and entry.get('dependency')is not None,'one exact private dependency write generation')
+                    dep=entry['dependency'];self.dependencies[dep.source]=dep;self.dependency_commits=self.bank.commits
+                    from native_private_dependencies import pin as dependency_pin
+                    self.dependency_pin=dependency_pin(self.dependencies)
                 if not writing:require(after==before,'actual readonly source bank unchanged')
                 self.trace.append(dict(source=sid,writing=writing,admitted=entry['opened'],before=before,after=after))
+            except BaseException:
+                if checkpoint is not None and self.bank.commits!=checkpoint[1]:
+                    self.bank._base();require(not self.bank.active,'quiescent actual dependency transaction rollback')
+                    self.bank.banks,self.bank.commits,self.bank.receipts,self.dependencies,self.dependency_commits,self.dependency_pin=checkpoint
+                    require(digest(self.bank)==before,'exact prior private bank dependency transaction rollback')
+                raise
             finally:entry=None
         def bind(src,owner,p,selected):
             result=old_bind(src,owner,p,selected)
@@ -64,9 +79,17 @@ class NativeSourceSynapticBank:
                 return old_prepare(q_vec,*args,**kw)
             require(t_sha(q_vec.detach().float().flatten())==proof['selected_sha'],'actual physical preparation must equal exact selected source')
             if not entry['opened']:
+                if self.strict_dependencies:
+                    from native_private_dependencies import from_proof,requalify,pin as dependency_pin
+                    require(dependency_pin(self.dependencies)==self.dependency_pin and self.bank.commits==self.dependency_commits and all(requalify(bridge,d)for d in self.dependencies.values()),'historical source dependency stale before physical private bank activation')
+                    dep=from_proof(proof);require(dep.source not in self.dependencies or self.dependencies[dep.source]==dep,'changed historical dependency before private bank activation');entry['dependency']=dep
                 permit=BankPermit(loop,self.new_identity,proof['source_id'],proof['revision'],proof['raw_sha'],proof['fact_evidence'],entry['call'])
                 def supplier():
-                    return permit if source_proof(core,bridge,binding)==proof else None
+                    if source_proof(core,bridge,binding)!=proof:return None
+                    if self.strict_dependencies:
+                        from native_private_dependencies import requalify,pin as dependency_pin
+                        if dependency_pin(self.dependencies)!=self.dependency_pin or self.bank.commits!=self.dependency_commits or not all(requalify(bridge,d)for d in self.dependencies.values()):return None
+                    return permit
                 packed=self.packed_reads and not entry['writing']
                 if not packed:entry['stack'].enter_context(self.bank.scope(self.new_identity,permit,supplier,writing=entry['writing']))
                 else:entry['stack'].enter_context(patch.object(loop,'predict',predict))
@@ -79,9 +102,13 @@ class NativeSourceSynapticBank:
             return old_learn(owner,*args,**kwargs)
         def predict(out,token_ids,mode=None):
             require(entry is not None and entry.get('packed',False)and not entry['writing']and tuple(token_ids)==self.bank.token_order and mode in (None,'normal'),'exact ordered no-credit packed native route')
-            from guarded_packed_bank_read import read
-            z=read(self.bank,self.new_identity,entry['permit'],entry['supplier'],out,native_predict=lambda o,ids:old_predict(o,ids,mode))
-            self.packed_trace.append(dict(source=entry['sid'],scores_sha=t_sha(z),no_work_materialized=True))
+            if self.native_tiles is None:
+                from guarded_packed_bank_read import read
+                z=read(self.bank,self.new_identity,entry['permit'],entry['supplier'],out,native_predict=lambda o,ids:old_predict(o,ids,mode))
+            else:
+                from guarded_preassembled_native_read import read
+                z=read(self.native_tiles,entry['permit'],entry['supplier'],out,native_predict=lambda o,ids:old_predict(o,ids,mode))
+            self.packed_trace.append(dict(source=entry['sid'],scores_sha=t_sha(z),no_work_materialized=True,preassembled_dense_call_eliminated=self.native_tiles is not None))
             return z
         with ExitStack()as stack:
             stack.enter_context(patch.object(bridge,'scope',scope));stack.enter_context(patch.object(SourceScope,'bind_selected',bind));stack.enter_context(patch.object(core,'_prepare_language_sequence',prepare));stack.enter_context(patch.object(SpikingLanguageLoop,'learn',learn))

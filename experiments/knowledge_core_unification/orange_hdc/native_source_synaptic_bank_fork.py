@@ -17,7 +17,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 
 MODES=('source_synaptic_bank',)
-def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,cold_archive_sha=None,packed_probe=False):
+def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,cold_archive_sha=None,packed_probe=False,preassembled_probe=False):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets)
  pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
  panel={q.source_id:q for q in rp.source_panel()};truth=rp.teacher_inventory(rp.source_panel(),rp.observed_facts());require(all(panel[s].cue.literal==ANCHOR for s in A+AH),'exact common A literal anchor');other={panel[s].cue.literal for s in B+BH};require(len(other)==1 and ANCHOR not in other,'new observed B source identity');other=next(iter(other))
@@ -121,6 +121,22 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,col
        require(receipt_equal(arm['packed_native_read'],final)and pin(core)==native_owner and digest(bank.bank)==bd,'exact actual packed read same-owner whole behavior')
        arm['packed_native_read_exact']=True;save()
       finally:bank.packed_reads=False
+     if preassembled_probe:
+      from guarded_preassembled_native_read import prepare as prepare_tiles
+      t=time.perf_counter();bank.native_tiles=prepare_tiles(bank.bank,other);tile_prepare_s=time.perf_counter()-t
+      # Real same-owner timed strict repeat, then actual preassembled path; no teacher changes.
+      t=time.perf_counter();strict_map=NativeIdentityMAP(core,bridge,'identity_context')
+      with strict_map.scope(),bank.scope():strict_repeat=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH)
+      strict_s=time.perf_counter()-t
+      require(receipt_equal(strict_repeat,final)and pin(core)==native_owner and digest(bank.bank)==bd,'exact actual strict timing repeat')
+      before=len(bank.packed_trace);bank.packed_reads=True
+      try:
+       t=time.perf_counter();tile_map=NativeIdentityMAP(core,bridge,'identity_context')
+       with tile_map.scope(),bank.scope():tile_repeat=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH)
+       tiled_s=time.perf_counter()-t;trace=bank.packed_trace[before:]
+       require(receipt_equal(tile_repeat,final)and pin(core)==native_owner and digest(bank.bank)==bd and trace and all(z['preassembled_dense_call_eliminated']for z in trace),'exact actual native tiled no-credit full behavior')
+       arm['preassembled_native_read']=dict(status='complete',evaluations=tile_repeat,strict_repeat_exact=True,actual_repeat_exact=True,trace=trace,prepare_s=tile_prepare_s,strict_s=strict_s,tiled_s=tiled_s,logical_snapshot_bytes=bank.native_tiles.logical_bytes);save()
+      finally:bank.packed_reads=False;bank.native_tiles=None
      neg=tuple(q.source_id for q in panel.values()if q.split=='negative'and q.operation=='partner');old_truth=ex.teacher;ex.teacher={**truth,**{sid:{'response':'unknown'}for sid in neg}}
      try:
       ns=NativeIdentityMAP(core,bridge,'identity_context')
@@ -136,4 +152,4 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,col
    finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()
   finally:core.close()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--waves',type=int,default=6);p.add_argument('--b-waves',type=int,default=3);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--reference',type=Path);p.add_argument('--cold-archive',type=Path);p.add_argument('--cold-archive-sha');p.add_argument('--packed-probe',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,a.waves,a.b_waves,tuple(a.shape),a.reference,a.cold_archive,a.cold_archive_sha,a.packed_probe)
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--waves',type=int,default=6);p.add_argument('--b-waves',type=int,default=3);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--reference',type=Path);p.add_argument('--cold-archive',type=Path);p.add_argument('--cold-archive-sha');p.add_argument('--packed-probe',action='store_true');p.add_argument('--preassembled-probe',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,a.waves,a.b_waves,tuple(a.shape),a.reference,a.cold_archive,a.cold_archive_sha,a.packed_probe,a.preassembled_probe)

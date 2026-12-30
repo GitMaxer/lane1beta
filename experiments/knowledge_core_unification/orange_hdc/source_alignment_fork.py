@@ -40,6 +40,32 @@ def select_score(reference,candidates,groups,W):
         best=min(scores)if scores else (None,0);choice[key]=best[1];detail.append(dict(key=key,members=members,candidates=[dict(dose=k,distance=d)for d,k in scores],chosen=best[1],distance=best[0]))
     require(t_sha(W)==p0,'exact frozen W after train selection')
     return choice,detail
+def winner_gap_shadow(reference,candidates,groups,W,score_choice,eos_col=50256):
+    require(set(reference)==set(groups)and set(candidates)=={0,1,2,3}and all(set(v)==set(reference)for v in candidates.values()),'fixed TRAIN shadow candidates only')
+    require(W.ndim==2 and W.dtype==torch.float32 and W.device.type=='cpu'and W.is_contiguous()and type(eos_col)is int and 0<=eos_col<W.shape[1],'exact shadow vocabulary')
+    pin0=t_sha(W);result=[]
+    for key in sorted(set(groups.values())):
+      members=[s for s,g in groups.items()if g==key];table=[];feasible=[]
+      for dose,rows in sorted(candidates.items()):
+        entries=[]
+        for sid in members:
+          z=rows[sid];r=reference[sid]
+          if not(z['eventful']and z['qualified']and r['eventful']):entries.append(dict(source=sid,status='not_qualified'));continue
+          u=torch.tensor(z['feature'],dtype=torch.float32);v=torch.tensor(r['feature'],dtype=torch.float32)
+          require(t_sha(u)==z['feature_sha']and t_sha(v)==r['feature_sha'],'actual source TRAIN feature bytes')
+          a=u@W;b=v@W;require(t_sha(a)==z['scores_sha']and t_sha(b)==r['scores_sha'],'actual source TRAIN score bytes')
+          win=int(b.argmax());current=int(a.argmax())
+          def rivals(scores):
+            t=scores.clone();t[win]=-torch.inf;ri=int(t.argmax());gap=float(scores[win]-t[ri])
+            content=t.clone();content[eos_col]=-torch.inf;ci=int(content.argmax())if bool(torch.isfinite(content).any())else None
+            return dict(rival=ri,gap=gap,rival_is_eos=ri==eos_col,content_rival=ci,content_gap=None if ci is None else float(scores[win]-content[ci]),eos_gap=None if win==eos_col else float(scores[win]-scores[eos_col]))
+          rr=rivals(b);yy=rivals(a);entries.append(dict(source=sid,status='observed',reference_winner=win,current_winner=current,reference=rr,candidate=yy,exact_winner_retained=current==win,strict_retained=current==win and yy['gap']>0,reference_tie=rr['gap']==0,candidate_tie=yy['gap']==0))
+        ok=len(entries)==len(members)and all(z.get('strict_retained',False)for z in entries)
+        if ok:feasible.append(dose)
+        table.append(dict(dose=dose,strict_all_retained=ok,entries=entries))
+      best=min(feasible)if feasible else None;result.append(dict(key=key,members=members,L2_selected=score_choice[key],shadow_lowest_strict_dose=best,disagreement=best!=score_choice[key],candidates=table))
+    require(t_sha(W)==pin0,'exact frozen W after label-free shadow')
+    return result
 def run(core,bridge,ex,arm,save,score_extension=False):
     base=arm['evaluations']['B3'];reference=arm['evaluations']['B1'];root=pin(core);out=dict(status='in_progress',owner=root,train_only=list(A),candidates={},results={},no_held_fit=True);arm['alignment_probe']=out;save()
     groups={s:bridge.declared[s].key+(bridge.declared[s].context.literal,bridge.declared[s].operation)for s in A}
@@ -72,7 +98,8 @@ def run(core,bridge,ex,arm,save,score_extension=False):
     if score_extension:
         W=core.spiking_language_loop.w_projector;wsha=t_sha(W);cross=arm['observed_score_crossover'];require(cross['B1_W_pins']==cross['B3_W_pins']=={'all':wsha},'exact original same frozen W')
         s_choice,s_detail=select_score({s:f(reference[s])for s in A},table,groups,W)
-        extra=dict(status='in_progress',choice=s_detail,projector_sha=wsha,results={},identical_choice=s_choice==choice);out['score_space']=extra;save()
+        shadow=winner_gap_shadow({s:f(reference[s])for s in A},table,groups,W,s_choice)
+        extra=dict(status='in_progress',choice=s_detail,projector_sha=wsha,results={},identical_choice=s_choice==choice,winner_gap_shadow=shadow,shadow_no_selection=True);out['score_space']=extra;save()
         if s_choice==choice:
             extra['results']=out['results'];extra['negative']=out.get('negative');extra['reused_exact_matching_observation']=True
         else:

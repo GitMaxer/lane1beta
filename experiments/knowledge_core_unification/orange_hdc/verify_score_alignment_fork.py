@@ -7,7 +7,7 @@ from fast_compact_tdr import E
 from cold_projector_only import prepare
 from audit_exact_credit_replay import replay
 from native_flat_scope import require,t_sha
-from source_alignment_fork import select_score
+from source_alignment_fork import select_score,winner_gap_shadow
 from verify_source_alignment_fork import run as verify_raw
 from receipt_serialization import equal
 def reconstruct(x,archive,manifest,assets):
@@ -29,6 +29,7 @@ def run(path,archive,manifest,assets):
       table[int(dose)]={sid:{**z['rows'][0],'qualified':r[sid]['qualified']}for sid,z in v['evaluations'].items()}
     reference={sid:a['evaluations']['B1'][sid]['rows'][0]for sid in x['A']};choice,detail=select_score(reference,table,groups,W)
     require(equal(detail,s['choice']),'independent reconstructed actual score decision')
+    shadow=winner_gap_shadow(reference,table,groups,W,choice);require(s['shadow_no_selection'] and equal(shadow,s['winner_gap_shadow']),'independent label-free winner-gap shadow')
     result={}
     for mode,z in s['results'].items():
       require(set(z['evaluations'])==set(x['A']+x['AH']+x['B']+x['BH']),'complete fixed actual panel')
@@ -41,5 +42,5 @@ def run(path,archive,manifest,assets):
     require(result['cue']['extra_prep']==result['sham']['extra_prep'],'matched score cue/sham physical dose')
     require(s['negative']['original_exact'] and equal(s['negative']['evaluations'],a['negative'])and all(z['dose']==0 and not z['qualified']for z in s['negative']['prep']),'unknown exact original')
     if s['identical_choice']:require(s['reused_exact_matching_observation']and equal(s['results'],p['results']),'no duplicate when same chosen doses')
-    return dict(status='complete',source_sha=hashlib.sha256(raw).hexdigest(),reconstructed=pins,choice=detail,raw=old,score=result,identical_choice=s['identical_choice'],no_held_fit=True)
+    return dict(status='complete',source_sha=hashlib.sha256(raw).hexdigest(),reconstructed=pins,choice=detail,raw=old,score=result,identical_choice=s['identical_choice'],no_held_fit=True,winner_gap_shadow=shadow,shadow_no_selection=True)
 if __name__=='__main__':Path(sys.argv[2]).write_text(json.dumps(run(Path(sys.argv[1]),*map(Path,sys.argv[3:])),indent=2)+'\n')
