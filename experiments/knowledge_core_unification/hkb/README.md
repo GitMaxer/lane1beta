@@ -1,4 +1,18 @@
-# ASTRA · Stream B · Hyperdimensional Knowledge Body 01
+# Stream B · Hyperdimensional Knowledge Body
+
+**[HKB-02 · Обучаемые связи 256D и 512D](SPATIAL.md)**
+
+[Пакет Stream A](query_v2.json) · [Свидетельство](event_v2.json) · [Сквозной пример](spatial_example.py) · [Измерения](spatial_results.json)
+
+Новая версия восстанавливает свойства целевой роли по одной или двум входным
+категориям. Каждый блок входа сохраняет порядковый уровень и три веса
+микрозоны. Канал прогноза имеет отдельную маску, а статус факта определяет
+Atlas. Метод `KnowledgeBody.spatial` требует пакета v2. Для чтения v1
+сохраняются прежние интерфейсы и добавлен режим `codec="certified"`
+для смесей вблизи границ.
+
+## ASTRA · HKB-01
+
 
 [Постановка №113](https://github.com/GitMaxer/lane1beta/discussions/113#discussioncomment-20917332) · [Координация №114](https://github.com/GitMaxer/lane1beta/issues/114) · [Протокол](PROTOCOL.md) · [Пакет Stream A](query.json) · [Живой пример](example.py)
 
