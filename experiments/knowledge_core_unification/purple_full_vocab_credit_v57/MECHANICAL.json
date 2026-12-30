@@ -1,0 +1,459 @@
+{
+  "scope": "detached synthetic W and teacher receipts only, exact pinned native _update_projector called; counterfactual projections not installed",
+  "native_source_sha": "42141f028a6162d6c3c6462a75073b1baee37d12156218cbfd930f5626614ba8",
+  "torch": "2.6.0+cpu",
+  "cases": [
+    {
+      "case": "other_beats_target",
+      "teacher_fixture": true,
+      "pre": {
+        "winner": 57,
+        "target_EOS": 0.17999997735023499,
+        "target_other": -0.25999999046325684,
+        "target_global": -0.25999999046325684
+      },
+      "held_pre": {
+        "winner": 57,
+        "target_EOS": -0.018000036478042603,
+        "target_other": -0.18199998140335083,
+        "target_global": -0.18199998140335083
+      },
+      "other_rival": 57,
+      "would_admit_without_sacrificing_EOS_increment": true,
+      "analytic_stock_margin_coefficients": [
+        1.029578447341919,
+        0.9835905432701111
+      ],
+      "analytic_candidate_margin_coefficients": [
+        1.1663762331008911,
+        0.9835905432701111
+      ],
+      "arms": {
+        "stock": {
+          "requested_norm": 0.07040428519248962,
+          "applied_norm": 0.07040435075759888,
+          "actual_delta_norm": 0.07040435075759888,
+          "old_anchor_max_score_drift": 0.013505816459655762,
+          "post": {
+            "winner": 57,
+            "target_EOS": 0.25745782256126404,
+            "target_other": -0.17892062664031982,
+            "target_global": -0.17892062664031982
+          },
+          "held": {
+            "winner": 57,
+            "target_EOS": 0.03732699155807495,
+            "target_other": -0.1240861713886261,
+            "target_global": -0.1240861713886261
+          },
+          "error_norm": 0.9161012768745422,
+          "error_sum": -5.736947059631348e-06,
+          "angle": 4.410340960904617e-07
+        },
+        "protected_stock": {
+          "requested_norm": 0.0704043298959732,
+          "applied_norm": 0.07040435075759888,
+          "actual_delta_norm": 0.07040435075759888,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 57,
+            "target_EOS": 0.2555910348892212,
+            "target_other": -0.18087470531463623,
+            "target_global": -0.18087470531463623
+          },
+          "held": {
+            "winner": 57,
+            "target_EOS": 0.034913718700408936,
+            "target_other": -0.12661230564117432,
+            "target_global": -0.12661230564117432
+          },
+          "error_norm": 0.9161012768745422,
+          "error_sum": -5.736947059631348e-06,
+          "angle": 4.410340960904617e-07
+        },
+        "candidate": {
+          "requested_norm": 0.07040437906980514,
+          "applied_norm": 0.07040457427501678,
+          "actual_delta_norm": 0.07040457427501678,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 57,
+            "target_EOS": 0.2555910050868988,
+            "target_other": -0.17036151885986328,
+            "target_global": -0.17036151885986328
+          },
+          "held": {
+            "winner": 57,
+            "target_EOS": 0.03491365909576416,
+            "target_other": -0.11925309896469116,
+            "target_global": -0.11925309896469116
+          },
+          "error_norm": 0.91610187292099,
+          "error_sum": -3.3527612686157227e-06,
+          "angle": 0.22712759244847558
+        },
+        "angle_sham": {
+          "requested_norm": 0.07040426731109618,
+          "applied_norm": 0.07040431350469589,
+          "actual_delta_norm": 0.07040431350469589,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 57,
+            "target_EOS": 0.2555910348892212,
+            "target_other": -0.1833803653717041,
+            "target_global": -0.1833803653717041
+          },
+          "held": {
+            "winner": 57,
+            "target_EOS": 0.034913718700408936,
+            "target_other": -0.12836629152297974,
+            "target_global": -0.12836629152297974
+          },
+          "error_norm": 0.9161004424095154,
+          "error_sum": -5.558133125305176e-06,
+          "angle": 0.2271276143431654
+        }
+      },
+      "relative_applied_norm_spread": 3.7038832146573875e-06
+    },
+    {
+      "case": "EOS_and_other_beat_target",
+      "teacher_fixture": true,
+      "pre": {
+        "winner": 50256,
+        "target_EOS": -0.37999993562698364,
+        "target_other": -0.24000000953674316,
+        "target_global": -0.37999993562698364
+      },
+      "held_pre": {
+        "winner": 50256,
+        "target_EOS": -0.4099999666213989,
+        "target_other": -0.1679999828338623,
+        "target_global": -0.4099999666213989
+      },
+      "other_rival": 57,
+      "would_admit_without_sacrificing_EOS_increment": true,
+      "analytic_stock_margin_coefficients": [
+        1.02527916431427,
+        1.0430828332901
+      ],
+      "analytic_candidate_margin_coefficients": [
+        1.1558717489242554,
+        1.0430828332901
+      ],
+      "arms": {
+        "stock": {
+          "requested_norm": 0.07128586918115616,
+          "applied_norm": 0.0712859034538269,
+          "actual_delta_norm": 0.0712859034538269,
+          "old_anchor_max_score_drift": 0.013602018356323242,
+          "post": {
+            "winner": 50256,
+            "target_EOS": -0.29785722494125366,
+            "target_other": -0.15925925970077515,
+            "target_global": -0.29785722494125366
+          },
+          "held": {
+            "winner": 50256,
+            "target_EOS": -0.351326584815979,
+            "target_other": -0.11032801866531372,
+            "target_global": -0.351326584815979
+          },
+          "error_norm": 0.9275723099708557,
+          "error_sum": 1.7255544662475586e-05,
+          "angle": 7.384724434235185e-07
+        },
+        "protected_stock": {
+          "requested_norm": 0.07128590941429137,
+          "applied_norm": 0.07128595560789108,
+          "actual_delta_norm": 0.07128595560789108,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 50256,
+            "target_EOS": -0.29983681440353394,
+            "target_other": -0.16120505332946777,
+            "target_global": -0.29983681440353394
+          },
+          "held": {
+            "winner": 50256,
+            "target_EOS": -0.3538857698440552,
+            "target_other": -0.1128435730934143,
+            "target_global": -0.3538857698440552
+          },
+          "error_norm": 0.9275723099708557,
+          "error_sum": 1.7255544662475586e-05,
+          "angle": 7.384724434235185e-07
+        },
+        "candidate": {
+          "requested_norm": 0.07128595411777496,
+          "applied_norm": 0.07128611952066422,
+          "actual_delta_norm": 0.07128611952066422,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 50256,
+            "target_EOS": -0.2998368740081787,
+            "target_other": -0.1511688232421875,
+            "target_global": -0.2998368740081787
+          },
+          "held": {
+            "winner": 50256,
+            "target_EOS": -0.35388582944869995,
+            "target_other": -0.10581821203231812,
+            "target_global": -0.35388582944869995
+          },
+          "error_norm": 0.927573025226593,
+          "error_sum": 1.0304152965545654e-05,
+          "angle": 0.21155159599589174
+        },
+        "angle_sham": {
+          "requested_norm": 0.07128585129976273,
+          "applied_norm": 0.07128588855266571,
+          "actual_delta_norm": 0.07128588855266571,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 50256,
+            "target_EOS": -0.29983675479888916,
+            "target_other": -0.1635521650314331,
+            "target_global": -0.29983675479888916
+          },
+          "held": {
+            "winner": 50256,
+            "target_EOS": -0.3538857102394104,
+            "target_other": -0.11448651552200317,
+            "target_global": -0.3538857102394104
+          },
+          "error_norm": 0.9275715947151184,
+          "error_sum": 1.6614794731140137e-05,
+          "angle": 0.2115516087978112
+        }
+      },
+      "relative_applied_norm_spread": 3.240013624779875e-06
+    },
+    {
+      "case": "third_competitor_after_first_rival",
+      "teacher_fixture": true,
+      "pre": {
+        "winner": 57,
+        "target_EOS": -0.019999980926513672,
+        "target_other": -0.2200000286102295,
+        "target_global": -0.2200000286102295
+      },
+      "held_pre": {
+        "winner": 50256,
+        "target_EOS": -0.15800005197525024,
+        "target_other": -0.15400004386901855,
+        "target_global": -0.15800005197525024
+      },
+      "other_rival": 57,
+      "would_admit_without_sacrificing_EOS_increment": true,
+      "analytic_stock_margin_coefficients": [
+        1.0229941606521606,
+        1.0018876791000366
+      ],
+      "analytic_candidate_margin_coefficients": [
+        1.1666276454925537,
+        1.0018876791000366
+      ],
+      "arms": {
+        "stock": {
+          "requested_norm": 0.07117786556482315,
+          "applied_norm": 0.0711778774857521,
+          "actual_delta_norm": 0.0711778774857521,
+          "old_anchor_max_score_drift": 0.013598322868347168,
+          "post": {
+            "winner": 57,
+            "target_EOS": 0.05889862775802612,
+            "target_other": -0.1394391655921936,
+            "target_global": -0.1394391655921936
+          },
+          "held": {
+            "winner": 50256,
+            "target_EOS": -0.1016438901424408,
+            "target_other": -0.09645658731460571,
+            "target_global": -0.1016438901424408
+          },
+          "error_norm": 0.9261668920516968,
+          "error_sum": -1.4215707778930664e-05,
+          "angle": 1.591008641128439e-07
+        },
+        "protected_stock": {
+          "requested_norm": 0.07117789685726165,
+          "applied_norm": 0.0711778923869133,
+          "actual_delta_norm": 0.0711778923869133,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 57,
+            "target_EOS": 0.05699717998504639,
+            "target_other": -0.14138078689575195,
+            "target_global": -0.14138078689575195
+          },
+          "held": {
+            "winner": 50256,
+            "target_EOS": -0.10410204529762268,
+            "target_other": -0.09896659851074219,
+            "target_global": -0.10410204529762268
+          },
+          "error_norm": 0.9261668920516968,
+          "error_sum": -1.4215707778930664e-05,
+          "angle": 1.591008641128439e-07
+        },
+        "candidate": {
+          "requested_norm": 0.07117794156074524,
+          "applied_norm": 0.07117807865142822,
+          "actual_delta_norm": 0.07117807865142822,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 99,
+            "target_EOS": 0.05699717998504639,
+            "target_other": -0.1303422451019287,
+            "target_global": -0.1387418508529663
+          },
+          "held": {
+            "winner": 50256,
+            "target_EOS": -0.10410201549530029,
+            "target_other": -0.0912395715713501,
+            "target_global": -0.10410201549530029
+          },
+          "error_norm": 0.9261674880981445,
+          "error_sum": -8.58306884765625e-06,
+          "angle": 0.22476897110964186
+        },
+        "angle_sham": {
+          "requested_norm": 0.07117784768342972,
+          "applied_norm": 0.07117786258459091,
+          "actual_delta_norm": 0.07117786258459091,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 57,
+            "target_EOS": 0.05699723958969116,
+            "target_other": -0.1438131332397461,
+            "target_global": -0.1438131332397461
+          },
+          "held": {
+            "winner": 50256,
+            "target_EOS": -0.1041019856929779,
+            "target_other": -0.10066920518875122,
+            "target_global": -0.1041019856929779
+          },
+          "error_norm": 0.9261661171913147,
+          "error_sum": -1.3634562492370605e-05,
+          "angle": 0.22476895984910528
+        }
+      },
+      "relative_applied_norm_spread": 3.0355811986568075e-06
+    },
+    {
+      "case": "already_correct_no_admission",
+      "teacher_fixture": true,
+      "pre": {
+        "winner": 41,
+        "target_EOS": 0.18999996781349182,
+        "target_other": 0.18000000715255737,
+        "target_global": 0.18000000715255737
+      },
+      "held_pre": {
+        "winner": 50256,
+        "target_EOS": -0.01100003719329834,
+        "target_other": 0.12599998712539673,
+        "target_global": -0.01100003719329834
+      },
+      "other_rival": 57,
+      "would_admit_without_sacrificing_EOS_increment": false,
+      "analytic_stock_margin_coefficients": [
+        0.9828495979309082,
+        0.9819843173027039
+      ],
+      "analytic_candidate_margin_coefficients": [
+        1.131263017654419,
+        0.9819843173027039
+      ],
+      "arms": {
+        "stock": {
+          "requested_norm": 0.06974278986454009,
+          "applied_norm": 0.06974280625581741,
+          "actual_delta_norm": 0.06974280625581741,
+          "old_anchor_max_score_drift": 0.01343834400177002,
+          "post": {
+            "winner": 41,
+            "target_EOS": 0.26733124256134033,
+            "target_other": 0.25739941000938416,
+            "target_global": 0.25739941000938416
+          },
+          "held": {
+            "winner": 41,
+            "target_EOS": 0.04423663020133972,
+            "target_other": 0.1812852919101715,
+            "target_global": 0.04423663020133972
+          },
+          "error_norm": 0.9074937701225281,
+          "error_sum": 1.0207295417785645e-05,
+          "angle": 7.705499812274108e-07
+        },
+        "protected_stock": {
+          "requested_norm": 0.06974283009767532,
+          "applied_norm": 0.06974279135465622,
+          "actual_delta_norm": 0.06974279135465622,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 41,
+            "target_EOS": 0.2654675245285034,
+            "target_other": 0.2555340528488159,
+            "target_global": 0.2555340528488159
+          },
+          "held": {
+            "winner": 41,
+            "target_EOS": 0.041827261447906494,
+            "target_other": 0.17887383699417114,
+            "target_global": 0.041827261447906494
+          },
+          "error_norm": 0.9074937701225281,
+          "error_sum": 1.0207295417785645e-05,
+          "angle": 7.705499812274108e-07
+        },
+        "candidate": {
+          "requested_norm": 0.06974288821220398,
+          "applied_norm": 0.0697430893778801,
+          "actual_delta_norm": 0.0697430893778801,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 41,
+            "target_EOS": 0.2654675841331482,
+            "target_other": 0.26693999767303467,
+            "target_global": 0.2654675841331482
+          },
+          "held": {
+            "winner": 41,
+            "target_EOS": 0.04182729125022888,
+            "target_other": 0.18685799837112427,
+            "target_global": 0.04182729125022888
+          },
+          "error_norm": 0.9074946641921997,
+          "error_sum": 5.923211574554443e-06,
+          "angle": 0.22467291280800714
+        },
+        "angle_sham": {
+          "requested_norm": 0.06974276304244995,
+          "applied_norm": 0.06974290311336517,
+          "actual_delta_norm": 0.06974290311336517,
+          "old_anchor_max_score_drift": 0.0,
+          "post": {
+            "winner": 41,
+            "target_EOS": 0.2654675841331482,
+            "target_other": 0.2532424330711365,
+            "target_global": 0.2532424330711365
+          },
+          "held": {
+            "winner": 41,
+            "target_EOS": 0.04182729125022888,
+            "target_other": 0.17726969718933105,
+            "target_global": 0.04182729125022888
+          },
+          "error_norm": 0.9074928760528564,
+          "error_sum": 1.0356307029724121e-05,
+          "angle": 0.22467292246507295
+        }
+      },
+      "relative_applied_norm_spread": 4.273157764236853e-06
+    }
+  ]
+}
