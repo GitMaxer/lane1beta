@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "audit_v7.py", line 347, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "audit_v7.py", line 339, in main
+    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('--out',type=Path,required=True);args=p.parse_args();d=load(args.input);r=summarize(d);raw=json.dumps(r,separators=(',',':'),allow_nan=False).encode()
+                                                                                                                                        ^^^^^^^^^^^^^^^^
+  File "audit_v7.py", line 312, in load
+    if st in dispatch:getattr(active,dispatch[st])(r)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "audit_v7.py", line 190, in panel
+    z=free_panel(r,p,self.inv,self.gmode,self.transport);req(z['sidecar_after']==side_digest(self.rows),'exact reconstructed sidecar read rollback')
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "audit_v7.py", line 160, in free_panel
+    if expected:req(pos<len(expected)and rk['target']==expected[pos],'actual target position witness; free prefix not forced')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "audit_v7.py", line 14, in req
+    if not c:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: actual target position witness; free prefix not forced
