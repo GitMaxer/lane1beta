@@ -18,7 +18,7 @@ Exact original byte archive521,180,434B PASS.
 | Stock |11|11|36|275|
 | Source-calibrated inverse |13|13|36|279|
 | Equal-norm wrong source |12|12|36|279|
-| Equal-norm opposite |10|10|36|273|
+| Equal-norm opposite |10|10|36|275|
 | Stock repeat |11|11|36|275|
 
 Two unique new complete answers from correct source
