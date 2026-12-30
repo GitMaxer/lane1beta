@@ -17,3 +17,6 @@
 2. Actual native DHT/knowledge-source windows: check physiological resident source addresses and collision taxonomy/role provenance, qualify no-write exact candidate lookup; compare same scope and throughput/RSS.
 3. Evaluate robust scientific extensions (HDC graph/factor source routing, fractional time encoding, compaction, local plasticity) only when they address a demonstrated barrier. Use real measurements independent seeds, preserve negative results.
 4. Split integration bundles for peer review; keep shared/main untouched. No hardware/energy/full-scale capability claims without dedicated metrology. User-authorized cutoff 11:14:08 UTC, stop admitting heavy native workloads sufficiently before then.
+
+### 02:07 UTC update
+HDC06 seed8921 completed source-bound causal acquisition: A6 6/6 vs control 3/6; B3 A3/6 B6/6, swap 9→0/12 and exact repeat. Unknown/ambiguous source gate denied correctly; 0/5 native explicit refusal. Repeat seed8923 running. HDC22 now prioritized for within-context cross-identity interference; frozen common A and factorized source identity demonstrated offline free-direction energy .6771→.9741 (HDC23), actual B retention still unproven. Native queues are sequential and time-bounded. HDC21 active32 memory −44–47% at same receipt, CPU gain modest. Keep negative HDC15/HDC19.
