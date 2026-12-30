@@ -35,6 +35,19 @@ def audit(core,bridge,lessons):
     except (ValueError,RuntimeError,TypeError,KeyError,AttributeError,OSError)as e:
         phase_probe=dict(status='refused_or_failed',reason=str(e))
     baseline=[candidate(core,bridge,z)for z in w]
+    address_geometry=None
+    try:
+        from source_bound_sbc import audit as address_audit
+        d=core.life.hippo.episodic.vsa_dht;rows=[]
+        for original,current in zip(w,baseline):
+            if current['status']!='current_candidate':continue
+            eid=original['episode_id'];q=bridge.declared[original['source_id']]
+            codes=tuple(tuple(c)for c in d.episode_slot_codes[eid])
+            require(data_sha256(d.episode_slot_codes[eid])==original['original_slots_sha']and data_sha256(d.episodes_vsa[eid])==original['bound_slots_sha'],'exact current historical native code SHA')
+            rows.append(dict(episode_id=eid,source=q.source_id,key=q.key+(q.context.literal,q.operation),codes=codes,salience=d.episodes_vsa[eid][1]))
+        address_geometry=dict(status='complete',rows=rows,geometry=(d.n_shards,d.n_blocks,d.block_len),results=address_audit(rows,d.n_blocks,d.block_len),no_retention_authority=True)
+    except (ValueError,RuntimeError,TypeError,KeyError,AttributeError)as e:
+        address_geometry=dict(status='refused_or_failed',reason=str(e),no_retention_authority=True)
     first=w[0]['source_id'];cue,ctx=bridge.query[first];bridge.query_registry.revoke(cue.occurrence_id)
     source_revoked=[candidate(core,bridge,z)for z in w]
     # Choose the last historical source slot, not the first revoked query.
@@ -47,4 +60,4 @@ def audit(core,bridge,lessons):
     require(pin(core)==before,'post-behavior registry-only lifecycle audit altered physical owner')
     require(next(z for z in source_revoked if z['source']==first)['status']=='stale_source','revoked actual source must refuse')
     require(next(z for z in fact_revoked if z['source']==last)['status'] in ('fact_INSUFFICIENT','fact_UNKNOWN','stale_fact'),'revoked independent factual evidence must refuse')
-    return dict(status='complete',baseline=baseline,source_revoked=source_revoked,fact_revoked=fact_revoked,query_revoked=first,fact_revoked_source=f.source_id,fact_target=last,owner_exact=True,retention_permission=False,phase_probe=phase_probe)
+    return dict(status='complete',baseline=baseline,source_revoked=source_revoked,fact_revoked=fact_revoked,query_revoked=first,fact_revoked_source=f.source_id,fact_target=last,owner_exact=True,retention_permission=False,phase_probe=phase_probe,address_geometry=address_geometry)
