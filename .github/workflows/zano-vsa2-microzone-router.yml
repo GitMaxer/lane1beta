@@ -27,6 +27,7 @@ jobs:
         run: |
           set -o pipefail
           python -m unittest -v "${MOD}.test_projector" 2>&1 | tee vsa2-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_projector.py -v 2>&1 | tee vsa2-discovery.log
           python -m "${MOD}.benchmark" --seeds 2027 2028 2029 --out vsa2-synthetic.json | tee vsa2-synthetic.log
       - uses: actions/checkout@v4
         with:
@@ -61,6 +62,7 @@ jobs:
           name: vsa2-typing-contracts-and-synthetic
           path: |
             vsa2-contract.log
+            vsa2-discovery.log
             vsa2-synthetic.json
             vsa2-synthetic.log
             vsa2-bridges.log
