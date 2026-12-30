@@ -105,5 +105,5 @@ class GuardedPopulationGain:
         self.emit(dict(stage="population_gain",source=s["sid"]if s else None,training=bool(self.writer.writer_active),onset=s["onset"]if s else False,authorized=active,gain=self.gain if active else 1.,kind=kind,before=tensor(v),after=tensor(out),target_input=False,execution_permitted=False))
         return out
     def close(self):
-        require(self._local(),"foreign/expired close")
+        require(not self.closed and os.getpid()==self.pid and threading.current_thread() is self.thread and task() is self.task,"foreign/expired close")
         self.closed=True;self.stamp=None
