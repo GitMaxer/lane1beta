@@ -1,0 +1,289 @@
+"""HKB-04. Frozen, validated relation operators acting on a recovered dense state."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from hashlib import sha256
+
+import numpy as np
+
+from .body import _id
+from .contract import LABELS, Query, decode, encode, integer, name, require
+from .joint import Facts, factual
+from .lattice import Field
+from .relation_learning import Pair, learn
+from .relations import MAX_DEPTH, _facts
+from .superposition import Memory, address, basis
+
+
+def _atoms(field):
+    require(
+        field and all(max(w) == 1.0 and sum(w) == 1.0 for _, w in field),
+        "this calibration requires witnessed vertices",
+    )
+    return tuple(3 * i + w.index(1.0) for i, w in field)
+
+
+@dataclass(frozen=True)
+class Law:
+    name: str
+    source: tuple
+    destination: tuple
+    train: int
+    validation: int
+
+    def transform(self, z, h, inverse=False):
+        a, b = (
+            (self.destination, self.source)
+            if inverse
+            else (self.source, self.destination)
+        )
+        # Factored orthogonal transform on the admitted subspace. This
+        # applies directly to the dense state, with no intermediate decisions.
+        x = h[:, a].T @ z
+        if np.max(np.abs(h[:, a] @ x - z)) > 1e-10:
+            return None
+        return h[:, b] @ x
+
+
+@dataclass(frozen=True)
+class Program:
+    calibration: object
+    epoch: int
+    location: tuple
+    laws: tuple
+    groups: tuple
+    proof: str
+    digest: str
+
+    def current(self):
+        self.calibration._atlas._check(self.calibration._owner)
+        return self.epoch == self.calibration._atlas.epoch
+
+    def packed(self):
+        return encode(
+            [
+                "hkb.laws.v1",
+                self.location,
+                [asdict(law) for law in self.laws],
+                self.groups,
+                self.proof,
+            ]
+        )
+
+
+def freeze(calibration, location, operators):
+    """Fit on Atlas-qualified single events. Require an audited bijection on whole facets."""
+    scope, context, time = location
+    location = (name(scope), name(context), integer(time))
+    require(
+        type(operators) is tuple
+        and 1 <= len(operators) <= 32
+        and len(set(operators)) == len(operators)
+        and all(name(op) in calibration.roles for op in operators),
+        "declared training relations",
+    )
+    epoch = calibration._atlas.epoch
+    facts, receipts = _facts(calibration, location, operators)
+    groups = {}
+    owners = {}
+    rows = {op: {"fit": [], "validate": []} for op in operators}
+    for r, gs in facts:
+        entries = calibration._members_of(
+            calibration._atlas.event(calibration._owner, _id(r.scope, r.event))
+        )
+        require(
+            r.partition in ("fit", "validate")
+            and all((v.before, v.after) == (r.before, r.after) for _, v in entries),
+            "disputed calibration",
+        )
+        for group in gs:
+            require(
+                groups.setdefault(group, r.partition) == r.partition, "group overlap"
+            )
+        for subject in (r.left, r.right):
+            require(
+                owners.setdefault(subject, r.partition) == r.partition, "entity overlap"
+            )
+        rows[r.predicate][r.partition].append(
+            Pair(_atoms(r.before), _atoms(r.after), gs)
+        )
+    laws = []
+    for op, parts in sorted(rows.items()):
+        fit = learn(192, parts["fit"], parts["validate"])
+        require(fit.kernel is not None, fit.status)
+        table = fit.kernel.dense()
+        src = np.flatnonzero(fit.kernel.covered())
+        dst = table[src].argmax(axis=1)
+        require(
+            len(src) > 0
+            and np.all(table[src, dst] == 1.0)
+            and np.all(np.count_nonzero(table[src], axis=1) == 1)
+            and len(set(dst)) == len(dst),
+            "noninvertible law",
+        )
+        # A facet can move across HMCE categories, but all three poles must
+        # travel together. No feature or orientation is supplied at inference.
+        require(
+            len(src) % 3 == 0
+            and np.all(src.reshape(-1, 3) % 3 == np.arange(3))
+            and all(len(set(row // 3)) == 1 for row in dst.reshape(-1, 3)),
+            "incomplete or split triad",
+        )
+        laws.append(
+            Law(
+                op,
+                tuple(map(int, src)),
+                tuple(map(int, dst)),
+                fit.train,
+                fit.validation,
+            )
+        )
+    proof = sha256(encode([calibration._owner.namespace, receipts])).hexdigest()
+    result = Program(
+        calibration, epoch, location, tuple(laws), tuple(sorted(groups)), proof, ""
+    )
+    require(result.current(), "concurrent calibration change")
+    return Program(
+        calibration,
+        epoch,
+        location,
+        result.laws,
+        result.groups,
+        proof,
+        sha256(result.packed()).hexdigest(),
+    )
+
+
+def signal(field, width):
+    h = basis(width)
+    return sum(h[:, 3 * i : 3 * i + 3] @ p for i, _, p in field.rows)
+
+
+def condition(field, query):
+    """Condition the inferred start only. A missing cue never creates evidence.
+
+    Optional single-interpretation v2 likelihoods, with neutral gain at zero
+    salience. A queried ordinal must match the witnessed state. An incompatible
+    likelihood at unit gain abstains. No independence across parse branches.
+    """
+    observed = {i: (level, p) for i, level, p in field.rows}
+    if any(i not in observed or observed[i][0] != level for i, level in query.levels):
+        return None
+    hints = dict(query.micro)
+    result = []
+    for i, level, p in field.rows:
+        if i in hints:
+            gain = abs(query.cue64[i])
+            w = np.asarray(p) * (1.0 - gain + 3.0 * gain * np.asarray(hints[i]))
+            if w.sum() < 1e-10:
+                return None
+            p = tuple(map(float, w / w.sum()))
+        result.append((i, level, p))
+    return Field(tuple(result))
+
+
+def components(z):
+    """Decode only for reporting. The next step always consumes z."""
+    scores = (basis(len(z))[:, :192].T @ z).reshape(64, 3)
+    result = []
+    for i, p in enumerate(scores):
+        if max(abs(p)) < 1e-10:
+            continue
+        require(min(p) >= -1e-8 and abs(p.sum() - 1.0) < 1e-8, "trajectory off simplex")
+        p = np.maximum(p, 0.0)
+        result.append((LABELS[i], tuple(map(float, p / p.sum()))))
+    return tuple(result)
+
+
+@dataclass(frozen=True)
+class Trajectory:
+    status: str
+    query: Query
+    facts: Facts
+    memory: str
+    theta: str
+    path: tuple
+    inverse: bool
+    recovered: Field | None = None
+    inferred: tuple = ()
+    failed_step: int | None = None
+    execution_permitted: bool = False
+
+    @property
+    def inferred_mask(self):
+        return sum(1 << LABELS.index(k) for k, _ in self.inferred)
+
+    def wire(self):
+        data = asdict(self)
+        for k, v in vars(self.facts).items():
+            if k.endswith("_mask"):
+                data["facts"][k] = hex(v)
+        data["facts"]["unknown_micro_mask"] = hex(self.facts.unknown_mask)
+        data["query"] = decode(self.query.wire())
+        data["version"] = "hkb.trajectory.v1"
+        data["inferred_mask"] = hex(self.inferred_mask)
+        return encode(data)
+
+
+def travel(memory, program, packet, path, *, inverse=False):
+    """Addressed, exact factual lane plus a trajectory derived exclusively from M."""
+    require(
+        type(memory) is Memory and type(program) is Program, "typed memory and program"
+    )
+    require(
+        type(path) is tuple
+        and 1 <= len(path) <= MAX_DEPTH
+        and all(name(p) for p in path)
+        and type(inverse) is bool,
+        "ordered relation program",
+    )
+    q = Query.parse(packet)
+    require(q.levels is not None and len(q.orientations) == 1, "one v2 orientation")
+    facts = factual(memory.owner, q)
+
+    def finish(status, **kwargs):
+        return Trajectory(
+            status, q, facts, memory.generation, program.digest, path, inverse, **kwargs
+        )
+
+    if not memory.current() or not program.current():
+        return finish("stale")
+    if facts.evidence.status != "observed":
+        return finish(facts.evidence.status)
+    if address(q)[:3] != program.location:
+        return finish("wrong_context")
+    if set(facts.evidence.groups).intersection(program.groups):
+        return finish("group_overlap")
+    if facts.conflict_mask or facts.insufficient_mask:
+        return finish("disputed_field")
+    if facts.micro_mask != facts.paired.mask or not facts.paired.rows:
+        return finish("incomplete_field")
+    status, field = memory.recover(address(q))
+    if field is None:
+        return finish(status)
+    start = condition(field, q)
+    if start is None:
+        return finish("incompatible_cue")
+    z = signal(start, memory.width)
+    laws = {law.name: law for law in program.laws}
+    for step, op in enumerate(reversed(path) if inverse else path, 1):
+        if op not in laws:
+            return finish("unknown_relation", failed_step=step)
+        z = laws[op].transform(z, basis(memory.width), inverse)
+        if z is None:
+            return finish("unsupported", failed_step=step)
+    return finish("inferred", recovered=field, inferred=components(z))
+
+
+def trajectory_current(memory, program, prior):
+    if (
+        type(prior) is not Trajectory
+        or prior.status != "inferred"
+        or not memory.current()
+        or not program.current()
+    ):
+        return False
+    return prior == travel(
+        memory, program, prior.query.wire(), prior.path, inverse=prior.inverse
+    )
