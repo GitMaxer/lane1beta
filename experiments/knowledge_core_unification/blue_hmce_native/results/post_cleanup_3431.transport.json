@@ -1,0 +1,186 @@
+{
+  "counts": {
+    "AB/adaptive/negative:passthrough": 3,
+    "AB/adaptive/post-first:pre_exact": 8,
+    "AB/adaptive/pre-first:pre_exact": 16,
+    "AB/adaptive/train:pre_exact": 8,
+    "AB/post_adaptive/negative:passthrough": 3,
+    "AB/post_adaptive/post-first:post_exact": 8,
+    "AB/post_adaptive/pre-first:post_exact": 8,
+    "AB/post_adaptive/train:post_exact": 4,
+    "AB/post_sham/negative:passthrough": 3,
+    "AB/post_sham/post-first:post_exact": 8,
+    "AB/post_sham/pre-first:post_exact": 8,
+    "AB/post_sham/train:post_exact": 4,
+    "AB/post_uniform/negative:passthrough": 3,
+    "AB/post_uniform/post-first:post_exact": 8,
+    "AB/post_uniform/pre-first:post_exact": 8,
+    "AB/post_uniform/train:post_exact": 4,
+    "AB/sham/negative:passthrough": 3,
+    "AB/sham/post-first:pre_exact": 8,
+    "AB/sham/pre-first:pre_exact": 16,
+    "AB/sham/train:pre_exact": 8,
+    "AB/stock/negative:passthrough": 3,
+    "AB/stock/post-first:passthrough": 8,
+    "AB/stock/pre-first:passthrough": 8,
+    "AB/stock/train:passthrough": 4
+  },
+  "paired_post": {
+    "AB/post_adaptive": {
+      "orientation_pairs": 4,
+      "records": [
+        {
+          "keys": [
+            "A-train-0-0-sender-0",
+            "A-train-0-1-sender-0"
+          ],
+          "same_actual_delivered": false,
+          "same_stock_base": true,
+          "same_stock_row": true
+        },
+        {
+          "keys": [
+            "A-train-1-0-sender-0",
+            "A-train-1-1-sender-0"
+          ],
+          "same_actual_delivered": false,
+          "same_stock_base": true,
+          "same_stock_row": true
+        },
+        {
+          "keys": [
+            "A-heldout-0-0-sender-2",
+            "A-heldout-0-1-sender-2"
+          ],
+          "same_actual_delivered": false,
+          "same_stock_base": true,
+          "same_stock_row": true
+        },
+        {
+          "keys": [
+            "A-heldout-1-0-sender-2",
+            "A-heldout-1-1-sender-2"
+          ],
+          "same_actual_delivered": false,
+          "same_stock_base": true,
+          "same_stock_row": true
+        }
+      ],
+      "same_stock_base": 4,
+      "separated_same_base": 4
+    },
+    "AB/post_sham": {
+      "orientation_pairs": 4,
+      "records": [
+        {
+          "keys": [
+            "A-train-0-0-sender-0",
+            "A-train-0-1-sender-0"
+          ],
+          "same_actual_delivered": false,
+          "same_stock_base": true,
+          "same_stock_row": true
+        },
+        {
+          "keys": [
+            "A-train-1-0-sender-0",
+            "A-train-1-1-sender-0"
+          ],
+          "same_actual_delivered": false,
+          "same_stock_base": true,
+          "same_stock_row": true
+        },
+        {
+          "keys": [
+            "A-heldout-0-0-sender-2",
+            "A-heldout-0-1-sender-2"
+          ],
+          "same_actual_delivered": false,
+          "same_stock_base": true,
+          "same_stock_row": true
+        },
+        {
+          "keys": [
+            "A-heldout-1-0-sender-2",
+            "A-heldout-1-1-sender-2"
+          ],
+          "same_actual_delivered": false,
+          "same_stock_base": true,
+          "same_stock_row": true
+        }
+      ],
+      "same_stock_base": 4,
+      "separated_same_base": 4
+    },
+    "AB/post_uniform": {
+      "orientation_pairs": 4,
+      "records": [
+        {
+          "keys": [
+            "A-train-0-0-sender-0",
+            "A-train-0-1-sender-0"
+          ],
+          "same_actual_delivered": true,
+          "same_stock_base": true,
+          "same_stock_row": true
+        },
+        {
+          "keys": [
+            "A-train-1-0-sender-0",
+            "A-train-1-1-sender-0"
+          ],
+          "same_actual_delivered": true,
+          "same_stock_base": true,
+          "same_stock_row": true
+        },
+        {
+          "keys": [
+            "A-heldout-0-0-sender-2",
+            "A-heldout-0-1-sender-2"
+          ],
+          "same_actual_delivered": true,
+          "same_stock_base": true,
+          "same_stock_row": true
+        },
+        {
+          "keys": [
+            "A-heldout-1-0-sender-2",
+            "A-heldout-1-1-sender-2"
+          ],
+          "same_actual_delivered": true,
+          "same_stock_base": true,
+          "same_stock_row": true
+        }
+      ],
+      "same_stock_base": 4,
+      "separated_same_base": 0
+    }
+  },
+  "restored_arms": [
+    [
+      "AB",
+      "adaptive"
+    ],
+    [
+      "AB",
+      "post_adaptive"
+    ],
+    [
+      "AB",
+      "post_sham"
+    ],
+    [
+      "AB",
+      "post_uniform"
+    ],
+    [
+      "AB",
+      "sham"
+    ],
+    [
+      "AB",
+      "stock"
+    ]
+  ],
+  "scope": "exact deterministic source transport reconstruction and same-stock-base post-cue contrasts"
+}
