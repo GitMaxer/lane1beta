@@ -48,7 +48,12 @@ class VersionedBundle:
         self.directory={};self.tombstones={};self.epoch=0
     def _pointer(self,v):require(type(v)is int and 0<=v<self.vocab,'pointer domain')
     def _rev(self,v):require(type(v)is int and v>=0,'revision domain')
-    def _binding(self,k,p):return code(self.seed,k,self.d)*self.book[p]
+    def _query_code(self,k):return code(self.seed,k,self.d)
+    def _binding_code(self,kc,p):return kc*self.book[p]
+    def _binding(self,k,p):return self._binding_code(self._query_code(k),p)
+    def _score_code(self,q,kc):
+        require(self.d*int(np.abs(q.astype(np.int64)).max())<2**23,'unsafe exact score')
+        return self.book_float@(q.astype(np.float32)*kc.astype(np.float32))
     def _choose(self,k):
         if self.route=='hash':
             j=int(digest(asdict(k))[:16],16)%len(self.bundles)
@@ -89,8 +94,7 @@ class VersionedBundle:
         require(type(k)is Key and type(diagnostics)is bool,'typed source/diagnostics');self._rev(rev)
         e=self.directory.get(k)
         if e is None or e.revision!=rev:return dict(status='unqualified',epoch=self.epoch)
-        q=self.bundles[e.shard];require(self.d*int(np.abs(q.astype(np.int64)).max())<2**23,'unsafe exact score')
-        scores=self.book_float@(q.astype(np.float32)*code(self.seed,k,self.d).astype(np.float32))
+        q=self.bundles[e.shard];scores=self._score_code(q,self._query_code(k))
         candidate=int(scores.argmax());top=int(scores[candidate])
         sd=scores.copy();sd[candidate]=-np.inf;margin=top-int(sd.max())
         ok=e.commitment==commitment(k,rev,candidate)
