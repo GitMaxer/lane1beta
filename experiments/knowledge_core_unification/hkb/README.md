@@ -2,7 +2,7 @@
 
 **[HKB-02 · Обучаемые связи 256D и 512D](SPATIAL.md)**
 
-[Пакет Stream A](query_v2.json) · [Свидетельство](event_v2.json) · [Сквозной пример](spatial_example.py) · [Измерения](spatial_results.json)
+[Пакет Stream A](query_v2.json) · [Свидетельство](event_v2.json) · [Два варианта](alternatives.json) · [Сквозной пример](spatial_example.py) · [Измерения](spatial_results.json)
 
 Новая версия восстанавливает свойства целевой роли по одной или двум входным
 категориям. Каждый блок входа сохраняет порядковый уровень и три веса

@@ -634,6 +634,18 @@ class KnowledgeBody:
                        predictions=rows, skipped=skipped, route=route,
                        pins=tuple(_receipt(self._active[s][0]) for s in sources))
 
+    def spatial_alternatives(self, packet):
+        """Read complete alternatives before mixing their predictions."""
+        from .alternatives import read_alternatives
+
+        return read_alternatives(self, packet)
+
+    def alternatives_current(self, packet, prior):
+        from .alternatives import Mixture
+
+        return (type(prior) is Mixture and prior.status == "inferred"
+                and prior == self.spatial_alternatives(packet))
+
     def spatial_current(self, packet, prior, *, compact=False):
         return (type(prior) is SpatialRead and prior.status == "inferred"
                 and replace(prior, route="deep") ==
