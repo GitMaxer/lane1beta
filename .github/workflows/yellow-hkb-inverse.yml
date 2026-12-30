@@ -11,6 +11,11 @@ on:
       - 'experiments/knowledge_core_unification/yellow/y229/**'
       - 'experiments/knowledge_core_unification/yellow/y230/**'
       - 'experiments/knowledge_core_unification/yellow/y231/**'
+      - 'experiments/knowledge_core_unification/yellow/y232/**'
+      - 'experiments/knowledge_core_unification/yellow/y233/**'
+      - 'experiments/knowledge_core_unification/yellow/y234/**'
+      - 'experiments/knowledge_core_unification/yellow/y235/**'
+      - 'experiments/knowledge_core_unification/yellow/y236/**'
       - 'experiments/knowledge_core_unification/hkb/**'
       - '.github/workflows/yellow-hkb-inverse.yml'
   workflow_dispatch:
@@ -39,7 +44,7 @@ jobs:
             /experiments/hmce/typed_atlas/*.py
             /experiments/hmce/ukc_bridge/*.py
             /experiments/knowledge_core_unification/yellow/y22[4-9]/*.py
-            /experiments/knowledge_core_unification/yellow/y23[01]/*.py
+            /experiments/knowledge_core_unification/yellow/y23[0-6]/*.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -47,4 +52,4 @@ jobs:
       - name: Current HKB and exact Yellow component checks
         run: |
           export PYTHONPATH="$PWD:$PWD/experiments/knowledge_core_unification/core:$PWD/experiments/hmce/typed_atlas:$PWD/experiments/hmce/ukc_bridge"
-          python -m unittest -v experiments.knowledge_core_unification.hkb.test_distributed experiments.knowledge_core_unification.hkb.test_content_integrity experiments.knowledge_core_unification.hkb.test_operator_integrity experiments.knowledge_core_unification.hkb.test_revision_refresh experiments.knowledge_core_unification.hkb.test_sealed_read experiments.knowledge_core_unification.hkb.test_content_search experiments.knowledge_core_unification.hkb.test_content_bound experiments.knowledge_core_unification.yellow.y224.test_batch experiments.knowledge_core_unification.yellow.y225.test_walsh experiments.knowledge_core_unification.yellow.y226.test_compact experiments.knowledge_core_unification.yellow.y227.test_gram experiments.knowledge_core_unification.yellow.y228.test_search experiments.knowledge_core_unification.yellow.y229.test_prefix experiments.knowledge_core_unification.yellow.y230.test_acquire experiments.knowledge_core_unification.yellow.y231.test_adaptive
+          python -m unittest -v experiments.knowledge_core_unification.hkb.test_distributed experiments.knowledge_core_unification.hkb.test_content_integrity experiments.knowledge_core_unification.hkb.test_operator_integrity experiments.knowledge_core_unification.hkb.test_revision_refresh experiments.knowledge_core_unification.hkb.test_sealed_read experiments.knowledge_core_unification.hkb.test_content_search experiments.knowledge_core_unification.hkb.test_content_bound experiments.knowledge_core_unification.yellow.y224.test_batch experiments.knowledge_core_unification.yellow.y225.test_walsh experiments.knowledge_core_unification.yellow.y226.test_compact experiments.knowledge_core_unification.yellow.y227.test_gram experiments.knowledge_core_unification.yellow.y228.test_search experiments.knowledge_core_unification.yellow.y229.test_prefix experiments.knowledge_core_unification.yellow.y230.test_acquire experiments.knowledge_core_unification.yellow.y231.test_adaptive experiments.knowledge_core_unification.yellow.y232.test_uncertainty experiments.knowledge_core_unification.yellow.y233.test_hybrid experiments.knowledge_core_unification.yellow.y234.test_robust experiments.knowledge_core_unification.yellow.y235.test_fit experiments.knowledge_core_unification.yellow.y236.test_goal
