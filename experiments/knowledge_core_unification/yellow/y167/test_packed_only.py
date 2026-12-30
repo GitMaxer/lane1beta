@@ -21,7 +21,7 @@ def test_foreign_thread_and_task():
  t=threading.Thread(target=lambda:results.append(bank.lookup(o,"3"*64,(1,),b)));t.start();t.join();assert results==[None]
  async def check():assert bank.lookup(o,"3"*64,(1,),b)is None
  asyncio.run(check())
-def test_negative_zero_no_elision_and_limits():
- b=binding();v=np.zeros(516,np.float32);v[0]=-0.;r=build_record(b,v,"fp32");assert r.packed is not None and r.exact
+def test_negative_zero_exact_mask_and_limits():
+ b=binding();v=np.zeros(516,np.float32);v[0]=-0.;r=build_record(b,v,"fp32");assert r.packed is None and len(r.zero_mask)==65 and r.exact and r.decode()[0].tobytes()==v.tobytes()
  with pytest.raises(ValueError):Bank(object(),"3"*64,(1,),[r,r])
  with pytest.raises(ValueError):Bank(object(),"3"*64,(1,),[r],max_bytes=1)
