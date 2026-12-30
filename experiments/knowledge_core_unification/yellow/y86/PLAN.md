@@ -24,3 +24,15 @@ qualification and no inference hooks. Actual physiological event
 support is mandatory outcome, prior Y23 known regression matters.
 Known localization seed only; fresh confirmation before promotion.
 No default activation or main/shared changes.
+
+Before native start, Y90 current source probe bank hardening:
+same owner/thread, exact original source occurrence and row,
+unique current native trace, current fact permit independently
+rechecked for every original acquired source, immutable copied
+feature bytes, original fact/source epochs and permit identity.
+Revalidate all36 before candidate computation, immediately before
+actual W write and after write (abandon disposable research owner
+if stale). Original teacher source/target must match actual current
+open training occurrence. No inference execution permission.
+Seven mock contracts only until actual native proof; no claimed
+atomic rollback or concurrency safety.

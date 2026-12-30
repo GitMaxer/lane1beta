@@ -8,6 +8,7 @@ from fresh_source_alias_capture import tensor
 from slab import intervals,project,margins
 from trust import acquire
 from align import choose as align_choose
+from probe_authority import ProbeAuthorityBank
 def req(v,m):
     if not v:raise RuntimeError(m)
 def full_scores(W,X):
@@ -18,7 +19,9 @@ def full_scores(W,X):
 def sh(x):return hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest()
 class Guard(mg.Guard):
     def __init__(self,mode,emit,writer,probes,phase):
-        super().__init__("protect",emit);req(mode in ("stock","teacher_trust","read_aligned"),"fixed arm");self.policy=mode;self.writer=writer;self.probes=probes;self.phase=phase
+        super().__init__("protect",emit);req(mode in ("stock","teacher_trust","read_aligned"),"fixed arm");self.policy=mode;self.writer=writer;self.prior=ProbeAuthorityBank(writer,probes);self.probes=self.prior.probes;self.phase=phase
+    def detach(self):
+        super().detach();self.prior.close()
     def __call__(self,W,x,e,gain,**kw):
         c=self.scope.current if self.scope else None;loop=self.loop
         req(c is not None and self.scope.active and W is loop.w_projector and kw.get("optimizer")=="sgd" and kw.get("weight_decay")==0.,"actual native local SGD")
@@ -30,7 +33,7 @@ class Guard(mg.Guard):
             out=super().__call__(W,x,e,gain,**kw)
             if self.phase>1:self.emit(dict(stage="projector_chain",lesson_id=c["lesson_id"],role=role,before=before,after=sha(W),execution_permitted=False))
             return out
-        req(self.writer.leaf_current(source) and all(self.writer.leaf_current(s) and self.writer.row_current(r["row"]) for s,r in self.probes.items()),"all prior original sources still current")
+        pre_authority=self.prior.check(source,target)
         req(source in self.probes,"actual acquired rehearsal source in current probe inventory");keys=sorted(set(self.probes)-{source});X=np.stack([self.probes[s]["x"]for s in keys]);y=np.array([loop.token_to_col[self.probes[s]["target"]]for s in keys],np.int64)
         ed=e.detach().double().numpy();xd=x.detach().double().numpy();before=full_scores(W,X);l,h,m,f=intervals(before,y,ed,gain)
         z,ray,meta=project(xd,X,l,h);trust,tm=acquire(xd,X,l,h)
@@ -41,7 +44,10 @@ class Guard(mg.Guard):
             aligned=trust;am=dict(chosen_mix=0.,fallback="actual_current_probe_unavailable",base_teacher_dot=float(xd@trust),chosen_teacher_dot=float(xd@trust),base_read_dot=float(read@trust),chosen_read_dot=float(read@trust),execution_permitted=False)
         chosen={"stock":xd,"teacher_trust":trust,"read_aligned":aligned}[self.policy]
         q=torch.from_numpy(chosen.astype(np.float32));native=margins(before+gain*np.outer(X@xd,ed),y);pred=margins(before+gain*np.outer(X@q.double().numpy(),ed),y);wp=sha(W)
-        out=self.original(W,q,e,gain,**kw);after=full_scores(W,X);a=margins(after,y);delta=float(np.max(np.abs(a-pred)))
+        before_write=self.prior.check(source,target);req(pre_authority==before_write,"source bank changed during candidate direction")
+        out=self.original(W,q,e,gain,**kw);post_authority=self.prior.check(source,target);req(before_write==post_authority,"source bank changed during actual local update")
+        self.emit(dict(stage="probe_authority",lesson_id=c["lesson_id"],source=source,checks=3,records=post_authority,execution_permitted=False))
+        after=full_scores(W,X);a=margins(after,y);delta=float(np.max(np.abs(a-pred)))
         req(delta<3e-5*max(1.,float(np.max(np.abs(a)))),"actual rounded rank-one margin arithmetic")
         protected=m>0;loss=int(np.sum((a<f-3e-5)&protected));cross=int(np.sum((a<=0)&protected))
         if self.policy in ("teacher_trust","read_aligned"):req(loss==0,"actual rounded full-vocab floor violation")

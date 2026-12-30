@@ -17,7 +17,7 @@ def margin(S,y):
  a=S.copy();v=a[np.arange(len(y)),y].copy();a[np.arange(len(y)),y]=-np.inf
  return v-a.max(1)
 def run(path):
- H=hashlib.sha256();W=torch.empty((516,50257),dtype=torch.float32);end=0;anchor=None;pending=None;stop=None;raw_pending=None;latest=None;hist={};pairs={};traces={};probes={};pr={};panels={};chain=0;onsets=0;floor=0;cross=0;native_floor=0;maxdelta=0.;mix={};fallback=0;t=None
+ H=hashlib.sha256();W=torch.empty((516,50257),dtype=torch.float32);end=0;anchor=None;pending=None;stop=None;raw_pending=None;authority=None;latest=None;hist={};pairs={};traces={};probes={};pr={};panels={};chain=0;onsets=0;floor=0;cross=0;native_floor=0;maxdelta=0.;mix={};fallback=0;t=None
  for l in path.open("rb"):
   H.update(l);d=json.loads(l);st=d["stage"]
   if st=="relation_token_result":latest=d
@@ -36,8 +36,13 @@ def run(path):
   elif st=="projector_chain_anchor":
    req(anchor is None and end==50257 and d["weight_sha"]==sha(W.numpy())and d["logical_sha"]==data_sha256(W)and len(probes)==36,"exact actual prior projector and current source panel");anchor=d
    req(all(r["projector_sha"]==anchor["logical_sha"]for r in pr.values()if r["status"]=="ACTUAL_EVENTFUL_TRAINING_SOURCE_READ"),"actual source probes on same current W")
+  elif st=="probe_authority":
+   req(authority is None and d["checks"]==3 and len(d["records"])==36 and [r["source"]for r in d["records"]]==sorted(probes),"actual current source fact bank rechecks")
+   for r in d["records"]:
+    q=probes[r["source"]][0];req(r["feature_sha"]==q["feature"]["sha256"]and r["row"]==q["row"]and r["kind"]==q["kind"]and isinstance(r["fact_digest"],str)and len(r["fact_digest"])>0,"same actual current source identity")
+   authority=d
   elif st=="all_rival_guard":
-   req(anchor is not None and pending is None and stop is None and raw_pending is None and d["weight_before"]==sha(W.numpy()),"actual current replay gradient chain");pending=d
+   req(anchor is not None and pending is None and stop is None and raw_pending is None and d["weight_before"]==sha(W.numpy())and authority is not None and authority["lesson_id"]==d["lesson_id"]and authority["source"]==d["source"],"actual current replay gradient chain and current fact bank");pending=d;authority=None
   elif st=="margin_guard":
    sid=d["lesson_id"].split("-",2)[2];pos=int(d["role"]=="STOP");wave=int(d["lesson_id"].split("-")[0][4:])
    if wave<=6:
@@ -81,7 +86,7 @@ def run(path):
    if r["scored"]:req(raw_pending==(r["lesson_id"],r["role"],r["w_before"],r["w_after"]),"exact native scored write receipt");raw_pending=None
    else:req(raw_pending is None and r["w_before"]==r["w_after"]==sha(W.numpy()),"actual eventless no W mutation")
   elif st=="terminal":t=d
- req(t and t["status"]=="COMPLETE"and anchor and len(probes)==36 and pending is None and stop is None and raw_pending is None and chain>0 and onsets>0,"complete actual read-aligned native chain")
+ req(t and t["status"]=="COMPLETE"and anchor and len(probes)==36 and pending is None and stop is None and raw_pending is None and authority is None and chain>0 and onsets>0,"complete actual read-aligned native chain")
  return dict(status="INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS",arm=t["arm"],seed=t["seed"],raw_sha256=H.hexdigest(),chain_updates=chain,guarded_ONSET=onsets,native_predicted_floor_losses=native_floor,actual_floor_losses=floor,actual_positive_margin_crossings=cross,rounding_max_delta=maxdelta,current_actual_read_probes=sum(p[0]["kind"]=="actual_current_training_probe"for p in probes.values()),own_read_fallback=fallback,chosen_mix_counts=mix,execution_permitted=False)
 def main():
  p=argparse.ArgumentParser();p.add_argument("raw",type=Path);p.add_argument("--out",type=Path,required=True);a=p.parse_args();torch.set_num_threads(1);r=run(a.raw)
