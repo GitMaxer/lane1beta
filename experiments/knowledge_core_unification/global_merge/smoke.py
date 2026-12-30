@@ -17,6 +17,7 @@ SHARED = (ROOT, BASE/'core', BASE/'chart', BASE/'next_index', BASE/'vendored_fro
 PURE = (
     ('hmce', BASE/'hmce', 'test_*.py'),
     ('microfield', BASE/'microfield', 'test_*.py'),
+    ('hkb', BASE/'hkb', 'test_*.py'),
     ('virtual-geometry', FAB, 'test_virtual_geometry.py'),
     ('relational', REL, 'test_*.py'), ('core', BASE/'core', 'test_*.py'),
     ('indexed', BASE/'next_index', 'test_indexed_core.py'),
