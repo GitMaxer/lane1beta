@@ -1,0 +1,15 @@
+# Orange HDC/VSA reproduction
+
+This research directory belongs to `multidimensional-orange`; default native runtime unchanged. Use Python/NumPy/PyTorch dependencies of the repository plus the exact shared source pins in `../orange_context/shared_pins.py` and its `prepare_shared_sources.sh`. Native source probes require GPT-2 BPE vocabulary/merges explicitly supplied by user/project environment, no downloaded answer data. Most HDC tests do not need shared source files, whereas native source-bound transform math tests import the pinned shared bridge.
+
+From repository root, set `HDC=experiments/knowledge_core_unification/orange_hdc`. Configure `PYTHONPATH` to include repo root, HDC and existing `orange_context`/shared pinned sources as in its run scripts. Use `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1` for the CPU timing protocol. Compile optional CPU research kernels locally (do not commit binary):
+
+```sh
+export ORANGE_Q4_BINARY=/tmp/lane-hdc-q4.so
+export ORANGE_SBC_BINARY=/tmp/lane-hdc-sbc.so
+g++ -O3 -march=native -shared -fPIC -std=c++17 "$HDC/packed_q4_native.cpp" -o "$ORANGE_Q4_BINARY"
+g++ -O3 -march=native -shared -fPIC -std=c++17 "$HDC/incremental_sbc.cpp" -o "$ORANGE_SBC_BINARY"
+python -m unittest discover -s "$HDC" -p 'test_*.py' -v
+```
+
+Each `HDCxx_PREREG.md` records seed and controls; `HDCxx_RESULTS.json` raw evidence; reports clearly distinguish actual native stored synthetic addresses, archived physical event features, and real training/generation. Re-run each `benchmark_*.py` with output filename (and explicit args where needed), e.g. `python "$HDC/benchmark_native_q4.py" result.json "$ORANGE_Q4_BINARY"`. For native probes run `--help`; `native_map_probe.py` freezes original HDC06, `native_involution_probe.py` stronger HDC12 control. `run_native_queue.py` waits for complete first report, then executes preregistered independent seeds sequentially, refusing existing incomplete artifacts; requires explicit deadline and control file. Never run two heavy native probes in one owner or change a script while its corresponding experiment is active. Results are scientific candidates, not evidence for automatic main integration.
