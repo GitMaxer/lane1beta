@@ -1,7 +1,7 @@
 name: Multidimensional UKC Smoke
 on:
   push:
-    branches: [multidimensional]
+    branches: [main, multidimensional]
     paths:
       - 'experiments/knowledge_core_unification/**'
       - 'experiments/relational_fiber/**'
@@ -9,7 +9,7 @@ on:
       - 'ziwago/**'
       - '.github/workflows/multidimensional-ukc-smoke.yml'
   pull_request:
-    branches: [multidimensional]
+    branches: [main, multidimensional]
     paths:
       - 'experiments/knowledge_core_unification/**'
       - 'experiments/relational_fiber/**'
