@@ -1,0 +1,55 @@
+--- ../lane1-ask-wave7-hidden-repl-prep/run_hidden.py	2026-12-30 07:12:48.340126200 +0200
++++ run_hidden.py	2026-12-30 07:47:11.169647255 +0200
+@@ -11,6 +11,9 @@
+ DONOR_SHA="29eed5c1659c0572453ef296c9c5a8461aaeef40d037b2e1b0729029f7247bde"
+ ARMS=g11.ARMS
+ EOS=50256
++SCALE_SHAPE=(4,512)
++SCALE_START_FLOOR_KIB=5800000
++SCALE_RSS_CAP_KIB=2600000
+ def req(v,m):
+     if not v:raise RuntimeError(m)
+ def verify_donor():
+@@ -61,11 +64,21 @@
+     torch,Flat,Pair,GenerationCase,score_raw,nr,observe=g11.rn.ar.source(a.repo.resolve(),a.assets.resolve())
+     sh.install(g11)
+     torch.set_num_threads(1);torch.set_num_interop_threads(1);random.seed(a.seed);np.random.seed(a.seed);torch.manual_seed(a.seed)
+-    start=time.monotonic();req(g11.rn.ar.available()>=5033165,"bounded native start")
+-    def guard():req(time.monotonic()-start<3600 and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=2936012 and g11.rn.ar.available()>=1572864,"bounded disposable native scope")
+-    core=Flat(root=a.assets.resolve(),workers=1,cpu_threads=1,seed=a.seed,cortical_shape=(4,256),speech_representation="coincidence",collect_telemetry=False)
++    start=time.monotonic();req(g11.rn.ar.available()>=5033165,"bounded native start");req(g11.rn.ar.available()>=SCALE_START_FLOOR_KIB,"additional prospective scale start floor")
++    def guard():
++        req(time.monotonic()-start<3600 and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=2936012 and g11.rn.ar.available()>=1572864,"bounded disposable native scope")
++        req(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=SCALE_RSS_CAP_KIB,"additional prospective scale RSS cap")
++    core=Flat(root=a.assets.resolve(),workers=1,cpu_threads=1,seed=a.seed,cortical_shape=SCALE_SHAPE,speech_representation="coincidence",collect_telemetry=False)
+     try:
+         ids=list(range(50257));core.spiking_language_loop.ensure_tokens(ids);nr.check_vocab(core,ids)
++        scale_layout=dict(columns=core.moe_cortex.n_columns,width=core.moe_cortex.neurons_per_column,total_neurons=core.moe_cortex.total_neurons,
++                          native_input=core.moe_cortex.n_in,mesh_population=core.spiking_language_loop.mesh_population_size,
++                          mesh_vector_encoder=list(core.spiking_language_loop.mesh_vector_encoder.shape),
++                          SLL_features=core.spiking_language_loop.d_features,W_shape=list(core.spiking_language_loop.w_projector.shape),
++                          start_floor_kib=SCALE_START_FLOOR_KIB,additional_RSS_cap_kib=SCALE_RSS_CAP_KIB)
++        req(scale_layout==dict(columns=4,width=512,total_neurons=2048,native_input=64,mesh_population=512,mesh_vector_encoder=[512,256],
++                               SLL_features=516,W_shape=[516,50257],start_floor_kib=5800000,additional_RSS_cap_kib=2600000),"actual scale/native64D/SLL interface")
++        guard()
+         A=g11.rn.ar.freeze(core,A0);rows=[r for r in A if r["response"]is not None];neg=[r for r in A if r["response"]is None]
+         req(len(rows)==32 and len(neg)==2,"exact split")
+         req(all(not (set(r["prompt_ids"])&set(ph.BADGE_IDS))for r in A),"hidden target absent actual public BPE")
+@@ -80,7 +93,7 @@
+             core.load_runtime_state(snap,remove_missing_attributes=True);torch.set_rng_state(tstate);random.setstate(py);np.random.set_state(npr)
+             req(nr.digest(core)==owner and nr.data_sha256(snap)==sp and nr.data_sha256(core.spiking_language_loop.w_projector)==W and core.chemistry.tick==tick,"exact pristine native owner restoration")
+         emit(dict(stage="start",seed=a.seed,runtime=g11.rn.ar.RUNTIME,pins={m.__name__:v for m,v in g11.PINS.items()},cases=A,source_witnesses=witnesses,arms=ARMS,owner=owner,W=W,angle=g11.ANGLE,dose_tolerance=.05,
+-                  protocol="G11_v2_hidden_badge_literal_role_ref",source_authority="supplied_literal_grammar_both_participants_no_teacher_badge"))
++                  scale_layout=scale_layout,protocol="G11_v2_hidden_badge_literal_role_ref",source_authority="supplied_literal_grammar_both_participants_no_teacher_badge"))
+         allarms={}
+         for mode in ARMS:
+             guard();restore();log=lambda r:emit(dict(r,arm=mode))
+@@ -117,7 +130,7 @@
+ 
+ def main():
+     p=argparse.ArgumentParser();p.add_argument("--repo",type=Path,required=True);p.add_argument("--assets",type=Path,required=True);p.add_argument("--seed",type=int,choices=[ph.SEED],required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+-    verify_donor();req(g11.rn.ar.available()>=5033165,"donor pre-owner MemAvailable floor")
++    verify_donor();req(g11.rn.ar.available()>=5033165,"donor pre-owner MemAvailable floor");req(g11.rn.ar.available()>=SCALE_START_FLOOR_KIB,"additional prospective scale pre-owner MemAvailable floor")
+     written=0
+     with a.out.open("x")as f:
+         def emit(r):

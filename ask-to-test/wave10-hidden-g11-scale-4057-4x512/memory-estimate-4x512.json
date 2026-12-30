@@ -1,0 +1,61 @@
+{
+  "FP32_contact_fields": [
+    "w_slow",
+    "w_fast",
+    "eligibility",
+    "tag",
+    "u_syn",
+    "spine_age",
+    "spine_health",
+    "pnn_maturity",
+    "si_omega",
+    "si_importance",
+    "si_w_anchor"
+  ],
+  "added_start_floor_KiB": 5800000,
+  "additional_RSS_cap_KiB": 2600000,
+  "baseline_genesis_contact_count": 589824,
+  "baseline_owner_measured_peak_RSS_KiB": 1029556,
+  "baseline_width": 256,
+  "bytes_per_contact": 50,
+  "constant_W_FP32_bytes": 103730448,
+  "constant_W_MiB": 98.92506408691406,
+  "constant_W_shape": [
+    516,
+    50257
+  ],
+  "estimate_formula": "measured4057 peak + 5x incremental GenesisSynapse persistent bytes (live/pristine/evaluation/restore/temporary allowance) +512MiB unitemized scale allowance",
+  "estimated_peak_RSS_KiB": 1953844,
+  "estimated_peak_RSS_MiB": 1908.05078125,
+  "expected_native_spike_elements": 2048,
+  "expected_native_spike_raster": [
+    4,
+    1,
+    512
+  ],
+  "incremental_mesh_encoder_bytes": 262144,
+  "incremental_persistent_cortex_MiB": 78.125,
+  "incremental_persistent_cortex_bytes": 81920000,
+  "limitations": "Static sizing sensitivity estimate, not guaranteed maximum RSS or runtime. Some local dense operations scale quadratically. Compare only under strict actual resource guard; no downgrade or timeout extension.",
+  "native_observer_max_elements": 4096,
+  "original_RSS_cap_KiB": 2936012,
+  "original_active_floor_KiB": 1572864,
+  "original_start_floor_KiB": 5033165,
+  "owner_allocated": false,
+  "raw_cap_MiB": 768,
+  "runtime_file_SHA256": {
+    "ziwago/chemistry/volume.py": "e5085d914e96b2580c48f45f868049066e65539be948b9d5700d1721cad27d67",
+    "ziwago/cognition/language/coincidence_sll.py": "79506b6c2972556bbc15e55bde46066f75150bb899ebb6440af59e8eaa9274d9",
+    "ziwago/core/synapse.py": "ccddb5cf640b3da898d0a7d1603037220381f22a5742bd126b7c521f7342230c",
+    "ziwago/cortex/column.py": "2549eabdf52c2d0f5de52ab55d3d549289972e08fc38ceea773405fdd57a046a",
+    "ziwago/cortex/moe_cortex.py": "e9be382b084c3362a0b91b920e80ef766a634adf9f653e3f12063db665a2c7d9",
+    "ziwago/cortex/son_reflection.py": "d118e36db0ef7793483796ead9a01aa0335d428e439179f7e149910339854db8",
+    "ziwago/cortex/spiking_language.py": "42141f028a6162d6c3c6462a75073b1baee37d12156218cbfd930f5626614ba8",
+    "ziwago/organism/flat.py": "65a3d70f2b944a4e4b4f0421fe7eeb1f2cc2354c4b087f61d2ec62b12165dd30",
+    "ziwago/organism/integrated.py": "41af6a017496758433a9c3aa48c3e4448032c9a16de2d41e1c3c8a68d23b5575"
+  },
+  "scale_genesis_contact_count": 2228224,
+  "scale_width": 512,
+  "wall_cap_seconds": 3600,
+  "zones": 4
+}

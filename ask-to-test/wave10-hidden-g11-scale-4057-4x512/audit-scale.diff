@@ -1,0 +1,27 @@
+--- ../lane1-ask-wave7-hidden-repl-prep/audit_hidden.py	2026-12-30 07:12:48.370625970 +0200
++++ audit_hidden.py	2026-12-30 07:47:11.169979799 +0200
+@@ -60,6 +60,7 @@
+             if n==1:
+                 req(st=="start","missing exact native start");start=r
+                 req(start["seed"]==4057 and tuple(start["arms"])==ARMS and start["runtime"]==design["runtime"]and start["pins"]==design["pins"],"exact protocol/runtime/pins")
++                req(start["scale_layout"]==dict(columns=4,width=512,total_neurons=2048,native_input=64,mesh_population=512,mesh_vector_encoder=[512,256],SLL_features=516,W_shape=[516,50257],start_floor_kib=5800000,additional_RSS_cap_kib=2600000),"exact actual native4x512 layout")
+                 cases={x["key"]:x for x in start["cases"]};req(set(cases)==set(expected)and len(cases)==34,"exact 34-source inventory")
+                 ws={x["source"]:x for x in start["source_witnesses"]};req(set(ws)==set(cases),"all actual source preflight witnesses")
+                 labels={i for c in cases.values()for i in c["response_ids"]}
+@@ -122,6 +123,7 @@
+                 req(r["expected"]==want,"actual expected response outside routing")
+                 score_n,m=donor.check_scores(r)
+                 pa=[e for e in r["events"]if e["stage"]=="physical"]
++                req(all(e["spikes"] is not None and e["mesh"] is not None and e["spikes"]["shape"]==[4,1,512] and e["mesh"]["shape"][-1]==512 for e in pa),"actual native4x512 physical raster and Mesh width")
+                 req(len(pa)==r["actual"]["physical_ticks"] and (not pa or all(y["tick"]==x["tick"]+1 for x,y in zip(pa,pa[1:]))),"actual consecutive physical frames")
+                 for e in r["geometry"]:check(e,arm,r["key"])
+                 first=r["ranks"][0]if r["ranks"]else None;first_event=bool(first and first["eventful"])
+@@ -233,7 +235,7 @@
+             and sum(sc[k]["both_acquired"]for k in held)>sum(metrics[ctrl][k]["both_acquired"]for k in held)
+             and all(sc[k]["acquired"]>=metrics[ctrl][k]["acquired"]for k in held)
+             for ctrl in ("stock","key_only","common_cue_sham"))
+-    return dict(seed=start["seed"],raw_sha=h.hexdigest(),lines=n,complete=complete,structural_errors=errors,structural_pass=complete and not errors,actual_W_path_matched=matched,strict_held_acquisition_gate=efficacy,
++    return dict(seed=start["seed"],scale_layout=start["scale_layout"],raw_sha=h.hexdigest(),lines=n,complete=complete,structural_errors=errors,structural_pass=complete and not errors,actual_W_path_matched=matched,strict_held_acquisition_gate=efficacy,
+                 restored=restores,stock_parity=parity,checks={k:dict(v)for k,v in checks.items()},dose=ds,metrics=metrics,
+                 unknown={a:[{k:q[k]for k in ("key","decision_ids","learned_eos","eventful","actual_selected_witness","actual_pos0_cue")}for q in groups[(a,"unknown")].values()]for a in arms},
+                 totals=dict(free_rollouts=sum(len(g)for g in groups.values()),physical_free_ticks=sum(q["physical_ticks"]for g in groups.values()for q in g.values()),full_score_arrays=sum(q["score_arrays"]for g in groups.values()for q in g.values()),eventful_score_arrays=sum(q["score_eventful"]for g in groups.values()for q in g.values())),
