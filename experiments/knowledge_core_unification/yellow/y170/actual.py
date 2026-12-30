@@ -15,7 +15,7 @@ def load(folder,stem):
   elif d["stage"]=="selection":s=d
   elif d["stage"]=="terminal":t=d
   elif d["stage"]=="projector_chain_anchor":anchor=d
- assert len(Q)==36 and s["chosen"]==t["chosen"]and len(s["chosen"])==12 and t["status"]=="COMPLETE"and t["physical_ticks"]==1200
+ assert len(Q)==36 and s["chosen"]==t["chosen"]and len(s["chosen"])==12 and t["status"]=="COMPLETE"and t.get("physical_ticks",t["train_ticks"])==1200 and t["train_ticks"]==1200
  return dict(Q=Q,chosen=s["chosen"],seed=t["seed"],actual=t["final"]["all"],raw=proof["raw_sha256"],W0=anchor["weight_sha"])
 def evaluate(D):
  S=next(iter(D.values()));names=sorted(S["chosen"]);g=[int(s.split("-")[1])for s in names];P={k:tuple(names.index(s)for s in d["chosen"])for k,d in D.items()}
