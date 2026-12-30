@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/audit_credit_basis.py", line 92, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/audit_credit_basis.py", line 86, in main
+    out={'scope':'detached archived physical read audit; zero native updates or steering','parser_sha':sha(parserfile.read_bytes()),'blue06':audit(base/'blue06_phase_native/results/3151.part-000.jsonl.gz','post-A','blue06'),'hmce':audit(base/'blue_hmce_native/results/mechanical_3371.part-000.jsonl.gz','post-first','hmce',parser)}
+                                                                                                                                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/audit_credit_basis.py", line 55, in audit
+    d=ds[p['key']]; raw=d.get('raw',d.get('prompt')).encode()
+      ~~^^^^^^^^^^
+TypeError: list indices must be integers or slices, not str

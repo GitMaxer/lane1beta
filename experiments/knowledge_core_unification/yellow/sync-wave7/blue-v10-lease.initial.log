@@ -1,0 +1,43 @@
+setUpClass (test_candidate_v10_lease.TestLease) ... ERROR
+setUpClass (test_candidate_v10.TestV10) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_candidate_v10_lease.TestLease)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/blue_hmce_engineering/test_candidate_v10.py", line 17, in setUpClass
+    cls.fixture=Fixture(Path(__file__).resolve().parents[3],assets,3713,'informative')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/blue_hmce_engineering/salience_fixture_v9.py", line 13, in __init__
+    for f,h in ASSETS.items():assert sha((Path(assets)/f).read_bytes())==h
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/lane1-ask-assets/data/gpt2/vocab.json'
+
+======================================================================
+ERROR: setUpClass (test_candidate_v10.TestV10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/blue_hmce_engineering/test_candidate_v10.py", line 17, in setUpClass
+    cls.fixture=Fixture(Path(__file__).resolve().parents[3],assets,3713,'informative')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/blue_hmce_engineering/salience_fixture_v9.py", line 13, in __init__
+    for f,h in ASSETS.items():assert sha((Path(assets)/f).read_bytes())==h
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/lane1-ask-assets/data/gpt2/vocab.json'
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.001s
+
+FAILED (errors=2)

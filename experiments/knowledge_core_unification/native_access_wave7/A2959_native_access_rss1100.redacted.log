@@ -1,0 +1,26 @@
+start 268420 0.72
+constructed 352028 2.05
+pristine 794396 40.5
+A4 794396 49.65
+off_reference context exact 0 / 3 first 3 ticks 18
+abort 794396 84.26
+Traceback (most recent call last):
+  File "<experiment-root>/run_rss1100.py", line 100, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<experiment-root>/run_rss1100.py", line 72, in main
+    same,off_ledger=evaluate(p46,core,Flat,subset,writer,query,nr,observe,GenerationCase,score_raw,'stock_observed',guard,targets,'stock')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<experiment-root>/run_rss1100.py", line 36, in evaluate
+    data=p19.assay(core,Flat,rows,writer,query,'context',nr,observe,GenerationCase,score_raw,tag,guard,targets,0,False)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<experiment-root>/experiments/knowledge_core_unification/purple_context_v19/run.py", line 43, in assay
+    req([z["tick"]for z in phys]==list(range(tick+1,end+1)),"actual whole call native ticks")
+  File "<experiment-root>/experiments/knowledge_core_unification/purple_context_v19/credit.py", line 8, in req
+    if not x: raise RuntimeError(m)
+              ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: actual whole call native ticks
+
+real	1m27.265s
+user	1m23.875s
+sys	0m3.334s

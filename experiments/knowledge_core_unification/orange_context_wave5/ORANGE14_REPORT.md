@@ -1,0 +1,24 @@
+# Orange-14 — adaptive dose backoff: verified safety, no additional context acquisition
+Seed7611 re-executed the exact same balanced A (6/6). All eight A teacher receipts, initial owner/cold A, final A receipts and full initial B checkpoint match Orange11 and Orange13. Every full-dose B attempt and corresponding actual A training behavior exactly match prior Orange13, including rollback/committed owner. Each reduced attempt began at the identical rejected attempt checkpoint with the same actual first teacher pre-write feature/score/input/position/frame receipts. No held inputs affected the gate.
+
+| B source | dose 1 | dose 1/2 | dose 1/4 |
+|---|---|---|---|
+| north wrapper0 | 4/4 A, commit | — | — |
+| east wrapper0 | 0/4, reject | 2/4, reject | 2/4, reject |
+| north wrapper1 | 4/4 A, commit | — | — |
+| east wrapper1 | 0/4, reject | 0/4, reject | 0/4, reject |
+
+**Final natural free behavior: A6/6, B3/6.** Both accepted north lessons and all six rejected attempts recorded. Final entire owner/sidecar/source/bank/trace state **exactly equal** to Orange13, and all 12 final free receipt objects also exactly equal. Full old A including two unseen held wrappers preserved; B north Eve correct both train and held; B east remains wrong. No additional learning benefit from tested 1/2 or 1/4 local projector dose. This does not prove that all smaller doses or a different plasticity mechanism cannot work.
+
+## Physical work, efficiency and locality
+Eight actual attempts, 64 attempted native training ticks/16 native scored writer credits; 16 committed ticks/4 credits, 48 reverted physical-clock ticks. Dose scaled actual local full-vocab waterfill coefficient h, not the whole physical physiology. Verified each reduced writer requested norm = full proposed norm × dose and rounded actual norm bounded by original stock budget × dose. No native default change.
+
+Actual gate read cost 256 ticks vs 128 in Orange13. Read-only pre-witness receipts captured only once per scheduled lesson, reused on four retries solely under identical whole owner/source state; measured old-witness read ticks 64, unchanged despite four extra attempts. Compared to repeating those identical pre-witness reads (16 ticks each), 64 redundant witness ticks avoided by the implemented path; no measured wall-time or energy claim. Offline exact fixed prefix gate on this raw record would use 128 rather than 256 read ticks (50% potential), not yet an actual optimized rollout; all four required for acceptance. Final read 96 ticks, initial parity 16. Extra physical work not free despite rollback.
+
+## Why this likely needs a different mechanism
+Receipt-level geometry audit uses actual post-attempt free features and scores, not reconstructed raw W. At first east lesson, full dose caused 0/4 training A correct, half/quarter recovered north wrappers only; east onset margins ~−.00579/−.00743 (half) and −.00320/−.00487 (quarter). All native input hashes match across doses; 3/4 A source actual read feature hashes identical across all three attempts, fourth differs at quarter; both current train witness onset features changed from pre-lesson state at every dose. Second east lesson, all four feature hashes identical across doses, both reduced doses produced bit-equal **margins** for all four (all negative) despite actual projector updates of distinct magnitude. Neither smaller W updates nor a certificate on a stale read feature can be assumed to undo the physical-state change. Hash equality is not a feature-distance estimate, and no zero-dose result is inferred.
+
+## Next prospectively controlled experiment
+Diagnose the rejected same source/owner using actual noncommitting zero-local-W teacher trial and a same-owner 2×2 before/after physical owner × before/after speech projector W. Keep source/trace sidecar coherent with owner, same vocab and genuine free A training probes; directly verify only W was changed in the two crossed conditions, exact rollback at every boundary, no held decisions. This isolates what portion of forgetting is induced by projector competition, what by other native learning dynamics/read drift, or their interaction. If zero-W still loses A, use selectively bounded physical credit/restore rather than blindly shrinking W; if zero-W preserves A, test finer dose or context-conditioned readout compensation. No production activation/G3/hardware claim.
+
+Strict shared Wave4 receipt check + independent retry, dose, actual gate, clock and state continuity verifier passed. 128/128 local scoped tests including four dose contract tests and eight adversarial backoff receipt tests. Shared `multidimensional` head e6b2d20d6ff68846b574e15449f482e994f4e1d4 reviewed unchanged; old shared donor different, no overwrite or main changes. See native raw receipt, verified summary, strict audit and geometry audit in this research directory.

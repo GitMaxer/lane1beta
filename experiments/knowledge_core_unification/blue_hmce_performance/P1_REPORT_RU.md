@@ -1,0 +1,34 @@
+# P1 — профилирование и точное bounded memoization HMCE V1
+
+Проверяемая цель: сократить CPU стоимость повторного typed/native encode без изменения даже одного бита выдаваемого float32 вектора или digest; не ускорять за счёт изменения источников, роли, fit или геометрии. Frozen V1 SHA256 ca2a99f66847c1429af6506b7c6c28c50e24b8e0f727b00e4cf5134997548e3c, R1 dataset.py SHA256 1cbdf684d8ceba86db46f4af53858eb7fed0ed7036ddbc28dd6b24a20b583098. Отдельный optional cache_atlas.py без правки V1 и без global monkeypatch. CPU NumPy, один thread; детерминированные synthetic literal source observations, не Flat/CA3/Mesh/SLL, не энергия/GPU/physical ticks. Ни одна held label не передана кодеру или перфоманс-алгоритму (только split metadata).
+
+**Реализация.** Три режима: code (чистые seeded local codes), typed (validated raw block и typed variant memoization), full (все уровни плюс готовый receipt). Exact source key из raw/id/revision, всех typed schema/number/span, role/context/path в их порядке, int/float и signed zero различаются. Native key — exact float32 bytes после проверки shape/dtype/finite; coercible/custom input направляется в оригинальный V1 без cache. При первом успешном encode V1 выполняет обычный validation; повтор exact key не может подмениться числом другого типа, raw, revision или source. Не публикуется mutable private cache: receipt восстанавливается из immutable bytes и primitive tuples, даже явная перезапись public frozen dataclass через object.__setattr__ не портит будущие receipts. Wrapper приватно создаёт один V1 owner, запрещает чужой process/thread, отдаёт copy Layout; любые observe/revoke/fit attempts очищают LRU в finally, включая failures/duplicate replay. Это Python research contract, не security sandbox для кода, который сознательно меняет private model internals. No target fields/state leak.
+
+Combined bound 8192 entries / 32MiB conservative recursive retained charge; учитывает key, value, per-node allowance. Не hard RSS: de-aliased explicit storage и fresh-process RSS измерены отдельно. **7/7 PASS** (exact all variants including stock/sham; source/context/path/schema/base changes, stale revision, failed mutation, malformed bool/int alias, immutable output, owner thread refusal, eviction/oversize, allocation). Exact snapshot/model parity.
+
+## Actual 3 paired worlds
+5801/local, 5839/sparse_mix, 5851/global_mix; по 896 FIT+384 independent CAL observations; 128 held source inputs, all 8 variants. На каждом mode три repeat measurements для 4 workloads. 115,200 actual receipt comparisons (86,400 cache vs original, 28,800 original repeat control), every full GeometryReceipt equal plus exact typed_bytes, vector_bytes, digest, snapshot and source identity; no fit state mutation. Пары seed/family — **3 мира**, не полный 9-cell factorial. Median across worlds; timing range varies with CPU sharing. GC disabled during matched encode pass and check outside timing.
+
+| Mode | cold unique one variant | cold 8 variants/source | repeat warm 8 variants | changed native q, same source/variant warm |
+|---|---:|---:|---:|---:|
+| Original V1 us/call |819.7|834.5|836.9|806.7|
+| code us/call |708.4|653.2|646.9|649.4|
+| code speedup |1.08×|1.28×|1.29×|1.25×|
+| typed us/call |1186.1|624.7|147.5|153.9|
+| typed speedup |0.65×|1.33×|5.32×|5.24×|
+| full us/call |1299.9|787.3|32.9|457.9|
+| full speedup |0.66×|1.13×|23.72×|1.84×|
+
+Across 3 worlds full repeat warm 19.2–27.47×; typed changed-q 4.99–5.72×. **Do not activate full cache by default:** cold single-source query insertion costs more than V1; changed q makes receipt cache fill/evict and is worse than typed cache. Pure code cache gives small benefit and minimal memory, sometimes cold no gain. This is measured detached encode entry-point speed, not evidence that native organism overall is faster.
+
+## Profile (actual functions)
+1024 request pass, 3 paired worlds: encode cumulative 1.690–2.180s, _typed 1.388–1.805s (1152 calls because sham recomputes adaptive), _raw_blocks 1.058–1.408s; code 0.620–0.843s with 28,404–28,503 calls, validate 0.286–0.350s/2176 calls, receipt_sha 0.186–0.228s/1024; transport only 0.066–0.084s. Inclusive times overlap, do not sum. Independent unprofiled microtiming medians across worlds: validate 30.3us, receipt_sha 51.9us, raw_blocks 403.4us, typed_adaptive 658.0us, typed_sham 641.6us, transport 29.0us. Bottleneck source processing and repeated literal codes, not geodesic arithmetic. Fitting actual source groups, observe/fit times and exact matrices stored in result.json. Cache does not change fit arithmetic.
+
+## Actual allocation (not padded-memory savings)
+For 1280 admitted observations actual 31–32 KB bridge matrix payload **all retained adaptive+dense+dense_matched** (FLOAT64); not sparse weight count alone. Example 5801 local: adaptive780/dense2424/dense_matched704 trainable coefficients, total3908 ×8=31,264B. Raw unique UTF8 payload370,228–370,289B; retained per-row 64×float64 blocks655,360B. Ledger reachable Python object estimate10,915,062–10,944,855B incl raw, obs fields, spans, dict keys, metadata; retained model subset10.98–11.01MB; detached serialized bridge snapshot359–361KB additional if materialized. Exact 256B typed vector is only boundary, not whole memory. Snapshot and RSS process measurements not added to model storage as if always retained.
+
+Actual cache after changed-base warm pass, code 37–38 KB reachable, typed6.84–6.86MB, full14.96–14.97MB (conservative charge about33.55MB /32MiB max), 3030-ish entries full. Fresh process 5801/local, same request SHA across baseline/code/typed/full: RSS after fit49.0/48.54/48.54/48.54MiB; after cold53.24/52.88/57.19/58.79; after changed q53.31/52.94/57.33/65.10. Peak RSS (KiB)62992/63440/71064/90328. Excludes claims of hard per-entry memory or physical energy; process includes interpreter/dataset/allocator, peak includes allocation-audit traversal. Post-clear RSS not interpreted as immediate reclamation (allocator retains pages and audit creates temporary seen sets). Separate logical cache cleared.
+
+**Next:** P2 exact packed source keys and bounded second-hit admission address excessive key sizing and unnecessary full receipt insertion on novel q. Keep typed cache for dynamic native q unless benchmark shows better option. Native adapter integration must re-check actual owner full score/read/tick parity, no changes to underlying signal. P1 optional only.
+
+Reproduce from directory with PYTHONPATH pointing sibling blue_hmce_engineering and blue_hmce_research; OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1. python3 -m unittest -v test_cache_atlas.py; python3 benchmark_cache.py --out result.json --pair; python3 memory_probe.py --mode baseline/code/typed/full --out corresponding file. Exact receipts vs V1 required or run raises; manifests.

@@ -1,6 +1,6 @@
 # Blue03M independent replication — preregistration
 
-**Status: design frozen for a new independent seed; no replication result yet.** The current Blue03M runner is still pinned to seed 3079 and implements only `scope_only` and `event_geometry`. A seed parameter, a training-only assignment-swap arm, and audit support for both must be implemented and source-pinned before execution.
+**Status: design frozen and harness implementation added on `research/blue03m-replication-3191`; no native replication result yet.** The runner accepts `--seed` and the `assignment_swap` arm applies the reversed geometry only during training, then restores the true mapping for evaluation. This harness change is not a native result or a main/runtime change.
 
 ## Question
 

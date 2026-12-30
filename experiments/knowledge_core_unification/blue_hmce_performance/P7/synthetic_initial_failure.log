@@ -1,0 +1,23 @@
+test_partial_json_not_in_prefix_digest (test_audit_badge.TestBadge.test_partial_json_not_in_prefix_digest) ... ok
+test_pristine_and_two_template_gate (test_audit_badge.TestBadge.test_pristine_and_two_template_gate) ... ok
+test_public_BPE_exact_anchor_bytes (test_audit_badge.TestBadge.test_public_BPE_exact_anchor_bytes) ... ok
+test_stage3_supervisor_separate_from_prior (test_audit_badge.TestBadge.test_stage3_supervisor_separate_from_prior) ... ok
+test_typed_data_digest_and_order (test_audit_badge.TestBadge.test_typed_data_digest_and_order) ... FAIL
+test_zero_only_actual_qualified_map (test_audit_badge.TestBadge.test_zero_only_actual_qualified_map) ... ok
+
+======================================================================
+FAIL: test_typed_data_digest_and_order (test_audit_badge.TestBadge.test_typed_data_digest_and_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_audit_badge.py", line 34, in test_typed_data_digest_and_order
+    self.assertEqual(a.VOCAB_ORDER_SHA,'fb4797e1d0df6c4abe57b89d779c1e13427a43a9679786dd7da403a47d')
+AssertionError: 'fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d' != 'fb4797e1d0df6c4abe57b89d779c1e13427a43a9679786dd7da403a47d'
+- fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d
+?                    ------
++ fb4797e1d0df6c4abe57b89d779c1e13427a43a9679786dd7da403a47d
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.356s
+
+FAILED (failures=1)
