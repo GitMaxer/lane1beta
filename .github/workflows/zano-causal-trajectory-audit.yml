@@ -1,0 +1,65 @@
+name: ZANO RFC22 Causal Trajectory Audit
+on:
+  pull_request:
+    paths:
+      - 'experiments/knowledge_core_unification/causal_trajectory/**'
+      - '.github/workflows/zano-causal-trajectory-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONPATH: "."
+jobs:
+  physical-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - name: Mechanical and prior RFC21 regression
+        run: |
+          set -o pipefail
+          python -m unittest discover -s experiments/knowledge_core_unification/causal_trajectory -v 2>&1 | tee rfc22-tests.log
+          python -m unittest discover -s experiments/knowledge_core_unification/native_trajectory -v 2>&1 | tee rfc21-regression.log
+          python experiments/knowledge_core_unification/causal_trajectory/test_causal.py --out rfc22-synthetic.json
+      - name: Read verified full native archive and audit splits
+        run: |
+          set -o pipefail
+          python experiments/knowledge_core_unification/causal_trajectory/prior_audit.py --blue-root experiments/knowledge_core_unification/blue_path_native --out rfc22-physical-replay.json 2>&1 | tee rfc22-replay.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rfc22-physical-replay-evidence
+          path: |
+            rfc22-tests.log
+            rfc21-regression.log
+            rfc22-synthetic.json
+            rfc22-physical-replay.json
+            rfc22-replay.log
+  native-component:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e '.[dev]'
+      - name: Actual matched disposable Cortex/Mesh owner
+        run: |
+          set -o pipefail
+          python experiments/knowledge_core_unification/causal_trajectory/native_component.py --out rfc22-component.json 2>&1 | tee rfc22-component.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rfc22-native-component-evidence
+          path: |
+            rfc22-component.json
+            rfc22-component.log
