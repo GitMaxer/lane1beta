@@ -22,7 +22,7 @@ CASES = ("neutral", "middle", "fine", "pair", "precision", "mixed")
 EVIDENCE = Path(__file__).with_name("evidence") / "zones.json"
 
 
-def _sample(rng, signs, case, keep=1.0, amplitude=None):
+def _sample(rng, signs, case, keep=1.0, amplitude=None, *, observe=Zones.observe):
     """Eight time samples. Walsh pairs have equal marginal counts."""
     t = np.arange(8)[:, None]
     phase = rng.choice([-1, 1], (1, 64))
@@ -55,24 +55,24 @@ def _sample(rng, signs, case, keep=1.0, amplitude=None):
     if amplitude is not None:
         x = np.clip(amplitude * x + rng.normal(0, 0.04, x.shape), -1, 1)
     mask = np.broadcast_to(rng.random((1, 64)) < keep, x.shape)
-    return Zones.observe(np.where(mask, x, 0.0), mask)
+    return observe(np.where(mask, x, 0.0), mask)
 
 
-def _panel(seed, case):
+def _panel(seed, case, *, observe=Zones.observe):
     rng = np.random.default_rng((seed, CASES.index(case)))
     patterns = (1 - 2 * ((np.arange(16)[:, None] >> np.arange(4)) % 2))[
         rng.permutation(16)
     ]
     signs = np.repeat(patterns, 16, axis=1)
     train = tuple(
-        (str(i), f"g{i}-{j}", _sample(rng, s, case))
+        (str(i), f"g{i}-{j}", _sample(rng, s, case, observe=observe))
         for i, s in enumerate(signs)
         for j in range(4)
     )
     held = tuple(
         (
             str(i),
-            _sample(rng, s, case, 0.5 if j >= 4 else 1.0),
+            _sample(rng, s, case, 0.5 if j >= 4 else 1.0, observe=observe),
             rng.uniform(-1.0, 1.0, 64),
             j >= 4,
         )

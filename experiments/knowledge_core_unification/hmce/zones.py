@@ -26,14 +26,34 @@ MODES = (
     "projected",
     "covariant",
 )
-# The next role stays within the same HMCE axis. Direction and slot are significant.
-NEXT = np.roll(np.arange(64).reshape(8, 8), -1, axis=1).ravel()
-NEXT.flags.writeable = False
 
 
 def _freeze(a):
     x = np.ascontiguousarray(a)
     return np.frombuffer(x.tobytes(), dtype=x.dtype).reshape(x.shape)
+
+
+# Every successor remains within its HMCE axis. Direction and slot are significant.
+NEXT = _freeze(np.roll(np.arange(64, dtype=np.uint8).reshape(8, 8), -1, axis=1).ravel())
+
+
+def _cycle(neighbors):
+    if neighbors is None or neighbors is NEXT:
+        return NEXT
+    n = np.asarray(neighbors)
+    if (
+        n.shape != (64,)
+        or n.dtype.kind not in "iu"
+        or not np.array_equal(n // 8, np.arange(64) // 8)
+    ):
+        raise ValueError("one successor within the same axis required")
+    start = np.arange(0, 64, 8)
+    current = start
+    for step in range(1, 9):
+        current = n[current]
+        if np.any((current == start) != (step == 8)):
+            raise ValueError("each axis requires one eight-cycle")
+    return NEXT if np.array_equal(n, NEXT) else _freeze(n.astype(np.uint8))
 
 
 def _hat(x, n):
@@ -46,10 +66,39 @@ def _reduce(n):
     return frozen(_hat(np.linspace(-1, 1, 9), n))
 
 
-def _pair(points):
-    return (points[..., :, :, None] * points[..., NEXT, None, :]).reshape(
-        *points.shape[:-2], 64, 4
-    )
+def _window(values, known):
+    x, m = map(np.asarray, (values, known))
+    if (
+        x.ndim != 2
+        or x.shape[1] != 64
+        or not 1 <= len(x) <= 256
+        or m.shape != x.shape
+        or m.dtype != np.bool_
+        or x.dtype.kind not in "iuf"
+        or not np.isfinite(x).all()
+        or np.any(x[~m] != 0)
+        or np.any(x < -1)
+        or np.any(x > 1)
+    ):
+        raise ValueError("masked signed [ticks,64] input required")
+    x = x.astype(float)
+    p = _hat(x, 9) * m[..., None]
+    return p, m
+
+
+def _moments(points, m, neighbors):
+    pair = m & m[:, neighbors]
+    count = pair.sum(0)
+    denom = np.maximum(1, count)[:, None]
+    moments = (points[..., :, :, None] * points[..., neighbors, None, :]).reshape(
+        -1, 64, 4
+    ).sum(0) / denom
+    # Both endpoints must use the same time mask, even under asymmetric loss.
+    left = (points * pair[..., None]).sum(0) / denom
+    right = (points[:, neighbors] * pair[..., None]).sum(0) / denom
+    cov = moments - (left[:, :, None] * right[:, None, :]).reshape(64, 4)
+    cov[count < 2] = 0
+    return moments, count > 0, cov, count > 1
 
 
 @dataclass(frozen=True, eq=False)
@@ -61,8 +110,10 @@ class Zones:
     paired: np.ndarray
     covariance: np.ndarray | None = None
     repeated: np.ndarray | None = None
+    neighbors: np.ndarray | None = None
 
     def __post_init__(self):
+        object.__setattr__(self, "neighbors", _cycle(self.neighbors))
         a, b, m = map(np.asarray, (self.local, self.links, self.paired))
         if (
             a.shape != (64, 9)
@@ -80,7 +131,7 @@ class Zones:
             np.any(p < 0)
             or np.any(p > 1 + 1e-10)
             or np.any(np.abs(p[known].sum(1) - 1) > 1e-10)
-            or np.any(m & ~(known & known[NEXT]))
+            or np.any(m & ~(known & known[self.neighbors]))
             or np.any(b[~m] != 0)
             or np.any(np.abs(b.astype(float)) > 1 + 1e-10)
             or np.any(np.linalg.norm(b, axis=1) > 1 + 1e-10)
@@ -122,39 +173,14 @@ class Zones:
         return cls(local, np.zeros((64, 4)), np.zeros(64, bool))
 
     @classmethod
-    def observe(cls, values, known):
-        x, m = map(np.asarray, (values, known))
-        if (
-            x.ndim != 2
-            or x.shape[1] != 64
-            or not 1 <= len(x) <= 256
-            or m.shape != x.shape
-            or m.dtype != np.bool_
-            or x.dtype.kind not in "iuf"
-            or not np.isfinite(x).all()
-            or np.any(x[~m] != 0)
-            or np.any(x < -1)
-            or np.any(x > 1)
-        ):
-            raise ValueError("masked signed [ticks,64] input required")
-        x = x.astype(float)
-        p = _hat(x, 9) * m[..., None]
+    def observe(cls, values, known, *, neighbors=None):
+        neighbors = _cycle(neighbors)
+        p, m = _window(values, known)
         points = (p @ _reduce(3)) @ VERTICES
-        pair = m & m[:, NEXT]
-        count = pair.sum(0)
-        denom = np.maximum(1, count)[:, None]
-        moments = _pair(points).sum(0) / denom
-        # Both endpoints must use the same time mask, even under asymmetric loss.
-        left = (points * pair[..., None]).sum(0) / denom
-        right = (points[:, NEXT] * pair[..., None]).sum(0) / denom
-        cov = moments - (left[:, :, None] * right[:, None, :]).reshape(64, 4)
-        cov[count < 2] = 0
         return cls(
             p.sum(0) / np.maximum(1, m.sum(0))[:, None],
-            moments,
-            count > 0,
-            cov,
-            count > 1,
+            *_moments(points, m, neighbors),
+            neighbors,
         )
 
     def microfield(self):
@@ -256,6 +282,11 @@ class ZoneBank:
             if type(field) is not Zones or group in groups:
                 raise ValueError("one independent window per group required")
             groups.add(group)
+        self.neighbors = next(
+            (t[2].neighbors for t in observations if t[2].paired.any()), NEXT
+        )
+        if any(not self._compatible(t[2]) for t in observations):
+            raise ValueError("training windows use different neighbors")
         self.names = tuple(sorted({t[0] for t in observations}))
         index = {name: i for i, name in enumerate(self.names)}
         ids = np.array([index[t[0]] for t in observations])
@@ -345,6 +376,17 @@ class ZoneBank:
         else:
             self.pairs = _freeze(narrow)
 
+    def observe(self, values, known):
+        """Encode a raw window against this bank's fitted topology."""
+        return Zones.observe(values, known, neighbors=self.neighbors)
+
+    def _compatible(self, q):
+        return (
+            q.neighbors is self.neighbors
+            or np.array_equal(q.neighbors, self.neighbors)
+            or not q.paired.any()
+        )
+
     def _observations(self, queries):
         if self.mode == "covariant":
             return np.stack([q.covariance for q in queries]), np.stack(
@@ -384,6 +426,7 @@ class ZoneBank:
             + (0 if self.reference is None else self.reference.nbytes),
             "layout": self.slots.nbytes
             + self.pair_slots.nbytes
+            + (0 if self.neighbors is NEXT else self.neighbors.nbytes)
             + (0 if self.scale is None else self.scale.nbytes)
             + (0 if self.projection is None else self.projection.nbytes)
             + (0 if self.aspect is None else self.aspect.nbytes),
@@ -465,7 +508,7 @@ class ZoneBank:
             type(queries) is not tuple
             or not 1 <= len(queries) <= 1024
             or len(queries) * len(self.names) > 65536
-            or any(type(q) is not Zones for q in queries)
+            or any(type(q) is not Zones or not self._compatible(q) for q in queries)
             or type(min_coverage) not in (int, float)
             or not 0 < min_coverage <= 1
         ):
