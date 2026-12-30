@@ -27,3 +27,11 @@ HDC06 two owners typed acquires A12/12 and B12/12 vs6/12 controls; A retention o
 HDC15 early code choice loses gain after B; HDC19/20 weak priority/cost; HDC32 SDM redundancy largely loses; HDC34 plain OSC fails repeated fillers/path order, HDC35 rotation-only recovers but carving expensive; HDC38 exact factor rank3 near-neighbour tails high; HDC40 early proof budget loses at severe load; HDC41 tiny calibration no guarantee; HDC42 approximate DHT inferior. These results explicitly constrain review, not hidden.
 
 Additional negative algebra route: HDC55 finite signed-permutation GHRR-inspired monomial matrices and HDC56 continuous quaternion subgroup preserve order but do not beat strong ordered MAP at equal bytes. Finite group universal exponent creates repeated-symbol collisions; run-length source factor removes one counterexample, not universal injectivity. Quaternion drift bounded by renorm but floating arithmetic approximate. No production memory replacement.
+
+- HDC57–59: отрицательный контроль дорогой HDC-геометрии на последовательностях; актуальные поля источника должны проверяться до ранжирования.
+- HDC60: detached portable banked pointer trace, точный roundtrip, внешний source digest и pin; не доказательство origin, размер directory является открытой задачей.
+
+- HDC61: conditional exact pair-tail capacity model and deliberately violating correlated control; research only. Wave7 independent HDC06/HDC37 audit confirms archived results and exact synthetic packed math, not additional native runs. See WAVE7_ALIGNMENT_RU.md.
+
+- HDC62 all-competitor exact sparse utility frozen test, native archived geometry only; prospective source-qualified matched awake rehearsal.
+- HDC63 compact banked detached archive v2, exact reconstruction; slower restore, no native default. HDC64 structured-address stress 104256 synthetic probes, no universal whole hash advantage.
