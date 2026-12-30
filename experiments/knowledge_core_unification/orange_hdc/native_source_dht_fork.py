@@ -17,7 +17,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 from ziwago.app.data import TokenizedDialogPair
 
-def run(seed,assets,out,shape):
+def run(seed,assets,out,shape,position_extension=False):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets);pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
  panel={q.source_id:q for q in rp.source_panel()};truth=rp.teacher_inventory(rp.source_panel(),rp.observed_facts());train=tuple(s for s,q in panel.items()if q.split=='train');held=tuple(s for s,q in panel.items()if q.split=='held_wrapper');require(all(truth[s]['status']=='known'for s in train+held),'source-known fixed DHT fixture')
  report=dict(status='in_progress',seed=seed,shape=shape,source_pins=pins,train=train,held=held,lessons=[])
@@ -48,17 +48,37 @@ def run(seed,assets,out,shape):
     chosen=(train[0],train[2],train[12],train[14],held[0],held[6])
     report['panel']=chosen;report['arms']={};save()
     trained=core.export_runtime_state();trained_hash=data_sha256(trained)
-    for name,mode,warm,events in (('stock','stock',False,False),('cue_control','stock',True,False),('cue_token_stock','stock',True,True),('cue_token_raw','raw',True,True),('cue_token_bound','bound',True,True)):
+    arms=(('stock','stock',False,False),('cue_control','stock',True,False),('cue_token_stock','stock',True,True),('cue_token_raw','raw',True,True),('cue_token_bound','bound',True,True))
+    if position_extension:arms+=(('cue_token_position_shadow','bound',True,True),('cue_token_position','bound',True,True))
+    for name,mode,warm,events in arms:
      ex.restore(trained,trained_hash);adapter=SourceDHTReturn(core,bridge,witnesses,mode,warm,events)
      if 'historical_address_roster' not in report:report['historical_address_roster']=[dict(episode_id=e,**v)for e,v in adapter.roster.items()];report['geometry']=adapter.geom;save()
-     with adapter.scope():values=ex.evaluate(chosen,max_tokens=3)
+     position_trace=None
+     if name in ('cue_token_position_shadow','cue_token_position'):
+      from native_position_vote_scope import PositionVoteScope
+      position=PositionVoteScope(adapter,name=='cue_token_position')
+      with adapter.scope(),position.scope():values=ex.evaluate(chosen,max_tokens=3)
+      position_trace=position.rows
+     else:
+      with adapter.scope():values=ex.evaluate(chosen,max_tokens=3)
      require(pin(core)==trained_hash,'exact trained root after actual read arm')
-     report['arms'][name]=dict(evaluations=values,correct=sum(r['correct']for r in values.values()),preconditions=adapter.preconditions,actual_retrieval=adapter.rows,actual_vote_trace=adapter.vote_rows,actual_mesh_recall_trace=adapter.mesh_rows,root_restored=True);save();print(seed,name,report['arms'][name]['correct'],len(adapter.rows),flush=True)
+     report['arms'][name]=dict(evaluations=values,correct=sum(r['correct']for r in values.values()),preconditions=adapter.preconditions,actual_retrieval=adapter.rows,actual_vote_trace=adapter.vote_rows,actual_mesh_recall_trace=adapter.mesh_rows,root_restored=True)
+     if position_trace is not None:report['arms'][name]['position_trace']=position_trace
+     if name=='cue_token_position_shadow':
+      baseline=report['arms']['cue_token_bound'];require(baseline['evaluations']==values and baseline['actual_retrieval']==adapter.rows and baseline['actual_vote_trace']==adapter.vote_rows and baseline['actual_mesh_recall_trace']==adapter.mesh_rows,'exact native bound position-observer parity')
+      report['position_shadow_exact']=True
+     save();print(seed,name,report['arms'][name]['correct'],len(adapter.rows),flush=True)
     neg=tuple(q.source_id for q in panel.values()if q.split=='negative'and q.operation=='partner')[:2]
     ex.teacher={**truth,**{sid:{'response':'unknown'}for sid in neg}}
     ex.restore(trained,trained_hash);adapter=SourceDHTReturn(core,bridge,witnesses,'bound',True,True)
     with adapter.scope():report['negative']=ex.evaluate(neg,max_tokens=3)
     report['negative_retrieval']=adapter.rows;report['negative_vote_trace']=adapter.vote_rows;report['negative_mesh_recall_trace']=adapter.mesh_rows;report['negative_preconditions']=adapter.preconditions;require(pin(core)==trained_hash,'exact negative actual read root')
+    if position_extension:
+     from native_position_vote_scope import PositionVoteScope
+     ex.restore(trained,trained_hash);adapter=SourceDHTReturn(core,bridge,witnesses,'bound',True,True);position=PositionVoteScope(adapter,True)
+     with adapter.scope(),position.scope():report['negative_position']=ex.evaluate(neg,max_tokens=3)
+     report['negative_position_trace']=position.rows
+     require(report['negative_position']==report['negative'] and all(z['status']!='qualified_position_return'for z in position.rows) and pin(core)==trained_hash,'exact unknown/negative original native path; no positional authority')
     if seed==13603:
      ex.teacher=truth
      try:
@@ -72,4 +92,4 @@ def run(seed,assets,out,shape):
    finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()
   finally:core.close()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--shape',type=int,nargs=2,default=(4,256));a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.shape))
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--position-extension',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.shape),a.position_extension)
