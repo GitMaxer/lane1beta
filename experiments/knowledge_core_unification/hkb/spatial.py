@@ -9,11 +9,11 @@ from __future__ import annotations
 import struct
 from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
-from itertools import combinations, product
 
 import numpy as np
 
 from .contract import INDEX, LABELS
+from .conditional import CELL, distribution, select_cells
 from .lattice import Field
 
 _ROOTS = np.array([1, complex(-.5, np.sqrt(.75)), complex(-.5, -np.sqrt(.75))])
@@ -40,17 +40,27 @@ def _signals(values):
     return x
 
 
-def _factors(indices, pairs, varies):
-    # A missing second factor uses the constant at -1, never a missing input.
-    def options(i):
-        return (a for a in (i, i+64, i+128) if varies[a])
+def _screen(x, y, w, indices, pairs, baseline):
+    """Prune by a necessary condition, before exact deletion diagnostics.
 
-    for i in indices:
-        for a in options(i):
-            yield a, -1
-    if pairs:
-        for i, j in combinations(indices, 2):
-            yield from product(options(i), options(j))
+    PRESS >= weighted training SSE = Var(y) - |Cov(f,y)|² / Var(f).
+    Compute sufficient moments of all products by three small matrix products.
+    The inequality is cross-multiplied and relaxed for float64 round-off.
+    """
+    codes = np.array([i + d for i in indices for d in (0, 64, 128)], dtype=int)
+    varies = np.max(np.abs(x - x[:1]), axis=0) > 1e-8
+    a = codes[varies[codes]]
+    b = np.append(a if pairs else [], -1).astype(int)
+    left, right = x[:, a], x[:, b]
+    mean = left.T @ (w[:, None] * right)
+    variance = (np.abs(left)**2).T @ (w[:, None] * np.abs(right)**2) - np.abs(mean)**2
+    centered = y - w @ y
+    covariance = left.T @ ((w * centered.conj())[:, None] * right)
+    need = (w @ np.abs(centered)**2 - MAX_LOSS * baseline) * variance
+    useful = (b == -1) | (a[:, None] % 64 < b % 64)
+    keep = useful & (np.abs(covariance)**2 + 1e-10 >= need)
+    i, j = np.nonzero(keep)
+    return np.column_stack((a[i], b[j]))
 
 
 def _fit_lines(x, y, weights):
@@ -99,8 +109,7 @@ def _select(samples, indices, pairs):
     baseline = w @ (np.abs(y - w @ y) / (1 - w))**2
     if baseline < 1e-10:
         return (), "constant"
-    varies = np.max(np.abs(x - x[:1]), axis=0) > 1e-8
-    candidates = np.array(list(_factors(indices, pairs, varies)), dtype=int)
+    candidates = _screen(x, y, w, indices, pairs, baseline)
     block = max(1, _CHUNK // len(samples))
     fits = []
     for pos in range(0, len(candidates), block):
@@ -117,6 +126,7 @@ def _select(samples, indices, pairs):
     routes = [r for r in fits if r[0] <= best + 1e-7]
     if len(routes) > 2:
         return (), "aliased"
+
     def support(code):
         if code == -1:
             return 0
@@ -179,7 +189,7 @@ def compile_chart(events, minimum, *, reverse=False, pairs=True):
             values = {i: value for i, (value, g) in left.items() if groups <= g}
             targets[j].append((values, target, {g for _, g in groups}))
 
-    packed = bytearray()
+    packed, cells = bytearray(), bytearray()
     skipped = Counter()
     budget = MAX_CELLS
     for j, samples in sorted(fit.items()):
@@ -195,15 +205,18 @@ def compile_chart(events, minimum, *, reverse=False, pairs=True):
         if budget < 0:
             return None
         routes, reason = _select(samples, indices, pairs)
+        conditional = pairs and reason == "no_gain"
+        if conditional:
+            routes, reason = select_cells(samples, indices, *_weights(samples), MAX_LOSS)
         if reason:
             skipped[reason] += 1
             continue
-        model, reason = _validate(j, routes, samples, validation[j])
+        model, reason = _validate(j, routes, samples, validation[j], conditional)
         if reason:
             skipped[reason] += 1
         else:
-            packed.extend(model)
-    return SpatialChart(bytes(packed), tuple(sorted(skipped.items())))
+            (cells if conditional else packed).extend(model)
+    return SpatialChart(bytes(packed), tuple(sorted(skipped.items())), bytes(cells))
 
 
 @dataclass(frozen=True)
@@ -257,7 +270,7 @@ def _apply(row, values, x):
                       (tuple(map(_factor_label, factors)),), groups, n, vg, vn, loss), None
 
 
-def _validate(j, routes, training, validation):
+def _validate(j, routes, training, validation, conditional):
     """One independent test of the frozen FP32 rule(s). Never select a runner-up."""
     if len(validation) < MIN_EVENTS:
         return None, "insufficient_validation"
@@ -268,9 +281,14 @@ def _validate(j, routes, training, validation):
     for rule in routes:
         # Attach validation support only after selection. Validate the exact
         # quantized payload served to the reader, including both alternatives.
-        row = (j, *rule[:6], groups, len(validation), *rule[8:])
-        model.extend(_RULE.pack(*row))
-    chart = SpatialChart(bytes(model), ())
+        if conditional:
+            row = (j, *rule[:4], groups, len(validation), *rule[6:])
+            model.extend(CELL.pack(*row))
+        else:
+            row = (j, *rule[:6], groups, len(validation), *rule[8:])
+            model.extend(_RULE.pack(*row))
+    chart = (SpatialChart(b"", (), bytes(model)) if conditional else
+             SpatialChart(bytes(model), ()))
     loss = baseline = 0.
     valid_levels = True
     for mass, (values, (level, p), _) in zip(w, validation, strict=True):
@@ -285,7 +303,7 @@ def _validate(j, routes, training, validation):
             valid_levels = False
     if baseline < 1e-10 or loss > MAX_LOSS * baseline:
         return None, "validation_error"
-    if not valid_levels:
+    if not conditional and not valid_levels:
         model = b"".join(_RULE.pack(*row[:-5], _NONE, 0, 0, 0., 0.)
                          for row in _RULE.iter_unpack(model))
     return model, None
@@ -293,17 +311,34 @@ def _validate(j, routes, training, validation):
 
 @dataclass(frozen=True)
 class SpatialChart:
-    payload: bytes
+    rules: bytes
     skipped: tuple
+    cells: bytes = b""
+
+    @property
+    def payload(self):
+        if not (self.rules or self.cells):
+            return b""
+        return struct.pack("<H", len(self.rules)) + self.rules + self.cells
 
     def predict(self, field: Field):
         values = {i: (level, w) for i, level, w in field.rows}
         x = _signals(values)
         routes = defaultdict(list)
-        for row in _RULE.iter_unpack(self.payload):
+        for row in _RULE.iter_unpack(self.rules):
             routes[row[0]].append(_apply(row, values, x))
         skipped = Counter(dict(self.skipped))
         output = []
+        for row in CELL.iter_unpack(self.cells):
+            p, reason = distribution(row, values)
+            if reason:
+                skipped[reason] += 1
+                continue
+            j, a, b, groups, n, vg, vn, loss = row[:8]
+            factors = ((LABELS[a], "cell"), (LABELS[b], "cell"))
+            winners = tuple(int(i) for i in np.flatnonzero(p.max() - p <= 1e-5))
+            output.append(Completion(LABELS[j], None, tuple(map(float, p)), winners,
+                                     (factors,), groups, n, vg, vn, loss))
         for answers in routes.values():
             if any(reason for _, reason in answers):
                 skipped[next(reason for _, reason in answers if reason)] += 1
@@ -320,7 +355,7 @@ class SpatialChart:
                 first = replace(first, factors=first.factors + second.factors,
                                 level=first.level if agree else None)
             output.append(first)
-        return tuple(output), tuple(sorted(skipped.items()))
+        return tuple(sorted(output, key=lambda x: INDEX[x.facet])), tuple(sorted(skipped.items()))
 
 
 @dataclass(frozen=True)

@@ -9,6 +9,8 @@ from time import perf_counter
 
 import numpy as np
 
+from . import spatial
+from .benchmark import _size
 from .body import KnowledgeBody
 from .contract import LABELS, SPATIAL_EVENT, SPATIAL_QUERY, Observation
 from .example import packet, vertex, witness
@@ -65,6 +67,15 @@ def category(guess, target):
 def read(chart, field):
     pred, _ = chart.predict(field)
     return tip(pred[0].weights) if pred else None
+
+
+def memory(body):
+    seen = set()
+    indices = body._postings, body._members, body._counts
+    parts = dict(atlas_indexes=_size(body._atlas._index, seen),
+                 body_indexes=_size(indices, seen), cache=_size(body._cache, seen),
+                 rest=_size(body, seen))
+    return dict(parts=parts, bytes=sum(parts.values()))
 
 
 def panel(seed):
@@ -129,7 +140,7 @@ def panel(seed):
             actual = category(got, law(int(x[A]), int(x[B]), kind))
             counts["/".join([kind, condition, "wrong_scope", actual])] += 1
     return dict(seed=seed, counts=dict(sorted(counts.items())), models=fits,
-                costs=body.allocation(), cold_ms=summary(cold), warm_ms=summary(warm))
+                costs=body.allocation(), reachable=memory(body), cold_ms=summary(cold), warm_ms=summary(warm))
 
 
 def summary(values):
@@ -148,8 +159,8 @@ def event(phase, k, x, target):
     ) for g in (0, 1))
 
 
-def nulls():
-    rng = np.random.default_rng(810113)
+def nulls(seed):
+    rng = np.random.default_rng(seed)
     counts = Counter()
     for _ in range(128):
         x = rng.integers(3, size=(72, 64))
@@ -222,6 +233,7 @@ def dense():
     assert body.restore(body.snapshot()).spatial_current(cue, r)
     return dict(seed=814031, fresh=dict(results), cost=body.allocation(),
                 compressed_journal_bytes=len(body.snapshot()), input_bytes=len(r.field.pack()),
+                reachable=memory(body),
                 hot_ms=summary(timings[1:]), cold_ms=round(timings[0], 3),
                 active_outputs=len(r.predictions), skipped=r.skipped)
 
@@ -279,10 +291,24 @@ def precision():
                 full_query_ms={k: summary(t) for k, t in times.items()})
 
 
+def screen_control():
+    """Unpruned compilation on identical dense evidence. No admission changes."""
+    from unittest.mock import patch
+
+    def exhaustive(x, y, w, indices, pairs, baseline):
+        varies = np.max(np.abs(x - x[:1]), axis=0) > 1e-8
+        codes = [i+d for i in indices for d in (0, 64, 128) if varies[i+d]]
+        return np.array([(a, b) for a in codes for b in [-1, *codes]
+                         if b == -1 or (pairs and a % 64 < b % 64)], dtype=int)
+
+    with patch.object(spatial, "_screen", exhaustive):
+        return dense()
+
+
 def run():
     return dict(python=platform.python_version(), numpy=np.__version__,
-                panels=[panel(s) for s in SEEDS], nulls=nulls(), holes=holes(),
-                dense=dense(), precision=precision())
+                panels=[panel(s) for s in SEEDS], nulls=nulls(810113), fresh_nulls=nulls(810127), holes=holes(),
+                dense=dense(), unpruned=screen_control(), precision=precision())
 
 
 if __name__ == "__main__":

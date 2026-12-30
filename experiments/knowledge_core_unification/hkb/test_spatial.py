@@ -312,3 +312,79 @@ class ValidationGate(unittest.TestCase):
             b.write(observation(0, 0, "a", 0, partition="validate", revision=1),
                     expected_prior=0)
         self.assertEqual(b.dumps(), t)
+class ConditionalTable(unittest.TestCase):
+    def model(self, validation_shift=0):
+        b = new_body()
+        for phase in ("fit", "validate"):
+            for k in range(8):
+                x, y = divmod(k, 3)
+                for repeat in range(3):
+                    name = f"{phase}-{repeat}-{k}"
+                    for g in ("first", "second"):
+                        target = x*y + (validation_shift if phase == "validate" else 0)
+                        b.write(witness(f"{name}-{g}", phase+g, event=name,
+                                        version=SPATIAL_EVENT, partition=phase,
+                                        before={"agent": vertex(x), "metaphor": vertex(y)},
+                                        before_levels={"agent": 0, "metaphor": 0},
+                                        after={"goal": vertex(target % 3)},
+                                        after_levels={"goal": 0}))
+        return b
+
+    def test_exact_support_and_soft_mixture(self):
+        b = self.model()
+        for k in range(8):
+            x, y = divmod(k, 3)
+            r = b.spatial(query(x, y))
+            got, = r.predictions
+            self.assertEqual(got.candidates, (x*y % 3,))
+            self.assertEqual(got.factors[0][0][1], "cell")
+            self.assertEqual((got.occurrences, got.validation_occurrences), (24, 24))
+            self.assertIsNone(got.level)
+        self.assertEqual(b.spatial(query(2, 2)).skipped, (("unseen_cell", 1),))
+        q = amend(query(1, 2), micro={"agent": [.25, .75, 0.], "metaphor": vertex(2)})
+        self.assertEqual(b.spatial(q).predictions[0].weights, (.25, 0., .75))
+        q = amend(q, micro={"agent": [.25, .74, .01], "metaphor": vertex(2)})
+        self.assertEqual(b.spatial(q).skipped, (("unseen_cell", 1),))
+        self.assertEqual(b.restore(b.snapshot()).spatial(q).skipped, (("unseen_cell", 1),))
+
+    def test_validation_rejects_reversed_mapping(self):
+        result = self.model(validation_shift=1).spatial(query(1, 1))
+        self.assertFalse(result.predictions)
+        self.assertEqual(result.skipped, (("validation_error", 1),))
+
+    def test_cell_press_matches_literal_deletions(self):
+        from experiments.knowledge_core_unification.hkb.conditional import _risk
+        rng = np.random.default_rng(832)
+        cells = np.array([np.tile(np.arange(9), 3), np.arange(27)//3])
+        w = rng.dirichlet(np.ones(27))
+        y = rng.dirichlet(np.ones(3), size=27)
+        risk = _risk(cells, y, w)
+        for loss, indices in zip(risk, cells, strict=True):
+            actual = 0.
+            for k, code in enumerate(indices):
+                use = (indices == code) & (np.arange(27) != k)
+                expected = np.average(y[use], weights=w[use], axis=0)
+                actual += w[k] * np.sum((expected - y[k])**2)
+            self.assertAlmostEqual(actual, loss)
+class ScreenTests(unittest.TestCase):
+    def test_screen_never_removes_an_eligible_product(self):
+        from experiments.knowledge_core_unification.hkb.spatial import (
+            _screen, MAX_LOSS, _signals,
+        )
+        rng = np.random.default_rng(815007)
+        axes = list(range(64))
+        x = np.stack([_signals({i: (int(rng.integers(64)), rng.dirichlet(np.ones(3)))
+                                for i in axes}) for _ in range(24)])
+        w = rng.dirichlet(np.ones(24))
+        pairs = [(i, j) for i in range(192) for j in range(192) if i % 64 < j % 64]
+        pairs.extend((i, -1) for i in range(192))
+        a, b = np.array(pairs).T
+        features = x[:, a] * x[:, b]
+        for i, j in [(0, 1), (64, 67), (18, 154), (100, -1), (140, 155)]:
+            y = x[:, i] * x[:, j] + .005 * rng.normal(size=len(x))
+            baseline = w @ (abs(y - w @ y) / (1 - w))**2
+            eligible = _fit_lines(features, y, w)[2] <= MAX_LOSS * baseline
+            kept = set(map(tuple, _screen(x, y, w, axes, True, baseline)))
+            self.assertTrue(set(map(tuple, np.array(pairs)[eligible])) <= kept)
+            self.assertIn((i, j), kept)
+            self.assertLess(len(kept), len(pairs))
