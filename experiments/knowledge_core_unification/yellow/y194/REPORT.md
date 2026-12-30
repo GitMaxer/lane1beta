@@ -13,8 +13,8 @@ actual four qualified original W trajectory replays (3803
 stock21/sorted20 and3809 stock21/sorted21 =83 scored updates),
 all332 local scalar floor decisions (.001/.01/.025/.05)
 exactly match prior Y192, original actual W before/after
-hashes exact. All four fresh last-ONSET FP32 clone digests
-also exact. Pure cap is verified on same-state actual arrays,
+hashes exact. The one available last-ONSET FP32 clone digest (3803 sorted)
+is also exact; the other three had no clone receipt, not a mismatch. Pure cap is verified on same-state actual arrays,
 not an actual native guard execution. Dedicated native runner,
 independent receipt audit and broader temporal/semantic
 verification remain next step. No default/main/shared.
