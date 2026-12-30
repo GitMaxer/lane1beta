@@ -61,6 +61,10 @@ class Program:
         self.calibration._atlas._check(self.calibration._owner)
         return self.epoch == self.calibration._atlas.epoch
 
+    def content_current(self):
+        """Detect changed law/metadata bytes independently of calibration epoch."""
+        return sha256(self.packed()).hexdigest() == self.digest
+
     def packed(self):
         return encode(
             [
@@ -250,6 +254,8 @@ def travel(memory, program, packet, path, *, inverse=False, plan=None):
 
     if not memory.current() or not program.current():
         return finish("stale")
+    if not program.content_current():
+        return finish("interference")
     if facts.evidence.status != "observed":
         return finish(facts.evidence.status)
     if address(q)[:3] != program.location:
@@ -286,6 +292,8 @@ def trajectory_current(memory, program, prior, *, plan=None):
         or prior.status != "inferred"
         or not memory.current()
         or not program.current()
+        or not memory.content_current()
+        or not program.content_current()
     ):
         return False
     return prior == travel(

@@ -48,7 +48,7 @@ def read(memory, program, packet, catalog, view64, path, *, proposal=None):
     trajectory=None
     if not memory.current() or not program.current():
         status="stale"
-    elif not memory.content_current():
+    elif not memory.content_current() or not program.content_current():
         status="interference"
     elif status=="routed":
         if decode(packet).get("version")!=SPATIAL_QUERY:
@@ -68,4 +68,4 @@ def read(memory, program, packet, catalog, view64, path, *, proposal=None):
 
 def current(memory,program,packet,catalog,view64,path,prior,*,proposal=None):
     return (type(prior) is UnifiedFrame and memory.current() and program.current()
-            and memory.content_current() and prior==read(memory,program,packet,catalog,view64,path,proposal=proposal))
+            and memory.content_current() and program.content_current() and prior==read(memory,program,packet,catalog,view64,path,proposal=proposal))

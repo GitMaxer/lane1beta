@@ -202,6 +202,14 @@ class Memory:
         return digest.hexdigest() == self.generation
 
     def refresh(self):
+        # A stale generation can still contain immutable reusable pages, but
+        # never rehash arbitrary damaged bytes under a new source epoch.
+        # Only the empty acquisition sentinel has no content digest yet.
+        require(
+            (self.epoch == -1 and not self.pages and self.generation == "")
+            or self.content_current(),
+            "invalid prior memory generation",
+        )
         if self.current():
             return self
         body = self.owner
