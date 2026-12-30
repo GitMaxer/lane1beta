@@ -1,0 +1,32 @@
+name: Yellow HKB inverse qualification
+on:
+  push:
+    branches: [multidimensional-yellow]
+    paths:
+      - 'experiments/knowledge_core_unification/yellow/y224/**'
+      - 'experiments/knowledge_core_unification/yellow/y225/**'
+      - 'experiments/knowledge_core_unification/yellow/y226/**'
+      - 'experiments/knowledge_core_unification/hkb/**'
+      - '.github/workflows/yellow-hkb-inverse.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  detached:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Current HKB and exact Yellow component checks
+        run: |
+          export PYTHONPATH="$PWD:$PWD/experiments/knowledge_core_unification/core:$PWD/experiments/hmce/typed_atlas:$PWD/experiments/hmce/ukc_bridge"
+          python -m unittest -v experiments.knowledge_core_unification.hkb.test_distributed experiments.knowledge_core_unification.hkb.test_content_integrity experiments.knowledge_core_unification.yellow.y224.test_batch experiments.knowledge_core_unification.yellow.y225.test_walsh experiments.knowledge_core_unification.yellow.y226.test_compact
