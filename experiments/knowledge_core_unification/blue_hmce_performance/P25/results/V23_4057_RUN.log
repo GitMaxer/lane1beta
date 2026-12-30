@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/run_native_v23_parity.py", line 126, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/run_native_v23_parity.py", line 124, in main
+    try:run(a,emit)
+        ^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/run_native_v23_parity.py", line 108, in run
+    need(reference is not None and comparison==reference,'actual packaged kernel vs exact old donor parity failed (retain raw, no retry)')
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/native_hmce_core_v23.py", line 29, in need
+    if not ok:raise RuntimeError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: actual packaged kernel vs exact old donor parity failed (retain raw, no retry)

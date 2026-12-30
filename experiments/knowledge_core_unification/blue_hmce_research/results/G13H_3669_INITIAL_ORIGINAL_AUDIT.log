@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<BLUE_ROOT>/experiments/knowledge_core_unification/blue_hmce_research/audit_g13h_factorial_native.py", line 129, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<BLUE_ROOT>/experiments/knowledge_core_unification/blue_hmce_research/audit_g13h_factorial_native.py", line 119, in main
+    k=r['key'];source=sources[k];require(r['owner_after']==ct['owner']and r['W_after']==ct['W']and r['ledger_after']==ledger.sha()and r['source_fingerprint_after']==ct['source_fingerprint']and r['parity_sha']==signature(r),'actual exact read-only common owner, source ledger and signature');filter_audit(source,None,INPUT_MODE,r['filter'],r['events']);pr=qualify_panel(r,source,ledger,row_vectors);require(pr==r['proof'],'independent exact replay of physical source/motor qualification');ft=feature_panel(r);require(min(x['tick']for x in r['events']if x['stage']=='physical')==ct['tick']+1,'exact restored common clock before physical read');ticks+=ft['ticks'];scores+=ft['all_ranks'];dest=bare if r['bare']else seen;key=k if r['bare']else(r['cell'],k);require(key not in dest,'unique actual panel');dest[key]=dict(proof=pr,feature=ft,parity_sha=r['parity_sha']);
+                                                                                                                                                                                                                                                                                                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<BLUE_ROOT>/experiments/knowledge_core_unification/blue_hmce_research/source_protocol_common.py", line 10, in require
+    if not ok:raise RuntimeError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: independent exact replay of physical source/motor qualification
