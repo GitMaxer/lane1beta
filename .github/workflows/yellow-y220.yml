@@ -1,0 +1,39 @@
+name: Yellow Y220 archive verification
+
+on:
+  push:
+    branches:
+      - multidimensional-yellow
+    paths:
+      - '.github/workflows/yellow-y220.yml'
+      - 'experiments/knowledge_core_unification/yellow/y220/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  opportunity:
+    if: github.ref == 'refs/heads/multidimensional-yellow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e '.[dev]' scipy
+      - name: Focused tests and qualified archived actual clone comparisons
+        run: |
+          bash experiments/knowledge_core_unification/yellow/y220/run.sh --actual "$RUNNER_TEMP/y220-results"
+      - name: Preserve bounded results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: y220-opportunity-results
+          path: ${{ runner.temp }}/y220-results
+          if-no-files-found: warn
+          retention-days: 7
