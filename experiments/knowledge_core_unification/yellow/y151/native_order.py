@@ -28,7 +28,7 @@ from global_select import optimize
 from order import schedule
 from comparison_digest import owner_comparison
 SEEDS=(3803,3809)
-ARMS=("historical_sorted","optimal_replaced")
+ARMS=("historical_sorted","optimal_replaced","historical_reverse")
 def req(v,m):
     if not v:raise RuntimeError(m)
 def run(a,emit):

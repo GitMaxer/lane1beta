@@ -8,7 +8,7 @@ torch.set_num_threads(1)
 P=Path(__file__).resolve().parents[1]/"y24"/"audit.py"
 s=importlib.util.spec_from_file_location("y31_q8_reference",P);q=importlib.util.module_from_spec(s);s.loader.exec_module(q)
 b=q.base;req,st,arr=b.req,b.st,b.arr
-ARMS=("historical_sorted","optimal_replaced")
+ARMS=("historical_sorted","optimal_replaced","historical_reverse")
 def canon(x):return json.dumps(x,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
 def audit(path):
     digest=hashlib.sha256();rows=[]
@@ -198,8 +198,8 @@ def audit(path):
     req(checked==math.comb(9,quota)**2==opt["subsets"],"complete independent balanced search")
     global_ref=dict(subsets=checked,alternative_full_evals=contenders,objective_gain=value-baseu,max_other_upper_gain=max_other-baseu,chosen=opt["optimum"],metrics=metrics)
     optimum_set={sources[j]for j in ids};historical=list(full_reference);req(t["seed"]==3803 and arm=="historical_sorted" or len(optimum_set&set(historical))==11,"same predeclared one-source distinction")
-    if arm=="historical_sorted":
-        chosen=[s for pair in zip(*[sorted(s for s in historical if int(s.split("-")[1])==c)for c in (0,1)])for s in pair]
+    if arm in ("historical_sorted","historical_reverse"):
+        chosen=[s for pair in zip(*[sorted((s for s in historical if int(s.split("-")[1])==c),reverse=arm=="historical_reverse")for c in (0,1)])for s in pair]
     else:
         new=iter(sorted(optimum_set-set(historical)));chosen=[s if s in optimum_set else next(new)for s in historical]
         req(set(chosen)==optimum_set and all(s.split("-")[1]==k.split("-")[1]for s,k in zip(chosen,historical)),"preserved historical slots with exact replacement")
