@@ -1,0 +1,1 @@
+Original log path prefix only redacted for publication. Test outcome, source file hashes and exact experimental/preregistration code unchanged. Original log SHA in V18_CHECK_ORIGINAL_HASH.txt; original final manifest SHA 9694eccc7a472788176139cef40adaf1ed62520889fdadda8c57d0d9c6b3a2d9.
