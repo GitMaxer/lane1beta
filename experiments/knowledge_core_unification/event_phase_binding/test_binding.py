@@ -46,6 +46,32 @@ class TestEventBinding(unittest.TestCase):
             for mode in ("onset", "shared"):
                 self.assertIsNone(phase_mask(None, k, mode))
 
+    def test_contrast_preserves_adjoint_zero_and_phase_cardinality(self):
+        y = torch.randn(516, generator=torch.Generator().manual_seed(4813))
+        b = EventBinding(self.key, "contrast")
+        for k in range(5):
+            b.begin()
+            self.assertTrue((b.mask[:512].reshape(4,128).mean(1) == (-.25 if k == 0 else .25)).all())
+            self.assertTrue((b.mask[-4:] == 1).all())
+            self.assertFalse(torch.equal(b.mask, phase_mask(np.roll(self.key, 2), k, "contrast")))
+            self.assertTrue(torch.equal(self.x, b.apply(b.apply(self.x))))
+            self.assertTrue(torch.equal(b.apply(self.x) @ y, self.x @ b.apply(y)))
+            self.assertFalse(b.apply(torch.zeros_like(y)).count_nonzero())
+            self.assertIsNone(phase_mask(None, k, "contrast"))
+            b.finish(k < 4)
+        b.begin()
+        self.assertIsNone(b.mask)
+        self.assertIs(b.apply(y), y)
+        b.finish(True)
+
+    def test_legacy_masks_survive_change_in_sorting_order(self):
+        planes = np.random.default_rng(339).standard_normal((512, 64))
+        for k in (0, 1, 2, 513):
+            key = np.random.default_rng(k).standard_normal(64)
+            key /= np.linalg.norm(key)
+            old = np.roll(np.where(planes @ key >= 0, 1., -1.), 73*k)
+            np.testing.assert_array_equal(old, phase_mask(key, k, "onset")[:512].numpy())
+
     def test_missing_event_breaks_chain(self):
         for gap in (0, 1):
             b = EventBinding(self.key, "bound")

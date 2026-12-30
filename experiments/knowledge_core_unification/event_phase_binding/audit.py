@@ -21,7 +21,14 @@ CODES = dict(zip(cohort.WORDS, [3619, 8049, 3409, 16693], strict=True))
 CODES.update(dict(zip(cohort.vocabulary(4721), [6233, 9121, 7967, 3561], strict=True)))
 MODES = ("bound", "unbound")
 FOLLOWUP_SHA = "81a75704b92101a4cffd2ad1141c08f93c0d1614"
+CONFIRM_SHA = "3391571b00530ea9979df1e0fdd152f26f8ee995"
+CONFIRM_PINS = {
+    "binding.py": "5b1518acb9e09af64e87c3b9bcb60338cbc347fb7f55c55fdd24ed4b6f98c405",
+    "launch.py": "c3af4f21def2b4c7951b57c2e56225991b401ddbf3b6c173e487c33b57af79bf",
+    "cohort.py": "c36d90435117a044b10663c1b3e7518e7bb29220b287f34c783f8380a8afa033",
+}
 FOLLOWUP_PINS = {
+    "binding.py": CONFIRM_PINS["binding.py"],
     "cohort.py": "95fef07458c805fd024830c3b967f05b3c5b0c59da652bfafafe0e33831984fb",
     "launch.py": "7d81e500121758b8804705ec2a3a4c6041f6cc3185543c848161173228e81402",
     "owner.py": "5f864453853a1be30b16afbb83a6aa48222984ceb7c03e47664969865b14fd66",
@@ -67,7 +74,7 @@ def verified_slot(prompt, source, status):
 
 
 def active(mode, position):
-    return mode in ("onset", "shared") or (mode in ("bound", "phase") and position > 0)
+    return mode in ("onset", "shared", "contrast") or (mode in ("bound", "phase") and position > 0)
 
 
 def verify_answer(row, trial):
@@ -159,6 +166,8 @@ def read_log(path, seed, mode):
             expected = LEGACY_PINS.get(name, expected)
         elif setup["source"]["source_checkout_sha"] == FOLLOWUP_SHA:
             expected = FOLLOWUP_PINS.get(name, expected)
+        elif setup["source"]["source_checkout_sha"] == CONFIRM_SHA:
+            expected = CONFIRM_PINS.get(name, expected)
         check(setup["scripts"][name] == expected,
               "changed implementation "+name)
     check(setup["assets"] == {
@@ -330,17 +339,34 @@ def dependency(owners, block):
     return counts
 
 
-def analyze(folder, followup=False, confirm=False):
+def contrast_panel(runs, matched):
+    proposed, onset = (frontier(runs[m]) for m in ("contrast", "onset"))
+    def successes(mode):
+        return {(o["start"]["flip"], panel, key) for o in runs[mode]
+                for panel in ("final", "negative")
+                for key, row in o["speech"][panel].items() if exact(row)}
+    now, before = successes("contrast"), successes("onset")
+    passed = (matched and proposed["pairs"] >= 8 and proposed["negatives"]["exact"] == 8
+              and len(proposed["acquired"]) == 8 and not proposed["lost"]
+              and proposed["new"]["exact"] == 16 and not (before-now))
+    return dict(matched=matched, gate=passed, gained=sorted(now-before),
+                regressed=sorted(before-now), onset=onset, contrast=proposed)
+
+
+def analyze(folder, followup=False, confirm=False, contrast=False):
     results, responses = {}, []
     seeds = cohort.CONFIRM if confirm else cohort.FOLLOWUP if followup else cohort.PRIMARY
     modes = ("unbound", "onset") if confirm else MODES + ("onset", "shared") if followup else MODES
+    if contrast:
+        seeds, modes = cohort.CONTRAST, ("onset", "contrast")
     for seed in seeds:
         runs, environments = {}, []
         for mode in modes:
-            path = folder / f"{seed}-{mode}.log.gz"
+            root = folder / f"contrast-{seed}" if contrast else folder
+            path = root / f"{seed}-{mode}.log.gz"
             if not path.exists():
-                path = folder / f"{seed}-{mode}.log"
-            if not path.exists():
+                path = root / f"{seed}-{mode}.log"
+            if not contrast and not path.exists():
                 path = (folder / f"confirm-{seed}" / f"{seed}-{mode}.log" if confirm else
                         folder / f"event-phase-{seed}-{mode}" / "experiment.log")
             setup, runs[mode] = read_log(path, seed, mode)
@@ -355,6 +381,9 @@ def analyze(folder, followup=False, confirm=False):
         check(all(e == environments[0] for e in environments), "different runtimes")
         initials = [o["start"] for owners in runs.values() for o in owners]
         matched = all(all(r[k] == initials[0][k] for k in ("initial", "axes", "labels")) for r in initials)
+        if contrast:
+            results[seed] = contrast_panel(runs, matched)
+            continue
         if confirm:
             onset, base = [frontier(runs[m]) for m in ("onset", "unbound")]
             passed = (matched and onset["pairs"] >= 8 and onset["pairs"] > base["pairs"]
@@ -382,6 +411,12 @@ def analyze(folder, followup=False, confirm=False):
                              dependency={a: dependency(runs["bound"], a)
                                          for a in ("phase", "unbound", "clock")},
                              recovery={m: recovery(runs[m]) for m in MODES})
+    if contrast:
+        improved = (all(results[s]["gate"] for s in cohort.FRESH)
+                    and any(results[s]["gained"] for s in cohort.FRESH))
+        for seed in seeds:
+            results[seed]["prospective"] = seed in cohort.FRESH
+            results[seed]["fresh_improvement"] = improved if seed in cohort.FRESH else None
     stream = io.StringIO()
     writer = csv.writer(stream, lineterminator="\n")
     writer.writerow("seed training flip block key prompt expected_ids actual_ids output finish exact ticks".split())
@@ -398,10 +433,11 @@ if __name__ == "__main__":
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--followup", action="store_true")
     group.add_argument("--confirm", action="store_true")
+    group.add_argument("--contrast", action="store_true")
     args = cli.parse_args()
-    panel = "confirm" if args.confirm else "followup" if args.followup else "primary"
+    panel = "contrast" if args.contrast else "confirm" if args.confirm else "followup" if args.followup else "primary"
     target = args.out or (args.folder / panel)
-    for name, result in analyze(args.folder, args.followup, args.confirm).items():
+    for name, result in analyze(args.folder, args.followup, args.confirm, args.contrast).items():
         if args.check:
             check((target/name).read_text() == result, "stale "+name)
         else:

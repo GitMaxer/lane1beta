@@ -20,19 +20,28 @@ def unit64(x):
 
 def phase_mask(source, phase, mode):
     """Diagonal MAP binding for the original and the onset experiments."""
-    modes = ("bound", "phase", "unbound", "onset", "shared")
+    modes = ("bound", "phase", "unbound", "onset", "shared", "contrast")
     if type(phase) is not int or phase < 0 or mode not in modes:
         raise ValueError("invalid event phase or mode")
     if source is None:
         return None
     key = unit64(source)
-    if mode == "unbound" or (phase == 0 and mode not in ("onset", "shared")):
+    if mode == "unbound" or (phase == 0 and mode not in ("onset", "shared", "contrast")):
         return None
     if mode == "phase":
         key = np.eye(1, 64)[0]
     # A shift before re-binding avoids cancelling a repeated bipolar factor.
-    bipolar = np.where(_PLANES @ key >= 0, 1., -1.)
-    shifted = np.roll(bipolar, 73 * phase)
+    projected = np.roll(_PLANES @ key, (73 * phase) % 512)
+    if mode == "contrast":
+        # Fixed cardinality per block. A weak shared polarity without a
+        # permanent subset of unbound channels or any target-dependent rule.
+        ranked = np.argsort(-projected.reshape(4, 128), axis=1, kind="stable")
+        count = 48 if phase == 0 else 80
+        signs = np.full((4, 128), -1.)
+        np.put_along_axis(signs, ranked[:, :count], 1., axis=1)
+        shifted = signs.ravel()
+    else:
+        shifted = np.where(projected >= 0, 1., -1.)
     if mode == "shared" and phase > 0:
         shifted[::4] = 1.
     return torch.from_numpy(np.concatenate([shifted, np.ones(4)]).astype(np.float32))

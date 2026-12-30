@@ -7,12 +7,14 @@ from prompts import SILENT, ask
 PRIMARY = {4547: 0, 4561: 1}
 FOLLOWUP = {4613: 0, 4621: 1}
 CONFIRM = {4721: 0, 4729: 1}
-FIRST = {**PRIMARY, **FOLLOWUP, **CONFIRM}
+FRESH = {4801: 0, 4813: 1}
+CONTRAST = {**CONFIRM, **FRESH}
+FIRST = {**PRIMARY, **FOLLOWUP, **CONTRAST}
 WORDS = ("Jack", "Rose", "Sam", "Kate")
 
 
 def vocabulary(seed):
-    return ("Lake", "Oak", "Snow", "Gold") if seed in CONFIRM else WORDS
+    return ("Lake", "Oak", "Snow", "Gold") if seed in CONTRAST else WORDS
 
 
 def item(i, r, w, flip, seed):

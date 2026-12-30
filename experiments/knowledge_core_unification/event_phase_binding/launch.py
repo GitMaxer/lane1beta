@@ -82,7 +82,8 @@ def launch(root, seed, mode):
               for p in Path(__file__).parent.glob("*.py")}
     emit("setup", seed=seed, mode=mode, torch=str(torch.__version__), numpy=np.__version__,
          source=identity, scripts=hashes, assets=native.LOCAL_ASSET_SHA, vocab=50257, shape=[4, 256])
-    policies = (("unbound", "onset") if seed in cohort.CONFIRM else
+    policies = (("onset", "contrast") if seed in cohort.FRESH else
+                ("unbound", "onset", "contrast") if seed in cohort.CONFIRM else
                 ("bound", "unbound") if seed in cohort.PRIMARY else
                 ("bound", "unbound", "onset", "shared"))
     require(mode in policies, "unregistered policy")
@@ -106,6 +107,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--assets", required=True, type=Path)
     cli.add_argument("--seed", required=True, type=int, choices=cohort.FIRST)
-    cli.add_argument("--mode", required=True, choices=["bound", "unbound", "onset", "shared"])
+    cli.add_argument("--mode", required=True, choices=["bound", "unbound", "onset", "shared", "contrast"])
     args = cli.parse_args()
     launch(args.assets.resolve(), args.seed, args.mode)
