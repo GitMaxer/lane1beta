@@ -25,13 +25,14 @@ from tools.probes.wake.run import advance, finish, provenance, record
 from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism_core import ZiwagoOrganism
 from .adaptive import CONTROLS, SCHEDULE
+from .restart import restore_night, save_night
 from .memory import TraceBank, four_lessons, lessons, propose, reference, revised, shared_context
 
 
 def source():
     return dict(provenance(True), cycles={
         name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-        for name in ("run.py", "memory.py", "adaptive.py")})
+        for name in ("run.py", "memory.py", "adaptive.py", "restart.py")})
 
 
 def wait_for_sleep(core):
@@ -213,7 +214,7 @@ def night(runtime, train, seen, ids, risks, memory, final, emit, *, cycle=None):
     return end
 
 
-def run(runtime, args, pin, emit):
+def run(runtime, args, pin, emit, *, resume=None):
     core = runtime.core_organism
     ids = list(range(VOCAB_SIZE))
     core.spiking_language_loop.ensure_tokens(ids)
@@ -228,12 +229,16 @@ def run(runtime, args, pin, emit):
     schema = "flat.cycles.day.v3" if args.day else "flat.cycles.v3"
     if adaptive:
         schema = "flat.reconsolidation.v1"
-    emit("start", schema=schema, owner=initial.entry, order=args.order,
-         seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
-         source=pin, cases=[asdict(q) for q in cases])
+    header = dict(schema=schema, owner=initial.entry, order=args.order,
+                  seed=args.seed, torch=str(torch.__version__), assets=LOCAL_ASSET_SHA,
+                  source=pin, cases=[asdict(q) for q in cases])
     memory, past = TraceBank(), {}
     seen, train, shared = [], [], []
-    previous = initial.entry
+    previous, completed = initial.entry, 0
+    if resume:
+        completed, past, previous = resume(header, runtime, memory)
+    else:
+        emit("start", **header)
     for i, family in enumerate(args.order):
         fresh = [q for q in cases if q.family == family]
         new = [q for q in fresh if q.split == "train"]
@@ -246,6 +251,8 @@ def run(runtime, args, pin, emit):
         shared.extend(aug)
         if len({tuple(core.encode_text(q.prompt)) for q in shared+cases}) != len(shared)+len(cases):
             raise RuntimeError("contaminated shared context")
+        if i < completed:
+            continue
         if owner(runtime) != previous:
             raise RuntimeError("lesson did not inherit the previous wake")
         emit("lesson", family=family, entry=previous, shared=[asdict(q) for q in aug])
@@ -291,6 +298,8 @@ def run(runtime, args, pin, emit):
         for q in train:
             past[q.key] = reference([past[q.key], before[q.key], awake[q.key]], core.eos_token_id)
         emit("carry", owner=owner(runtime), trace=memory.snapshot()[1])
+        if getattr(args, "save_nights", None):
+            save_night(args.save_nights, i+1, runtime, memory, past, args.out.read_text(encoding="utf-8"))
     advance(core, 600)
     emit("delay", owner=owner(runtime), state=physiology(core))
     measure(runtime, seen, ids, "late", emit)
@@ -307,6 +316,8 @@ def main():
     parser.add_argument("--order", choices=[SCHEDULE]+["".join(p) for p in permutations("ABC")], required=True)
     parser.add_argument("--seed", type=int, default=1877)
     parser.add_argument("--day", action="store_true", help="correct premature EOS after an active lesson")
+    parser.add_argument("--save-nights", type=Path, help="new private directory for per-night snapshots")
+    parser.add_argument("--resume", type=Path, help="trusted local night snapshot from this build")
     args = parser.parse_args()
     if args.order == SCHEDULE and not args.day:
         parser.error("use --day with the ten-cycle schedule")
@@ -315,6 +326,8 @@ def main():
     for name, digest in LOCAL_ASSET_SHA.items():
         if hashlib.sha256((args.assets/"data/gpt2"/name).read_bytes()).hexdigest() != digest:
             parser.error("unexpected tokenizer assets")
+    if args.save_nights:
+        args.save_nights.mkdir(mode=0o700, exist_ok=False)
     pin = source()
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -322,6 +335,12 @@ def main():
     torch.set_num_threads(1)
     start = time.monotonic()
     with args.out.open("x", encoding="utf-8") as out:
+        def resume(header, runtime, memory):
+            nonlocal start
+            completed, past, carry = restore_night(args.resume, header, runtime, memory, out)
+            start = time.monotonic()-carry["seconds"]
+            return completed, past, carry["owner"]
+
         def emit(stage, **data):
             print(json.dumps(dict(stage=stage, seconds=time.monotonic()-start, **data),
                              allow_nan=False, separators=(",", ":")), file=out, flush=True)
@@ -329,7 +348,7 @@ def main():
         with ZiwagoOrganism(root=args.assets, workers=1, cpu_threads=1, seed=args.seed,
                             auto_load_checkpoint=False, cortical_shape=(4, 256),
                             speech_representation="coincidence") as runtime:
-            run(runtime, args, pin, emit)
+            run(runtime, args, pin, emit, resume=resume if args.resume else None)
 
 
 if __name__ == "__main__":
