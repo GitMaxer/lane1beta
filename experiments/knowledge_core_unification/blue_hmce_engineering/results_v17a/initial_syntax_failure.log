@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<python-runtime>/lib/python3.12/unittest/__main__.py", line 18, in <module>
+    main(module=None)
+  File "<python-runtime>/lib/python3.12/unittest/main.py", line 104, in __init__
+    self.parseArgs(argv)
+  File "<python-runtime>/lib/python3.12/unittest/main.py", line 153, in parseArgs
+    self.createTests()
+  File "<python-runtime>/lib/python3.12/unittest/main.py", line 164, in createTests
+    self.test = self.testLoader.loadTestsFromNames(self.testNames,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-runtime>/lib/python3.12/unittest/loader.py", line 207, in loadTestsFromNames
+    suites = [self.loadTestsFromName(name, module) for name in names]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-runtime>/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/test_native_factorial_v17a.py", line 12, in <module>
+    from native_source_scope_v17a import *
+  File "<workspace>/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/native_source_scope_v17a.py", line 20, in <module>
+    from native_phase_adapter_v17a import receipt
+  File "<workspace>/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/native_phase_adapter_v17a.py", line 74
+    require(type(s)is Observed and f.f_code is Observed.update.__code__and f.f_globals is Observed.update.__globals__ and n.f_code is s.bound.__func__.__code__and n.f_globals is s._ns,'exact nested native writer callsite')
+                                                                           ^
+SyntaxError: invalid syntax
