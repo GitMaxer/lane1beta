@@ -1,0 +1,69 @@
+"""Non-authoritative interfaces to the in-flight HMCE2/HKB contracts.
+
+Imports of those branches are deferred: this experimental PR remains based on
+main and does not copy their implementation. Contract adapters require explicit
+caller evidence, never turn a prediction into an observation.
+"""
+from __future__ import annotations
+
+import json
+from ..schema import LABELS, INDEX
+from .projector import Proposal
+
+
+def router_sidecar(proposal: Proposal):
+    """JSON-ready semantic router sidecar. Retain the complete triangle and mask."""
+    return dict(version="vsa2.typing.candidate.v1", schema_sha=proposal.schema_sha,
+                authority="candidate_only", labels=list(LABELS),
+                known=list(proposal.known),
+                micro={k:list(v) for k,v in proposal.weights().items()},
+                signed_cue64=list(proposal.signed_cue64()),
+                level_predictions={k:proposal.level_prediction[i] for i,k in enumerate(LABELS)
+                                   if proposal.level_prediction[i] is not None},
+                calibration_group_risk={k:proposal.calibration_risk[i] for i,k in enumerate(LABELS)
+                                        if proposal.known[i]},
+                reasons=list(proposal.reason))
+
+
+def _observed_subset(proposal, observed_levels, reliability=None):
+    if not set(observed_levels)<=set(proposal.weights()):
+        raise ValueError("externally observed levels must belong to proposed facets")
+    if any(type(v) is not int or not 0<=v<64 for v in observed_levels.values()):
+        raise ValueError("observed ordinal must be explicit integer 0..63")
+    if reliability is not None and set(reliability)!=set(observed_levels):
+        raise ValueError("external reliability must cover the selected levels")
+
+
+def candidate_query(proposal: Proposal, *, scope, context, time, provenance,
+                    orientations, observed_levels=None):
+    """HKB query only, not HKB Event/Fact. Caller supplies grounded role paths.
+
+    v1 retains all proposed triads. v2 selects only proposed axes with explicit
+    independently observed levels, and never uses level_prediction.
+    """
+    from ...hkb.contract import Query, QUERY, SPATIAL_QUERY
+    weights = proposal.weights()
+    if observed_levels is not None:
+        _observed_subset(proposal,observed_levels)
+        weights = {k:weights[k] for k in observed_levels}
+    # HKB cue64 has salience semantics, not signed polarity; use non-neutral mass.
+    cue = [1-weights[k][1] if k in weights else 0. for k in LABELS]
+    payload=dict(version=QUERY if observed_levels is None else SPATIAL_QUERY,
+                 scope=scope,context=context,time=time,provenance=provenance,
+                 cue64=cue,micro={k:list(v) for k,v in weights.items()},uncertain=True,
+                 orientations=orientations)
+    if observed_levels is not None: payload["levels"]=dict(observed_levels)
+    return Query.parse(json.dumps(payload,allow_nan=False).encode())
+
+
+def candidate_typed64(proposal: Proposal, *, observed_levels, observed_reliability):
+    """Local HMCE2 codec input for review, not evidence or a memory-write grant.
+
+    Only the explicitly selected subset gets a level. Caller supplies reliability
+    independently; the calibration risk is never substituted for reliability.
+    """
+    from ..vsa2_microzones.geometry import Typed64
+    from ...microfield.geometry import Microfield
+    _observed_subset(proposal,observed_levels,observed_reliability)
+    field=Microfield.from_weights({k:proposal.weights()[k] for k in observed_levels})
+    return Typed64.from_microfield(field,dict(observed_levels),dict(observed_reliability))
