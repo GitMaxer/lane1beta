@@ -7,6 +7,7 @@ from experiments.knowledge_core_unification.hmce.vsa2_projector.projector import
     Annotation, Example, Projector, Proposal, Policy, SCHEMA_SHA, simplex, _group_risk)
 from experiments.knowledge_core_unification.hmce.vsa2_projector.bridge import router_sidecar
 from experiments.knowledge_core_unification.hmce.vsa2_projector.benchmark import fixture, select, VIEWS
+from experiments.knowledge_core_unification.hmce.vsa2_projector.contextual import sequence_views, STOCK, ROLES, TRANSITIONS
 
 
 class Contract(unittest.TestCase):
@@ -126,6 +127,19 @@ class Contract(unittest.TestCase):
         with self.assertRaises(RuntimeError): Projector(("view",)).predict(self.rows[2][0].views)
         with self.assertRaises(RuntimeError): self.model.fit(*self.rows[:2])
 
+
+    def test_directional_context_keeps_stock(self):
+        x=np.random.default_rng(2).normal(size=(5,64))
+        stock=x.mean(0)
+        a=sequence_views(stock,x)
+        b=sequence_views(stock,x,permutation=[4,3,2,1,0])
+        np.testing.assert_array_equal(a[STOCK],b[STOCK])
+        self.assertGreater(np.linalg.norm(a[ROLES]-b[ROLES]),.1)
+        self.assertGreater(np.linalg.norm(a[TRANSITIONS]-b[TRANSITIONS]),.1)
+        for k in (ROLES,TRANSITIONS):
+            self.assertAlmostEqual(np.linalg.norm(a[k]),1.)
+        with self.assertRaises(ValueError): sequence_views(stock,x[:1])
+        with self.assertRaises(ValueError): sequence_views(stock,x,permutation=[0]*5)
 
     def test_numeric_state_roundtrip(self):
         state=json.loads(json.dumps(self.model.state(),allow_nan=False))

@@ -126,3 +126,48 @@ If full assets unavailable or hashes differ, fail without a substitute.
   256D/512D HKB read receipts; matched stock vs candidate vs scrambled mask/
   scalar ablation; verify reachability, physical D1–D7/MESH response, metabolic
   cost, retention and rollback. No promotion before native causal verification.
+
+## Stage 1b — directed contextual VSA input (experimental)
+
+The stock Flat stimulus is a weighted aggregate of token vectors, with only
+limited position modulation. Before asking the HKB to store richer semantics,
+test whether the typing boundary preserves compositional order.
+
+`contextual.py` obtains two **derived** 64D views from already observed stock
+token hypervectors: fixed relative-position bipolar binding and directed
+adjacent-token binding using a cyclic permutation and elementwise multiplication.
+These are not independent witnesses, learned roles, HKB charts, or facts.
+Missing transition observations fail closed; a separately calibrated stock-only
+specialist is required for a one-token input. A native test uses the same
+authored split and four matched arms:
+
+- stock64 (baseline);
+- contextual192 (stock + role-position + directed transition);
+- scrambled_order192 (same stock and same token multiset; only derived views
+  permuted deterministically from the source fingerprint);
+- repeat_stock192 (equal width, no new information; ridge penalty multiplied
+  by three to preserve the stock objective under replicated standardized features).
+
+The probe records the exact source/token-vector receipt digest, token count,
+temporal codec event count if available, and actual pre/post native chemistry
+and cortex clocks. Any physical-clock advance aborts the input-only experiment.
+Temporary input caches/telemetry may change on the disposable owner; no native
+weights, trace training, memory state or persistent checkpoint is modified.
+Local tests guarantee order-sensitive view construction, not semantic benefit.
+A null/marginal result on the authored corpus is an explicit result, not a pass
+to enable the downstream native router.
+
+### Stock64 measured baseline
+
+CI run [52844262872](https://github.com/GitMaxer/lane1beta/actions/runs/52844262872),
+commit `ec1ef519a499a040760e27000628f1330fc0ab3b`. Both GPT2 tokenizer
+SHA checks passed. The two full-stock input-only seeds yielded:
+
+| Seed | Admitted axes (of 4) | Held known coverage | Selective risk | Raw triad TV |
+|---|---:|---:|---:|---:|
+| 8311 | 2 | 13/96 | 0/13 | .37422749 |
+| 8317 | 0 | 0/96 | undefined (no accepted) | .34782749 |
+
+This is a technical CI pass but **not a native semantic qualification**.
+The classifier abstained on all axes in one seed. The contextual extension is
+a measured follow-up hypothesis rather than a claimed fix.

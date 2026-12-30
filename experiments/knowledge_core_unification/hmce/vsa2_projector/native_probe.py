@@ -13,6 +13,7 @@ import random
 import numpy as np
 from .projector import Annotation, Example, Projector, Policy
 from .benchmark import assess
+from .contextual import sequence_views, STOCK, JOINT
 
 ASSETS={"vocab.json":"196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
         "merges.txt":"1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"}
@@ -61,6 +62,9 @@ TRIADS=((0,0,1),(1,0,0),None,(.5,0,.5))
 def corpus(core):
     out={s:[] for s,_ in TOPICS}
     texts=set()
+    shuffled={s:[] for s,_ in TOPICS}
+    repeated={s:[] for s,_ in TOPICS}
+    h=sha256(); token_total=0; temporal_events=0
     for label,groups in TEMPLATES.items():
         for split,nouns in TOPICS:
             for i,noun in enumerate(nouns):
@@ -72,9 +76,25 @@ def corpus(core):
                     ids=core.encode_text(text)
                     stim=core.compute_stimulus_vec64(ids).detach().float().cpu().contiguous().numpy()
                     if stim.shape!=(64,) or not np.isfinite(stim).all(): raise RuntimeError("stock input vector")
-                    out[split].append(Example(sha256(text.encode()).hexdigest(),group,
-                        {"native_vsa64":stim},{"%s"%label:Annotation(TRIADS[j])}))
-    return out
+                    identity=sha256(text.encode()).hexdigest()
+                    tokens=np.stack([core.get_vec64(t).detach().float().cpu().contiguous().numpy() for t in ids])
+                    observed=sequence_views(stim,tokens)
+                    # Preserve the identical stock view and same sequence bag;
+                    # scramble only the two order-sensitive views.
+                    rng=np.random.default_rng(int(identity[:16],16))
+                    order=rng.permutation(len(ids))
+                    if np.array_equal(order,np.arange(len(ids))): order=np.roll(order,1)
+                    scrambled=sequence_views(stim,tokens,permutation=order)
+                    annotation={label:Annotation(TRIADS[j])}
+                    out[split].append(Example(identity,group,observed,annotation))
+                    shuffled[split].append(Example(identity,group,scrambled,annotation))
+                    repeated[split].append(Example(identity,group,{k:stim for k in JOINT},annotation))
+                    h.update(bytes.fromhex(identity));h.update(stim.astype("<f4").tobytes())
+                    h.update(tokens.astype("<f4").tobytes())
+                    token_total+=len(ids)
+                    temporal_events+=int((getattr(core,"last_temporal_report",None) or {}).get("event_count",0))
+    return out,shuffled,repeated,dict(input_receipt_sha256=h.hexdigest(),token_count=token_total,
+                                     temporal_encoded_events=temporal_events)
 
 
 def main():
@@ -91,24 +111,42 @@ def main():
     torch.set_num_threads(1)
     output={"evidence_class":"actual_flat_vsa_bpe_input_only_authored_four_axis",
             "device":"cpu","assets":ASSETS,"labels":list(TEMPLATES),"seeds":{},
-            "physical_ticks":0,"native_training":False,"memory_write_grant":False,
+            "native_training":False,"memory_write_grant":False,
             "note":"No output token targets, full GPT2 input assets; no actual dendritic or speech test."}
     for seed in a.seeds:
         random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
         core=Flat(a.assets,workers=1,cpu_threads=1,seed=seed,cortical_shape=(2,128),
                   speech_representation="coincidence",collect_telemetry=False)
         try:
-            rows=corpus(core)
+            before=(int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick))
+            rows,shuffled,repeated,receipt=corpus(core)
+            after=(int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick))
+            if after!=before: raise RuntimeError("input-only contract advanced physical clocks")
+            receipt.update(chemistry_tick_before=before[0],chemistry_tick_after=after[0],
+                           cortex_tick_before=before[1],cortex_tick_after=after[1])
         finally:
             core.close()
         # Smaller calibration inventory than synthetic task, declared in report.
         policy=Policy(min_fit_groups=8,min_withhold_groups=6,min_cal_groups=6)
-        model=Projector(("native_vsa64",),policy).fit(rows["fit"],rows["cal"])
-        measured=assess(model,rows["test"])
-        measured["split_sizes"]={k:len(v) for k,v in rows.items()}
-        measured["calibration"]=model.audit
-        output["seeds"][str(seed)]=measured
-        print(seed,{k:measured[k] for k in ("admitted_axes","coverage","selective_risk","raw_tv","raw_mixed_tv")},flush=True)
+        arms={}
+        for name,data,views,arm_policy in (
+            ("stock64",rows,(STOCK,),policy),
+            ("contextual192",rows,JOINT,policy),
+            ("scrambled_order192",shuffled,JOINT,policy),
+            # Three identical standardized copies reduce the effective ridge
+            # by three, so multiply the penalty to maintain the same objective.
+            ("repeat_stock192",repeated,JOINT,Policy(ridge=policy.ridge*3,
+               ordinal_ridge=policy.ordinal_ridge*3,min_fit_groups=8,min_withhold_groups=6,min_cal_groups=6)),
+        ):
+            sliced={k:[Example(r.identity,r.group,{v:r.views[v] for v in views},dict(r.annotations))
+                       for r in rr] for k,rr in data.items()}
+            model=Projector(views,arm_policy).fit(sliced["fit"],sliced["cal"])
+            measured=assess(model,sliced["test"])
+            measured["split_sizes"]={k:len(v) for k,v in sliced.items()}
+            measured["calibration"]=model.audit
+            arms[name]=measured
+            print(seed,name,{k:measured[k] for k in ("admitted_axes","coverage","selective_risk","raw_tv","raw_mixed_tv")},flush=True)
+        output["seeds"][str(seed)]=dict(arms=arms,input_receipt=receipt)
     a.out.write_text(json.dumps(output,indent=2,allow_nan=False))
 
 if __name__=="__main__":main()
