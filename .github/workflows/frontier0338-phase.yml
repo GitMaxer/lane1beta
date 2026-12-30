@@ -1,23 +1,52 @@
 name: Frontier 03.3.8 phase release
 
 on:
-  push:
-    branches: [research/multidimensional-frontier-0338]
+  pull_request:
+    branches: [multidimensional]
     paths:
-      - 'experiments/knowledge_core_unification/phase_release/run.py'
+      - 'experiments/knowledge_core_unification/phase_release/**'
+      - 'experiments/knowledge_core_unification/ordered_recall/**'
       - '.github/workflows/frontier0338-phase.yml'
   workflow_dispatch:
+    inputs:
+      panel:
+        description: Individual native experiment to repeat
+        type: choice
+        options: [primary, crossover]
+        required: true
 
 permissions:
   contents: read
 
 jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            experiments/knowledge_core_unification/phase_release
+            experiments/knowledge_core_unification/ordered_recall
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate raw evidence and rebuild every table
+        run: |
+          python -m pip install numpy
+          cd experiments/knowledge_core_unification/phase_release
+          export PYTHONPATH=../ordered_recall
+          python -m unittest discover -v
+          python analyze.py --check
+          python compare_lengths.py --check
   native:
+    if: github.event_name == 'workflow_dispatch'
+    needs: replay
     strategy:
       fail-fast: false
       max-parallel: 6
       matrix:
-        mode: [field, legacy]
+        mode: ${{ fromJSON(inputs.panel == 'primary' && '["field","legacy"]' || '["forward","inverse"]') }}
         seed: [3701, 3709, 3719]
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -49,9 +78,16 @@ jobs:
           test "$(git rev-parse HEAD:experiments/knowledge_core_unification/relation_panel)" = a18df787e862bb705c3c82106f31627be38dc12e
           test "$(git rev-parse HEAD:experiments/knowledge_core_unification/native_pilot)" = f691c5754dc5a466b3b5405e6194962d263efa61
           test "$(git rev-parse HEAD:experiments/knowledge_core_unification/relation_fact_proposal)" = e5e1f22d7f8c16a59d8e98f8555ea189c5c5cd6c
-          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier)" = 948c2b835e306bcc1af28c27653d73b4aff50668
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier)" = f049c4d932cdb7f8cbe785a788d0c4b49d4825be
           test "$(git rev-parse HEAD:tools/probes/native_full_vocab_retention.py)" = 29d3040e4bec6e8214bab81af5e132e47da7e728
           test "$(git rev-parse HEAD:ziwago)" = ce85da1d6e40ccfb031fd356759c4c2862b54cc0
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/continuation_geometry/matched_focus.py)" = e2e88b5c2c5446360cb48058c02ad49c0d56f2be
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/ordered_recall/access.py)" = 1841872d1613925a20598f4d5fea5a8247941c7d
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/ordered_recall/design.py)" = aae7247180be51165fe9981776389e3b44b67acd
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/ordered_recall/evidence.py)" = 54388b9a02c23ec1cb8059a2b0a3da22a7e3be3e
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/ordered_recall/native.py)" = 0cd57c47d6287a4b351a19e3d5f8db6aea9d3cba
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/ordered_recall/prompts.py)" = c7cb71927ee3e373965cc7d682ba37977327e662
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/ordered_recall/retention_panel.py)" = 20067ad920832b9f988d69b0ffc6e04f5c6b1aac
           git diff --exit-code HEAD -- ziwago experiments/knowledge_core_unification
           git rev-parse HEAD
       - name: Test field dynamics, angle controls and held-out inventory
@@ -91,7 +127,7 @@ jobs:
       - name: Teach sequential owners and compare free responses
         run: |
           set -o pipefail
-          python "$RUNNER_TEMP/frontier0338_guard.py" 3900 python experiments/knowledge_core_unification/phase_release/run.py --assets "$RUNNER_TEMP/frontier0338-assets" --mode '${{ matrix.mode }}' --seed '${{ matrix.seed }}' > frontier0338-evidence/phase.log 2>&1 || { tail -c 5000 frontier0338-evidence/phase.log; exit 1; }
+          python "$RUNNER_TEMP/frontier0338_guard.py" 3900 python experiments/knowledge_core_unification/phase_release/${{ inputs.panel == 'primary' && 'run' || 'crossover' }}.py --assets "$RUNNER_TEMP/frontier0338-assets" --mode '${{ matrix.mode }}' --seed '${{ matrix.seed }}' > frontier0338-evidence/phase.log 2>&1 || { tail -c 5000 frontier0338-evidence/phase.log; exit 1; }
           grep -E '^FRONTIER0338_GUARD ' frontier0338-evidence/phase.log
           grep '^PHASE338 ' frontier0338-evidence/phase.log | cut -c10- | gzip -n -9 > frontier0338-evidence/raw.jsonl.gz
           sha256sum frontier0338-evidence/raw.jsonl.gz
