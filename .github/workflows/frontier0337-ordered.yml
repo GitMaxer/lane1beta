@@ -1,10 +1,15 @@
 name: Frontier 03.3.7 ordered two-fact recall
 
 on:
-  push:
-    branches: [research/multidimensional-frontier-0337]
+  pull_request:
+    branches: [multidimensional]
     paths:
-      - 'experiments/knowledge_core_unification/ordered_recall/retention_native.py'
+      - 'experiments/knowledge_core_unification/ordered_recall/**'
+      - '.github/workflows/frontier0337-ordered.yml'
+  push:
+    branches: [multidimensional]
+    paths:
+      - 'experiments/knowledge_core_unification/ordered_recall/**'
   workflow_dispatch:
     inputs:
       study:
@@ -18,7 +23,28 @@ permissions:
   contents: read
 
 jobs:
+  replay:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install numpy
+      - name: Recompute both panels without training
+        working-directory: experiments/knowledge_core_unification/ordered_recall
+        run: |
+          set -e
+          python -m unittest -v test_audit test_ordered.TestPanel test_retention
+          python rebuild.py --out "$RUNNER_TEMP/ordered-replay"
+          for file in summary.json responses.csv MEASUREMENTS.md orders.svg sequential_summary.json sequential_responses.csv SEQUENTIAL.md; do
+            cmp "$file" "$RUNNER_TEMP/ordered-replay/$file"
+          done
+
   native:
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -55,7 +81,17 @@ jobs:
           test "$(git rev-parse HEAD:experiments/knowledge_core_unification/relation_panel)" = a18df787e862bb705c3c82106f31627be38dc12e
           test "$(git rev-parse HEAD:experiments/knowledge_core_unification/native_pilot)" = f691c5754dc5a466b3b5405e6194962d263efa61
           test "$(git rev-parse HEAD:experiments/knowledge_core_unification/relation_fact_proposal)" = e5e1f22d7f8c16a59d8e98f8555ea189c5c5cd6c
-          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier)" = 948c2b835e306bcc1af28c27653d73b4aff50668
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_bidirectional_native.py)" = a9bde3a58058450de286183c21d9e5d977dcc1b4
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_continuation.py)" = 644f84c571becdf79a95ef027209e47da409f4c7
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_continuation_native.py)" = 473eb2c767c92c2f03d459f4e005db15ade816e2
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_episode_native.py)" = 99c76d9cad4bb6a84eddee3fe5f914f7f24b057c
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_factor_native.py)" = a677283a4fa0575db8c7967a9323477995ca476e
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_geometry_contract.py)" = e0ad5a6e585c4a6ec9ff829e28040504141d099a
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_geometry_native.py)" = 99442feb0b3466dcb096e111f2ec32edaeb95667
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_initiation.py)" = 5dec3adb43e823bd8f0d44d1fa8fa35883775172
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_initiation_native.py)" = 45510edea58a1ccab9085ba31c5b58c70fe48e1e
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_initiation_panel.py)" = d0d62c63188f8c09feefa6ffc92967cdc621b2d5
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier/tools/probes/frontier_role_space.py)" = c372dc86b17c04a325d2f0b6f3ec830cb78a48fe
           test "$(git rev-parse HEAD:tools/probes/native_full_vocab_retention.py)" = 29d3040e4bec6e8214bab81af5e132e47da7e728
           test "$(git rev-parse HEAD:ziwago)" = ce85da1d6e40ccfb031fd356759c4c2862b54cc0
           git diff --exit-code HEAD -- ziwago experiments/knowledge_core_unification
