@@ -1,0 +1,9 @@
+# HDC219 — independently reproducible full-history projector package
+
+Clean-process check using only third-party dependency directory on initial PYTHONPATH and explicit repo-relative paths inside script, no temporary donor source checkouts. Actual Python3.12.16, Torch2.6.0+cpu, NumPy2.6.0, single thread. Two independent invocations:
+1. Existing exact palette and full credit ledger, source report/asset/source/phase commitments verified, all 67 actual update score proofs and three full W digests exact.
+2. Fresh generation from original two pinned GPT-2 BPE source files and checked-in HDC174 source report, recompiled initial TDR, canonical palette, exact original mathematical credit ledger, then independent compact replay. Fresh TDR source manifest SHA, palette digest and full credit ledger digest exactly reproduced; combined archive4,499,635B both invocations, all phase W and actual 67 credit proofs exact. Wrong parent/report/initial pins all refused in both.
+
+No local donor source artifact required by this generator. External prerequisite is exact original tokenizer files (hashes in [HDC166_SOURCE_8921.json](HDC166_SOURCE_8921.json)) plus pinned arithmetic environment. Binary archives not in git; fresh reproducible generator and both check results tracked. Review-facing [FULL_HISTORY_PROJECTOR_REVIEW_CARD.md](FULL_HISTORY_PROJECTOR_REVIEW_CARD.md). Does not contact reviewers, merge branches, restore whole owner state or provide current source authority.
+
+Fresh-generated artifact separately passed clean compact full-credit RSS process with all three original W pins exact; 527,908 KiB actual OS peak (515.54 MiB), consistent with HDC212, total43.58s under concurrent native research (timing not claimed as reproducible speed). No temporary donor source modules needed. [HDC219_CLEAN_RSS_RESULTS.json](HDC219_CLEAN_RSS_RESULTS.json).
