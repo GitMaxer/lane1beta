@@ -23,6 +23,7 @@ from experiments.hmce.typed_atlas.typed_atlas import (
 
 from ..microfield.geometry import fit_attractor
 from .contract import (
+    LABELS,
     MAX_SAFE_INT,
     READ,
     Observation,
@@ -62,6 +63,7 @@ class Frame:
     groups: tuple = ()
     pins: tuple = ()
     intervals: tuple = ()
+    facets: tuple = ()
     version: str = READ
 
     @property
@@ -93,6 +95,28 @@ class Navigation:
     ranking: tuple = ()
     pins: tuple = ()
     execution_permitted: bool = False
+
+
+@dataclass(frozen=True)
+class Interaction:
+    """Wire read for a future neural reader. The three channels never vote on truth."""
+
+    query: bytes
+    evidence: Frame
+    prediction: Prediction
+    candidates: Navigation
+
+    def wire(self):
+        return encode(
+            {
+                "version": "hkb.interaction.v1",
+                "query": decode(self.query),
+                "evidence": asdict(self.evidence),
+                "prediction": asdict(self.prediction),
+                "candidates": asdict(self.candidates),
+                "execution_permitted": False,
+            }
+        )
 
 
 @dataclass(frozen=True)
@@ -372,6 +396,28 @@ class KnowledgeBody:
             )
         return tuple(cells)
 
+    def _facets(self, entries, orientation):
+        # A mixture inside one annotation differs from contradictory source
+        # annotations. Never collapse the latter to neutral at the read boundary.
+        claims = defaultdict(lambda: defaultdict(set))
+        forward = self.roles[orientation.predicate][0] == orientation.from_role
+        for pin, row in entries:
+            for i, weights in row.after if forward else row.before:
+                claims[i][weights].add(pin.group)
+        out = []
+        for i, variants in sorted(claims.items()):
+            groups = tuple(sorted(set().union(*variants.values())))
+            status = (
+                "conflict"
+                if len(variants) > 1
+                else "insufficient_evidence"
+                if len(groups) < self._minimum
+                else "observed"
+            )
+            weights = next(iter(variants)) if status == "observed" else None
+            out.append((LABELS[i], status, weights, groups))
+        return tuple(out)
+
     def _read_one(self, q, o, digest, exhaustive):
         issue = self._direction(q, o)
         if issue:
@@ -431,6 +477,7 @@ class KnowledgeBody:
             tuple(sorted({pin.group for pin, _ in entries})),
             tuple(sorted(_receipt(pin) for pin, _ in entries)),
             self._intervals(entries) if anchor else (),
+            self._facets(entries, o) if anchor else (),
         )
 
     def read(self, packet, *, exhaustive=False):
@@ -584,6 +631,35 @@ class KnowledgeBody:
             and abs(ranking[0][2] - ranking[1][2]) <= 1e-8
         )
         return Navigation("uncertain" if tied else "inferred", ranking, guess.pins)
+
+    def interact(self, packet):
+        """One deterministic handoff. Unavailable or disputed facts suppress suggestions."""
+        query = Query.parse(packet).wire()
+        frame = self.read(query)
+        denied = frame.status not in ("unknown", "observed", "ambiguous")
+        if denied:
+            return Interaction(
+                query,
+                frame,
+                Prediction(frame.status, self.codec),
+                Navigation(frame.status),
+            )
+        prediction = self.predict(query)
+        return Interaction(query, frame, prediction, self.navigate(query))
+
+    def interaction_current(self, prior):
+        if type(prior) is not Interaction:
+            return False
+        # A cold and a cached chart may serve the same evidence.
+        current = self.interact(prior.query)
+        return (
+            current.evidence == prior.evidence
+            and current.candidates == prior.candidates
+            and (
+                replace(current.prediction, route="deep")
+                == replace(prior.prediction, route="deep")
+            )
+        )
 
     def dumps(self):
         """Canonical source journal, not a pickle. Derived geometry is rebuilt lazily."""

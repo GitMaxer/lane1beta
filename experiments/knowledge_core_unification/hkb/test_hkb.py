@@ -376,5 +376,36 @@ class WireConformance(unittest.TestCase):
         )
 
 
+class InteractionTests(unittest.TestCase):
+    def test_numeric_and_microfield_channels_survive_handoff(self):
+        b = new_body()
+        updates = duplicate(b, intervals=duration(3, 5))
+        f = b.interact(FIXTURE)
+        self.assertTrue(b.interaction_current(f))
+        data = decode(f.wire())
+        self.assertEqual(data["evidence"]["facets"][0][2], vertex(0))
+        self.assertEqual(
+            data["evidence"]["intervals"][0][2:5], ["ms", "float64", [3.0, 5.0]]
+        )
+        self.assertFalse(data["execution_permitted"])
+        self.assertEqual(
+            b.read(packet("david", reverse=True)).facets[0][2], tuple(vertex(2))
+        )
+        held = b.interact(packet("held"))
+        self.assertIsNone(held.evidence.identity)
+        self.assertEqual(held.prediction.status, "inferred")
+        b.revoke(updates[0].receipt)
+        self.assertFalse(b.interaction_current(f))
+        self.assertEqual(b.interact(FIXTURE).prediction.status, "insufficient_evidence")
+
+    def test_contradictory_observations_do_not_create_a_neutral_fact(self):
+        b = new_body()
+        b.write(witness("a", "g1", after={"agent": vertex(0)}))
+        b.write(witness("b", "g2", after={"agent": vertex(2)}))
+        f = b.read(FIXTURE)
+        self.assertEqual(f.status, "observed")
+        self.assertEqual(f.facets[0][1:3], ("conflict", None))
+
+
 if __name__ == "__main__":
     unittest.main()
