@@ -68,18 +68,14 @@ jobs sequentially and separately from tests.
 python tools/limited_run.py --ram-pct 45 --ram-free-pct 55 --cpu-pct 50 --log cycles.log -- python -m tools.probes.cycles.run --assets X:\public --order ABC --seed 1877 --day --out abc.jsonl
 ```
 
-## Optional waking correction
+## Adaptive waking protection
 
-The command above includes `--day`. Omit that flag and choose a new output file to disable the correction. When the measured first
-decision on at least one new training item is EOS, apply a single
-supervised correction before the ordinary awake interval. Require a
-complete physical pair for each new target color. A silent onset alone
-does not trigger this. Use only the bank already collected at that point,
-including prior training traces and excluding the new shared contexts,
-which are still in the future. Assign uniform per-prompt mass. Daytime
-correction cannot claim replay credit. Evaluate on all seen questions at
-the usual pre-sleep point. Earlier correction can change later native
-training, selective replay and how many teacher captures are needed.
+[Protection policy and controls](WAKING.md) apply to every lesson in
+both curricula. Protection is on by default. The older `--day` spelling
+also selects the adaptive policy. Use `--wake-policy early-stop` to
+reproduce the previous daytime correction and `--wake-policy off` for
+a no-correction control. Use distinct output paths. Older measured logs
+retain their original schemas.
 
 For a standard-library audit, run `python -m tools.probes.cycles.audit abc.jsonl`.
 The reader also accepts gzip logs. It reconstructs risks using the whole

@@ -24,7 +24,7 @@ from ziwago.evaluation.gates import (
 )
 from train_ziwago_v14_pure_synaptic_dialogue import TokenizedDialogPair
 from ziwago.organism_core import ROOT
-from ziwago.organism.waking_memory import WakingMemory
+from training.native.waking_memory import WakingMemory
 from ziwago.organism.verified import accept_candidate, file_sha256, stable_hash
 from ziwago_assistant import ZiwagoBiologicalSNNAssistant
 
@@ -525,10 +525,12 @@ def run_training(dataset: Path, acceptance: Path, output_dir: Path = ROOT / "Pro
             training_admission["submitted_to_organism"] += 1
             for name, count in record_training_graph(runtime.world_graph, item, provenance).items():
                 graph_input[name] += count
-            trained = runtime.train_wave_with_neuromodulator_reward(
-                [TokenizedDialogPair(item["source"], q_ids, r_ids, quality_reward_hint=2.0)],
-                wave_idx=epoch + 1, training_modules=training_modules,
-                **({"waking_memory": waking} if waking is not None else {}))
+            batch = [TokenizedDialogPair(item["source"], q_ids, r_ids, quality_reward_hint=2.0)]
+            if waking is not None:
+                trained = waking.train_wave(runtime, batch, epoch+1, training_modules)
+            else:
+                trained = runtime.train_wave_with_neuromodulator_reward(
+                    batch, wave_idx=epoch+1, training_modules=training_modules)
             for key in learning_counts:
                 learning_counts[key] += trained[key]
             if (runtime_version == 20 and "chemistry_policy" in selected_training_modules

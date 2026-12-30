@@ -38,7 +38,7 @@ def _allowed(core):
             and getattr(getattr(core, "life", None), "learning_enabled", True)
             and loop.learning_enabled and loop.projector_updates_enabled
             and getattr(loop, "decoder_axis", None) is None
-            and loop.w_projector.dtype == torch.float32 and len(loop.token_ids) > 1)
+            and loop.w_projector.dtype == torch.float32)
 
 
 class WakingMemory:
@@ -57,6 +57,44 @@ class WakingMemory:
         return dict(capacity=self.limit, sequences=len(self.records),
                     positions=sum(len(labels) for _, labels in self.records.values()),
                     counts=dict(self.counts), skips=dict(self.reasons))
+
+    def train_wave(self, runtime, pairs, wave_idx=1, training_modules=None, **options):
+        """Observe exactly one synchronous wave. Leave the qualified core unchanged."""
+        core = self.core
+        if getattr(runtime, "core_organism", runtime) is not core:
+            raise ValueError("waking memory belongs to a different organism")
+        pairs = list(pairs)
+        training = [p for p in pairs if getattr(p, "split", "train") == "train" and p.response_ids]
+        train = runtime.train_wave_with_neuromodulator_reward
+        args = dict(wave_idx=wave_idx, training_modules=training_modules, **options)
+        if (not training or "spiking" not in core._normalize_training_modules(training_modules)
+                or getattr(core, "_evaluation_depth", 0) or not getattr(core, "learning_enabled", True)):
+            return train(pairs, **args)
+
+        wave = self.begin(core, training)
+        loop = core.spiking_language_loop
+        original = loop.learn
+        missing = object()
+        prior = vars(loop).get("learn", missing)
+
+        def observe(cortical_out, target_token, *a, **kw):
+            # The native learner owns prediction credit. Capture only after
+            # consumption, before a later prediction replaces last_features.
+            result = original(cortical_out, target_token, *a, **kw)
+            wave.observe(target_token, result.get("mesh_winner_count", loop.last_mesh_winner_count),
+                         result)
+            return result
+
+        loop.learn = observe
+        try:
+            result = train(pairs, **args)
+        finally:
+            if prior is missing:
+                del loop.learn
+            else:
+                loop.learn = prior
+        result["waking_protection"] = wave.finish()
+        return result
 
     @torch.no_grad()
     def begin(self, core, pairs):
@@ -116,7 +154,7 @@ class _Wave:
     def finish(self):
         if self.skip:
             return self._record(self.skip)
-        if not _allowed(self.bank.core):
+        if not _allowed(self.bank.core) or len(self.loop.token_ids) < 2:
             return self._record("inactive")
         require_quiescent_prediction_credit(self.loop, "waking memory protection")
         expected = [t for seq in self.new.values() for t in seq]

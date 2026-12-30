@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 import torch
 
-from ziwago.organism.waking_memory import WakingMemory
+from training.native.waking_memory import WakingMemory
 from train_ziwago_v14_pure_synaptic_dialogue import TokenizedDialogPair
 
 
@@ -86,7 +86,7 @@ def test_close_the_wave_on_sleep_or_missing_physical_positions():
 
 
 def test_installed_weight_check_failure_is_transactional():
-    from ziwago.organism import waking_memory
+    from training.native import waking_memory
 
     core, memory = system()
     w = core.spiking_language_loop.w_projector
@@ -115,16 +115,17 @@ def test_native_flat_forwards_only_admitted_training_credit():
     memory = WakingMemory(core)
     train = pair(1, 3, 4)
     other = TokenizedDialogPair("validation", [2], [6], split="test")
-    opts = dict(waking_memory=memory, training_modules=["spiking"])
+    opts = dict(training_modules=["spiking"])
     for epoch in range(2):
-        result = core.train_wave_with_neuromodulator_reward([train, other], wave_idx=epoch+1, **opts)
+        result = memory.train_wave(core, [train, other], wave_idx=epoch+1, **opts)
         assert result["pairs"] == 1
         assert result["waking_protection"]["positions_observed"] <= 3
+    assert "learn" not in vars(core.spiking_language_loop)
     assert memory.report()["counts"]["waves"] == 2
     pin = memory.report()
-    core.train_wave_with_neuromodulator_reward([other], **opts)
-    core.train_wave_with_neuromodulator_reward([train], training_modules=["dendritic"], waking_memory=memory)
+    memory.train_wave(core, [other], **opts)
+    memory.train_wave(core, [train], training_modules=["dendritic"])
     with core.evaluation_context():
-        core.train_wave_with_neuromodulator_reward([train], **opts)
+        memory.train_wave(core, [train], **opts)
     assert memory.report() == pin
     assert all(6 not in labels for _, labels in memory.records.values())
