@@ -179,3 +179,11 @@ catalog, immutable versioned addresses, calibrated space birth/refinement/split,
 learned distributed chart links, protected publication gate, and frozen-input
 synthetic counterfactual/composition evidence. Stage 1 typing and its native
 qualification status remain unchanged. No HKB or native writer is introduced.
+
+## Stage 3 — Experience-Driven Semantic Morphogenesis & Hyperdimensional Grounding
+
+See [EXPERIENCE_MORPHOGENESIS.md](EXPERIENCE_MORPHOGENESIS.md): bounded
+unlabeled experience discovery, protected automatic splits, 256/512D
+shared coordinate superposition with conditioned joint retrieval, and
+a read-only candidate frame. The actual Flat input-only follow-up is separate
+from synthetic geometry; no HKB facts or native weight/state writes.

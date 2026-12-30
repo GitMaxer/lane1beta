@@ -83,3 +83,29 @@ def adaptive_navigation(catalog, view64, context, *, proposal=None, budget=2):
     return {"version":"vsa2.adaptive-navigation.v1","authority":"candidate_only",
             "semantic_spaces":catalog.wire(route),
             "typing":None if proposal is None else router_sidecar(proposal)}
+
+
+def grounded_navigation(catalog, grounding, view64, context, *, key=None,
+                        proposal=None, roles=(), budget=2):
+    """Read-only candidate frame; current cue, acquired and inferred lanes split.
+
+    Not an HKB read packet, Event, Fact, or factual authority. The caller still
+    owns observed ordinal/triad source evidence and the actual HKB authority.
+    """
+    from dataclasses import asdict
+    from .grounding import Grounding, Key
+    if type(grounding) is not Grounding or grounding.namespace != catalog.namespace:
+        raise ValueError("compatible experimental grounding required")
+    if key is not None and (type(key) is not Key or key.context != context):
+        raise ValueError("same-context grounding key required")
+    nav=adaptive_navigation(catalog,view64,context,proposal=proposal,budget=budget)
+    acquired=None if key is None else grounding.read(catalog,key)
+    if acquired is not None and acquired["address"] is not None:
+        acquired=dict(acquired,address=asdict(acquired["address"]))
+    roles=tuple(roles)
+    return {"version":"vsa2.grounded-navigation.v1","authority":"candidate_only",
+            "current_cue64":list(view64),"navigation":nav,
+            "acquired_candidate":acquired,
+            "inferred_candidate":catalog.infer(view64,context,roles) if roles else None,
+            "factual_authority":None,"memory_write_grant":False,
+            "catalog_digest":catalog.digest(),"grounding_digest":grounding.digest()}

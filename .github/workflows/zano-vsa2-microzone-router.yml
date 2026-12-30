@@ -32,6 +32,9 @@ jobs:
           python -m unittest -v "${MOD}.test_semantic_atlas" 2>&1 | tee vsa2-atlas-contract.log
           python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_semantic_atlas.py -v 2>&1 | tee vsa2-atlas-discovery.log
           python -m "${MOD}.atlas_benchmark" --seeds 2033 2034 2035 --noise .008 --out vsa2-atlas-held.json | tee vsa2-atlas-held.log
+          python -m unittest -v "${MOD}.test_morphogenesis" 2>&1 | tee vsa2-morph-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_morphogenesis.py -v 2>&1 | tee vsa2-morph-discovery.log
+          python -m "${MOD}.morph_benchmark" --seeds 2051 2052 2053 --out vsa2-morph-held.json | tee vsa2-morph-held.log
       - uses: actions/checkout@v4
         with:
           ref: 858850f8f3d4930beabe4bb1ee9ba8b88809bc75
@@ -73,6 +76,10 @@ jobs:
             vsa2-atlas-discovery.log
             vsa2-atlas-held.json
             vsa2-atlas-held.log
+            vsa2-morph-contract.log
+            vsa2-morph-discovery.log
+            vsa2-morph-held.json
+            vsa2-morph-held.log
   native-input:
     needs: contracts
     runs-on: ubuntu-latest
@@ -99,6 +106,10 @@ jobs:
           set -o pipefail
           git rev-parse HEAD | tee vsa2-native-source.txt
           python -m "${MOD}.native_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native.json --seeds 8311 8317 2>&1 | tee vsa2-native.log
+      - name: Experience morphogenesis from actual Flat inputs (no physical ticks)
+        run: |
+          set -o pipefail
+          python -m "${MOD}.native_morph_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native-morph.json --seeds 8311 8317 2>&1 | tee vsa2-native-morph.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -107,3 +118,5 @@ jobs:
             vsa2-native-source.txt
             vsa2-native.json
             vsa2-native.log
+            vsa2-native-morph.json
+            vsa2-native-morph.log
