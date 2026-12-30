@@ -83,6 +83,12 @@ class HMCE:
         self._models = {}
         self._negatives = {}
 
+    def open_spaces(self, scope, role):
+        """Start unsupervised discovery from ordered, source-qualified occurrences."""
+        from .stream import SpaceStream
+
+        return SpaceStream(self, scope, role)
+
     def _row(self, scope, occurrence, role):
         if role not in self.owner.roles:
             raise ValueError("unregistered role")
