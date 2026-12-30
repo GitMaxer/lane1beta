@@ -1,0 +1,13 @@
+# Wave11 — сверка Orange с общей веткой, 12:03 UTC
+
+Общий [f8f9b59](https://github.com/GitMaxer/lane1beta/commit/f8f9b593cfa7ca02b262ea1a1557b2f577fdfde8) fetched read-only: 593 research changes vs Wave10 4b3c39f; [отчёт Wave11](https://github.com/GitMaxer/lane1beta/blob/f8f9b593cfa7ca02b262ea1a1557b2f577fdfde8/experiments/knowledge_core_unification/global_merge/WAVE11_REPORT_RU.md) подтверждает выборочный transfer Orange HDC205/HDC12/22/100/136/154 evidence и неполное native qualification. Основные полные raw artifacts остаются donor, не повторены глобально. Main unchanged 3d230e2. Orange HDC222–226 work remains newer separate package; no branch merge/rebase while HDC223 active.
+
+Exact tree equality shared Wave11 vs Orange HEAD for ziwago (ce85da1), core (c2d79c4), source_role_multiaxis (e2d23e5), pole_writer (4431d24), pole_witness (9b08f86), next_native (6da37c4). No production source migration needed for running frozen HDC223; it uses prior exact pins. Shared Wave11 integrated report 1007/1007 tests, not independent Orange execution and not new full native training.
+
+Useful alignment with new parity research:
+- HMCE adaptive typed evolution split/merge, same laws rotate, independent FIT/CAL/selection/hold and revocation as reported; math/synthetic outcome, not learned autonomous semantics. Parity/equivariance can be a typed property of the transformation class, but cannot infer invariant/oriented role just from geometry. A fresh native bridge must qualify actual source operator before enabling parity routing.
+- Ask-to-Test independent 4×256 actual source cue 36/48 vs matched sham27/48 (narrow supplied role parsing), at 4×512 seed4057 18/24 vs18/24 held, extra frames +28%; no scale gain. HDC223 fixed native small shape, cannot generalize scale or energy. Important next cross-scale comparison same input physical first divergence and readout×feature, then exact typed benefit.
+- Blue G14/G15B centered source-code contrast uses actual score receipts with absent vector evidence explicitly refused; source-specific equal-angle controls, negative native evidence. It is complementary to our even/odd transition feature geometry, not an alternative answer pointer. Do not mix local source/transition code modifications with SWR cue control in a single causal test.
+- ZANO rank-trust no-go on primary equal-probe energy gate and current native waking source guard failures retained; no default activation. Future parity source-private residual must preserve source lifecycle and actual independent plasticity gating.
+
+No modifications to shared/main; current Orange actual HDC223 seed22217 remains on unchanged core/runtime, four-way fresh causal comparison.
