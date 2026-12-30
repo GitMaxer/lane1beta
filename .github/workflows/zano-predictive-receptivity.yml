@@ -1,0 +1,44 @@
+name: ZANO RFC24 S1 Predictive Receptivity
+on:
+  pull_request:
+    paths:
+      - 'experiments/knowledge_core_unification/event_coupled_geometry/predictive*'
+      - 'experiments/knowledge_core_unification/event_coupled_geometry/test_predictive_readiness.py'
+      - 'experiments/knowledge_core_unification/event_coupled_geometry/PREDICTIVE_PREREG.md'
+      - '.github/workflows/zano-predictive-receptivity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONPATH: "."
+jobs:
+  fresh-predictive-receptivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install numpy==2.3.5
+      - run: python -m pip install -e '.[dev]'
+      - name: S1 frozen-model contract
+        run: |
+          set -o pipefail
+          python -m unittest discover -s experiments/knowledge_core_unification/event_coupled_geometry -p 'test_predictive_readiness.py' -v 2>&1 | tee rfc24-s1-tests.log
+      - name: Fresh actual predictive versus fixed phase arms
+        run: |
+          set -o pipefail
+          python experiments/knowledge_core_unification/event_coupled_geometry/predictive_readiness.py --model experiments/knowledge_core_unification/event_coupled_geometry/predictive_model.json --out rfc24-s1-native.json 2>&1 | tee rfc24-s1-native.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rfc24-s1-native-evidence
+          path: |
+            rfc24-s1-tests.log
+            rfc24-s1-native.json
+            rfc24-s1-native.log
