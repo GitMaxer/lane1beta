@@ -15,6 +15,7 @@ SHARED = (ROOT, BASE/'core', BASE/'chart', BASE/'next_index', BASE/'vendored_fro
           BASE/'context_transport', BASE/'relation_fact_proposal', BASE/'relation_edge_index',
           BASE/'fact_trace_bank', BASE/'native_bridge', BASE/'source_lineage', BASE/'operator_routing', BASE/'native_trajectory')
 PURE = (
+    ('hmce', BASE/'hmce', 'test_*.py'),
     ('virtual-geometry', FAB, 'test_virtual_geometry.py'),
     ('relational', REL, 'test_*.py'), ('core', BASE/'core', 'test_*.py'),
     ('indexed', BASE/'next_index', 'test_indexed_core.py'),
@@ -33,6 +34,7 @@ PURE = (
     ('yellow-derived-scalar-comparator', BASE/'global_merge', 'test_yellow_numeric.py'),
 )
 NATIVE = (
+    ('hmce-ca3', BASE/'hmce', 'component_test.py'),
     ('pole-reader', BASE/'pole_reader', 'test_*.py'), ('pole-writer', BASE/'pole_writer', 'test_*.py'),
     ('relation-edge-index', BASE/'relation_edge_index', 'test_*.py'), ('fact-trace-bank', BASE/'fact_trace_bank', 'test_*.py'),
     ('context-transport', BASE/'context_transport', 'test_*.py'), ('native-selected-decision', BASE/'native_pilot', 'test_selected_decision.py'),
@@ -112,7 +114,9 @@ def run(suites):
     for name,directory,pattern in suites:
         if not directory.is_dir():raise RuntimeError('missing named suite: '+name)
         extra=()
-        if name=='blue04-native-credit':
+        if name=='hmce':extra=(ROOT/'experiments/hmce/typed_atlas',ROOT/'experiments/hmce/ukc_bridge')
+        elif name=='hmce-ca3':extra=(BASE/'ca3',)
+        elif name=='blue04-native-credit':
             extra=(BASE/'next_native',BASE/'blue_facet',BASE/'blue_credit_candidate',BASE/'blue_read_geometry',BASE/'blue_slack_credit',BASE/'blue_native_credit')
         elif name in ('blue-hardened-credit','blue-phase-credit'):
             extra=(BASE/'blue_hardened_credit',BASE/'next_native',BASE/'blue_facet',BASE/'blue_credit_candidate',BASE/'blue_read_geometry',BASE/'blue_slack_credit',BASE/'blue_native_credit',BASE/'relation_native')

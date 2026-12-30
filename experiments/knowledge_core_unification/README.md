@@ -2,6 +2,10 @@
 
 **Experimental branch, not main or native activation.**
 
+[HMCE-64 · typed semantic spaces](hmce/README.md) adds an opt-in classifier
+and a clarification step over current UKC occurrences. Run the homonym demo
+from the repository root with `python -m experiments.knowledge_core_unification.hmce.demo`.
+
 Research target: a knowledge system in which stable identities do not move
 when their role, class, context or relational dynamics change. This release
 joins the three research tracks as executable contracts, rather than treating
