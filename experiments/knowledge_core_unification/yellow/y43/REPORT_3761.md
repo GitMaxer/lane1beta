@@ -29,7 +29,7 @@ training histories differ: this is cumulative matched sequence, not
 an isolated one-step causal switch at phase4. Full raw evidence SHA
 and per-phase exact receipt/selection inventory in independent audit
 JSON and summary. The earlier failed strict preflight raw remains
-separate. 
+separate.
 This is a strong prospective **single fresh seed** sequential result
 consistent with two independent Y36 four-context outcomes. No claim
 of cross-seed eight-context robustness yet. Prospective second seed
