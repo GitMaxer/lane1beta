@@ -1,0 +1,433 @@
+{
+  "positive": [
+    {
+      "acquisition_permitted": false,
+      "acquisition_source_occurrence": "train-0-0-giver-0:cue:47",
+      "actual_acquisition_event_id": "actual:0:train-0-0-giver-0",
+      "execution_permitted": false,
+      "mode": "P58_immediate",
+      "native_row": 0,
+      "query_occurrence": "held-0-0-giver:cue:50",
+      "recovery_permitted": false,
+      "same_exact_query_occurrence": true,
+      "same_registry": true,
+      "separate_owner": true,
+      "separate_scope": true,
+      "source": "held-0-0-giver",
+      "source_anchor_equals_native_selected": false,
+      "source_row": 0,
+      "source_witness": "ceec3c336397621a7cbeca9ac0d9cb6d400eb79a23c22ee69115eef91c0099c1"
+    },
+    {
+      "acquisition_permitted": false,
+      "acquisition_source_occurrence": "train-1-0-giver-0:cue:46",
+      "actual_acquisition_event_id": "actual:1:train-1-0-giver-0",
+      "execution_permitted": false,
+      "mode": "P64_committed",
+      "native_row": 0,
+      "query_occurrence": "held-1-0-giver:cue:49",
+      "recovery_permitted": false,
+      "same_exact_query_occurrence": true,
+      "same_registry": true,
+      "separate_owner": true,
+      "separate_scope": true,
+      "source": "held-1-0-giver",
+      "source_anchor_equals_native_selected": false,
+      "source_row": 0,
+      "source_witness": "9d4d6489752dc274bc199cdd3b7301e62e8d7e869a6e013c819730a8cc5ad528"
+    },
+    {
+      "acquisition_permitted": false,
+      "acquisition_source_occurrence": "train-0-1-giver-0:cue:47",
+      "actual_acquisition_event_id": "actual:2:train-0-1-giver-0",
+      "execution_permitted": false,
+      "mode": "P58_immediate",
+      "native_row": 1,
+      "query_occurrence": "held-0-1-giver:cue:50",
+      "recovery_permitted": false,
+      "same_exact_query_occurrence": true,
+      "same_registry": true,
+      "separate_owner": true,
+      "separate_scope": true,
+      "source": "held-0-1-giver",
+      "source_anchor_equals_native_selected": false,
+      "source_row": 0,
+      "source_witness": "1a189dceeee99d4e3117e5e553d3022f02be04c3a059ec658dabdb79bbf4182c"
+    },
+    {
+      "acquisition_permitted": false,
+      "acquisition_source_occurrence": "train-1-1-giver-0:cue:46",
+      "actual_acquisition_event_id": "actual:3:train-1-1-giver-0",
+      "execution_permitted": false,
+      "mode": "P64_committed",
+      "native_row": 1,
+      "query_occurrence": "held-1-1-giver:cue:49",
+      "recovery_permitted": false,
+      "same_exact_query_occurrence": true,
+      "same_registry": true,
+      "separate_owner": true,
+      "separate_scope": true,
+      "source": "held-1-1-giver",
+      "source_anchor_equals_native_selected": false,
+      "source_row": 0,
+      "source_witness": "e5e8d47f9e83835b6d0fff9cf32a2c4adfc7560970c64441a2110441eeb40e2d"
+    }
+  ],
+  "refusals": [
+    {
+      "kind": "committed_source_row_alone",
+      "reason": "INDEPENDENT_NATIVE_QUERY_FRAME_REQUIRED",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "current_native_row_but_no_acquisition_object",
+      "reason": "INDEPENDENT_ACTUAL_ACQUISITION_RECEIPT_REQUIRED",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "direct_foreign_source_bank_lease_to_native_fact_reader",
+      "reason": "exact current native read lease",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "source_bank_not_native_trace_owner_type",
+      "reason": "exact native readout/index types",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "same_witness_check_object_replay",
+      "reason": "DUPLICATE_WITNESS_CHECK",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "copied_source_packet",
+      "reason": "EXACT_COMMITTED_SOURCE_ENTRY",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "copied_source_entry",
+      "reason": "CURRENT_ENTRY_IDENTITY",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "copied_actual_native_acquisition",
+      "reason": "EXACT_ISSUED_ACQUISITION_OBJECT",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "foreign_actual_acquisition_same_native_row_other_fact",
+      "reason": "ACQUISITION_FACT_SCOPE_ROW_MISMATCH",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "copied_equal_native_selected_tensor",
+      "reason": "NATIVE_NO_CURRENT_SOURCE_ROW",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "wrong_committed_prefix",
+      "reason": "NATIVE_PREFIX_OR_TRACE_REFUSED",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "exhausted_learned_prefix",
+      "reason": "NATIVE_PREFIX_OR_TRACE_REFUSED",
+      "source": "held-0-0-giver"
+    },
+    {
+      "identical_hash": true,
+      "kind": "same_source_witness_hash_foreign_registry",
+      "reason": "EXACT_SHARED_OCCURRENCE_REGISTRY",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "current_wrong_literal_occurrence_same_registry",
+      "reason": "EXACT_SHARED_OCCURRENCE_REGISTRY",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "closed_source_bank_scope",
+      "reason": "expired/foreign pilot owner scope",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "pending_source_stage_not_committed",
+      "reason": "EXACT_COMMITTED_SOURCE_ENTRY",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "committed_source_row_alone",
+      "reason": "INDEPENDENT_NATIVE_QUERY_FRAME_REQUIRED",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "current_native_row_but_no_acquisition_object",
+      "reason": "INDEPENDENT_ACTUAL_ACQUISITION_RECEIPT_REQUIRED",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "direct_foreign_source_bank_lease_to_native_fact_reader",
+      "reason": "exact current native read lease",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "source_bank_not_native_trace_owner_type",
+      "reason": "exact native readout/index types",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "same_witness_check_object_replay",
+      "reason": "DUPLICATE_WITNESS_CHECK",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "copied_source_packet",
+      "reason": "EXACT_COMMITTED_SOURCE_ENTRY",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "copied_source_entry",
+      "reason": "CURRENT_ENTRY_IDENTITY",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "copied_actual_native_acquisition",
+      "reason": "EXACT_ISSUED_ACQUISITION_OBJECT",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "foreign_actual_acquisition_same_native_row_other_fact",
+      "reason": "ACQUISITION_FACT_SCOPE_ROW_MISMATCH",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "copied_equal_native_selected_tensor",
+      "reason": "NATIVE_NO_CURRENT_SOURCE_ROW",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "wrong_committed_prefix",
+      "reason": "NATIVE_PREFIX_OR_TRACE_REFUSED",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "exhausted_learned_prefix",
+      "reason": "NATIVE_PREFIX_OR_TRACE_REFUSED",
+      "source": "held-1-0-giver"
+    },
+    {
+      "identical_hash": true,
+      "kind": "same_source_witness_hash_foreign_registry",
+      "reason": "EXACT_SHARED_OCCURRENCE_REGISTRY",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "current_wrong_literal_occurrence_same_registry",
+      "reason": "EXACT_SHARED_OCCURRENCE_REGISTRY",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "closed_source_bank_scope",
+      "reason": "expired/foreign pilot owner scope",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "committed_source_row_alone",
+      "reason": "INDEPENDENT_NATIVE_QUERY_FRAME_REQUIRED",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "current_native_row_but_no_acquisition_object",
+      "reason": "INDEPENDENT_ACTUAL_ACQUISITION_RECEIPT_REQUIRED",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "direct_foreign_source_bank_lease_to_native_fact_reader",
+      "reason": "exact current native read lease",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "source_bank_not_native_trace_owner_type",
+      "reason": "exact native readout/index types",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "same_witness_check_object_replay",
+      "reason": "DUPLICATE_WITNESS_CHECK",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "copied_source_packet",
+      "reason": "EXACT_COMMITTED_SOURCE_ENTRY",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "copied_source_entry",
+      "reason": "CURRENT_ENTRY_IDENTITY",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "copied_actual_native_acquisition",
+      "reason": "EXACT_ISSUED_ACQUISITION_OBJECT",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "foreign_actual_acquisition_same_native_row_other_fact",
+      "reason": "ACQUISITION_FACT_SCOPE_ROW_MISMATCH",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "copied_equal_native_selected_tensor",
+      "reason": "NATIVE_NO_CURRENT_SOURCE_ROW",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "wrong_committed_prefix",
+      "reason": "NATIVE_PREFIX_OR_TRACE_REFUSED",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "exhausted_learned_prefix",
+      "reason": "NATIVE_PREFIX_OR_TRACE_REFUSED",
+      "source": "held-0-1-giver"
+    },
+    {
+      "identical_hash": true,
+      "kind": "same_source_witness_hash_foreign_registry",
+      "reason": "EXACT_SHARED_OCCURRENCE_REGISTRY",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "current_wrong_literal_occurrence_same_registry",
+      "reason": "EXACT_SHARED_OCCURRENCE_REGISTRY",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "closed_source_bank_scope",
+      "reason": "expired/foreign pilot owner scope",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "pending_source_stage_not_committed",
+      "reason": "EXACT_COMMITTED_SOURCE_ENTRY",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "committed_source_row_alone",
+      "reason": "INDEPENDENT_NATIVE_QUERY_FRAME_REQUIRED",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "current_native_row_but_no_acquisition_object",
+      "reason": "INDEPENDENT_ACTUAL_ACQUISITION_RECEIPT_REQUIRED",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "direct_foreign_source_bank_lease_to_native_fact_reader",
+      "reason": "exact current native read lease",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "source_bank_not_native_trace_owner_type",
+      "reason": "exact native readout/index types",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "same_witness_check_object_replay",
+      "reason": "DUPLICATE_WITNESS_CHECK",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "copied_source_packet",
+      "reason": "EXACT_COMMITTED_SOURCE_ENTRY",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "copied_source_entry",
+      "reason": "CURRENT_ENTRY_IDENTITY",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "copied_actual_native_acquisition",
+      "reason": "EXACT_ISSUED_ACQUISITION_OBJECT",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "foreign_actual_acquisition_same_native_row_other_fact",
+      "reason": "ACQUISITION_FACT_SCOPE_ROW_MISMATCH",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "copied_equal_native_selected_tensor",
+      "reason": "NATIVE_NO_CURRENT_SOURCE_ROW",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "wrong_committed_prefix",
+      "reason": "NATIVE_PREFIX_OR_TRACE_REFUSED",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "exhausted_learned_prefix",
+      "reason": "NATIVE_PREFIX_OR_TRACE_REFUSED",
+      "source": "held-1-1-giver"
+    },
+    {
+      "identical_hash": true,
+      "kind": "same_source_witness_hash_foreign_registry",
+      "reason": "EXACT_SHARED_OCCURRENCE_REGISTRY",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "current_wrong_literal_occurrence_same_registry",
+      "reason": "EXACT_SHARED_OCCURRENCE_REGISTRY",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "closed_source_bank_scope",
+      "reason": "expired/foreign pilot owner scope",
+      "source": "held-1-1-giver"
+    },
+    {
+      "kind": "native_lease_closed",
+      "reason": "expired/foreign read lease",
+      "source": "held-0-0-giver"
+    },
+    {
+      "kind": "obsolete_native_query",
+      "reason": "EXACT_SHARED_OCCURRENCE_REGISTRY",
+      "source": "held-1-0-giver"
+    },
+    {
+      "kind": "revoked_independent_fact_source",
+      "reason": "NATIVE_FACT_UNKNOWN",
+      "source": "held-0-1-giver"
+    },
+    {
+      "kind": "revoked_current_source",
+      "reason": "current registry epoch and occurrence",
+      "source": "held-1-1-giver"
+    },
+    {
+      "actual_edge": "CONFLICT",
+      "explicit_negative_fixture": true,
+      "kind": "conflicting_current_edge_despite_existing_acquisition",
+      "reason": "NATIVE_EDGE_CONFLICT",
+      "source": "held-0-0-giver"
+    },
+    {
+      "actual_edge": "UNKNOWN",
+      "kind": "known_native_row_qualified_fact_unknown_edge_no_acquisition",
+      "reason": "INDEPENDENT_ACTUAL_ACQUISITION_RECEIPT_REQUIRED",
+      "source": "held-1-1-giver"
+    },
+    {
+      "actual_edge": "UNKNOWN",
+      "kind": "unknown_edge_cannot_borrow_other_native_acquisition",
+      "reason": "ACQUISITION_FACT_SCOPE_ROW_MISMATCH",
+      "source": "held-1-1-giver"
+    }
+  ],
+  "release": false,
+  "scope": "actual isolated source Bank registration + independent native Readout/source/lease/fact/edge/trace component, read-only witness join; no Flat acquisition or transferred row authority"
+}
