@@ -1,0 +1,44 @@
+name: ZANO RFC23 S1 Phase Ablation
+on:
+  pull_request:
+    paths:
+      - 'experiments/knowledge_core_unification/causal_reachability/phase_probe.py'
+      - 'experiments/knowledge_core_unification/causal_reachability/test_phase_probe.py'
+      - 'experiments/knowledge_core_unification/causal_reachability/PHASE_PREREG.md'
+      - '.github/workflows/zano-causal-phase-ablation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONPATH: "."
+jobs:
+  native-phase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install numpy==2.3.5
+      - run: python -m pip install -e '.[dev]'
+      - name: Phase contract controls
+        run: |
+          set -o pipefail
+          python -m unittest discover -s experiments/knowledge_core_unification/causal_reachability -p 'test_phase_probe.py' -v 2>&1 | tee rfc23-s1-tests.log
+      - name: Fresh actual matched phase ablation
+        run: |
+          set -o pipefail
+          python experiments/knowledge_core_unification/causal_reachability/phase_probe.py --out rfc23-s1-native.json 2>&1 | tee rfc23-s1-native.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rfc23-s1-phase-evidence
+          path: |
+            rfc23-s1-tests.log
+            rfc23-s1-native.log
+            rfc23-s1-native.json
