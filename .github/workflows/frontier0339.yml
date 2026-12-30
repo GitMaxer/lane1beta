@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [4547, 4561]
-        mode: [bound, unbound]
+        seed: [4613, 4621]
+        mode: [bound, unbound, onset, shared]
     env:
       STUDY: experiments/knowledge_core_unification/event_phase_binding
     steps:
@@ -46,6 +46,7 @@ jobs:
         run: |
           python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install numpy==2.3.5 PyYAML regex pyarrow psutil
+          PYTHONPATH="$STUDY/../ordered_recall" python -m unittest discover -s "$STUDY" -v
           test "$(git rev-parse HEAD:ziwago)" = ce85da1d6e40ccfb031fd356759c4c2862b54cc0
           mkdir -p "$RUNNER_TEMP/assets/data/gpt2"
           for name in vocab.json merges.txt; do

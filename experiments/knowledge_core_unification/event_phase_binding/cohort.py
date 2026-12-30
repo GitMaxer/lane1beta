@@ -4,7 +4,9 @@ from itertools import product
 import design
 from prompts import SILENT, ask
 
-FIRST = {4547: 0, 4561: 1}
+PRIMARY = {4547: 0, 4561: 1}
+FOLLOWUP = {4613: 0, 4621: 1}
+FIRST = {**PRIMARY, **FOLLOWUP}
 WORDS = ("Jack", "Rose", "Sam", "Kate")
 
 

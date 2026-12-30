@@ -19,19 +19,22 @@ def unit64(x):
 
 
 def phase_mask(source, phase, mode):
-    """Diagonal MAP binding. Phase zero leaves the entire onset path intact."""
-    if type(phase) is not int or phase < 0 or mode not in ("bound", "phase", "unbound"):
+    """Diagonal MAP binding for the original and the onset experiments."""
+    modes = ("bound", "phase", "unbound", "onset", "shared")
+    if type(phase) is not int or phase < 0 or mode not in modes:
         raise ValueError("invalid event phase or mode")
     if source is None:
         return None
     key = unit64(source)
-    if phase == 0 or mode == "unbound":
+    if mode == "unbound" or (phase == 0 and mode not in ("onset", "shared")):
         return None
     if mode == "phase":
         key = np.eye(1, 64)[0]
     # A shift before re-binding avoids cancelling a repeated bipolar factor.
     bipolar = np.where(_PLANES @ key >= 0, 1., -1.)
     shifted = np.roll(bipolar, 73 * phase)
+    if mode == "shared" and phase > 0:
+        shifted[::4] = 1.
     return torch.from_numpy(np.concatenate([shifted, np.ones(4)]).astype(np.float32))
 
 
