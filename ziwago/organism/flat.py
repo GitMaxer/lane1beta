@@ -3214,6 +3214,10 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             F.normalize(vector.to(q_vec), p=2, dim=0) for vector in mesh_base_inputs
         ], dim=0).sum(dim=0)
         mesh_state = F.normalize(mesh_base_state + apical_context.to(q_vec), p=2, dim=0)
+        # Default-off HMCE2 research transport; exact owner scoped, before
+        # temporal transmission and physical MESH (never a decoder logit).
+        from ziwago.core.semantic_resonance import apply_resonance
+        mesh_state = apply_resonance(self, mesh_state)
         token_input = self._transmit_temporal_vector(mesh_state)
         self._last_mesh_context = {
             "readout_norm": context_norms["readout"],
