@@ -15,7 +15,7 @@ source targets or scores. Baseline actual candidate margins match to 1e-10.
 |3719 (fresh)|21|29|30|30|28|30|
 |All|56|69|68|68|71|70|
 
-Common removal discarded 90.5–96.6% block energy in this inventory
+Common removal discarded 87.2–96.6% block energy across source groups
 (later-context residual energy .0610, .0345, .0450 of unit original).
 All three source probes gained or tied in aggregate; no original
 positive margin crossed below 0 under unnormalized common removal,
