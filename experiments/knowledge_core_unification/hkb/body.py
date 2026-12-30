@@ -589,6 +589,13 @@ class KnowledgeBody:
             self._used += cost
         return pair, "deep"
 
+    def relation_space(self, *, scope, context, time, descriptors, operators, width=512):
+        """Compile HKB-03 exclusively from currently corroborated relation endpoints."""
+        from .relations import RelationSpace
+
+        return RelationSpace(self, scope=scope, context=context, time=time,
+                             descriptors=descriptors, operators=operators, width=width)
+
     def spatial(self, packet, *, compact=False):
         """Compile on demand. No admission of predicted features as observations."""
         q = Query.parse(packet)
