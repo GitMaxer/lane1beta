@@ -75,7 +75,8 @@ def groups(rows):
     for group,s in rows:
         if type(group) is not str or not group or len(group)>256 or type(s) is not State:raise ValueError('declared group and typed state')
         key=digest(s.values.tobytes(),s.known.tobytes())
-        g.setdefault(group,{})[key]=s
+        bucket=g.setdefault(group,{})
+        if key not in bucket or s.sha<bucket[key].sha:bucket[key]=s
     for group in sorted(g):yield group,tuple(g[group][key] for key in sorted(g[group]))
 
 
@@ -89,6 +90,10 @@ class Prototype:
     identity:str
     state:State
     support:np.ndarray
+    def __post_init__(self):
+        n=np.asarray(self.support)
+        if type(self.identity) is not str or not self.identity or len(self.identity)>256 or type(self.state) is not State or n.shape!=(8,D) or n.dtype.kind not in 'iu' or np.any(n<0) or np.any(n>4096) or np.any(n[self.state.known]<1):raise ValueError('invalid candidate prototype')
+        object.__setattr__(self,'support',frozen(n,np.int16))
 
 
 def fit(identity,rows,*,min_groups=2):
@@ -136,7 +141,7 @@ class Bank:
         status='candidate_only' if h[2]>=min_coverage and h[3]>=min_cells and h[1]<=max_score and delta>margin else 'abstain'
         return h[0] if status=='candidate_only' else None,status,hits
     def route(self,s,mode='adaptive',*,min_coverage=.5,min_cells=2,margin=.01,max_score=.4,fine_threshold=4):
-        if type(s) is not State or mode not in ('64','256','512','adaptive') or type(fine_threshold) is not int or fine_threshold<1:raise ValueError('route policy')
+        if type(s) is not State or mode not in ('64','256','512','adaptive') or type(fine_threshold) is not int or not 1<=fine_threshold<=256 or type(min_cells) is not int or not 1<=min_cells<=512 or any(type(v) not in (int,float) or not np.isfinite(v) or not 0<=v<=1 for v in (min_coverage,margin,max_score)):raise ValueError('route policy')
         w=256 if mode=='adaptive' else int(mode);n=len(self.ids)
         kwargs=dict(min_coverage=min_coverage,min_cells=min_cells,margin=margin,max_score=max_score)
         cand,status,hits=self._rank(s,w,**kwargs);coarse=n if w!=512 else 0;fine=n if w==512 else 0;reason='explicit'
@@ -196,6 +201,7 @@ class Metric:
 
 
 def learn_metric(rows,*,vertices=3,min_groups=4):
+    if type(min_groups) is not int or not 1<=min_groups<=4096:raise ValueError('bounded metric support')
     gs=list(groups(rows));spec=Geometry(vertices);b,_=basis(spec);n=vertices-1
     rotation=np.tile(np.eye(n),(D,1,1));scales=np.ones((D,n));support=np.zeros(D,np.int16)
     zs=[]

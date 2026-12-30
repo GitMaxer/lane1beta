@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 def routes(rows):
-    n=0;hints=0;width=collections.Counter();status=collections.Counter();physical=collections.Counter();rstatus=collections.Counter();channels=[0]*7;delta=0.;peak=0.;no_event=0
+    n=0;hints=0;width=collections.Counter();status=collections.Counter();physical=collections.Counter();rstatus=collections.Counter();channels=[0]*7;delta=0.;peak=0.;no_event=0;credit=collections.Counter();phase=collections.Counter()
     for row in rows:
         n+=1;s=row['semantic'];hints+=int(s.get('hint',False));width[str(s['width'])]+=1;status[s['status']]+=1
         for x in row['resonance']:
@@ -19,7 +19,9 @@ def routes(rows):
         for x in row['physical']:
             physical['token_calls']+=1;physical['ticks']+=x['ticks'];physical['winner_sum']+=x['winners'];no_event+=int(x['winners']==0);physical['nonzero_score_span']+=int(x['score_span']>1e-8)
         for i,v in enumerate(row['branch'].get('channels_used',[0]*7)):channels[i]+=v
-    return dict(occurrences=n,hints=hints,width=dict(width),candidate_status=dict(status),native_resonance_status=dict(rstatus),resonance_delta_sum=delta,resonance_delta_max=peak,physical=dict(physical),eventless_winner_calls=no_event,branch_channel_calls=channels)
+        for x in row['branch'].get('wave5',{}).get('credit',[]):
+            credit['calls']+=1;credit['updated']+=int(x['updated']);credit['retained']+=int(x['retained']);phase[x['phase']]+=1
+    return dict(occurrences=n,hints=hints,width=dict(width),candidate_status=dict(status),native_resonance_status=dict(rstatus),resonance_delta_sum=delta,resonance_delta_max=peak,physical=dict(physical),eventless_winner_calls=no_event,branch_channel_calls=channels,sequence_credit=dict(credit),sequence_phases=dict(phase))
 
 
 def analyze(path,seeds,modes,require_complete=True):
@@ -48,10 +50,10 @@ def analyze(path,seeds,modes,require_complete=True):
                 r=by.get((seed,mode,stage))
                 if r is None:missing.append(stage);continue
                 if stage.startswith('train'):
-                    a[stage]=dict(ticks=r['ticks'],projector_changed=r['initial_W']!=r['final_W'],training=r['training'],route=routes(r['routes']))
+                    a[stage]=dict(ticks=r['ticks'],projector_changed=r['initial_W']!=r['final_W'],training=[{k:v for k,v in x.items() if k!='chemistry_actuation'} for x in r['training']],route=routes(r['routes']))
                 elif stage=='arm_restored':a[stage]=dict(exact=r['owner']==start['owner_sha'],owner=r['owner'])
                 else:
-                    p=r['report'];a[stage]=dict(n=p['case_count'],completed_correct=p['completed_correct'],content_exact=p['content_exact'],learned_eos=p['learned_eos'],physical_ticks=p['physical_ticks'],verified=p['observed_rollout_receipts_verified'],vocab=p['registered_vocab_count'],owner_sha=r['owner_sha'],route=routes(r['route_records']),outputs=[dict(case=q['case_id'],output=q['observed_output'],content_exact=q['content_exact'],learned_eos=q['learned_eos'],completed_correct=q['completed_correct'],eventless_decisions=q['eventless_decisions'],decision_ids=q['decision_ids'],finish_reason=q['finish_reason']) for q in p['rows']])
+                    p=r['report'];a[stage]=dict(n=p['case_count'],completed_correct=p['completed_correct'],content_exact=p['content_exact'],learned_eos=p['learned_eos'],physical_ticks=p['physical_ticks'],verified=p['observed_rollout_receipts_verified'],vocab=p['registered_vocab_count'],owner_sha=r['owner_sha'],route=routes(r['route_records']),outputs=[dict(case=q['case_id'],output=q['observed_output'],content_exact=q['content_exact'],learned_eos=q['learned_eos'],completed_correct=q['completed_correct'],eventless_decisions=q['eventless_decisions'],decision_count=q['decision_count'],decision_ids_sha256=sha256(json.dumps(q['decision_ids'],separators=(',',':')).encode()).hexdigest(),finish_reason=q['finish_reason']) for q in p['rows']])
             a['missing']=missing
             if missing:result['complete']=False
             else:

@@ -20,6 +20,8 @@ class Readout:
     known:np.ndarray
     delta:np.ndarray
     sdr:np.ndarray
+    source_sha:str
+    width:int
     @property
     def execution_permitted(self):return False
 
@@ -44,10 +46,11 @@ class CrossView:
             threshold=np.sort(abs(delta[a]))[-budget];sdr[a[abs(delta[a])>threshold+1e-8]]=True
             tied=a[np.abs(abs(delta[a])-threshold)<=1e-8]
             if len(tied)<=budget-int(sdr.sum()):sdr[tied]=True
-        return Readout(frozen(proposal,np.float32),frozen(valid,np.bool_),frozen(delta,np.float32),frozen(sdr,np.bool_))
+        return Readout(frozen(proposal,np.float32),frozen(valid,np.bool_),frozen(delta,np.float32),frozen(sdr,np.bool_),s.sha,width)
 
 
 def learn_crossview(rows,alpha=.25):
+    if type(alpha) not in (int,float) or not np.isfinite(alpha) or alpha<=0:raise ValueError('positive finite ridge')
     gs=list(groups(rows));coef=np.zeros((D,7*D));n=np.zeros(D,np.int16);observed=np.zeros((D,7*D),bool)
     for j in range(D):
         x=[];y=[];m=[]
@@ -72,8 +75,9 @@ class Transport:
         if type(s) is not State or width not in (64,256,512):raise ValueError('transport input')
         q=s.narrow(width);x=q.values.copy();k=q.known
         if feedback is not None:
-            if type(feedback) is not Readout:raise TypeError('exact feedback proposal')
-            x[0]=np.clip(x[0]+.25*np.where(feedback.sdr,feedback.delta,0.),-1,1)
+            if type(feedback) is not Readout or feedback.source_sha!=q.sha or feedback.width!=width:
+                raise ValueError('feedback is bound to the exact observed state and width')
+            x[0]=np.clip(x[0]+.25*np.where(feedback.sdr&k[0],feedback.delta,0.),-1,1)
         if not (k.reshape(-1)&self.support).any():return None
         y=x.reshape(-1)@self.coefficients;n=np.linalg.norm(y)
         return None if n<1e-8 else frozen(y/n,np.float32)
@@ -83,17 +87,18 @@ def learn_transport(rows,alpha=1.):
     """Rows: declared independent group, state, actual native input vector.
     Same-group examples are equally weighted, duplicates don't add leverage.
     """
-    if not isinstance(rows,(list,tuple)) or not 4<=len(rows)<=4096:raise ValueError('bounded fit set')
+    if not isinstance(rows,(list,tuple)) or not 4<=len(rows)<=4096 or type(alpha) not in (int,float) or not np.isfinite(alpha) or alpha<=0:raise ValueError('bounded fit set and positive finite ridge')
     gs={}
     for g,s,v in rows:
         if type(g) is not str or not g or type(s) is not State:raise ValueError('transport row')
         v=np.asarray(v,dtype=np.float64)
         if v.shape!=(D,) or not np.isfinite(v).all() or np.linalg.norm(v)<1e-8:raise ValueError('measured nonzero native observation')
-        v=v/np.linalg.norm(v);gs.setdefault(g,{})[digest(s.values.tobytes(),s.known.tobytes(),v.tobytes())]=(s,v)
+        v=v/np.linalg.norm(v);bucket=gs.setdefault(g,{});key=digest(s.values.tobytes(),s.known.tobytes(),v.tobytes())
+        if key not in bucket or s.sha<bucket[key][0].sha:bucket[key]=(s,v)
     if len(gs)<4:raise ValueError('four fit groups required')
     x=[];y=[];m=[]
     for g in sorted(gs):
         v=[gs[g][key] for key in sorted(gs[g])];x.append(np.mean([s.values.reshape(-1) for s,_ in v],0));y.append(np.mean([a for _,a in v],0));m.append(np.any([s.known.reshape(-1) for s,_ in v],0))
     coef=_ridge(np.asarray(x,float),np.asarray(y,float),alpha);support=np.any(m,axis=0)
-    version=digest(PIN,'native_transport',coef.tobytes(),support.tobytes(),tuple((g,tuple(sorted(v))) for g,v in sorted(gs.items())))
+    version=digest(PIN,'native_transport',coef.tobytes(),support.tobytes(),tuple((g,tuple((key,v[key][0].sha) for key in sorted(v))) for g,v in sorted(gs.items())))
     return Transport(frozen(coef,np.float64),frozen(support,np.bool_),version)

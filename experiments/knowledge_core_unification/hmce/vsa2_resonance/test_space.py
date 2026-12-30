@@ -64,6 +64,8 @@ class MicrozoneAndFeedback(unittest.TestCase):
         y=model.project(s,512,budget=5);self.assertEqual(y.delta.shape,(64,));self.assertTrue(np.all(y.delta[:20]==0));self.assertLessEqual(y.sdr.sum(),5);self.assertEqual(s.sha,before);self.assertFalse(y.execution_permitted)
         transport=learn_transport([(g,f,np.roll(f.values[0],3)) for g,f in rows]);v=transport.project(s,512,feedback=y);self.assertAlmostEqual(float(np.linalg.norm(v)),1,places=6)
         empty=state(x,'unknown',np.zeros_like(k));self.assertIsNone(transport.project(empty,512));self.assertEqual(model.project(empty,512).known.sum(),0)
+        with self.assertRaises(ValueError):transport.project(empty,512,feedback=y)
+        with self.assertRaises(ValueError):transport.project(s,256,feedback=y)
 
 
 class NativeHook(unittest.TestCase):
