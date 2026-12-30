@@ -4,9 +4,15 @@ on:
   push:
     branches: [research/multidimensional-frontier-0337]
     paths:
-      - 'experiments/knowledge_core_unification/ordered_recall/native.py'
-      - '.github/workflows/frontier0337-ordered.yml'
+      - 'experiments/knowledge_core_unification/ordered_recall/retention_native.py'
   workflow_dispatch:
+    inputs:
+      study:
+        description: Native research panel
+        required: true
+        default: ordered
+        type: choice
+        options: [ordered, sequential]
 
 permissions:
   contents: read
@@ -17,8 +23,8 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        mode: [native_mix, focus]
-        seed: [3617, 3623, 3631]
+        mode: ${{ fromJSON(inputs.study == 'ordered' && '["native_mix","focus"]' || '["sequential"]') }}
+        seed: ${{ fromJSON(inputs.study == 'ordered' && '[3617,3623,3631]' || '[3671,3673,3677]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -91,7 +97,10 @@ jobs:
       - name: Teach individual facts and test free speech in both orders
         run: |
           set -o pipefail
-          python "$RUNNER_TEMP/frontier0337_guard.py" 3900 python experiments/knowledge_core_unification/ordered_recall/native.py --assets "$RUNNER_TEMP/frontier0337-assets" --mode '${{ matrix.mode }}' --seed '${{ matrix.seed }}' 2>&1 | tee frontier0337-evidence/ordered.log
+          lab=experiments/knowledge_core_unification/ordered_recall
+          entry=("$lab/native.py" --mode '${{ matrix.mode }}')
+          if [[ '${{ matrix.mode }}' == sequential ]]; then entry=("$lab/retention_native.py"); fi
+          python "$RUNNER_TEMP/frontier0337_guard.py" 3900 python "${entry[@]}" --assets "$RUNNER_TEMP/frontier0337-assets" --seed '${{ matrix.seed }}' 2>&1 | tee frontier0337-evidence/ordered.log
       - name: Preserve all receipts including unsuccessful runs
         if: always()
         uses: actions/upload-artifact@v4
