@@ -1,10 +1,10 @@
-name: Frontier 03.3.8 length crossover
+name: Frontier 03.3.8 initial state match
 
 on:
   push:
     branches: [research/multidimensional-frontier-0338]
     paths:
-      - 'experiments/knowledge_core_unification/phase_release/crossover.py'
+      - 'experiments/knowledge_core_unification/phase_release/match_initial.py'
       - '.github/workflows/frontier0338-crossover.yml'
   workflow_dispatch:
 
@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        mode: [forward, inverse]
-        seed: [3701, 3709, 3719]
+        mode: [repair]
+        seed: [3709, 3719]
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -49,7 +49,7 @@ jobs:
           test "$(git rev-parse HEAD:experiments/knowledge_core_unification/relation_panel)" = a18df787e862bb705c3c82106f31627be38dc12e
           test "$(git rev-parse HEAD:experiments/knowledge_core_unification/native_pilot)" = f691c5754dc5a466b3b5405e6194962d263efa61
           test "$(git rev-parse HEAD:experiments/knowledge_core_unification/relation_fact_proposal)" = e5e1f22d7f8c16a59d8e98f8555ea189c5c5cd6c
-          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier)" = 948c2b835e306bcc1af28c27653d73b4aff50668
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/vendored_frontier)" = f049c4d932cdb7f8cbe785a788d0c4b49d4825be
           test "$(git rev-parse HEAD:tools/probes/native_full_vocab_retention.py)" = 29d3040e4bec6e8214bab81af5e132e47da7e728
           test "$(git rev-parse HEAD:ziwago)" = ce85da1d6e40ccfb031fd356759c4c2862b54cc0
           git diff --exit-code HEAD -- ziwago experiments/knowledge_core_unification
@@ -91,8 +91,8 @@ jobs:
       - name: Teach sequential owners and compare free responses
         run: |
           set -o pipefail
-          python "$RUNNER_TEMP/frontier0338_guard.py" 3900 python experiments/knowledge_core_unification/phase_release/crossover.py --assets "$RUNNER_TEMP/frontier0338-assets" --mode '${{ matrix.mode }}' --seed '${{ matrix.seed }}' > frontier0338-evidence/phase.log 2>&1 || { tail -c 5000 frontier0338-evidence/phase.log; exit 1; }
-          grep -E '^FRONTIER0338_GUARD ' frontier0338-evidence/phase.log
+          python "$RUNNER_TEMP/frontier0338_guard.py" 3900 python experiments/knowledge_core_unification/phase_release/match_initial.py --assets "$RUNNER_TEMP/frontier0338-assets" --seed '${{ matrix.seed }}' > frontier0338-evidence/phase.log 2>&1 || { tail -c 5000 frontier0338-evidence/phase.log; exit 1; }
+          grep -E '^(FRONTIER0338_GUARD |MATCH338 )' frontier0338-evidence/phase.log
           grep '^PHASE338 ' frontier0338-evidence/phase.log | cut -c10- | gzip -n -9 > frontier0338-evidence/raw.jsonl.gz
           sha256sum frontier0338-evidence/raw.jsonl.gz
           base64 -w 4000 frontier0338-evidence/raw.jsonl.gz | sed 's/^/RAW338 /'
