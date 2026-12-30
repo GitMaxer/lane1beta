@@ -27,6 +27,17 @@ class Span:
   self.teacher=T.copy()
   r=z-self.B.T@(self.B@z)
   allH=np.vstack((self.source,T))
-  if self.ambiguous or np.max(np.abs(allH@r))>=1e-8 or np.max(np.abs(self.B@self.B.T-np.eye(len(self.B))),initial=0)>1e-9:
+  # Verify retained/discarded rank against the *current* dense
+  # relative cutoff on a small projected matrix. Conservative
+  # Weyl perturbation enclosure plus arithmetic allowance.
+  C=allH@self.B.T
+  ss=np.linalg.svd(C,compute_uv=False)
+  eps=np.finfo(np.float64).eps
+  ortho_error=np.max(np.abs(self.B@self.B.T-np.eye(len(self.B))),initial=0)
+  # Spectral norm <= Frobenius norm; B's isometry error is
+  # bounded by its Gram entry max times basis rank.
+  delta=np.linalg.norm(allH-C@self.B)+np.linalg.norm(C)*len(self.B)*ortho_error+64*eps*max(allH.shape)*np.linalg.norm(allH)
+  rank_safe=(len(ss)==0 and np.linalg.norm(allH)<1e-10)or (len(ss)>0 and ss[-1]-delta>1e-10*max(1.,ss[0]+delta) and (len(self.B)==min(allH.shape) or delta<1e-10*max(1.,ss[0]-delta)))
+  if self.ambiguous or not rank_safe or np.max(np.abs(allH@r))>=1e-8 or ortho_error>1e-9:
    self.fallbacks+=1;return dense(allH,z)
   return r,len(self.B)
