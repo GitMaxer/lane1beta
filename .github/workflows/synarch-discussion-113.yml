@@ -1,0 +1,28 @@
+name: SYNARCH Discussion 113
+on:
+  push:
+    branches: [ops/synarch-discussion-113]
+    paths:
+      - '.github/workflows/synarch-discussion-113.yml'
+      - 'ops/synarch_discussion/outbox.md'
+      - 'ops/synarch_discussion/publish.py'
+permissions:
+  contents: read
+  discussions: write
+concurrency:
+  group: synarch-discussion-113
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'GitMaxer/lane1beta' && github.ref == 'refs/heads/ops/synarch-discussion-113'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ops/synarch_discussion
+          persist-credentials: false
+      - name: Post the explicitly staged SYNARCH update via GraphQL
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python ops/synarch_discussion/publish.py
