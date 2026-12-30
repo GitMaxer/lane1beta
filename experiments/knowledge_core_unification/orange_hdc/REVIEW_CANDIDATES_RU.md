@@ -31,3 +31,7 @@
 ## 4. Приоритет интеграции
 
 Сначала разделить точные архивные и read-only компоненты на небольшие review packages с independently qualified receiver, source dependency and rollback contracts, отдельными fixtures. Затем отдельно научные native-кандидаты, которые проходят независимые физические, source-current и full-vocabulary generation gates. Не переносить synthetic/archived first-score или same-owner wrapper evidence как доказательство способности к автономной речи. Следующий настоящий gate: новые факты + сохранение A + naturally correct EOS + unknown/conflict abstention на новых независимых организмах, целевое CPU/GPU/RSS/energy измерение отдельно.
+
+## 5. Дополнительные инженерные варианты (08:50 UTC)
+
+HDC209 exact compact phase snapshot chain360.5kB сверх исходной палитры; реальный paired restore4.27s vs full credit replay19.56s, но нет истории teacher credit. HDC211 hybrid A snapshot + B credit suffix231.7kB, 21 оригинальный B scored update, точные три W; paired replay5.10s vs full9.26s. Три контракта хранения явно различаются: полный математический журнал, гибрид, быстрые snapshots. HDC210 аналитический signed tight-frame/isometric HDC, max cosine error ~4e−7 vs native random .209; геометрическая точность не гарантирует semantic readout или отсутствие source-mask коллизий. Следующий native HDC205 — обычный signed-linear, не менять его заранее.

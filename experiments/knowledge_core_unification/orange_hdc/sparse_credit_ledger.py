@@ -24,10 +24,13 @@ def full_digest(base,c,v,slab=32):
       z[:,c]=v[lo:hi]
       inner.update(memoryview(z.numpy()))
     raw=str(('torch.float32',(D,V))).encode('ascii')+b'\0'+inner.digest();h=hashlib.sha256(b'ziwago.trainer-handoff.data.v1\0');h.update(b't');h.update(struct.pack('>Q',len(raw)));h.update(raw);return h.hexdigest()
-def recover(base,ledger,cap=4096):
+def recover(base,ledger,cap=4096,initial_snapshot=None,start_phase=0):
     require(type(cap)is int and 1<=cap<=4096,'bounded compact replay capacity')
-    c=torch.empty(0,dtype=torch.int64);v=torch.empty((D,0),dtype=torch.float32);root=t_sha(base);require(full_digest(base,c,v)==ledger.initial_sha,'exact initial compact native W digest')
-    snapshots=[];rows=0;hash_s=score_s=update_s=0.;peak=0;steps=[]
+    require(type(start_phase)is int and start_phase in(0,1) and ((initial_snapshot is None)==(start_phase==0))and ledger.lessons[0].phase==start_phase,'exact replay start phase')
+    c=torch.empty(0,dtype=torch.int64);v=torch.empty((D,0),dtype=torch.float32)
+    if initial_snapshot is not None:c,v=(x.clone()for x in initial_snapshot)
+    root=t_sha(base);require(full_digest(base,c,v)==ledger.initial_sha,'exact initial compact native W digest')
+    snapshots=[];rows=0;hash_s=score_s=update_s=0.;peak=len(c);steps=[]
     for i,l in enumerate(ledger.lessons):
       for r in l.rows:
         f=validate_record(r);t=time.perf_counter();s=private_scores(f,base,c,v);score_s+=time.perf_counter()-t
@@ -49,5 +52,5 @@ def recover(base,ledger,cap=4096):
         if next_phase!=l.phase:
           require(s==(ledger.A_sha,ledger.B1_sha,ledger.B3_sha)[l.phase],'actual phase full W streaming digest')
           snapshots.append((c.clone(),v.clone()));steps.append(dict(phase=l.phase,sha=s,columns=len(c),bytes=len(c)*2072))
-    require(t_sha(base)==root and len(snapshots)==3,'original compact base unchanged')
+    require(t_sha(base)==root and len(snapshots)==3-start_phase,'original compact base unchanged')
     return snapshots,dict(scored=rows,lessons=len(ledger.lessons),peak_columns=peak,score_s=score_s,update_s=update_s,hash_s=hash_s,phases=steps,base_bytes=base.numel()*4,peak_slab_bytes=32*V*4,logical_all_phase_bytes=base.numel()*4+sum(len(c)*2072 for c,v in snapshots))
