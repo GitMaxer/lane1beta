@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/experiment_v15b.py", line 38, in <module>
+    p=Path(__file__).with_name('results_v15b');r=run();(p/'adversarial_receipts.json').write_text(json.dumps(r,sort_keys=True,separators=(',',':'))+'\n');(p/'summary.json').write_text(json.dumps(r['summary'],indent=2,sort_keys=True)+'\n');print(json.dumps(r['summary'],indent=2,sort_keys=True))
+                                                 ^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/experiment_v15b.py", line 33, in run
+    pl=r.begin(st.sites,st.ids);r.delivery('stimulus',pl.sites,pl.ids);r.delivery('sdr',pl.sites,pl.ids);z=r.cleanup(d.q,torch.zeros(2048));assert type(z)is Refusal
+                                                                                                                         ^^^^^
+NameError: name 'torch' is not defined

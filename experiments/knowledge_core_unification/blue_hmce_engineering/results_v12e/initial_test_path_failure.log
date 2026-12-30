@@ -1,0 +1,38 @@
+test_actual_archived_first_free_read_join (test_phase_witness_v12e.T.test_actual_archived_first_free_read_join) ... ERROR
+test_actual_independent_p12_terminal_gate (test_phase_witness_v12e.T.test_actual_independent_p12_terminal_gate) ... ERROR
+test_exact_cold_subtree_no_other_state (test_phase_witness_v12e.T.test_exact_cold_subtree_no_other_state) ... ok
+
+======================================================================
+ERROR: test_actual_archived_first_free_read_join (test_phase_witness_v12e.T.test_actual_archived_first_free_read_join)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/test_phase_witness_v12e.py", line 24, in test_actual_archived_first_free_read_join
+    with RAW.open()as f:
+         ^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/lane1-hmce-v12d/results/3601.jsonl'
+
+======================================================================
+ERROR: test_actual_independent_p12_terminal_gate (test_phase_witness_v12e.T.test_actual_independent_p12_terminal_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/test_phase_witness_v12e.py", line 17, in test_actual_independent_p12_terminal_gate
+    z=p12_gate(RAW,P12,P12_SHA);self.assertFalse(z['raw_strict_parity_waived']);self.assertEqual(z['v12d_raw_sha'],RAW_V12D_SHA);self.assertEqual(len(z['gates']),9)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/run_phase_witness_v12e.py", line 38, in p12_gate
+    b=raw_path.read_bytes();require(sha(b)==RAW_V12D_SHA,'exact actual V12d raw receipt')
+      ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/lane1-hmce-v12d/results/3601.jsonl'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+FAILED (errors=2)
