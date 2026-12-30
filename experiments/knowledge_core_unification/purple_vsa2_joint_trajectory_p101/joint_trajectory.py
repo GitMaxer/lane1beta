@@ -94,7 +94,9 @@ def _batch(memory, program, path, choices, facts):
                 for _, _, _, q in parsed), "inconsistent factual lanes")
     def common(status):
         return [BranchTrajectory(k,m,d,status,None,()) for k,m,d,_ in parsed]
-    if not memory.current() or not program.current():
+    if not program.content_current():
+        return common("invalid_theta")
+    if not memory.current() or not program.epoch_current():
         return common("stale")
     if facts.evidence.status != "observed":
         return common(facts.evidence.status)
@@ -157,7 +159,9 @@ def read(memory, program, packet, catalog, view64, path, *, proposal=None, batch
     nav = navigate_read(memory.owner, packet, catalog, view64, proposal=proposal)
     status = decode(nav.route)["semantic_spaces"]["status"]
     branches, marginals = (), ()
-    if not memory.current() or not program.current():
+    if not program.content_current():
+        status = "invalid_theta"
+    elif not memory.current() or not program.epoch_current():
         status = "stale"
     elif not memory.content_current():
         status = "interference"

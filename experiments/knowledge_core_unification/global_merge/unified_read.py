@@ -46,7 +46,9 @@ def read(memory, program, packet, catalog, view64, path, *, proposal=None):
     route=decode(nav.route)["semantic_spaces"]
     status=route["status"]
     trajectory=None
-    if not memory.current() or not program.current():
+    if not program.content_current():
+        status="invalid_theta"
+    elif not memory.current() or not program.epoch_current():
         status="stale"
     elif not memory.content_current():
         status="interference"

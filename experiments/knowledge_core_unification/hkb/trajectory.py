@@ -57,9 +57,18 @@ class Program:
     proof: str
     digest: str
 
-    def current(self):
+    def epoch_current(self):
         self.calibration._atlas._check(self.calibration._owner)
         return self.epoch == self.calibration._atlas.epoch
+
+    def current(self):
+        return self.epoch_current() and self.content_current()
+
+    def content_current(self):
+        try:
+            return self.digest == sha256(self.packed()).hexdigest()
+        except (ValueError, TypeError, OverflowError):
+            return False
 
     def packed(self):
         return encode(
@@ -144,7 +153,7 @@ def freeze(calibration, location, operators):
     result = Program(
         calibration, epoch, location, tuple(laws), tuple(sorted(groups)), proof, ""
     )
-    require(result.current(), "concurrent calibration change")
+    require(result.epoch_current(), "concurrent calibration change")
     return Program(
         calibration,
         epoch,
@@ -248,7 +257,9 @@ def travel(memory, program, packet, path, *, inverse=False, plan=None):
             status, q, facts, memory.generation, program.digest, path, inverse, **kwargs
         )
 
-    if not memory.current() or not program.current():
+    if not program.content_current():
+        return finish("invalid_theta")
+    if not memory.current() or not program.epoch_current():
         return finish("stale")
     if facts.evidence.status != "observed":
         return finish(facts.evidence.status)

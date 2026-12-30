@@ -23,15 +23,30 @@ def _layout(memory, page):
     ).hexdigest()
 
 
+def _digest(key, layout, dual):
+    receipt = sha256(encode(["hkb.read-plan.v2", key, layout]))
+    receipt.update(dual)
+    return receipt.hexdigest()
+
+
 @dataclass(frozen=True)
 class ReadPlan:
     key: tuple
     layout: str
     dual: bytes
+    digest: str = ""
+
+    def content_current(self):
+        try:
+            return (type(self.dual) is bytes and type(self.digest) is str
+                    and self.digest == _digest(self.key, self.layout, self.dual))
+        except (ValueError, TypeError, OverflowError):
+            return False
 
     @classmethod
     def compile(cls, memory, key):
         require(memory.current(), "stale source")
+        require(memory.content_current(), "corrupt memory source")
         for page in memory.pages:
             start = 0
             for slot in page.slots:
@@ -46,7 +61,9 @@ class ReadPlan:
                         np.max(np.abs(dual @ a - pick.T)) < 1e-10,
                         "unresolved interference",
                     )
-                    return cls(key, _layout(memory, page), dual.astype("<f8").tobytes())
+                    layout = _layout(memory, page)
+                    payload = dual.astype("<f8").tobytes()
+                    return cls(key, layout, payload, _digest(key, layout, payload))
                 start += count
         raise ValueError("address not in memory")
 
@@ -57,13 +74,20 @@ class ReadPlan:
             return "interference", None
         if key != self.key:
             return "wrong_address", None
+        if not self.content_current():
+            return "invalid_plan", None
         for page in memory.pages:
             for slot in page.slots:
                 if slot.key != key:
                     continue
                 if self.layout != _layout(memory, page):
                     return "stale_layout", None
-                dual = np.frombuffer(self.dual, "<f8").reshape(-1, memory.width)
+                count = 4 * slot.mask.bit_count()
+                if len(self.dual) != count * memory.width * 8:
+                    return "invalid_plan", None
+                dual = np.frombuffer(self.dual, "<f8").reshape(count, memory.width)
+                if not np.isfinite(dual).all():
+                    return "invalid_plan", None
                 field = _field(slot, dual @ page.vector)
                 return (
                     ("recovered", field)
@@ -73,4 +97,4 @@ class ReadPlan:
         return "missing", None
 
     def nbytes(self):
-        return len(encode([self.key, self.layout])) + len(self.dual)
+        return len(encode([self.key, self.layout])) + len(self.dual) + len(self.digest)
