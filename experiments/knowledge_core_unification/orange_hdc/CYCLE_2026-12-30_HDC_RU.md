@@ -237,3 +237,6 @@ HDC86 actual terminal negative in all old retention arms, phase B0/6 vs sham6/6 
 
 ### 08:51 UTC
 HDC209 exact compact compressed phase-chain snapshot storage/restore, HDC211 exact hybrid checkpoint + B suffix alternative; clear reconstruction-history trade. HDC210 exact isometric geometry candidate, not native trained model. Durable extra-owner queue waits HDC165 actual terminal and then HDC205/HDC185 by predeclared time order, followed by full HDC197+199 or HDC184 only if time permits. Adaptive slot HDC26 actual known-corpus training underway. Cutoff enforced no newly admitted native after10:30 UTC.
+
+### 09:16 UTC
+HDC216/217 exact random-access historical native W chain13 snapshots, all 52 balanced seeks exact, explicit stride storage/time trade. HDC218 shared Wave10 alignment: production native tree and five source/core paths exact, 49 peer RFC17–20 abstract coordinate/operator tests pass separately. Actual HDC165 matched position teacher arm still active; HDC26 known baseline A6 six and B3 12, negative arms pending. Extra queue waits actual HDC165 terminal, now time selects HDC205 signed onset challenge first.
