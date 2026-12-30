@@ -10,8 +10,19 @@ def sha(p):
  with p.open('rb')as f:
   for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
  return h.hexdigest()
-def run(root,base,shared,main):
-    files=sorted(root.iterdir());prereg={phase(p)for p in files if p.name.endswith('_PREREG.md')and phase(p)is not None}
+def run(root,base,shared,main,tracked_only=False):
+    # At cutoff do not accidentally count an uncommitted in-flight native
+    # report as published evidence. A caller may still inventory the worktree.
+    root=root.resolve()
+    files=sorted(root.iterdir())
+    if tracked_only:
+      repo=Path(git('rev-parse','--show-toplevel')).resolve()
+      rel=root.relative_to(repo)
+      names=set(git('ls-tree','-r','--name-only','HEAD','--',str(rel)).splitlines())
+      files=[p for p in files if str(p.relative_to(repo)) in names]
+      dirty=git('status','--porcelain','--untracked-files=no','--',str(rel))
+      if dirty:raise RuntimeError('tracked evidence differs from HEAD; commit or restore before frozen inventory')
+    prereg={phase(p)for p in files if p.name.endswith('_PREREG.md')and phase(p)is not None}
     reports={phase(p)for p in files if p.name.endswith('_REPORT.md')and phase(p)is not None}
     results={phase(p)for p in files if ('_RESULTS' in p.name or '_NATIVE_'in p.name)and p.suffix=='.json'and phase(p)is not None}
     native=[]
@@ -34,6 +45,6 @@ def run(root,base,shared,main):
       for u in re.findall(r'https?://[^\s<>\])"]+',p.read_text(errors='replace')):urls.add(u.rstrip('.,;:'))
     domains=collections.Counter(urlparse(u).netloc for u in urls)
     changed=git('diff','--name-only','--no-renames',base,'HEAD').splitlines()
-    return dict(status='inventory',base_orange=base,head_orange=git('rev-parse','HEAD'),verified_shared=shared,verified_main=main,commit_count_since_base=int(git('rev-list','--count',base+'..HEAD')),changed_files_since_base=len(changed),changed_production_ziwago_files=sum(z.startswith('ziwago/')for z in changed),phase_prereg_count=len(prereg),phase_report_count=len(reports),phase_result_file_count=len(results),phase_records_union=len(prereg|reports|results),native_report_counts=dict(collections.Counter(z['category']for z in native)),native_reports=native,test_logs=tests,largest_passed_full_suite=max([z['tests']for z in tests if z['passed']and 'SUITE'in z['file']]or[0]),distinct_reference_urls=len(urls),reference_domains=dict(sorted(domains.items())),not_unique_production_features=True)
+    return dict(status='inventory',tracked_head_only=tracked_only,base_orange=base,head_orange=git('rev-parse','HEAD'),verified_shared=shared,verified_main=main,commit_count_since_base=int(git('rev-list','--count',base+'..HEAD')),changed_files_since_base=len(changed),changed_production_ziwago_files=sum(z.startswith('ziwago/')for z in changed),phase_prereg_count=len(prereg),phase_report_count=len(reports),phase_result_file_count=len(results),phase_records_union=len(prereg|reports|results),native_report_counts=dict(collections.Counter(z['category']for z in native)),native_reports=native,test_logs=tests,largest_passed_full_suite=max([z['tests']for z in tests if z['passed']and 'SUITE'in z['file']]or[0]),distinct_reference_urls=len(urls),reference_domains=dict(sorted(domains.items())),not_unique_production_features=True)
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--base',required=True);p.add_argument('--shared',required=True);p.add_argument('--main',required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();a.out.write_text(json.dumps(run(a.root,a.base,a.shared,a.main),indent=2,ensure_ascii=False)+'\n')
+ p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--base',required=True);p.add_argument('--shared',required=True);p.add_argument('--main',required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--tracked-only',action='store_true');a=p.parse_args();a.out.write_text(json.dumps(run(a.root,a.base,a.shared,a.main,a.tracked_only),indent=2,ensure_ascii=False)+'\n')
