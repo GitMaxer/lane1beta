@@ -6,6 +6,7 @@ on:
       - 'experiments/knowledge_core_unification/yellow/y224/**'
       - 'experiments/knowledge_core_unification/yellow/y225/**'
       - 'experiments/knowledge_core_unification/yellow/y226/**'
+      - 'experiments/knowledge_core_unification/yellow/y227/**'
       - 'experiments/knowledge_core_unification/hkb/**'
       - '.github/workflows/yellow-hkb-inverse.yml'
   workflow_dispatch:
@@ -29,4 +30,4 @@ jobs:
       - name: Current HKB and exact Yellow component checks
         run: |
           export PYTHONPATH="$PWD:$PWD/experiments/knowledge_core_unification/core:$PWD/experiments/hmce/typed_atlas:$PWD/experiments/hmce/ukc_bridge"
-          python -m unittest -v experiments.knowledge_core_unification.hkb.test_distributed experiments.knowledge_core_unification.hkb.test_content_integrity experiments.knowledge_core_unification.yellow.y224.test_batch experiments.knowledge_core_unification.yellow.y225.test_walsh experiments.knowledge_core_unification.yellow.y226.test_compact
+          python -m unittest -v experiments.knowledge_core_unification.hkb.test_distributed experiments.knowledge_core_unification.hkb.test_content_integrity experiments.knowledge_core_unification.yellow.y224.test_batch experiments.knowledge_core_unification.yellow.y225.test_walsh experiments.knowledge_core_unification.yellow.y226.test_compact experiments.knowledge_core_unification.yellow.y227.test_gram
