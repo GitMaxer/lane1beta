@@ -256,3 +256,98 @@ tests it separately.
 
 **Status:** D1–D7 mechanism and physical qualification implemented;
 native causal acquisition gate failed. No activation by default.
+
+## 7. Independent disjoint-BPE curriculum localization
+
+Same actual native runtime, prompts, fixed 4-ms dwell, 2-BPE
+prefix and 3-BPE final lesson, same seed 8311/8317; independently
+replace the output panel with four 3-BPE phrases whose content
+token ID sets are pairwise disjoint (validated by actual GPT-2 BPE).
+
+| Answer | Content IDs |
+|---|---|
+| caution requires attention | 13041, 4433, 3241 |
+| routine remains normal | 8027, 3793, 3487 |
+| sender gives letter | 29788, 3607, 3850 |
+| receiver accepts parcel | 9733, 18178, 25232 |
+
+Stock and typed only on this additional panel; no sham/opposite
+on it, no isolated causal benefit claim. Changing the lesson
+distribution and output targets is a separate localization, not a
+matched comparison of accuracy against the previous target panel.
+Both seeds completed (78.06 s and 75.83 s). 36 observation
+records (384,276 raw bytes; SHA-256
+`1b103fe6f8d6fbf9bf79c3e035433f5dc4f004c7b75d76476ab2de1db84a5e3c`).
+Preserved lossless logs `balanced_cpu_seed8311.jsonl.gz` and
+`balanced_cpu_seed8317.jsonl.gz`, audit `balanced_cpu_summary.json`;
+`prefix_audit.py` / `balanced_prefix.json` independently compare
+actual native selected IDs with expected exact prefix IDs. Partial
+prefix scores do not count as acquired answer or EOS.
+
+| Seed | Arm | Native updates /24 | First correct ID, post-B /8 | First two correct IDs /8 | Complete + EOS /8 |
+|---|---|---:|---:|---:|---:|
+| 8311 | stock | 23 | 3 | 1 | 0 |
+| 8311 | typed | 24 | 2 | 1 | 0 |
+| 8317 | stock | 23 | 4 | 3 | 0 |
+| 8317 | typed | 21 | 3 | 3 | 0 |
+
+Stock 7/16 exact first IDs and typed 5/16; both 4/16 exact
+two-token prefixes and 0/16 complete correct answers. Both arms
+0/8 correct first IDs on disjoint held prompts after B, so the
+partial lexical acquisition is training-prompt-specific, not
+held generalization or retention. 448 training ticks, 91/96
+updates, five eventless; 4/4 exact owner rollbacks and 4/4 active
+no-grant parity. The universal `is` repetition disappears,
+but shorter incomplete generation often terminates prematurely:
+e.g. `caution requires`, `receiver accepts`, `sender`,
+`routine remains`, or immediate EOS. More diverse surface
+content does not fix sequential acquisition. The typed arm
+has no demonstrated improvement on either panel.
+
+For the first pre-training native case on seed 8311, the matched
+stock response was `elbowstaffrealstick funnel`, typed and sham
+`elbowstaff Sharkloader Celebr`, opposite the stock string.
+Real per-branch and soma values differed (mean integrated soma
+stock 7.16265, typed 7.22966, sham 7.22914, opposite 7.08813).
+Thus the intervention can propagate to the actual decoder;
+the equivalent sham effect is evidence against claiming
+semantic-specific benefit.
+
+## 8. Regression and decision
+
+Reran the exact parent tests
+`tests/test_centered_branch_credit.py`,
+`tests/test_nightlab_02_dendrite.py`,
+`tests/test_wave35_historical_dendritic_credit.py`,
+`tests/test_wave39_dendritic_integrity.py` from the Wave 2
+commit, using the current Wave 3 native runtime (dependency
+`tests/test_wave30_physics_contracts.py`). 63/63 passed,
+one dependency pytest deprecation warning; raw
+`native_regression.log`. New binding/evidence tests 12/12.
+6/6 exact isolated parent forward-and-local-learning comparisons;
+14/14 selected branch causal measurements on two seeds.
+
+Total completed new native CPU training budget (parent stock
+dwell localization + primary four-arm + balanced panel):
+1,424 ticks, 291 actual spiking updates out of 304 target
+opportunities, 13 eventless. Main and balanced experiment
+12/12 exact active-profile no-grant comparisons and rollbacks.
+These are aggregate across different protocols, not a single
+matched experiment or accuracy metric. No GPU run requested.
+
+**Next proposed research: Wave 4 — Causal Spatiotemporal Credit
+Separation.** The next bottleneck is downstream discrimination:
+isolate feature separation immediately after local branch
+integration, after L5, and after actual temporal Mesh; quantify
+same-scene opposite role, onset/continuation/EOS and old/new
+pairwise similarities and physical event/credit masks at
+identical frozen owner. Compare selective afferent contact
+recruitment and localized branch-context credit under matched
+physical **and measured** chemistry/synaptic write budgets;
+do not modify token logits or grant additional truth. Require
+the stock owner to genuinely acquire content and EOS before
+testing retention. Improve lexical D1 admission and novel
+surface-family span generalization; D5 external provenance
+qualification remains separate and D7 requires true retained
+context beyond within-occurrence continuity. Do not merge or
+activate the current candidate before real native causal gains.
