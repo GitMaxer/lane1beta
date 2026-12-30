@@ -19,3 +19,9 @@ def test_unique_archive_and_chain(tmp_path):
 def test_symlink_not_read(tmp_path):
  p=tmp_path/"y25";p.mkdir();f=tmp_path/"private";f.write_text("hidden");(p/"REPORT.md").symlink_to(f)
  r=collect(tmp_path,{"y25/REPORT.md"},25,25);assert not r["phases"][0]["documents"]
+def test_manifest_three_known_roots(tmp_path):
+ p=tmp_path/"y25";p.mkdir();(p/"REPORT.md").write_text("actual")
+ h=hashlib.sha256(b"actual").hexdigest()
+ (p/"SHA256SUMS").write_text(h+"  ./REPORT.md\n"+h+"  yellow/y25/REPORT.md\n"+h+"  experiments/knowledge_core_unification/yellow/y25/REPORT.md\n")
+ t={"y25/REPORT.md","y25/SHA256SUMS"}
+ r=collect(tmp_path,t,25,25);assert r["verified_bounded_manifest_entries"]==3 and not r["manifest_findings"]

@@ -15,6 +15,13 @@ def path_safe(base,rel):
  if any(v.is_symlink()for v in [q,*q.parents]if v!=base.parent)or not q.is_file():return None
  if not q.resolve().is_relative_to(base.resolve()):return None
  return q
+def phase_relative(n,path):
+ p=Path(path)
+ if p.is_absolute()or any(x==".."for x in p.parts):return None
+ canonical=p.as_posix()
+ for known in (f"experiments/knowledge_core_unification/yellow/y{n}/",f"yellow/y{n}/",f"y{n}/"):
+  if canonical.startswith(known):return canonical[len(known):]
+ return canonical
 def collect(root,tracked,start,end,max_file=8<<20):
  out=[];unique={};archive_receipts=0;chain_pass=0;verified=0;skipped=0;errors=[]
  for n in range(start,end+1):
@@ -43,8 +50,8 @@ def collect(root,tracked,start,end,max_file=8<<20):
     if not rawline:continue
     m=LINE.fullmatch(rawline)
     if not m:audit.append(dict(path=None,reason="noncanonical manifest line"));continue
-    expected,path=m.groups();p=path_safe(folder,path)
-    if p is None or prefix+path not in tracked:audit.append(dict(path=path,reason="missing, unsafe, or untracked manifest path"));continue
+    expected,path=m.groups();relative=phase_relative(n,path);p=path_safe(folder,relative)if relative else None
+    if p is None or prefix+relative not in tracked:audit.append(dict(path=path,reason="missing, unsafe, or untracked manifest path"));continue
     if p.stat().st_size>max_file:skipped+=1;continue
     h=sha(p)
     if h!=expected:audit.append(dict(path=path,reason="SHA256 mismatch",expected=expected,actual=h))
