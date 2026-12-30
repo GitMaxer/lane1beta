@@ -25,3 +25,10 @@ baseline exact stock comparison. Compare actual held outcome
 and terminal preservation, not merely frozen margins. If
 not positive on known seed no promotion; fresh3809 available
 as control if promising. No runtime/default/main/shared.
+
+Preflight09:52 EET: native helper import/help and Python
+syntax pass;2 focused origin-feasible quarter projection and
+constant rank-one dose tests PASS. Full independent actual
+STOP original-projection/dose/full-vocab paired evidence and
+baseline receipt audit ready. Known3803 same old stock paired
+protocol launched09:51; no native outcome yet.
