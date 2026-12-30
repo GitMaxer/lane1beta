@@ -92,3 +92,14 @@
 - HDC63: compact v2 detached archive 1,081,344 точных score и 2048 stale refusals, 32 продолжения. 48–56% payload reduction vs v1 raw, 7–12% vs ordinary compressed v1, restore медленнее; архивный формат, не runtime.
 - HDC64: 104256 full-vocab probes. Структурный role-product не хуже whole hash систематически, хотя четыре ключа алгебраически зависимы. Коррелированные группы с разными значениями рушат recall, с повторяющимися значениями искусственно легко. Не внедряем universal hash или iid guarantee.
 - 106 профильных unit tests прошли (75.6s), HDC12 8983 typed sign продолжает обучение; новая серия Walsh exact cleanup HDC65 запущена.
+
+### 03:49 UTC — HDC65: точная быстрая очистка HDC
+- Новая масочно-Walsh книга, D4096/V50257: 25.73 MB→6656 B (3866× меньше исключительно codebook), optimized packed same-code scorer 41.11→0.596 ms (69×). 1,743,392 exact scores, независимый dense int64 oracle435,848. Никакого изменения native W/словаря. При M1024 обе схемы почти не справляются; HDC66 source-shard balancing и HDC68 bent low-coherence продолжаются, без production default.
+
+### 03:54 UTC — HDC66–68 и native HDC70 prep
+- HDC66 12,288 queries, two-choice шардирование снижает max occupancy 71–79→56–58 при .8 load, all accepted, cap даёт лишние отказы при высокой нагрузке. Не автоматизируем cap по предположению iid.
+- HDC67 2337 переносов только из проверенной текущей source receipt, 1,572,864 exact independently recomputed cells, 16 deliberate rollback, 8 exact repeat root pins. Нагрузка выровнена, recall уже 100% на этих тестах, улучшение точности не доказано.
+- HDC68 finite-field bent low-coherence: строго |cross|=64 вместо максимумов286–322, 1,277,952 коэффициента, 1,608,224 exact scores. Capacity bound69→73, но recall смешанный; не default.
+- HDC70 новые seeds9501/9503: prospective real native matched rehearsal (source identity MAP + true rounded local sparse W deltas + exact all-vocab forecast), preflight unit/import PASS. После HDC22, HDC27 и HDC54; waiting adaptive queue переприоритизирована без остановки живой native работы. Нативных результатов HDC70 пока нет.
+
+HDC69: честный equal-cell damage контроль (53,248 probes). Для **точного известного адреса** direct replicated pointer при том же количестве 16-bit ячеек существенно лучше HDC при тяжёлой порче/удалениях. HDC польза остаётся в associative geometry, не обещаем lossless memory. HDC71 проверит точный инвариант lattice range/parity как детектор повреждённых счётчиков.

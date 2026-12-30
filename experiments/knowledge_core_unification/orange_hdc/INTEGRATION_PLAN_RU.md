@@ -48,3 +48,7 @@ HDC57–59: в последовательностях оставить точн�
 Wave7 Y36: перспективна управляемая source-qualified awake rehearsal; Orange будет отдельно проверять точный full-vocab objective на своих sparse local updates, потом физическое matched-dose обучение. HDC61 conditional iid admission математически строгий только при заявленных предпосылках; correlated controls запрещают автоматический перенос в native.
 
 HDC62 exact sparse frozen utility — candidate for qualified Orange source rehearsal after independent current native delta preparation and actual physical/retention A/B; not dense Y36 CE replacement. HDC63 archive only due slower restore; HDC64 preserves distinct exact identities vs compositional proposals and rejects universal hash/conditional admission assumption.
+
+HDC65 high-priority detached pointer cleanup: exact FWHT full 50257, 6.656kB book and ~0.6ms CPU at synthetic D4096. New geometry, not same native SLL codebook. Need storage load admission, source-qualified shard lifecycle, empirical recall + independent actual physical DHT integration; no default or full organism speed claim.
+
+HDC66–68: balance detached Walsh source shards; strict conditional cap not automatic, atomic same-instance source-proven relocation with exact state oracle, bent Walsh geometry rigorous but recall mixed. HDC70 actual matched rehearsal preflight ready, two fresh seeds scheduled after identity/DHT/boot; require actual source, previous delta and held EOS evidence, no forced output/default.
