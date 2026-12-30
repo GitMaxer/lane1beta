@@ -12,7 +12,7 @@ def want(d):
  return d["stage"]in ("full_projector_chunk","projector_chain_anchor","relation_token_result","margin_guard","writer","all_rival_probe","paired_source_probe","dose_padding","terminal")or(d["stage"]=="panel"and d["tag"]in ("B","rehearsal"))
 def load(manifest,receipt,proof_path,seed=3809):
  rec=json.loads(receipt.read_text());proof=json.loads(proof_path.read_text())
- assert proof["status"]in ("INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS","INDEPENDENT_Y136_STOP_QUARTER_CHAIN_PASS","INDEPENDENT_Y140_CURRENT_READ_CHAIN_PASS")and rec["raw_sha256"]==proof["raw_sha256"]
+ assert proof["status"]in ("INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS","INDEPENDENT_Y136_STOP_QUARTER_CHAIN_PASS","INDEPENDENT_Y140_CURRENT_READ_CHAIN_PASS","INDEPENDENT_Y158_STOP_RESIDUAL_CHAIN_PASS")and rec["raw_sha256"]==proof["raw_sha256"]
  W=torch.empty((516,50257),dtype=torch.float32);end=0;anchor=None;pending=None;last=None;latest=None;E={};Q={};R={};P={};t=None;real_errors=[]
  for d in selected(manifest,receipt,want):
   st=d["stage"]
