@@ -17,6 +17,9 @@ SPATIAL_QUERY = "hkb.query.v2"
 SPATIAL_EVENT = "hkb.event.v2"
 READ = "hkb.read.v1"
 MAX_BYTES = 65536
+# Generated trusted read frames may contain thousands of source receipts.
+# Keep input packet limits unchanged; this bound is only for nested outputs.
+MAX_READ_BYTES = 4 << 20
 MAX_SAFE_INT = (1 << 53) - 1
 
 

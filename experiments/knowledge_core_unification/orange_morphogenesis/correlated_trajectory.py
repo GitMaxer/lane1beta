@@ -13,7 +13,7 @@ import math
 import numpy as np
 
 from ..hkb.alternatives import _parse
-from ..hkb.contract import decode, encode, require, INDEX
+from ..hkb.contract import decode, encode, require, INDEX, MAX_READ_BYTES
 from ..hkb.navigation_frame import navigate_read
 from ..hkb.superposition import Memory, basis
 from ..hkb.trajectory import Program, travel
@@ -96,7 +96,7 @@ class CorrelatedFrame:
         # and inferred lanes explicit; execution always denied.
         return encode(dict(version="orange.correlated-trajectory.v1",
             query_sha=self.query_sha,atlas=self.atlas,memory=self.memory,theta=self.theta,
-            status=self.status,path=self.path,navigation=decode(self.navigation),
+            status=self.status,path=self.path,navigation=decode(self.navigation,MAX_READ_BYTES),
             branches=[dict(id=b.identity,mass=b.mass,dependence=b.dependence,
                            inferred_mask=hex(b.mask),factorized_mask=hex(b.factorized_mask),vector=b.vector.hex())
                       for b in self.branches],

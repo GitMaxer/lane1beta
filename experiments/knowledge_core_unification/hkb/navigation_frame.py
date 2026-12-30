@@ -5,7 +5,7 @@ from hashlib import sha256
 
 import numpy as np
 
-from .contract import decode, encode, require
+from .contract import decode, encode, require, MAX_READ_BYTES
 from .joint import Joint, joint_read
 
 
@@ -24,7 +24,7 @@ class NavigationFrame:
                 "atlas_digest": self.atlas_digest,
                 "view_digest": self.view_digest,
                 "candidate": decode(self.route),
-                "read": decode(self.joint.wire()),
+                "read": decode(self.joint.wire(), MAX_READ_BYTES),
                 "execution_permitted": False,
             }
         )

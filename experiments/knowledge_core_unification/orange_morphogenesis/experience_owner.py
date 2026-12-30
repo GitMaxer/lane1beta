@@ -15,7 +15,7 @@ import json
 import zlib
 
 from ..hkb.body import KnowledgeBody, _receipt, _id
-from ..hkb.contract import Observation, Query, decode, encode, require
+from ..hkb.contract import Observation, Query, decode, encode, require, MAX_READ_BYTES
 from ..hkb.joint import joint_read
 from ..hkb.alternatives import VERSION as ALTERNATIVES, _parse
 from ..hkb.superposition import Memory
@@ -256,7 +256,7 @@ class Prepared:
             status=f.status;result=f.wire()
             # Both existing readers' navigation envelopes contain the exact
             # fresh joint read; avoid recomputing it only to serialize it again.
-            facts=encode(decode(f.navigation)["read"])
+            facts=encode(decode(f.navigation, MAX_READ_BYTES)["read"])
         else:
             facts=joint_read(self._body,packet).wire()
         self._check()
