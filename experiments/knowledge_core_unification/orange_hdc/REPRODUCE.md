@@ -35,3 +35,36 @@ HDC48 qualification/flood `benchmark_qualified_dht_retention.py`; HDC49 `benchma
 HDC51 `benchmark_hmce_retention_qualification.py`, HDC52 `benchmark_revision_retention_planner.py` require exact Wave5 HMCE donor path and actual disposable native SBC DHT. Their source groups/codes are fixture inputs, not authenticated production sources. HDC53 `benchmark_tdr_compile_archive.py` requires exact BPE assets; writes only temporary research compile archive, no learned W.
 
 HDC54 `native_init_flat_parity.py` requires exact BPE assets and frozen shared source pins. Actual disposable Flat two-arm sequence only when no other native job active. No native default; full SHA and physical receipts required. HDC53 `test_tdr_compile_archive.py` post-run hardening uses bounded reads and directory fsync.
+
+## Terminal signed ONSET and epistemic native evidence
+
+Actual HDC205 seed9081 and HDC26 seed9111 are complete with exact common/outer owner restore. Independent verification checks original BPE assets, actual source receipts, strict EOS, teacher schedule, all archived feature and full-vocabulary score receipts, and refuses foreign/partial input. Neither command starts a new physical organism.
+
+```sh
+HDC=experiments/knowledge_core_unification/orange_hdc
+ASSETS="$ORANGE_BPE_ASSETS"  # exact flat vocab.json + merges.txt, manifest SHA in HDC205_SOURCE_9081.json
+OUT=$(mktemp -d)
+python "$HDC/verify_native_signed_onset_fork.py" \
+  "$HDC/HDC205_NATIVE_9081.json" "$HDC/HDC22_NATIVE_9081.json" \
+  "$OUT/signed_verified.json" --assets "$ASSETS"
+python "$HDC/verify_native_epistemic_fork.py" \
+  "$HDC/HDC26_NATIVE_9111.json" "$OUT/epistemic_verified.json" --assets "$ASSETS"
+# Independently regenerate exact seed9081 initial source archive (no trained owner).
+python "$HDC/compile_native_source_archive.py" 9081 "$ASSETS" \
+  "$OUT/initial9081.tdr" "$OUT/initial9081.json"
+python - "$HDC/HDC205_SOURCE_9081.json" "$OUT/initial9081.json" <<'PY'
+import json,sys
+a,b=[json.load(open(p))for p in sys.argv[1:]]
+assert all(a[k]==b[k]for k in ('seed','source_sha','archive_sha','archive_bytes','assets','token_count'))
+PY
+python "$HDC/audit_signed_credit_replay.py" \
+  "$HDC/HDC205_NATIVE_9081.json" "$HDC/HDC22_NATIVE_9081.json" \
+  "$OUT/initial9081.tdr" "$HDC/HDC205_SOURCE_9081.json" "$ASSETS" \
+  "$OUT/signed_credit_replay.json"
+```
+
+HDC220 independently reproduces all 137 original scored teacher updates and 267 available archived actual query scores; it has no independent final native W SHA, no physical replay and no new free generation. For fresh prospective raw-square/absolute-linear/signed-linear discrimination, HDC221 component is verified by `python -m unittest test_native_onset_kernel_contrast -v` with exact assets and the pinned fixture paths. HDC221 full three-arm native behavior remains untested. HDC33 original recorded mechanical failure occurred before native owner admission (flat vs nested BPE layout); fixed wrapper adapter tests `python -m unittest test_peer_asset_root -v` pass exact asset SHA, malformed-layout refusal and cleanup. Rerun actual peer mechanical only under a new admitted experiment, not over the stored FAIL artifact.
+
+See [full-history exact projector package](FULL_HISTORY_PROJECTOR_REVIEW_CARD.md) for clean archive generation with repository-relative imports, isolated RSS, and independent source BPE pins. Additional archive formats explicitly differ in retained history.
+
+The adaptive queue now bounds future admitted children by the explicit deadline and marks a cutoff partial result instead of treating it as complete. This correction was made after the current queue started and does not retroactively control the existing process. Unit tests `python -m unittest test_native_deadline_child -v` pass completed/no-admission and actual isolated deadline interruption.
