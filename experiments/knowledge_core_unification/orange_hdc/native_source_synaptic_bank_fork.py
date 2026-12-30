@@ -17,7 +17,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 
 MODES=('source_synaptic_bank',)
-def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,cold_archive_sha=None):
+def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,cold_archive_sha=None,packed_probe=False):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets)
  pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
  panel={q.source_id:q for q in rp.source_panel()};truth=rp.teacher_inventory(rp.source_panel(),rp.observed_facts());require(all(panel[s].cue.literal==ANCHOR for s in A+AH),'exact common A literal anchor');other={panel[s].cue.literal for s in B+BH};require(len(other)==1 and ANCHOR not in other,'new observed B source identity');other=next(iter(other))
@@ -112,6 +112,15 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,col
      on=NativeIdentityMAP(core,bridge,'identity_context')
      with on.scope(),bank.scope():arm['bank_reenabled']=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH)
      require(receipt_equal(arm['bank_reenabled'],final)and digest(bank.bank)==bd,'exact actual bank route repeat');arm['repeat_exact']=True;save()
+     if packed_probe:
+      before=len(bank.packed_trace);bank.packed_reads=True
+      try:
+       packed_map=NativeIdentityMAP(core,bridge,'identity_context')
+       with packed_map.scope(),bank.scope():arm['packed_native_read']=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH)
+       arm['packed_native_trace']=bank.packed_trace[before:]
+       require(receipt_equal(arm['packed_native_read'],final)and pin(core)==native_owner and digest(bank.bank)==bd,'exact actual packed read same-owner whole behavior')
+       arm['packed_native_read_exact']=True;save()
+      finally:bank.packed_reads=False
      neg=tuple(q.source_id for q in panel.values()if q.split=='negative'and q.operation=='partner');old_truth=ex.teacher;ex.teacher={**truth,**{sid:{'response':'unknown'}for sid in neg}}
      try:
       ns=NativeIdentityMAP(core,bridge,'identity_context')
@@ -127,4 +136,4 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,col
    finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()
   finally:core.close()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--waves',type=int,default=6);p.add_argument('--b-waves',type=int,default=3);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--reference',type=Path);p.add_argument('--cold-archive',type=Path);p.add_argument('--cold-archive-sha');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,a.waves,a.b_waves,tuple(a.shape),a.reference,a.cold_archive,a.cold_archive_sha)
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--waves',type=int,default=6);p.add_argument('--b-waves',type=int,default=3);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--reference',type=Path);p.add_argument('--cold-archive',type=Path);p.add_argument('--cold-archive-sha');p.add_argument('--packed-probe',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,a.waves,a.b_waves,tuple(a.shape),a.reference,a.cold_archive,a.cold_archive_sha,a.packed_probe)

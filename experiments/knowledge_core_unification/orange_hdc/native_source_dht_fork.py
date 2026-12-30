@@ -17,7 +17,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 from ziwago.app.data import TokenizedDialogPair
 
-def run(seed,assets,out,shape,position_extension=False,strict_extension=False,predecision_extension=False,position_teaching=False):
+def run(seed,assets,out,shape,position_extension=False,strict_extension=False,predecision_extension=False,position_teaching=False,transition_shadow=False):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets);pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
  panel={q.source_id:q for q in rp.source_panel()};truth=rp.teacher_inventory(rp.source_panel(),rp.observed_facts());train=tuple(s for s,q in panel.items()if q.split=='train');held=tuple(s for s,q in panel.items()if q.split=='held_wrapper');require(all(truth[s]['status']=='known'for s in train+held),'source-known fixed DHT fixture')
  report=dict(status='in_progress',seed=seed,shape=shape,source_pins=pins,train=train,held=held,lessons=[])
@@ -32,7 +32,14 @@ def run(seed,assets,out,shape,position_extension=False,strict_extension=False,pr
    require(getattr(getattr(core.life,'hippo',None),'episodic',None)is not None,'actual native hippocampus available')
    for s in train+held:
     q=panel[s];answer=truth[s]['response'];ids=core.encode_text(q.prompt);t=core.encode_text(answer);require(tuple(ids)==codec.tokens(q.raw)[0]and len(t)==1 and answer.encode()not in q.raw and t[0]not in ids,'observed source/target separation')
-   initial=core.export_runtime_state();root=data_sha256(initial);report['root_sha']=root;bridge=StableBridge(core,'context');ex=Experiment(core,bridge,panel,truth,report,save);policy=CreditPolicy('waterfill',cap=256);save()
+   initial=core.export_runtime_state();root=data_sha256(initial);report['root_sha']=root;bridge=StableBridge(core,'context');ex=Experiment(core,bridge,panel,truth,report,save);policy=CreditPolicy('waterfill',cap=256)
+   compact_shadow=None
+   if transition_shadow:
+    from actual_transition_shadow import ActualTransitionBase
+    try:
+     compact_shadow=ActualTransitionBase(core);report['transition_shadow_initial']=dict(base_sha=compact_shadow.base_sha,original_W_sha=compact_shadow.original_W_sha,root=root)
+    except (ValueError,RuntimeError,TypeError,AttributeError)as e:report['transition_shadow_initial']=dict(status='refused',reason=str(e))
+   save()
    try:
     for i,sid in enumerate(train,1):
      q=panel[sid];before=core.chemistry.tick;mark=len(policy.receipts)
@@ -70,6 +77,13 @@ def run(seed,assets,out,shape,position_extension=False,strict_extension=False,pr
       baseline=report['arms']['cue_token_bound'];require(baseline['evaluations']==values and baseline['actual_retrieval']==adapter.rows and baseline['actual_vote_trace']==adapter.vote_rows and baseline['actual_mesh_recall_trace']==adapter.mesh_rows,'exact native bound position-observer parity')
       report['position_shadow_exact']=True
      save();print(seed,name,report['arms'][name]['correct'],len(adapter.rows),flush=True)
+    if compact_shadow is not None:
+     report['transition_shadow_trained']={}
+     for n in ('cue_token_bound','cue_token_position'):
+      if n not in report['arms']:continue
+      try:report['transition_shadow_trained'][n]=compact_shadow.audit(report['arms'][n]['evaluations'])
+      except (ValueError,RuntimeError,TypeError,AttributeError,KeyError)as e:report['transition_shadow_trained'][n]=dict(status='refused',reason=str(e),no_native_return=True)
+     require(pin(core)==trained_hash,'passive native compact score shadow leaves owner exact');save()
     neg=tuple(q.source_id for q in panel.values()if q.split=='negative'and q.operation=='partner')[:2]
     ex.teacher={**truth,**{sid:{'response':'unknown'}for sid in neg}}
     ex.restore(trained,trained_hash);adapter=SourceDHTReturn(core,bridge,witnesses,'bound',True,True)
@@ -95,7 +109,7 @@ def run(seed,assets,out,shape,position_extension=False,strict_extension=False,pr
      require(position_extension,'original exact position observation required before teacher fork')
      from source_position_teaching import run as position_teach
      ex.teacher=truth
-     report['post_position_teaching']=position_teach(core,bridge,ex,witnesses,report,save)
+     report['post_position_teaching']=position_teach(core,bridge,ex,witnesses,report,save,compact_shadow)
      require(pin(core)==trained_hash,'exact original owner after optional position teacher')
     if seed==13603:
      ex.teacher=truth
@@ -110,4 +124,4 @@ def run(seed,assets,out,shape,position_extension=False,strict_extension=False,pr
    finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()
   finally:core.close()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--position-extension',action='store_true');p.add_argument('--strict-slot-extension',action='store_true');p.add_argument('--predecision-extension',action='store_true');p.add_argument('--position-teaching-extension',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.shape),a.position_extension,a.strict_slot_extension,a.predecision_extension,a.position_teaching)
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--position-extension',action='store_true');p.add_argument('--strict-slot-extension',action='store_true');p.add_argument('--predecision-extension',action='store_true');p.add_argument('--position-teaching-extension',action='store_true');p.add_argument('--transition-shadow',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.shape),a.position_extension,a.strict_slot_extension,a.predecision_extension,a.position_teaching_extension,a.transition_shadow)

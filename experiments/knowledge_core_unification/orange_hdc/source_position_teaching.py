@@ -16,7 +16,7 @@ def train_gate(shadow,train):
             found=found or any(r['source']==sid and r['physical_tick']==z['physical_tick']and r['cue_norm']>0 and ids&set(r['provenance'].get('mesh_source_episode_ids',()))for r in shadow['actual_mesh_recall_trace'])
         gate[sid]=found
     return gate
-def run(core,bridge,ex,witnesses,report,save):
+def run(core,bridge,ex,witnesses,report,save,compact_shadow=None):
     panel=tuple(report['panel']);train=panel[:4];held=panel[4:];alltrain=report['train'];allheld=report['held']
     extra_train=tuple(alltrain[i]for i in(4,6,16,18));extra_held=tuple(allheld[i]for i in(2,4,8,10));extra=extra_train+extra_held
     require(len(set(panel+extra))==len(panel+extra),'fixed independent untouched source cohorts')
@@ -58,6 +58,11 @@ def run(core,bridge,ex,witnesses,report,save):
                 require(all(z['status']!='qualified_position_return'for z in negative['position_trace']),'negative no temporal position authority')
             finally:ex.teacher=old
             require(pin(core)==trained,'exact post negative physical owner')
+            compact=None
+            if compact_shadow is not None:
+                try:compact=compact_shadow.audit(results['position']['evaluations'])
+                except (ValueError,RuntimeError,TypeError,AttributeError,KeyError)as e:compact=dict(status='refused',reason=str(e),no_native_return=True)
+                require(pin(core)==trained,'passive native compact trained score shadow leaves owner exact')
             if enabled:
                 def selected(m):return m['selected_train']+m['selected_held']
                 post=selected(results['position']['metrics']);pre=selected(out['baseline']['position']['metrics']);control=selected(out['arms']['horizon']['results']['position']['metrics'])
@@ -68,7 +73,9 @@ def run(core,bridge,ex,witnesses,report,save):
                         diag['post'][mode]=evaluate(held+extra_held,True,mode)
                         require(pin(core)==trained,'fixed post teacher owner after qualified omission');save()
             require(cp.restore()==root,'exact teacher owner/sidecar restore')
-            out['arms'][name]=dict(lessons=lessons,teacher_trace=teacher_trace,trained_root=trained,results=results,negative=negative,root_restored=True);save()
+            out['arms'][name]=dict(lessons=lessons,teacher_trace=teacher_trace,trained_root=trained,results=results,negative=negative,root_restored=True)
+            if compact is not None:out['arms'][name]['transition_shadow']=compact
+            save()
         if out.get('omission_diagnostic',{}).get('status')=='in_progress':
             diag=out['omission_diagnostic'];diag['pre']={}
             for mode in ('direct','all_votes'):

@@ -6,8 +6,9 @@ from cached_native_synaptic_bank import reconstructed_sha
 from packed_bank_scores import packed_scores
 from ziwago.cortex.spiking_language import without_prediction_credit,_PREDICTIONS
 
-def read(bank,key,permit,supplier,out):
+def read(bank,key,permit,supplier,out,native_predict=None):
     require(type(bank)is ExactSynapticBank and torch.__version__=='2.6.0+cpu' and torch.get_num_threads()==1,'qualified fixed isolated CPU profile')
+    require(native_predict is None or callable(native_predict),'fixed actual original predictor')
     bank._base();loop=bank.loop
     require(not bank.active and loop not in _PREDICTIONS and type(permit)is BankPermit and permit.owner is loop
             and type(key)is str and permit.key==key and type(permit.source_id)is str and permit.source_id
@@ -25,7 +26,7 @@ def read(bank,key,permit,supplier,out):
     try:
         require(supplier() is permit,'revoked source before native predict')
         with without_prediction_credit(loop):
-            base_scores=loop.predict(out,loop.token_ids)
+            base_scores=loop.predict(out,loop.token_ids) if native_predict is None else native_predict(out,loop.token_ids)
         feature=loop.decoder_input(loop.last_features).to(bank.base)
         z=packed_scores(feature,bank.base,cols,values,16,base_scores)
         require(supplier() is permit and loop not in _PREDICTIONS and bank.banks.get(key)is record,'revoked/changed source after native predict')
