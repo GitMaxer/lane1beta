@@ -12,6 +12,15 @@ for raw in "$raw_stock" "$raw_quarter"; do
  if [[ ! -e "$dest/$base.receipts.json" ]]; then "$YELLOW_PYTHON" yellow/y150/audit_receipts.py "$raw" --out "$dest/$base.receipts.json"; fi
 done
 if [[ ! -e "$dest/3823-cohort.json" ]]; then "$YELLOW_PYTHON" yellow/y150/compare_cohort.py "$raw_stock" "$raw_quarter" --dest "$dest"; fi
-"$YELLOW_PYTHON" -c 'import json,sys,pathlib; p=pathlib.Path(sys.argv[1]); c=json.load(open(p/"3823-cohort.json")); assert c["status"]=="EXACT_Y150_SAME_RUNNER_OBSERVED_COHORT" and c["all_six_fields_exact"] and c["observable_panel_count"]==126; a=json.load(open(p/"3823-stock.chain.json")); b=json.load(open(p/"3823-stop_quarter.chain.json")); assert a["status"]=="INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS" and b["status"]=="INDEPENDENT_Y136_STOP_QUARTER_CHAIN_PASS" and a["raw_sha256"]==c["stock_raw_sha256"] and b["raw_sha256"]==c["quarter_raw_sha256"]; [None for k in ("stock","stop_quarter") if (lambda q: q["status"]=="INDEPENDENT_Y150_FULL_REHEARSAL_AUDIT_PASS" and q["raw_sha256"]==c[("stock"if k=="stock"else"quarter")+"_raw_sha256"])(json.load(open(p/("3823-"+k+".receipts.json")))) or (_ for _ in ()).throw(AssertionError(k))]' "$dest"
+"$YELLOW_PYTHON" - "$dest" <<'PYCODE'
+import json,sys
+from pathlib import Path
+p=Path(sys.argv[1])
+c=json.loads((p/"3823-cohort.json").read_text())
+assert c["status"]=="EXACT_Y150_SAME_RUNNER_OBSERVED_COHORT" and c["all_six_fields_exact"] and c["observable_panel_count"]==126
+for arm,kind,chain_status in (("stock","stock","INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS"),("stop_quarter","quarter","INDEPENDENT_Y136_STOP_QUARTER_CHAIN_PASS")):
+    h=c[kind+"_raw_sha256"]; a=json.loads((p/f"3823-{arm}.chain.json").read_text()); b=json.loads((p/f"3823-{arm}.receipts.json").read_text())
+    assert a["status"]==chain_status and b["status"]=="INDEPENDENT_Y150_FULL_REHEARSAL_AUDIT_PASS" and a["raw_sha256"]==b["raw_sha256"]==h
+PYCODE
 "$YELLOW_PYTHON" yellow/y91/archive_run.py pack "$raw_stock" "$dest"
 "$YELLOW_PYTHON" yellow/y91/archive_run.py pack "$raw_quarter" "$dest"
