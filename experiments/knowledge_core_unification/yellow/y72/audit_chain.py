@@ -17,7 +17,7 @@ def score(W,X):
 def margins(S,y):
     i=np.arange(len(y));a=S.copy();v=a[i,y].copy();a[i,y]=-np.inf
     return v-a.max(1)
-def audit(path):
+def audit(path,prefix_updates=None):
     H=hashlib.sha256();W=None;end=0;anchor=None;pending=None;latest=None;guarded={};probes={};probe_receipts={};hist={};pairs={};traces={};phase=None;chain=0;guard_count=0;floor_losses=0;native_losses=0;cross=0;max_delta=0.;source_eval_ticks=0;all_probe_kinds={};t=None;waiting_stop=None
     for l in Path(path).open("rb"):
         H.update(l);d=json.loads(l);st=d["stage"]
@@ -77,10 +77,12 @@ def audit(path):
         elif st=="projector_chain":
             req(waiting_stop==(d["lesson_id"],d["before"],d["after"])and d["role"]=="STOP","exact unmodified prior STOP guard and W chain");waiting_stop=None
         elif st=="terminal":t=d
+        if prefix_updates is not None and chain>=prefix_updates and pending is None and waiting_stop is None:
+            return dict(status="INDEPENDENT_Y72_PREFIX_ONLY",raw_prefix_sha256=H.hexdigest(),chain_updates=chain,guarded_ONSET=guard_count,native_predicted_floor_losses=native_losses,actual_floor_losses=floor_losses,actual_positive_margin_crossings=cross,rounding_max_delta=max_delta,source_probe_kinds=all_probe_kinds,source_eval_ticks=source_eval_ticks,execution_permitted=False)
     req(t and t["status"]=="COMPLETE"and end==50257 and pending is None and waiting_stop is None and chain>0 and guard_count>0 and sum(map(len,probes.values()))==108,"complete actual chain, source panels and terminal")
     return dict(status="INDEPENDENT_Y72_FULL_CHAIN_PASS",arm=t["arm"],seed=t["seed"],raw_sha256=H.hexdigest(),chain_updates=chain,guarded_ONSET=guard_count,native_predicted_floor_losses=native_losses,actual_floor_losses=floor_losses,actual_positive_margin_crossings=cross,rounding_max_delta=max_delta,source_probe_kinds=all_probe_kinds,source_eval_ticks=source_eval_ticks,execution_permitted=False)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("raw",type=Path);p.add_argument("--out",type=Path,required=True);a=p.parse_args();torch.set_num_threads(1);r=audit(a.raw)
+    p=argparse.ArgumentParser();p.add_argument("raw",type=Path);p.add_argument("--out",type=Path,required=True);p.add_argument("--prefix-updates",type=int);a=p.parse_args();torch.set_num_threads(1);r=audit(a.raw,a.prefix_updates)
     with a.out.open("x")as f:json.dump(r,f,sort_keys=True,indent=2);f.write("\n")
     print(json.dumps(r,sort_keys=True))
 if __name__=="__main__":main()
