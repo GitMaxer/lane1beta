@@ -7,7 +7,10 @@ export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NU
 seed="$1"; shift; dest="$PWD/yellow/y43/evidence"; mkdir -p "$dest"
 for raw in "$@"; do
   base=$(basename "$raw" .jsonl)
-  "$YELLOW_PYTHON" yellow/y43/audit.py "$raw" --out "$dest/$base.audit.json"
+  if [[ ! -e "$dest/$base.audit.json" ]]; then
+    "$YELLOW_PYTHON" yellow/y43/audit.py "$raw" --out "$dest/$base.audit.json"
+  fi
+  "$YELLOW_PYTHON" -c 'import hashlib,json,sys; p=sys.argv[1]; d=json.load(open(sys.argv[2])); h=hashlib.sha256(); f=open(p,"rb"); [h.update(b) for b in iter(lambda:f.read(1024**2),b"")]; assert d["raw_sha256"]==h.hexdigest()' "$raw" "$dest/$base.audit.json"
   "$YELLOW_PYTHON" -c 'import json,sys; assert json.load(open(sys.argv[1]))["status"]=="INDEPENDENT_Y43_SEQUENTIAL_REHEARSAL_PASS"' "$dest/$base.audit.json"
 done
 derived=$(mktemp -d "$TMPDIR/y43-cohort.XXXXXXXX"); trap 'rm -rf -- "$derived"' EXIT
