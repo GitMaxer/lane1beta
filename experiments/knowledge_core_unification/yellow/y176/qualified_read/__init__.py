@@ -5,3 +5,5 @@ from .score import CPUScoreLease, ScoreResult
 __all__=("Binding","PackedDelta","pack","Record","Bank","build_record","CPUScoreLease","ScoreResult")
 from .calibration import SourcePair, calibrate, calibrate_bank
 __all__+=("SourcePair","calibrate","calibrate_bank")
+from .snapshot import freeze, restore
+__all__+=("freeze","restore")

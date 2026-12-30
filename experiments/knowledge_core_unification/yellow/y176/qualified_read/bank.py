@@ -73,3 +73,8 @@ class Bank:
   return r.decode()
  def close(self):
   req(self._local(),"foreign or expired bank");self._closed=True;self._entries=MappingProxyType({});self._owner=None;self._payload=0
+
+# Explicit snapshot export of immutable metadata/bytes only.
+def export_records(bank,owner,revision,epochs):
+ req(type(bank)is Bank and bank._local() and bank._owner is owner and bank._revision==revision and bank._epochs==epochs,"stale or foreign snapshot owner")
+ return tuple(bank._entries[k]for k in sorted(bank._entries))
