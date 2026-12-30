@@ -33,8 +33,17 @@ def main(root,assets,deadline,control,predecessor):
   # repeated experimental guards. No active predecessor is interrupted.
   jobs=[(f'HDC27_NATIVE_{s}.json','native_dht_live_probe.py',s,1200,'physical_dht')for s in(9121,9123)]
   jobs.append(('HDC54_NATIVE_9341.json','native_init_flat_parity.py',9341,1800,'boot_parity'))
-  if not full:jobs.extend((f'HDC86_NATIVE_{s}.json','native_phase_slab_fork.py',s,3600,'phase_slab')for s in(8921,9081))
-  jobs.extend((f'HDC70_NATIVE_{s}.json','native_rehearsal_fork.py',s,3600,'rehearsal')for s in(9501,9503))
+  # Actual HDC22 8921 B1 acquired all A/B, B3 loses old with prefix
+  # intrusion. Test redundant projector credit at matched physical exposure first.
+  jobs.append(('HDC100_NATIVE_8921.json','native_acquisition_stop_fork.py',8921,2400,'acquisition_stop'))
+  if not full:jobs.append(('HDC86_NATIVE_8921.json','native_phase_slab_fork.py',8921,3600,'phase_slab'))
+  jobs.append(('HDC70_NATIVE_9501.json','native_rehearsal_fork.py',9501,3600,'rehearsal'))
+  if results[9081].get('A_gate',{}).get('full'):
+   jobs.append(('HDC100_NATIVE_9081.json','native_acquisition_stop_fork.py',9081,2400,'acquisition_stop'))
+  elif results[9083].get('A_gate',{}).get('full'):
+   jobs.append(('HDC100_NATIVE_9083.json','native_acquisition_stop_fork.py',9083,2400,'acquisition_stop'))
+  if not full:jobs.append(('HDC86_NATIVE_9081.json','native_phase_slab_fork.py',9081,3600,'phase_slab'))
+  jobs.append(('HDC70_NATIVE_9503.json','native_rehearsal_fork.py',9503,3600,'rehearsal'))
   if not full:
    jobs.extend((f'HDC73_NATIVE_{s}.json','native_simplex_mesh_fork.py',s,3600,'simplex_mesh')for s in(9531,9533))
    for seed in(8921,9081):jobs.append((f'HDC24_NATIVE_{seed}.json','native_identity_guard_fork.py',seed,2400,'guard'))
@@ -69,6 +78,10 @@ def main(root,assets,deadline,control,predecessor):
     if kind=='peer_phase':return verify_fork(x,('phase_off','phase_on'))
     if kind=='peer_slab':return verify_fork(x,('slab_stock','slab_current_projection','slab_protected','slab_sham'))
     if kind=='boot_parity':return bool(x and x.get('status')=='complete'and x.get('exact_root_and_physical')and set(x.get('arms',{}))=={'stock','compact'}and all(a.get('root_restored')and not a.get('failure')for a in x['arms'].values()))
+    if kind=='acquisition_stop':
+     if not x or x.get('status')!='complete'or not x.get('root_restored')or x.get('failure'):return False
+     if x.get('qualification')=='NO_A_GATE':return not x.get('B_arms')and x.get('reference_A_exact')
+     return verify_fork(x,('train_gate_zero',))and x.get('qualification')=='OBSERVED_FORK'and x.get('reference_A_exact')and x.get('gate_before_held')
     if kind=='phase_slab':
      if not x or x.get('status')!='complete'or not x.get('root_restored')or x.get('failure'):return False
      if x.get('qualification')=='NO_A_GATE':return not x.get('B_arms')
@@ -100,7 +113,7 @@ def main(root,assets,deadline,control,predecessor):
    if deadline-time.time()<minimum:
     record['status']='deadline_before_start';save();continue
    record.update(status='running',start_epoch=time.time());report['status']='running';save();args=[sys.executable,'-u',str(root/script),'--assets',str(assets),'--out',str(target),'--seed',str(seed)]
-   if kind in ('guard','peer_phase','peer_slab','phase_slab'):args+=['--reference',str(root/f'HDC22_NATIVE_{seed}.json')]
+   if kind in ('guard','peer_phase','peer_slab','phase_slab','acquisition_stop'):args+=['--reference',str(root/f'HDC22_NATIVE_{seed}.json')]
    env=None
    if kind in ('peer_slab','phase_slab'):
     wave6=os.environ.get('ORANGE_WAVE6_CREDIT')

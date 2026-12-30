@@ -20,7 +20,7 @@ Links cited in the Orange HDC preregistrations, reports and integration notes. A
 - [https://arxiv.org/abs/2305.16873](https://arxiv.org/abs/2305.16873) — [`HDC19_PREREG.md`](HDC19_PREREG.md), [`HDC19_REPORT.md`](HDC19_REPORT.md)
 - [https://arxiv.org/abs/2405.09689](https://arxiv.org/abs/2405.09689) — [`CYCLE_2026-12-30_HDC_RU.md`](CYCLE_2026-12-30_HDC_RU.md), [`HDC55_PREREG.md`](HDC55_PREREG.md), [`HDC55_REPORT.md`](HDC55_REPORT.md), [`HDC56_PREREG.md`](HDC56_PREREG.md), [`INTEGRATION_PLAN_RU.md`](INTEGRATION_PLAN_RU.md)
 - [https://arxiv.org/abs/2410.22669](https://arxiv.org/abs/2410.22669) — [`HDC65_PREREG.md`](HDC65_PREREG.md)
-- [https://arxiv.org/abs/2511.01838](https://arxiv.org/abs/2511.01838) — [`HDC96_PREREG.md`](HDC96_PREREG.md)
+- [https://arxiv.org/abs/2511.01838](https://arxiv.org/abs/2511.01838) — [`HDC96_PREREG.md`](HDC96_PREREG.md), [`HDC96_REPORT.md`](HDC96_REPORT.md)
 - [https://arxiv.org/abs/2602.21446](https://arxiv.org/abs/2602.21446) — [`HDC41_PREREG.md`](HDC41_PREREG.md), [`HDC41_REPORT.md`](HDC41_REPORT.md), [`INTEGRATION_PLAN_RU.md`](INTEGRATION_PLAN_RU.md)
 - [https://arxiv.org/abs/2604.21280](https://arxiv.org/abs/2604.21280) — [`HDC47_PREREG.md`](HDC47_PREREG.md), [`INTEGRATION_PLAN_RU.md`](INTEGRATION_PLAN_RU.md)
 - [https://arxiv.org/abs/2604.25939v2](https://arxiv.org/abs/2604.25939v2) — [`HDC07_PREREG.md`](HDC07_PREREG.md), [`HDC07_REPORT.md`](HDC07_REPORT.md), [`HDC08_PREREG.md`](HDC08_PREREG.md), [`HDC08_REPORT.md`](HDC08_REPORT.md), [`HDC09_PREREG.md`](HDC09_PREREG.md), [`HDC09_REPORT.md`](HDC09_REPORT.md), [`HDC25_PREREG.md`](HDC25_PREREG.md)

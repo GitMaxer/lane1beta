@@ -10,6 +10,7 @@ from native_flat_scope import require,pin
 from relation_acquisition import Experiment,EOS
 from native_dht_physical_audit import audit
 from live_dht_shadow import LiveDHTShadow
+from native_dht_source_witness import DHTSourceWitness
 from bpe_input import BPECodec
 from local_margin_credit import CreditPolicy
 from ziwago.organism.trainer_handoff import data_sha256
@@ -35,10 +36,11 @@ def run(seed,assets,out,shape):
    try:
     for i,sid in enumerate(train,1):
      q=panel[sid];before=core.chemistry.tick;mark=len(policy.receipts)
-     with policy.scope(loop,EOS):
+     observe=DHTSourceWitness(core,bridge)
+     with observe.scope(),policy.scope(loop,EOS):
       with bridge.scope(sid,writing=True,route='source_fallback',source_policy='source_only',writer_source='native')as call:
        w=core.train_wave_with_neuromodulator_reward([TokenizedDialogPair('research:orange-hdc-physical-dht',core.encode_text(q.prompt),core.encode_text(truth[sid]['response']))],wave_idx=i,training_modules=['dendritic','spiking','hippocampus'])
-     require(len(w['pair_training_statuses'])==1 and len(call.writes)==1,'actual shared writer and hippocampal teacher');ep=core.life.hippo.episodic;report['lessons'].append(dict(sid=sid,ticks=core.chemistry.tick-before,native_status=w['pair_training_statuses'][0],actual_store_attempts=w['hippocampal_episode_store_attempts'],actual_stores=w['hippocampal_episodes_trained'],resident_count=len(ep.vsa_dht.episodes_vsa),credit=policy.receipts[mark:],**render(call)));save();print(seed,i,sid,'DHT',len(ep.vsa_dht.episodes_vsa),flush=True)
+     require(len(w['pair_training_statuses'])==1 and len(call.writes)==1,'actual shared writer and hippocampal teacher');ep=core.life.hippo.episodic;report['lessons'].append(dict(sid=sid,ticks=core.chemistry.tick-before,native_status=w['pair_training_statuses'][0],actual_store_attempts=w['hippocampal_episode_store_attempts'],actual_stores=w['hippocampal_episodes_trained'],actual_source_write_witnesses=observe.rows,resident_count=len(ep.vsa_dht.episodes_vsa),credit=policy.receipts[mark:],**render(call)));save();print(seed,i,sid,'DHT',len(ep.vsa_dht.episodes_vsa),flush=True)
     report['stored_address_audit']=audit(core);save()
     shadow=LiveDHTShadow(core,bridge)
     with shadow.scope():report['actual_free_eval']=ex.evaluate(train+held,max_tokens=3)
