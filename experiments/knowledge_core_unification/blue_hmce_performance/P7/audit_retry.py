@@ -6,6 +6,14 @@ from audit_badge import (ROOT,ARMS,TRANSPORT,req,sha,BPE,prefix_read,direct_inve
 V3=ROOT/'blue_hmce_badge_transfer/run_badge_transfer_v3.py'
 req(sha(V3.read_bytes())=='816d9f736119e70d31dbe2accc1c54a75aed200215729851378db3a166c3bc75','exact prospectively pinned G6 v3 retry harness')
 
+def verify_preflight(r,last):
+ req(r['owner_before']==last['owner']and r['W']==last['W']and r['tick']==last['tick'],'v3 preflight exact prior owner, invariant W/clock');fields=r['changed_runtime_fields'];req(len({x['field']for x in fields})==len(fields)and all(x['before']!=x['after']for x in fields),'actual changed top-level runtime field hash inventory');req(bool(fields)==(r['owner_before']!=r['owner_after']),'actual owner hash change attestation')
+ return dict(r)
+
+def verify_recheck_payload(old,new):
+ req(all(new[k]==old[k]for k in ('actual','ranks','receipts','events','exact')),'v3 exact direct output/ranks/receipts/events/read/score physical parity after source preflight')
+ return True
+
 def load_v3(path,bpe,limit=None):
  start=None;direct=None;direct_train=None;baseline={};blocks=collections.defaultdict(dict);gates=[];known={};acquired=None;zero_inv=None;zero_rows=collections.defaultdict(dict);zero_complete=[];zero_terminals={};rel_inv=None;stage_arms={};stage_complete=[];current=None;active=None;pending=None;terminal=None;counts=collections.Counter();prefix=None;preflight=None;recheck={};recheck_verified=None;raw_blocks=collections.defaultdict(dict);original_known=None
  for r,info in prefix_read(path,limit):
@@ -21,8 +29,7 @@ def load_v3(path,bpe,limit=None):
    gates.append(dict(block=b,lessons=r['lessons'],tick=r['tick'],qualified_refs=sorted(known),detail=detail,owner=r['owner'],W=r['W']));continue
   if st=='relation_bpe_preflight':
    req(preflight is None and acquired is None and gates and (len(known)>=4 or gates[-1]['block']==3),'v3 actual preflight after fixed direct stop');last=gates[-1]
-   req(r['owner_before']==last['owner']and r['W']==last['W']and r['tick']==last['tick'],'v3 preflight exact prior owner, invariant W/clock');fields=r['changed_runtime_fields'];req(len({x['field']for x in fields})==len(fields)and all(x['before']!=x['after']for x in fields),'actual changed top-level runtime field hash inventory');req(bool(fields)==(r['owner_before']!=r['owner_after']),'actual owner hash change attestation')
-   preflight=dict(r);original_known=known.copy();continue
+   preflight=verify_preflight(r,last);original_known=known.copy();continue
   if st=='direct_gate_reverified_after_preflight':
    req(preflight is not None and recheck_verified is None and len(recheck)==16 and r['actual_direct_parity']==16 and r['owner']==preflight['owner_after']and r['W']==preflight['W']and r['tick']==preflight['tick'],'v3 same new actual owner held direct recheck complete')
    verified_known,detail=direct_criteria(direct,baseline,recheck);req({k:v[0]for k,v in verified_known.items()}=={k:v[0]for k,v in original_known.items()}and r['qualified_refs']==sorted(verified_known)and r['detail']==detail,'v3 actual independently requalified same values, new actual component receipts')
@@ -44,7 +51,7 @@ def load_v3(path,bpe,limit=None):
   if st=='panel':
    tag=r['tag'];key=r['key']
    if tag=='direct-after-relation-BPE-preflight':
-    req(preflight is not None and recheck_verified is None and acquired is None and pending is None and key==direct['held'][len(recheck)],'v3 actual direct after preflight held read order');z=free_panel(r,direct['meta'][key],bpe);same_owner_panel(z,preflight['owner_after'],preflight['W'],preflight['tick']);old=raw_blocks[gates[-1]['block']][key];req(all(r[k]==old[k]for k in ('actual','ranks','receipts','events','exact')),'v3 exact direct output/ranks/receipts/events/read/score physical parity after preflight');recheck[key]=z
+    req(preflight is not None and recheck_verified is None and acquired is None and pending is None and key==direct['held'][len(recheck)],'v3 actual direct after preflight held read order');z=free_panel(r,direct['meta'][key],bpe);same_owner_panel(z,preflight['owner_after'],preflight['W'],preflight['tick']);old=raw_blocks[gates[-1]['block']][key];verify_recheck_payload(old,r);recheck[key]=z
    elif tag.startswith('direct-')and tag!='direct-retention':
     req(acquired is None and pending is None and key in direct['held'],'direct entity held only, no relation scope');z=free_panel(r,direct['meta'][key],bpe)
     if tag=='direct-pristine':
@@ -97,7 +104,7 @@ def load_v3(path,bpe,limit=None):
 def compare_direct_prefix(original,retry,original_limit,limit=None):
  """Every exact direct raw record (including scores/receipts) compared byte-for-byte."""
  req(original.stat().st_size>=original_limit,'exact original direct prefix available');limit=retry.stat().st_size if limit is None else limit
- old_n=new_n=0;n=0;counts=collections.Counter();same_json=collections.Counter();same_bytes=collections.Counter();mismatch=[];new_after=None;old_match=hashlib.sha256();new_match=hashlib.sha256();old_full=hashlib.sha256();old_lines=0
+ old_n=new_n=0;n=0;counts=collections.Counter();same_json=collections.Counter();same_bytes=collections.Counter();mismatch=[];panel_payload=collections.Counter();gate_payload=collections.Counter();new_after=None;old_match=hashlib.sha256();new_match=hashlib.sha256();old_full=hashlib.sha256();old_lines=0
  # Verify exact original complete direct gate prefix and record count independently.
  with original.open('rb') as f:
   used=0
@@ -112,12 +119,21 @@ def compare_direct_prefix(original,retry,original_limit,limit=None):
    if y['stage']=='relation_bpe_preflight':new_after=y['stage'];break
    old_n+=len(lx);new_n+=len(ly);old_match.update(lx);new_match.update(ly);n+=1;st=x['stage'];counts[st]+=1
    if x==y:same_json[st]+=1
+   if st=='panel'and y.get('stage')=='panel':
+    panel_payload['n']+=1
+    if all(x[k]==y[k]for k in ('actual','ranks','receipts','events','exact','expected','W_after','key','tag')):panel_payload['actual_read_score_output_W_parity']+=1
+    if x['owner_after']==y['owner_after']:panel_payload['owner_equal']+=1
+   if st=='direct_gate'and y.get('stage')=='direct_gate':
+    gate_payload['n']+=1
+    def outcome(r):return dict(block=r['block'],lessons=r['lessons'],tick=r['tick'],qualified_refs=r['qualified_refs'],W=r['W'],detail={k:{a:b for a,b in v.items()if a!='qualified_component_receipt'}for k,v in r['detail'].items()})
+    if outcome(x)==outcome(y):gate_payload['outcomes_and_W_parity']+=1
+    if x['owner']==y['owner']:gate_payload['owner_equal']+=1
    if lx==ly:same_bytes[st]+=1
    else:mismatch.append(dict(line=n,original_stage=st,retry_stage=y['stage'],original_key=x.get('key'),retry_key=y.get('key'),original_wave=x.get('wave'),retry_wave=y.get('wave'),differing_fields=sorted(k for k in set(x)|set(y)if x.get(k)!=y.get(k)),canonical_JSON_equal=x==y))
   if old_n==original_limit and new_n<limit and new_after is None:
    ly=q.readline(limit-new_n)
    if ly.endswith(b'\n'):new_after=json.loads(ly)['stage']
- return dict(scope='cross-run actual v2 vs v3 direct prefix raw records byte exact including source, actual train query/writer/CA3, held full score arrays and physical receipt bytes; preflight subsequent excluded',original=dict(complete_prefix_bytes=original_limit,complete_prefix_sha256=old_full.hexdigest(),complete_lines=old_lines),retry_records_compared=n,exact_records=sum(same_bytes.values()),exact_JSON_records=sum(same_json.values()),mismatch_records=len(mismatch),counts=dict(counts),exact_by_stage=dict(same_bytes),exact_JSON_by_stage=dict(same_json),mismatches=mismatch,retry_first_after_direct=new_after,original_compared_bytes=old_n,retry_compared_bytes=new_n,original_compared_sha256=old_match.hexdigest(),retry_compared_sha256=new_match.hexdigest(),complete_direct_parity=n==old_lines and not mismatch)
+ return dict(scope='cross-run actual v2 vs v3 direct prefix raw records byte exact including source, actual train query/writer/CA3, held full score arrays and physical receipt bytes; preflight subsequent excluded',original=dict(complete_prefix_bytes=original_limit,complete_prefix_sha256=old_full.hexdigest(),complete_lines=old_lines),retry_records_compared=n,exact_records=sum(same_bytes.values()),exact_JSON_records=sum(same_json.values()),mismatch_records=len(mismatch),counts=dict(counts),exact_by_stage=dict(same_bytes),exact_JSON_by_stage=dict(same_json),panel_payload_parity=dict(panel_payload),gate_payload_parity=dict(gate_payload),mismatches=mismatch,retry_first_after_direct=new_after,original_compared_bytes=old_n,retry_compared_bytes=new_n,original_compared_sha256=old_match.hexdigest(),retry_compared_sha256=new_match.hexdigest(),complete_direct_parity=n==old_lines and not mismatch)
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('retry',type=Path);p.add_argument('--original',type=Path,required=True);p.add_argument('--original-direct-prefix-bytes',type=int,default=43651504);p.add_argument('--vocab',type=Path,required=True);p.add_argument('--prefix-bytes',type=int);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
