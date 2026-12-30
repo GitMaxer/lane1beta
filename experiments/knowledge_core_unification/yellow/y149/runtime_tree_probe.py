@@ -15,9 +15,13 @@ def tree_probe(core,phase):
   return k if type(k)is str and len(k)<=100 and k.isidentifier()else f"#{data_sha256(k)}"
  def visit(x,path,depth):
   node_count[0]+=1
-  if node_count[0]>100000 or depth>64:raise RuntimeError("runtime tree exceeds diagnostic bounds")
+  if node_count[0]>100000:raise RuntimeError("runtime tree exceeds diagnostic bounds")
   key=json.dumps(path,ensure_ascii=True,separators=(",",":"))
   if key in leaves:raise RuntimeError("nonunique runtime diagnostic path")
+  if isinstance(x,(dict,list,tuple)) and (depth>=4 or (depth>=2 and len(x)>64)):
+   # Complete typed subtree digest at deterministic partition boundary.
+   # This retains all actual state while avoiding an unbounded leaf catalog.
+   leaves[key]=dict(type="bounded_subtree",container=type(x).__name__,count=len(x),sha=data_sha256(x));return
   if isinstance(x,dict):
    # Leaf aggregate large flat token maps instead of exposing arbitrary keys.
    if len(x)>128 and all(type(y)in (bool,int,float,str,bytes,type(None))for y in x.values()):
