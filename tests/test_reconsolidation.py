@@ -68,3 +68,28 @@ def test_shadow_comparison_never_writes_to_live_owner():
     assert memory.snapshot()[1] == pin
     assert result["fits"]["history"]["proposal"]["mass"] == pytest.approx(5.)
     assert result["fits"]["recent"]["proposal"]["mass"] == pytest.approx(5.)
+
+
+def test_snapshot_is_restricted_to_the_same_run_and_checks_digest(tmp_path):
+    import json
+    from unittest.mock import patch
+    from tools.probes.cycles.restart import read_night, save_night
+
+    header = dict(order=SCHEDULE, seed=1877, owner={"tick": 0}, source={"sha": "abc"})
+    prefix = "\n".join(map(json.dumps, [dict(stage="start", **header),
+                          dict(stage="lesson", family="A"), dict(stage="carry", seconds=42)]))+"\n"
+    snap = SimpleNamespace(core={"x": torch.eye(2)}, outer={})
+    path = tmp_path / "night-01.snapshot"
+    with patch("tools.probes.cycles.restart.Snapshot", return_value=snap):
+        save_night(tmp_path, 1, None, TraceBank(), {}, prefix)
+        with pytest.raises(FileExistsError):
+            save_night(tmp_path, 1, None, TraceBank(), {}, prefix)
+    data, carry = read_night(path, header)
+    assert carry["seconds"] == 42 and torch.equal(data["core"]["x"], torch.eye(2))
+    with pytest.raises(ValueError, match="requested run"):
+        read_night(path, dict(header, seed=42))
+    archive = torch.load(path, weights_only=True)
+    archive["payload"]["core"]["x"].zero_()
+    torch.save(archive, tmp_path / "altered.snapshot")
+    with pytest.raises(ValueError, match="invalid run state"):
+        read_night(tmp_path / "altered.snapshot", header)

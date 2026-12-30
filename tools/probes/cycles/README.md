@@ -1,9 +1,11 @@
 # Continual learning across three nights
 
+See the [ten-night follow-up](RECONSOLIDATION.md) for selective retirement of old traces.
+
 This opt-in CPU experiment starts one fresh Flat coincidence organism.
 The carried branch learns four prompts per lesson, each with a one-token
 answer and a learned STOP. It keeps all earlier learning, chemistry and
-episode ages across the next lessons. There is no checkpoint input or save.
+episode ages across the next lessons. By default there is no checkpoint input or save.
 The standard training and inference paths remain unchanged.
 
 [Measured results, interrupted runs and raw answers](../../../reports/research/continual_cycles/README.md)
