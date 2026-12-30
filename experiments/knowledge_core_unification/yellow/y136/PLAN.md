@@ -32,3 +32,14 @@ constant rank-one dose tests PASS. Full independent actual
 STOP original-projection/dose/full-vocab paired evidence and
 baseline receipt audit ready. Known3803 same old stock paired
 protocol launched09:51; no native outcome yet.
+
+Independent extension09:57 EET, before known3803 terminal:
+seed3809 was preregistered original Y108 paired native
+replication with independent actual conditional STOP all
+10/10 pre and11/11 post correct, native stock11 final.
+Same fixed uniform quarter STOP direction after original
+teacher protection, stock ONSET, same12 held-blind selected
+source rehearsal lessons and physical/tick/paired probe
+budget. Do not select by favorable result, compare to
+exact original Y108 stock3809 through archived Y86 control
+and actual paired receipt. No new dose tuning.
