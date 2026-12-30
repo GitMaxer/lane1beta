@@ -1,0 +1,216 @@
+{
+  "baseline": {
+    "hmce": "5f10a5533757cbd1121af8dc208578dcc4090685",
+    "main": "e21f0cb24a883749340c5f1c8e00e31f7bf3786c",
+    "merge": "9c0feedecd3fc7b0697ba9d763ccf75424154d21"
+  },
+  "branch": "multidemensionalHMCE",
+  "checked_replays": {
+    "context": "dcbe97c4fa8f293db2d4a7a0d0a16209714ece5a39c0437dc3ac94275fc0a8ff",
+    "coverage": "05a4b239a616b5168bb4be11bf8c97ee8b9e5edce43e02085c3c5f8bd4c428e1",
+    "laws": "3568fd3de910c9c92ece0ff1663cea6d3771766ae414640de024a5603ee14ee7",
+    "recheck": "56814768e3ba20dc7876917887c8422bf7a8c492ba8860ab2412ec10064df0db",
+    "zone_native": "8c712b05ac683914d896d6f8c12ddaee9028cff81a63fd6641f785ffeef2f283",
+    "zones": "8679f28ff267875a15dfbd7a0bbd710c22a24f5f53360b0ad773c95432de1da3"
+  },
+  "context_demo": {
+    "after": "stale",
+    "before": "forecast",
+    "contexts": 2,
+    "execution": false,
+    "position": 2,
+    "prior": "stale",
+    "rollback": true,
+    "routes": [
+      0,
+      1
+    ],
+    "stale_windows": 1,
+    "status": "split"
+  },
+  "hkb": {
+    "branch": "research/hyperdimensional-knowledge",
+    "commit": "a9883792241cce9032a310254c61bb4ae5c2f192",
+    "contract_sha256": "97a3b4fc8a1f42ca08acf1c8986584b531f962d35d4e44563cc84999a8c362d4",
+    "fields": "Signed cue, absolute gain, known mask, triangle points. No joint moments in hkb.query.v1.",
+    "max_point_error": 1.1102230246251565e-16,
+    "queries": 4608
+  },
+  "raw_context_gzip_replay_identical": true,
+  "scope": "Synthetic CPU probes and frozen components. No full organism, checkpoint write, release or change to companion branches.",
+  "separate_tests": {
+    "collection": "Run HMCE root test_*.py with its path on PYTHONPATH. Wave 2 uses its own import path and importlib mode. Wave 3 uses its archived runner and verified tokenizer files.",
+    "hmce_same_tests_pytest": 144,
+    "wave2": 32,
+    "wave3_archive": 18,
+    "wave3_inputs": {
+      "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+    }
+  },
+  "smoke": {
+    "command": "python -m experiments.knowledge_core_unification.global_merge.smoke --group all",
+    "hmce_included": 144,
+    "passed_tests": 1056,
+    "status": "PASS",
+    "suites": 69
+  },
+  "timing": {
+    "candidates": 16,
+    "metric": "microseconds per query on CPU. [p25, median, p75] across 8 repetitions after one warm-up. Excludes observing and fitting. Concurrent smoke tests, not an isolated throughput benchmark.",
+    "queries": 128,
+    "read_us": {
+      "adaptive": {
+        "batch": [
+          136.25,
+          150.57,
+          163.75
+        ],
+        "single": [
+          336.66,
+          361.57,
+          411.42
+        ]
+      },
+      "compact": {
+        "batch": [
+          164.46,
+          167.8,
+          169.78
+        ],
+        "single": [
+          441.12,
+          454.36,
+          465.06
+        ]
+      },
+      "covariant": {
+        "batch": [
+          137.86,
+          143.57,
+          152.87
+        ],
+        "single": [
+          396.36,
+          423.03,
+          433.77
+        ]
+      },
+      "five": {
+        "batch": [
+          134.96,
+          138.77,
+          143.14
+        ],
+        "single": [
+          216.96,
+          231.3,
+          247.55
+        ]
+      },
+      "nine": {
+        "batch": [
+          143.59,
+          147.14,
+          150.1
+        ],
+        "single": [
+          224.18,
+          235.98,
+          244.66
+        ]
+      },
+      "projected": {
+        "batch": [
+          135.31,
+          136.51,
+          140.76
+        ],
+        "single": [
+          377.33,
+          383.54,
+          399.08
+        ]
+      },
+      "reference": {
+        "batch": [
+          138.24,
+          141.55,
+          146.35
+        ],
+        "single": [
+          179.75,
+          193.2,
+          198.29
+        ]
+      },
+      "regional": {
+        "batch": [
+          176.06,
+          178.64,
+          200.21
+        ],
+        "single": [
+          346.44,
+          356.44,
+          366.55
+        ]
+      },
+      "scalar": {
+        "batch": [
+          143.88,
+          147.83,
+          154.63
+        ],
+        "single": [
+          259.42,
+          264.34,
+          270.74
+        ]
+      },
+      "scaled": {
+        "batch": [
+          161.39,
+          166.2,
+          180.47
+        ],
+        "single": [
+          410.27,
+          457.37,
+          467.6
+        ]
+      },
+      "shaped": {
+        "batch": [
+          128.93,
+          135.01,
+          141.44
+        ],
+        "single": [
+          222.47,
+          237.7,
+          251.88
+        ]
+      },
+      "triangle": {
+        "batch": [
+          133.37,
+          139.36,
+          147.12
+        ],
+        "single": [
+          221.0,
+          237.81,
+          252.88
+        ]
+      }
+    },
+    "seed": 8501,
+    "threads": 1
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "python": "3.12.16",
+    "torch": "2.14.1+cpu"
+  }
+}

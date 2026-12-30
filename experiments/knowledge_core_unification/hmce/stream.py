@@ -57,6 +57,9 @@ class SpaceStream:
             dest = review if window.selection else cal if window.calibration else train
             dest.append(trace)
         graph = EvolvingGraph(tuple(train), tuple(cal), tuple(review))
+        if graph.concepts:
+            origins, signals = graph._law_sources
+            graph._law_sources = origins.union(groups), signals
         self._cached = notes, graph, tuple(stale)
         return graph, tuple(stale)
 
@@ -140,6 +143,15 @@ class SpaceStream:
     @property
     def transfers(self):
         return self._build(self._windows)[0].transfers
+
+    def law_space(self, steps=4):
+        """Return a live view. A superseded donor snapshot invalidates derived operators."""
+        from .laws import LawHierarchy
+
+        def current():
+            return self._build(self._windows)[0]
+
+        return LawHierarchy(current(), steps, _current=current)
 
     def locate(self, signal):
         return self._build(self._windows)[0].locate(signal)

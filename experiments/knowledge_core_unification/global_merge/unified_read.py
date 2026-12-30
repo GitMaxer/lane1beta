@@ -1,0 +1,71 @@
+"""Wave14 detached A/B reader: candidate navigation, witnessed memory, and trajectory.
+No candidate can authorize a fact; no role or answer is inferred from a chart ID.
+The output is research content, not a physical read input or an execution grant.
+"""
+from dataclasses import dataclass
+from hashlib import sha256
+from ..hkb.contract import decode, encode, require, SPATIAL_QUERY
+from ..hkb.navigation_frame import navigate_read
+from ..hkb.trajectory import travel, Program
+from ..hkb.superposition import Memory
+
+@dataclass(frozen=True)
+class UnifiedFrame:
+    query_sha: str
+    atlas: str
+    memory: str
+    theta: str
+    status: str
+    navigation: bytes
+    trajectory: bytes | None
+    execution_permitted: bool = False
+
+    def wire(self):
+        return encode(dict(version="ukc.unified-read.v1",query_sha=self.query_sha,
+                           atlas=self.atlas,memory=self.memory,theta=self.theta,status=self.status,
+                           navigation=decode(self.navigation),
+                           trajectory=None if self.trajectory is None else decode(self.trajectory),
+                           execution_permitted=False))
+
+
+def read(memory, program, packet, catalog, view64, path, *, proposal=None):
+    """Use actual A route as a candidate gate; B's grounded query remains unchanged.
+
+    Correlated alternatives are retained in the joint frame but are deliberately
+    not fed into the single-query HKB-04 trajectory until a joint operator exists.
+    No source-qualified information is fabricated from candidate navigation.
+    """
+    require(type(memory) is Memory and type(program) is Program and type(packet) is bytes,
+            "typed memory/program/packet")
+    atlas_pin=catalog.digest()
+    m_pin=memory.generation
+    theta_pin=program.digest
+    observed_epoch=memory.owner._atlas.epoch
+    calibration_epoch=program.calibration._atlas.epoch
+    nav=navigate_read(memory.owner,packet,catalog,view64,proposal=proposal)
+    route=decode(nav.route)["semantic_spaces"]
+    status=route["status"]
+    trajectory=None
+    if not memory.current() or not program.current():
+        status="stale"
+    elif not memory.content_current():
+        status="interference"
+    elif status=="routed":
+        if decode(packet).get("version")!=SPATIAL_QUERY:
+            status="joint_trajectory_unsupported"
+        else:
+            t=travel(memory,program,packet,path)
+            require(t.facts==nav.joint.facts,"inconsistent factual lanes")
+            status=t.status
+            trajectory=t.wire()
+    require(atlas_pin==catalog.digest() and nav.atlas_digest==atlas_pin and
+            m_pin==memory.generation and theta_pin==program.digest and
+            observed_epoch==memory.owner._atlas.epoch and
+            calibration_epoch==program.calibration._atlas.epoch,
+            "generation changed during read")
+    return UnifiedFrame(sha256(packet).hexdigest(),atlas_pin,m_pin,theta_pin,status,nav.wire(),trajectory)
+
+
+def current(memory,program,packet,catalog,view64,path,prior,*,proposal=None):
+    return (type(prior) is UnifiedFrame and memory.current() and program.current()
+            and memory.content_current() and prior==read(memory,program,packet,catalog,view64,path,proposal=proposal))

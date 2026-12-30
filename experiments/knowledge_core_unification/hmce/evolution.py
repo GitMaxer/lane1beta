@@ -282,6 +282,20 @@ class EvolvingGraph(SpaceGraph):
                 self.donor_limit,
             ) = discover(graph, fit, calibration, selection, invariant, stable)
 
+        from .laws import _receipts
+
+        self._law_sources = (
+            _receipts(fit, calibration, selection)
+            if self.concepts
+            else (frozenset(), frozenset())
+        )
+
+    def law_space(self, steps=4):
+        """Compose directional laws only on explicit request."""
+        from .laws import LawHierarchy
+
+        return LawHierarchy(self, steps)
+
     def _advance(self, src, x):
         if src in self.transfers:
             transfer = self.transfers[src]

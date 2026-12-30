@@ -139,7 +139,13 @@ def run(suites):
         elif name=='frontier0336':
             extra=(BASE/'vendored_frontier',)
         env=dict(os.environ,OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',OMP_NUM_THREADS='1',PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=os.pathsep.join(map(str,(directory,*extra,*SHARED))))
-        p=subprocess.run([sys.executable,'-m','unittest','discover','-s',str(directory),'-p',pattern,'-v'],cwd=directory,env=env,text=True,capture_output=True,timeout=240)
+        # HMCE's historical suite was top-level only. New VSA2 packages have
+        # canonical relative imports and native-only historical tests; run
+        # their named detached suites separately via wave14_smoke.py.
+        modules=sorted(f.stem for f in directory.glob(pattern)) if name=='hmce' else ()
+        command=([sys.executable,'-m','unittest','-v',*modules] if modules
+                 else [sys.executable,'-m','unittest','discover','-s',str(directory),'-p',pattern,'-v'])
+        p=subprocess.run(command,cwd=directory,env=env,text=True,capture_output=True,timeout=240)
         m=re.search(r'^Ran (\d+) tests? in ',p.stderr,re.MULTILINE)
         count=int(m[1])if m else 0
         ok=p.returncode==0 and count>0 and p.stderr.rstrip().endswith('OK')
