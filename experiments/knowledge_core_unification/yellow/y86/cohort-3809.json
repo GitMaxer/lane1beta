@@ -1,0 +1,504 @@
+{
+  "arms": {
+    "read_aligned": {
+      "archive": {
+        "archive_manifest": "3809-read_aligned.native.parts.json",
+        "cohort_manifest": {
+          "catalog_rows": 2287,
+          "format": "yellow-native-cohort-v1",
+          "runs": [
+            {
+              "name": "3809-read_aligned.jsonl",
+              "raw_bytes": 322726700,
+              "raw_sha256": "c3ef4fb6cf6420120cb74954ad2b9ea91d28f5516983239fe1c1b35717206356",
+              "refs": 16241,
+              "rows": 2762,
+              "unique_blobs": 6494
+            }
+          ],
+          "total_refs": 16241,
+          "unique_blobs": 6494
+        },
+        "execution_permitted": false,
+        "raw_bytes": 322726700,
+        "raw_name": "3809-read_aligned.jsonl",
+        "raw_sha256": "c3ef4fb6cf6420120cb74954ad2b9ea91d28f5516983239fe1c1b35717206356",
+        "segment_limit": 734003200,
+        "segments": [
+          {
+            "bytes": 322726700,
+            "name": "3809-read_aligned.jsonl",
+            "sha256": "c3ef4fb6cf6420120cb74954ad2b9ea91d28f5516983239fe1c1b35717206356"
+          }
+        ],
+        "status": "EXACT_BOUNDED_ORIGINAL_RAW_ARCHIVE"
+      },
+      "chain": {
+        "actual_floor_losses": 0,
+        "actual_positive_margin_crossings": 0,
+        "arm": "read_aligned",
+        "chain_updates": 21,
+        "chosen_mix_counts": {
+          "0.5": 1,
+          "0.75": 3,
+          "1.0": 7
+        },
+        "current_actual_read_probes": 36,
+        "execution_permitted": false,
+        "guarded_ONSET": 11,
+        "native_predicted_floor_losses": 5,
+        "own_read_fallback": 0,
+        "raw_sha256": "c3ef4fb6cf6420120cb74954ad2b9ea91d28f5516983239fe1c1b35717206356",
+        "rounding_max_delta": 1.1492476570396093e-07,
+        "seed": 3809,
+        "status": "INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS"
+      },
+      "receipts": {
+        "A_exact": 8,
+        "B": {
+          "all": 10,
+          "eventful": 36,
+          "learned_EOS": 36,
+          "new": 6,
+          "new_recovered_from_B": 0,
+          "old": 4,
+          "old_recovered_from_B": 0,
+          "retained_A": 4,
+          "retained_B_new": 6,
+          "retained_B_old": 4
+        },
+        "actual_acquisitions": 120,
+        "actual_rehearsals": 12,
+        "arm": "read_aligned",
+        "baseline_evidence_sha": "9984b9649b17ebf914d45ff9c6f59e5a9565118a9d87512f1290e38a8641852c",
+        "chosen": [
+          "train-0-0-giver-0",
+          "train-1-1-giver-0",
+          "train-0-5-giver-1",
+          "train-1-8-giver-1",
+          "train-0-4-giver-0",
+          "train-1-3-giver-0",
+          "train-0-7-giver-1",
+          "train-1-2-giver-1",
+          "train-0-3-giver-1",
+          "train-1-5-giver-0",
+          "train-0-2-giver-0",
+          "train-1-7-giver-0"
+        ],
+        "execution_permitted": false,
+        "final": {
+          "all": 12,
+          "eventful": 36,
+          "learned_EOS": 36,
+          "new": 4,
+          "new_recovered_from_B": 0,
+          "old": 8,
+          "old_recovered_from_B": 4,
+          "retained_A": 6,
+          "retained_B_new": 4,
+          "retained_B_old": 4
+        },
+        "full_evaluated": 78,
+        "full_reference": [
+          "train-0-0-giver-0",
+          "train-1-1-giver-0",
+          "train-0-5-giver-1",
+          "train-1-8-giver-1",
+          "train-0-4-giver-0",
+          "train-1-3-giver-0",
+          "train-0-7-giver-1",
+          "train-1-2-giver-1",
+          "train-0-3-giver-1",
+          "train-1-5-giver-0",
+          "train-0-2-giver-0",
+          "train-1-7-giver-0"
+        ],
+        "full_screened": 66,
+        "full_w_sha": "8344e67bf9160decb004cbc8840b674070a6caa710a8fe1c95111b63aba48deb",
+        "held_eval_ticks": 691,
+        "independent_utility": {
+          "actual_rank_one_updates": 21,
+          "baseline": {
+            "lost_positive": 0,
+            "mean": -0.6105355997594043,
+            "positive": 8,
+            "recovered": 0
+          },
+          "delta_corr": 0.7114898873810662,
+          "delta_mae": 0.1918765518444615,
+          "hypothetical_benefit": {
+            "lost_positive": 0,
+            "mean": -0.29455981939774545,
+            "positive": 15,
+            "recovered": 7
+          },
+          "predicted": {
+            "lost_positive": 0,
+            "mean": -0.29455981939774545,
+            "positive": 15,
+            "recovered": 7
+          },
+          "realized": {
+            "lost_positive": 0,
+            "mean": -0.40722324005440047,
+            "positive": 11,
+            "recovered": 3
+          }
+        },
+        "raw_bytes": 322726700,
+        "raw_sha256": "c3ef4fb6cf6420120cb74954ad2b9ea91d28f5516983239fe1c1b35717206356",
+        "seed": 3809,
+        "selected_B_wrong": 9,
+        "shortlist_reference": [
+          "train-0-0-giver-0",
+          "train-1-1-giver-0",
+          "train-0-5-giver-1",
+          "train-1-8-giver-1",
+          "train-0-4-giver-0",
+          "train-1-3-giver-0",
+          "train-0-7-giver-1",
+          "train-1-2-giver-1",
+          "train-0-3-giver-1",
+          "train-1-5-giver-0",
+          "train-0-2-giver-0",
+          "train-1-7-giver-0"
+        ],
+        "status": "INDEPENDENT_Y86_FULL_REHEARSAL_AUDIT_PASS",
+        "training_ticks": 1200,
+        "typed_arrays": 15673
+      }
+    },
+    "stock": {
+      "archive": {
+        "archive_manifest": "3809-stock.native.parts.json",
+        "cohort_manifest": {
+          "catalog_rows": 2287,
+          "format": "yellow-native-cohort-v1",
+          "runs": [
+            {
+              "name": "3809-stock.jsonl",
+              "raw_bytes": 322725929,
+              "raw_sha256": "a11de15ceae2f95945552b2a7dffb674ee8390add38f2edc2ddf45e80251f025",
+              "refs": 16241,
+              "rows": 2762,
+              "unique_blobs": 6485
+            }
+          ],
+          "total_refs": 16241,
+          "unique_blobs": 6485
+        },
+        "execution_permitted": false,
+        "raw_bytes": 322725929,
+        "raw_name": "3809-stock.jsonl",
+        "raw_sha256": "a11de15ceae2f95945552b2a7dffb674ee8390add38f2edc2ddf45e80251f025",
+        "segment_limit": 734003200,
+        "segments": [
+          {
+            "bytes": 322725929,
+            "name": "3809-stock.jsonl",
+            "sha256": "a11de15ceae2f95945552b2a7dffb674ee8390add38f2edc2ddf45e80251f025"
+          }
+        ],
+        "status": "EXACT_BOUNDED_ORIGINAL_RAW_ARCHIVE"
+      },
+      "chain": {
+        "actual_floor_losses": 1,
+        "actual_positive_margin_crossings": 1,
+        "arm": "stock",
+        "chain_updates": 21,
+        "chosen_mix_counts": {},
+        "current_actual_read_probes": 36,
+        "execution_permitted": false,
+        "guarded_ONSET": 11,
+        "native_predicted_floor_losses": 1,
+        "own_read_fallback": 0,
+        "raw_sha256": "a11de15ceae2f95945552b2a7dffb674ee8390add38f2edc2ddf45e80251f025",
+        "rounding_max_delta": 1.4815447535454496e-07,
+        "seed": 3809,
+        "status": "INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS"
+      },
+      "receipts": {
+        "A_exact": 8,
+        "B": {
+          "all": 10,
+          "eventful": 36,
+          "learned_EOS": 36,
+          "new": 6,
+          "new_recovered_from_B": 0,
+          "old": 4,
+          "old_recovered_from_B": 0,
+          "retained_A": 4,
+          "retained_B_new": 6,
+          "retained_B_old": 4
+        },
+        "actual_acquisitions": 120,
+        "actual_rehearsals": 12,
+        "arm": "stock",
+        "baseline_evidence_sha": "9984b9649b17ebf914d45ff9c6f59e5a9565118a9d87512f1290e38a8641852c",
+        "chosen": [
+          "train-0-0-giver-0",
+          "train-1-1-giver-0",
+          "train-0-5-giver-1",
+          "train-1-8-giver-1",
+          "train-0-4-giver-0",
+          "train-1-3-giver-0",
+          "train-0-7-giver-1",
+          "train-1-2-giver-1",
+          "train-0-3-giver-1",
+          "train-1-5-giver-0",
+          "train-0-2-giver-0",
+          "train-1-7-giver-0"
+        ],
+        "execution_permitted": false,
+        "final": {
+          "all": 11,
+          "eventful": 36,
+          "learned_EOS": 36,
+          "new": 4,
+          "new_recovered_from_B": 0,
+          "old": 7,
+          "old_recovered_from_B": 3,
+          "retained_A": 6,
+          "retained_B_new": 4,
+          "retained_B_old": 4
+        },
+        "full_evaluated": 78,
+        "full_reference": [
+          "train-0-0-giver-0",
+          "train-1-1-giver-0",
+          "train-0-5-giver-1",
+          "train-1-8-giver-1",
+          "train-0-4-giver-0",
+          "train-1-3-giver-0",
+          "train-0-7-giver-1",
+          "train-1-2-giver-1",
+          "train-0-3-giver-1",
+          "train-1-5-giver-0",
+          "train-0-2-giver-0",
+          "train-1-7-giver-0"
+        ],
+        "full_screened": 66,
+        "full_w_sha": "8344e67bf9160decb004cbc8840b674070a6caa710a8fe1c95111b63aba48deb",
+        "held_eval_ticks": 691,
+        "independent_utility": {
+          "actual_rank_one_updates": 21,
+          "baseline": {
+            "lost_positive": 0,
+            "mean": -0.6105355997594043,
+            "positive": 8,
+            "recovered": 0
+          },
+          "delta_corr": 0.6929704513716924,
+          "delta_mae": 0.21127620786013498,
+          "hypothetical_benefit": {
+            "lost_positive": 0,
+            "mean": -0.29455981939774545,
+            "positive": 15,
+            "recovered": 7
+          },
+          "predicted": {
+            "lost_positive": 0,
+            "mean": -0.29455981939774545,
+            "positive": 15,
+            "recovered": 7
+          },
+          "realized": {
+            "lost_positive": 0,
+            "mean": -0.2930790813462656,
+            "positive": 13,
+            "recovered": 5
+          }
+        },
+        "raw_bytes": 322725929,
+        "raw_sha256": "a11de15ceae2f95945552b2a7dffb674ee8390add38f2edc2ddf45e80251f025",
+        "seed": 3809,
+        "selected_B_wrong": 9,
+        "shortlist_reference": [
+          "train-0-0-giver-0",
+          "train-1-1-giver-0",
+          "train-0-5-giver-1",
+          "train-1-8-giver-1",
+          "train-0-4-giver-0",
+          "train-1-3-giver-0",
+          "train-0-7-giver-1",
+          "train-1-2-giver-1",
+          "train-0-3-giver-1",
+          "train-1-5-giver-0",
+          "train-0-2-giver-0",
+          "train-1-7-giver-0"
+        ],
+        "status": "INDEPENDENT_Y86_FULL_REHEARSAL_AUDIT_PASS",
+        "training_ticks": 1200,
+        "typed_arrays": 15673
+      }
+    },
+    "teacher_trust": {
+      "archive": {
+        "archive_manifest": "3809-teacher_trust.native.parts.json",
+        "cohort_manifest": {
+          "catalog_rows": 2287,
+          "format": "yellow-native-cohort-v1",
+          "runs": [
+            {
+              "name": "3809-teacher_trust.jsonl",
+              "raw_bytes": 322124295,
+              "raw_sha256": "efa86693283eb06179f36cb45f8501f5a1a4bfe5a7d27978edc3ace9d72ec84b",
+              "refs": 16202,
+              "rows": 2762,
+              "unique_blobs": 6467
+            }
+          ],
+          "total_refs": 16202,
+          "unique_blobs": 6467
+        },
+        "execution_permitted": false,
+        "raw_bytes": 322124295,
+        "raw_name": "3809-teacher_trust.jsonl",
+        "raw_sha256": "efa86693283eb06179f36cb45f8501f5a1a4bfe5a7d27978edc3ace9d72ec84b",
+        "segment_limit": 734003200,
+        "segments": [
+          {
+            "bytes": 322124295,
+            "name": "3809-teacher_trust.jsonl",
+            "sha256": "efa86693283eb06179f36cb45f8501f5a1a4bfe5a7d27978edc3ace9d72ec84b"
+          }
+        ],
+        "status": "EXACT_BOUNDED_ORIGINAL_RAW_ARCHIVE"
+      },
+      "chain": {
+        "actual_floor_losses": 0,
+        "actual_positive_margin_crossings": 0,
+        "arm": "teacher_trust",
+        "chain_updates": 21,
+        "chosen_mix_counts": {},
+        "current_actual_read_probes": 36,
+        "execution_permitted": false,
+        "guarded_ONSET": 11,
+        "native_predicted_floor_losses": 1,
+        "own_read_fallback": 0,
+        "raw_sha256": "efa86693283eb06179f36cb45f8501f5a1a4bfe5a7d27978edc3ace9d72ec84b",
+        "rounding_max_delta": 1.4815447535454496e-07,
+        "seed": 3809,
+        "status": "INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS"
+      },
+      "receipts": {
+        "A_exact": 8,
+        "B": {
+          "all": 10,
+          "eventful": 36,
+          "learned_EOS": 36,
+          "new": 6,
+          "new_recovered_from_B": 0,
+          "old": 4,
+          "old_recovered_from_B": 0,
+          "retained_A": 4,
+          "retained_B_new": 6,
+          "retained_B_old": 4
+        },
+        "actual_acquisitions": 120,
+        "actual_rehearsals": 12,
+        "arm": "teacher_trust",
+        "baseline_evidence_sha": "9984b9649b17ebf914d45ff9c6f59e5a9565118a9d87512f1290e38a8641852c",
+        "chosen": [
+          "train-0-0-giver-0",
+          "train-1-1-giver-0",
+          "train-0-5-giver-1",
+          "train-1-8-giver-1",
+          "train-0-4-giver-0",
+          "train-1-3-giver-0",
+          "train-0-7-giver-1",
+          "train-1-2-giver-1",
+          "train-0-3-giver-1",
+          "train-1-5-giver-0",
+          "train-0-2-giver-0",
+          "train-1-7-giver-0"
+        ],
+        "execution_permitted": false,
+        "final": {
+          "all": 11,
+          "eventful": 36,
+          "learned_EOS": 36,
+          "new": 4,
+          "new_recovered_from_B": 0,
+          "old": 7,
+          "old_recovered_from_B": 3,
+          "retained_A": 6,
+          "retained_B_new": 4,
+          "retained_B_old": 4
+        },
+        "full_evaluated": 78,
+        "full_reference": [
+          "train-0-0-giver-0",
+          "train-1-1-giver-0",
+          "train-0-5-giver-1",
+          "train-1-8-giver-1",
+          "train-0-4-giver-0",
+          "train-1-3-giver-0",
+          "train-0-7-giver-1",
+          "train-1-2-giver-1",
+          "train-0-3-giver-1",
+          "train-1-5-giver-0",
+          "train-0-2-giver-0",
+          "train-1-7-giver-0"
+        ],
+        "full_screened": 66,
+        "full_w_sha": "8344e67bf9160decb004cbc8840b674070a6caa710a8fe1c95111b63aba48deb",
+        "held_eval_ticks": 687,
+        "independent_utility": {
+          "actual_rank_one_updates": 21,
+          "baseline": {
+            "lost_positive": 0,
+            "mean": -0.6105355997594043,
+            "positive": 8,
+            "recovered": 0
+          },
+          "delta_corr": 0.7020179121978823,
+          "delta_mae": 0.20536096281297136,
+          "hypothetical_benefit": {
+            "lost_positive": 0,
+            "mean": -0.29455981939774545,
+            "positive": 15,
+            "recovered": 7
+          },
+          "predicted": {
+            "lost_positive": 0,
+            "mean": -0.29455981939774545,
+            "positive": 15,
+            "recovered": 7
+          },
+          "realized": {
+            "lost_positive": 0,
+            "mean": -0.30128292548411145,
+            "positive": 13,
+            "recovered": 5
+          }
+        },
+        "raw_bytes": 322124295,
+        "raw_sha256": "efa86693283eb06179f36cb45f8501f5a1a4bfe5a7d27978edc3ace9d72ec84b",
+        "seed": 3809,
+        "selected_B_wrong": 9,
+        "shortlist_reference": [
+          "train-0-0-giver-0",
+          "train-1-1-giver-0",
+          "train-0-5-giver-1",
+          "train-1-8-giver-1",
+          "train-0-4-giver-0",
+          "train-1-3-giver-0",
+          "train-0-7-giver-1",
+          "train-1-2-giver-1",
+          "train-0-3-giver-1",
+          "train-1-5-giver-0",
+          "train-0-2-giver-0",
+          "train-1-7-giver-0"
+        ],
+        "status": "INDEPENDENT_Y86_FULL_REHEARSAL_AUDIT_PASS",
+        "training_ticks": 1200,
+        "typed_arrays": 15636
+      }
+    }
+  },
+  "baseline_evidence_sha": "9984b9649b17ebf914d45ff9c6f59e5a9565118a9d87512f1290e38a8641852c",
+  "execution_permitted": false,
+  "seed": 3809,
+  "status": "EXACT_MATCHED_Y86_NATIVE_COHORT"
+}
