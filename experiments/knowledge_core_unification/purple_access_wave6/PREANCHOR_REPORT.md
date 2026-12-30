@@ -1,0 +1,14 @@
+# P48c independent source-anchor/motor chronology discriminator
+
+Exact original native neuron source same SHA2aea55af…; no source/default/Flat/Mesh/learning. Fresh four seeds6299/6301/6311/6317, 144 actual 24-cell component cases ×10 arms, one thread, 15.552s RSS240,160KiB. Prospectively registered, no tuning. Actual physical chronology: 6 prior preparation steps, one typed synthetic source-anchor step, one separate motor-like step, four decoder measurement steps. All arms repeat preparation and declared prestate exactly. Source anchor and motor have separate real measured outputs; motor is not source authority. `PrepReceipt` requires exact owner, permit identity, phase, same cells, contiguous actual component clocks; no mistaking motor for anchor. Source proof is synthetic declared, not real native CA3 or FactRegistry. **12/12 focused tests total**, including new source/motor/foreign/stale/clock controls. All576 denied missing/unknown/conflict/revoked-before-onset controls exactly stock output/state; no claim undo prior fast exposure after later revocation.
+
+|Arm|Eventful /144|Actual spikes|Cap4 doses /576|Mean first spike among eventful|Exact stock output/state cases|
+|---|---:|---:|---:|---:|---:|
+|Stock20|60|591|0|3.133|144|
+|Always4|121|1965|576|2.521|0|
+|Early4 until first actual spike|121|1772|397|2.521|0|
+|Reactive after first stock silence|103|1334|336|3.068|7|
+|Eventless source-anchor early|116|1680|327|2.603|24|
+|Equal-dose cyclic sham|116|1678|327|2.603|24|
+
+Early-until-event has identical first-event availability and latency to always4 by construction (same cap up to first real spike); dose397 vs576, but downstream spikes differ193, no semantic equivalence. Source-anchor early candidate recovers56/no stock-event losses, loses5 vs simpler early control; vs P48 reactive+17/-4. Onset burst early/preanchor22/36 vs reactive14/36. Actual anchor eventful24/144, motor eventful40/144, not interchangeable. Gate keeps all24 anchor-eventful component state exact to stock. Matched sham has exactly same eventful identities and same dose327, despite29 different schedules and actual output hashes. No genuine source-specific benefit beyond schedule. **HOLD** source-anchor adaptive policy, no release. Keep early-until-actual-event as constrained access control for future exact same-owner experiment only; it is not shown to preserve actual full-vocab decisions or native language because fewer downstream spikes may change reads. Real integration requires source proof applied to actual qualifying P46 anchor, actual motor distinct, actual active routed cell frames, physical clock and source/fact current revalidation. No forced output, no new tokens, no extra dwell, no energy consumption claim. Results do not generalize to organism-wide physiology or semantics.

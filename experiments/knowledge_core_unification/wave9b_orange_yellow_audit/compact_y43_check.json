@@ -1,0 +1,65 @@
+{
+  "scope": "compact donor receipt internal consistency, not independent raw replay",
+  "arms": [
+    {
+      "arm": "benefit_old",
+      "summary_audit_exact": true,
+      "audit_sha": "1d9c02d3a035378e8bc43ffcea16ea8cb45f715ed4b5711589a12f5e166f7e2e",
+      "raw_sha": "67aa36da255dc543c3470e395d8e6fe54ebfaca31a74f762a6a5bf1626c5ae48",
+      "final": 53,
+      "learned_EOS": 70,
+      "retained_prior": 34,
+      "raw_replayed": false
+    },
+    {
+      "arm": "risk_old",
+      "summary_audit_exact": true,
+      "audit_sha": "2ee19e4269de4e73d6629ab5632a43d9b98d9edd8e1a6b1cdbe57b53e1d7df3d",
+      "raw_sha": "f3b4f32f1efefdfebc9ecd9e51f02341a50d85866cb304841f45957598989812",
+      "final": 41,
+      "learned_EOS": 71,
+      "retained_prior": 20,
+      "raw_replayed": false
+    },
+    {
+      "arm": "random_old",
+      "summary_audit_exact": true,
+      "audit_sha": "32b92a708cf34f780673a2c31b3993ae1dbd6a135954020c0c71d14da9ae54fb",
+      "raw_sha": "4d5ebd1f0ee276acc6641a53651690d2f0587b22cacdf343ea2d5807e61511db",
+      "final": 7,
+      "learned_EOS": 13,
+      "retained_prior": 4,
+      "raw_replayed": false
+    }
+  ],
+  "missing_STOP": {
+    "benefit_old": {
+      "2": [],
+      "3": [
+        "train-5-8-giver-1"
+      ],
+      "4": [
+        "train-5-8-giver-1",
+        "train-6-2-giver-0"
+      ]
+    },
+    "random_old": {
+      "2": [],
+      "3": [],
+      "4": [
+        "train-6-0-giver-0",
+        "train-6-7-giver-1"
+      ]
+    },
+    "risk_old": {
+      "2": [],
+      "3": [
+        "train-4-7-giver-1"
+      ],
+      "4": [
+        "train-4-7-giver-1",
+        "train-7-7-giver-0"
+      ]
+    }
+  }
+}

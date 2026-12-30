@@ -1,0 +1,13 @@
+# HDC31 — exact HMCE factor migration and Blue protection-coordinate compatibility
+
+Cheap alignment check before another native owner. The new HMCE opaque factor has immutable reference origin chosen before first issuance; current donor explicit claim is revalidated **before** any cache lookup. Warm-cache revoked occurrence refused, independent current alias retains same factor. HDC29 stress rerun exact all discrete and geometric results (excluding elapsed time), plus new unit refusal of reference assignment after factor issuance. No authority extension through cache. A qualified reference anchor factor is exactly I; it preserves existing HDC22 common-A literal-anchor coordinate basis. Other previously acquired literal identities cannot be automatically remapped; require exact correspondence and transactional requalification.
+
+Actual HDC06 seed8921 A6 eight correct TRAIN content/EOS feature rows from 516D scorer coordinates, independently checked receipt SHA. Four B untrained onset features with prospective HDC22 identity factor. Compare correct span of transformed A rows with two wrong alternatives (inverse raw unbound span; one fixed global north transform of all raw rows). All ranks 8. The local future writer must protect **the actual scorer-input basis**, not one global basis when D_i varies by source. Detached FP32 synthetic W 516×50,257, fixed 32 unrelated columns, same rank-one coefficient vector, compare static rounded old output movement; not saved actual W or native write.
+
+| projection basis | max abs bound old row dot direction | max rounded old score motion | mean new support |
+|---|---:|---:|---:|
+|actual bound rows|5.41e-16|5.59e-8|.98695|
+|raw inverse (wrong)|.46531|.002184|.98749|
+|one global transform (wrong)|.60637|.002846|.98936|
+
+Wrong bases appear to preserve even slightly more new support but violate old bound geometry by orders of magnitude. Correct bound basis meets static tolerance (≤4e-6); future actual native HDC24/HDC30 old-source current witnesses are decoder-input rows, so this is a necessary safeguard, not new retention evidence. Anchored opaque migration exactly preserves all eight real source feature vectors, and all 402,056 logits with the same deterministic synthetic W; actual W checkpoint not reconstructed. User's native owner remains untouched. HDC22 still literal-fixture only; future HMCE native adapter must recheck actual explicit source occurrence and independent donor current authority before applying factor, never equate alias spelling with physical-vector equality. Dreamer suggested cross-basis safety check, accepted and implemented within existing cycle.

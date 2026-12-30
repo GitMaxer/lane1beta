@@ -1,0 +1,21 @@
+start 268204 0.85
+constructed 357840 2.05
+abort 793680 38.76
+Traceback (most recent call last):
+  File "<experiment-root>/run.py", line 100, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<experiment-root>/run.py", line 56, in main
+    guard();emit('constructed',clock=int(core.chemistry.tick));core.spiking_language_loop.ensure_tokens(list(range(50257)));nr.check_vocab(core,list(range(50257)));guard()
+                                                                                                                                                                    ^^^^^^^
+  File "<experiment-root>/run.py", line 47, in guard
+    def guard():req(time.monotonic()-start<SECONDS and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=RSS and ar.available()>=FLOOR,'resource stop')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<experiment-root>/native_tick_access.py", line 7, in req
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: resource stop
+
+real	0m41.758s
+user	0m40.136s
+sys	0m1.542s

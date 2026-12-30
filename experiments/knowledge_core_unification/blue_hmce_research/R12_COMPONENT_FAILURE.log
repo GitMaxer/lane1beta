@@ -1,0 +1,28 @@
+test_exact_native_component_stock_reverse (test_chronology_native_bridge.Tests.test_exact_native_component_stock_reverse) ... ok
+test_missing_actual_protected_no_cue (test_chronology_native_bridge.Tests.test_missing_actual_protected_no_cue) ... ERROR
+test_model_and_norm (test_chronology_native_bridge.Tests.test_model_and_norm) ... ok
+test_observation_gate_held_and_no_groups (test_chronology_native_bridge.Tests.test_observation_gate_held_and_no_groups) ... ok
+test_refusal_query_or_clone (test_chronology_native_bridge.Tests.test_refusal_query_or_clone) ... ok
+
+======================================================================
+ERROR: test_missing_actual_protected_no_cue (test_chronology_native_bridge.Tests.test_missing_actual_protected_no_cue)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_research/test_chronology_native_bridge.py", line 52, in test_missing_actual_protected_no_cue
+    with ChronologyScope(c,SOURCE,logs.append,'bridge',lambda *a:called.append(1)).scope()as w:poles,q=c.run();self.assertTrue(w.prepared);self.assertFalse(all(x['protected']['overall']for x in w.selected))
+                                                                                                       ^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_research/test_chronology_native_bridge.py", line 35, in run
+    self.encode_text(self.s['raw']);p=self.compute_clause_attractor_poles(self.s['raw']);self._prepare_language_sequence(p[0],p,fast=True);return p,self._decoder_query(p[0],p)
+                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_research/chronology_native_bridge.py", line 132, in decode
+    self.decoded=True;self.log('chronology_decoder',native=tensor(z),actual=tensor(y),modified=y is not z,order=order);return y
+                                                                            ^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_research/chronology_native_bridge.py", line 12, in tensor
+    b=x.detach().cpu().contiguous().numpy().tobytes();return dict(shape=list(x.shape),dtype=str(x.detach().cpu().numpy().dtype),sha256=sha(b),b64=base64.b64encode(b).decode())
+      ^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'detach'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.030s
+
+FAILED (errors=1)

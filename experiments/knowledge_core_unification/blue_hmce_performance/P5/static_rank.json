@@ -1,0 +1,230 @@
+{
+  "scope": "conditional static R @ x - captured/trained theta only; top2 not actual recurrent logits; ties abstained at margin<=2e-6",
+  "source_prefix_sha": "59db06fe14a6da253a92b8725c228eafd809adcd2796bfc8c74e3c0f6966b6d3",
+  "per_arm": {
+    "stock": {
+      "prep/conditional_Rx": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 0,
+        "median_margin": 0.05570080617570498,
+        "median_jaccard": 0.3333333333333333
+      },
+      "prep/conditional_R_router_input": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 16,
+        "median_margin": 0.0301751349123135,
+        "median_jaccard": 0.6666666666666666
+      },
+      "decode0/conditional_Rx": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 8,
+        "median_margin": 0.02120651533138625,
+        "median_jaccard": 0.3333333333333333
+      },
+      "decode0/conditional_R_router_input": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 0,
+        "median_margin": 0.03794170858490063,
+        "median_jaccard": 0.0
+      }
+    },
+    "global_adaptive": {
+      "prep/conditional_Rx": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 1,
+        "median_margin": 0.0822060158241611,
+        "median_jaccard": 0.3333333333333333
+      },
+      "prep/conditional_R_router_input": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 16,
+        "median_margin": 0.03544549848602567,
+        "median_jaccard": 0.6666666666666666
+      },
+      "decode0/conditional_Rx": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 0,
+        "median_margin": 0.0323408636680876,
+        "median_jaccard": 0.3333333333333333
+      },
+      "decode0/conditional_R_router_input": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 0,
+        "median_margin": 0.040071325675576266,
+        "median_jaccard": 0.0
+      }
+    },
+    "global_sham": {
+      "prep/conditional_Rx": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 0,
+        "median_margin": 0.1023475217164532,
+        "median_jaccard": 0.3333333333333333
+      },
+      "prep/conditional_R_router_input": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 16,
+        "median_margin": 0.037389756023028714,
+        "median_jaccard": 0.6666666666666666
+      },
+      "decode0/conditional_Rx": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 0,
+        "median_margin": 0.04492270316675223,
+        "median_jaccard": 0.3333333333333333
+      },
+      "decode0/conditional_R_router_input": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 0,
+        "median_margin": 0.037618915327749775,
+        "median_jaccard": 0.0
+      }
+    },
+    "null_adaptive": {
+      "prep/conditional_Rx": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 0,
+        "median_margin": 0.05570080529343352,
+        "median_jaccard": 0.3333333333333333
+      },
+      "prep/conditional_R_router_input": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 16,
+        "median_margin": 0.031063633946608483,
+        "median_jaccard": 0.6666666666666666
+      },
+      "decode0/conditional_Rx": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 0,
+        "median_margin": 0.037928703892224205,
+        "median_jaccard": 0.3333333333333333
+      },
+      "decode0/conditional_R_router_input": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 0,
+        "median_margin": 0.03852693576837693,
+        "median_jaccard": 0.0
+      }
+    },
+    "null_sham": {
+      "prep/conditional_Rx": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 0,
+        "median_margin": 0.05570081123240712,
+        "median_jaccard": 0.3333333333333333
+      },
+      "prep/conditional_R_router_input": {
+        "frames": 32,
+        "unambiguous": 32,
+        "match": 16,
+        "median_margin": 0.03162998223845126,
+        "median_jaccard": 0.6666666666666666
+      },
+      "decode0/conditional_Rx": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 0,
+        "median_margin": 0.037155163293395285,
+        "median_jaccard": 0.3333333333333333
+      },
+      "decode0/conditional_R_router_input": {
+        "frames": 64,
+        "unambiguous": 64,
+        "match": 0,
+        "median_margin": 0.0364624164983822,
+        "median_jaccard": 0.0
+      }
+    }
+  },
+  "static_source_pair_vs_actual_prefill": {
+    "global_adaptive": {
+      "Rq": {
+        "n": 16,
+        "unambiguous": 16,
+        "same_static_rank": 10,
+        "same_actual_prefill": 16,
+        "median_stock_margin": 0.030302642313804695,
+        "median_candidate_margin": 0.028304673694563083
+      },
+      "Rroll": {
+        "n": 16,
+        "unambiguous": 16,
+        "same_static_rank": 14,
+        "same_actual_prefill": 16,
+        "median_stock_margin": 0.14361006286933825,
+        "median_candidate_margin": 0.16142915390358448
+      }
+    },
+    "global_sham": {
+      "Rq": {
+        "n": 16,
+        "unambiguous": 16,
+        "same_static_rank": 14,
+        "same_actual_prefill": 16,
+        "median_stock_margin": 0.030302642313804695,
+        "median_candidate_margin": 0.05745290167595393
+      },
+      "Rroll": {
+        "n": 16,
+        "unambiguous": 16,
+        "same_static_rank": 14,
+        "same_actual_prefill": 16,
+        "median_stock_margin": 0.14361006286933825,
+        "median_candidate_margin": 0.167205491200218
+      }
+    },
+    "null_adaptive": {
+      "Rq": {
+        "n": 16,
+        "unambiguous": 16,
+        "same_static_rank": 16,
+        "same_actual_prefill": 16,
+        "median_stock_margin": 0.030302642313804695,
+        "median_candidate_margin": 0.030302640432982572
+      },
+      "Rroll": {
+        "n": 16,
+        "unambiguous": 16,
+        "same_static_rank": 16,
+        "same_actual_prefill": 16,
+        "median_stock_margin": 0.14361006286933825,
+        "median_candidate_margin": 0.14361005923132436
+      }
+    },
+    "null_sham": {
+      "Rq": {
+        "n": 16,
+        "unambiguous": 16,
+        "same_static_rank": 16,
+        "same_actual_prefill": 16,
+        "median_stock_margin": 0.030302642313804695,
+        "median_candidate_margin": 0.03030263834435124
+      },
+      "Rroll": {
+        "n": 16,
+        "unambiguous": 16,
+        "same_static_rank": 16,
+        "same_actual_prefill": 16,
+        "median_stock_margin": 0.14361006286933825,
+        "median_candidate_margin": 0.14361006101435342
+      }
+    }
+  }
+}

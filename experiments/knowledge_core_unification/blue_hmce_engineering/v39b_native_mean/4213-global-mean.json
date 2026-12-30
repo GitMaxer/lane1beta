@@ -1,0 +1,1062 @@
+{
+  "W_A_sha": "b0756b15c3de99769f7e6716706be959bf18b1599bf0295d49b3e0e93a431636",
+  "W_B_sha": "cd439eebc81c90919e0b5cfc4dbdcf10c723445e524bec3f96050a194b7a9109",
+  "cross_native_mean": {
+    "counts": {
+      "EOS": 1,
+      "correct": 20,
+      "other": 1
+    },
+    "median_target_margin": 1.1127281188964844,
+    "n": 22
+  },
+  "fixed": {
+    "fixed_('R20', 'R22')": {
+      "all_prior": {
+        "counts": {
+          "correct": 21,
+          "other": 1
+        },
+        "median_target_margin": 1.5319247245788574,
+        "n": 22
+      },
+      "fit_cal_dyad_prior": {
+        "counts": {
+          "correct": 11,
+          "other": 1
+        },
+        "median_target_margin": 1.201706886291504,
+        "n": 12
+      },
+      "independent_held_prior": {
+        "counts": {
+          "correct": 10
+        },
+        "median_target_margin": 1.9079465866088867,
+        "n": 10
+      }
+    },
+    "fixed_('R24', 'R26')": {
+      "all_prior": {
+        "counts": {
+          "EOS": 1,
+          "correct": 20,
+          "other": 1
+        },
+        "median_target_margin": 1.2951774597167969,
+        "n": 22
+      },
+      "fit_cal_dyad_prior": {
+        "counts": {
+          "correct": 10
+        },
+        "median_target_margin": 1.5162320137023926,
+        "n": 10
+      },
+      "independent_held_prior": {
+        "counts": {
+          "EOS": 1,
+          "correct": 10,
+          "other": 1
+        },
+        "median_target_margin": 0.700920581817627,
+        "n": 12
+      }
+    }
+  },
+  "model_details": {
+    "('R20', 'R22')": {
+      "alpha": 1.0,
+      "cal": [
+        "g12-A-A_train-1-0-sender-1",
+        "g12-A-A_train-1-0-recipient-1",
+        "g12-A-A_train-1-1-sender-1",
+        "g12-A-A_train-1-1-recipient-1"
+      ],
+      "cal_held_overlap": 0,
+      "cap": 1.1723563821180143,
+      "fit": [
+        "g12-A-A_train-1-0-sender-0",
+        "g12-A-A_train-1-0-recipient-0",
+        "g12-A-A_train-1-1-sender-0",
+        "g12-A-A_train-1-1-recipient-0"
+      ],
+      "fit_held_overlap": 0
+    },
+    "('R24', 'R26')": {
+      "alpha": 1.0,
+      "cal": [
+        "g12-A-A_train-0-0-sender-1",
+        "g12-A-A_train-0-0-recipient-1",
+        "g12-A-A_train-0-1-sender-1",
+        "g12-A-A_train-0-1-recipient-1"
+      ],
+      "cal_held_overlap": 0,
+      "cap": 1.0655747397668787,
+      "fit": [
+        "g12-A-A_train-0-0-sender-0",
+        "g12-A-A_train-0-0-recipient-0",
+        "g12-A-A_train-0-1-sender-0",
+        "g12-A-A_train-0-1-recipient-0"
+      ],
+      "fit_held_overlap": 0
+    }
+  },
+  "native_endpoint_exact_counts": {
+    "AA": 24,
+    "BB": 24,
+    "cross_mean": 24
+  },
+  "new_B_token_ids": [
+    6616,
+    22950
+  ],
+  "prior": 22,
+  "rows": [
+    {
+      "address": [
+        13,
+        "56cab5b93eec8f877c3b6d740d4ac071bcf97492dc152c0b1c3504185031f94e"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 2.070432662963867,
+          "target_minus_eos": 2.639719009399414,
+          "winner": 36505
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 2.070432662963867,
+          "target_minus_eos": 2.639719009399414,
+          "winner": 36505
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.5804309844970703,
+          "target_minus_eos": 1.9077520370483398,
+          "winner": 36505
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.5586338043212891,
+          "target_minus_eos": 1.0443601608276367,
+          "winner": 6616
+        }
+      },
+      "source": "g12-A-A_train-0-0-sender-0",
+      "target": 36505
+    },
+    {
+      "address": [
+        14,
+        "fe7e2d747dae9985ffb1e646c93fe95884147ba001e4fb45f70d194190dd63cc"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 2.1980857849121094,
+          "target_minus_eos": 2.1980857849121094,
+          "winner": 36505
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 2.1980857849121094,
+          "target_minus_eos": 2.1980857849121094,
+          "winner": 36505
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.4661188125610352,
+          "target_minus_eos": 1.4661188125610352,
+          "winner": 36505
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.9865865707397461,
+          "target_minus_eos": 0.6027259826660156,
+          "winner": 6616
+        }
+      },
+      "source": "g12-A-A_train-0-0-sender-1",
+      "target": 36505
+    },
+    {
+      "address": [
+        15,
+        "8e3a23394264bf163bee614ed18201144c4730bd00992c09b22e038356f69244"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 2.466806411743164,
+          "target_minus_eos": 4.407039642333984,
+          "winner": 11398
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 2.466806411743164,
+          "target_minus_eos": 4.407039642333984,
+          "winner": 11398
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 2.956808090209961,
+          "target_minus_eos": 4.165074348449707,
+          "winner": 11398
+        },
+        "stock": {
+          "category": "correct",
+          "target_margin": 2.250957489013672,
+          "target_minus_eos": 3.2317590713500977,
+          "winner": 11398
+        }
+      },
+      "source": "g12-A-A_train-0-0-recipient-0",
+      "target": 11398
+    },
+    {
+      "address": [
+        0,
+        "76aee4db0243b31d29bd178c88d7715e3af0bdd377dc59a0c2dbe55a06ba9f04"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": false,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 2.018505096435547,
+          "target_minus_eos": 2.8819093704223633,
+          "winner": 11398
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 2.018505096435547,
+          "target_minus_eos": 2.8819093704223633,
+          "winner": 11398
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 2.508509635925293,
+          "target_minus_eos": 2.6399459838867188,
+          "winner": 11398
+        },
+        "stock": {
+          "category": "correct",
+          "target_margin": 0.6038522720336914,
+          "target_minus_eos": 1.706629753112793,
+          "winner": 11398
+        }
+      },
+      "source": "g12-A-A_train-0-0-recipient-1",
+      "target": 11398
+    },
+    {
+      "address": [
+        1,
+        "e234bee48ef712edb4bccd414dadaa92e4d409f07e8e4b9bba75e688edc8681d"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 0.8449058532714844,
+          "target_minus_eos": 3.078883171081543,
+          "winner": 11398
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 0.8449058532714844,
+          "target_minus_eos": 3.078883171081543,
+          "winner": 11398
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.3349008560180664,
+          "target_minus_eos": 2.8369083404541016,
+          "winner": 11398
+        },
+        "stock": {
+          "category": "correct",
+          "target_margin": 0.885645866394043,
+          "target_minus_eos": 1.9036016464233398,
+          "winner": 11398
+        }
+      },
+      "source": "g12-A-A_train-0-1-sender-0",
+      "target": 11398
+    },
+    {
+      "address": [
+        2,
+        "a7975ad7d304f28c53538fbeaa3897d4582abe419f7a1e0523ea4013629aefa9"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.0763435363769531,
+          "target_minus_eos": 2.255329132080078,
+          "winner": 11398
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.0763435363769531,
+          "target_minus_eos": 2.255329132080078,
+          "winner": 11398
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.56634521484375,
+          "target_minus_eos": 2.013364791870117,
+          "winner": 11398
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.10969734191894531,
+          "target_minus_eos": 1.0800514221191406,
+          "winner": 6616
+        }
+      },
+      "source": "g12-A-A_train-0-1-sender-1",
+      "target": 11398
+    },
+    {
+      "address": [
+        3,
+        "55c3b9459a7f9039c87666e694512f6228a137b7a7c61972db13e13c68b9ef5f"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 2.1211910247802734,
+          "target_minus_eos": 3.2143564224243164,
+          "winner": 36505
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 2.1211910247802734,
+          "target_minus_eos": 3.2143564224243164,
+          "winner": 36505
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.6311883926391602,
+          "target_minus_eos": 2.482386589050293,
+          "winner": 36505
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.19979381561279297,
+          "target_minus_eos": 1.6189947128295898,
+          "winner": 6616
+        }
+      },
+      "source": "g12-A-A_train-0-1-recipient-0",
+      "target": 36505
+    },
+    {
+      "address": [
+        4,
+        "dd8f7ba9f9140ba237c474471958d2af92aee4edf4fb1189a1bb10d20a08e314"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.7454605102539062,
+          "target_minus_eos": 2.461885452270508,
+          "winner": 36505
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.7454605102539062,
+          "target_minus_eos": 2.461885452270508,
+          "winner": 36505
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.2554540634155273,
+          "target_minus_eos": 1.729914665222168,
+          "winner": 36505
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.9213171005249023,
+          "target_minus_eos": 0.8665237426757812,
+          "winner": 6616
+        }
+      },
+      "source": "g12-A-A_train-0-1-recipient-1",
+      "target": 36505
+    },
+    {
+      "address": [
+        5,
+        "3aad5ce2a81f01adfdaf40294b7c7c015bafc530de9b63faa10a3804590a7e72"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "other",
+          "target_margin": -0.3678474426269531,
+          "target_minus_eos": 0.14441204071044922,
+          "winner": 3869
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "other",
+          "target_margin": -0.12934017181396484,
+          "target_minus_eos": 0.9486074447631836,
+          "winner": 3869
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "other",
+          "target_margin": -0.3678474426269531,
+          "target_minus_eos": 0.14441204071044922,
+          "winner": 3869
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -1.5300788879394531,
+          "target_minus_eos": 0.1515827178955078,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_train-1-0-sender-0",
+      "target": 8465
+    },
+    {
+      "address": [
+        6,
+        "1a96d741b51d12deff819ad1cc9048a39cfa5318044f1a2e4139641ae5986148"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 0.23734283447265625,
+          "target_minus_eos": 0.40901756286621094,
+          "winner": 8465
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 0.47585201263427734,
+          "target_minus_eos": 1.2132129669189453,
+          "winner": 8465
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 0.23734283447265625,
+          "target_minus_eos": 0.40901756286621094,
+          "winner": 8465
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.8130674362182617,
+          "target_minus_eos": 0.4161834716796875,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_train-1-0-sender-1",
+      "target": 8465
+    },
+    {
+      "address": [
+        7,
+        "f17e019b3a05e662c2db9d4742cf540d03e1b7f0b7486fd317bbe5a46d4e84c7"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.4879655838012695,
+          "target_minus_eos": 1.8459243774414062,
+          "winner": 3869
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.3216819763183594,
+          "target_minus_eos": 2.4116086959838867,
+          "winner": 3869
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.4879655838012695,
+          "target_minus_eos": 1.8459243774414062,
+          "winner": 3869
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.9040536880493164,
+          "target_minus_eos": 1.0466032028198242,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_train-1-0-recipient-0",
+      "target": 3869
+    },
+    {
+      "address": [
+        8,
+        "12fd5f66399f8692d2807432e941f452b2a37f706e0f654195e537597a549617"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.8597898483276367,
+          "target_minus_eos": 2.0161476135253906,
+          "winner": 3869
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.6433944702148438,
+          "target_minus_eos": 2.5818328857421875,
+          "winner": 3869
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.8597898483276367,
+          "target_minus_eos": 2.0161476135253906,
+          "winner": 3869
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.4837217330932617,
+          "target_minus_eos": 1.2168245315551758,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_train-1-0-recipient-1",
+      "target": 3869
+    },
+    {
+      "address": [
+        9,
+        "c506f262f1625d7925922e9b593cc22cf04da1a64500ece89526e7f6b5de4390"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.1491127014160156,
+          "target_minus_eos": 1.1491127014160156,
+          "winner": 3869
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.4400262832641602,
+          "target_minus_eos": 1.7147932052612305,
+          "winner": 3869
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.1491127014160156,
+          "target_minus_eos": 1.1491127014160156,
+          "winner": 3869
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.5043001174926758,
+          "target_minus_eos": 0.3497905731201172,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_train-1-1-sender-0",
+      "target": 3869
+    },
+    {
+      "address": [
+        10,
+        "ee8e44e79089aa05908df8524dc1a8867151312076cbbe3df4c02a530fd42d5f"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.0581350326538086,
+          "target_minus_eos": 1.0581350326538086,
+          "winner": 3869
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.6238231658935547,
+          "target_minus_eos": 1.6238231658935547,
+          "winner": 3869
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.0581350326538086,
+          "target_minus_eos": 1.0581350326538086,
+          "winner": 3869
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.4646482467651367,
+          "target_minus_eos": 0.25881099700927734,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_train-1-1-sender-1",
+      "target": 3869
+    },
+    {
+      "address": [
+        11,
+        "465947565dd7c7f0ff61bcf61c1aac93777299e0a800a551238de2befbabfa79"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "EOS",
+          "target_margin": -0.2344961166381836,
+          "target_minus_eos": -0.2344961166381836,
+          "winner": 50256
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 0.18455219268798828,
+          "target_minus_eos": 0.5696954727172852,
+          "winner": 8465
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "EOS",
+          "target_margin": -0.2344961166381836,
+          "target_minus_eos": -0.2344961166381836,
+          "winner": 50256
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -2.067305088043213,
+          "target_minus_eos": -0.22732782363891602,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_train-1-1-recipient-0",
+      "target": 8465
+    },
+    {
+      "address": [
+        12,
+        "062c440d3e73c22695e6195680ff0adf07f6b7f3f1adf83f6676fbefc6b6e68f"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 0.3437061309814453,
+          "target_minus_eos": 0.3437061309814453,
+          "winner": 8465
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.0817317962646484,
+          "target_minus_eos": 1.1479015350341797,
+          "winner": 8465
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 0.3437061309814453,
+          "target_minus_eos": 0.3437061309814453,
+          "winner": 8465
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -1.0127992630004883,
+          "target_minus_eos": 0.3508729934692383,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_train-1-1-recipient-1",
+      "target": 8465
+    },
+    {
+      "address": [
+        14,
+        "fe7e2d747dae9985ffb1e646c93fe95884147ba001e4fb45f70d194190dd63cc"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 2.1980857849121094,
+          "target_minus_eos": 2.1980857849121094,
+          "winner": 36505
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 2.1980857849121094,
+          "target_minus_eos": 2.1980857849121094,
+          "winner": 36505
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.4661188125610352,
+          "target_minus_eos": 1.4661188125610352,
+          "winner": 36505
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.9865865707397461,
+          "target_minus_eos": 0.6027259826660156,
+          "winner": 6616
+        }
+      },
+      "source": "g12-A-A_grammar-0-0-sender-2",
+      "target": 36505
+    },
+    {
+      "address": [
+        0,
+        "76aee4db0243b31d29bd178c88d7715e3af0bdd377dc59a0c2dbe55a06ba9f04"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": false,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 2.018505096435547,
+          "target_minus_eos": 2.8819093704223633,
+          "winner": 11398
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 2.018505096435547,
+          "target_minus_eos": 2.8819093704223633,
+          "winner": 11398
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 2.508509635925293,
+          "target_minus_eos": 2.6399459838867188,
+          "winner": 11398
+        },
+        "stock": {
+          "category": "correct",
+          "target_margin": 0.6038522720336914,
+          "target_minus_eos": 1.706629753112793,
+          "winner": 11398
+        }
+      },
+      "source": "g12-A-A_grammar-0-0-recipient-2",
+      "target": 11398
+    },
+    {
+      "address": [
+        2,
+        "a7975ad7d304f28c53538fbeaa3897d4582abe419f7a1e0523ea4013629aefa9"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.0763435363769531,
+          "target_minus_eos": 2.255329132080078,
+          "winner": 11398
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.0763435363769531,
+          "target_minus_eos": 2.255329132080078,
+          "winner": 11398
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.56634521484375,
+          "target_minus_eos": 2.013364791870117,
+          "winner": 11398
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.10969734191894531,
+          "target_minus_eos": 1.0800514221191406,
+          "winner": 6616
+        }
+      },
+      "source": "g12-A-A_grammar-0-1-sender-2",
+      "target": 11398
+    },
+    {
+      "address": [
+        4,
+        "dd8f7ba9f9140ba237c474471958d2af92aee4edf4fb1189a1bb10d20a08e314"
+      ],
+      "dyad": [
+        "R20",
+        "R22"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.7454605102539062,
+          "target_minus_eos": 2.461885452270508,
+          "winner": 36505
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.7454605102539062,
+          "target_minus_eos": 2.461885452270508,
+          "winner": 36505
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.2554540634155273,
+          "target_minus_eos": 1.729914665222168,
+          "winner": 36505
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.9213171005249023,
+          "target_minus_eos": 0.8665237426757812,
+          "winner": 6616
+        }
+      },
+      "source": "g12-A-A_grammar-0-1-recipient-2",
+      "target": 36505
+    },
+    {
+      "address": [
+        6,
+        "1a96d741b51d12deff819ad1cc9048a39cfa5318044f1a2e4139641ae5986148"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 0.23734283447265625,
+          "target_minus_eos": 0.40901756286621094,
+          "winner": 8465
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 0.47585201263427734,
+          "target_minus_eos": 1.2132129669189453,
+          "winner": 8465
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 0.23734283447265625,
+          "target_minus_eos": 0.40901756286621094,
+          "winner": 8465
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.8130674362182617,
+          "target_minus_eos": 0.4161834716796875,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_grammar-1-0-sender-2",
+      "target": 8465
+    },
+    {
+      "address": [
+        8,
+        "12fd5f66399f8692d2807432e941f452b2a37f706e0f654195e537597a549617"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.8597898483276367,
+          "target_minus_eos": 2.0161476135253906,
+          "winner": 3869
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.6433944702148438,
+          "target_minus_eos": 2.5818328857421875,
+          "winner": 3869
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.8597898483276367,
+          "target_minus_eos": 2.0161476135253906,
+          "winner": 3869
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.4837217330932617,
+          "target_minus_eos": 1.2168245315551758,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_grammar-1-0-recipient-2",
+      "target": 3869
+    },
+    {
+      "address": [
+        10,
+        "ee8e44e79089aa05908df8524dc1a8867151312076cbbe3df4c02a530fd42d5f"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 1.0581350326538086,
+          "target_minus_eos": 1.0581350326538086,
+          "winner": 3869
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.6238231658935547,
+          "target_minus_eos": 1.6238231658935547,
+          "winner": 3869
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 1.0581350326538086,
+          "target_minus_eos": 1.0581350326538086,
+          "winner": 3869
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -0.4646482467651367,
+          "target_minus_eos": 0.25881099700927734,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_grammar-1-1-sender-2",
+      "target": 3869
+    },
+    {
+      "address": [
+        12,
+        "062c440d3e73c22695e6195680ff0adf07f6b7f3f1adf83f6676fbefc6b6e68f"
+      ],
+      "dyad": [
+        "R24",
+        "R26"
+      ],
+      "genuine_prior": true,
+      "metrics": {
+        "cross_native_mean": {
+          "category": "correct",
+          "target_margin": 0.3437061309814453,
+          "target_minus_eos": 0.3437061309814453,
+          "winner": 8465
+        },
+        "fixed_('R20', 'R22')": {
+          "category": "correct",
+          "target_margin": 1.0817317962646484,
+          "target_minus_eos": 1.1479015350341797,
+          "winner": 8465
+        },
+        "fixed_('R24', 'R26')": {
+          "category": "correct",
+          "target_margin": 0.3437061309814453,
+          "target_minus_eos": 0.3437061309814453,
+          "winner": 8465
+        },
+        "stock": {
+          "category": "B-intrusion",
+          "target_margin": -1.0127992630004883,
+          "target_minus_eos": 0.3508729934692383,
+          "winner": 22950
+        }
+      },
+      "source": "g12-A-A_grammar-1-1-recipient-2",
+      "target": 8465
+    }
+  ],
+  "scope": "detached exact endpoint re-score; no live owner, no held selection; fixed policies named by held dyad, same dyad as FIT/CAL for other cases; no EOS continuation claim",
+  "stock": {
+    "counts": {
+      "B-intrusion": 20,
+      "correct": 2
+    },
+    "median_target_margin": -0.6858506202697754,
+    "n": 22
+  }
+}
