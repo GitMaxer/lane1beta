@@ -59,10 +59,10 @@ def run(seed,assets,out,shape,position_extension=False,strict_extension=False,pr
      if name in ('cue_token_position_shadow','cue_token_position'):
       from native_position_vote_scope import PositionVoteScope
       position=PositionVoteScope(adapter,name=='cue_token_position')
-      with adapter.scope(),position.scope():values=ex.evaluate(chosen,max_tokens=3)
+      with adapter.scope(),position.scope():values=ex.evaluate(chosen,features_for=chosen if position_teaching else (),max_tokens=3)
       position_trace=position.rows
      else:
-      with adapter.scope():values=ex.evaluate(chosen,max_tokens=3)
+      with adapter.scope():values=ex.evaluate(chosen,features_for=chosen if position_teaching else (),max_tokens=3)
      require(pin(core)==trained_hash,'exact trained root after actual read arm')
      report['arms'][name]=dict(evaluations=values,correct=sum(r['correct']for r in values.values()),preconditions=adapter.preconditions,actual_retrieval=adapter.rows,actual_vote_trace=adapter.vote_rows,actual_mesh_recall_trace=adapter.mesh_rows,root_restored=True)
      if position_trace is not None:report['arms'][name]['position_trace']=position_trace

@@ -25,10 +25,18 @@ def run(core,bridge,ex,witnesses,report,save):
     if sum(gate.values())<2:return out
     cp=BridgeCheckpoint(core,bridge);root=cp.restore();out.update(status='in_progress',baseline={},arms={},root=root)
     report['post_position_teaching']=out;save()
-    def evaluate(ids,enabled):
-        a=SourceDHTReturn(core,bridge,witnesses,'bound',True,True);p=PositionVoteScope(a,enabled)
-        with a.scope(),p.scope():v=ex.evaluate(ids,max_tokens=3)
-        return dict(evaluations=v,position_trace=p.rows,retrieval=a.rows,votes=a.vote_rows,mesh=a.mesh_rows,preconditions=a.preconditions)
+    def evaluate(ids,enabled,omission=None):
+        a=SourceDHTReturn(core,bridge,witnesses,'bound',True,True);p=PositionVoteScope(a,enabled);rows=None
+        if omission is None:
+            with a.scope(),p.scope():v=ex.evaluate(ids,features_for=ids,max_tokens=3)
+        else:
+            from native_memory_omission import QualifiedMemoryOmission
+            o=QualifiedMemoryOmission(p,omission)
+            with a.scope(),p.scope(),o.scope():v=ex.evaluate(ids,features_for=ids,max_tokens=3)
+            rows=o.rows
+        result=dict(evaluations=v,position_trace=p.rows,retrieval=a.rows,votes=a.vote_rows,mesh=a.mesh_rows,preconditions=a.preconditions)
+        if rows is not None:result['omission_trace']=rows
+        return result
     try:
         for name,enabled in(('horizon',False),('position',True)):
             r=evaluate(extra,enabled);r['evaluations']={**original['cue_token_position'if enabled else 'cue_token_position_shadow']['evaluations'],**r['evaluations']}
@@ -49,8 +57,24 @@ def run(core,bridge,ex,witnesses,report,save):
                 ex.teacher={**old,**{s:{'response':'unknown'}for s in neg}};negative=evaluate(neg,True)
                 require(all(z['status']!='qualified_position_return'for z in negative['position_trace']),'negative no temporal position authority')
             finally:ex.teacher=old
-            require(pin(core)==trained and cp.restore()==root,'exact teacher owner/sidecar restore')
+            require(pin(core)==trained,'exact post negative physical owner')
+            if enabled:
+                def selected(m):return m['selected_train']+m['selected_held']
+                post=selected(results['position']['metrics']);pre=selected(out['baseline']['position']['metrics']);control=selected(out['arms']['horizon']['results']['position']['metrics'])
+                out['omission_diagnostic']=dict(status='not_admitted',strict_selected_post=post,strict_selected_pre=pre,strict_selected_control=control,held_panel=held+extra_held)
+                if post>pre or post>control:
+                    diag=out['omission_diagnostic'];diag.update(status='in_progress',post={})
+                    for mode in ('direct','all_votes'):
+                        diag['post'][mode]=evaluate(held+extra_held,True,mode)
+                        require(pin(core)==trained,'fixed post teacher owner after qualified omission');save()
+            require(cp.restore()==root,'exact teacher owner/sidecar restore')
             out['arms'][name]=dict(lessons=lessons,teacher_trace=teacher_trace,trained_root=trained,results=results,negative=negative,root_restored=True);save()
+        if out.get('omission_diagnostic',{}).get('status')=='in_progress':
+            diag=out['omission_diagnostic'];diag['pre']={}
+            for mode in ('direct','all_votes'):
+                diag['pre'][mode]=evaluate(held+extra_held,True,mode)
+                require(cp.restore()==root,'exact pre teacher owner after qualified omission');save()
+            diag['status']='complete';diag['root_restored']=True
         out['ticks_matched']=[z['ticks']for z in out['arms']['horizon']['lessons']]==[z['ticks']for z in out['arms']['position']['lessons']]
         out.update(status='complete',root_restored=True)
     finally:require(cp.restore()==root,'exact final original teacher fork root')
