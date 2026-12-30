@@ -71,9 +71,9 @@ class Trial:
         object.__setattr__(self, "branches", tuple(clean))
 
 
-def _validate(lab, facts, probes=()):
+def _validate(lab, facts, probes=(), *, discovery=()):
     groups, signals = map(set, lab._graph._law_sources)
-    for batch, paired in ((facts, False), (probes, True)):
+    for batch, paired in ((facts, False), (probes, True), (discovery, None)):
         if type(batch) is not tuple or len(batch) > MAX_TRIALS:
             raise ValueError("bounded trial tuples required")
         for t in batch:
@@ -81,7 +81,7 @@ def _validate(lab, facts, probes=()):
                 raise ValueError("duplicate or invalid source")
             if paired and not t.branches:
                 raise ValueError("paired probes require an intervention")
-            if not paired and t.branches:
+            if paired is False and t.branches:
                 raise ValueError("keep endpoint search blind to interventions")
             keys = {
                 _signature(x) for x in (t.before, t.after, *(v for _, v in t.branches))
@@ -177,6 +177,14 @@ class Verdict:
     path: Path = ()
     _lab: LawHierarchy | None = field(default=None, repr=False, compare=False)
     _coverage: _Coverage | None = field(default=None, repr=False, compare=False)
+
+    _evidence: tuple = field(default=(), repr=False, compare=False)
+
+    def contexts(self):
+        """Start an immutable revision history for a verified composition."""
+        from .law_evolution import ContextLaw
+
+        return ContextLaw.from_verdict(self)
 
     @property
     def execution_permitted(self):
@@ -355,4 +363,4 @@ def verify(lab, facts, probes):
     if len(active) != 1:
         return Verdict("ambiguous" if active else "refuted", trials)
     coverage = _Coverage.from_probes(lab, active[0], facts, probes)
-    return Verdict("verified", trials, active[0], lab, coverage)
+    return Verdict("verified", trials, active[0], lab, coverage, (facts, probes))

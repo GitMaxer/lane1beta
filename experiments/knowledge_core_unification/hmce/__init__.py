@@ -6,6 +6,7 @@ from .discovery import Dictionary, Membership, Space, Trace
 from .evolution import EvolvingGraph, RevisionTrial
 from .geometry import Classifier, Code, Match
 from .interventions import Change, Search, Trial, Verdict
+from .law_evolution import Boundary, ContextLaw, LawUpdate, Variant
 from .laws import LawHierarchy, LawSpace, Level, Program
 from .memory import HMCE, Route
 from .operators import Link, Operator, Prediction, SpaceGraph
@@ -22,14 +23,17 @@ __all__ = [
     "LABELS",
     "AlignedTransfer",
     "AtlasRouter",
+    "Boundary",
     "Change",
     "Classifier",
     "Code",
     "Concept",
+    "ContextLaw",
     "Dictionary",
     "EvolvingGraph",
     "LawHierarchy",
     "LawSpace",
+    "LawUpdate",
     "Level",
     "Link",
     "Match",
@@ -50,5 +54,6 @@ __all__ = [
     "Trace",
     "Transfer",
     "Trial",
+    "Variant",
     "Verdict",
 ]

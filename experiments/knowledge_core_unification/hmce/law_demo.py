@@ -11,13 +11,12 @@ from . import HMCE, Profile
 from .law_probe import AB, CD, _world
 
 
-def demo():
+def _stream(world):
     from ..global_merge.smoke import SHARED
 
     sys.path.extend(map(str, SHARED))
     from knowledge_core import Evidence, KnowledgeCore
 
-    world = _world(7507)
     core = KnowledgeCore(roles=("frame", "signal"))
     for i, role in enumerate(core.roles):
         core.add_anchor(role, np.eye(64)[i])
@@ -51,16 +50,26 @@ def demo():
     stream.extend(batches[0])
     stream.extend(batches[1], calibration=True)
     stream.extend(batches[2], selection=True)
+
+    def revoke():
+        event = batches[2][0][0]
+        group = event.split("/")[0]
+        core.observe(Evidence("law", "undo", event, "a", group + "a", 0, "retract"))
+
+    return stream, revoke
+
+
+def demo():
+    world = _world(7507)
+    stream, revoke = _stream(world)
     lab = stream.law_space(4)
     facts, probes, held = world.challenge(7517, AB + CD)
     verdict = lab.verify(facts, probes)
     before = verdict.predict(held[0].before)
-    event = batches[2][0][0]
-    group = event.split("/")[0]
-    core.observe(Evidence("law", "undo", event, "a", group + "a", 0, "retract"))
+    revoke()
     after = verdict.predict(held[0].before)
     return {
-        "traces": sum(map(len, batches)),
+        "traces": sum(map(len, world.batches)),
         "laws": len(lab.atoms),
         "verdict": verdict.status,
         "before": before.status,
