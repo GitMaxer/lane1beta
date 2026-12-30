@@ -407,5 +407,41 @@ class InteractionTests(unittest.TestCase):
         self.assertEqual(f.facets[0][1:3], ("conflict", None))
 
 
+class StorageTests(unittest.TestCase):
+    def test_lossless_cold_replay_and_length(self):
+        b = new_body(codec="guarded")
+        dup = duplicate(b)
+        duplicate(b, "later", context="night")
+        b.revoke(dup[0].receipt)
+        blob = b.snapshot()
+        self.assertEqual(KnowledgeBody.restore(blob).dumps(), b.dumps())
+        for bad in (
+            blob + b"X",
+            blob[:-2],
+            blob[:12] + b"new" + blob[15:],
+            b"",
+            b"bad",
+        ):
+            with self.assertRaises(ValueError):
+                KnowledgeBody.restore(bad)
+
+    def test_mixed_precision_offsets_and_tie_protection(self):
+        rotation = np.eye(3)[[1, 2, 0]] / 3
+        reflection = np.eye(3)[[0, 2, 1]] / 3
+        rare = np.diag([1.0 - 1.5e-6, 0.0, 0.0])
+        rare[1, 2] = 1.5e-6
+        tied = np.array([[4, 4, 0], [4, 2, 2], [0, 2, 6]]) / 24.0
+        rows = {0: rare, 1: rotation, 5: reflection, 34: tied, 63: rotation}
+        chart = pack({i: (2, j) for i, j in rows.items()}, "guarded")
+        self.assertTrue(chart.full & 1)
+        self.assertFalse(chart.wide & (1 << 1))
+        self.assertTrue(chart.wide & (1 << 5))
+        for i, j in rows.items():
+            decoded = chart.row(i)[2]
+            np.testing.assert_allclose(decoded, j, atol=2e-4)
+        scores = np.array(chart.predict(((34, vertex(0)),))[0][1])
+        self.assertLessEqual(abs(scores[0] - scores[1]), 1e-5)
+
+
 if __name__ == "__main__":
     unittest.main()

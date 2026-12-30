@@ -92,7 +92,7 @@ class Chart:
 
     @property
     def width(self):
-        if self.codec == "adaptive":
+        if self.codec in ("adaptive", "guarded"):
             return 256 + 4 * self.wide.bit_count()
         return 64 * FORMATS[self.codec][0]
 
@@ -102,13 +102,27 @@ class Chart:
 
     @property
     def wide(self):
-        if self.codec == "adaptive":
+        if self.codec in ("adaptive", "guarded"):
             return int.from_bytes(self.payload[8:16], "little")
+        return 0
+
+    @property
+    def full(self):
+        if self.codec == "guarded":
+            return int.from_bytes(self.payload[16:24], "little")
         return 0
 
     def _offset(self, index):
         older = (1 << index) - 1
         count = (self.mask & older).bit_count()
+        if self.codec == "guarded":
+            # 3 bytes support and 8, 16 or 32 bytes of coordinates.
+            return (
+                24
+                + 11 * count
+                + 8 * (self.wide & older).bit_count()
+                + 16 * (self.full & older).bit_count()
+            )
         if self.codec == "adaptive":
             return 16 + 19 * count + 16 * (self.wide & older).bit_count()
         n, dtype = FORMATS[self.codec]
@@ -116,9 +130,10 @@ class Chart:
 
     def __post_init__(self):
         require(
-            (self.codec in FORMATS or self.codec == "adaptive")
+            (self.codec in FORMATS or self.codec in ("adaptive", "guarded"))
             and type(self.payload) is bytes
             and not (self.wide & ~self.mask)
+            and not (self.full & ~self.wide)
             and len(self.payload) == self._offset(64),
             "bad chart length",
         )
@@ -131,9 +146,11 @@ class Chart:
         pos = self._offset(i)
         groups, seen = struct.unpack_from("<HB", self.payload, pos)
         codec = self.codec
-        if codec == "adaptive":
+        if codec in ("adaptive", "guarded"):
             codec = "joint512" if self.wide & bit else "turn256"
         n, dtype = FORMATS[codec]
+        if self.codec == "guarded" and not self.full & bit:
+            dtype = "<f2"
         data = np.frombuffer(self.payload, dtype, n, pos + 3)
         return groups, seen, reconstruct(data, codec)
 
@@ -182,10 +199,31 @@ def _compact_enough(j):
     return True
 
 
+def _eligible_half(j, local):
+    """Check approximation and the winning vertex set on each supported row
+    and column. Arbitrarily close off-vertex mixture ties remain possible.
+    """
+    alt = reconstruct(project(j, local).astype("<f2"), local)
+    if np.max(np.abs(j - alt)) > 2e-4:
+        return False
+    for true, approx in ((j, alt), (j.T, alt.T)):
+        for t, a in zip(true, approx, strict=True):
+            if t.sum() == 0:
+                continue
+            if min(t.sum(), a.sum()) < 2e-3:
+                return False
+            t, a = t / t.sum(), a / a.sum()
+            if np.max(np.abs(t - a)) > 5e-4 or not np.array_equal(
+                t.max() - t <= 1e-5, a.max() - a <= 1e-5
+            ):
+                return False
+    return True
+
+
 def pack(tables, codec):
     """Pack only supported facets. Missing remains distinct from true centroid."""
-    require(codec in FORMATS or codec == "adaptive", "unknown codec")
-    mask = wide = 0
+    require(codec in FORMATS or codec in ("adaptive", "guarded"), "unknown codec")
+    mask = wide = full = 0
     data = bytearray()
     for i, (support, j) in sorted(tables.items()):
         require(
@@ -201,13 +239,26 @@ def pack(tables, codec):
             local = "turn256" if _compact_enough(j) else "joint512"
             if local == "joint512":
                 wide |= 1 << i
+        if codec == "guarded":
+            if _eligible_half(j, "turn256"):
+                local = "turn256"
+            else:
+                local = "joint512"
+                wide |= 1 << i
+                if not _eligible_half(j, "joint512"):
+                    full |= 1 << i
         v = project(j, local)
         seen = sum(1 << k for k, z in enumerate(np.r_[j.sum(1), j.sum(0)]) if z > 0)
         data.extend(struct.pack("<HB", support, seen))
-        data.extend(v.astype(FORMATS[local][1]).tobytes())
+        dtype = (
+            "<f2" if codec == "guarded" and not full & (1 << i) else FORMATS[local][1]
+        )
+        data.extend(v.astype(dtype).tobytes())
     header = mask.to_bytes(8, "little")
-    if codec == "adaptive":
+    if codec in ("adaptive", "guarded"):
         header += wide.to_bytes(8, "little")
+    if codec == "guarded":
+        header += full.to_bytes(8, "little")
     return Chart(codec, header + data)
 
 

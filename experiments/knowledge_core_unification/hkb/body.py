@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import zlib
 from collections import OrderedDict, defaultdict
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
@@ -158,7 +159,7 @@ class KnowledgeBody:
         cache_bytes=262144,
     ):
         require(
-            (codec in FORMATS or codec == "adaptive")
+            (codec in FORMATS or codec in ("adaptive", "guarded"))
             and type(min_groups) is int
             and 2 <= min_groups <= 64,
             "codec or support threshold",
@@ -706,6 +707,36 @@ class KnowledgeBody:
                 body.revoke(tuple(data))
         require(body.dumps() == raw, "noncanonical journal")
         return body
+
+    def snapshot(self):
+        """Lossless cold journal with corruption check. No authentication claim."""
+        raw = self.dumps()
+        require(len(raw) <= 16 << 20, "journal too large")
+        return b"HKB1" + sha256(raw).digest() + zlib.compress(raw, 6)
+
+    @classmethod
+    def restore(cls, blob):
+        limit = 16 << 20
+        require(
+            type(blob) is bytes
+            and 36 < len(blob) <= limit + 65536
+            and blob[:4] == b"HKB1",
+            "invalid snapshot",
+        )
+        stream = zlib.decompressobj()
+        try:
+            raw = stream.decompress(blob[36:], limit + 1)
+        except zlib.error as exc:
+            raise ValueError("invalid deflate payload") from exc
+        require(
+            stream.eof
+            and not stream.unused_data
+            and not stream.unconsumed_tail
+            and len(raw) <= limit
+            and sha256(raw).digest() == blob[4:36],
+            "damaged snapshot",
+        )
+        return cls.loads(raw)
 
     def allocation(self):
         return dict(
