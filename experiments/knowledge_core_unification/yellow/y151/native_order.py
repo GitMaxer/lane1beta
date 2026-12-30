@@ -27,11 +27,12 @@ from projector_guard import sha
 from global_select import optimize
 from order import schedule
 from comparison_digest import owner_comparison
-SEEDS=(3809,)
+SEEDS=(3803,3809)
 ARMS=("historical_sorted","optimal_replaced")
 def req(v,m):
     if not v:raise RuntimeError(m)
 def run(a,emit):
+    req(a.seed==3809 or a.arm=="historical_sorted","new seed preregistered order-only")
     req(all(hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()==h for m,h in (prep.PINS|orig.PINS|rq.PINS|rw.PINS|ol.PINS).items()),"exact native helpers")
     torch,Flat,Pair,GenerationCase,score_raw,nr,observe=orig.ar.source(a.repo,a.assets)
     from ziwago.organism_core import ZiwagoOrganism

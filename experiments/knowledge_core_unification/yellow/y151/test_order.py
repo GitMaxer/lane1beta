@@ -7,4 +7,5 @@ class TestOrder(unittest.TestCase):
   self.assertEqual(schedule(old,new,"historical_sorted"),[s for i in range(6)for s in (f"train-0-{i}",f"train-1-{i}")])
   self.assertEqual(schedule(old,new,"optimal_replaced"),new)
   with self.assertRaises(ValueError):schedule(old,old,"optimal_replaced")
+  self.assertEqual(schedule(old,old,"historical_sorted"),[s for i in range(6)for s in (f"train-0-{i}",f"train-1-{i}")])
 if __name__=="__main__":unittest.main()
