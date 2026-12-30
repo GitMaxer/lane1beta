@@ -13,6 +13,8 @@ from ..microfield.geometry import Microfield
 
 QUERY = "hkb.query.v1"
 EVENT = "hkb.event.v1"
+SPATIAL_QUERY = "hkb.query.v2"
+SPATIAL_EVENT = "hkb.event.v2"
 READ = "hkb.read.v1"
 MAX_BYTES = 65536
 MAX_SAFE_INT = (1 << 53) - 1
@@ -90,6 +92,15 @@ def field(obj):
     return tuple(result)
 
 
+def level_field(obj, micro):
+    """Ordinal HMCE levels are distinct from unsigned salience and probability."""
+    require(type(obj) is dict and obj.keys() == {LABELS[i] for i, _ in micro},
+            "levels must match the known microzones")
+    levels = tuple((i, integer(obj[LABELS[i]])) for i, _ in micro)
+    require(all(v < 64 for _, v in levels), "level outside 0..63")
+    return levels
+
+
 def as_micro(pairs):
     return Microfield.from_weights({LABELS[i]: w for i, w in pairs})
 
@@ -127,16 +138,20 @@ class Query:
     micro: tuple
     uncertain: bool
     orientations: tuple
+    levels: tuple | None = None
 
     @classmethod
     def parse(cls, raw):
         o = decode(raw)
+        require(type(o) is dict, "query object")
+        spatial = o.get("version") == SPATIAL_QUERY
         keys(
             o,
-            "version scope context time provenance cue64 micro uncertain orientations",
+            "version scope context time provenance cue64 micro uncertain orientations"
+            + (" levels" if spatial else ""),
         )
         require(
-            o["version"] == QUERY and type(o["uncertain"]) is bool,
+            o["version"] in (QUERY, SPATIAL_QUERY) and type(o["uncertain"]) is bool,
             "query version/uncertainty",
         )
         v, rows = o["cue64"], o["orientations"]
@@ -145,21 +160,25 @@ class Query:
         require(max(map(abs, v)) <= 1, "cue outside [-1,1]")
         require(type(rows) is list and 1 <= len(rows) <= 2, "one or two orientations")
         paths = tuple(map(Orientation.parse, rows))
+        micro = field(o["micro"])
         return cls(
             name(o["scope"]),
             name(o["context"]),
             integer(o["time"]),
             name(o["provenance"]),
             v,
-            field(o["micro"]),
+            micro,
             o["uncertain"],
             paths,
+            level_field(o["levels"], micro) if spatial else None,
         )
 
     def wire(self):
         return encode(
             {
-                "version": QUERY,
+                "version": QUERY if self.levels is None else SPATIAL_QUERY,
+                **({} if self.levels is None else
+                   {"levels": {LABELS[i]: v for i, v in self.levels}}),
                 "scope": self.scope,
                 "context": self.context,
                 "time": self.time,
@@ -214,6 +233,9 @@ class Observation:
     after: tuple
     present: bool
     intervals: tuple
+    before_levels: tuple | None = None
+    after_levels: tuple | None = None
+    partition: str | None = None
 
     @property
     def chart_key(self):
@@ -222,16 +244,20 @@ class Observation:
     @classmethod
     def parse(cls, raw, parameters):
         o = decode(raw)
+        require(type(o) is dict, "event object")
+        spatial = o.get("version") == SPATIAL_EVENT
         keys(
             o,
             "version origin source revision group event scope context time predicate "
-            "left right before after present intervals",
+            "left right before after present intervals"
+            + (" before_levels after_levels partition" if spatial else ""),
         )
         require(
-            o["version"] == EVENT and o["origin"] == "external",
+            o["version"] in (EVENT, SPATIAL_EVENT) and o["origin"] == "external",
             "external witness required",
         )
         require(type(o["present"]) is bool, "explicit polarity")
+        require(not spatial or o["partition"] in ("fit", "validate"), "bad partition")
         measures = o["intervals"]
         require(type(measures) is dict and len(measures) <= 16, "bounded intervals")
         intervals = []
@@ -268,4 +294,7 @@ class Observation:
             after,
             o["present"],
             tuple(intervals),
+            level_field(o["before_levels"], before) if spatial else None,
+            level_field(o["after_levels"], after) if spatial else None,
+            o.get("partition"),
         )

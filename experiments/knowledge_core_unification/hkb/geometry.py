@@ -222,6 +222,10 @@ def _eligible_half(j, local):
 
 def pack(tables, codec):
     """Pack only supported facets. Missing remains distinct from true centroid."""
+    if codec == "certified":
+        from .certificate import CertifiedChart
+
+        return CertifiedChart.build(pack(tables, "joint512"), pack(tables, "guarded"))
     require(codec in FORMATS or codec in ("adaptive", "guarded"), "unknown codec")
     mask = wide = full = 0
     data = bytearray()

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import zlib
-from collections import OrderedDict, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 from types import MappingProxyType
@@ -39,6 +39,8 @@ from .contract import (
     require,
 )
 from .geometry import FORMATS, fit
+from .lattice import Field
+from .spatial import SpatialRead, compile_chart
 
 _CONTEXT = ("scope", "context", "time")
 _SCHEMA = "hkb.journal.v1"
@@ -159,7 +161,7 @@ class KnowledgeBody:
         cache_bytes=262144,
     ):
         require(
-            (codec in FORMATS or codec in ("adaptive", "guarded"))
+            (codec in FORMATS or codec in ("adaptive", "guarded", "certified"))
             and type(min_groups) is int
             and 2 <= min_groups <= 64,
             "codec or support threshold",
@@ -294,8 +296,9 @@ class KnowledgeBody:
 
     def _invalidate(self, charts):
         for key in charts:
-            if key in self._cache:
-                self._used -= self._size(*self._cache.pop(key))
+            for slot in (key, (*key, False), (*key, True)):
+                if slot in self._cache:
+                    self._used -= self._size(*self._cache.pop(slot))
         return tuple(sorted(charts))
 
     def write(self, packet, *, expected_prior=None):
@@ -303,6 +306,8 @@ class KnowledgeBody:
         raw = encode(decode(packet))
         source = self._source(row, raw)
         previous = self._active.get(row.source)
+        if previous:
+            require(previous[1].partition == row.partition, "source changed partition")
         changes = {row.chart_key} | self._dependents(row)
         if previous:
             changes.update(self._dependents(previous[1]))
@@ -528,16 +533,19 @@ class KnowledgeBody:
 
     @staticmethod
     def _size(chart, sources):
-        return len(chart.payload) + len(encode(sources))
+        metadata = len(encode(chart.skipped)) if hasattr(chart, "skipped") else 0
+        return len(chart.payload) + len(encode(sources)) + metadata
 
-    def _fit(self, key):
-        if key in self._cache:
-            self._cache.move_to_end(key)
-            return self._cache[key], "fast"
+    def _fit(self, key, *, spatial_reverse=None):
+        slot = key if spatial_reverse is None else (*key, spatial_reverse)
+        if slot in self._cache:
+            self._cache.move_to_end(slot)
+            return self._cache[slot], "fast"
         members = self._members.get(key, ())
         if len(members) > self._deep:
             return None, "deep"
         training, used, views = [], [], {}
+        occurrences = defaultdict(list)
         inspected = 0
         for sid in sorted(members):
             pin, r = self._active[sid]
@@ -552,18 +560,84 @@ class KnowledgeBody:
                 ev.status == "observed"
                 and len(ev.variants[0].groups) >= self._minimum
                 and self._atlas.current(self._owner, pin)
-                and dict(r.before).keys() & dict(r.after).keys()
             ):
-                training.append((pin.group, r.event, r.before, r.after))
+                if spatial_reverse is not None:
+                    if r.before_levels is None:
+                        continue
+                    occurrences[eid].append(r)
+                elif dict(r.before).keys() & dict(r.after).keys():
+                    training.append((pin.group, r.event, r.before, r.after))
+                else:
+                    continue
                 used.append(sid)
-        pair = fit(training, self.codec, self._minimum), tuple(used)
+        if spatial_reverse is None:
+            chart = fit(training, self.codec, self._minimum)
+        else:
+            chart = compile_chart(
+                (occurrences[eid] for eid in sorted(occurrences)),
+                self._minimum,
+                reverse=spatial_reverse,
+            )
+            if chart is None:
+                return None, "deep"
+        pair = chart, tuple(used)
         cost = self._size(*pair)
         if members and cost <= self._budget:
             while self._used + cost > self._budget:
                 self._used -= self._size(*self._cache.popitem(last=False)[1])
-            self._cache[key] = pair
+            self._cache[slot] = pair
             self._used += cost
         return pair, "deep"
+
+    def spatial(self, packet, *, compact=False):
+        """Compile on demand. No admission of predicted features as observations."""
+        q = Query.parse(packet)
+        source = Field.from_query(q)
+        cue = Field.unpack(source.pack()) if compact else source
+        evidence = self.read(packet)
+        start = SpatialRead(evidence.status, evidence.query_sha, cue, evidence)
+        if len(q.orientations) != 1:
+            return replace(start, status="uncertain")
+        if evidence.status not in ("unknown", "observed"):
+            return start
+        o = q.orientations[0]
+        reverse = o.from_role == self.roles[o.predicate][1]
+        levels = defaultdict(lambda: defaultdict(set))
+        for sid, *_ in evidence.pins:
+            _, row = self._active[sid]
+            for i, v in (row.before_levels if reverse else row.after_levels) or ():
+                levels[i][v].add(row.group)
+        observed = []
+        for i, claims in sorted(levels.items()):
+            v, groups = next(iter(claims.items()))
+            status = ("conflict" if len(claims) > 1 else
+                      "insufficient_evidence" if len(groups) < self._minimum else "observed")
+            observed.append((LABELS[i], status, v if status == "observed" else None))
+        start = replace(start, observed_levels=tuple(observed))
+        key = (q.scope, q.context, q.time, o.predicate)
+        pair, route = self._fit(key, spatial_reverse=reverse)
+        if pair is None:
+            return replace(start, status="budget_exhausted", route=route)
+        chart, sources = pair
+        rows, skipped = chart.predict(cue)
+        if compact and cue != source and rows:
+            # This API still owns the original query. Do not invent a winner
+            # when lattice rounding crosses a soft decision boundary.
+            full = {row.facet: row.candidates for row in chart.predict(source)[0]}
+            safe = tuple(row for row in rows if full.get(row.facet) == row.candidates)
+            if len(safe) != len(rows):
+                reasons = Counter(dict(skipped))
+                reasons["lattice_boundary"] += len(rows) - len(safe)
+                skipped = tuple(sorted(reasons.items()))
+                rows = safe
+        return replace(start, status="inferred" if rows else "unknown",
+                       predictions=rows, skipped=skipped, route=route,
+                       pins=tuple(_receipt(self._active[s][0]) for s in sources))
+
+    def spatial_current(self, packet, prior, *, compact=False):
+        return (type(prior) is SpatialRead and prior.status == "inferred"
+                and replace(prior, route="deep") ==
+                replace(self.spatial(packet, compact=compact), route="deep"))
 
     def predict(self, packet):
         """Contextual transfer to a held identity. No answer lookup or factual write."""
