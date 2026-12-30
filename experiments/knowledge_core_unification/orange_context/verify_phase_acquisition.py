@@ -57,7 +57,10 @@ def check(x,baseline=None):
    for v in stripped.values():
     for q in v['rows']:q.pop('feature',None)
    need(stripped==last,'B fork initial actual A response changed')
-   if set(r['B_arms'])=={'transaction_waterfill'}:
+   if set(r['B_arms'])=={'backoff_waterfill'}:
+    from verify_adaptive_behavior_transaction import verify_backoff
+    out[mode]['B_backoff']=verify_backoff(r,verify_feature)
+   elif set(r['B_arms'])=={'transaction_waterfill'}:
     from verify_behavior_transaction import verify_transaction
     out[mode]['B_transaction']=verify_transaction(r,verify_feature)
    elif set(r['B_arms'])=={'balanced_guarded'}:
