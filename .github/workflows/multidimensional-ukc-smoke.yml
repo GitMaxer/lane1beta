@@ -36,6 +36,8 @@ jobs:
       - run: python experiments/knowledge_core_unification/global_merge/smoke.py --group pure --out ukc-pure.json
       - name: Wave14 detached unified core qualification
         run: python experiments/knowledge_core_unification/global_merge/wave14_smoke.py
+      - name: Wave15 recurrent experience and operator qualification
+        run: python experiments/knowledge_core_unification/global_merge/wave15_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
