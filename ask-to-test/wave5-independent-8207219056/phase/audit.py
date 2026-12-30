@@ -14,7 +14,7 @@ def read(path):
    except json.JSONDecodeError:break
 def audit(path):
  arms=defaultdict(lambda:dict(live=[],wr=[],panels=[],training=[],writes=[],traces=[],credits=[],teacher=[]))
- baseline={};start=anchor=terminal=None
+ baseline={};a_training=defaultdict(list);start=anchor=terminal=None
  for r in read(path):
   stage=r['stage'];arm=r.get('credit_arm')
   if stage=='start':start=r
@@ -32,15 +32,50 @@ def audit(path):
    case=next(z for z in start['cases']if z['key']==r['key'])
    if want is not None:req(r['exact']==(before['decision_ids']==want and before['learned_eos'] and before['eventless_decisions']==0 and before['observed_output'].strip()==case['response']),'full exact learned EOS')
    if r['tag']=='negative':req(not any(x['stage']=='scoped_selected_row'and x['authority']for x in r['scoped']),'negative authority')
-   q=dict(key=r['key'],split=r['split'],tag=r['tag'],exact=r['exact'],first_eventful=r['ranks'][0]['eventful'],first=r['ranks'][0]['winner'],expected=want,learned_eos=before['learned_eos'],clock_ticks=before['physical_ticks'],owner=r['owner_after'])
+   q=dict(key=r['key'],split=r['split'],tag=r['tag'],exact=r['exact'],first_eventful=r['ranks'][0]['eventful'],first=r['ranks'][0].get('winner'),expected=want,learned_eos=before['learned_eos'],clock_ticks=before['physical_ticks'],owner=r['owner_after'])
    if arm:arms[arm]['panels'].append(q)
    else:baseline.setdefault(r['tag'],[]).append(q)
+  elif not arm and stage in ('writer','training','scoped_ca3_write','scoped_native_trace','native_pair_credit'):
+   a_training[stage].append(r)
   elif arm:
    group={'live_W':'live','writer':'wr','training':'training','scoped_ca3_write':'writes','scoped_native_trace':'traces','native_pair_credit':'credits','teacher_prefix':'teacher'}.get(stage)
    if group:arms[arm][group].append(r)
    elif stage in ('calibration_end','dose_terminal','arm_terminal','actual_terminal_W_delta'):arms[arm][stage]=r
  req(start and start['seed']==3677 and start['shared_credit_source']=='222ecf8da2bfefef2aa0f13bc231c1d1cec9347c','fixed seed/shared source')
- out=dict(seed=start['seed'],terminal=terminal,baseline={k:dict(n=len(v),exact=sum(x['exact'] is True for x in v),physical_ticks=sum(x['clock_ticks']for x in v))for k,v in baseline.items()},arms={})
+ # Independent source contract: every literal and requested role must map
+ # exactly to original source declaration, never an externally chosen target ID.
+ cases={c['key']:c for c in start['cases']}
+ decl={d['source_id']:d for d in start['source_declaration']}
+ req(len(cases)==len(decl)==51 and set(cases)==set(decl) and len({tuple(c['prompt_ids'])for c in cases.values()})==51,'complete unique actual source inventory')
+ roster={'Kevin':('rose',7939,8278),'Brian':('lime',8403,28738),'Edward':('ruby',10443,43506),'Steven':('gray',8239,12768)}
+ for k,c in cases.items():
+  d=decl[k];raw=c['prompt'].encode()
+  req(d['prompt']==c['prompt'] and d['split']==c['split'] and d['requested_role']==c['source_role'] and hashlib.sha256(raw).hexdigest()==d['raw_sha256'],'exact literal source declaration provenance')
+  for o in d['occurrences']:req(raw[o['start']:o['end']].decode()==o['literal'],'actual literal span')
+  if c['split']!='negative':
+   selected=[o['literal']for o in d['occurrences']if o['role']==d['requested_role']]
+   req(len(selected)==1 and selected[0]in roster and d['status']=='witnessed','unique witnessed role source')
+   color,person_id,color_id=roster[selected[0]]
+   if k.startswith('B-'):
+    req(c['response']==color and c['response_ids']==[color_id]and color not in c['prompt'].lower()and color_id not in c['prompt_ids'],'B badge is not encoded in input')
+   else:req(c['response']==selected[0]and c['response_ids']==[person_id],'A exact literal role identity')
+ if anchor and 'sidecar_records'in anchor:
+  rec=anchor['sidecar_records'];req(hashlib.sha256(json.dumps(rec,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()==anchor['sidecar_sha'],'exact complete sidecar receipt digest')
+  for r in rec:
+   c=cases[r['source_id']];raw=c['prompt'].encode();q=bytes.fromhex(r['q_bytes'])
+   req(c['split']=='train'and r['current'] and c['source_role']==r['role'] and hashlib.sha256(raw).hexdigest()==r['raw_sha']and raw[r['start']:r['end']].decode()==r['identity']and hashlib.sha256(q).hexdigest()==r['q_sha']and np.frombuffer(q,dtype='<f4').shape==(64,)and np.isfinite(np.frombuffer(q,dtype='<f4')).all(),'actual scoped train-only sidecar source')
+ out=dict(seed=start['seed'],source_provenance='51 unique exact prompt/declaration/span pairs checked',terminal=terminal,baseline={k:dict(n=len(v),exact=sum(x['exact'] is True for x in v),first_eventful=sum(x['first_eventful']for x in v),first_correct=sum(x['expected'] is not None and x['first']==x['expected'][0]for x in v),learned_eos=sum(x['learned_eos']for x in v),physical_ticks=sum(x['clock_ticks']for x in v),by_split={s:dict(n=sum(x['split']==s for x in v),exact=sum(x['split']==s and x['exact'] is True for x in v))for s in ('train','heldout')},cases=v)for k,v in baseline.items()},arms={})
+ if a_training:
+  ar={k:len(v)for k,v in a_training.items()}
+  ar['physical_ticks']=sum(x['physical_ticks']for x in a_training['training'])
+  ar['actual_W_path']=math.fsum(x['receipt']['w_applied']for x in a_training['writer'])
+  ar['scored']=sum(x['receipt']['scored']for x in a_training['writer'])
+  wr=[x['receipt']for x in a_training['writer']]
+  req(all(not w['scored'] and w['w_applied']==0 and w['w_before']==w['w_after'] or w['scored'] for w in wr),'A eventless exact no W mutation')
+  req(all(x['w_after']==y['w_before']for x,y in zip(wr,wr[1:])),'A chronological represented W lineage')
+  for w,t,c in zip(a_training['scoped_ca3_write'],a_training['scoped_native_trace'],a_training['native_pair_credit']):
+   req(w['row']==t['row']and w['source']==t['source']and cases[w['source']]['split']=='train' and t['actual_training_target_ids']==cases[w['source']]['response_ids']+[50256]and [z['target_token_id']for z in c['actual']]==t['actual_training_target_ids'],'A source verified native teacher write')
+  out['A_training']=ar
  if not anchor:return out
  req(len(baseline['post-A'])==24 and all(x['exact']for x in baseline['post-A'])and len(baseline['pre-A-same-mode'])==24 and not all(x['exact']for x in baseline['pre-A-same-mode']),'strict acquired A24, not pre-acquired')
  cases={c['key']:c for c in start['cases']}
@@ -59,10 +94,13 @@ def audit(path):
   for w,t,c in zip(a['writes'],a['traces'],a['credits']):
    req(w['row']==t['row']and w['source']==t['source']and t['actual_training_target_ids']==cases[w['source']]['response_ids']+[50256]and [z['target_token_id']for z in c['actual']]==t['actual_training_target_ids'],'source verified native teacher write')
   applied=defaultdict(list);counts=defaultdict(Counter)
-  for i,(l,w) in enumerate(zip(live,wr)):
+  for i,(l,record) in enumerate(zip(live,wr)):
+   w=record['receipt']
    d=l['applied_native_norm'];r=l['role']
    req(key(l)==key(reference[i]) and l['lesson_id']==w['lesson_id']and l['position']==w['position'] and l['target']==w['target'] and l['scored']==w['scored'] and l['w_before']==w['w_before']and l['w_after']==w['w_after']and abs(d-w['w_applied'])<=1e-6,'actual writer receipt matched')
+   if i: req(l['w_before']==live[i-1]['w_after'],'consecutive represented W write lineage')
    if not l['scored']:req(d==0 and l['w_before']==l['w_after'],'eventless no update')
+   else: req(l['update_read_norm']<=l['read_norm']*(1+1e-6)and 1<=l['compensation']<=1.5 and l['old_reference_margin_after']>=-2e-5 and l['static_train_reference_count']==32 and l['full_vocabulary']==50257 and not l['heldout_fit'],'bounded actual norm and train-only old full-vocab reserve')
    if arm!='slack_compensated':
     req(math.fsum(applied[r])+d<=target[r]+2e-5,'rounded actual ceiling')
     req(abs(l['dose']['actual_prefix']-(math.fsum(applied[r])+d))<1e-10,'independent chronological actual dose')

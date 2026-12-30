@@ -16,11 +16,11 @@ import facet_transport as ct
 from acquired_position_runner import available
 SEED=3677
 NAMES=('Kevin','Brian','Edward','Steven')
-NAME_IDS=(23865,24761,43982,28292)
+NAME_IDS=(7939,8403,10443,8239)
 MODES=('off',)
 ARMS=('slack_compensated','slack_capped','phase_capped','sham_capped')
 COLORS=('rose','lime','ruby','gray')
-COLOR_IDS=(13698,27299,49137,44605)
+COLOR_IDS=(8278,28738,43506,12768)
 def req(v,m):
  if not v:raise RuntimeError(m)
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
