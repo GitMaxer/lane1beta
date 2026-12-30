@@ -1,0 +1,523 @@
+{
+  "detached_scale": [
+    {
+      "arms": {
+        "h1_collision": {
+          "build_ns": 2979881,
+          "pack_ns": 179206,
+          "restore_ns": 4834528,
+          "warm_ns_per_query_median": 5536.7109375
+        },
+        "h256": {
+          "build_ns": 5278718,
+          "pack_ns": 167530,
+          "restore_ns": 7107307,
+          "warm_ns_per_query_median": 19819.7421875
+        },
+        "h64": {
+          "build_ns": 5028706,
+          "pack_ns": 150183,
+          "restore_ns": 6699210,
+          "warm_ns_per_query_median": 20674.72265625
+        },
+        "h8_collision": {
+          "build_ns": 5180682,
+          "pack_ns": 180528,
+          "restore_ns": 7165833,
+          "warm_ns_per_query_median": 21319.9765625
+        },
+        "hash": {
+          "build_ns": 2487599,
+          "pack_ns": 278764,
+          "restore_ns": 4203049,
+          "warm_ns_per_query_median": 2626.48046875
+        },
+        "hybrid": {
+          "build_ns": 2617322,
+          "pack_ns": 131335,
+          "restore_ns": 4103111,
+          "warm_ns_per_query_median": 2743.1796875
+        },
+        "sparse": {
+          "build_ns": 2346278,
+          "pack_ns": 182181,
+          "restore_ns": 4403637,
+          "warm_ns_per_query_median": 4661.5
+        }
+      },
+      "n_middle": 64
+    },
+    {
+      "arms": {
+        "h1_collision": {
+          "build_ns": 8238859,
+          "pack_ns": 316000,
+          "restore_ns": 12512673,
+          "warm_ns_per_query_median": 8573.765625
+        },
+        "h256": {
+          "build_ns": 20421191,
+          "pack_ns": 688063,
+          "restore_ns": 31428276,
+          "warm_ns_per_query_median": 73542.0703125
+        },
+        "h64": {
+          "build_ns": 21813551,
+          "pack_ns": 609306,
+          "restore_ns": 28334836,
+          "warm_ns_per_query_median": 76095.44140625
+        },
+        "h8_collision": {
+          "build_ns": 19474352,
+          "pack_ns": 476398,
+          "restore_ns": 20398237,
+          "warm_ns_per_query_median": 58189.7109375
+        },
+        "hash": {
+          "build_ns": 11200422,
+          "pack_ns": 805688,
+          "restore_ns": 18787081,
+          "warm_ns_per_query_median": 3553.640625
+        },
+        "hybrid": {
+          "build_ns": 11346299,
+          "pack_ns": 424071,
+          "restore_ns": 18773072,
+          "warm_ns_per_query_median": 3930.1796875
+        },
+        "sparse": {
+          "build_ns": 9670297,
+          "pack_ns": 455357,
+          "restore_ns": 118092173,
+          "warm_ns_per_query_median": 11358.01953125
+        }
+      },
+      "n_middle": 256
+    },
+    {
+      "arms": {
+        "h1_collision": {
+          "build_ns": 36280700,
+          "pack_ns": 3062343,
+          "restore_ns": 89524040,
+          "warm_ns_per_query_median": 54734.96875
+        },
+        "h256": {
+          "build_ns": 87235156,
+          "pack_ns": 2487078,
+          "restore_ns": 202993438,
+          "warm_ns_per_query_median": 230004.49609375
+        },
+        "h64": {
+          "build_ns": 90919615,
+          "pack_ns": 2690981,
+          "restore_ns": 117566791,
+          "warm_ns_per_query_median": 309034.9609375
+        },
+        "h8_collision": {
+          "build_ns": 97577612,
+          "pack_ns": 2638343,
+          "restore_ns": 240795260,
+          "warm_ns_per_query_median": 205834.5859375
+        },
+        "hash": {
+          "build_ns": 51768356,
+          "pack_ns": 3368177,
+          "restore_ns": 85921062,
+          "warm_ns_per_query_median": 7385.78515625
+        },
+        "hybrid": {
+          "build_ns": 54081485,
+          "pack_ns": 1912994,
+          "restore_ns": 196702957,
+          "warm_ns_per_query_median": 9217.8046875
+        },
+        "sparse": {
+          "build_ns": 47512239,
+          "pack_ns": 1429525,
+          "restore_ns": 184435608,
+          "warm_ns_per_query_median": 47593.4140625
+        }
+      },
+      "n_middle": 1024
+    }
+  ],
+  "environment": {
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "single_torch_thread": true,
+    "torch": "2.6.0+cpu"
+  },
+  "native": [
+    {
+      "native_owner_and_observation_cold_ns": 362102879,
+      "native_refresh_ns": {
+        "duplicate_revoke": 206542023,
+        "initial": 146087464,
+        "new_observation": 175816201,
+        "partner_revoke": 163139815
+      },
+      "phases": {
+        "initial": {
+          "h1_collision": {
+            "build_ns": 694542,
+            "guarded_ns_per_query_mean": 6107650.114285714,
+            "guarded_ns_per_query_median": 536908,
+            "pack_ns": 42012,
+            "restore_ns": 833769,
+            "warm_ns_per_query_median": 2451.9142857142856
+          },
+          "h256": {
+            "build_ns": 794211,
+            "guarded_ns_per_query_mean": 6831124.114285714,
+            "guarded_ns_per_query_median": 612641,
+            "pack_ns": 51887,
+            "restore_ns": 1368855,
+            "warm_ns_per_query_median": 7962.4
+          },
+          "h64": {
+            "build_ns": 992736,
+            "guarded_ns_per_query_mean": 6262883.314285714,
+            "guarded_ns_per_query_median": 580864,
+            "pack_ns": 40500,
+            "restore_ns": 880389,
+            "warm_ns_per_query_median": 5980.6
+          },
+          "h8_collision": {
+            "build_ns": 886348,
+            "guarded_ns_per_query_mean": 6470123.6,
+            "guarded_ns_per_query_median": 595805,
+            "pack_ns": 91025,
+            "restore_ns": 788652,
+            "warm_ns_per_query_median": 7111.142857142857
+          },
+          "hash": {
+            "build_ns": 616216,
+            "guarded_ns_per_query_mean": 7165670.828571429,
+            "guarded_ns_per_query_median": 569516,
+            "pack_ns": 70675,
+            "restore_ns": 704878,
+            "warm_ns_per_query_median": 1790.9714285714285
+          },
+          "hybrid": {
+            "build_ns": 513433,
+            "guarded_ns_per_query_mean": 6551293.685714286,
+            "guarded_ns_per_query_median": 558881,
+            "pack_ns": 279105,
+            "restore_ns": 458692,
+            "warm_ns_per_query_median": 1794.3714285714286
+          },
+          "sparse": {
+            "build_ns": 708884,
+            "guarded_ns_per_query_mean": 7019368.342857143,
+            "guarded_ns_per_query_median": 556778,
+            "pack_ns": 378994,
+            "restore_ns": 605680,
+            "warm_ns_per_query_median": 2410.4285714285716
+          }
+        },
+        "new_observation": {
+          "h1_collision": {
+            "build_ns": 798016,
+            "guarded_ns_per_query_mean": 6334458.571428572,
+            "guarded_ns_per_query_median": 558660,
+            "pack_ns": 62162,
+            "restore_ns": 747351,
+            "warm_ns_per_query_median": 3719.8285714285716
+          },
+          "h256": {
+            "build_ns": 1083721,
+            "guarded_ns_per_query_mean": 5485694.914285715,
+            "guarded_ns_per_query_median": 541364,
+            "pack_ns": 64907,
+            "restore_ns": 1070181,
+            "warm_ns_per_query_median": 10004.857142857143
+          },
+          "h64": {
+            "build_ns": 1109920,
+            "guarded_ns_per_query_mean": 5883326.828571429,
+            "guarded_ns_per_query_median": 489668,
+            "pack_ns": 65007,
+            "restore_ns": 1217560,
+            "warm_ns_per_query_median": 9806.285714285714
+          },
+          "h8_collision": {
+            "build_ns": 1058123,
+            "guarded_ns_per_query_mean": 5707621.228571429,
+            "guarded_ns_per_query_median": 535896,
+            "pack_ns": 68752,
+            "restore_ns": 1161367,
+            "warm_ns_per_query_median": 10141.942857142858
+          },
+          "hash": {
+            "build_ns": 663687,
+            "guarded_ns_per_query_mean": 5962852.371428572,
+            "guarded_ns_per_query_median": 594394,
+            "pack_ns": 74511,
+            "restore_ns": 811857,
+            "warm_ns_per_query_median": 3077.714285714286
+          },
+          "hybrid": {
+            "build_ns": 735614,
+            "guarded_ns_per_query_mean": 7009526.314285714,
+            "guarded_ns_per_query_median": 552140,
+            "pack_ns": 61872,
+            "restore_ns": 749865,
+            "warm_ns_per_query_median": 3081.457142857143
+          },
+          "sparse": {
+            "build_ns": 827551,
+            "guarded_ns_per_query_mean": 5308656.085714285,
+            "guarded_ns_per_query_median": 430781,
+            "pack_ns": 78176,
+            "restore_ns": 759910,
+            "warm_ns_per_query_median": 3845.4285714285716
+          }
+        },
+        "partner_revoke": {
+          "h1_collision": {
+            "build_ns": 699430,
+            "guarded_ns_per_query_mean": 5757125.028571429,
+            "guarded_ns_per_query_median": 536959,
+            "pack_ns": 64436,
+            "restore_ns": 752259,
+            "warm_ns_per_query_median": 4369.342857142857
+          },
+          "h256": {
+            "build_ns": 1017824,
+            "guarded_ns_per_query_mean": 5751766.514285714,
+            "guarded_ns_per_query_median": 562927,
+            "pack_ns": 87730,
+            "restore_ns": 1059986,
+            "warm_ns_per_query_median": 9737.342857142858
+          },
+          "h64": {
+            "build_ns": 1024033,
+            "guarded_ns_per_query_mean": 5865301.742857143,
+            "guarded_ns_per_query_median": 553133,
+            "pack_ns": 62403,
+            "restore_ns": 1151141,
+            "warm_ns_per_query_median": 9931.057142857142
+          },
+          "h8_collision": {
+            "build_ns": 1005865,
+            "guarded_ns_per_query_mean": 5898447,
+            "guarded_ns_per_query_median": 581605,
+            "pack_ns": 65857,
+            "restore_ns": 1088769,
+            "warm_ns_per_query_median": 9823.457142857143
+          },
+          "hash": {
+            "build_ns": 706250,
+            "guarded_ns_per_query_mean": 5826962.828571429,
+            "guarded_ns_per_query_median": 520203,
+            "pack_ns": 86488,
+            "restore_ns": 872637,
+            "warm_ns_per_query_median": 3059.114285714286
+          },
+          "hybrid": {
+            "build_ns": 685079,
+            "guarded_ns_per_query_mean": 5945212.114285714,
+            "guarded_ns_per_query_median": 592300,
+            "pack_ns": 61322,
+            "restore_ns": 729655,
+            "warm_ns_per_query_median": 3049.9714285714285
+          },
+          "sparse": {
+            "build_ns": 758107,
+            "guarded_ns_per_query_mean": 6071838.057142857,
+            "guarded_ns_per_query_median": 544390,
+            "pack_ns": 85657,
+            "restore_ns": 766550,
+            "warm_ns_per_query_median": 3921.8285714285716
+          }
+        }
+      }
+    },
+    {
+      "native_owner_and_observation_cold_ns": 487082150,
+      "native_refresh_ns": {
+        "duplicate_revoke": 235391812,
+        "initial": 323631433,
+        "new_observation": 255491892,
+        "partner_revoke": 314780266
+      },
+      "phases": {
+        "initial": {
+          "h1_collision": {
+            "build_ns": 1070321,
+            "guarded_ns_per_query_mean": 13334950.225,
+            "guarded_ns_per_query_median": 643737.5,
+            "pack_ns": 83244,
+            "restore_ns": 1079665,
+            "warm_ns_per_query_median": 4742.3
+          },
+          "h256": {
+            "build_ns": 1266073,
+            "guarded_ns_per_query_mean": 12438520.275,
+            "guarded_ns_per_query_median": 657442.0,
+            "pack_ns": 48693,
+            "restore_ns": 1085564,
+            "warm_ns_per_query_median": 8469.6
+          },
+          "h64": {
+            "build_ns": 1111282,
+            "guarded_ns_per_query_mean": 13725740.975,
+            "guarded_ns_per_query_median": 693501.0,
+            "pack_ns": 43685,
+            "restore_ns": 1034278,
+            "warm_ns_per_query_median": 8300.35
+          },
+          "h8_collision": {
+            "build_ns": 1193955,
+            "guarded_ns_per_query_mean": 12219767.125,
+            "guarded_ns_per_query_median": 639901.5,
+            "pack_ns": 94561,
+            "restore_ns": 1194707,
+            "warm_ns_per_query_median": 10687.375
+          },
+          "hash": {
+            "build_ns": 755674,
+            "guarded_ns_per_query_mean": 14749567.35,
+            "guarded_ns_per_query_median": 664122.0,
+            "pack_ns": 72087,
+            "restore_ns": 713912,
+            "warm_ns_per_query_median": 1850.5
+          },
+          "hybrid": {
+            "build_ns": 890134,
+            "guarded_ns_per_query_mean": 14890831.525,
+            "guarded_ns_per_query_median": 650647.0,
+            "pack_ns": 49613,
+            "restore_ns": 712670,
+            "warm_ns_per_query_median": 1847.25
+          },
+          "sparse": {
+            "build_ns": 842272,
+            "guarded_ns_per_query_mean": 14141356.875,
+            "guarded_ns_per_query_median": 649981.0,
+            "pack_ns": 64025,
+            "restore_ns": 714702,
+            "warm_ns_per_query_median": 2531.25
+          }
+        },
+        "new_observation": {
+          "h1_collision": {
+            "build_ns": 733421,
+            "guarded_ns_per_query_mean": 13283578.625,
+            "guarded_ns_per_query_median": 650602.0,
+            "pack_ns": 41141,
+            "restore_ns": 856518,
+            "warm_ns_per_query_median": 2819.675
+          },
+          "h256": {
+            "build_ns": 1976098,
+            "guarded_ns_per_query_mean": 13685334.6,
+            "guarded_ns_per_query_median": 681868.5,
+            "pack_ns": 49653,
+            "restore_ns": 1032856,
+            "warm_ns_per_query_median": 8371.7
+          },
+          "h64": {
+            "build_ns": 1125814,
+            "guarded_ns_per_query_mean": 12297235.05,
+            "guarded_ns_per_query_median": 697532.0,
+            "pack_ns": 146538,
+            "restore_ns": 1314354,
+            "warm_ns_per_query_median": 8371.425
+          },
+          "h8_collision": {
+            "build_ns": 1124402,
+            "guarded_ns_per_query_mean": 13500093.525,
+            "guarded_ns_per_query_median": 697998.0,
+            "pack_ns": 41982,
+            "restore_ns": 1080516,
+            "warm_ns_per_query_median": 9100.275
+          },
+          "hash": {
+            "build_ns": 717317,
+            "guarded_ns_per_query_mean": 12972586.075,
+            "guarded_ns_per_query_median": 608294.0,
+            "pack_ns": 66178,
+            "restore_ns": 739900,
+            "warm_ns_per_query_median": 1837.475
+          },
+          "hybrid": {
+            "build_ns": 715023,
+            "guarded_ns_per_query_mean": 15092986.375,
+            "guarded_ns_per_query_median": 638874.5,
+            "pack_ns": 43425,
+            "restore_ns": 632140,
+            "warm_ns_per_query_median": 1881.3
+          },
+          "sparse": {
+            "build_ns": 1073416,
+            "guarded_ns_per_query_mean": 12887803.175,
+            "guarded_ns_per_query_median": 701287.5,
+            "pack_ns": 98076,
+            "restore_ns": 1096790,
+            "warm_ns_per_query_median": 2495.7
+          }
+        },
+        "partner_revoke": {
+          "h1_collision": {
+            "build_ns": 1053296,
+            "guarded_ns_per_query_mean": 14682855.35,
+            "guarded_ns_per_query_median": 705439.0,
+            "pack_ns": 76204,
+            "restore_ns": 1030822,
+            "warm_ns_per_query_median": 4932.575
+          },
+          "h256": {
+            "build_ns": 1671014,
+            "guarded_ns_per_query_mean": 12616660.75,
+            "guarded_ns_per_query_median": 734867.5,
+            "pack_ns": 80680,
+            "restore_ns": 1622011,
+            "warm_ns_per_query_median": 12866.375
+          },
+          "h64": {
+            "build_ns": 1557765,
+            "guarded_ns_per_query_mean": 14443632.375,
+            "guarded_ns_per_query_median": 749389.5,
+            "pack_ns": 107240,
+            "restore_ns": 1694369,
+            "warm_ns_per_query_median": 13057.15
+          },
+          "h8_collision": {
+            "build_ns": 1590965,
+            "guarded_ns_per_query_mean": 12375073.1,
+            "guarded_ns_per_query_median": 702329.0,
+            "pack_ns": 73760,
+            "restore_ns": 1638746,
+            "warm_ns_per_query_median": 13474.275
+          },
+          "hash": {
+            "build_ns": 1052244,
+            "guarded_ns_per_query_mean": 12873179.875,
+            "guarded_ns_per_query_median": 691002.5,
+            "pack_ns": 109643,
+            "restore_ns": 1233174,
+            "warm_ns_per_query_median": 3153.925
+          },
+          "hybrid": {
+            "build_ns": 1026676,
+            "guarded_ns_per_query_mean": 13528097.575,
+            "guarded_ns_per_query_median": 732909.5,
+            "pack_ns": 70525,
+            "restore_ns": 1111623,
+            "warm_ns_per_query_median": 3283.15
+          },
+          "sparse": {
+            "build_ns": 1114647,
+            "guarded_ns_per_query_mean": 10872989.475,
+            "guarded_ns_per_query_median": 656386.0,
+            "pack_ns": 97645,
+            "restore_ns": 1176269,
+            "warm_ns_per_query_median": 4401.3
+          }
+        }
+      }
+    }
+  ]
+}

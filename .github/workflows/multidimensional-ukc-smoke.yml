@@ -62,6 +62,8 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e '.[dev]'
       - run: python experiments/knowledge_core_unification/global_merge/smoke.py --group native --out ukc-native.json
+      - name: Wave13 detached research regression
+        run: python experiments/knowledge_core_unification/global_merge/wave13_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
