@@ -30,3 +30,11 @@ inventory. Unsupported/revoked negatives unchanged. No promotion
 from known seed; evidence includes local margins, eventful full
 speech, retained previous and new acquisition. If gate or audit
 fails, preserve actual partial, do not bypass.
+
+First run setup failure after correct phase1 (13/18 exact and
+18/18 exact source-only current ONSET probes on slab arm):
+generic observer enforces <=4096 elements and refused projector
+chunk before any all-rival update. Keep partial raw. Correct to
+existing qualified bounded Y54 projector_capture.pack_chunk;
+do not broaden generic observer cap. Repeat same prespecified
+seed/arms with actual identical initial protocol.

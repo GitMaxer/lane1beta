@@ -25,3 +25,9 @@ only after successful complete independent audit; no selection
 from held results or RNG tuning. Capture current W chunks and
 source receipts for independent gate arithmetic. Expected forecast
 is not native outcome; if all arms refuse or same behavior report.
+
+Native runner prepared (not executed yet): fixed risk window for
+all three arms, exact source-only probe/repin at wake, full W
+capture uses prequalified Y54 bounded chunk transport, decision
+before any paid live debt. Independent gate/pressure/actual
+receipt audit still to finish before accepting native result.

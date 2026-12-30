@@ -17,6 +17,7 @@ from acquisition_ledger import AcquisitionLedger,RepeatedProvenance
 from frozen_risk import FrozenMarginBank
 from pilot_scope import capture_bank
 from fresh_source_alias_capture import tensor
+from projector_capture import pack_chunk
 from population_gain import GatedPopulationGain
 from guard import Guard
 from probe_recovery import recover_actual_probe
@@ -99,7 +100,7 @@ def run(a,emit):
                     req(set(qualify())==set(qualified) and nr.data_sha256(loop.w_projector)==wp,"trusted restored actual source inventory")
                     if phase==1:
                         W=loop.w_projector;emit(dict(stage="projector_chain_anchor",phase=2,weight_sha=sha(W),logical_sha=wp,shape=list(W.shape),execution_permitted=False))
-                        for lo in range(0,50257,4096):emit(dict(stage="full_projector_chunk",left=lo,right=min(lo+4096,50257),weight=tensor(W[:,lo:lo+4096]),execution_permitted=False))
+                        for lo in range(0,50257,4096):emit(dict(stage="full_projector_chunk",left=lo,right=min(lo+4096,50257),weight=pack_chunk(W[:,lo:lo+4096],lo,min(lo+4096,50257)),execution_permitted=False))
                 guard=Guard(a.arm,log,writer,probes,phase+1)
                 for wave in range(1+3*phase,4+3*phase):train(wave,[mapping[e.source_id]for e in op.schedule(events,wave)],guard)
                 current=panel(f"phase-{phase+1}",contexts[:2*(phase+1)])
