@@ -40,3 +40,14 @@ actual evidence directly through Y128 without raw restore;
 requires exact pre-replay baseline and native source window,
 reports actual total physical dose equality separately.
 Known3491 native apical_sensory launched09:26; no result yet.
+
+Independent extension09:48 EET: native3491 apical-only actual
+8 writes, local sparse target8/8 but native final3/18 vs
+observer-only sensory7 at exact same physical dose. Test next
+original chronological seed3511 with existing identical native
+Y129 rule and matched Y116 observer sensory archive. This is
+independent from 3491 and directly contrasts with Y122 awake
+local guarded seed3511 positive result. No strength adjustment,
+no new target input, no selected outcome-based replacement.
+Full independent source/wake/physics/archive and actual native
+Mesh comparison. No default activation even if one seed wins.
