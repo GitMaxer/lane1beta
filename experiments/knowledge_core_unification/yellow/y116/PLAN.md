@@ -44,3 +44,10 @@ calibration or criteria. Additional four matched modes on
 3511; if initial ONSET missing, wake unavailable or history
 incomplete selected debt, preserve true failure/abstention.
 No promotion on any single additional owner.
+
+09:28 EET extension: original Y28 seed3533 next fixed
+chronological independent seed, unchanged protocol/calibration.
+Native unconditional paid and sensory controls for preregistered
+Y122 local guarded paid arm; compare same actual source/window,
+natural physiology, prior pre/wake outputs, exact40 ticks.
+No retrospective selection or tuning.

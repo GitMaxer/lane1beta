@@ -51,3 +51,15 @@ Current-gain-positive arm actual final3/18 after wake4; historical
 guard also3/18. Native actual controls still pending. No seed
 selection by favorable result, compare all five same-seed modes,
 no activation. Relax seed-specific audit constants only.
+
+Third independent preregistration09:28 EET: original Y28 fixed
+chronological seed3533, next after3491/3511. Actual seed3511
+local guard6/18 vs all four controls3/18, all8 scored actual
+local writes with zero represented source floor losses; seed3491
+local4 vs sensory7. Mixed results motivate next original seed
+without tuning. Primary contrast local guarded paid vs
+unconditional paid and sensory; same fixed native risk selection,
+actual four callbacks, natural wake,40 postwake ticks and all
+current source probes. Y116 historical/current forecast values
+still captured in each control, no extra mode unless evidence
+requires. Explicit failure if initial source unavailable.

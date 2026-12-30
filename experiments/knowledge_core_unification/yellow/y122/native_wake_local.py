@@ -29,7 +29,7 @@ from stop_guard import Guard as WakeGuard
 from projector_guard import sha as weight_sha
 from types import SimpleNamespace
 from ziwago.memory.hippocampus import _swr_window
-SEEDS=(3491,3511)
+SEEDS=(3491,3511,3533)
 ARMS=("local_guard",)
 BUDGET=4096
 def req(v,m):

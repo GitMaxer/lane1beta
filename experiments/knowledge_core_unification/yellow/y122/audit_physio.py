@@ -12,7 +12,7 @@ def audit(path,allow_partial=False):
     H=hashlib.sha256();rows=[]
     with path.open("rb")as f:
         for l in f:H.update(l);rows.append(json.loads(l))
-    start,t=rows[0],rows[-1];req(t["status"]=="COMPLETE"and start["seed"]==t["seed"] and t["seed"] in (3491,3511) and start["arm"]==t["arm"]in ("local_guard",),"actual known natural readiness owner")
+    start,t=rows[0],rows[-1];req(t["status"]=="COMPLETE"and start["seed"]==t["seed"] and t["seed"] in (3491,3511,3533) and start["arm"]==t["arm"]in ("local_guard",),"actual known natural readiness owner")
     mode=start["arm"];sleep_ticks=t["physical_ticks"];wake=180+sleep_ticks;debt_ticks=t["postwake_train_ticks"];debt_status=t["debt_status"];partial=False
     req(0<sleep_ticks<=18432 and t["phase"]=="awake" and t["train_ticks"]==180 and t["postwake_physical_ticks"]==40 and t["clock"]==wake+40 and t["wake_ready_tick"]==wake and not t["natural_sleep_requested"]and not t["apical_write_permitted"]and t["apical_updates"]==0,"actual matched postwake physical dose")
     wobs=st(rows,"wake_gate_observation");ready=st(rows,"wake_ready");g=st(rows,"postwake_gate")
