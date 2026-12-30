@@ -1,6 +1,6 @@
 """Non-executable bounded portable record snapshots; no native authority."""
 from dataclasses import dataclass
-import hashlib,struct,sys,math
+import hashlib,struct,sys,math,itertools
 from .codec import Binding,PackedDelta,MODES,valid_sha,D
 from .bank import Bank,Record,export_records,req
 MAGIC=b"ZQREAD1\x00"
@@ -39,13 +39,13 @@ def restore(data,expected_snapshot_sha,owner,revision,epochs,expected_bindings):
  magic,count,ne,rev,size=HEADER.unpack_from(data);req(magic==MAGIC and 0<=count<=MAX_RECORDS and 0<ne<=32 and data[13:16]==b"\x00"*3 and ne==len(epochs)and rev.hex()==revision,"snapshot header or revision")
  off=HEADER.size;end=off+ne*8;req(end+size+32==len(data),"snapshot length mismatch")
  actual=tuple(v[0]for v in struct.iter_unpack("<Q",data[off:end]));req(actual==epochs and hashlib.sha256(memoryview(data)[:-32]).digest()==data[-32:],"snapshot epoch or body integrity")
- expected=tuple(expected_bindings);req(len(expected)==count and all(type(b)is Binding for b in expected)and len({b.row for b in expected})==len({b.source for b in expected})==count,"actual expected distinct source inventory")
+ expected=tuple(itertools.islice(expected_bindings,count+1));req(len(expected)==count and all(type(b)is Binding for b in expected)and len({b.row for b in expected})==len({b.source for b in expected})==count,"actual expected distinct source inventory")
  for b in expected:b.validate()
  E={b.row:b for b in expected};R=[];off=end;end+=size;previous=-1;total=0
  for _ in range(count):
   req(off+RECORD.size<=end,"truncated record header")
   row,ns,mid,exact,scale,error,npay=RECORD.unpack_from(data,off);off+=RECORD.size
-  req(row>previous and row in E and 0<ns<=1024 and 0<=mid<len(MODES_BY_ID)and exact in (0,1) and math.isfinite(scale)and math.isfinite(error)and error>=0,"noncanonical record header")
+  req(row>previous and row in E and 0<ns<=1024 and 0<=mid<len(MODES_BY_ID)and exact in (0,1) and math.isfinite(scale)and math.isfinite(error)and error>=0 and math.copysign(1.,scale)>0 and math.copysign(1.,error)>0,"noncanonical record header")
   mode=MODES_BY_ID[mid];want=0 if mode=="zero"else(D+7)//8 if mode=="signed_zero"else MODES[mode]
   req(npay==want and off+ns+160+npay<=end,"invalid bounded record length")
   source=data[off:off+ns].decode("utf-8",errors="strict");off+=ns
@@ -55,6 +55,7 @@ def restore(data,expected_snapshot_sha,owner,revision,epochs,expected_bindings):
   if mid<2:
    req(scale==0. and error==0. and q[4]==ZERO32 and exact==1,"invalid zero metadata")
    packed=None;mask=payload if mid==1 else None
+   req(mid!=1 or any(payload),"noncanonical all-positive zero mask")
   else:
    req(q[4]!=ZERO32 and ((mode in ("int4","int8")and scale>0)or(mode in ("fp16","fp32")and scale==0.)),"invalid packed metadata")
    packed=PackedDelta(binding,mode,payload,scale if mode in("int4","int8")else None,error,q[4].hex());mask=None

@@ -40,3 +40,13 @@ def test_foreign_thread_freeze():
   except ValueError:seen.append(True)
  t=threading.Thread(target=attempt);t.start();t.join();assert seen==[True]
  bank.close()
+def test_rehashed_negative_zero_metadata_and_unbounded_expected():
+ o,rev,ep,b,rows,bank=setup();data,h=freeze(bank,o,rev,ep)
+ body=bytearray(data[:-32]);offset=HEADER.size+8*len(ep)
+ # row I, source_len H, mode B, exact B, then scale d
+ struct.pack_into("<d",body,offset+8,-0.)
+ bad=bytes(body)+hashlib.sha256(body).digest()
+ with pytest.raises(ValueError):restore(bad,digest(bad),o,rev,ep,b)
+ import itertools
+ with pytest.raises(ValueError):restore(data,h,o,rev,ep,itertools.repeat(b[0]))
+ bank.close()
