@@ -1,7 +1,7 @@
 """Read-only immutable V2 snapshot-backed bank. No native authority grant."""
 import threading,struct
 import numpy as np
-from .snapshot import HEADER,RECORD,MAGIC2,MODES_BY_ID,restore
+from .snapshot import HEADER,RECORD,MAGIC2,MODES_BY_ID,scan_snapshot
 from .codec import Binding,D
 from .bank import req,task,ZERO
 
@@ -9,15 +9,12 @@ class CompactBank:
  """Validate once, keep only immutable bytes/index. External FactPermit mandatory."""
  def __init__(self,data,expected_snapshot_sha,owner,revision,epochs,expected_bindings):
   req(type(data)is bytes and data.startswith(MAGIC2),"compact store requires canonical immutable V2 bytes")
-  checked=restore(data,expected_snapshot_sha,owner,revision,epochs,expected_bindings)
-  self._payload=checked.payload_bytes;checked.close();del checked
-  magic,count,ne,rev,size=HEADER.unpack_from(data);off=HEADER.size+8*ne;end=off+size
-  rows=np.empty(count,np.uint32);offsets=np.empty(count,np.uint32)
-  for i in range(count):
-   rows[i]=RECORD.unpack_from(data,off)[0];offsets[i]=off
-   row,ns,mid,exact,scale,error,npay=RECORD.unpack_from(data,off)
-   off+=RECORD.size+ns+96+npay
-  req(off==end,"validated compact directory mismatch")
+  count,records=scan_snapshot(data,expected_snapshot_sha,owner,revision,epochs,expected_bindings)
+  rows=np.empty(count,np.uint32);offsets=np.empty(count,np.uint32);i=0;total=0
+  for off,record,payload_total in records:
+   rows[i]=record.binding.row;offsets[i]=off;i+=1;total=payload_total
+  req(i==count,"validated compact directory count mismatch")
+  self._payload=total
   # Bytes-backed arrays are not writeable, unlike OWNDATA arrays with
   # merely setflags(write=False). Do not expose mutable input buffers.
   self._rows=np.frombuffer(rows.tobytes(),np.uint32)
