@@ -1,0 +1,55 @@
+name: ZANO RFC31 Evidence Conditioned Residual
+on:
+  pull_request:
+    paths:
+      - 'experiments/knowledge_core_unification/evidence_conditioned_residual/**'
+      - '.github/workflows/zano-evidence-conditioned-residual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONPATH: "."
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - run: |
+          set -o pipefail
+          python -m unittest discover -s experiments/knowledge_core_unification/evidence_conditioned_residual -v 2>&1 | tee rfc31-tests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rfc31-contract
+          path: rfc31-tests.log
+  native-flat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install numpy==2.3.5
+      - run: python -m pip install -e '.[dev]'
+      - name: Native evidence-conditioned residual and reachability
+        run: |
+          set -o pipefail
+          python experiments/knowledge_core_unification/evidence_conditioned_residual/native31.py --out rfc31-native.json 2>&1 | tee rfc31-native.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rfc31-native-evidence
+          path: |
+            rfc31-native.json
+            rfc31-native-verified.json
+            rfc31-native.log
