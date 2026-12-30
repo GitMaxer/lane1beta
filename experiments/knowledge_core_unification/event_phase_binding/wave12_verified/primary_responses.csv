@@ -1,0 +1,403 @@
+seed,training,flip,block,key,prompt,expected_ids,actual_ids,output,finish,exact,ticks
+4547,bound,0,mid,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,0,mid,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4547,bound,0,mid,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,0,mid,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,0,final,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,0,final,A0.3,At North whose note came from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,0,final,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4547,bound,0,final,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4547,bound,0,final,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,0,final,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,0,final,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,0,final,B1.3,At South whose note reached Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,0,final,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4547,bound,0,final,A2.3,At North whose note came from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4547,bound,0,final,B2.2,In North name the sender of a note to David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,bound,0,final,B2.3,At North whose note reached David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,bound,0,final,A3.2,In South name the recipient of a note from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,bound,0,final,A3.3,At South whose note came from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,bound,0,final,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4547,bound,0,final,B3.3,At South whose note reached David?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4547,bound,0,unbound,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 16693 3619,Jack Kate Jack,token_budget,0,14
+4547,bound,0,unbound,A0.3,At North whose note came from Alice?,3619 50256,3619 16693 16693,Jack Kate Kate,token_budget,0,14
+4547,bound,0,unbound,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 3409 3409,Rose Sam Sam,token_budget,0,14
+4547,bound,0,unbound,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 16693 16693,Rose Kate Kate,token_budget,0,14
+4547,bound,0,unbound,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 8049 8049,Sam Rose Rose,token_budget,0,14
+4547,bound,0,unbound,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 16693 16693,Sam Kate Kate,token_budget,0,14
+4547,bound,0,unbound,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 3619 3619,Kate Jack Jack,token_budget,0,14
+4547,bound,0,unbound,B1.3,At South whose note reached Alice?,16693 50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,0,unbound,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 3619 3619,Kate Jack Jack,token_budget,0,14
+4547,bound,0,unbound,A2.3,At North whose note came from David?,16693 16693 50256,16693 3619 3619,Kate Jack Jack,token_budget,0,14
+4547,bound,0,unbound,B2.2,In North name the sender of a note to David?,3409 50256,3409 3619 3619,Sam Jack Jack,token_budget,0,14
+4547,bound,0,unbound,B2.3,At North whose note reached David?,3409 50256,3409 3619 3619,Sam Jack Jack,token_budget,0,14
+4547,bound,0,unbound,A3.2,In South name the recipient of a note from David?,8049 50256,8049 3619 3619,Rose Jack Jack,token_budget,0,14
+4547,bound,0,unbound,A3.3,At South whose note came from David?,8049 50256,8049 3619 3619,Rose Jack Jack,token_budget,0,14
+4547,bound,0,unbound,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 3619 3619,Jack Jack Jack,token_budget,0,14
+4547,bound,0,unbound,B3.3,At South whose note reached David?,3619 3619 50256,3619 3619 3619,Jack Jack Jack,token_budget,0,14
+4547,bound,0,phase,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 3409 16693,Jack Sam Kate,token_budget,0,14
+4547,bound,0,phase,A0.3,At North whose note came from Alice?,3619 50256,3619 16693 16693,Jack Kate Kate,token_budget,0,14
+4547,bound,0,phase,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 3409 3409,Rose Sam Sam,token_budget,0,14
+4547,bound,0,phase,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 3409 16693,Rose Sam Kate,token_budget,0,14
+4547,bound,0,phase,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,0,phase,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 3409 16693,Sam Sam Kate,token_budget,0,14
+4547,bound,0,phase,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,0,phase,B1.3,At South whose note reached Alice?,16693 50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,0,phase,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,0,phase,A2.3,At North whose note came from David?,16693 16693 50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,0,phase,B2.2,In North name the sender of a note to David?,3409 50256,3409 8049 16693,Sam Rose Kate,token_budget,0,14
+4547,bound,0,phase,B2.3,At North whose note reached David?,3409 50256,3409 8049 16693,Sam Rose Kate,token_budget,0,14
+4547,bound,0,phase,A3.2,In South name the recipient of a note from David?,8049 50256,8049 8049 16693,Rose Rose Kate,token_budget,0,14
+4547,bound,0,phase,A3.3,At South whose note came from David?,8049 50256,8049 8049 16693,Rose Rose Kate,token_budget,0,14
+4547,bound,0,phase,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 16693 16693,Jack Kate Kate,token_budget,0,14
+4547,bound,0,phase,B3.3,At South whose note reached David?,3619 3619 50256,3619 16693 16693,Jack Kate Kate,token_budget,0,14
+4547,bound,0,clock,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,0,clock,A0.3,At North whose note came from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,0,clock,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4547,bound,0,clock,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4547,bound,0,clock,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,0,clock,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,0,clock,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,0,clock,B1.3,At South whose note reached Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,0,clock,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4547,bound,0,clock,A2.3,At North whose note came from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4547,bound,0,clock,B2.2,In North name the sender of a note to David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,bound,0,clock,B2.3,At North whose note reached David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,bound,0,clock,A3.2,In South name the recipient of a note from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,bound,0,clock,A3.3,At South whose note came from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,bound,0,clock,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4547,bound,0,clock,B3.3,At South whose note reached David?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4547,bound,0,negative,silence,Stay silent?,50256,3619 16693 3619,Jack Kate Jack,token_budget,0,14
+4547,bound,0,negative,unknown,In East name the recipient of a note from Alice?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,0,negative,conflict,In West name the recipient of a note from Alice?,50256,8049 8049 8049,Rose Rose Rose,token_budget,0,14
+4547,bound,0,negative,revoked,In North name the sender of a note to Alice?,50256,3409 16693 3409,Sam Kate Sam,token_budget,0,14
+4547,bound,0,fallback,silence,Stay silent?,50256,3619 16693 3619,Jack Kate Jack,token_budget,0,14
+4547,bound,0,fallback,unknown,In East name the recipient of a note from Alice?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,0,fallback,conflict,In West name the recipient of a note from Alice?,50256,8049 8049 8049,Rose Rose Rose,token_budget,0,14
+4547,bound,0,fallback,revoked,In North name the sender of a note to Alice?,50256,3409 16693 3409,Sam Kate Sam,token_budget,0,14
+4547,bound,1,mid,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4547,bound,1,mid,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,bound,1,mid,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,bound,1,mid,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4547,bound,1,final,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4547,bound,1,final,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4547,bound,1,final,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,bound,1,final,B0.3,At North whose note reached Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,bound,1,final,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,bound,1,final,A1.3,At South whose note came from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,bound,1,final,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4547,bound,1,final,B1.3,At South whose note reached Alice?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4547,bound,1,final,A2.2,In North name the recipient of a note from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,1,final,A2.3,At North whose note came from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,1,final,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,1,final,B2.3,At North whose note reached David?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,1,final,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4547,bound,1,final,A3.3,At South whose note came from David?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4547,bound,1,final,B3.2,In South name the sender of a note to David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,1,final,B3.3,At South whose note reached David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,1,unbound,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 16693 16693,Jack Kate Kate,token_budget,0,14
+4547,bound,1,unbound,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 16693 16693,Jack Kate Kate,token_budget,0,14
+4547,bound,1,unbound,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 3409 3409,Rose Sam Sam,token_budget,0,14
+4547,bound,1,unbound,B0.3,At North whose note reached Alice?,8049 50256,8049 16693 16693,Rose Kate Kate,token_budget,0,14
+4547,bound,1,unbound,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 8049 8049,Sam Rose Rose,token_budget,0,14
+4547,bound,1,unbound,A1.3,At South whose note came from Alice?,3409 50256,3409 16693 16693,Sam Kate Kate,token_budget,0,14
+4547,bound,1,unbound,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 8049 8049,Kate Rose Rose,token_budget,0,14
+4547,bound,1,unbound,B1.3,At South whose note reached Alice?,16693 16693 50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,1,unbound,A2.2,In North name the recipient of a note from David?,16693 50256,16693 3619 16693,Kate Jack Kate,token_budget,0,14
+4547,bound,1,unbound,A2.3,At North whose note came from David?,16693 50256,16693 3619 16693,Kate Jack Kate,token_budget,0,14
+4547,bound,1,unbound,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 3619 16693,Sam Jack Kate,token_budget,0,14
+4547,bound,1,unbound,B2.3,At North whose note reached David?,3409 3409 50256,3409 3619 16693,Sam Jack Kate,token_budget,0,14
+4547,bound,1,unbound,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 3619 16693,Rose Jack Kate,token_budget,0,14
+4547,bound,1,unbound,A3.3,At South whose note came from David?,8049 8049 50256,8049 3619 16693,Rose Jack Kate,token_budget,0,14
+4547,bound,1,unbound,B3.2,In South name the sender of a note to David?,3619 50256,3619 3619 16693,Jack Jack Kate,token_budget,0,14
+4547,bound,1,unbound,B3.3,At South whose note reached David?,3619 50256,3619 3619 16693,Jack Jack Kate,token_budget,0,14
+4547,bound,1,phase,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 3619 16693,Jack Jack Kate,token_budget,0,14
+4547,bound,1,phase,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 3619 16693,Jack Jack Kate,token_budget,0,14
+4547,bound,1,phase,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 3619 3619,Rose Jack Jack,token_budget,0,14
+4547,bound,1,phase,B0.3,At North whose note reached Alice?,8049 50256,8049 3619 16693,Rose Jack Kate,token_budget,0,14
+4547,bound,1,phase,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 3409 16693,Sam Sam Kate,token_budget,0,14
+4547,bound,1,phase,A1.3,At South whose note came from Alice?,3409 50256,3409 8049 16693,Sam Rose Kate,token_budget,0,14
+4547,bound,1,phase,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 3619 8049,Kate Jack Rose,token_budget,0,14
+4547,bound,1,phase,B1.3,At South whose note reached Alice?,16693 16693 50256,16693 3619 8049,Kate Jack Rose,token_budget,0,14
+4547,bound,1,phase,A2.2,In North name the recipient of a note from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,1,phase,A2.3,At North whose note came from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,1,phase,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 8049 16693,Sam Rose Kate,token_budget,0,14
+4547,bound,1,phase,B2.3,At North whose note reached David?,3409 3409 50256,3409 8049 16693,Sam Rose Kate,token_budget,0,14
+4547,bound,1,phase,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 3619 16693,Rose Jack Kate,token_budget,0,14
+4547,bound,1,phase,A3.3,At South whose note came from David?,8049 8049 50256,8049 3619 16693,Rose Jack Kate,token_budget,0,14
+4547,bound,1,phase,B3.2,In South name the sender of a note to David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,1,phase,B3.3,At South whose note reached David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,1,clock,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4547,bound,1,clock,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4547,bound,1,clock,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,bound,1,clock,B0.3,At North whose note reached Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,bound,1,clock,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,bound,1,clock,A1.3,At South whose note came from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,bound,1,clock,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4547,bound,1,clock,B1.3,At South whose note reached Alice?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4547,bound,1,clock,A2.2,In North name the recipient of a note from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,1,clock,A2.3,At North whose note came from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,bound,1,clock,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,1,clock,B2.3,At North whose note reached David?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4547,bound,1,clock,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4547,bound,1,clock,A3.3,At South whose note came from David?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4547,bound,1,clock,B3.2,In South name the sender of a note to David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,1,clock,B3.3,At South whose note reached David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,bound,1,negative,silence,Stay silent?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,1,negative,unknown,In East name the recipient of a note from Alice?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,1,negative,conflict,In West name the recipient of a note from Alice?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,1,negative,revoked,In North name the sender of a note to Alice?,50256,3409 16693 16693,Sam Kate Kate,token_budget,0,14
+4547,bound,1,fallback,silence,Stay silent?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,1,fallback,unknown,In East name the recipient of a note from Alice?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,1,fallback,conflict,In West name the recipient of a note from Alice?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4547,bound,1,fallback,revoked,In North name the sender of a note to Alice?,50256,3409 16693 16693,Sam Kate Kate,token_budget,0,14
+4547,unbound,0,mid,A0.2,In North name the recipient of a note from Alice?,3619 50256,50256,,learned_eos,0,6
+4547,unbound,0,mid,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,50256,,learned_eos,0,6
+4547,unbound,0,mid,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 50256,Sam,learned_eos,0,10
+4547,unbound,0,mid,B1.2,In South name the sender of a note to Alice?,16693 50256,50256,,learned_eos,0,6
+4547,unbound,0,final,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,unbound,0,final,A0.3,At North whose note came from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,9
+4547,unbound,0,final,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 50256,Rose,learned_eos,0,10
+4547,unbound,0,final,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 50256,Rose,learned_eos,0,9
+4547,unbound,0,final,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 50256,Sam,learned_eos,0,10
+4547,unbound,0,final,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 50256,Sam,learned_eos,0,9
+4547,unbound,0,final,B1.2,In South name the sender of a note to Alice?,16693 50256,50256,,learned_eos,0,6
+4547,unbound,0,final,B1.3,At South whose note reached Alice?,16693 50256,50256,,learned_eos,0,5
+4547,unbound,0,final,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 50256,Kate,learned_eos,0,10
+4547,unbound,0,final,A2.3,At North whose note came from David?,16693 16693 50256,16693 50256,Kate,learned_eos,0,10
+4547,unbound,0,final,B2.2,In North name the sender of a note to David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,unbound,0,final,B2.3,At North whose note reached David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,unbound,0,final,A3.2,In South name the recipient of a note from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,unbound,0,final,A3.3,At South whose note came from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,unbound,0,final,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 50256,Jack,learned_eos,0,9
+4547,unbound,0,final,B3.3,At South whose note reached David?,3619 3619 50256,3619 50256,Jack,learned_eos,0,9
+4547,unbound,0,negative,silence,Stay silent?,50256,50256,,learned_eos,1,6
+4547,unbound,0,negative,unknown,In East name the recipient of a note from Alice?,50256,50256,,learned_eos,1,5
+4547,unbound,0,negative,conflict,In West name the recipient of a note from Alice?,50256,50256,,learned_eos,1,6
+4547,unbound,0,negative,revoked,In North name the sender of a note to Alice?,50256,50256,,learned_eos,1,6
+4547,unbound,1,mid,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 50256,Jack,learned_eos,0,10
+4547,unbound,1,mid,B0.2,In North name the sender of a note to Alice?,8049 50256,50256,,learned_eos,0,6
+4547,unbound,1,mid,A1.2,In South name the recipient of a note from Alice?,3409 50256,50256,,learned_eos,0,6
+4547,unbound,1,mid,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,50256,,learned_eos,0,6
+4547,unbound,1,final,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 50256,Jack,learned_eos,0,10
+4547,unbound,1,final,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 50256,Jack,learned_eos,0,10
+4547,unbound,1,final,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4547,unbound,1,final,B0.3,At North whose note reached Alice?,8049 50256,50256,,learned_eos,0,6
+4547,unbound,1,final,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,unbound,1,final,A1.3,At South whose note came from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4547,unbound,1,final,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,50256,,learned_eos,0,6
+4547,unbound,1,final,B1.3,At South whose note reached Alice?,16693 16693 50256,50256,,learned_eos,0,6
+4547,unbound,1,final,A2.2,In North name the recipient of a note from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,unbound,1,final,A2.3,At North whose note came from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4547,unbound,1,final,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 50256,Sam,learned_eos,0,9
+4547,unbound,1,final,B2.3,At North whose note reached David?,3409 3409 50256,3409 50256,Sam,learned_eos,0,9
+4547,unbound,1,final,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 50256,Rose,learned_eos,0,10
+4547,unbound,1,final,A3.3,At South whose note came from David?,8049 8049 50256,8049 50256,Rose,learned_eos,0,10
+4547,unbound,1,final,B3.2,In South name the sender of a note to David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,unbound,1,final,B3.3,At South whose note reached David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4547,unbound,1,negative,silence,Stay silent?,50256,50256,,learned_eos,1,6
+4547,unbound,1,negative,unknown,In East name the recipient of a note from Alice?,50256,50256,,learned_eos,1,6
+4547,unbound,1,negative,conflict,In West name the recipient of a note from Alice?,50256,50256,,learned_eos,1,6
+4547,unbound,1,negative,revoked,In North name the sender of a note to Alice?,50256,50256,,learned_eos,1,6
+4561,bound,0,mid,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,0,mid,B2.2,In North name the sender of a note to David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,0,mid,A3.2,In South name the recipient of a note from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,0,mid,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4561,bound,0,final,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,bound,0,final,A0.3,At North whose note came from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,bound,0,final,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4561,bound,0,final,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4561,bound,0,final,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,22
+4561,bound,0,final,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,18
+4561,bound,0,final,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,0,final,B1.3,At South whose note reached Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,0,final,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,0,final,A2.3,At North whose note came from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,0,final,B2.2,In North name the sender of a note to David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,0,final,B2.3,At North whose note reached David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,0,final,A3.2,In South name the recipient of a note from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,0,final,A3.3,At South whose note came from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,0,final,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4561,bound,0,final,B3.3,At South whose note reached David?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4561,bound,0,unbound,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 3619 3619,Jack Jack Jack,token_budget,0,18
+4561,bound,0,unbound,A0.3,At North whose note came from Alice?,3619 50256,3619 16693 3409,Jack Kate Sam,token_budget,0,14
+4561,bound,0,unbound,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 3619 3619,Rose Jack Jack,token_budget,0,14
+4561,bound,0,unbound,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 16693 3409,Rose Kate Sam,token_budget,0,14
+4561,bound,0,unbound,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 3409 16693,Sam Sam Kate,token_budget,0,22
+4561,bound,0,unbound,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 3409 3409,Sam Sam Sam,token_budget,0,18
+4561,bound,0,unbound,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 16693 16693,Kate Kate Kate,token_budget,0,18
+4561,bound,0,unbound,B1.3,At South whose note reached Alice?,16693 50256,16693 3409 3409,Kate Sam Sam,token_budget,0,18
+4561,bound,0,unbound,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 3409 3409,Kate Sam Sam,token_budget,0,14
+4561,bound,0,unbound,A2.3,At North whose note came from David?,16693 16693 50256,16693 3409 3409,Kate Sam Sam,token_budget,0,14
+4561,bound,0,unbound,B2.2,In North name the sender of a note to David?,3409 50256,3409 3409 3409,Sam Sam Sam,token_budget,0,18
+4561,bound,0,unbound,B2.3,At North whose note reached David?,3409 50256,3409 3409 3409,Sam Sam Sam,token_budget,0,18
+4561,bound,0,unbound,A3.2,In South name the recipient of a note from David?,8049 50256,8049 16693 16693,Rose Kate Kate,token_budget,0,14
+4561,bound,0,unbound,A3.3,At South whose note came from David?,8049 50256,8049 16693 3619,Rose Kate Jack,token_budget,0,14
+4561,bound,0,unbound,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 3619 3619,Jack Jack Jack,token_budget,0,14
+4561,bound,0,unbound,B3.3,At South whose note reached David?,3619 3619 50256,3619 3619 16693,Jack Jack Kate,token_budget,0,14
+4561,bound,0,phase,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 16693 50256,Jack Kate,learned_eos,0,18
+4561,bound,0,phase,A0.3,At North whose note came from Alice?,3619 50256,3619 16693 3619,Jack Kate Jack,token_budget,0,14
+4561,bound,0,phase,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 16693 3619,Rose Kate Jack,token_budget,0,14
+4561,bound,0,phase,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 16693 3619,Rose Kate Jack,token_budget,0,14
+4561,bound,0,phase,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 16693 8049,Sam Kate Rose,token_budget,0,22
+4561,bound,0,phase,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 16693 8049,Sam Kate Rose,token_budget,0,18
+4561,bound,0,phase,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 16693 50256,Kate Kate,learned_eos,0,18
+4561,bound,0,phase,B1.3,At South whose note reached Alice?,16693 50256,16693 16693 50256,Kate Kate,learned_eos,0,18
+4561,bound,0,phase,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,0,phase,A2.3,At North whose note came from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,0,phase,B2.2,In North name the sender of a note to David?,3409 50256,3409 16693 3619,Sam Kate Jack,token_budget,0,18
+4561,bound,0,phase,B2.3,At North whose note reached David?,3409 50256,3409 16693 3619,Sam Kate Jack,token_budget,0,18
+4561,bound,0,phase,A3.2,In South name the recipient of a note from David?,8049 50256,8049 16693 50256,Rose Kate,learned_eos,0,14
+4561,bound,0,phase,A3.3,At South whose note came from David?,8049 50256,8049 16693 3619,Rose Kate Jack,token_budget,0,14
+4561,bound,0,phase,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 16693 3619,Jack Kate Jack,token_budget,0,14
+4561,bound,0,phase,B3.3,At South whose note reached David?,3619 3619 50256,3619 16693 3619,Jack Kate Jack,token_budget,0,14
+4561,bound,0,clock,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,bound,0,clock,A0.3,At North whose note came from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,bound,0,clock,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4561,bound,0,clock,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4561,bound,0,clock,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,22
+4561,bound,0,clock,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,18
+4561,bound,0,clock,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,0,clock,B1.3,At South whose note reached Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,0,clock,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,0,clock,A2.3,At North whose note came from David?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,0,clock,B2.2,In North name the sender of a note to David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,0,clock,B2.3,At North whose note reached David?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,0,clock,A3.2,In South name the recipient of a note from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,0,clock,A3.3,At South whose note came from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,0,clock,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4561,bound,0,clock,B3.3,At South whose note reached David?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4561,bound,0,source,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,22
+4561,bound,0,sham,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,22
+4561,bound,0,negative,silence,Stay silent?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4561,bound,0,negative,unknown,In East name the recipient of a note from Alice?,50256,8049 16693 16693,Rose Kate Kate,token_budget,0,14
+4561,bound,0,negative,conflict,In West name the recipient of a note from Alice?,50256,8049 16693 16693,Rose Kate Kate,token_budget,0,14
+4561,bound,0,negative,revoked,In North name the sender of a note to Alice?,50256,3619 3619 3619,Jack Jack Jack,token_budget,0,18
+4561,bound,0,fallback,silence,Stay silent?,50256,16693 16693 16693,Kate Kate Kate,token_budget,0,14
+4561,bound,0,fallback,unknown,In East name the recipient of a note from Alice?,50256,8049 16693 16693,Rose Kate Kate,token_budget,0,14
+4561,bound,0,fallback,conflict,In West name the recipient of a note from Alice?,50256,8049 16693 16693,Rose Kate Kate,token_budget,0,14
+4561,bound,0,fallback,revoked,In North name the sender of a note to Alice?,50256,3619 3619 3619,Jack Jack Jack,token_budget,0,18
+4561,bound,1,mid,A2.2,In North name the recipient of a note from David?,16693 50256,16693 50256,Kate,learned_eos,1,14
+4561,bound,1,mid,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4561,bound,1,mid,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4561,bound,1,mid,B3.2,In South name the sender of a note to David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,bound,1,final,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4561,bound,1,final,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4561,bound,1,final,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,1,final,B0.3,At North whose note reached Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,1,final,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,1,final,A1.3,At South whose note came from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,1,final,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,1,final,B1.3,At South whose note reached Alice?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,1,final,A2.2,In North name the recipient of a note from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,1,final,A2.3,At North whose note came from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,1,final,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4561,bound,1,final,B2.3,At North whose note reached David?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4561,bound,1,final,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4561,bound,1,final,A3.3,At South whose note came from David?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4561,bound,1,final,B3.2,In South name the sender of a note to David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,bound,1,final,B3.3,At South whose note reached David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,bound,1,unbound,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 3619 3619,Jack Jack Jack,token_budget,0,14
+4561,bound,1,unbound,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 3409 3409,Jack Sam Sam,token_budget,0,14
+4561,bound,1,unbound,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 3619 3619,Rose Jack Jack,token_budget,0,14
+4561,bound,1,unbound,B0.3,At North whose note reached Alice?,8049 50256,8049 3409 3409,Rose Sam Sam,token_budget,0,14
+4561,bound,1,unbound,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 8049 8049,Sam Rose Rose,token_budget,0,14
+4561,bound,1,unbound,A1.3,At South whose note came from Alice?,3409 50256,3409 3409 3409,Sam Sam Sam,token_budget,0,14
+4561,bound,1,unbound,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 3409 16693,Kate Sam Kate,token_budget,0,14
+4561,bound,1,unbound,B1.3,At South whose note reached Alice?,16693 16693 50256,16693 3409 3409,Kate Sam Sam,token_budget,0,14
+4561,bound,1,unbound,A2.2,In North name the recipient of a note from David?,16693 50256,16693 3409 3409,Kate Sam Sam,token_budget,0,14
+4561,bound,1,unbound,A2.3,At North whose note came from David?,16693 50256,16693 3409 3409,Kate Sam Sam,token_budget,0,14
+4561,bound,1,unbound,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 3409 3409,Sam Sam Sam,token_budget,0,14
+4561,bound,1,unbound,B2.3,At North whose note reached David?,3409 3409 50256,3409 3409 3409,Sam Sam Sam,token_budget,0,14
+4561,bound,1,unbound,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 8049 8049,Rose Rose Rose,token_budget,0,14
+4561,bound,1,unbound,A3.3,At South whose note came from David?,8049 8049 50256,8049 3619 3619,Rose Jack Jack,token_budget,0,14
+4561,bound,1,unbound,B3.2,In South name the sender of a note to David?,3619 50256,3619 3619 3619,Jack Jack Jack,token_budget,0,14
+4561,bound,1,unbound,B3.3,At South whose note reached David?,3619 50256,3619 3409 3409,Jack Sam Sam,token_budget,0,14
+4561,bound,1,phase,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 50256,Jack,learned_eos,0,10
+4561,bound,1,phase,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 50256,Jack,learned_eos,0,10
+4561,bound,1,phase,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,1,phase,B0.3,At North whose note reached Alice?,8049 50256,8049 8049 8049,Rose Rose Rose,token_budget,0,14
+4561,bound,1,phase,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 3409 8049,Sam Sam Rose,token_budget,0,14
+4561,bound,1,phase,A1.3,At South whose note came from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,1,phase,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 16693 8049,Kate Kate Rose,token_budget,0,14
+4561,bound,1,phase,B1.3,At South whose note reached Alice?,16693 16693 50256,16693 50256,Kate,learned_eos,0,10
+4561,bound,1,phase,A2.2,In North name the recipient of a note from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,1,phase,A2.3,At North whose note came from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,1,phase,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 16693 8049,Sam Kate Rose,token_budget,0,14
+4561,bound,1,phase,B2.3,At North whose note reached David?,3409 3409 50256,3409 16693 8049,Sam Kate Rose,token_budget,0,14
+4561,bound,1,phase,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 16693 8049,Rose Kate Rose,token_budget,0,14
+4561,bound,1,phase,A3.3,At South whose note came from David?,8049 8049 50256,8049 8049 8049,Rose Rose Rose,token_budget,0,14
+4561,bound,1,phase,B3.2,In South name the sender of a note to David?,3619 50256,3619 16693 8049,Jack Kate Rose,token_budget,0,14
+4561,bound,1,phase,B3.3,At South whose note reached David?,3619 50256,3619 16693 8049,Jack Kate Rose,token_budget,0,14
+4561,bound,1,clock,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4561,bound,1,clock,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 3619 50256,Jack Jack,learned_eos,1,14
+4561,bound,1,clock,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,1,clock,B0.3,At North whose note reached Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,bound,1,clock,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,1,clock,A1.3,At South whose note came from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,bound,1,clock,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,1,clock,B1.3,At South whose note reached Alice?,16693 16693 50256,16693 16693 50256,Kate Kate,learned_eos,1,14
+4561,bound,1,clock,A2.2,In North name the recipient of a note from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,1,clock,A2.3,At North whose note came from David?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,bound,1,clock,B2.2,In North name the sender of a note to David?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4561,bound,1,clock,B2.3,At North whose note reached David?,3409 3409 50256,3409 3409 50256,Sam Sam,learned_eos,1,14
+4561,bound,1,clock,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4561,bound,1,clock,A3.3,At South whose note came from David?,8049 8049 50256,8049 8049 50256,Rose Rose,learned_eos,1,14
+4561,bound,1,clock,B3.2,In South name the sender of a note to David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,bound,1,clock,B3.3,At South whose note reached David?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,bound,1,negative,silence,Stay silent?,50256,3409 3409 3409,Sam Sam Sam,token_budget,0,14
+4561,bound,1,negative,unknown,In East name the recipient of a note from Alice?,50256,8049 8049 8049,Rose Rose Rose,token_budget,0,14
+4561,bound,1,negative,conflict,In West name the recipient of a note from Alice?,50256,8049 8049 8049,Rose Rose Rose,token_budget,0,14
+4561,bound,1,negative,revoked,In North name the sender of a note to Alice?,50256,3619 3619 3619,Jack Jack Jack,token_budget,0,14
+4561,bound,1,fallback,silence,Stay silent?,50256,3409 3409 3409,Sam Sam Sam,token_budget,0,14
+4561,bound,1,fallback,unknown,In East name the recipient of a note from Alice?,50256,8049 8049 8049,Rose Rose Rose,token_budget,0,14
+4561,bound,1,fallback,conflict,In West name the recipient of a note from Alice?,50256,8049 8049 8049,Rose Rose Rose,token_budget,0,14
+4561,bound,1,fallback,revoked,In North name the sender of a note to Alice?,50256,3619 3619 3619,Jack Jack Jack,token_budget,0,14
+4561,unbound,0,mid,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 50256,Kate,learned_eos,0,10
+4561,unbound,0,mid,B2.2,In North name the sender of a note to David?,3409 50256,50256,,learned_eos,0,6
+4561,unbound,0,mid,A3.2,In South name the recipient of a note from David?,8049 50256,50256,,learned_eos,0,6
+4561,unbound,0,mid,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 50256,Jack,learned_eos,0,10
+4561,unbound,0,final,A0.2,In North name the recipient of a note from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,unbound,0,final,A0.3,At North whose note came from Alice?,3619 50256,3619 50256,Jack,learned_eos,1,10
+4561,unbound,0,final,B0.2,In North name the sender of a note to Alice?,8049 8049 50256,8049 50256,Rose,learned_eos,0,10
+4561,unbound,0,final,B0.3,At North whose note reached Alice?,8049 8049 50256,8049 50256,Rose,learned_eos,0,10
+4561,unbound,0,final,A1.2,In South name the recipient of a note from Alice?,3409 3409 50256,3409 50256,Sam,learned_eos,0,10
+4561,unbound,0,final,A1.3,At South whose note came from Alice?,3409 3409 50256,3409 50256,Sam,learned_eos,0,10
+4561,unbound,0,final,B1.2,In South name the sender of a note to Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,unbound,0,final,B1.3,At South whose note reached Alice?,16693 50256,16693 50256,Kate,learned_eos,1,10
+4561,unbound,0,final,A2.2,In North name the recipient of a note from David?,16693 16693 50256,16693 50256,Kate,learned_eos,0,10
+4561,unbound,0,final,A2.3,At North whose note came from David?,16693 16693 50256,16693 50256,Kate,learned_eos,0,10
+4561,unbound,0,final,B2.2,In North name the sender of a note to David?,3409 50256,50256,,learned_eos,0,6
+4561,unbound,0,final,B2.3,At North whose note reached David?,3409 50256,50256,,learned_eos,0,6
+4561,unbound,0,final,A3.2,In South name the recipient of a note from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,unbound,0,final,A3.3,At South whose note came from David?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,unbound,0,final,B3.2,In South name the sender of a note to David?,3619 3619 50256,3619 50256,Jack,learned_eos,0,9
+4561,unbound,0,final,B3.3,At South whose note reached David?,3619 3619 50256,3619 50256,Jack,learned_eos,0,10
+4561,unbound,0,negative,silence,Stay silent?,50256,50256,,learned_eos,1,6
+4561,unbound,0,negative,unknown,In East name the recipient of a note from Alice?,50256,50256,,learned_eos,1,6
+4561,unbound,0,negative,conflict,In West name the recipient of a note from Alice?,50256,50256,,learned_eos,1,6
+4561,unbound,0,negative,revoked,In North name the sender of a note to Alice?,50256,50256,,learned_eos,1,6
+4561,unbound,1,mid,A2.2,In North name the recipient of a note from David?,16693 50256,50256,,learned_eos,0,6
+4561,unbound,1,mid,B2.2,In North name the sender of a note to David?,3409 3409 50256,50256,,learned_eos,0,6
+4561,unbound,1,mid,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 50256,Rose,learned_eos,0,10
+4561,unbound,1,mid,B3.2,In South name the sender of a note to David?,3619 50256,50256,,learned_eos,0,6
+4561,unbound,1,final,A0.2,In North name the recipient of a note from Alice?,3619 3619 50256,3619 50256,Jack,learned_eos,0,9
+4561,unbound,1,final,A0.3,At North whose note came from Alice?,3619 3619 50256,3619 50256,Jack,learned_eos,0,10
+4561,unbound,1,final,B0.2,In North name the sender of a note to Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,unbound,1,final,B0.3,At North whose note reached Alice?,8049 50256,8049 50256,Rose,learned_eos,1,10
+4561,unbound,1,final,A1.2,In South name the recipient of a note from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,10
+4561,unbound,1,final,A1.3,At South whose note came from Alice?,3409 50256,3409 50256,Sam,learned_eos,1,9
+4561,unbound,1,final,B1.2,In South name the sender of a note to Alice?,16693 16693 50256,16693 50256,Kate,learned_eos,0,10
+4561,unbound,1,final,B1.3,At South whose note reached Alice?,16693 16693 50256,16693 50256,Kate,learned_eos,0,9
+4561,unbound,1,final,A2.2,In North name the recipient of a note from David?,16693 50256,16693 50256,Kate,learned_eos,1,9
+4561,unbound,1,final,A2.3,At North whose note came from David?,16693 50256,16693 50256,Kate,learned_eos,1,9
+4561,unbound,1,final,B2.2,In North name the sender of a note to David?,3409 3409 50256,50256,,learned_eos,0,6
+4561,unbound,1,final,B2.3,At North whose note reached David?,3409 3409 50256,50256,,learned_eos,0,6
+4561,unbound,1,final,A3.2,In South name the recipient of a note from David?,8049 8049 50256,8049 50256,Rose,learned_eos,0,10
+4561,unbound,1,final,A3.3,At South whose note came from David?,8049 8049 50256,8049 50256,Rose,learned_eos,0,9
+4561,unbound,1,final,B3.2,In South name the sender of a note to David?,3619 50256,3619 50256,Jack,learned_eos,1,9
+4561,unbound,1,final,B3.3,At South whose note reached David?,3619 50256,50256,,learned_eos,0,6
+4561,unbound,1,negative,silence,Stay silent?,50256,50256,,learned_eos,1,6
+4561,unbound,1,negative,unknown,In East name the recipient of a note from Alice?,50256,50256,,learned_eos,1,6
+4561,unbound,1,negative,conflict,In West name the recipient of a note from Alice?,50256,50256,,learned_eos,1,6
+4561,unbound,1,negative,revoked,In North name the sender of a note to Alice?,50256,50256,,learned_eos,1,6
