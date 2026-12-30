@@ -5,14 +5,9 @@ export PYTHONPATH="$PWD/../..:$PWD/relation_native:$PWD/relation_panel:$PWD/nati
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 : "${YELLOW_PYTHON:?}" "${TMPDIR:?}"
 raw="$1"; base=$(basename "$raw" .jsonl); dest="$PWD/yellow/y86/evidence"; mkdir -p "$dest"
-"$YELLOW_PYTHON" yellow/y86/audit_chain.py "$raw" --out "$dest/$base.chain.json"
-"$YELLOW_PYTHON" yellow/y86/audit_receipts.py "$raw" --out "$dest/$base.receipts.json"
-"$YELLOW_PYTHON" -c 'import json,sys; assert json.load(open(sys.argv[1]))["status"]=="INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS" and json.load(open(sys.argv[2]))["status"]=="INDEPENDENT_Y86_FULL_REHEARSAL_AUDIT_PASS"' "$dest/$base.chain.json" "$dest/$base.receipts.json"
-derived=$(mktemp -d "$TMPDIR/y86-audit.XXXXXXXX"); trap 'rm -rf -- "$derived"' EXIT
-"$YELLOW_PYTHON" yellow/tools/receipt_archive.py pack "$raw" "$derived/native.zip"
-"$YELLOW_PYTHON" yellow/y23/archive_parts.py split "$derived/native.zip" "$dest/$base.native.parts.json"
-"$YELLOW_PYTHON" yellow/y23/archive_parts.py join "$dest/$base.native.parts.json" "$derived/roundtrip.zip"
-cmp "$derived/native.zip" "$derived/roundtrip.zip"
-"$YELLOW_PYTHON" yellow/tools/receipt_archive.py unpack "$derived/roundtrip.zip" "$derived/roundtrip.jsonl"
-cmp "$raw" "$derived/roundtrip.jsonl"
-echo "byte-exact Y86 archive $base"
+if [[ ! -e "$dest/$base.chain.json" ]]; then "$YELLOW_PYTHON" yellow/y86/audit_chain.py "$raw" --out "$dest/$base.chain.json"; fi
+if [[ ! -e "$dest/$base.receipts.json" ]]; then "$YELLOW_PYTHON" yellow/y86/audit_receipts.py "$raw" --out "$dest/$base.receipts.json"; fi
+"$YELLOW_PYTHON" -c 'import json,sys,hashlib; h=hashlib.sha256(); f=open(sys.argv[1],"rb"); [h.update(b) for b in iter(lambda:f.read(1024**2),b"")]; a=json.load(open(sys.argv[2])); b=json.load(open(sys.argv[3])); assert a["status"]=="INDEPENDENT_Y86_CURRENT_READ_CHAIN_PASS" and b["status"]=="INDEPENDENT_Y86_FULL_REHEARSAL_AUDIT_PASS" and a["raw_sha256"]==b["raw_sha256"]==h.hexdigest()' "$raw" "$dest/$base.chain.json" "$dest/$base.receipts.json"
+# Y91 uses bounded existing Y42 codec, never widens the original
+# 450MiB single-receipt cap; segment exact raw lines only if necessary.
+"$YELLOW_PYTHON" yellow/y91/archive_run.py pack "$raw" "$dest"
