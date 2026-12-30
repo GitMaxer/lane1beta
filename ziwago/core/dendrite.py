@@ -29,6 +29,7 @@ from typing import Optional
 import torch
 
 from .dendritic_binding import current_binding
+from .spatiotemporal_credit import current_credit
 
 
 @dataclass
@@ -595,6 +596,9 @@ class DendriticTree:
             == self.mask.to(x.device).unsqueeze(0)
         ).float()  # [K, D]
         dw_syn = lr * 1.6 * torch.einsum("bk,bd->kd", branch_err, x) / batch_size * branch_mask
+        causal_credit = current_credit(self)
+        if causal_credit is not None:
+            dw_syn = causal_credit.basal(self, dw_syn, x, branch_mask, branch_evidence)
         next_syn = (self.w_syn + dw_syn).clamp(-3.0, 3.0)
 
         # 3. Адаптация ADCG апикального гейта ветвей
@@ -659,6 +663,9 @@ class DendriticTree:
         if err_ap.device != self.w_apical_gate.device or err_ap.dtype != self.w_apical_gate.dtype:
             raise ValueError("apical error must match physical owner dtype/device")
         dw_ap = lr * 0.5 * (err_ap.unsqueeze(-1) * branch_on).mean(0)
+        causal_credit = current_credit(self)
+        if causal_credit is not None:
+            dw_ap = causal_credit.apical(self, dw_ap, on_evidence)
         next_gate = (self.w_apical_gate + dw_ap).clamp(-1.5, 1.5)
         mean, gate_ok = torch.stack((dw_ap.abs().mean(),
                                     torch.isfinite(next_gate).all())).cpu().tolist()

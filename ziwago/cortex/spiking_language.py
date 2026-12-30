@@ -882,6 +882,14 @@ class SpikingLanguageLoop:
                 population_credit_by_tick = population_credit_by_tick * mask.unsqueeze(-1)
             if event_frames and population_credit_by_tick.shape[0] != len(event_frames):
                 raise ValueError("Apical credit must retain one row per physical mesh tick")
+            # HMCE2 Wave 4: optional receiver-side learning on a consumed native
+            # prediction, without changing inference/scoring or stock defaults.
+            from ziwago.core.spatiotemporal_credit import current_credit
+            causal_credit = current_credit(self)
+            if causal_credit is not None:
+                causal_credit.bind(cortical_out)
+                population_credit_by_tick = causal_credit.population(
+                    cortical_out, event_frames, population_credit_by_tick)
             mod = min(2.5, max(0.0, float(task_modulation)))
             # Пункт 1: замыкание цикла обучения на маршрутизаторе. Каждый тик несёт
             # собственный «pre-physiology» вход и собственный набор активных зон,
@@ -1036,7 +1044,8 @@ class SpikingLanguageLoop:
                                             device=self.w_projector.device)
                     self._projector_rms_state = rms_state
                 readout_update_norm, readout_applied_delta_norm = _update_projector(
-                    self.w_projector, read, device_error, self.learning_rate * mod,
+                    self.w_projector, (causal_credit.readout(read) if causal_credit is not None else read),
+                    device_error, self.learning_rate * mod,
                     optimizer=opt,
                     weight_decay=float(getattr(self, "projector_weight_decay", 0.0)),
                     rms_state=rms_state,
