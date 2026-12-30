@@ -1,0 +1,34 @@
+# P27 — actual V23 typed field-export localization: exact `observed_at` cause, strict FAIL retained
+
+Actual prospective field diagnostic, same exposed seed4057, source_cue old/kernel only. Explicit reserved owner session64390 launched once, immediate MemAvailable4,889,612 KiB, original guards and additional 2GiB export headroom honored. Original strict comparator preserved exact, no model changes/normalization. Actual exit1 `FAIL: actual packaged kernel vs exact old donor parity failed (retain raw, no retry)`. Owner disposed, no retry. Full actual raw SHA `bb19cbc3f65af358b2a5b183d9b9293c616fdb90009f6bdb4da395ea4a442358`, 609 complete lines / 21,314,725 bytes. Field witness separately COMPLETE_NO_WAIVER. This **is not a release or independent efficacy**. Planned adaptive chart parity still untested by this source_cue-only witness.
+
+## Причина локализована фактически (не гипотеза)
+
+В исходном P25 владельцы после обучения отличались агрегированным SHA, а durable typed tree не была сохранена. Данный additive driver захватил фактический полный typed owner export **после обычных 8 уроков, перед любыми post reads** для обеих реализаций. Export did not alter native owner: raw owner/W/clock80/source row sidecar/chart/RNG exact before/after, two `read_only_exact=true` records. Raw owner old `11502225efe4d26c64619454803dad486748043a75b449c255bbe923858755a3`, kernel `3c6ae61d538cf371b6e843a3684738f3106860b1f1f1e8df087c487fdfdf0418`. Native W SHA `543cb217e7a714945fafd30aa5a9aa52c044cce7e046e5feafbe879e5bc73109`, RNG `dccd3dd471354b7991cdafe1d484f964ac4759222a1ae2d0da0b35125fb77884`, row sidecar and clock exact both.
+
+Each full durable typed tree has **577,932 unique paths**, 98,422 independently reconstructed container Merkles, 476,182 independently rehashed scalar leaves, 3,328 typed digest-only leaves (tensor dtype/shape/native content fingerprint, long hash-only scalar where applicable; not raw tensor reconstruction). Independent streaming comparator used **empty allowed/normalized path set** and compared all leaves and containers. Result:
+
+- **Exactly 8 changed raw leaves, all and only `core.language_memory_records[i].observed_at`, i=0…7**. No other leaf/type/shape/missing field difference. All 3,328 digest-only leaves and 476,174 other scalar leaves exact. Eleven changed container ancestors account for propagation of the eight leaf hashes.
+- Both old and kernel actual timestamp leaves directly joined to actual matching record `pair_id` and native `native_pair_credit` for each of the 8 teacher lessons: 8/8 each. All parseable UTC. Raw timestamp values and hashes are preserved in actual receipt archive. Independent raw difference file contains all19 records (8 leaves +11 ancestors), not samples only.
+- This confirms in the **actual source_cue field-export diagnostic** that the entire observed owner leaf-tree mismatch is wall-clock training provenance rather than an observed change of learned native W/bank/physiology/other fingerprinted fields. P25 did not have these trees; the earlier same mechanism is supported by reproduced exact observed physical/writer evidence but not retroactively field-proven for the P25 owner itself.
+- Pinned native teacher's `_record_observed_training_pair` writes UTC `datetime.now` (`ziwago/organism/flat.py:4372–4381`), explaining why different wall times produce different recorded values. This metadata can be returned by native verified-grounding provenance; do not strip/ignore it globally. The read-only field audit does not prove metadata is irrelevant in all contexts. **Raw strict owner equality still false**; no automatic semantic allowance, release, normalization or claim of complete V23 parity.
+
+## Exact actual observed parity result
+
+Frozen source/teacher plan exact to previous P25 start native owner/W/RNG, all34 separately verified actual source BPE/spans/teacher inventory. Hidden four badge IDs absent actual source inputs. Source_cue only: 20 free panels each, 29 eventful native full 50,257 FP32 score arrays with exact committed raw read cap joins each,99 free physical ticks each; 8 ordinary native lessons/80 physical train ticks/16 scored content+EOS writer positions and8 actual CA3 source/teacher/trace joins each. Actual W applied path5.39196652173996, mesh vector .1207348786698151, mesh .0026219544659511484, temporal .056218244823426744 exactly both. All4 negative-panel reads per implementation no foreign CA3/apical row. 48 actual .35-radian norm-preserving source transports each. All281 aligned nested source/teacher/writer receipts exact between implementations; all10 pre whole panel receipts exact; all10 post panel differences only `/owner_after/owner`, aligned arm_terminal difference only `/terminal/owner`. Local read restoration exact; old restored pristine explicitly, new strict compare aborts before explicit pristine restore; owner closed. No adaptive chart arm.
+
+Against independently archived exact earlier P25 raw SHA801d1b4f… : in both old and kernel separately, all281 nested receipts exact again, all20 observed panel receipts exact excluding **only aggregate owner SHA field** in separate named localization metric; strict raw panel equality10/20 each. Both arm_terminal observed receipts exact in same localization metric, not raw equality. Thus exporter did not change observable physical/read/W/teacher results in the tested same exposed run. This does not constitute new efficacy or raw-state equality waiver.
+
+## Durable raw receipts and reproduction
+
+Main raw two gzip chunks independently recombined/decompressed exact SHA/bytes/lines. Both complete typed field JSON exports have 132,916,264 raw bytes each, compressed old25,326,849B and kernel25,326,852B; four 8MiB-safe portions per tree, independently recombined and decompressed exact captured raw SHA. Field gzip old `a6ca09cf0f705d2f0c1c80e39c2da7c90f767994c2096f32ebbfff0a388f89e6`, kernel `7828729d2ce20362e7be78a28e6ba4adb489baa561d6c4e905ed1ae5fc223cfd`; actual all raw diff archive `V23_FIELD_4057_ALL_RAW_DIFF.jsonl.gz` raw7702B SHA `620ccccd10e4325fd6c710e93acd36eb899a99448f50e6a4b2c13bd7ed73681c`, gzip2079B. Actual old/new tree scalar+hash contents remain untouched and original raw/fields retained. All exact pins in package. No active owner remains.
+
+```bash
+cat results/V23_FIELD_4057_RAW.jsonl.gz.part* | gzip -d > /tmp/4057-v23-field.jsonl
+mkdir -p /tmp/4057-v23-fields
+cat results/old.post.fields.json.gz.part* > /tmp/4057-v23-fields/old.post.fields.json.gz
+cat results/kernel_v23.post.fields.json.gz.part* > /tmp/4057-v23-fields/kernel_v23.post.fields.json.gz
+# from blue_hmce_engineering, no native owner:
+python audit_native_v23_field_export.py /tmp/4057-v23-field.jsonl --fields /tmp/4057-v23-fields --vocab /path/pinned/gpt2/vocab.json --out /tmp/4057-v23-field.audit.json --diff /tmp/4057-v23-field.diff.jsonl.gz --prior /path/P25-raw.jsonl
+sha256sum -c SHA256SUMS
+```

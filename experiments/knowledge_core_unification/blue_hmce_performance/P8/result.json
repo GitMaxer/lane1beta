@@ -1,0 +1,859 @@
+{
+  "scope": "Actual V12b passive parity, raw source/score/teacher receipts verified, digest-level only; full state and rollback RNG bytes not exported. No teacher/free comparison because strict PASS gate failed.",
+  "raw": {
+    "bytes": 2285084,
+    "sha256": "9de22f4c5eed2f8cad44f9997e5773447277b2cb561045273f96700cdfcc68e8",
+    "lines": 35
+  },
+  "source_pins_sha": "07f80c13a39c0d6c5b5c30894bedcf19f3f254a512b4990166829aec70b6795f",
+  "seed": 3601,
+  "counts": {
+    "start": 1,
+    "writer": 16,
+    "native_pair_credit": 8,
+    "training": 2,
+    "passive_parity_arm": 2,
+    "v12_actual_prepare": 4,
+    "passive_exact_parity": 1,
+    "terminal": 1
+  },
+  "initial_owner": "f9bf57f141d962538c0c61f01292fa926234f06745d51c4290949749c290a3e3",
+  "initial_W": "6b4592e9619dd48cba9c71774c5902e9f2354b8b78d56e8e08535e618bebf0f5",
+  "mismatch": [
+    "normalized_owner"
+  ],
+  "timestamps": [
+    {
+      "path": [
+        "core",
+        "language_memory_records",
+        0,
+        "observed_at"
+      ],
+      "pair_id": "0e67d1cffef1333cf4b4",
+      "bare": "2026-12-30T03:31:29.725693+00:00",
+      "observed": "2026-12-30T03:31:42.437041+00:00",
+      "equal": false
+    },
+    {
+      "path": [
+        "core",
+        "language_memory_records",
+        1,
+        "observed_at"
+      ],
+      "pair_id": "0c38c6366ee7e6627215",
+      "bare": "2026-12-30T03:31:30.339453+00:00",
+      "observed": "2026-12-30T03:31:44.502649+00:00",
+      "equal": false
+    },
+    {
+      "path": [
+        "core",
+        "language_memory_records",
+        2,
+        "observed_at"
+      ],
+      "pair_id": "93436feb1dd9fd5aab6c",
+      "bare": "2026-12-30T03:31:30.932029+00:00",
+      "observed": "2026-12-30T03:31:46.522923+00:00",
+      "equal": false
+    },
+    {
+      "path": [
+        "core",
+        "language_memory_records",
+        3,
+        "observed_at"
+      ],
+      "pair_id": "18812cf81f906b602746",
+      "bare": "2026-12-30T03:31:31.514743+00:00",
+      "observed": "2026-12-30T03:31:48.709957+00:00",
+      "equal": false
+    }
+  ],
+  "arms": {
+    "bare_stock": {
+      "training": {
+        "arm": "parity_bare_stock",
+        "cloned_writer_sha": "none",
+        "end_tick": 40,
+        "eventless": 0,
+        "expected_positions": 8,
+        "lessons": [
+          "v7-228f5bc46c19befeb1e0f916203adb54",
+          "v7-b17c4a2a1d78cb4def397ba14b9bc060",
+          "v7-a810b2fd13e2ed9189b064a3b534cbe5",
+          "v7-b7661bbd44005c8d030e9827ea08b636"
+        ],
+        "mode": "bare_stock",
+        "native": {
+          "dendritic": 8,
+          "hippocampal": 4,
+          "sll": 8
+        },
+        "physical_ticks": 40,
+        "scored": 8,
+        "stage": "training",
+        "start_tick": 0,
+        "wave": 1
+      },
+      "writer_rows": [
+        {
+          "source": "v7-228f5bc46c19befeb1e0f916203adb54",
+          "position": 0,
+          "target": 36505,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.887049674987793,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "0e67d1cffef1333cf4b4",
+            "predicted_before_update": 7691,
+            "prefix_ids": [],
+            "target_position": 0,
+            "target_token_id": 36505
+          },
+          "w_applied": 0.29369115829467773
+        },
+        {
+          "source": "v7-228f5bc46c19befeb1e0f916203adb54",
+          "position": 1,
+          "target": 50256,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.882725715637207,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "0e67d1cffef1333cf4b4",
+            "predicted_before_update": 36505,
+            "prefix_ids": [
+              36505
+            ],
+            "target_position": 1,
+            "target_token_id": 50256
+          },
+          "w_applied": 0.29717209935188293
+        },
+        {
+          "source": "v7-b17c4a2a1d78cb4def397ba14b9bc060",
+          "position": 0,
+          "target": 8465,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.876320838928223,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "0c38c6366ee7e6627215",
+            "predicted_before_update": 36505,
+            "prefix_ids": [],
+            "target_position": 0,
+            "target_token_id": 8465
+          },
+          "w_applied": 0.30253952741622925
+        },
+        {
+          "source": "v7-b17c4a2a1d78cb4def397ba14b9bc060",
+          "position": 1,
+          "target": 50256,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.387466430664062,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "0c38c6366ee7e6627215",
+            "predicted_before_update": 50256,
+            "prefix_ids": [
+              8465
+            ],
+            "target_position": 1,
+            "target_token_id": 50256
+          },
+          "w_applied": 0.3125501871109009
+        },
+        {
+          "source": "v7-a810b2fd13e2ed9189b064a3b534cbe5",
+          "position": 0,
+          "target": 10912,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.844385147094727,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "93436feb1dd9fd5aab6c",
+            "predicted_before_update": 50256,
+            "prefix_ids": [],
+            "target_position": 0,
+            "target_token_id": 10912
+          },
+          "w_applied": 0.3153858184814453
+        },
+        {
+          "source": "v7-a810b2fd13e2ed9189b064a3b534cbe5",
+          "position": 1,
+          "target": 50256,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 9.907780647277832,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "93436feb1dd9fd5aab6c",
+            "predicted_before_update": 50256,
+            "prefix_ids": [
+              10912
+            ],
+            "target_position": 1,
+            "target_token_id": 50256
+          },
+          "w_applied": 0.3214966356754303
+        },
+        {
+          "source": "v7-b7661bbd44005c8d030e9827ea08b636",
+          "position": 0,
+          "target": 14032,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.860631942749023,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "18812cf81f906b602746",
+            "predicted_before_update": 50256,
+            "prefix_ids": [],
+            "target_position": 0,
+            "target_token_id": 14032
+          },
+          "w_applied": 0.32767438888549805
+        },
+        {
+          "source": "v7-b7661bbd44005c8d030e9827ea08b636",
+          "position": 1,
+          "target": 50256,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 9.483840942382812,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "18812cf81f906b602746",
+            "predicted_before_update": 50256,
+            "prefix_ids": [
+              14032
+            ],
+            "target_position": 1,
+            "target_token_id": 50256
+          },
+          "w_applied": 0.3353235125541687
+        }
+      ],
+      "fingerprint": {
+        "W": "712d9fd933422d916641898a0fc92b0856e0a028a17b012aca2ee0a73496f8d0",
+        "mode": "bare_stock",
+        "native": {
+          "dendritic": 8,
+          "hippocampal": 4,
+          "sll": 8
+        },
+        "normalized_owner": "2d90c6f72da1184f4c8052a2054dc65e4bd42c3b6c654f40433adfdd5c1ed873",
+        "normalized_provenance": "b6cf2ec3cd58f49f46a3b39432e67229d25a6aef38a49f61a5506bb45adc05fe",
+        "raw_organism_rng": "687d85dbc919e57241b77a1f98c15dcb22bba307a1060423f1225e82965d50db",
+        "raw_owner": "7551908337f223272c146cfb1554b2b99da89b4a36a81405edacf12a57a7cae4",
+        "raw_rng": "0f027fc8a0f6c3d3950ee64627808d1481f61fc1c99d3640edbbdcf5d7a7a25d",
+        "stage": "passive_parity_arm",
+        "ticks": 40,
+        "timestamps": [
+          {
+            "pair_id": "0e67d1cffef1333cf4b4",
+            "path": [
+              "core",
+              "language_memory_records",
+              0,
+              "observed_at"
+            ],
+            "value": "2026-12-30T03:31:29.725693+00:00"
+          },
+          {
+            "pair_id": "0c38c6366ee7e6627215",
+            "path": [
+              "core",
+              "language_memory_records",
+              1,
+              "observed_at"
+            ],
+            "value": "2026-12-30T03:31:30.339453+00:00"
+          },
+          {
+            "pair_id": "93436feb1dd9fd5aab6c",
+            "path": [
+              "core",
+              "language_memory_records",
+              2,
+              "observed_at"
+            ],
+            "value": "2026-12-30T03:31:30.932029+00:00"
+          },
+          {
+            "pair_id": "18812cf81f906b602746",
+            "path": [
+              "core",
+              "language_memory_records",
+              3,
+              "observed_at"
+            ],
+            "value": "2026-12-30T03:31:31.514743+00:00"
+          }
+        ]
+      }
+    },
+    "stock_observe": {
+      "training": {
+        "arm": "parity_stock_observe",
+        "cloned_writer_sha": "1eb26fa61a3c04319ee7a2950cb34ec3f0b8e7e950a5fc89b9f3138e454829e8",
+        "end_tick": 40,
+        "eventless": 0,
+        "expected_positions": 8,
+        "lessons": [
+          "v7-228f5bc46c19befeb1e0f916203adb54",
+          "v7-b17c4a2a1d78cb4def397ba14b9bc060",
+          "v7-a810b2fd13e2ed9189b064a3b534cbe5",
+          "v7-b7661bbd44005c8d030e9827ea08b636"
+        ],
+        "mode": "stock_observe",
+        "native": {
+          "dendritic": 8,
+          "hippocampal": 4,
+          "sll": 8
+        },
+        "physical_ticks": 40,
+        "scored": 8,
+        "stage": "training",
+        "start_tick": 0,
+        "wave": 1
+      },
+      "writer_rows": [
+        {
+          "source": "v7-228f5bc46c19befeb1e0f916203adb54",
+          "position": 0,
+          "target": 36505,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.887049674987793,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "0e67d1cffef1333cf4b4",
+            "predicted_before_update": 7691,
+            "prefix_ids": [],
+            "target_position": 0,
+            "target_token_id": 36505
+          },
+          "w_applied": 0.29369115829467773,
+          "read_sha": "9f5d53d6d97cbc0a32a863cc3641b19ab1ccde20585ed7af4cbb05f43a074214",
+          "read_norm": 2.010133743286133,
+          "score_sha": "95ec3c4df8271015c9cb97838233443054e33f51305f51464c0d82fd08673a44",
+          "actual_target_rank": 45714,
+          "actual_target_score": 0.1645544469356537,
+          "actual_top_score": 0.4315977990627289,
+          "actual_target_error": 0.9999812841415405,
+          "physical_ticks": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "active": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "w_before": "6b4592e9619dd48cba9c71774c5902e9f2354b8b78d56e8e08535e618bebf0f5",
+          "w_after": "c5912f7a2ac8c8939b142fa72e5cc8c3dd6fd0d02ba14f2ea71da047cf207992",
+          "receipt_sha": "31fb060e3c31154c102a1cfa83a34ee4b17253d0a14d56cef181194586dd2c23"
+        },
+        {
+          "source": "v7-228f5bc46c19befeb1e0f916203adb54",
+          "position": 1,
+          "target": 50256,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.882725715637207,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "0e67d1cffef1333cf4b4",
+            "predicted_before_update": 36505,
+            "prefix_ids": [
+              36505
+            ],
+            "target_position": 1,
+            "target_token_id": 50256
+          },
+          "w_applied": 0.29717209935188293,
+          "read_sha": "3bda1142b54b16ca83efa55ea1d3480fc4f3ef211825ee545e277fc2a0e0c86f",
+          "read_norm": 2.006521463394165,
+          "score_sha": "519b57b7808bc3d81fb782afa9a6f7afca76e634b22d57e2111601e1eff3e6fc",
+          "actual_target_rank": 44784,
+          "actual_target_score": 0.15811914205551147,
+          "actual_top_score": 0.5962297916412354,
+          "actual_target_error": 0.9999812245368958,
+          "physical_ticks": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "active": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "w_before": "c5912f7a2ac8c8939b142fa72e5cc8c3dd6fd0d02ba14f2ea71da047cf207992",
+          "w_after": "1f185ee1a826964e4ceb7484f96cb034e521d5c742c84cac74328dac13a10ec8",
+          "receipt_sha": "23d863cff58087d9464e47443b729e390b0715b4fac0b6a85b4322a427edc439"
+        },
+        {
+          "source": "v7-b17c4a2a1d78cb4def397ba14b9bc060",
+          "position": 0,
+          "target": 8465,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.876320838928223,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "0c38c6366ee7e6627215",
+            "predicted_before_update": 36505,
+            "prefix_ids": [],
+            "target_position": 0,
+            "target_token_id": 8465
+          },
+          "w_applied": 0.30253952741622925,
+          "read_sha": "c945cabaa79dc6b5eb93d5b61fa7aeeb530e057827c3169bfdca09d610b67ddf",
+          "read_norm": 2.006319284439087,
+          "score_sha": "33a73df48b465ce2f5967dc9ab87877cf274fbfcd2269d285237f940b4624405",
+          "actual_target_rank": 43219,
+          "actual_target_score": 0.1702522337436676,
+          "actual_top_score": 0.7301934957504272,
+          "actual_target_error": 0.9999811053276062,
+          "physical_ticks": [
+            13,
+            14,
+            15,
+            16
+          ],
+          "active": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "w_before": "1f185ee1a826964e4ceb7484f96cb034e521d5c742c84cac74328dac13a10ec8",
+          "w_after": "a638e9be82df867bd7388e3a66e82ac9b1168419ba70a43387b625019105c966",
+          "receipt_sha": "9727120dafa92ad6d882071a7135dfe3cceec0c8232200096c0dc1911266c992"
+        },
+        {
+          "source": "v7-b17c4a2a1d78cb4def397ba14b9bc060",
+          "position": 1,
+          "target": 50256,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.387466430664062,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "0c38c6366ee7e6627215",
+            "predicted_before_update": 50256,
+            "prefix_ids": [
+              8465
+            ],
+            "target_position": 1,
+            "target_token_id": 50256
+          },
+          "w_applied": 0.3125501871109009,
+          "read_sha": "1585f8e4b6ddf5631073c3d7574f5e3197924895285a7d61cab4f2018e7b1c77",
+          "read_norm": 2.007397413253784,
+          "score_sha": "511a0e4e55ba128c23b213422b9644c393e74d3a11bfa8558bed0b63b1b9bb68",
+          "actual_target_rank": 1,
+          "actual_target_score": 0.6518352627754211,
+          "actual_top_score": 0.6518352627754211,
+          "actual_target_error": 0.9999691843986511,
+          "physical_ticks": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "active": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "w_before": "a638e9be82df867bd7388e3a66e82ac9b1168419ba70a43387b625019105c966",
+          "w_after": "58ec76db120baf432ff0bb7bf049a68be6f901fe64deff83d730a002d010c99b",
+          "receipt_sha": "a7157f17364bc58dac714398e47a7823ef8234c6ff9b7dbef0fa5e31f6fce773"
+        },
+        {
+          "source": "v7-a810b2fd13e2ed9189b064a3b534cbe5",
+          "position": 0,
+          "target": 10912,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.844385147094727,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "93436feb1dd9fd5aab6c",
+            "predicted_before_update": 50256,
+            "prefix_ids": [],
+            "target_position": 0,
+            "target_token_id": 10912
+          },
+          "w_applied": 0.3153858184814453,
+          "read_sha": "2dca72e5855d92d4dec375e3dcd058fa6f4c2d61d09861acd0a37e136d9c7e80",
+          "read_norm": 2.004448175430298,
+          "score_sha": "66e2548f556009cbc15b9a6b1571a6d32baa91efeacc02b4d2e17c2cbc3368a6",
+          "actual_target_rank": 31846,
+          "actual_target_score": 0.19787544012069702,
+          "actual_top_score": 1.0448098182678223,
+          "actual_target_error": 0.9999805092811584,
+          "physical_ticks": [
+            23,
+            24,
+            25,
+            26
+          ],
+          "active": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "w_before": "58ec76db120baf432ff0bb7bf049a68be6f901fe64deff83d730a002d010c99b",
+          "w_after": "361f6cd15ef6182aebe574a9eb4deeaf0ae40dcef2ad2e0fb199b734d55c41b3",
+          "receipt_sha": "16e14187a4758614f6cf9641611f6a0b4f9b43760e012e0a4c2e58521e767f23"
+        },
+        {
+          "source": "v7-a810b2fd13e2ed9189b064a3b534cbe5",
+          "position": 1,
+          "target": 50256,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 9.907780647277832,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "93436feb1dd9fd5aab6c",
+            "predicted_before_update": 50256,
+            "prefix_ids": [
+              10912
+            ],
+            "target_position": 1,
+            "target_token_id": 50256
+          },
+          "w_applied": 0.3214966356754303,
+          "read_sha": "ea37872a059ebc401bced72445fccffec26265c1595abea3996f207ad8a64796",
+          "read_norm": 2.007248640060425,
+          "score_sha": "e8f8456d2fe75aaf616360efd81732f4be22fe4d0fb60a707de8504422bedc44",
+          "actual_target_rank": 1,
+          "actual_target_score": 1.1383072137832642,
+          "actual_top_score": 1.1383072137832642,
+          "actual_target_error": 0.9999502301216125,
+          "physical_ticks": [
+            27,
+            28,
+            29,
+            30
+          ],
+          "active": [
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "w_before": "361f6cd15ef6182aebe574a9eb4deeaf0ae40dcef2ad2e0fb199b734d55c41b3",
+          "w_after": "acdb50fab46db6aefb84dd2652e09fef2fbc6a7c283536c959bcae4bba59c284",
+          "receipt_sha": "00dd9f6df4e1a46e5a9e8918960e107b975ffa55f9566c0f38738c7113344238"
+        },
+        {
+          "source": "v7-b7661bbd44005c8d030e9827ea08b636",
+          "position": 0,
+          "target": 14032,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 10.860631942749023,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "18812cf81f906b602746",
+            "predicted_before_update": 50256,
+            "prefix_ids": [],
+            "target_position": 0,
+            "target_token_id": 14032
+          },
+          "w_applied": 0.32767438888549805,
+          "read_sha": "2f5053fcbd03f48091a725bc19000a527c9682572216faf570abda6dd7ba667e",
+          "read_norm": 2.0039327144622803,
+          "score_sha": "7ea4adfdfa7df42acbc2661798cf70d54bb9063d5c4cdad5d072a5ffff97079c",
+          "actual_target_rank": 37934,
+          "actual_target_score": 0.17696037888526917,
+          "actual_top_score": 1.5184918642044067,
+          "actual_target_error": 0.9999808073043823,
+          "physical_ticks": [
+            33,
+            34,
+            35,
+            36
+          ],
+          "active": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "w_before": "acdb50fab46db6aefb84dd2652e09fef2fbc6a7c283536c959bcae4bba59c284",
+          "w_after": "a16a85b80e8246dbacfaf8129ca065ab01c26292e8bd1df936ed2558ce4bdee5",
+          "receipt_sha": "83e25726f0a507dde0657997669f1c019087dee7cbf79ea810eeceb151ad7645"
+        },
+        {
+          "source": "v7-b7661bbd44005c8d030e9827ea08b636",
+          "position": 1,
+          "target": 50256,
+          "credit": {
+            "cue_source": "mesh_presented_input",
+            "loss": 9.483840942382812,
+            "loss_status": "scored",
+            "mesh_event_available": true,
+            "pair_id": "18812cf81f906b602746",
+            "predicted_before_update": 50256,
+            "prefix_ids": [
+              14032
+            ],
+            "target_position": 1,
+            "target_token_id": 50256
+          },
+          "w_applied": 0.3353235125541687,
+          "read_sha": "783f607e3841b0f82d11b6a4c48d817021f655c7cfe8a419cf56ff6dabc99d4f",
+          "read_norm": 2.0016610622406006,
+          "score_sha": "b8473458ffdb73bf289d97ca34bc143655af2830a45016e7a562c8b8e3d8b972",
+          "actual_target_rank": 1,
+          "actual_target_score": 1.556033968925476,
+          "actual_top_score": 1.556033968925476,
+          "actual_target_error": 0.9999239444732666,
+          "physical_ticks": [
+            37,
+            38,
+            39,
+            40
+          ],
+          "active": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "w_before": "a16a85b80e8246dbacfaf8129ca065ab01c26292e8bd1df936ed2558ce4bdee5",
+          "w_after": "712d9fd933422d916641898a0fc92b0856e0a028a17b012aca2ee0a73496f8d0",
+          "receipt_sha": "e29392ed506246f20fd95518ae5470e65fcd1db2d93634c63b72ac5db1f212e3"
+        }
+      ],
+      "fingerprint": {
+        "W": "712d9fd933422d916641898a0fc92b0856e0a028a17b012aca2ee0a73496f8d0",
+        "mode": "stock_observe",
+        "native": {
+          "dendritic": 8,
+          "hippocampal": 4,
+          "sll": 8
+        },
+        "normalized_owner": "0b96ff38e3b479d5f75c4cbde9871b554c6774d3883cbe6b78b40c4f4c2c20cb",
+        "normalized_provenance": "b6cf2ec3cd58f49f46a3b39432e67229d25a6aef38a49f61a5506bb45adc05fe",
+        "raw_organism_rng": "687d85dbc919e57241b77a1f98c15dcb22bba307a1060423f1225e82965d50db",
+        "raw_owner": "944474c602a7aa771ca07528147ccbec5c9d8112082c5a157d93b47360ca0490",
+        "raw_rng": "0f027fc8a0f6c3d3950ee64627808d1481f61fc1c99d3640edbbdcf5d7a7a25d",
+        "stage": "passive_parity_arm",
+        "ticks": 40,
+        "timestamps": [
+          {
+            "pair_id": "0e67d1cffef1333cf4b4",
+            "path": [
+              "core",
+              "language_memory_records",
+              0,
+              "observed_at"
+            ],
+            "value": "2026-12-30T03:31:42.437041+00:00"
+          },
+          {
+            "pair_id": "0c38c6366ee7e6627215",
+            "path": [
+              "core",
+              "language_memory_records",
+              1,
+              "observed_at"
+            ],
+            "value": "2026-12-30T03:31:44.502649+00:00"
+          },
+          {
+            "pair_id": "93436feb1dd9fd5aab6c",
+            "path": [
+              "core",
+              "language_memory_records",
+              2,
+              "observed_at"
+            ],
+            "value": "2026-12-30T03:31:46.522923+00:00"
+          },
+          {
+            "pair_id": "18812cf81f906b602746",
+            "path": [
+              "core",
+              "language_memory_records",
+              3,
+              "observed_at"
+            ],
+            "value": "2026-12-30T03:31:48.709957+00:00"
+          }
+        ]
+      }
+    }
+  },
+  "gate": {
+    "all_nontimestamp_state_including_rng_exact": false,
+    "lessons": 4,
+    "matched": false,
+    "mismatches": [
+      "normalized_owner"
+    ],
+    "normalized_signatures": [
+      "2d90c6f72da1184f4c8052a2054dc65e4bd42c3b6c654f40433adfdd5c1ed873",
+      "0b96ff38e3b479d5f75c4cbde9871b554c6774d3883cbe6b78b40c4f4c2c20cb"
+    ],
+    "only_normalized_paths": [
+      [
+        "core",
+        "language_memory_records",
+        0,
+        "observed_at"
+      ],
+      [
+        "core",
+        "language_memory_records",
+        1,
+        "observed_at"
+      ],
+      [
+        "core",
+        "language_memory_records",
+        2,
+        "observed_at"
+      ],
+      [
+        "core",
+        "language_memory_records",
+        3,
+        "observed_at"
+      ]
+    ],
+    "raw_owner_signatures": [
+      "7551908337f223272c146cfb1554b2b99da89b4a36a81405edacf12a57a7cae4",
+      "944474c602a7aa771ca07528147ccbec5c9d8112082c5a157d93b47360ca0490"
+    ],
+    "stage": "passive_exact_parity"
+  },
+  "terminal": {
+    "error": "actual passive native teacher/writer parity changed outside reviewed wall clock timestamp",
+    "error_type": "ValueError",
+    "release_permitted": false,
+    "stage": "terminal",
+    "status": "FAIL"
+  }
+}

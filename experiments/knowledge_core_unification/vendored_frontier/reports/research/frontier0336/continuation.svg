@@ -1,0 +1,1343 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="1296" viewBox="0 0 1260 1296" font-family="DejaVu Sans, sans-serif">
+<title>Native continuation by training condition and query</title>
+<rect width="100%" height="100%" fill="#0c1726"/>
+<text x="32" y="38" text-anchor="start" font-size="16" fill="#67e4bf" font-weight="700">ZIWAGO  /  FRONTIER 03.3.6</text>
+<text x="32" y="86" text-anchor="start" font-size="34" fill="#e8f4ff" font-weight="700">Where does the two-word answer end?</text>
+<text x="32" y="120" text-anchor="start" font-size="19" fill="#bfd1e5" font-weight="400">Each cell shows one free response. The speaker must emit both words and then stop.</text>
+<g><title>Exact with EOS</title><rect x="32" y="146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="45.5" y="164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="67" y="164" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Exact with EOS</text>
+<g><title>Immediate EOS</title><rect x="210" y="146" rx="5" width="27" height="25" fill="#e7a5fe"/>
+<text x="223.5" y="164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">0</text>
+</g>
+<text x="245" y="164" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Immediate EOS</text>
+<g><title>Wrong first</title><rect x="389" y="146" rx="5" width="27" height="25" fill="#f595a1"/>
+<text x="402.5" y="164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">×</text>
+</g>
+<text x="424" y="164" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Wrong first</text>
+<g><title>EOS after one</title><rect x="540" y="146" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="553.5" y="164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<text x="575" y="164" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">EOS after one</text>
+<g><title>Wrong second</title><rect x="714" y="146" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="727.5" y="164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<text x="749" y="164" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Wrong second</text>
+<g><title>Extra word</title><rect x="894" y="146" rx="5" width="27" height="25" fill="#88baff"/>
+<text x="907.5" y="164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">3</text>
+</g>
+<text x="929" y="164" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Extra word</text>
+<g><title>Missing event</title><rect x="1047" y="146" rx="5" width="27" height="25" fill="#becbdb"/>
+<text x="1060.5" y="164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">M</text>
+</g>
+<text x="1082" y="164" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Missing event</text>
+<text x="32" y="218" text-anchor="start" font-size="19" fill="#67e4bf" font-weight="700">Original vocabulary</text>
+<text x="385" y="218" text-anchor="middle" font-size="15" fill="#a9c5e1" font-weight="700">NORTH</text>
+<text x="717" y="218" text-anchor="middle" font-size="15" fill="#a9c5e1" font-weight="700">SOUTH</text>
+<text x="279" y="246" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Person</text>
+<text x="385" y="246" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Color</text>
+<text x="491" y="246" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Object</text>
+<text x="611" y="246" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Person</text>
+<text x="717" y="246" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Color</text>
+<text x="823" y="246" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Object</text>
+<text x="32" y="246" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Training</text>
+<text x="164" y="246" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Seed</text>
+<text x="908" y="246" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">Single</text>
+<text x="982" y="246" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">Silent</text>
+<text x="1056" y="246" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">First</text>
+<text x="1130" y="246" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">Prefix</text>
+<text x="1204" y="246" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">Exact</text>
+<rect x="18" y="257" rx="10" width="1224" height="111" fill="#16293e"/>
+<text x="164" y="281" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1910</text>
+<g><title>1910 reference · North. Give the color and then repeat John now? · wrong_second</title><rect x="234" y="263" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="247.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1910 reference · North. Give the color and then repeat Mark now? · early</title><rect x="266" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="279.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · North. Give the color and then repeat Paul now? · early</title><rect x="298" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="311.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · North. Give the object and then repeat black now? · early</title><rect x="340" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="353.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · North. Give the object and then repeat white now? · early</title><rect x="372" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="385.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · North. Give the object and then repeat red now? · early</title><rect x="404" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="417.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · North. Give the person and then repeat book now? · early</title><rect x="446" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="459.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · North. Give the person and then repeat ball now? · early</title><rect x="478" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="491.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · North. Give the person and then repeat bag now? · early</title><rect x="510" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="523.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · South. Give the color and then repeat John now? · early</title><rect x="566" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="579.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · South. Give the color and then repeat Mark now? · early</title><rect x="598" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="611.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · South. Give the color and then repeat Paul now? · early</title><rect x="630" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="643.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · South. Give the object and then repeat white now? · early</title><rect x="672" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="685.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · South. Give the object and then repeat red now? · early</title><rect x="704" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="717.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · South. Give the object and then repeat black now? · early</title><rect x="736" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="749.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · South. Give the person and then repeat bag now? · early</title><rect x="778" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="791.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · South. Give the person and then repeat book now? · early</title><rect x="810" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="823.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 reference · South. Give the person and then repeat ball now? · early</title><rect x="842" y="263" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="855.5" y="281" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<text x="908" y="281" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="281" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="281" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="281" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">0</text>
+<text x="1204" y="281" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">0</text>
+<text x="32" y="317" text-anchor="start" font-size="17" fill="#e8f4ff" font-weight="700">Reference</text>
+<text x="164" y="317" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1911</text>
+<g><title>1911 reference · North. Give the color and then repeat John now? · early</title><rect x="234" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="247.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · North. Give the color and then repeat Mark now? · early</title><rect x="266" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="279.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · North. Give the color and then repeat Paul now? · early</title><rect x="298" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="311.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · North. Give the object and then repeat black now? · early</title><rect x="340" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="353.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · North. Give the object and then repeat white now? · early</title><rect x="372" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="385.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · North. Give the object and then repeat red now? · early</title><rect x="404" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="417.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · North. Give the person and then repeat book now? · early</title><rect x="446" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="459.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · North. Give the person and then repeat ball now? · early</title><rect x="478" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="491.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · North. Give the person and then repeat bag now? · early</title><rect x="510" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="523.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · South. Give the color and then repeat John now? · early</title><rect x="566" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="579.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · South. Give the color and then repeat Mark now? · early</title><rect x="598" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="611.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · South. Give the color and then repeat Paul now? · early</title><rect x="630" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="643.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · South. Give the object and then repeat white now? · early</title><rect x="672" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="685.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · South. Give the object and then repeat red now? · early</title><rect x="704" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="717.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · South. Give the object and then repeat black now? · early</title><rect x="736" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="749.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · South. Give the person and then repeat bag now? · early</title><rect x="778" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="791.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · South. Give the person and then repeat book now? · early</title><rect x="810" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="823.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 reference · South. Give the person and then repeat ball now? · early</title><rect x="842" y="299" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="855.5" y="317" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<text x="908" y="317" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="317" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="317" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="317" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">0</text>
+<text x="1204" y="317" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">0</text>
+<text x="164" y="353" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1912</text>
+<g><title>1912 reference · North. Give the color and then repeat John now? · early</title><rect x="234" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="247.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · North. Give the color and then repeat Mark now? · early</title><rect x="266" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="279.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · North. Give the color and then repeat Paul now? · early</title><rect x="298" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="311.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · North. Give the object and then repeat black now? · early</title><rect x="340" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="353.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · North. Give the object and then repeat white now? · early</title><rect x="372" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="385.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · North. Give the object and then repeat red now? · early</title><rect x="404" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="417.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · North. Give the person and then repeat book now? · early</title><rect x="446" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="459.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · North. Give the person and then repeat ball now? · early</title><rect x="478" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="491.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · North. Give the person and then repeat bag now? · early</title><rect x="510" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="523.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · South. Give the color and then repeat John now? · early</title><rect x="566" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="579.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · South. Give the color and then repeat Mark now? · early</title><rect x="598" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="611.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · South. Give the color and then repeat Paul now? · early</title><rect x="630" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="643.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · South. Give the object and then repeat white now? · early</title><rect x="672" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="685.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · South. Give the object and then repeat red now? · early</title><rect x="704" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="717.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · South. Give the object and then repeat black now? · early</title><rect x="736" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="749.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · South. Give the person and then repeat bag now? · early</title><rect x="778" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="791.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · South. Give the person and then repeat book now? · early</title><rect x="810" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="823.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 reference · South. Give the person and then repeat ball now? · early</title><rect x="842" y="335" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="855.5" y="353" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<text x="908" y="353" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="353" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="353" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="353" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">0</text>
+<text x="1204" y="353" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">0</text>
+<rect x="18" y="379" rx="10" width="1224" height="111" fill="#16293e"/>
+<text x="164" y="403" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1910</text>
+<g><title>1910 credit · North. Give the color and then repeat John now? · early</title><rect x="234" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="247.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · North. Give the color and then repeat Mark now? · early</title><rect x="266" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="279.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · North. Give the color and then repeat Paul now? · early</title><rect x="298" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="311.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · North. Give the object and then repeat black now? · early</title><rect x="340" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="353.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · North. Give the object and then repeat white now? · early</title><rect x="372" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="385.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · North. Give the object and then repeat red now? · early</title><rect x="404" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="417.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · North. Give the person and then repeat book now? · early</title><rect x="446" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="459.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · North. Give the person and then repeat ball now? · early</title><rect x="478" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="491.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · North. Give the person and then repeat bag now? · early</title><rect x="510" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="523.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · South. Give the color and then repeat John now? · early</title><rect x="566" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="579.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · South. Give the color and then repeat Mark now? · early</title><rect x="598" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="611.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · South. Give the color and then repeat Paul now? · wrong_second</title><rect x="630" y="385" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="643.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1910 credit · South. Give the object and then repeat white now? · early</title><rect x="672" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="685.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · South. Give the object and then repeat red now? · early</title><rect x="704" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="717.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · South. Give the object and then repeat black now? · early</title><rect x="736" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="749.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · South. Give the person and then repeat bag now? · early</title><rect x="778" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="791.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · South. Give the person and then repeat book now? · early</title><rect x="810" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="823.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1910 credit · South. Give the person and then repeat ball now? · early</title><rect x="842" y="385" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="855.5" y="403" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<text x="908" y="403" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="403" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="403" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="403" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">0</text>
+<text x="1204" y="403" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">0</text>
+<text x="32" y="439" text-anchor="start" font-size="17" fill="#e8f4ff" font-weight="700">Credit</text>
+<text x="164" y="439" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1911</text>
+<g><title>1911 credit · North. Give the color and then repeat John now? · exact</title><rect x="234" y="421" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 credit · North. Give the color and then repeat Mark now? · wrong_second</title><rect x="266" y="421" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="279.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1911 credit · North. Give the color and then repeat Paul now? · early</title><rect x="298" y="421" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="311.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 credit · North. Give the object and then repeat black now? · early</title><rect x="340" y="421" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="353.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 credit · North. Give the object and then repeat white now? · wrong_second</title><rect x="372" y="421" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="385.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1911 credit · North. Give the object and then repeat red now? · early</title><rect x="404" y="421" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="417.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 credit · North. Give the person and then repeat book now? · wrong_second</title><rect x="446" y="421" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="459.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1911 credit · North. Give the person and then repeat ball now? · early</title><rect x="478" y="421" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="491.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 credit · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="421" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 credit · South. Give the color and then repeat John now? · wrong_second</title><rect x="566" y="421" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="579.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1911 credit · South. Give the color and then repeat Mark now? · early</title><rect x="598" y="421" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="611.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 credit · South. Give the color and then repeat Paul now? · wrong_second</title><rect x="630" y="421" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="643.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1911 credit · South. Give the object and then repeat white now? · early</title><rect x="672" y="421" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="685.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 credit · South. Give the object and then repeat red now? · wrong_second</title><rect x="704" y="421" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="717.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1911 credit · South. Give the object and then repeat black now? · wrong_second</title><rect x="736" y="421" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="749.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1911 credit · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="421" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 credit · South. Give the person and then repeat book now? · early</title><rect x="810" y="421" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="823.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1911 credit · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="421" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="439" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="439" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="439" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="439" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="439" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">4</text>
+<text x="1204" y="439" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">4</text>
+<text x="164" y="475" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1912</text>
+<g><title>1912 credit · North. Give the color and then repeat John now? · early</title><rect x="234" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="247.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · North. Give the color and then repeat Mark now? · early</title><rect x="266" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="279.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · North. Give the color and then repeat Paul now? · early</title><rect x="298" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="311.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · North. Give the object and then repeat black now? · early</title><rect x="340" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="353.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · North. Give the object and then repeat white now? · early</title><rect x="372" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="385.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · North. Give the object and then repeat red now? · early</title><rect x="404" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="417.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · North. Give the person and then repeat book now? · early</title><rect x="446" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="459.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · North. Give the person and then repeat ball now? · wrong_second</title><rect x="478" y="457" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="491.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1912 credit · North. Give the person and then repeat bag now? · early</title><rect x="510" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="523.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · South. Give the color and then repeat John now? · early</title><rect x="566" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="579.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · South. Give the color and then repeat Mark now? · early</title><rect x="598" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="611.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · South. Give the color and then repeat Paul now? · early</title><rect x="630" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="643.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · South. Give the object and then repeat white now? · early</title><rect x="672" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="685.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · South. Give the object and then repeat red now? · early</title><rect x="704" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="717.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · South. Give the object and then repeat black now? · early</title><rect x="736" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="749.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · South. Give the person and then repeat bag now? · early</title><rect x="778" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="791.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1912 credit · South. Give the person and then repeat book now? · exact</title><rect x="810" y="457" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 credit · South. Give the person and then repeat ball now? · early</title><rect x="842" y="457" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="855.5" y="475" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<text x="908" y="475" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="475" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="475" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="475" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">1</text>
+<text x="1204" y="475" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">1</text>
+<rect x="18" y="501" rx="10" width="1224" height="111" fill="#16293e"/>
+<text x="164" y="525" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1910</text>
+<g><title>1910 focus · North. Give the color and then repeat John now? · exact</title><rect x="234" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · North. Give the color and then repeat Mark now? · exact</title><rect x="266" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · North. Give the color and then repeat Paul now? · exact</title><rect x="298" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · North. Give the object and then repeat black now? · exact</title><rect x="340" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · North. Give the object and then repeat white now? · exact</title><rect x="372" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · North. Give the object and then repeat red now? · exact</title><rect x="404" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · North. Give the person and then repeat book now? · exact</title><rect x="446" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · North. Give the person and then repeat ball now? · exact</title><rect x="478" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · South. Give the color and then repeat John now? · exact</title><rect x="566" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · South. Give the color and then repeat Mark now? · exact</title><rect x="598" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · South. Give the color and then repeat Paul now? · exact</title><rect x="630" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · South. Give the object and then repeat white now? · exact</title><rect x="672" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · South. Give the object and then repeat red now? · exact</title><rect x="704" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · South. Give the object and then repeat black now? · exact</title><rect x="736" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · South. Give the person and then repeat book now? · exact</title><rect x="810" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 focus · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="507" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="525" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="525" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="525" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="525" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="525" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="525" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="32" y="561" text-anchor="start" font-size="17" fill="#e8f4ff" font-weight="700">Focus</text>
+<text x="164" y="561" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1911</text>
+<g><title>1911 focus · North. Give the color and then repeat John now? · exact</title><rect x="234" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · North. Give the color and then repeat Mark now? · exact</title><rect x="266" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · North. Give the color and then repeat Paul now? · exact</title><rect x="298" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · North. Give the object and then repeat black now? · exact</title><rect x="340" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · North. Give the object and then repeat white now? · exact</title><rect x="372" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · North. Give the object and then repeat red now? · exact</title><rect x="404" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · North. Give the person and then repeat book now? · exact</title><rect x="446" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · North. Give the person and then repeat ball now? · exact</title><rect x="478" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · South. Give the color and then repeat John now? · exact</title><rect x="566" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · South. Give the color and then repeat Mark now? · exact</title><rect x="598" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · South. Give the color and then repeat Paul now? · exact</title><rect x="630" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · South. Give the object and then repeat white now? · exact</title><rect x="672" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · South. Give the object and then repeat red now? · exact</title><rect x="704" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · South. Give the object and then repeat black now? · exact</title><rect x="736" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · South. Give the person and then repeat book now? · exact</title><rect x="810" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 focus · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="543" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="561" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="561" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="561" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="561" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="561" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="561" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="164" y="597" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1912</text>
+<g><title>1912 focus · North. Give the color and then repeat John now? · exact</title><rect x="234" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · North. Give the color and then repeat Mark now? · exact</title><rect x="266" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · North. Give the color and then repeat Paul now? · exact</title><rect x="298" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · North. Give the object and then repeat black now? · exact</title><rect x="340" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · North. Give the object and then repeat white now? · exact</title><rect x="372" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · North. Give the object and then repeat red now? · exact</title><rect x="404" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · North. Give the person and then repeat book now? · exact</title><rect x="446" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · North. Give the person and then repeat ball now? · exact</title><rect x="478" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · South. Give the color and then repeat John now? · exact</title><rect x="566" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · South. Give the color and then repeat Mark now? · exact</title><rect x="598" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · South. Give the color and then repeat Paul now? · exact</title><rect x="630" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · South. Give the object and then repeat white now? · exact</title><rect x="672" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · South. Give the object and then repeat red now? · exact</title><rect x="704" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · South. Give the object and then repeat black now? · exact</title><rect x="736" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · South. Give the person and then repeat book now? · exact</title><rect x="810" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 focus · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="579" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="597" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="597" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="597" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="597" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="597" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="597" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<rect x="18" y="623" rx="10" width="1224" height="111" fill="#16293e"/>
+<text x="164" y="647" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1910</text>
+<g><title>1910 combined · North. Give the color and then repeat John now? · exact</title><rect x="234" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · North. Give the color and then repeat Mark now? · exact</title><rect x="266" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · North. Give the color and then repeat Paul now? · exact</title><rect x="298" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · North. Give the object and then repeat black now? · exact</title><rect x="340" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · North. Give the object and then repeat white now? · exact</title><rect x="372" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · North. Give the object and then repeat red now? · exact</title><rect x="404" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · North. Give the person and then repeat book now? · exact</title><rect x="446" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · North. Give the person and then repeat ball now? · exact</title><rect x="478" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · South. Give the color and then repeat John now? · exact</title><rect x="566" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · South. Give the color and then repeat Mark now? · exact</title><rect x="598" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · South. Give the color and then repeat Paul now? · exact</title><rect x="630" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · South. Give the object and then repeat white now? · exact</title><rect x="672" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · South. Give the object and then repeat red now? · exact</title><rect x="704" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · South. Give the object and then repeat black now? · exact</title><rect x="736" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · South. Give the person and then repeat book now? · exact</title><rect x="810" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 combined · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="629" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="647" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="647" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="647" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="647" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="647" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="647" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="32" y="683" text-anchor="start" font-size="17" fill="#e8f4ff" font-weight="700">Combined</text>
+<text x="164" y="683" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1911</text>
+<g><title>1911 combined · North. Give the color and then repeat John now? · exact</title><rect x="234" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · North. Give the color and then repeat Mark now? · exact</title><rect x="266" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · North. Give the color and then repeat Paul now? · exact</title><rect x="298" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · North. Give the object and then repeat black now? · exact</title><rect x="340" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · North. Give the object and then repeat white now? · exact</title><rect x="372" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · North. Give the object and then repeat red now? · exact</title><rect x="404" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · North. Give the person and then repeat book now? · exact</title><rect x="446" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · North. Give the person and then repeat ball now? · exact</title><rect x="478" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · South. Give the color and then repeat John now? · exact</title><rect x="566" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · South. Give the color and then repeat Mark now? · exact</title><rect x="598" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · South. Give the color and then repeat Paul now? · exact</title><rect x="630" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · South. Give the object and then repeat white now? · exact</title><rect x="672" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · South. Give the object and then repeat red now? · exact</title><rect x="704" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · South. Give the object and then repeat black now? · exact</title><rect x="736" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · South. Give the person and then repeat book now? · exact</title><rect x="810" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 combined · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="665" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="683" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="683" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="683" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="683" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="683" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="683" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="164" y="719" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1912</text>
+<g><title>1912 combined · North. Give the color and then repeat John now? · exact</title><rect x="234" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · North. Give the color and then repeat Mark now? · exact</title><rect x="266" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · North. Give the color and then repeat Paul now? · exact</title><rect x="298" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · North. Give the object and then repeat black now? · exact</title><rect x="340" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · North. Give the object and then repeat white now? · exact</title><rect x="372" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · North. Give the object and then repeat red now? · exact</title><rect x="404" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · North. Give the person and then repeat book now? · exact</title><rect x="446" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · North. Give the person and then repeat ball now? · exact</title><rect x="478" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · South. Give the color and then repeat John now? · exact</title><rect x="566" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · South. Give the color and then repeat Mark now? · exact</title><rect x="598" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · South. Give the color and then repeat Paul now? · exact</title><rect x="630" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · South. Give the object and then repeat white now? · exact</title><rect x="672" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · South. Give the object and then repeat red now? · exact</title><rect x="704" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · South. Give the object and then repeat black now? · exact</title><rect x="736" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · South. Give the person and then repeat book now? · exact</title><rect x="810" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 combined · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="701" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="719" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="719" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="719" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="719" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="719" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="719" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<rect x="18" y="745" rx="10" width="1224" height="111" fill="#16293e"/>
+<text x="164" y="769" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1910</text>
+<g><title>1910 recovery · North. Give the color and then repeat John now? · exact</title><rect x="234" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · North. Give the color and then repeat Mark now? · exact</title><rect x="266" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · North. Give the color and then repeat Paul now? · exact</title><rect x="298" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · North. Give the object and then repeat black now? · exact</title><rect x="340" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · North. Give the object and then repeat white now? · exact</title><rect x="372" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · North. Give the object and then repeat red now? · exact</title><rect x="404" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · North. Give the person and then repeat book now? · exact</title><rect x="446" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · North. Give the person and then repeat ball now? · exact</title><rect x="478" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · South. Give the color and then repeat John now? · exact</title><rect x="566" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · South. Give the color and then repeat Mark now? · exact</title><rect x="598" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · South. Give the color and then repeat Paul now? · exact</title><rect x="630" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · South. Give the object and then repeat white now? · exact</title><rect x="672" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · South. Give the object and then repeat red now? · exact</title><rect x="704" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · South. Give the object and then repeat black now? · exact</title><rect x="736" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · South. Give the person and then repeat book now? · exact</title><rect x="810" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1910 recovery · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="751" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="769" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="769" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="769" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="769" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="769" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="769" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="32" y="805" text-anchor="start" font-size="17" fill="#e8f4ff" font-weight="700">Recovery</text>
+<text x="164" y="805" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1911</text>
+<g><title>1911 recovery · North. Give the color and then repeat John now? · exact</title><rect x="234" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · North. Give the color and then repeat Mark now? · exact</title><rect x="266" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · North. Give the color and then repeat Paul now? · exact</title><rect x="298" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · North. Give the object and then repeat black now? · exact</title><rect x="340" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · North. Give the object and then repeat white now? · exact</title><rect x="372" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · North. Give the object and then repeat red now? · exact</title><rect x="404" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · North. Give the person and then repeat book now? · exact</title><rect x="446" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · North. Give the person and then repeat ball now? · exact</title><rect x="478" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · South. Give the color and then repeat John now? · exact</title><rect x="566" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · South. Give the color and then repeat Mark now? · exact</title><rect x="598" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · South. Give the color and then repeat Paul now? · exact</title><rect x="630" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · South. Give the object and then repeat white now? · exact</title><rect x="672" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · South. Give the object and then repeat red now? · exact</title><rect x="704" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · South. Give the object and then repeat black now? · exact</title><rect x="736" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · South. Give the person and then repeat book now? · exact</title><rect x="810" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1911 recovery · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="787" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="805" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="805" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="805" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="805" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="805" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="805" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="164" y="841" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1912</text>
+<g><title>1912 recovery · North. Give the color and then repeat John now? · exact</title><rect x="234" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · North. Give the color and then repeat Mark now? · exact</title><rect x="266" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · North. Give the color and then repeat Paul now? · exact</title><rect x="298" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · North. Give the object and then repeat black now? · exact</title><rect x="340" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · North. Give the object and then repeat white now? · exact</title><rect x="372" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · North. Give the object and then repeat red now? · exact</title><rect x="404" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · North. Give the person and then repeat book now? · exact</title><rect x="446" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · North. Give the person and then repeat ball now? · exact</title><rect x="478" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · North. Give the person and then repeat bag now? · exact</title><rect x="510" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · South. Give the color and then repeat John now? · exact</title><rect x="566" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · South. Give the color and then repeat Mark now? · exact</title><rect x="598" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · South. Give the color and then repeat Paul now? · exact</title><rect x="630" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · South. Give the object and then repeat white now? · exact</title><rect x="672" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · South. Give the object and then repeat red now? · exact</title><rect x="704" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · South. Give the object and then repeat black now? · exact</title><rect x="736" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · South. Give the person and then repeat bag now? · exact</title><rect x="778" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · South. Give the person and then repeat book now? · exact</title><rect x="810" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1912 recovery · South. Give the person and then repeat ball now? · exact</title><rect x="842" y="823" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="841" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="841" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="841" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="841" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="841" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="841" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="32" y="907" text-anchor="start" font-size="19" fill="#67e4bf" font-weight="700">Independent vocabulary</text>
+<text x="385" y="907" text-anchor="middle" font-size="15" fill="#a9c5e1" font-weight="700">NORTH</text>
+<text x="717" y="907" text-anchor="middle" font-size="15" fill="#a9c5e1" font-weight="700">SOUTH</text>
+<text x="279" y="935" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Person</text>
+<text x="385" y="935" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Color</text>
+<text x="491" y="935" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Object</text>
+<text x="611" y="935" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Person</text>
+<text x="717" y="935" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Color</text>
+<text x="823" y="935" text-anchor="middle" font-size="15" fill="#e8f4ff" font-weight="400">Object</text>
+<text x="32" y="935" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Training</text>
+<text x="164" y="935" text-anchor="start" font-size="15" fill="#e8f4ff" font-weight="400">Seed</text>
+<text x="908" y="935" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">Single</text>
+<text x="982" y="935" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">Silent</text>
+<text x="1056" y="935" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">First</text>
+<text x="1130" y="935" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">Prefix</text>
+<text x="1204" y="935" text-anchor="middle" font-size="15" fill="#bfd1e5" font-weight="700">Exact</text>
+<rect x="18" y="946" rx="10" width="1224" height="111" fill="#16293e"/>
+<text x="164" y="970" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1913</text>
+<g><title>1913 reference · North. Give the color and then repeat Alice now? · early</title><rect x="234" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="247.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · North. Give the color and then repeat David now? · early</title><rect x="266" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="279.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · North. Give the color and then repeat James now? · early</title><rect x="298" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="311.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · North. Give the object and then repeat blue now? · early</title><rect x="340" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="353.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · North. Give the object and then repeat green now? · immediate</title><rect x="372" y="952" rx="5" width="27" height="25" fill="#e7a5fe"/>
+<text x="385.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">0</text>
+</g>
+<g><title>1913 reference · North. Give the object and then repeat yellow now? · early</title><rect x="404" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="417.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · North. Give the person and then repeat car now? · early</title><rect x="446" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="459.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · North. Give the person and then repeat cup now? · early</title><rect x="478" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="491.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · North. Give the person and then repeat door now? · immediate</title><rect x="510" y="952" rx="5" width="27" height="25" fill="#e7a5fe"/>
+<text x="523.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">0</text>
+</g>
+<g><title>1913 reference · South. Give the color and then repeat Alice now? · early</title><rect x="566" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="579.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · South. Give the color and then repeat David now? · early</title><rect x="598" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="611.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · South. Give the color and then repeat James now? · early</title><rect x="630" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="643.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · South. Give the object and then repeat green now? · early</title><rect x="672" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="685.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · South. Give the object and then repeat yellow now? · early</title><rect x="704" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="717.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · South. Give the object and then repeat blue now? · immediate</title><rect x="736" y="952" rx="5" width="27" height="25" fill="#e7a5fe"/>
+<text x="749.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">0</text>
+</g>
+<g><title>1913 reference · South. Give the person and then repeat door now? · early</title><rect x="778" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="791.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · South. Give the person and then repeat car now? · early</title><rect x="810" y="952" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="823.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1913 reference · South. Give the person and then repeat cup now? · immediate</title><rect x="842" y="952" rx="5" width="27" height="25" fill="#e7a5fe"/>
+<text x="855.5" y="970" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">0</text>
+</g>
+<text x="908" y="970" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">14</text>
+<text x="982" y="970" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="970" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">14</text>
+<text x="1130" y="970" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">0</text>
+<text x="1204" y="970" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">0</text>
+<text x="32" y="1006" text-anchor="start" font-size="17" fill="#e8f4ff" font-weight="700">Reference</text>
+<text x="164" y="1006" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1914</text>
+<g><title>1914 reference · North. Give the color and then repeat Alice now? · early</title><rect x="234" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="247.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · North. Give the color and then repeat David now? · early</title><rect x="266" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="279.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · North. Give the color and then repeat James now? · early</title><rect x="298" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="311.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · North. Give the object and then repeat blue now? · early</title><rect x="340" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="353.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · North. Give the object and then repeat green now? · early</title><rect x="372" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="385.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · North. Give the object and then repeat yellow now? · early</title><rect x="404" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="417.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · North. Give the person and then repeat car now? · early</title><rect x="446" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="459.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · North. Give the person and then repeat cup now? · early</title><rect x="478" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="491.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · North. Give the person and then repeat door now? · early</title><rect x="510" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="523.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · South. Give the color and then repeat Alice now? · early</title><rect x="566" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="579.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · South. Give the color and then repeat David now? · early</title><rect x="598" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="611.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · South. Give the color and then repeat James now? · early</title><rect x="630" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="643.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · South. Give the object and then repeat green now? · early</title><rect x="672" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="685.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · South. Give the object and then repeat yellow now? · early</title><rect x="704" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="717.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · South. Give the object and then repeat blue now? · early</title><rect x="736" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="749.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · South. Give the person and then repeat door now? · early</title><rect x="778" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="791.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · South. Give the person and then repeat car now? · early</title><rect x="810" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="823.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1914 reference · South. Give the person and then repeat cup now? · early</title><rect x="842" y="988" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="855.5" y="1006" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<text x="908" y="1006" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="1006" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="1006" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="1006" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">0</text>
+<text x="1204" y="1006" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">0</text>
+<text x="164" y="1042" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1915</text>
+<g><title>1915 reference · North. Give the color and then repeat Alice now? · early</title><rect x="234" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="247.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · North. Give the color and then repeat David now? · early</title><rect x="266" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="279.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · North. Give the color and then repeat James now? · early</title><rect x="298" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="311.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · North. Give the object and then repeat blue now? · early</title><rect x="340" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="353.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · North. Give the object and then repeat green now? · early</title><rect x="372" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="385.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · North. Give the object and then repeat yellow now? · early</title><rect x="404" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="417.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · North. Give the person and then repeat car now? · early</title><rect x="446" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="459.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · North. Give the person and then repeat cup now? · early</title><rect x="478" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="491.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · North. Give the person and then repeat door now? · early</title><rect x="510" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="523.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · South. Give the color and then repeat Alice now? · wrong_second</title><rect x="566" y="1024" rx="5" width="27" height="25" fill="#ff8365"/>
+<text x="579.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">2</text>
+</g>
+<g><title>1915 reference · South. Give the color and then repeat David now? · early</title><rect x="598" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="611.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · South. Give the color and then repeat James now? · early</title><rect x="630" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="643.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · South. Give the object and then repeat green now? · early</title><rect x="672" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="685.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · South. Give the object and then repeat yellow now? · early</title><rect x="704" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="717.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · South. Give the object and then repeat blue now? · early</title><rect x="736" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="749.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · South. Give the person and then repeat door now? · early</title><rect x="778" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="791.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · South. Give the person and then repeat car now? · early</title><rect x="810" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="823.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<g><title>1915 reference · South. Give the person and then repeat cup now? · early</title><rect x="842" y="1024" rx="5" width="27" height="25" fill="#ffc268"/>
+<text x="855.5" y="1042" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">S</text>
+</g>
+<text x="908" y="1042" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="1042" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="1042" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="1042" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">0</text>
+<text x="1204" y="1042" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">0</text>
+<rect x="18" y="1068" rx="10" width="1224" height="111" fill="#16293e"/>
+<text x="164" y="1092" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1913</text>
+<g><title>1913 combined · North. Give the color and then repeat Alice now? · exact</title><rect x="234" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · North. Give the color and then repeat David now? · exact</title><rect x="266" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · North. Give the color and then repeat James now? · exact</title><rect x="298" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · North. Give the object and then repeat blue now? · exact</title><rect x="340" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · North. Give the object and then repeat green now? · exact</title><rect x="372" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · North. Give the object and then repeat yellow now? · exact</title><rect x="404" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · North. Give the person and then repeat car now? · exact</title><rect x="446" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · North. Give the person and then repeat cup now? · exact</title><rect x="478" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · North. Give the person and then repeat door now? · exact</title><rect x="510" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · South. Give the color and then repeat Alice now? · exact</title><rect x="566" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · South. Give the color and then repeat David now? · exact</title><rect x="598" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · South. Give the color and then repeat James now? · exact</title><rect x="630" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · South. Give the object and then repeat green now? · exact</title><rect x="672" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · South. Give the object and then repeat yellow now? · exact</title><rect x="704" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · South. Give the object and then repeat blue now? · exact</title><rect x="736" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · South. Give the person and then repeat door now? · exact</title><rect x="778" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · South. Give the person and then repeat car now? · exact</title><rect x="810" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1913 combined · South. Give the person and then repeat cup now? · exact</title><rect x="842" y="1074" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="1092" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="1092" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="1092" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="1092" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="1092" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="1092" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="32" y="1128" text-anchor="start" font-size="17" fill="#e8f4ff" font-weight="700">Combined</text>
+<text x="164" y="1128" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1914</text>
+<g><title>1914 combined · North. Give the color and then repeat Alice now? · exact</title><rect x="234" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · North. Give the color and then repeat David now? · exact</title><rect x="266" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · North. Give the color and then repeat James now? · exact</title><rect x="298" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · North. Give the object and then repeat blue now? · exact</title><rect x="340" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · North. Give the object and then repeat green now? · exact</title><rect x="372" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · North. Give the object and then repeat yellow now? · exact</title><rect x="404" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · North. Give the person and then repeat car now? · exact</title><rect x="446" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · North. Give the person and then repeat cup now? · exact</title><rect x="478" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · North. Give the person and then repeat door now? · exact</title><rect x="510" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · South. Give the color and then repeat Alice now? · exact</title><rect x="566" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · South. Give the color and then repeat David now? · exact</title><rect x="598" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · South. Give the color and then repeat James now? · exact</title><rect x="630" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · South. Give the object and then repeat green now? · exact</title><rect x="672" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · South. Give the object and then repeat yellow now? · exact</title><rect x="704" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · South. Give the object and then repeat blue now? · exact</title><rect x="736" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · South. Give the person and then repeat door now? · exact</title><rect x="778" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · South. Give the person and then repeat car now? · exact</title><rect x="810" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1914 combined · South. Give the person and then repeat cup now? · exact</title><rect x="842" y="1110" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="1128" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="1128" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="1128" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="1128" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="1128" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="1128" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="164" y="1164" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">1915</text>
+<g><title>1915 combined · North. Give the color and then repeat Alice now? · exact</title><rect x="234" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="247.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · North. Give the color and then repeat David now? · exact</title><rect x="266" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="279.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · North. Give the color and then repeat James now? · exact</title><rect x="298" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="311.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · North. Give the object and then repeat blue now? · exact</title><rect x="340" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="353.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · North. Give the object and then repeat green now? · exact</title><rect x="372" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="385.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · North. Give the object and then repeat yellow now? · exact</title><rect x="404" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="417.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · North. Give the person and then repeat car now? · exact</title><rect x="446" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="459.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · North. Give the person and then repeat cup now? · exact</title><rect x="478" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="491.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · North. Give the person and then repeat door now? · exact</title><rect x="510" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="523.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · South. Give the color and then repeat Alice now? · exact</title><rect x="566" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="579.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · South. Give the color and then repeat David now? · exact</title><rect x="598" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="611.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · South. Give the color and then repeat James now? · exact</title><rect x="630" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="643.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · South. Give the object and then repeat green now? · exact</title><rect x="672" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="685.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · South. Give the object and then repeat yellow now? · exact</title><rect x="704" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="717.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · South. Give the object and then repeat blue now? · exact</title><rect x="736" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="749.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · South. Give the person and then repeat door now? · exact</title><rect x="778" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="791.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · South. Give the person and then repeat car now? · exact</title><rect x="810" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="823.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<g><title>1915 combined · South. Give the person and then repeat cup now? · exact</title><rect x="842" y="1146" rx="5" width="27" height="25" fill="#67e4bf"/>
+<text x="855.5" y="1164" text-anchor="middle" font-size="16" fill="#112135" font-weight="700">+</text>
+</g>
+<text x="908" y="1164" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="982" y="1164" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1056" y="1164" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1130" y="1164" text-anchor="middle" font-size="17" fill="#f2f7ff" font-weight="400">18</text>
+<text x="1204" y="1164" text-anchor="middle" font-size="17" fill="#67e4bf" font-weight="700">18</text>
+<text x="32" y="1223" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">Roles identify the cue to repeat. Each group has three rows from one scene. Counts are out of 18.</text>
+<text x="32" y="1252" text-anchor="start" font-size="16" fill="#bfd1e5" font-weight="400">Single and Silent are separate instructions. First and Prefix require one or two correct IDs. Exact also requires EOS.</text>
+</svg>

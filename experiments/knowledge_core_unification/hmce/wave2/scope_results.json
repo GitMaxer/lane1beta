@@ -1,0 +1,431 @@
+{
+  "correct": 8,
+  "positive": 8,
+  "refused": 6,
+  "rows": [
+    {
+      "expected": [
+        "negated",
+        "asserted"
+      ],
+      "ok": true,
+      "raw": "not that a sensor detected light; confirmed: the lamp is lit.",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "f1915321ab5319a4410c68c5b4d8540f663f15de7c6f7672c378c9747ad3a6e4",
+        "spans": [
+          {
+            "content_end": 32,
+            "content_start": 9,
+            "end": 33,
+            "kind": "negated",
+            "parent_start": null,
+            "start": 0,
+            "witnesses": [
+              "085212f2e051950eae8d2e2c19711f3446bcaf95ed0a3b56443b48019250bcdf",
+              "683de2d36ead1301759bcae82f9519519d317fa0c26d746432cacb389fe7ddeb",
+              "a2683e347b6f1f34781ab04f33881f0cffb027f602c5d855afe984b2c0cde7d2",
+              "c19593660cc43b311f8ead535c709c7b73d58fb9add82490f95e5476d0032a6d"
+            ]
+          },
+          {
+            "content_end": 60,
+            "content_start": 45,
+            "end": 61,
+            "kind": "asserted",
+            "parent_start": null,
+            "start": 34,
+            "witnesses": [
+              "58c7d461344e29af6532e9ce3072cbc5f8872a242799684a28326c85fa764993",
+              "8b9272d9b12db6c5feb6fb7a41363c8676bcfaa171999b8b606443836461db3e",
+              "b46e2d37370ef87275eee0352f5db9077e020866c1e3ebd26575eed96b8a09b4",
+              "fd8bd1353f547abf63d144ec3bc658637074d8543a7aa0ac2bb52e830f77ef7d"
+            ]
+          }
+        ],
+        "status": "candidate"
+      }
+    },
+    {
+      "expected": [
+        "conditional",
+        "quoted"
+      ],
+      "ok": true,
+      "raw": "if «the patient receives the object» then",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "8498985781b68f5e654c48a9c2aef2b3446a9c3ea67eddc7929659bd8d51f2be",
+        "spans": [
+          {
+            "content_end": 38,
+            "content_start": 3,
+            "end": 43,
+            "kind": "conditional",
+            "parent_start": null,
+            "start": 0,
+            "witnesses": [
+              "1c2dcec73729d575ff9785bc9078e6b514ee2d2ffd825167bbd0ef917ed22fb2",
+              "649a8e632595d6d3a864bfc176c05ad9b16f239765ab63cf64914359ca974da6",
+              "94c67cc468d15ad5d0b8484b7f2ee7bb082228082580cd09c334e0ded75cc94d",
+              "dbfe3ba28eddee796c16791a282c3f754ddb4d26b9be80efbd6e151ee664e366"
+            ]
+          },
+          {
+            "content_end": 36,
+            "content_start": 5,
+            "end": 38,
+            "kind": "quoted",
+            "parent_start": 0,
+            "start": 3,
+            "witnesses": [
+              "038888426b295a690a33beb2d64ea01e615d05cd8e7ac6622870226415fafa53",
+              "0ea29d02a7d62e16e77ab6d819b31288b863ff6a0a3f056585fe6ddbe227abec",
+              "11740e73c5db9ebdd25dbfd47ea29b72b2a41a22cbff86e5583ab9edd38df998",
+              "3979e7333b766bcf4de65e3dd68d95fe6787a3c7cdbeca8e1a24cbfa7ca736da"
+            ]
+          }
+        ],
+        "status": "candidate"
+      }
+    },
+    {
+      "expected": [
+        "uncertain",
+        "negated"
+      ],
+      "ok": true,
+      "raw": "perhaps [not that a procedure is mandatory;]",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "fb71b77d07ad8f041834cfaa966cf087bb98605171fb830eb1cdc9cdad5c75ce",
+        "spans": [
+          {
+            "content_end": 43,
+            "content_start": 9,
+            "end": 44,
+            "kind": "uncertain",
+            "parent_start": null,
+            "start": 0,
+            "witnesses": [
+              "3f7aa80bb905a2db6441bf4d563febb29c8c0a1436f5f1553af9ea5e301b3226",
+              "6089f3b3a9dc543741bfc7c0e128ca521092d1a750768621ff414c611b498888",
+              "b5029d5b4d434ce68b13393e1ae625dc808e62cb299ac85fa57dde319429aa9b",
+              "c7356152ff1a0a5bcafa81e6dad6a18dcb359cac99b28b8f947f4efeb4b746ed"
+            ]
+          },
+          {
+            "content_end": 42,
+            "content_start": 18,
+            "end": 43,
+            "kind": "negated",
+            "parent_start": 0,
+            "start": 9,
+            "witnesses": [
+              "085212f2e051950eae8d2e2c19711f3446bcaf95ed0a3b56443b48019250bcdf",
+              "683de2d36ead1301759bcae82f9519519d317fa0c26d746432cacb389fe7ddeb",
+              "a2683e347b6f1f34781ab04f33881f0cffb027f602c5d855afe984b2c0cde7d2",
+              "c19593660cc43b311f8ead535c709c7b73d58fb9add82490f95e5476d0032a6d"
+            ]
+          }
+        ],
+        "status": "candidate"
+      }
+    },
+    {
+      "expected": [
+        "mentioned"
+      ],
+      "ok": true,
+      "raw": "term ‘if’",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "ac5f887028146c7fdb0128a3698bd7e2f88a2856547e3ad18664562b910150ce",
+        "spans": [
+          {
+            "content_end": 10,
+            "content_start": 8,
+            "end": 13,
+            "kind": "mentioned",
+            "parent_start": null,
+            "start": 0,
+            "witnesses": [
+              "17d388a96133a7c21241cf6e757d9e1bd95ed89df1f6b394d860597bc318bf67",
+              "33cf87bd849dbf86d4ebf25ce104087d1685806378b94426d97d27b5038079a8",
+              "46686991ff47a270e14942e5d693251a8d87d67a3e7c8ea8e67284f2e774aab8",
+              "bad2c73df28061b899362f730f928bacb1046db90b7a6a35ca9f963c28b11e93"
+            ]
+          }
+        ],
+        "status": "candidate"
+      }
+    },
+    {
+      "expected": [
+        "conditional",
+        "quoted"
+      ],
+      "ok": true,
+      "raw": "если 「東京の公園」 то",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "c7bc0a8ce97b83553f46432bf8d11fd2243ac3b40ed318e713fb884c138baca1",
+        "spans": [
+          {
+            "content_end": 30,
+            "content_start": 9,
+            "end": 35,
+            "kind": "conditional",
+            "parent_start": null,
+            "start": 0,
+            "witnesses": [
+              "0c9c4e305455770342123c0cb38f575044cc60a65c47a1c0110cf5f9172904dc",
+              "158c4cc55a63a71dd9c434adbb34d4a5419f95a20caa204156556cd5b4a2669b",
+              "2e32cb83feb9e65f901856e941b25daea7cbaa000bc3808884c944b9a7234829",
+              "7d36bb1974060318f917a92b56fd8c07248c23e0c522e3b71c979f0237a01b9e"
+            ]
+          },
+          {
+            "content_end": 27,
+            "content_start": 12,
+            "end": 30,
+            "kind": "quoted",
+            "parent_start": 0,
+            "start": 9,
+            "witnesses": [
+              "2d2996b59e19ea2978f0de692936815b8930c9f9b8631940aedcc91ac85a16e4",
+              "4646048983d8ae375d7ff59af3125acce7fd5d08c5b6c919448e90d41e20036f",
+              "f257b5c02663600197e9f50311ddbf727afdeb6dce8f75c3088b78bdfc013edd",
+              "fa7dd3b50967e000a3c42259e48d9542f3eb05ee1abcfcfcaaabd9cd4b5eb074"
+            ]
+          }
+        ],
+        "status": "candidate"
+      }
+    },
+    {
+      "expected": [
+        "quoted",
+        "uncertain"
+      ],
+      "ok": true,
+      "raw": "«perhaps [a bridge joins several routes]»",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "207e629f5d72d7585b52110e9c6c2c281dfd58c6b9cab1ed20cf8aba9b20b575",
+        "spans": [
+          {
+            "content_end": 41,
+            "content_start": 2,
+            "end": 43,
+            "kind": "quoted",
+            "parent_start": null,
+            "start": 0,
+            "witnesses": [
+              "038888426b295a690a33beb2d64ea01e615d05cd8e7ac6622870226415fafa53",
+              "0ea29d02a7d62e16e77ab6d819b31288b863ff6a0a3f056585fe6ddbe227abec",
+              "11740e73c5db9ebdd25dbfd47ea29b72b2a41a22cbff86e5583ab9edd38df998",
+              "3979e7333b766bcf4de65e3dd68d95fe6787a3c7cdbeca8e1a24cbfa7ca736da"
+            ]
+          },
+          {
+            "content_end": 40,
+            "content_start": 11,
+            "end": 41,
+            "kind": "uncertain",
+            "parent_start": 0,
+            "start": 2,
+            "witnesses": [
+              "3f7aa80bb905a2db6441bf4d563febb29c8c0a1436f5f1553af9ea5e301b3226",
+              "6089f3b3a9dc543741bfc7c0e128ca521092d1a750768621ff414c611b498888",
+              "b5029d5b4d434ce68b13393e1ae625dc808e62cb299ac85fa57dde319429aa9b",
+              "c7356152ff1a0a5bcafa81e6dad6a18dcb359cac99b28b8f947f4efeb4b746ed"
+            ]
+          }
+        ],
+        "status": "candidate"
+      }
+    },
+    {
+      "expected": [
+        "asserted"
+      ],
+      "ok": true,
+      "raw": "confirmed: the device functions.",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "6f43a3caf3200cf984b2305dcfba321f375cfce95613c48715250730f52dc804",
+        "spans": [
+          {
+            "content_end": 31,
+            "content_start": 11,
+            "end": 32,
+            "kind": "asserted",
+            "parent_start": null,
+            "start": 0,
+            "witnesses": [
+              "58c7d461344e29af6532e9ce3072cbc5f8872a242799684a28326c85fa764993",
+              "8b9272d9b12db6c5feb6fb7a41363c8676bcfaa171999b8b606443836461db3e",
+              "b46e2d37370ef87275eee0352f5db9077e020866c1e3ebd26575eed96b8a09b4",
+              "fd8bd1353f547abf63d144ec3bc658637074d8543a7aa0ac2bb52e830f77ef7d"
+            ]
+          }
+        ],
+        "status": "candidate"
+      }
+    },
+    {
+      "expected": [
+        "negated",
+        "quoted"
+      ],
+      "ok": true,
+      "raw": "not that «the archive proves this»;",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "3115def326a87425563b9651dabd1fa07c90ae2669ef0fa1d3b4bfea57998918",
+        "spans": [
+          {
+            "content_end": 36,
+            "content_start": 9,
+            "end": 37,
+            "kind": "negated",
+            "parent_start": null,
+            "start": 0,
+            "witnesses": [
+              "085212f2e051950eae8d2e2c19711f3446bcaf95ed0a3b56443b48019250bcdf",
+              "683de2d36ead1301759bcae82f9519519d317fa0c26d746432cacb389fe7ddeb",
+              "a2683e347b6f1f34781ab04f33881f0cffb027f602c5d855afe984b2c0cde7d2",
+              "c19593660cc43b311f8ead535c709c7b73d58fb9add82490f95e5476d0032a6d"
+            ]
+          },
+          {
+            "content_end": 34,
+            "content_start": 11,
+            "end": 36,
+            "kind": "quoted",
+            "parent_start": 0,
+            "start": 9,
+            "witnesses": [
+              "038888426b295a690a33beb2d64ea01e615d05cd8e7ac6622870226415fafa53",
+              "0ea29d02a7d62e16e77ab6d819b31288b863ff6a0a3f056585fe6ddbe227abec",
+              "11740e73c5db9ebdd25dbfd47ea29b72b2a41a22cbff86e5583ab9edd38df998",
+              "3979e7333b766bcf4de65e3dd68d95fe6787a3c7cdbeca8e1a24cbfa7ca736da"
+            ]
+          }
+        ],
+        "status": "candidate"
+      }
+    },
+    {
+      "expected": [],
+      "ok": true,
+      "raw": "if the structure collapses",
+      "result": {
+        "authority": false,
+        "error_offset": 0,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "deb4907d7fc3c7c2b2ac11b4410a58752b2982c742c8c39b383b9e75a8ada263",
+        "spans": [],
+        "status": "unknown"
+      }
+    },
+    {
+      "expected": [],
+      "ok": true,
+      "raw": "perhaps [«a device]",
+      "result": {
+        "authority": false,
+        "error_offset": 19,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "e2cb8ad7872bcd7d69d27d693084a4689a7010ebfcbb2456e1dfd9fd0fe91c96",
+        "spans": [],
+        "status": "unknown"
+      }
+    },
+    {
+      "expected": [],
+      "ok": true,
+      "raw": "«a marker is missing",
+      "result": {
+        "authority": false,
+        "error_offset": 0,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "a83f9a73b4ea4029d0cdbb33f009070bd0aa2c1693fac99d43d8d274b9951c7b",
+        "spans": [],
+        "status": "unknown"
+      }
+    },
+    {
+      "expected": [],
+      "ok": true,
+      "raw": "a legend is never true",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "97c0d62677b7501a3b84fc8cebe88baae23bcf374124c74f2265bfbe21fc6a41",
+        "spans": [],
+        "status": "unknown"
+      }
+    },
+    {
+      "expected": [],
+      "ok": true,
+      "raw": "one should not only classify but also measure",
+      "result": {
+        "authority": false,
+        "error_offset": null,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "21cd0324a4801b94f08b2c464915385e0f47031b8d25737a39232cd7edbc08fd",
+        "spans": [],
+        "status": "unknown"
+      }
+    },
+    {
+      "expected": [],
+      "ok": true,
+      "raw": "not that ;",
+      "result": {
+        "authority": false,
+        "error_offset": 9,
+        "execution_permitted": false,
+        "model_pin": "368fb790b8c4db0015e2111880aa25d37f3a148eb748a454ca34328f076a893a",
+        "raw_sha256": "bdfa37d0e192f556d8f8025ee1bd633a70ef120bb89bcb9605b45059fdd27114",
+        "spans": [],
+        "status": "unknown"
+      }
+    }
+  ],
+  "scope": "bounded independently annotated envelope grammar, not general syntax",
+  "unsupported": 6
+}

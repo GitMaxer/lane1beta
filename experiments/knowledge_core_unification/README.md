@@ -1,6 +1,12 @@
 # Lane1beta · Unified Knowledge Core (U-KC01)
 
-**Experimental branch, not main or native activation.**
+**Experimental research in main; not native activation.**
+
+The Wave12 multidimensional research tree was merged into main without changes to the native runtime or training. Main is the integration baseline. Research mechanisms remain detached or opt-in until their native acquisition, retention and integrity gates pass. Source pins below document the historical U-KC01 experiment.
+
+[HMCE-64 · typed semantic spaces](hmce/README.md) adds an opt-in classifier
+and a clarification step over current UKC occurrences. Run the homonym demo
+from the repository root with `python -m experiments.knowledge_core_unification.hmce.demo`.
 
 Research target: a knowledge system in which stable identities do not move
 when their role, class, context or relational dynamics change. This release

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y61/benchmark.py", line 52, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y61/benchmark.py", line 47, in main
+    R=[run(p)for p in a.raw]
+       ^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y61/benchmark.py", line 34, in run
+    t=time.perf_counter();results[method]=rect_choose(x,prior,q,method=method,top_k=32);tm[method]=time.perf_counter()-t
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: choose() takes 1 positional argument but 3 positional arguments (and 2 keyword-only arguments) were given

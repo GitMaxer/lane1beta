@@ -1,0 +1,787 @@
+{
+  "seeds": [
+    6011,
+    6029,
+    6043,
+    6067,
+    6089,
+    6091
+  ],
+  "sha256_json": "d3dd5c41b233c8e98d466ee35f6a90e382c5b01c1f05d498d880b5dd5ec500f0",
+  "summary": {
+    "conflict": {
+      "evolve": {
+        "1": {
+          "count": 1152,
+          "mse": 3.406e-05,
+          "status": {
+            "forecast": 1152
+          }
+        },
+        "2": {
+          "count": 576,
+          "mse": 3.847e-05,
+          "status": {
+            "forecast": 576
+          }
+        },
+        "assigned": 1728,
+        "decisions": {
+          "accepted": 6,
+          "retention": 6
+        },
+        "edits": {
+          "split": 6
+        },
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1728,
+        "ood": 0,
+        "pairs": {
+          "f1": 0.854545,
+          "fn": 13824,
+          "tp": 40608
+        },
+        "spaces": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "unconfirmed": 0
+      },
+      "fixed": {
+        "1": {
+          "count": 1152,
+          "mse": 0.91781599,
+          "status": {
+            "forecast": 576,
+            "no_supported_route": 576
+          }
+        },
+        "2": {
+          "count": 576,
+          "mse": 1.8643787,
+          "status": {
+            "no_supported_route": 576
+          }
+        },
+        "assigned": 1728,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1728,
+        "ood": 0,
+        "pairs": {
+          "f1": 1.0,
+          "tp": 54432
+        },
+        "spaces": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "unconfirmed": 0
+      }
+    },
+    "diagnostic_5501": {
+      "evolve": {
+        "1": {
+          "count": 192,
+          "mse": 0.13664094,
+          "status": {
+            "forecast": 192
+          }
+        },
+        "2": {
+          "count": 96,
+          "mse": 0.18882568,
+          "status": {
+            "forecast": 96
+          }
+        },
+        "assigned": 287,
+        "decisions": {
+          "accepted": 2,
+          "eligible": 1
+        },
+        "edits": {
+          "merge": 2
+        },
+        "false_accept": 1,
+        "limited": 0,
+        "n": 288,
+        "ood": 48,
+        "pairs": {
+          "f1": 0.996516,
+          "fn": 35,
+          "tp": 5005
+        },
+        "spaces": [
+          8
+        ],
+        "unconfirmed": 4
+      },
+      "fixed": {
+        "1": {
+          "count": 192,
+          "mse": 0.47214676,
+          "status": {
+            "ambiguous": 2,
+            "forecast": 154,
+            "no_supported_route": 8,
+            "novel": 4,
+            "unconfirmed_link": 24
+          }
+        },
+        "2": {
+          "count": 96,
+          "mse": 0.79885034,
+          "status": {
+            "ambiguous": 1,
+            "forecast": 63,
+            "no_supported_route": 5,
+            "novel": 3,
+            "unconfirmed_link": 24
+          }
+        },
+        "assigned": 277,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 1,
+        "limited": 0,
+        "n": 288,
+        "ood": 48,
+        "pairs": {
+          "f1": 0.926403,
+          "fn": 691,
+          "tp": 4349
+        },
+        "spaces": [
+          10
+        ],
+        "unconfirmed": 4
+      }
+    },
+    "ec_090": {
+      "evolve": {
+        "1": {
+          "count": 3456,
+          "mse": 0.07530541,
+          "status": {
+            "forecast": 3450,
+            "outside_space": 6
+          }
+        },
+        "2": {
+          "count": 1728,
+          "mse": 0.10523189,
+          "status": {
+            "forecast": 1720,
+            "outside_space": 8
+          }
+        },
+        "assigned": 5181,
+        "decisions": {
+          "accepted": 1
+        },
+        "edits": {
+          "merge": 1
+        },
+        "false_accept": 1,
+        "limited": 0,
+        "n": 5184,
+        "ood": 864,
+        "pairs": {
+          "f1": 0.99947,
+          "fn": 140,
+          "tp": 132052
+        },
+        "spaces": [
+          4,
+          6,
+          8,
+          4,
+          6,
+          8,
+          4,
+          6,
+          8,
+          4,
+          6,
+          8,
+          4,
+          6,
+          8,
+          4,
+          6,
+          8
+        ],
+        "unconfirmed": 6
+      },
+      "fixed": {
+        "1": {
+          "count": 3456,
+          "mse": 0.08922112,
+          "status": {
+            "ambiguous": 1,
+            "forecast": 3421,
+            "no_gain": 24,
+            "no_supported_route": 4,
+            "outside_space": 6
+          }
+        },
+        "2": {
+          "count": 1728,
+          "mse": 0.13062288,
+          "status": {
+            "ambiguous": 1,
+            "forecast": 1695,
+            "no_gain": 24,
+            "outside_space": 8
+          }
+        },
+        "assigned": 5179,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 1,
+        "limited": 0,
+        "n": 5184,
+        "ood": 864,
+        "pairs": {
+          "f1": 0.998572,
+          "fn": 377,
+          "tp": 131815
+        },
+        "spaces": [
+          4,
+          6,
+          8,
+          4,
+          6,
+          8,
+          4,
+          6,
+          8,
+          4,
+          6,
+          8,
+          4,
+          6,
+          9,
+          4,
+          6,
+          8
+        ],
+        "unconfirmed": 6
+      }
+    },
+    "independent": {
+      "evolve": {
+        "1": {
+          "count": 1152,
+          "mse": 2.001325,
+          "status": {
+            "inconsistent_gain": 48,
+            "no_gain": 1104
+          }
+        },
+        "2": {
+          "count": 576,
+          "mse": 2.00183684,
+          "status": {
+            "inconsistent_gain": 24,
+            "no_gain": 552
+          }
+        },
+        "assigned": 1728,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1728,
+        "ood": 288,
+        "pairs": {
+          "f1": 1.0,
+          "tp": 30240
+        },
+        "spaces": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "unconfirmed": 0
+      },
+      "fixed": {
+        "1": {
+          "count": 1152,
+          "mse": 2.001325,
+          "status": {
+            "inconsistent_gain": 48,
+            "no_gain": 1104
+          }
+        },
+        "2": {
+          "count": 576,
+          "mse": 2.00183684,
+          "status": {
+            "inconsistent_gain": 24,
+            "no_gain": 552
+          }
+        },
+        "assigned": 1728,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1728,
+        "ood": 288,
+        "pairs": {
+          "f1": 1.0,
+          "tp": 30240
+        },
+        "spaces": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "unconfirmed": 0
+      }
+    },
+    "merge": {
+      "evolve": {
+        "1": {
+          "count": 1152,
+          "mse": 3.409e-05,
+          "status": {
+            "forecast": 1152
+          }
+        },
+        "2": {
+          "count": 576,
+          "mse": 3.853e-05,
+          "status": {
+            "forecast": 576
+          }
+        },
+        "assigned": 1728,
+        "decisions": {
+          "accepted": 6,
+          "retention": 12
+        },
+        "edits": {
+          "split": 6
+        },
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1728,
+        "ood": 0,
+        "pairs": {
+          "f1": 0.797468,
+          "fn": 27648,
+          "tp": 54432
+        },
+        "spaces": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "unconfirmed": 0
+      },
+      "fixed": {
+        "1": {
+          "count": 1152,
+          "mse": 0.91781602,
+          "status": {
+            "forecast": 576,
+            "no_supported_route": 576
+          }
+        },
+        "2": {
+          "count": 576,
+          "mse": 1.86439392,
+          "status": {
+            "no_supported_route": 576
+          }
+        },
+        "assigned": 1728,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1728,
+        "ood": 0,
+        "pairs": {
+          "f1": 0.908046,
+          "fn": 13824,
+          "tp": 68256
+        },
+        "spaces": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "unconfirmed": 0
+      }
+    },
+    "random": {
+      "concepts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "limited": 0,
+      "mse": {
+        "base": 2.00113302,
+        "center": 0.07407597,
+        "concept": 2.00113302,
+        "global": 0.07661255,
+        "local": 0.11722529,
+        "pooled": 0.07696077
+      },
+      "n": 192,
+      "pairs": {
+        "f1": null
+      },
+      "rejected": {
+        "no_law": 6
+      },
+      "status": [
+        {
+          "no_supported_route": 192
+        },
+        {
+          "no_supported_route": 192
+        }
+      ],
+      "transfers": 0
+    },
+    "random_order": {
+      "evolve": {
+        "1": {
+          "count": 1152,
+          "mse": 1.80366352,
+          "status": {
+            "no_supported_route": 1152
+          }
+        },
+        "2": {
+          "count": 576,
+          "mse": 1.68827866,
+          "status": {
+            "no_supported_route": 576
+          }
+        },
+        "assigned": 1728,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1728,
+        "ood": 288,
+        "pairs": {
+          "f1": 1.0,
+          "tp": 30677
+        },
+        "spaces": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "unconfirmed": 0
+      },
+      "fixed": {
+        "1": {
+          "count": 1152,
+          "mse": 1.80366352,
+          "status": {
+            "no_supported_route": 1152
+          }
+        },
+        "2": {
+          "count": 576,
+          "mse": 1.68827866,
+          "status": {
+            "no_supported_route": 576
+          }
+        },
+        "assigned": 1728,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1728,
+        "ood": 288,
+        "pairs": {
+          "f1": 1.0,
+          "tp": 30677
+        },
+        "spaces": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "unconfirmed": 0
+      }
+    },
+    "shared": {
+      "concepts": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "limited": 0,
+      "mse": {
+        "base": 2.02440608,
+        "center": 0.07593875,
+        "concept": 2.581e-05,
+        "global": 0.03225138,
+        "local": 0.02322441,
+        "pooled": 0.03355962
+      },
+      "n": 192,
+      "pairs": {
+        "f1": 1.0,
+        "tp": 36864
+      },
+      "rejected": {},
+      "status": [
+        {
+          "no_supported_route": 192
+        },
+        {
+          "forecast": 192
+        }
+      ],
+      "transfers": 6
+    },
+    "split": {
+      "evolve": {
+        "1": {
+          "count": 576,
+          "mse": 3.764e-05,
+          "status": {
+            "forecast": 576
+          }
+        },
+        "assigned": 1152,
+        "decisions": {
+          "accepted": 6
+        },
+        "edits": {
+          "split": 6
+        },
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1152,
+        "ood": 0,
+        "pairs": {
+          "f1": 1.0,
+          "tp": 27072
+        },
+        "spaces": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "unconfirmed": 7
+      },
+      "fixed": {
+        "1": {
+          "count": 576,
+          "mse": 1.87351041,
+          "status": {
+            "no_supported_route": 576
+          }
+        },
+        "assigned": 1152,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1152,
+        "ood": 0,
+        "pairs": {
+          "f1": 0.79661,
+          "fp": 13824,
+          "tp": 27072
+        },
+        "spaces": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "unconfirmed": 7
+      }
+    },
+    "unique": {
+      "concepts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "limited": 0,
+      "mse": {
+        "base": 2.0248023,
+        "center": 0.07594824,
+        "concept": 2.0248023,
+        "global": 0.07562031,
+        "local": 0.02322398,
+        "pooled": 0.07888263
+      },
+      "n": 192,
+      "pairs": {
+        "f1": null
+      },
+      "rejected": {
+        "no_law": 6
+      },
+      "status": [
+        {
+          "no_supported_route": 192
+        },
+        {
+          "no_supported_route": 192
+        }
+      ],
+      "transfers": 0
+    },
+    "unpredictable": {
+      "evolve": {
+        "1": {
+          "count": 576,
+          "mse": 1.87351377,
+          "status": {
+            "no_supported_route": 576
+          }
+        },
+        "assigned": 1152,
+        "decisions": {
+          "no_gain": 6
+        },
+        "edits": {},
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1152,
+        "ood": 0,
+        "pairs": {
+          "f1": 1.0,
+          "tp": 41057
+        },
+        "spaces": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "unconfirmed": 4
+      },
+      "fixed": {
+        "1": {
+          "count": 576,
+          "mse": 1.87351377,
+          "status": {
+            "no_supported_route": 576
+          }
+        },
+        "assigned": 1152,
+        "decisions": {},
+        "edits": {},
+        "false_accept": 0,
+        "limited": 0,
+        "n": 1152,
+        "ood": 0,
+        "pairs": {
+          "f1": 1.0,
+          "tp": 41057
+        },
+        "spaces": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "unconfirmed": 4
+      }
+    },
+    "unseen": {
+      "concepts": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "limited": 0,
+      "mse": {
+        "base": 2.0248023,
+        "center": 0.07594824,
+        "concept": 2.0248023,
+        "global": 0.10104429,
+        "local": 0.02322398,
+        "pooled": 0.10495005
+      },
+      "n": 192,
+      "pairs": {
+        "f1": 1.0,
+        "tp": 36864
+      },
+      "rejected": {
+        "no_law": 6
+      },
+      "status": [
+        {
+          "no_supported_route": 192
+        },
+        {
+          "no_supported_route": 192
+        }
+      ],
+      "transfers": 0
+    }
+  }
+}
