@@ -11,7 +11,7 @@ from packed_only import Bank,build_record
 from experiments.knowledge_core_unification.yellow.y159.packed_bank import Binding
 from ziwago.organism.trainer_handoff import data_sha256
 from score_once import colnorm,decision
-def load(seed):
+def load(seed,include_original=False):
  b=ROOT/"y143"/"evidence"/f"{seed}-stock";man=Path(str(b)+".native.parts.json");rec=Path(str(b)+".archive.json");proof=json.loads(Path(str(b)+".inverse.json").read_text());v=json.loads((ROOT/"y161"/f"{seed}.json").read_text())
  assert proof["status"]=="INDEPENDENT_Y143_NATIVE_INVERSE_PASS"and proof["raw_sha256"]==json.loads(rec.read_text())["raw_sha256"]==v["raw_sha256"]
  W=torch.empty((516,50257),dtype=torch.float32);end=0;anchor=None;pending=None;latest=None;n=0;last=None;C={};A={};P={}
@@ -50,7 +50,7 @@ def load(seed):
   a=matches[0];source=a["calibration_source"];b=bindings[source];assert a["row"]==b.row
   base=torch.from_numpy(dec(a["base"]));orig=torch.from_numpy(dec(a["delta"]));assert np.array_equal(orig.numpy(),dec(C[source]["delta"]))
   full=(base+orig)@W;assert sha(full.numpy())==rank["score_f32_sha256"]
-  d,err,exact=bank.lookup(owner,rev,ep,b);queries.append((k,source,base,torch.from_numpy(d.copy()),err,exact,int(rank["winner"])))
+  d,err,exact=bank.lookup(owner,rev,ep,b);queries.append((k,source,base,torch.from_numpy(d.copy()),err,exact,int(rank["winner"]))+((orig,)if include_original else ()))
  return W,queries,bank.payload_bytes
 def run(seed,reps):
  W,Q,payload=load(seed);wn=colnorm(W);checks=[]
