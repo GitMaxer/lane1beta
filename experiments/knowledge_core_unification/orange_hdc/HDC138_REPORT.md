@@ -1,0 +1,5 @@
+# HDC138 — prepared historical exact source-bound SBC bitmap
+
+Actual archived six phase-admitted queries on 24 source-qualified historical rows, plus 2 fresh synthetic structured cohorts at 128/512/4096/9600 residents ×16 queries each. 134 queries ×3 paths =402 exact ranking checks against independent scalar same transformed-code metric, no score or tie drift. Current source receipt must be supplied externally; no actual native owner mutation or native source authority.
+
+Actual24 row bitmap ~1.49× vs scalar, packed slower in this small sample; build5ms, bitmap logical Python descriptors87KB. Synthetic 9600 resident bitmap ~19.44–19.54× vs prepared scalar,6–7× vs packed, build1.39–1.47s, bitmap descriptors~4.01MB; mean candidate shard work2317–2340 vs 38,400 possible, no adaptive fallback. Smaller synthetic capacities128→4096 bitmap4.97–27.13× vs prepared scalar. Actual source current lifecycle/qualification incl payload hashing excluded. Direct exact source-slot metadata lookup much cheaper when slot known; no HDC necessity, native return, RSS or energy claim.

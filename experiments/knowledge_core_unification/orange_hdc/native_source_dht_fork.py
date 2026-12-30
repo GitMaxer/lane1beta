@@ -50,14 +50,23 @@ def run(seed,assets,out,shape):
     trained=core.export_runtime_state();trained_hash=data_sha256(trained)
     for name,mode,warm,events in (('stock','stock',False,False),('cue_control','stock',True,False),('cue_token_stock','stock',True,True),('cue_token_raw','raw',True,True),('cue_token_bound','bound',True,True)):
      ex.restore(trained,trained_hash);adapter=SourceDHTReturn(core,bridge,witnesses,mode,warm,events)
+     if 'historical_address_roster' not in report:report['historical_address_roster']=[dict(episode_id=e,**v)for e,v in adapter.roster.items()];report['geometry']=adapter.geom;save()
      with adapter.scope():values=ex.evaluate(chosen,max_tokens=3)
      require(pin(core)==trained_hash,'exact trained root after actual read arm')
-     report['arms'][name]=dict(evaluations=values,correct=sum(r['correct']for r in values.values()),preconditions=adapter.preconditions,actual_retrieval=adapter.rows,root_restored=True);save();print(seed,name,report['arms'][name]['correct'],len(adapter.rows),flush=True)
+     report['arms'][name]=dict(evaluations=values,correct=sum(r['correct']for r in values.values()),preconditions=adapter.preconditions,actual_retrieval=adapter.rows,actual_vote_trace=adapter.vote_rows,actual_mesh_recall_trace=adapter.mesh_rows,root_restored=True);save();print(seed,name,report['arms'][name]['correct'],len(adapter.rows),flush=True)
     neg=tuple(q.source_id for q in panel.values()if q.split=='negative'and q.operation=='partner')[:2]
     ex.teacher={**truth,**{sid:{'response':'unknown'}for sid in neg}}
     ex.restore(trained,trained_hash);adapter=SourceDHTReturn(core,bridge,witnesses,'bound',True,True)
     with adapter.scope():report['negative']=ex.evaluate(neg,max_tokens=3)
-    report['negative_retrieval']=adapter.rows;report['negative_preconditions']=adapter.preconditions;require(pin(core)==trained_hash,'exact negative actual read root')
+    report['negative_retrieval']=adapter.rows;report['negative_vote_trace']=adapter.vote_rows;report['negative_mesh_recall_trace']=adapter.mesh_rows;report['negative_preconditions']=adapter.preconditions;require(pin(core)==trained_hash,'exact negative actual read root')
+    if seed==13603:
+     ex.teacher=truth
+     try:
+      from source_dht_context_teaching import run as context_teach
+      report['post_original_context_teaching']=context_teach(core,bridge,ex,witnesses,chosen,report['arms'])
+     except (ValueError,RuntimeError,TypeError,KeyError,AttributeError) as e:
+      report['post_original_context_teaching']=dict(status='refused_or_failed',reason=str(e))
+     require(pin(core)==trained_hash,'exact trained owner after optional context teaching')
     report['status']='complete';save()
    except BaseException as e:report['failure']=dict(kind=type(e).__name__,reason=str(e),traceback=traceback.format_exc());save();raise
    finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()

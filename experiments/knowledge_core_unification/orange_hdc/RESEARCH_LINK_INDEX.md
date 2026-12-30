@@ -2,6 +2,7 @@
 
 Links cited in the Orange HDC preregistrations, reports and integration notes. A citation motivates design or review; it is not a claim that Lane reproduced the source paper. Verify fixed edition and study conditions before any production claim. Repository/peer links provide provenance.
 
+- [https://aclanthology.org/2021.naacl-main.200/](https://aclanthology.org/2021.naacl-main.200/) — [`HDC141_PREREG.md`](HDC141_PREREG.md)
 - [https://aclanthology.org/2023.findings-emnlp.715/](https://aclanthology.org/2023.findings-emnlp.715/) — [`HDC106_PREREG.md`](HDC106_PREREG.md)
 - [https://arxiv.org/abs/1307.2982](https://arxiv.org/abs/1307.2982) — [`HDC05_PREREG.md`](HDC05_PREREG.md), [`HDC05_REPORT.md`](HDC05_REPORT.md)
 - [https://arxiv.org/abs/1402.4073](https://arxiv.org/abs/1402.4073) — [`HDC05_PREREG.md`](HDC05_PREREG.md), [`HDC05_REPORT.md`](HDC05_REPORT.md)

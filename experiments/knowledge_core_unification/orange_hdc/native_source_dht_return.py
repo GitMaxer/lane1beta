@@ -1,7 +1,7 @@
 """Research-only actual current-source native DHT rank fork; no token injection."""
 from contextlib import contextmanager
 from unittest.mock import patch
-import torch
+import torch,copy
 from native_flat_scope import require,t_sha
 from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
@@ -14,7 +14,7 @@ from theta_budget import minimal_neutral
 class SourceDHTReturn:
     def __init__(self,core,bridge,witnesses,mode,warmup,events):
         require(core is bridge.core and mode in ('stock','raw','bound')and type(warmup)is bool and type(events)is bool,'exact actual source diagnostic arm')
-        self.core=core;self.bridge=bridge;self.witnesses=tuple(witnesses);self.mode=mode;self.warmup=warmup;self.events=events;self.rows=[];self.preconditions=[];self.binding=None
+        self.core=core;self.bridge=bridge;self.witnesses=tuple(witnesses);self.mode=mode;self.warmup=warmup;self.events=events;self.rows=[];self.preconditions=[];self.binding=None;self.vote_rows=[];self.mesh_rows=[];self.last_recall={}
         d=core.life.hippo.episodic.vsa_dht;self.geom=(d.n_shards,d.n_blocks,d.block_len);self.roster={}
         for w in self.witnesses:
             c=candidate(core,bridge,w);require(c['status']=='current_candidate','all actual historical source rows requalified')
@@ -30,13 +30,13 @@ class SourceDHTReturn:
             require(data_sha256(d.episode_slot_codes[eid])==r['original_sha']and data_sha256(d.episodes_vsa[eid])==r['bound_sha'],'current exact native resident source address')
     @contextmanager
     def scope(self):
-        core=self.core;bridge=self.bridge;old_bind=SourceScope.bind_selected;old_prepare=core._prepare_language_sequence;old_retrieve=SBCVSAShardedHippocampus.retrieve_multiprobe;old_scope=bridge.scope
+        core=self.core;bridge=self.bridge;old_bind=SourceScope.bind_selected;old_prepare=core._prepare_language_sequence;old_retrieve=SBCVSAShardedHippocampus.retrieve_multiprobe;old_scope=bridge.scope;old_votes=core._episodic_language_votes;old_mesh=core._episodic_mesh_context
         @contextmanager
         def call_scope(sid,**kw):
             require(self.binding is None,'no nested diagnostic source binding')
             try:
                 with old_scope(sid,**kw)as call:yield call
-            finally:self.binding=None
+            finally:self.binding=None;self.last_recall.clear()
         def bind(src,owner,p,selected):
             r=old_bind(src,owner,p,selected)
             if owner is core:self.binding=(src,p,selected,bridge.active)
@@ -47,10 +47,13 @@ class SourceDHTReturn:
             require(dose is not None and 0<=dose<=16,'bounded actual source query precondition')
             if dose:
                 require(proof['selected_sha']==t_sha(q_vec.detach().float().flatten()),'actual current selected source cue for repeated presentation')
-                before=core.chemistry.tick
-                for _ in range(dose):
-                    require(self.current()==proof,'stale source before actual repeated cue')
-                    core.life.tick(core,q_vec,concepts=kw.get('concepts'),token_event=self.events)
+                before=core.chemistry.tick;training_active=core.life.training_active
+                try:
+                    core.life.training_active=False
+                    for _ in range(dose):
+                        require(self.current()==proof,'stale source before actual repeated cue')
+                        core.life.tick(core,q_vec,concepts=kw.get('concepts'),token_event=self.events,hippocampal_learning_override=False)
+                finally:core.life.training_active=training_active
                 require(core.chemistry.tick-before==dose and self.current()==proof,'actual repeated cue tick budget and source')
             self.preconditions.append(dict(source=sid,qualified=proof is not None,dose=dose,events=self.events))
             return old_prepare(q_vec,*args,**kw)
@@ -61,7 +64,7 @@ class SourceDHTReturn:
             result=old_retrieve(d,query_slot_codes,ca1_mismatch,top_k)
             if self.mode!='stock'and proof is not None:require(self.current()==proof,'actual source remained current across original native recall')
             exact_source_ids=[i for i,v in self.roster.items()if v['source']==sid];slot_ids=[i for i,v in self.roster.items()if v['key']==key]
-            row=dict(source=sid,tick=core.chemistry.tick,mode=self.mode,qualified=proof is not None,native=list(result['top_episode_ids']),returned=list(result['top_episode_ids']),research_override=False,exact_source_ids=exact_source_ids,slot_ids=slot_ids)
+            row=dict(source=sid,tick=core.chemistry.tick,mode=self.mode,qualified=proof is not None,native=list(result['top_episode_ids']),returned=list(result['top_episode_ids']),native_scores=list(result['top_scores']),returned_scores=list(result['top_scores']),raw_query=[list(query_slot_codes[s%len(query_slot_codes)])for s in range(self.geom[0])],research_override=False,exact_source_ids=exact_source_ids,slot_ids=slot_ids)
             if self.mode!='stock'and proof is not None:
                 self.verify_rows(d);n,bl=self.geom[1:];query=tuple(tuple(query_slot_codes[s%len(query_slot_codes)])for s in range(self.geom[0]))
                 if self.mode=='bound':query=transform(query,key,n,bl,13101)
@@ -75,7 +78,26 @@ class SourceDHTReturn:
                 self.verify_rows(d);require(self.current()==proof,'current source at actual research rank return')
                 result={**result,'top_episode_ids':[a for a,_,_ in r],'top_scores':[round(b/self.geom[0],4)for _,b,_ in r],'top_shard_hits':[c for _,_,c in r],
                         'inspected_records':len(self.roster)*self.geom[0],'flat_scan_records':len(self.roster)*self.geom[0],'speedup_vs_flat_scan':1.,'research_full_scan':True}
-                row.update(returned=list(result['top_episode_ids']),research_override=True,source_proof=proof,exact_source_ids=[i for i,v in self.roster.items()if v['source']==sid],slot_ids=[i for i,v in self.roster.items()if v['key']==key],query=[list(c)for c in query])
+                row.update(returned=list(result['top_episode_ids']),returned_scores=list(result['top_scores']),research_override=True,source_proof=proof,exact_source_ids=[i for i,v in self.roster.items()if v['source']==sid],slot_ids=[i for i,v in self.roster.items()if v['key']==key],query=[list(c)for c in query])
+            hippo=core.life.hippo
+            row.update(hippo_tick=hippo.tick_n,theta_token_index=hippo.theta._token_index,theta_mode=hippo.theta.mode)
+            if result['top_episode_ids']:
+                self.last_recall.setdefault(hippo.tick_n,[]).append(dict(token_index=hippo.theta._token_index,theta_mode=hippo.theta.mode,source=sid,returned=list(result['top_episode_ids'])))
             self.rows.append(row);return result
-        with patch.object(bridge,'scope',call_scope),patch.object(SourceScope,'bind_selected',bind),patch.object(core,'_prepare_language_sequence',prepare),patch.object(SBCVSAShardedHippocampus,'retrieve_multiprobe',retrieve):
+        def votes(q_vec,prefix):
+            z=old_votes(q_vec,prefix)
+            if bridge.active is not None:
+                hippo=core.life.hippo;meta=getattr(core,'_last_pool_c_meta',{});retained=getattr(hippo,'_language_recall',None)
+                rec=next((v for v in self.last_recall.get(retained[0],())if v['returned']==list(retained[1])),None)if isinstance(retained,(list,tuple))and len(retained)==3 else None
+                self.vote_rows.append(dict(source=bridge.active.source_id,prefix=list(prefix),physical_tick=core.chemistry.tick,hippo_tick=hippo.tick_n,
+                    token_index=hippo.theta._token_index,theta_mode=hippo.theta.mode,cycle_steps=hippo.theta.cycle_steps,
+                    retained_tick=None if retained is None else retained[0],retained_observed=rec,
+                    physical_age=None if retained is None else hippo.tick_n-retained[0],token_age=None if rec is None else hippo.theta._token_index-rec['token_index'],
+                    vote_count=len(z[0]),status=z[1],vote_meta=copy.deepcopy(meta)))
+            return z
+        def mesh(q_vec,vote):
+            out=old_mesh(q_vec,vote)
+            if bridge.active is not None:self.mesh_rows.append(dict(source=bridge.active.source_id,physical_tick=core.chemistry.tick,cue_norm=float(out[0].detach().float().norm()),provenance=out[1]))
+            return out
+        with patch.object(bridge,'scope',call_scope),patch.object(SourceScope,'bind_selected',bind),patch.object(core,'_prepare_language_sequence',prepare),patch.object(SBCVSAShardedHippocampus,'retrieve_multiprobe',retrieve),patch.object(core,'_episodic_language_votes',votes),patch.object(core,'_episodic_mesh_context',mesh):
             yield self
