@@ -99,4 +99,19 @@ class LiveRead(unittest.TestCase):
         base=base_from_frame(f);self.assertTrue(base.known[0,INDEX['hub']]);self.assertEqual(base.values[0,INDEX['hub']],1.);self.assertFalse(base.known[1:].any())
         rec(t,'a',1,[('duration',25,'ms')],cats=[('hub',False)],prior=0);z=read();self.assertEqual(z.parameters[0].status,'conflict');self.assertFalse(base_from_frame(z).known[0,INDEX['hub']]);self.assertIsNone(read((Cue('agent','other',q[0].witnesses,q[0].query_id),)).identity)
 
+class PackedStore(unittest.TestCase):
+    def test_variable_width_roundtrip_and_base_topology(self):
+        from .packed import Store
+        r=np.random.default_rng(8311);a=r.uniform(-1,1,(8,64));b=a.copy();b[0]+=.01;b=np.clip(b,-1,1)
+        s=state(a,'a');t=state(b,'b');np.testing.assert_allclose(np.linalg.norm(s.lift(64)[0]-t.lift(64)[0]),np.linalg.norm(s.lift(512)[0]-t.lift(512)[0]),rtol=1e-6)
+        q=s.narrow(256);p0=fit('simple',[('g1',q),('g2',q)]);p1=fit('complex',[('g1',t),('g2',t)])
+        store=Store([p0,p1]);self.assertEqual(store.stats()['widths'],{'256':1,'512':1});self.assertEqual(store.stats()['bytes_avoided'],1568)
+        restored=Store.from_bytes(store.to_bytes());self.assertEqual(restored.to_bytes(),store.to_bytes());self.assertEqual(len(store.to_bytes()),store.stats()['serialized_bytes'])
+        with self.assertRaises(ValueError):Store.from_bytes(store.to_bytes()+b'x')
+        for before,after in zip((p0,p1),restored.restore()):
+            self.assertEqual(before.state.sha,after.state.sha);np.testing.assert_array_equal(before.support,after.support)
+        # Preserve evidence support for a fine observation below threshold.
+        p2=fit('under_threshold',[('g1',s),('g2',q)])
+        self.assertFalse(p2.state.known[4:].any());self.assertEqual(Store([p2]).rows[0].width,512)
+
 if __name__=='__main__':unittest.main()
