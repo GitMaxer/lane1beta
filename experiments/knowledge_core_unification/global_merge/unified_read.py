@@ -5,7 +5,7 @@ The output is research content, not a physical read input or an execution grant.
 from dataclasses import dataclass
 from hashlib import sha256
 from ..hkb.contract import decode, encode, require, SPATIAL_QUERY
-from ..hkb.navigation_frame import navigate_read
+from ..hkb.navigation_frame import navigate_read, _navigate_pinned
 from ..hkb.trajectory import travel, Program
 from ..hkb.superposition import Memory
 
@@ -28,27 +28,18 @@ class UnifiedFrame:
                            execution_permitted=False))
 
 
-def read(memory, program, packet, catalog, view64, path, *, proposal=None):
-    """Use actual A route as a candidate gate; B's grounded query remains unchanged.
-
-    Correlated alternatives are retained in the joint frame but are deliberately
-    not fed into the single-query HKB-04 trajectory until a joint operator exists.
-    No source-qualified information is fabricated from candidate navigation.
-    """
+def _finish_pinned(memory,program,packet,path,nav,atlas_pin):
+    """Internal candidate read from an already pinned A snapshot."""
     require(type(memory) is Memory and type(program) is Program and type(packet) is bytes,
             "typed memory/program/packet")
-    atlas_pin=catalog.digest()
     m_pin=memory.generation
     theta_pin=program.digest
     observed_epoch=memory.owner._atlas.epoch
     calibration_epoch=program.calibration._atlas.epoch
-    nav=navigate_read(memory.owner,packet,catalog,view64,proposal=proposal)
     route=decode(nav.route)["semantic_spaces"]
     status=route["status"]
     trajectory=None
-    if not program.content_current():
-        status="invalid_theta"
-    elif not memory.current() or not program.epoch_current():
+    if not memory.current() or not program.current():
         status="stale"
     elif not memory.content_current():
         status="interference"
@@ -60,12 +51,29 @@ def read(memory, program, packet, catalog, view64, path, *, proposal=None):
             require(t.facts==nav.joint.facts,"inconsistent factual lanes")
             status=t.status
             trajectory=t.wire()
-    require(atlas_pin==catalog.digest() and nav.atlas_digest==atlas_pin and
-            m_pin==memory.generation and theta_pin==program.digest and
-            observed_epoch==memory.owner._atlas.epoch and
-            calibration_epoch==program.calibration._atlas.epoch,
+    require(nav.atlas_digest==atlas_pin and m_pin==memory.generation
+            and theta_pin==program.digest and observed_epoch==memory.owner._atlas.epoch
+            and calibration_epoch==program.calibration._atlas.epoch,
             "generation changed during read")
     return UnifiedFrame(sha256(packet).hexdigest(),atlas_pin,m_pin,theta_pin,status,nav.wire(),trajectory)
+
+
+def read(memory, program, packet, catalog, view64, path, *, proposal=None):
+    """Use actual A route as candidate gate. Public A snapshot is checked.
+
+    Correlated alternatives remain in the joint frame, never silently fed
+    to a single-query HKB-04 trajectory. No candidate supplies fact authority.
+    """
+    require(type(memory) is Memory and type(program) is Program and type(packet) is bytes,
+            "typed memory/program/packet")
+    atlas_pin=catalog.digest()
+    observed_epoch=memory.owner._atlas.epoch
+    calibration_epoch=program.calibration._atlas.epoch
+    nav=_navigate_pinned(memory.owner,packet,catalog,view64,atlas_pin,proposal=proposal)
+    f=_finish_pinned(memory,program,packet,path,nav,atlas_pin)
+    require(atlas_pin==catalog.digest() and observed_epoch==memory.owner._atlas.epoch
+            and calibration_epoch==program.calibration._atlas.epoch,"generation changed during read")
+    return f
 
 
 def current(memory,program,packet,catalog,view64,path,prior,*,proposal=None):

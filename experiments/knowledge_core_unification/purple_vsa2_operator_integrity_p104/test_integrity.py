@@ -13,16 +13,16 @@ class OperatorIntegrity(unittest.TestCase):
         for seed in (9767,9773,9781):
             for width in (256,512):
                 w,m,p,maps,q,key,plan=setup(seed,width)
-                self.assertTrue(p.current() and p.content_current())
+                self.assertTrue(p.current())
                 self.assertTrue(plan.content_current())
                 a=alter_plan(plan,width)
                 self.assertFalse(a.content_current())
-                self.assertEqual(a.recover(m,key)[0],"invalid_plan")
-                self.assertEqual(travel(m,p,q,PATHS[0],plan=a).status,"invalid_plan")
+                self.assertEqual(a.recover(m,key)[0],"interference")
+                self.assertEqual(travel(m,p,q,PATHS[0],plan=a).status,"interference")
                 bad=alter_program(p)
                 self.assertFalse(bad.current())
-                self.assertFalse(bad.content_current())
-                self.assertEqual(travel(m,bad,q,PATHS[0]).status,"invalid_theta")
+                self.assertFalse(bad.current())
+                self.assertEqual(travel(m,bad,q,PATHS[0]).status,"stale")
                 self.assertEqual(travel(m,p,q,PATHS[0],plan=plan).status,"inferred")
 
     def test_same_layout_new_M_retains_exact_plan_and_theta(self):
@@ -43,7 +43,7 @@ class OperatorIntegrity(unittest.TestCase):
             np.testing.assert_allclose(v,expected[LABELS.index(k)],atol=1e-10)
         np.testing.assert_allclose(values(plan.recover(updated,key)[1]),
                                    values(updated.recover(key)[1]),atol=1e-10)
-        self.assertEqual(replace(plan,digest="").recover(updated,key)[0],"invalid_plan")
+        self.assertEqual(ReadPlan(plan.key,plan.layout,plan.dual).recover(updated,key)[0],"interference")
 
     def test_joint_interfaces_refuse_tampered_program(self):
         from ..purple_vsa2_joint_trajectory_p101.test_joint_trajectory import setup as joint_setup, alt, P, Q
@@ -52,9 +52,9 @@ class OperatorIntegrity(unittest.TestCase):
         w,a,v,m,p,_=joint_setup(9621,256)
         q=w.queries["held-0"]
         wrong=alter_program(p)
-        self.assertEqual(unified(m,wrong,q,a,v,PATHS[0]).status,"invalid_theta")
+        self.assertEqual(unified(m,wrong,q,a,v,PATHS[0]).status,"stale")
         frame=read(m,wrong,alt(q,[(P,P),(Q,Q)]),a,v,PATHS[0])
-        self.assertEqual(frame.status,"invalid_theta")
+        self.assertEqual(frame.status,"stale")
         self.assertFalse(frame.branches)
         self.assertFalse(frame.marginals)
         self.assertFalse(frame.execution_permitted)

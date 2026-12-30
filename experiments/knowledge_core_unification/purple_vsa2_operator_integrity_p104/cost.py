@@ -15,7 +15,7 @@ def main():
             return median(t)
         report[str(width)]={"plan_bytes":plan.nbytes(),
                             "plan_digest_us":bench(plan.content_current),
-                            "theta_digest_us":bench(p.content_current),
+                            "theta_digest_us":bench(p.current),
                             "compiled_read_us":bench(lambda:plan.recover(m,key)),
                             "full_read_us":bench(lambda:m.recover(key))}
     print(json.dumps(report,indent=2,sort_keys=True))

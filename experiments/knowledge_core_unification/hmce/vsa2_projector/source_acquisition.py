@@ -11,7 +11,7 @@ from hashlib import sha256
 import json
 
 from .experience import Witness, DiscoveryPolicy, discover, morph_split, _hex
-from .semantic_atlas import Catalog, Policy, Refused, _dump, _sha, _text
+from .semantic_atlas import Catalog, Policy, Ref, Refused, _dump, _sha, _text
 
 VERSION = "vsa2.source-acquisition-owner.v1"
 
@@ -82,11 +82,14 @@ class SourceQualifiedAcquisition:
         return owner
 
     def apply(self, operation, context, sensor, fit, cal, contrast, *,
-              protect=(), protected_reads=(), policy=DiscoveryPolicy(), expected_digest):
+              protect=(), protected_reads=(), policy=DiscoveryPolicy(), expected_digest,
+              ref=None):
         if self.digest()!=expected_digest:
             raise Refused("stale acquisition owner")
-        if operation not in ("discover","split") or type(policy) is not DiscoveryPolicy:
+        if operation not in ("discover","split","refine") or type(policy) is not DiscoveryPolicy:
             raise ValueError("qualified acquisition operation/policy")
+        if (operation=="refine") != (type(ref) is Ref):
+            raise ValueError("exact active reference required only for refinement")
         _text(context);_text(sensor)
         parts=(fit,cal,contrast,protect,protected_reads)
         if any(type(part) not in (tuple,list) for part in parts):
@@ -116,9 +119,22 @@ class SourceQualifiedAcquisition:
         if len(pins)+len(staged)>n:
             raise Refused("source registry budget exhausted")
         before=catalog.digest()
-        runner=discover if operation=="discover" else morph_split
-        report=runner(catalog,context,sensor,fit,cal,contrast,protect=protect,
-                      policy=policy,protected_reads=tuple((w.observation(),r) for w,r in extra))
+        if operation=="refine":
+            if ref not in catalog.active() or catalog.chart(ref).context!=context:
+                raise Refused("active context-matched reference required")
+            draft=catalog.fork()
+            revised=draft.refine(ref,tuple(w.observation() for w in fit),
+                                 tuple(w.observation() for w in cal),
+                                 tuple(w.observation() for w in contrast),
+                                 protected=tuple(w.observation() for w in protect))
+            catalog.publish(draft,expected_digest=before,
+                            protected_reads=tuple((w.observation(),r) for w,r in extra))
+            report=dict(accepted=True,old_ref=(ref.space,ref.version),
+                        new_ref=(revised.space,revised.version),authority="geometric_candidate_only")
+        else:
+            runner=discover if operation=="discover" else morph_split
+            report=runner(catalog,context,sensor,fit,cal,contrast,protect=protect,
+                          policy=policy,protected_reads=tuple((w.observation(),r) for w,r in extra))
         if catalog.digest()!=before:
             candidate=_seal(catalog,n,pins+tuple(staged))
             _open(candidate)
