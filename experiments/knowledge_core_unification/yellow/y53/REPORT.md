@@ -31,7 +31,7 @@ Screening excludes 132/156 (84.62%) full candidate evaluations, not
 84.62% whole-system time. Timing is single paired run; not a stable
 whole-organism speed. 3 tests: signed random controls, separable
 and tied cases, invalid target inventory. No native default.
-The old target shortlist selected exactly the same members on this
-historical panel; order may differ, no evidence of improved semantic
+The old target shortlist selected exactly the same ordered sources on this
+historical panel; no evidence of improved semantic
 acquisition. Next apply prospectively to a genuine common-time native
 W snapshot with fresh same-seed full/shortlist arms.
