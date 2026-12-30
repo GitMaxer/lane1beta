@@ -11,3 +11,11 @@ digest and exhaustive full rival utility. One selection policy differs.
 No held selection, no new W fit, no inference hook or default activation.
 If ordered choices identical, this is redundancy evidence, not
 improved learning; still compare actual final owner effects.
+
+Original seed3803 capture attempt stopped at first full-W chunk:
+the general native observer intentionally caps tensor size4096.
+This is capture plumbing, not a measured semantic outcome. Dedicated
+full-projector-only bounded chunk encoder (516×up to4096 FP32, cap16MiB)
+leaves generic observer untouched, verifies exact shape/dtype/finite/
+byte hash. Preserve original raw failure, rerun both arms fresh same
+seed and protocol, no altered training or selection math.

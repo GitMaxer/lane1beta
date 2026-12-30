@@ -19,6 +19,7 @@ from pilot_scope import capture_bank
 from fresh_source_alias_capture import tensor
 from selection import choose,margins
 from bounded_utility import choose as full_choose
+from projector_capture import pack_chunk
 SEEDS=(3803,3809)
 ARMS=("benefit_old","full_benefit_old")
 def req(v,m):
@@ -103,7 +104,7 @@ def run(a,emit):
         Sfull=np.empty((len(sources),len(ids)),np.float64)
         for left in range(0,len(ids),4096):
             right=min(left+4096,len(ids));chunk=W.detach()[:,left:right].contiguous()
-            emit(dict(stage="full_projector_chunk",left=left,right=right,weight=tensor(chunk),execution_permitted=False))
+            emit(dict(stage="full_projector_chunk",left=left,right=right,weight=pack_chunk(chunk,left,right),execution_permitted=False))
             Sfull[:,left:right]=X@chunk.double().numpy()
         req(nr.data_sha256(W)==rr_projector,"unchanged common-time full native projector")
         yfull=np.array([history[s][0][4]for s in sources])
