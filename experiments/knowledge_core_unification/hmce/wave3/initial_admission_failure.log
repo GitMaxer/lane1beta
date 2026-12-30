@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/642e431e3bfc/hmce2-wave2/experiments/knowledge_core_unification/hmce/wave3/native_dendritic.py", line 302, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/workspace/scratch/642e431e3bfc/hmce2-wave2/experiments/knowledge_core_unification/hmce/wave3/native_dendritic.py", line 300, in main
+    for seed in a.seeds:run(seed,a.device,a.assets,fp,a.modes,a.rounds,a.max_seconds)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/642e431e3bfc/hmce2-wave2/experiments/knowledge_core_unification/hmce/wave3/native_dendritic.py", line 268, in run
+    r=core.train_wave_with_neuromodulator_reward(batch,
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/642e431e3bfc/hmce2-wave2/ziwago/organism/flat.py", line 4113, in train_wave_with_neuromodulator_reward
+    result = self._train_wave_with_neuromodulator_reward(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/642e431e3bfc/hmce2-wave2/ziwago/organism/flat.py", line 4198, in _train_wave_with_neuromodulator_reward
+    raise ValueError("An intermediate response window must contain at least two BPEs")
+ValueError: An intermediate response window must contain at least two BPEs

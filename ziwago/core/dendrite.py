@@ -28,6 +28,8 @@ from typing import Optional
 
 import torch
 
+from .dendritic_binding import current_binding
+
 
 @dataclass
 class BranchTree:
@@ -349,6 +351,12 @@ class DendriticTree:
                 ap_norm = ap_norm.unsqueeze(0)
             ap_shift = ap_norm.unsqueeze(-1) * self.w_apical_gate.to(x_in.device).unsqueeze(0) * 6.0
             th = th - ap_shift
+        # Explicit HMCE2 experiment only: evidence-bound local branch threshold
+        # modulation before real Ca/NMDA ignition. No context => exact stock.
+        binding = current_binding(self)
+        binding_shift = binding.shift(self, raw_branch_in) if binding is not None else None
+        if binding_shift is not None:
+            th = th - binding_shift.unsqueeze(1)
 
         # 4. Локальные Ca²⁺/NMDA-спайки на ветвях: ветвь > θ_Ca зажигает плато длиной plateau_ms
         # Нелинейный NMDA Mg²⁺-блок Яра–Стивенса на уровне каждой дендритной ветви:
@@ -418,6 +426,8 @@ class DendriticTree:
             # the floating physical cache. Ownership transfers to the caller's
             # bounded historical receipt without recomputation or clone.
             plateau_receipt.append(on_mask.detach())
+        if binding is not None:
+            binding.observe(self, raw_branch_in, binding_shift, next_v, on, branch_drive, somatic_integrated)
         return somatic_integrated.clamp(0.0, 8.0)
 
     def somatic_prediction(self) -> torch.Tensor:
