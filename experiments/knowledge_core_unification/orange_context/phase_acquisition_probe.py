@@ -23,7 +23,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 
 WITNESSES=A[:2];MODES=('phase_projected','phase_sham','phase_balanced','phase_joint')
-def run(seed,assets,out,modes,waves,shape,b_waves=0,candidate_b=False,candidate_ref=None,behavior_gate=False,backoff_ref=None):
+def run(seed,assets,out,modes,waves,shape,b_waves=0,candidate_b=False,candidate_ref=None,behavior_gate=False,backoff_ref=None,causal_ref=None):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets)
  pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
  panel={q.source_id:q for q in rp.source_panel()};truth=rp.teacher_inventory(rp.source_panel(),rp.observed_facts())
@@ -75,7 +75,13 @@ def run(seed,assets,out,modes,waves,shape,b_waves=0,candidate_b=False,candidate_
        r=dict(status='in_progress',seed=seed,shape=shape,source_pins=pins,mode=mode,a_waves=waves,A=A,AH=AH,B=B,BH=BH,lessons=arm['lessons'],evaluations={'0':report['baseline'],str(waves):enriched},A_gate=dict(full=True,acquired_slots=[0,1],train_correct=4,held_correct=2),B_arms={},root_sha=root)
        arm['B_fork']=r;arm['B_gate']='full_A_admitted';save()
        ex.report=r
-       if backoff_ref is not None:
+       if causal_ref is not None:
+        from owner_weight_factorial import run_factorial
+        require(candidate_ref is not None,'factorial requires verified B reference')
+        reference=json.loads(Path(candidate_ref).read_text())['arms']['phase_balanced']['B_fork']
+        prior=json.loads(Path(causal_ref).read_text())['arms']['phase_balanced']['B_fork']
+        run_factorial(ex,r,reference,prior,waves=b_waves)
+       elif backoff_ref is not None:
         from adaptive_behavior_transaction import run_backoff
         require(candidate_ref is not None,'backoff requires verified B reference')
         reference=json.loads(Path(candidate_ref).read_text())['arms']['phase_balanced']['B_fork']
@@ -105,4 +111,4 @@ def run(seed,assets,out,modes,waves,shape,b_waves=0,candidate_b=False,candidate_
    report['status']='complete';report['seconds']=time.monotonic()-start;save()
   finally:core.close()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--modes',nargs='+',choices=MODES,default=('phase_projected','phase_sham'));p.add_argument('--waves',type=int,default=4);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--b-waves',type=int,choices=(0,1,2,3),default=0);p.add_argument('--candidate-b',action='store_true');p.add_argument('--candidate-reference',type=Path);p.add_argument('--behavior-gate',action='store_true');p.add_argument('--backoff-reference',type=Path);a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.modes),a.waves,a.shape,a.b_waves,a.candidate_b,a.candidate_reference,a.behavior_gate,a.backoff_reference)
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--modes',nargs='+',choices=MODES,default=('phase_projected','phase_sham'));p.add_argument('--waves',type=int,default=4);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--b-waves',type=int,choices=(0,1,2,3),default=0);p.add_argument('--candidate-b',action='store_true');p.add_argument('--candidate-reference',type=Path);p.add_argument('--behavior-gate',action='store_true');p.add_argument('--backoff-reference',type=Path);p.add_argument('--causal-reference',type=Path);a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.modes),a.waves,a.shape,a.b_waves,a.candidate_b,a.candidate_reference,a.behavior_gate,a.backoff_reference,a.causal_reference)

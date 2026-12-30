@@ -67,8 +67,8 @@ class CreditPolicy:
     """
     def __init__(self,mode,cap=64,*,freeze_history=False,guard_impl="dense",audit_dense_limit=0,dose=1.0):
         if guard_impl not in ("dense","sparse"):raise ValueError("invalid guard implementation")
-        if mode not in ("stock","waterfill","guarded_waterfill") or not 1<=cap<=256:raise ValueError("invalid credit policy")
-        if type(dose) not in (float,int) or not math.isfinite(dose) or not 0<dose<=1 or (dose!=1 and mode!='waterfill'):
+        if mode not in ("stock","waterfill","guarded_waterfill","diagnostic_zero") or not 1<=cap<=256:raise ValueError("invalid credit policy")
+        if type(dose) not in (float,int) or not math.isfinite(dose) or not ((mode=='diagnostic_zero' and dose==0) or (mode!='diagnostic_zero' and 0<dose<=1 and (dose==1 or mode=='waterfill'))):
             raise ValueError("invalid bounded waterfill dose")
         self.dose=float(dose);self.mode=mode;self.cap=cap;self.history=[];self.receipts=[];self.freeze_history=freeze_history;self.guard_impl=guard_impl;self.audit_dense_limit=int(audit_dense_limit);self.audit_dense_count=0
 
