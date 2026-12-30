@@ -1,0 +1,18 @@
+# Width readout — фактическая локализация базиса и balanced nested E/T
+
+Фактические независимые raw 4057 4×256 (`c1008f87…`) и 4×512 (`ed849483…`) ранее опубликованы Ask-to-Test. Native acquisition specificity потеряна при 4×512, при этом 128 pristine source/CA3/first presented hashes и initial W одинаковы, first native read/score differ 128/128 ещё до обучения; per-cell spikes near equal. Здесь только detached точная native read projection на фактических captured Mesh frames, без нового организма или каких-либо missing W/afferents reconstruction.
+
+**Actual structural decomposition:** read 516D: afferent64 & history64 практически exact, rates4 cosine≈1. Binding256 median cosine .681213 (25.10% summed squared feature difference), population128 cosine .032173 (74.90%). Все существенные блоковые нормы ≈1. Actual native CoincidenceLanguageLoop initializer `(width,seed4057+19)` воспроизводит E hash из первого native writer в обеих ширинах. Native parent `SpikingLanguageLoop.cortical_features` применён к exact captured schema (не придумывать отсутствующие zone_afferents), observed actual afferent u для binding. Все128/128 actual binding256/population128/rates4 hashes reproduced EXACT при обеих ширинах, error0. Router zone weights hash одинаковый128/128; настоящая Mesh topology/synaptic weights не были архивированы. Native token_code VSA init W columns only binding rows128:384, so pristine population block contributes no initial direct score (pinned source invariant, not actual W matrix reconstructed). Post-learning блоковая causal attribution не установлена.
+
+**Кандидат balanced nested initialization (off by default):** preserve aggregate basis `B=E.reshape(-1,128,256).sum(0)` при удвоении width, но не duplicate all cells/no arbitrary W. `E512_bal=[0.5 E256+Δ;0.5 E256−Δ]`, Δ from actual native scale initializer row difference orthogonal to E256 with norm0.5 old row. Pair sum error1.49e-8, row norm match1.79e-7, B maxerr2.98e-8, ||E_bal||/||E_native512||1.0008645, residual norm8.013 independent new-cell degrees. T separate exact base native initializer, not trained map. No source/teacher/label used to generate E/T; native learning arithmetic untouched. 3/3 detached schema tests pass; no actual native owner.
+
+Detached 2×2 on each of128 actual archived scale Mesh first-position frames and observed native u/history (фиксированы), median cosine to corresponding base read and L2:
+
+| E/T | binding | population | full read | L2 |
+|---|---:|---:|---:|---:|
+| native/native |.6812|.0322|.6848|1.5987|
+| native/baseT |.6812|.6183|.8272|1.1837|
+| balanced/nativeT |1.0000|−.0257|.7470|1.4323|
+| balanced/baseT |1.0000|.8971|.9746|.4536|
+
+Native E/T control reconstructs all full archived read blocks exactly, no logits or output predicted, no W reconstruction. This supports a **prospective actual matched 4×512 readout initializer comparison**, not improved cognition. Test same fresh disposable owner snapshot/RNG/W/physical layout, source cue vs same-angle common sham in each native E/T vs balanced E/base T condition. Assign E/T only after full native initialization, prove physical first read source/frames exact or disclose coupling; W untouched and native teacher E/T updates enabled. Same fixed72 lessons/720 ticks/arm, held/unknown, matched W dose≤5% per init pair, first native acquisition, EOS and per-link pair count. Original scale stricter guard5.8M start/RSS2.6M and same source/seed, not independent efficacy. No actual scale candidate owner yet. `detached-factorial.py` can be replayed via exact raw paths with pinned runtime PYTHONPATH, output fresh JSON. All runtime signatures verified separately; no default/main change.
