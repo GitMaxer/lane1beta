@@ -1,7 +1,7 @@
 """Bounded detached actual native SBC retention transaction reference."""
 from collections import Counter
 from contextlib import contextmanager
-import asyncio,copy,hashlib,json,math,os,threading
+import asyncio,copy,hashlib,json,math,os,threading,weakref
 from native_dht_window import require,canonical
 from ziwago.memory.hippocampus import SBCVSAShardedHippocampus
 from hmce_retention_qualification import CurrentHMCEGroups,RetentionReceipt
@@ -26,7 +26,7 @@ def canonical_value(x):
 def full_pin(h):
  require(type(h)is SBCVSAShardedHippocampus and set(vars(h))==FIELDS and 1<=h.shard_capacity<=512,'bounded exact detached native fields');return hashlib.sha256(json.dumps(canonical_value(vars(h)),separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
 
-def validate(h):
+def validate(h,fingerprint=full_pin):
  pin,rows,_=canonical(h);ids=set(h.episodes_vsa);require(len(ids)<=h.shard_capacity and h.shard_counts==[len(ids)]*h.n_shards,'exact resident shard counts');
  for i,sh in enumerate(h.shard_buckets):
   expected={}
@@ -42,14 +42,18 @@ def validate(h):
  for eid,cs in h.episode_to_concepts.items():
   require(eid in ids and type(cs)is list and len(cs)==len(set(cs)),'exact resident concept list')
   for c in cs:expected.setdefault(c,set()).add(eid)
- require(set(expected)==set(h.concept_to_episodes)and all(len(v)==len(set(v))and set(v)==expected[k]for k,v in h.concept_to_episodes.items()),'exact concepts inverse');require(h._last_stored_ep_id is None or h._last_stored_ep_id in ids,'exact last resident source');return full_pin(h),pin
+ require(set(expected)==set(h.concept_to_episodes)and all(len(v)==len(set(v))and set(v)==expected[k]for k,v in h.concept_to_episodes.items()),'exact concepts inverse');require(h._last_stored_ep_id is None or h._last_stored_ep_id in ids,'exact last resident source');return fingerprint(h),pin
 
 class TransactionalRetention:
  def __init__(self,h,qualifier,recent=16,unqualified_cap=8):
-  require(type(h)is SBCVSAShardedHippocampus and type(qualifier)is CurrentHMCEGroups and not h.episodes_vsa and type(recent)is int and type(unqualified_cap)is int and 0<recent<h.shard_capacity<=512 and 0<unqualified_cap<h.shard_capacity,'fresh detached exact owner and qualifier');qualifier._check();self.owner=h;self.qualifier=qualifier;self.seal=qualifier.seal;self.execution=exec_id();self.recent=recent;self.cap=unqualified_cap;self.groups={};self.receipts={};self.counters=dict(demoted_total=0,demoted_evicted=0,evictions=0,refusals=0,pressure=0);self.epoch=0;self.pin=validate(h)[0];self.closed=False;self.busy=False;self.broken=False
+  require(type(h)is SBCVSAShardedHippocampus and type(qualifier)is CurrentHMCEGroups and not h.episodes_vsa and type(recent)is int and type(unqualified_cap)is int and 0<recent<h.shard_capacity<=512 and 0<unqualified_cap<h.shard_capacity,'fresh detached exact owner and qualifier');qualifier._check();self.owner=h;self.qualifier=qualifier;self.seal=qualifier.seal;self.execution=exec_id();self._owner_ref=weakref.ref(h);self._qualifier_ref=weakref.ref(qualifier);self._binding=qualifier.binding;self._roster=qualifier.roster;self.recent=recent;self.cap=unqualified_cap;self.groups={};self.receipts={};self.counters=dict(demoted_total=0,demoted_evicted=0,evictions=0,refusals=0,pressure=0);self.epoch=0;self.pin=self._validate(h)[0];self.closed=False;self.busy=False;self.broken=False
+ def _fingerprint(self,h):return full_pin(h)
+ def _validate(self,h):return validate(h,self._fingerprint)
+ def _scope_identity(self):
+  require(self.execution==exec_id()and self.owner is self._owner_ref()and self.qualifier is self._qualifier_ref()and self.qualifier.binding is self._binding and self.qualifier.roster==self._roster and self.qualifier.seal is self.seal,'exact original exclusive owner and source registry');self.qualifier._check()
  def _check(self):
-  require(not self.closed and not self.broken and not self.busy and self.execution==exec_id()and self.qualifier.seal is self.seal,'foreign/expired or active source retention owner');self.qualifier._check()
-  try:require(full_pin(self.owner)==self.pin and set(self.groups)==set(self.owner.episodes_vsa)and set(self.receipts)=={i for i,g in self.groups.items()if g>=0},'stale or foreign native owner state')
+  require(not self.closed and not self.broken and not self.busy,'expired or active source retention owner');self._scope_identity()
+  try:require(self._fingerprint(self.owner)==self.pin and set(self.groups)==set(self.owner.episodes_vsa)and set(self.receipts)=={i for i,g in self.groups.items()if g>=0},'stale or foreign native owner state')
   except BaseException:self.broken=True;raise
  @contextmanager
  def _scope(self):
@@ -62,26 +66,30 @@ class TransactionalRetention:
    require(type(q)is RetentionReceipt and q.observation.adapter is self.seal,'foreign resident source proof')
    if not self.qualifier.current(q):g[i]=-2;del r[i];c['demoted_total']+=1;lost.append(i)
   return tuple(sorted(lost))
+ def _all_current(self,receipts):return all(self.qualifier.current(q)for q in receipts.values())
+ def _stage(self,h,codes,group,evict):return copy.deepcopy(h),lambda:None
  def refresh(self):
   with self._scope():
-   g=dict(self.groups);r=dict(self.receipts);c=dict(self.counters);lost=self._demote(g,r,c);require(full_pin(self.owner)==self.pin,'refresh cannot mutate native history');self.groups,self.receipts,self.counters=g,r,c;self.epoch+=bool(lost);return lost
+   g=dict(self.groups);r=dict(self.receipts);c=dict(self.counters);lost=self._demote(g,r,c);self._scope_identity();require(self._all_current(r)and self._fingerprint(self.owner)==self.pin,'refresh current receipts cannot mutate native history');self.groups,self.receipts,self.counters=g,r,c;self.epoch+=bool(lost);return lost
  def store(self,codes,salience,receipt,inject=None):
   require(inject in(None,'after_evict','mid_store','after_insert','before_commit','after_owner_swap'),'fixed research failure point')
   with self._scope():
    h=self.owner;require(type(receipt)is RetentionReceipt or receipt is None,'explicit source permit or explicit unqualified');
    if receipt is not None:require(receipt.observation.adapter is self.seal and self.qualifier.current(receipt),'stale/foreign supplied source receipt')
-   require(type(codes)in(list,tuple)and 1<=len(codes)<=16 and type(salience)in(int,float),'bounded native write');normalized,sa,mismatch=h._validate_episode_write(codes,float(salience),.1,None);before_dict=h.__dict__;before_pin=self.pin;before_meta=(self.groups,self.receipts,self.counters,self.epoch,self.pin);stage=copy.deepcopy(h);g=dict(self.groups);r=dict(self.receipts);c=dict(self.counters);lost=self._demote(g,r,c);ok=receipt is not None;group=receipt.group_id if ok else -1;stale=sorted(i for i,v in g.items()if v==-2);unknown=sorted(i for i,v in g.items()if v==-1);known=sorted(i for i,v in g.items()if v>=0);old=known[:-self.recent]if len(known)>self.recent else [];evict=None
+   require(type(codes)in(list,tuple)and 1<=len(codes)<=16 and type(salience)in(int,float),'bounded native write');normalized,sa,mismatch=h._validate_episode_write(codes,float(salience),.1,None);before_dict=h.__dict__;before_pin=self.pin;before_meta=(self.groups,self.receipts,self.counters,self.epoch,self.pin);g=dict(self.groups);r=dict(self.receipts);c=dict(self.counters);lost=self._demote(g,r,c);ok=receipt is not None;group=receipt.group_id if ok else -1;stale=sorted(i for i,v in g.items()if v==-2);unknown=sorted(i for i,v in g.items()if v==-1);known=sorted(i for i,v in g.items()if v>=0);old=known[:-self.recent]if len(known)>self.recent else [];evict=None
    if not ok and len(unknown)>=self.cap:evict=unknown[0]
-   elif len(g)==stage.shard_capacity:
+   elif len(g)==h.shard_capacity:
     if stale:evict=stale[0]
     elif ok and unknown:evict=unknown[0]
     else:
      count=Counter(g.values());count[group]+=1;redundant=[i for i in old if count[g[i]]>1]
-     if redundant:evict=min(redundant,key=lambda i:(-count[g[i]],stage.episodes_vsa[i][1],i))
+     if redundant:evict=min(redundant,key=lambda i:(-count[g[i]],h.episodes_vsa[i][1],i))
      elif not ok:
       if unknown:evict=unknown[0]
-      else:c['refusals']+=1;self.groups,self.receipts,self.counters=g,r,c;self.epoch+=bool(lost);return None
-     else:c['pressure']+=1;evict=min(old or known,key=lambda i:(stage.episodes_vsa[i][1],i))
+      else:
+       c['refusals']+=1;self._scope_identity();require(self._all_current(r)and self._fingerprint(h)==before_pin,'exact refused store state');self.groups,self.receipts,self.counters=g,r,c;self.epoch+=bool(lost);return None
+     else:c['pressure']+=1;evict=min(old or known,key=lambda i:(h.episodes_vsa[i][1],i))
+   stage,finalize=self._stage(h,normalized,group if ok else None,evict)
    if evict is not None:
     stage._evict_episode(evict);c['evictions']+=1;c['demoted_evicted']+=g[evict]==-2;del g[evict];r.pop(evict,None)
    require(inject!='after_evict','injected after native staged eviction')
@@ -94,13 +102,13 @@ class TransactionalRetention:
     stage.bind=fail
    eid=stage.store_composite_episode(normalized,salience=sa,ca1_mismatch=mismatch,concepts=[f'qualified-group:{group}']if ok else None);g[eid]=group
    if ok:r[eid]=receipt
-   require(inject!='after_insert','injected after actual native staged store');newpin,_=validate(stage);require(set(stage.episodes_vsa)==set(g)and set(r)=={i for i,k in g.items()if k>=0}and sum(v==-1 for v in g.values())<=self.cap and stage.gamma_tick_counter==h.gamma_tick_counter and stage.theta_bindings_completed==h.theta_bindings_completed,'exact staged native+sidecar and replay clock');self.qualifier._check();require((receipt is None or self.qualifier.current(receipt))and all(self.qualifier.current(q)for q in r.values())and full_pin(h)==before_pin and h.__dict__ is before_dict,'unchanged current source and owner before publication');require(inject!='before_commit','injected prepublish')
+   require(inject!='after_insert','injected after actual native staged store');finalize();newpin,_=self._validate(stage);require(set(stage.episodes_vsa)==set(g)and set(r)=={i for i,k in g.items()if k>=0}and sum(v==-1 for v in g.values())<=self.cap and stage.gamma_tick_counter==h.gamma_tick_counter and stage.theta_bindings_completed==h.theta_bindings_completed,'exact staged native+sidecar and replay clock');self._scope_identity();require((receipt is None or self.qualifier.current(receipt))and self._all_current(r)and self._fingerprint(h)==before_pin and h.__dict__ is before_dict,'unchanged current source and owner before publication');require(inject!='before_commit','injected prepublish')
    try:
-    h.__dict__=stage.__dict__;require(inject!='after_owner_swap','injected after staged native dict swap');self.groups,self.receipts,self.counters,self.epoch,self.pin=g,r,c,self.epoch+1,newpin;require(full_pin(h)==newpin,'exact detached committed owner')
+    h.__dict__=stage.__dict__;require(inject!='after_owner_swap','injected after staged native dict swap');self.groups,self.receipts,self.counters,self.epoch,self.pin=g,r,c,self.epoch+1,newpin;require(self._fingerprint(h)==newpin,'exact detached committed owner')
    except BaseException:
-    h.__dict__=before_dict;self.groups,self.receipts,self.counters,self.epoch,self.pin=before_meta;require(full_pin(h)==before_pin and h.__dict__ is before_dict,'exact publication rollback');raise
+    h.__dict__=before_dict;self.groups,self.receipts,self.counters,self.epoch,self.pin=before_meta;require(self._fingerprint(h)==before_pin and h.__dict__ is before_dict,'exact publication rollback');raise
    return eid
  def verify(self):
   with self._scope():
-   p,s=validate(self.owner);require(p==self.pin,'exact owned native graph');return dict(residents=len(self.groups),protected=len(self.receipts),stale_historical=sum(g==-2 for g in self.groups.values()),epoch=self.epoch,pin=p,history_pin=s,**self.counters)
+   p,s=self._validate(self.owner);require(p==self.pin,'exact owned native graph');return dict(residents=len(self.groups),protected=len(self.receipts),stale_historical=sum(g==-2 for g in self.groups.values()),epoch=self.epoch,pin=p,history_pin=s,**self.counters)
  def close(self):require(self.execution==exec_id()and not self.busy,'foreign or active close');self.closed=True

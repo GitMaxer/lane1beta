@@ -1,4 +1,4 @@
-import unittest,threading,asyncio
+import unittest,threading,asyncio,copy
 import numpy as np
 from transactional_retention import TransactionalRetention,full_pin
 from hmce_retention_qualification import CurrentHMCEGroups
@@ -22,6 +22,9 @@ class Tx(unittest.TestCase):
    async def task():
     with self.assertRaises(ValueError):p.store(code,.8,None)
    asyncio.run(task());self.assertEqual(p.verify(),before)
+   foreign_owner=copy.deepcopy(h);p.owner=foreign_owner
+   with self.assertRaises(ValueError):p.store(code,.8,None)
+   self.assertEqual(full_pin(foreign_owner),before['pin']);p.owner=h;self.assertEqual(p.verify(),before)
    i=p.store(code,.9,permit);self.assertIn(i,h.episodes_vsa);a.revoke(x);native=full_pin(h);self.assertTrue(p.refresh());self.assertEqual(native,full_pin(h));before=p.verify()
    with self.assertRaises(ValueError):p.store(q(),.9,permit)
    self.assertEqual(p.verify(),before)
