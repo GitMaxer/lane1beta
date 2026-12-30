@@ -17,7 +17,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 from ziwago.app.data import TokenizedDialogPair
 
-def run(seed,assets,out,shape,position_extension=False,strict_extension=False,predecision_extension=False):
+def run(seed,assets,out,shape,position_extension=False,strict_extension=False,predecision_extension=False,position_teaching=False):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets);pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
  panel={q.source_id:q for q in rp.source_panel()};truth=rp.teacher_inventory(rp.source_panel(),rp.observed_facts());train=tuple(s for s,q in panel.items()if q.split=='train');held=tuple(s for s,q in panel.items()if q.split=='held_wrapper');require(all(truth[s]['status']=='known'for s in train+held),'source-known fixed DHT fixture')
  report=dict(status='in_progress',seed=seed,shape=shape,source_pins=pins,train=train,held=held,lessons=[])
@@ -91,6 +91,12 @@ def run(seed,assets,out,shape,position_extension=False,strict_extension=False,pr
      with adapter.scope():report['negative_predecision']=ex.evaluate(neg,max_tokens=3)
      report['negative_predecision_preconditions']=adapter.preconditions
      require(report['negative_predecision']==report['negative']and all(z['dose']==0 and not z['qualified']for z in adapter.preconditions)and pin(core)==trained_hash,'exact unknown/negative original prep path; no authority')
+    if position_teaching:
+     require(position_extension,'original exact position observation required before teacher fork')
+     from source_position_teaching import run as position_teach
+     ex.teacher=truth
+     report['post_position_teaching']=position_teach(core,bridge,ex,witnesses,report,save)
+     require(pin(core)==trained_hash,'exact original owner after optional position teacher')
     if seed==13603:
      ex.teacher=truth
      try:
@@ -104,4 +110,4 @@ def run(seed,assets,out,shape,position_extension=False,strict_extension=False,pr
    finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()
   finally:core.close()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--position-extension',action='store_true');p.add_argument('--strict-slot-extension',action='store_true');p.add_argument('--predecision-extension',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.shape),a.position_extension,a.strict_slot_extension,a.predecision_extension)
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--position-extension',action='store_true');p.add_argument('--strict-slot-extension',action='store_true');p.add_argument('--predecision-extension',action='store_true');p.add_argument('--position-teaching-extension',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.shape),a.position_extension,a.strict_slot_extension,a.predecision_extension,a.position_teaching)

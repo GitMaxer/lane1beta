@@ -17,7 +17,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 
 MODES=('source_synaptic_bank',)
-def run(seed,assets,out,waves,b_waves,shape,reference=None):
+def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,cold_archive_sha=None):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets)
  pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
  panel={q.source_id:q for q in rp.source_panel()};truth=rp.teacher_inventory(rp.source_panel(),rp.observed_facts());require(all(panel[s].cue.literal==ANCHOR for s in A+AH),'exact common A literal anchor');other={panel[s].cue.literal for s in B+BH};require(len(other)==1 and ANCHOR not in other,'new observed B source identity');other=next(iter(other))
@@ -29,10 +29,26 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
   for n in ('vocab.json','merges.txt'):shutil.copyfile(assets/n,target/n)
   core=ZiwagoPureSynapticDialogueOrganismV14(root=d,workers=1,cpu_threads=1,seed=seed,cortical_shape=tuple(shape),speech_representation='coincidence',collect_telemetry=False)
   try:
-   core.life.cfg.language_full_window=True;core.life.cfg.ticks_per_token=3;core.apical_feedback_enabled=True;core.use_ngrams=False;loop=core.spiking_language_loop;loop.ensure_tokens(tuple(sorted(core._id_to_token_raw)));require(len(loop.token_ids)==50257,'full vocab');loop.representation_updates_enabled=False;loop.mesh_synapse_updates_enabled=False
+   core.life.cfg.language_full_window=True;core.life.cfg.ticks_per_token=3;core.apical_feedback_enabled=True;core.use_ngrams=False;loop=core.spiking_language_loop;ids=tuple(sorted(core._id_to_token_raw))
+   if cold_archive is not None:
+    require(reference is not None and type(cold_archive_sha)is str and len(cold_archive_sha)==64,'explicit externally pinned archive and original native reference')
+    from cold_projector_only import prepare,apply_core
+    t=time.perf_counter();bundle,times=prepare(core.vsa_encoder,ids,cold_archive,cold_archive_sha)
+    try:apply_core(core,bundle)
+    finally:bundle.close()
+    report['cold_projector_boot']=dict(archive_sha=cold_archive_sha,stages=times,initialize_s=time.perf_counter()-t,lazy_tdr_absent=not hasattr(core,'_tdr_index_cache'));save()
+   else:
+    require(cold_archive_sha is None,'archive digest without explicit source');loop.ensure_tokens(ids)
+   require(len(loop.token_ids)==50257,'full vocab');loop.representation_updates_enabled=False;loop.mesh_synapse_updates_enabled=False
    for sid in (*A,*AH,*B,*BH):
     q=panel[sid];ids=core.encode_text(q.prompt);answer=truth[sid]['response'];t=core.encode_text(answer);require(tuple(ids)==codec.tokens(q.raw)[0]and len(t)==1 and answer.encode()not in q.raw and t[0]not in ids,'teacher absent from actual observed source')
-   initial=core.export_runtime_state();root=data_sha256(initial);report['root_sha']=root;bridge=StableBridge(core,'context');ex=Experiment(core,bridge,panel,truth,report,save);policy=CreditPolicy('waterfill',cap=256);m=NativeIdentityMAP(core,bridge,'context_only');save()
+   initial=core.export_runtime_state();root=data_sha256(initial);report['root_sha']=root
+   if cold_archive is not None:
+    stock=json.loads(Path(reference).read_bytes());exact=(stock['status']=='complete' and stock['seed']==seed and stock['root_sha']==root and stock['source_pins']==pins and stock['root_restored'])
+    report['cold_projector_boot']['exact_original_initial_root']=exact;save()
+    if not exact:
+     report.update(status='refused_cold_root',qualification='NO_INITIAL_ROOT_PARITY');save();return
+   bridge=StableBridge(core,'context');ex=Experiment(core,bridge,panel,truth,report,save);policy=CreditPolicy('waterfill',cap=256);m=NativeIdentityMAP(core,bridge,'context_only');save()
    try:
     with m.scope():
      report['A_evaluations']['0']=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH);save()
@@ -111,4 +127,4 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
    finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()
   finally:core.close()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--waves',type=int,default=6);p.add_argument('--b-waves',type=int,default=3);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--reference',type=Path);a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,a.waves,a.b_waves,tuple(a.shape),a.reference)
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--waves',type=int,default=6);p.add_argument('--b-waves',type=int,default=3);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--reference',type=Path);p.add_argument('--cold-archive',type=Path);p.add_argument('--cold-archive-sha');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,a.waves,a.b_waves,tuple(a.shape),a.reference,a.cold_archive,a.cold_archive_sha)
