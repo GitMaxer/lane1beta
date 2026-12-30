@@ -1,12 +1,14 @@
 """Independent receipt and geometric verifier for completed HDC06/HDC12 reports."""
 from pathlib import Path
 import argparse,json,hashlib
+from unittest.mock import patch
 import numpy as np
 import torch
 import panel as rp
 from native_flat_scope import require,t_sha
 from native_context_map import typed_mask
 from native_involution_map import transform_spec
+from native_phase_map import phase_mask
 from shared_pins import PINNED
 from relation_acquisition import A,AH,B,BH,EOS
 
@@ -24,14 +26,18 @@ def inspect_query(r):
  require(r['correct']==result,'independent correctness recomputation')
  return result,features,len(rows),sum(len(m['frame_ticks'])for m in mesh)
 
-def geometry(mode,results,legacy):
- panel={q.source_id:q for q in rp.source_panel()};z=[]
+def geometry(mode,results,legacy,fixture_names=None):
+ if fixture_names is not None:
+  with patch.object(rp,"NAMES",tuple(fixture_names)):panel={q.source_id:q for q in rp.source_panel()}
+ else:panel={q.source_id:q for q in rp.source_panel()}
+ z=[]
  for sid,r in results.items():
   if sid not in panel or not r['preparation'][0].get('bound')or not r['rows']:continue
   q=panel[sid];v=r['rows'][0]
   if not v['eventful']or 'feature'not in v:continue
   x=torch.tensor(v['feature'],dtype=torch.float32);c=q.context.literal
   if legacy:raw=x*typed_mask(len(x),q.cue.role,c,q.operation,mode).to(x)
+  elif fixture_names is not None:raw=x*phase_mask(len(x),q.cue.role,c,q.operation,q.cue.literal,0,mode).to(x)
   else:
    i,s=transform_spec(len(x),q.cue.role,c,q.operation,mode);raw=x[i]*s.to(x)
   z.append((sid,c,x.numpy().astype(np.float64),raw.numpy().astype(np.float64)))
@@ -55,7 +61,7 @@ def verify(path,partial=False):
    require(tuple(results)==all_sids,'complete frozen evaluation order');n=0
    for sid,r in results.items():
     good,f,c,t=inspect_query(r);out['score_rows']+=c;out['feature_receipts']+=f;out['physical_frame_ticks']+=t;n+=good
-   geom,phys=geometry(mode,results,legacy);out['evaluations'][phase]=dict(A=sum(results[s]['correct']for s in A),AH=sum(results[s]['correct']for s in AH),B=sum(results[s]['correct']for s in B),BH=sum(results[s]['correct']for s in BH),geometry=geom)
+   geom,phys=geometry(mode,results,legacy,x.get("fixture_names"));out['evaluations'][phase]=dict(A=sum(results[s]['correct']for s in A),AH=sum(results[s]['correct']for s in AH),B=sum(results[s]['correct']for s in B),BH=sum(results[s]['correct']for s in BH),geometry=geom)
    if phase=='0':
     if mode=='raw':base=phys
     elif base is not None:
@@ -67,7 +73,7 @@ def verify(path,partial=False):
    out['swapped_correct']=sum(r['correct']for r in a['swapped'].values());out['original_correct']=sum(r['correct']for r in final.values());out['repeat_exact']=True
   if 'negative'in a:
    for r in a['negative'].values():inspect_query(r)
-   receipt=a['negative_map_receipts'];out['negatives']={sid:dict(output=r['output'],finish=r['finish'],correct=r['correct'],source_bound=r['preparation'][0]['bound'],admitted=receipt.get(sid,{}).get('admitted',0))for sid,r in a['negative'].items()}
+   receipt=a['negative_map_receipts'];out['negatives']={sid:dict(output=r['output'],finish=r['finish'],correct=r['correct'],source_bound=r['preparation'][0]['bound'],admitted=sum(v.get('admitted',0)for k,v in receipt.items()if k==sid or k.startswith(sid+':position')))for sid,r in a['negative'].items()}
    for sid in ('neg-unknown-person','neg-unknown-context','neg-ambiguous-context'):
     if sid in out['negatives']:require(not out['negatives'][sid]['source_bound']and out['negatives'][sid]['admitted']==0,'unwitnessed source admitted to context binding')
   if 'baseline_control_audit'in a:out['baseline_control_audit']=a['baseline_control_audit']
