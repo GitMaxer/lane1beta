@@ -33,3 +33,15 @@ Preflight09:14 EET: native helper import/help and two focused
 tests PASS on exact common displacement and out-of-sample
 low-rank residual with disjoint queries. No actual source-group
 held-out result yet; wait Y117 complete independent audit.
+
+Independent extension09:21 EET: seed3803 actual source-group
+heldout diagnostic ridge1 34/36 winner agreement vs31 identity,
+feature error .202885 vs .270028; no live substitution. Preregister
+original next independent seed3809 (already Y86 matched Q8
+acquisition/rehearsal seed), unchanged Y117 split_frozen native
+protocol and same Y126 five fixed modes and whole-context folds.
+This is new actual native control and independent drift replication,
+not a replacement for any result or tuning on held source. If
+Y127 known dual arm supports native improvement, this fresh
+split_frozen control will also support matched dual comparison.
+Do not start alternate branch/rule solely by choosing favorable seed.
