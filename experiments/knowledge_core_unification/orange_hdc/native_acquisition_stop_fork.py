@@ -17,7 +17,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
 
 MODES=('train_gate_zero',)
-def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,cold_archive_sha=None,alignment_probe=False):
+def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,cold_archive_sha=None,alignment_probe=False,alignment_score_probe=False):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets)
  pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
  panel={q.source_id:q for q in rp.source_panel()};truth=rp.teacher_inventory(rp.source_panel(),rp.observed_facts());require(all(panel[s].cue.literal==ANCHOR for s in A+AH),'exact common A literal anchor');other={panel[s].cue.literal for s in B+BH};require(len(other)==1 and ANCHOR not in other,'new observed B source identity');other=next(iter(other))
@@ -117,7 +117,7 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,col
     if alignment_probe:
      if arm.get('gate_wave')==1 and b_waves==3 and arm.get('observed_score_crossover',{}).get('B1_W_pins')==arm.get('observed_score_crossover',{}).get('B3_W_pins'):
       from source_alignment_fork import run as alignment
-      alignment(core,bridge,ex,arm,save)
+      alignment(core,bridge,ex,arm,save,alignment_score_probe)
      else:arm['alignment_probe']=dict(status='not_admitted',reason='no exact frozen-W B1 to B3 source history')
     arm['fork_restored']=cp.restore();require(arm['fork_restored']==report['fork_root'],'exact common A restored after B');save()
     report.update(status='complete',qualification='OBSERVED_FORK',gate_before_held=True)
@@ -125,4 +125,4 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None,cold_archive=None,col
    finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()
   finally:core.close()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--waves',type=int,default=6);p.add_argument('--b-waves',type=int,default=3);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--reference',type=Path);p.add_argument('--cold-archive',type=Path);p.add_argument('--cold-archive-sha');p.add_argument('--alignment-probe',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,a.waves,a.b_waves,tuple(a.shape),a.reference,a.cold_archive,a.cold_archive_sha,a.alignment_probe)
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--waves',type=int,default=6);p.add_argument('--b-waves',type=int,default=3);p.add_argument('--shape',type=int,nargs=2,default=(4,256));p.add_argument('--reference',type=Path);p.add_argument('--cold-archive',type=Path);p.add_argument('--cold-archive-sha');p.add_argument('--alignment-probe',action='store_true');p.add_argument('--alignment-score-probe',action='store_true');a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,a.waves,a.b_waves,tuple(a.shape),a.reference,a.cold_archive,a.cold_archive_sha,a.alignment_probe or a.alignment_score_probe,a.alignment_score_probe)
