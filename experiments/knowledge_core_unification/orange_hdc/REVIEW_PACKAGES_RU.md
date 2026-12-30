@@ -35,3 +35,7 @@ Additional negative algebra route: HDC55 finite signed-permutation GHRR-inspired
 
 - HDC62 all-competitor exact sparse utility frozen test, native archived geometry only; prospective source-qualified matched awake rehearsal.
 - HDC63 compact banked detached archive v2, exact reconstruction; slower restore, no native default. HDC64 structured-address stress 104256 synthetic probes, no universal whole hash advantage.
+
+- HDC65 masked Walsh full-vocab exact cleanup: same-codebook optimized packed vs fast transform with independent dense int64 oracle, strong detached computation/storage gains, severe high-load recall limitation; HDC66/67/68 separate follow-ups.
+
+- HDC66/67: bounded source-pointer shard lifecycle and relocation with independent full counter oracle, no source authority inference or high-load default. HDC68 deterministic exact bent cross coherence, no robust recall gain. HDC70 prospective native sparse full-vocab benefit rehearsal vs shortlist/risk/random; queued, not yet actual result.
