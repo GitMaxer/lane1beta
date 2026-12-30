@@ -1,0 +1,25 @@
+test_stable (unittest.loader._FailedTest.test_stable) ... ERROR
+
+======================================================================
+ERROR: test_stable (unittest.loader._FailedTest.test_stable)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_stable
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/apical_angle_stability/test_stable.py", line 6, in <module>
+    from onset_context_amplitude import transform
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/blue_hmce_apical_onset/onset_context_amplitude.py", line 6, in <module>
+    from onset_source import require,sha,canon,digest,receipt,source_cue,live_authority,hook
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/blue_hmce_apical_onset/onset_source.py", line 6, in <module>
+    import crossed_panel as cross
+ModuleNotFoundError: No module named 'crossed_panel'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

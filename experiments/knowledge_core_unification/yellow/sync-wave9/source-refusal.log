@@ -1,0 +1,28 @@
+test_exact_neutral_and_other_category_unchanged (test_source_typed_conflict_roundoff.Tests.test_exact_neutral_and_other_category_unchanged) ... ok
+test_no_transitive_chain_labels (test_source_typed_conflict_roundoff.Tests.test_no_transitive_chain_labels) ... ok
+test_order_invariant_sorted_search_and_exact_bound (test_source_typed_conflict_roundoff.Tests.test_order_invariant_sorted_search_and_exact_bound) ... ok
+test_real_distinct_geometry_does_not_group (test_source_typed_conflict_roundoff.Tests.test_real_distinct_geometry_does_not_group) ... ok
+test_roundoff_conflict_masks_only_same_axis (test_source_typed_conflict_roundoff.Tests.test_roundoff_conflict_masks_only_same_axis) ... ok
+test_source_typed_perception (unittest.loader._FailedTest.test_source_typed_perception) ... ERROR
+
+======================================================================
+ERROR: test_source_typed_perception (unittest.loader._FailedTest.test_source_typed_perception)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_source_typed_perception
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/hmce/test_source_typed_perception.py", line 5, in <module>
+    from knowledge_core import KnowledgeCore,Cue
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/core/knowledge_core.py", line 10, in <module>
+    from connectome import RelationalFiberConnectome, Event
+ModuleNotFoundError: No module named 'connectome'
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.010s
+
+FAILED (errors=1)
