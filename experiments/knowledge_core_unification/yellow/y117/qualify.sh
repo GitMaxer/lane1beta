@@ -8,6 +8,7 @@ raw="$1"; base=$(basename "$raw" .jsonl); dest="$PWD/yellow/y117/evidence"; mkdi
 if [[ ! -e "$dest/$base.chain.json" ]]; then "$YELLOW_PYTHON" yellow/y117/audit_chain.py "$raw" --out "$dest/$base.chain.json"; fi
 if [[ ! -e "$dest/$base.receipts.json" ]]; then "$YELLOW_PYTHON" yellow/y117/audit_receipts.py "$raw" --out "$dest/$base.receipts.json"; fi
 "$YELLOW_PYTHON" -c 'import json,sys,hashlib; h=hashlib.sha256(); f=open(sys.argv[1],"rb"); [h.update(b) for b in iter(lambda:f.read(1024**2),b"")]; a=json.load(open(sys.argv[2])); b=json.load(open(sys.argv[3])); assert a["status"]=="INDEPENDENT_Y117_SPLIT_REFRESH_CHAIN_PASS" and b["status"]=="INDEPENDENT_Y117_FULL_REHEARSAL_AUDIT_PASS" and a["raw_sha256"]==b["raw_sha256"]==h.hexdigest()' "$raw" "$dest/$base.chain.json" "$dest/$base.receipts.json"
+if [[ "${YELLOW_AUDIT_ONLY:-0}" == 1 ]]; then exit 0; fi
 # Y91 uses bounded existing Y42 codec, never widens the original
 # 450MiB single-receipt cap; segment exact raw lines only if necessary.
 "$YELLOW_PYTHON" yellow/y91/archive_run.py pack "$raw" "$dest"
