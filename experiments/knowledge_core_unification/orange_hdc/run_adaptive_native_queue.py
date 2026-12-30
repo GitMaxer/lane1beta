@@ -36,8 +36,18 @@ def main(root,assets,deadline,control,predecessor):
   # Actual HDC22 8921 B1 acquired all A/B, B3 loses old with prefix
   # intrusion. Test redundant projector credit at matched physical exposure first.
   jobs.append(('HDC100_NATIVE_8921.json','native_acquisition_stop_fork.py',8921,2400,'acquisition_stop'))
+  # Exact source-private native W isolates projector interference from physical
+  # owner drift; component parity passed, actual full Flat remains untested.
+  jobs.append(('HDC107_NATIVE_8921.json','native_source_synaptic_bank_fork.py',8921,3600,'source_synaptic_bank'))
   if not full:jobs.append(('HDC86_NATIVE_8921.json','native_phase_slab_fork.py',8921,3600,'phase_slab'))
+  # Native explicit unknown remains completely unqualified; independent
+  # epistemic source stamp component preflight now passed. Allocate one early
+  # actual run with conservative 75-minute admission, before more geometry.
+  jobs.append(('HDC26_NATIVE_9111.json','native_epistemic_fork.py',9111,4500,'epistemic'))
   jobs.append(('HDC70_NATIVE_9501.json','native_rehearsal_fork.py',9501,3600,'rehearsal'))
+  # Frozen train-only discrepancy mask has positive independent geometry and
+  # actual same-hop source/transpose preflight, not new behavior evidence.
+  jobs.append(('HDC103_NATIVE_8921.json','native_balanced_identity_fork.py',8921,2400,'balanced_identity'))
   if results[9081].get('A_gate',{}).get('full'):
    jobs.append(('HDC100_NATIVE_9081.json','native_acquisition_stop_fork.py',9081,2400,'acquisition_stop'))
   elif results[9083].get('A_gate',{}).get('full'):
@@ -51,7 +61,7 @@ def main(root,assets,deadline,control,predecessor):
   else:report['guard_skipped']='independent identity-only gate full';save()
   if not full:jobs.append(('HDC50_NATIVE_8921.json','native_peer_slab_fork.py',8921,3600,'peer_slab'))
   jobs.append(('HDC33_MECHANICAL_9153.jsonl','run_tagged_native_map.py',9153,1200,'tagged_mechanical'))
-  jobs.extend((f'HDC25_NATIVE_{s}.json','native_phase_probe.py',s,1800,'phase')for s in(9101,9103));jobs.extend((f'HDC26_NATIVE_{s}.json','native_epistemic_fork.py',s,2400,'epistemic')for s in(9111,9113))
+  jobs.extend((f'HDC25_NATIVE_{s}.json','native_phase_probe.py',s,1800,'phase')for s in(9101,9103));jobs.append(('HDC26_NATIVE_9113.json','native_epistemic_fork.py',9113,4500,'epistemic'))
   if not full:jobs.append(('HDC50_NATIVE_9081.json','native_peer_slab_fork.py',9081,3600,'peer_slab'))
   jobs.append(('HDC54_NATIVE_9343.json','native_init_flat_parity.py',9343,1800,'boot_parity'))
   jobs.append(('HDC33_NATIVE_9153.jsonl','run_tagged_native_map.py',9153,3600,'tagged_full'))
@@ -78,6 +88,14 @@ def main(root,assets,deadline,control,predecessor):
     if kind=='peer_phase':return verify_fork(x,('phase_off','phase_on'))
     if kind=='peer_slab':return verify_fork(x,('slab_stock','slab_current_projection','slab_protected','slab_sham'))
     if kind=='boot_parity':return bool(x and x.get('status')=='complete'and x.get('exact_root_and_physical')and set(x.get('arms',{}))=={'stock','compact'}and all(a.get('root_restored')and not a.get('failure')for a in x['arms'].values()))
+    if kind=='source_synaptic_bank':
+     if not x or x.get('status')!='complete'or not x.get('root_restored')or x.get('failure'):return False
+     if x.get('qualification')=='NO_A_GATE':return not x.get('B_arms')and x.get('reference_A_exact')
+     return verify_fork(x,('source_synaptic_bank',))and x.get('qualification')=='OBSERVED_FORK'and x['B_arms']['source_synaptic_bank'].get('repeat_exact')
+    if kind=='balanced_identity':
+     if not x or x.get('status')!='complete'or not x.get('root_restored')or x.get('failure'):return False
+     if x.get('qualification')in ('NO_A_GATE','NO_B_FIT'):return not x.get('B_arms')and x.get('reference_A_exact')
+     return verify_fork(x,('balanced_identity',))and x.get('qualification')=='OBSERVED_FORK'and x.get('frozen_fit',{}).get('no_held_fit')
     if kind=='acquisition_stop':
      if not x or x.get('status')!='complete'or not x.get('root_restored')or x.get('failure'):return False
      if x.get('qualification')=='NO_A_GATE':return not x.get('B_arms')and x.get('reference_A_exact')
@@ -113,7 +131,7 @@ def main(root,assets,deadline,control,predecessor):
    if deadline-time.time()<minimum:
     record['status']='deadline_before_start';save();continue
    record.update(status='running',start_epoch=time.time());report['status']='running';save();args=[sys.executable,'-u',str(root/script),'--assets',str(assets),'--out',str(target),'--seed',str(seed)]
-   if kind in ('guard','peer_phase','peer_slab','phase_slab','acquisition_stop'):args+=['--reference',str(root/f'HDC22_NATIVE_{seed}.json')]
+   if kind in ('guard','peer_phase','peer_slab','phase_slab','acquisition_stop','balanced_identity','source_synaptic_bank'):args+=['--reference',str(root/f'HDC22_NATIVE_{seed}.json')]
    env=None
    if kind in ('peer_slab','phase_slab'):
     wave6=os.environ.get('ORANGE_WAVE6_CREDIT')
