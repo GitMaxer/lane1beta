@@ -5,6 +5,8 @@ from .concepts import Concept, Transfer
 from .discovery import Dictionary, Membership, Space, Trace
 from .evolution import EvolvingGraph, RevisionTrial
 from .geometry import Classifier, Code, Match
+from .interventions import Change, Search, Trial, Verdict
+from .laws import LawHierarchy, LawSpace, Level, Program
 from .memory import HMCE, Route
 from .operators import Link, Operator, Prediction, SpaceGraph
 from .rotations import AlignedTransfer, RotationClass
@@ -20,11 +22,15 @@ __all__ = [
     "LABELS",
     "AlignedTransfer",
     "AtlasRouter",
+    "Change",
     "Classifier",
     "Code",
     "Concept",
     "Dictionary",
     "EvolvingGraph",
+    "LawHierarchy",
+    "LawSpace",
+    "Level",
     "Link",
     "Match",
     "Measure",
@@ -32,13 +38,17 @@ __all__ = [
     "Operator",
     "Prediction",
     "Profile",
+    "Program",
     "Revision",
     "RevisionTrial",
     "RotationClass",
     "Route",
+    "Search",
     "Space",
     "SpaceGraph",
     "SpaceStream",
     "Trace",
     "Transfer",
+    "Trial",
+    "Verdict",
 ]
