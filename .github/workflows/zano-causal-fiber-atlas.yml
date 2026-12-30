@@ -45,6 +45,10 @@ jobs:
         run: |
           set -o pipefail
           python experiments/knowledge_core_unification/causal_fiber_atlas/native_atlas.py --out rfc25-native.json 2>&1 | tee rfc25-native.log
+      - name: Independent arithmetic and compact storage audit
+        run: |
+          set -o pipefail
+          python experiments/knowledge_core_unification/causal_fiber_atlas/audit.py --raw rfc25-native.json --out rfc25-audit.json 2>&1 | tee rfc25-audit.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -53,3 +57,5 @@ jobs:
             rfc25-native.json
             rfc25-native-verified.json
             rfc25-native.log
+            rfc25-audit.json
+            rfc25-audit.log
