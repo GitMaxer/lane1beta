@@ -27,7 +27,7 @@ from gate import evaluate
 from probe_recovery import recover_actual_probe
 from types import SimpleNamespace
 from ziwago.memory.hippocampus import _swr_window
-SEEDS=(3491,)
+SEEDS=(3491,3511)
 ARMS=("historical_guard","current_guard","debt","sensory")
 BUDGET=4096
 def req(v,m):

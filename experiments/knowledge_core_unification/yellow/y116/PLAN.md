@@ -31,3 +31,16 @@ Preflight: native launcher help/import and Python syntax passed.
 Original Y114 failed streams independently deficit-audited and
 exact archived. New version not yet qualified. Never continue
 with missing scored ONSET or non-eventless historical omission.
+
+Independent extension (08:50 EET, before starting seed3511):
+the two known3491 guard arms have complete audits, 4 initial
+correct /6 wake /7 final with all4 retained; unconditional
+debt terminal1/18, independent audit pending, matched sensory
+still running. To avoid replacing failed/poor seeds, retain
+all prior outputs and preregister next seed3511 by original
+Y28 fixed ordered calibration seed sequence, not by held
+performance. No changes to native rule, selected risk policy,
+calibration or criteria. Additional four matched modes on
+3511; if initial ONSET missing, wake unavailable or history
+incomplete selected debt, preserve true failure/abstention.
+No promotion on any single additional owner.
