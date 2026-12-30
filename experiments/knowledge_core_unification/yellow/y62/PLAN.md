@@ -16,3 +16,11 @@ protocol. Independently validate actual source delta/score join,
 cue normalization, full vocabulary physical free output, retained old
 nonreplayed exact parity. A known localization seed, not proof of
 general learning; no defaults.
+
+Wave9 independent source-codec receipts show small actual precodec
+angles can alias after native encoding (1e-5/.001/.01 rad all alias
+on that panel, .05/.35 survive). Here do not force a minimum angle:
+report exact first native mesh/transported/decoder-feature/full-score
+differences versus fallback, matched actual source/sham/opposite
+represented angles when same ONSET cue and score exist. Distinguish
+mechanical cue difference from physical event/semantic result.

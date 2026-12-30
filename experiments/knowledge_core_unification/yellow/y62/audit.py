@@ -164,8 +164,32 @@ def audit(path):
     scope_parity=sum(all(panel["fallback_all",k][f]==panel["scoped_apical",k][f]for f in fields)for k in nonreplayed)
     source_parity={tag:sum(all(panel["fallback_all",k][f]==panel[tag,k][f]for f in fields)for k in nonreplayed)for tag in ("source_only","source_sham","bounded_source","bounded_sham","bounded_opposite")}
     req(all(n==len(nonreplayed)for n in source_parity.values()),"exact nonreplayed parity for both attribution arms")
+    # Wave9 observed small raw directions may quantize to the same native
+    # encoding. Report exact actual first transported/decoder/score
+    # differences, not just geometric angle.
+    def onset_transport(tag,k):
+        v=[x for x in panel[tag,k]["scoped"]if x["stage"]=="relation_token_transport"and x["pos"]==0]
+        req(len(v)==1,"one actual onset transport");return v[0]
+    replay_keys=[k for k in held if groups[k]]
+    physical_first={}
+    for tag in ("source_only","bounded_source","bounded_sham","bounded_opposite"):
+        pairs=[(onset_transport("fallback_all",k),onset_transport(tag,k))for k in replay_keys]
+        physical_first[tag]=dict(n=len(pairs),native_mesh_diff=sum(a["native_mesh_sha"]!=b0["native_mesh_sha"]for a,b0 in pairs),transmitted_diff=sum(a["actual_transmitted_sha"]!=b0["actual_transmitted_sha"]for a,b0 in pairs),decoder_feature_diff=sum(panel["fallback_all",k]["ranks"][0]["feature_sha256"]!=panel[tag,k]["ranks"][0]["feature_sha256"]for k in replay_keys),score_diff=sum(panel["fallback_all",k]["ranks"][0]["score_f32_sha256"]!=panel[tag,k]["ranks"][0]["score_f32_sha256"]for k in replay_keys))
+    paired_angles=[]
+    for k in replay_keys:
+        records={}
+        for tag in ("bounded_source","bounded_sham","bounded_opposite"):
+            clock0=onset_transport(tag,k)["clock_before"]
+            z=[r for r in bounded if r["mode"]==tag and r["source"]==k and r["clock"]==clock0]
+            if len(z)==1:records[tag]=z[0]
+        if len(records)==3:
+            a,b0,c=[records[tag]for tag in ("bounded_source","bounded_sham","bounded_opposite")]
+            req(a["source_cue"]["sha256"]==b0["source_cue"]["sha256"]==c["source_cue"]["sha256"] and a["actual_score"]["sha256"]==b0["actual_score"]["sha256"]==c["actual_score"]["sha256"],"matched actual ONSET cue and learned scores")
+            req(max(abs(a["actual_angle"]-b0["actual_angle"]),abs(a["actual_angle"]-c["actual_angle"]))<2e-6,"matched represented native angle")
+            paired_angles.append(k)
+
     full_ablate_score_parity=sum(panel["fallback_all",k]["ranks"]==panel["full_swr_ablation",k]["ranks"]for k in held)
-    return dict(status="INDEPENDENT_Y62_BOUNDED_APICAL_PASS",bounded_geometry_checks=geom_checks,bounded_angle_max=max(angles,default=0.),read_isolation=result,source_attribution_score_checks=checks,source_nonreplayed_parity=source_parity,actual_changed_rows=sum(len(d["rows"])for d in receipts),nonreplayed_scope_exact_pairs=scope_parity,nonreplayed_cases=len(nonreplayed),fallback_full_ablate_rank_pairs=full_ablate_score_parity,swr_poles=marker[0]["swr_poles"],seed=t["seed"],arm=arm,budget=budget,training_ticks=180,actual_callbacks=len(callbacks),apical_updates=written,revoked_callbacks_blocked=blocked,trusted_repin=bool(repin),phase_ticks=pc,transitions=observed_trans,final_phase=t["phase"],actual_gate_overlap=int(overlap.sum()),pre_exact=t["pre_exact"],post_exact=t["post_exact"],retained=t["retained"],final_mean_atp=float(vals[-1,5]),min_sleep_mean_atp=float(vals[phases==1,5].min())if pc["nrem"]else None,max_allostatic_drive=float(vals[:,8].max()),row_bank_exact=stream["row_digest"]==t["row_digest_after"],trace_exact=stream["trace_digest"]==t["trace_digest_after"],typed_arrays=sum(b.check_nested(r)for r in rows),raw_bytes=Path(path).stat().st_size,raw_sha256=digest.hexdigest(),execution_permitted=False)
+    return dict(status="INDEPENDENT_Y62_BOUNDED_APICAL_PASS",bounded_geometry_checks=geom_checks,bounded_angle_max=max(angles,default=0.),physical_first=physical_first,actual_matched_ONSET_angles=paired_angles,read_isolation=result,source_attribution_score_checks=checks,source_nonreplayed_parity=source_parity,actual_changed_rows=sum(len(d["rows"])for d in receipts),nonreplayed_scope_exact_pairs=scope_parity,nonreplayed_cases=len(nonreplayed),fallback_full_ablate_rank_pairs=full_ablate_score_parity,swr_poles=marker[0]["swr_poles"],seed=t["seed"],arm=arm,budget=budget,training_ticks=180,actual_callbacks=len(callbacks),apical_updates=written,revoked_callbacks_blocked=blocked,trusted_repin=bool(repin),phase_ticks=pc,transitions=observed_trans,final_phase=t["phase"],actual_gate_overlap=int(overlap.sum()),pre_exact=t["pre_exact"],post_exact=t["post_exact"],retained=t["retained"],final_mean_atp=float(vals[-1,5]),min_sleep_mean_atp=float(vals[phases==1,5].min())if pc["nrem"]else None,max_allostatic_drive=float(vals[:,8].max()),row_bank_exact=stream["row_digest"]==t["row_digest_after"],trace_exact=stream["trace_digest"]==t["trace_digest_after"],typed_arrays=sum(b.check_nested(r)for r in rows),raw_bytes=Path(path).stat().st_size,raw_sha256=digest.hexdigest(),execution_permitted=False)
 def main():
     p=argparse.ArgumentParser();p.add_argument("raw",type=Path);p.add_argument("--out",type=Path,required=True);a=p.parse_args();d=audit(a.raw)
     with a.out.open("x")as f:json.dump(d,f,indent=2,sort_keys=True);f.write("\n")
