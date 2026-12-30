@@ -26,7 +26,7 @@
 - HDC86 actual phase+slab no gain, A3/6 во всех arms и B0/6 phase vs B6/6 sham, однако represented norm difference5.336% нарушает установленный5% gate. Не causal equal-dose verdict, не default.
 - HDC191 exact storage без prepared aligned tiles проигрывает direct already resident full W по score latency; HDC194 compact replay экономит logical bytes, но исходный concurrent benchmark медленнее dense. HDC195 холодный архив сравнивать по одинаковым затратам source initialization.
 - HDC176 cross-owner conformal qualification слабая, exact source authority не заменять геометрией.
-- HDC206 миграционный residual all variants restores archived first6/6, но 256-D residual actual norm почти2× native full, signed-specific difference не показан; HDC207 equal represented dose pending.
+- HDC206 миграционный residual all variants restores archived first6/6, но 256-D residual actual norm почти2× native full, signed-specific difference не показан; HDC207 matched represented norm .04840249: оба варианта восстанавливают archived first-token 6/6 с той же матрицей, signed-specific benefit не доказан, residual 9288 B vs full 18648 B, min margin .04181 vs .10; не live.
 
 ## 4. Приоритет интеграции
 
@@ -41,3 +41,5 @@ HDC216/217 расширили exact snapshot chain до 13 фактически�
 HDC219 — clean-process paired verification and actual fresh artifact reproduction, exact pins for full-history HDC195/212. [Review card](FULL_HISTORY_PROJECTOR_REVIEW_CARD.md) documents exact original BPE assets, checked-in native report, generator, clean source imports and CPU profile, not whole-owner checkpoint. HDC211 hybrid and HDC217 seek remain separate history coverage.
 
 HDC198 независимый реальный owner16501: точный initial palette и 62/62 actual scored updates (48 base +7 horizon +7 position), dense/compact оба совпадают с независимо записанными native trained W. Это независимая арифметическая квалификация, не новое доказательство свободной речи; HDC165 terminal retained selected3/6 but untouched0/8, omission не ухудшает held.
+
+HDC221: подготовлен local actual raw-square / magnitude-only / signed-linear contrast. Три одинаковых actual source/BPE/native fixture начала имеют exact raw feature/basis/W/frame ticks; оригинальный код возвращает неизменный tensor, unsigned bit-exact abs(signed), все три выполняют native full-vocab predict и реальный local credit. Один новый компонентный тест плюс три imported tests, 4/4 PASS. Не языковая квалификация; следующий пререгистрированный full fresh three-arm test нужен для выделения вклада ориентации отдельно от снятия квадратной нелинейности.
