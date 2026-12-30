@@ -19,7 +19,7 @@ def control(path):
    elif d["stage"]=="terminal":t=d
  assert t["status"]=="COMPLETE" and t["arm"]=="stock"and len(P)==90
  return H.hexdigest(),P,t
-def audit(path,original):
+def audit(path,original,control_reader=control):
  H=hashlib.sha256();P={};pairs={};traces={};anchors={};probes={};pre_onsets={};DR={};last_panel=None;t=None;start=None
  with path.open("rb")as f:
   for l in f:
@@ -60,7 +60,7 @@ def audit(path,original):
    elif st=="terminal":t=d
  assert t["status"]=="COMPLETE"and t["arm"]=="stock"and last_panel is None and len(probes)==72 and len(P)==90 and len(pre_onsets)==36
  K=sorted(pre_onsets);assert set(probes)=={(phase,k)for phase in ("pre","post")for k in K}
- refsha,Q,ref=control(original);assert t["seed"]==ref["seed"] and t["train_ticks"]==ref["train_ticks"]==1200 and set(P)==set(Q) and t["B"]==ref["B"]and t["final"]==ref["final"]
+ refsha,Q,ref=control_reader(original);assert t["seed"]==ref["seed"] and t["train_ticks"]==ref["train_ticks"]==1200 and set(P)==set(Q) and t["B"]==ref["B"]and t["final"]==ref["final"]
  parity={f:sum(P[k][f]==Q[k][f]for k in P)for f in FIELDS}
  req_equal=all(v==90 for v in parity.values())
  assert req_equal,"paired source probes altered original held native control"
