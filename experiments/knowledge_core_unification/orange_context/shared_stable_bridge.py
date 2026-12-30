@@ -67,10 +67,7 @@ class StableBridge:
         self.tracebank.close();self.index.close();self.pilot.close();self.fact_registry.close()
 
     @contextmanager
-    def scope(self,sid,*,writing=False,route="controlled",writer_source="full",source_policy="fact"):
-        require(source_policy in ("fact","source_only") and (route!="controlled" or source_policy=="fact"),"source policy")
-        require(writer_source in ("full","native"),"writer source convention")
-        require(route in ("controlled","stock_clause","source_fallback"),"query route")
+    def scope(self,sid,*,writing=False):
         require(self.active is None and self.core.dendritic_plateau_readout is self.ro,"foreign/nested receiver")
         call=Call(sid);core=self.core;ro=self.ro;q=self.declared[sid];cue,ctx=self.query[sid]
         ids=tuple(core.encode_text(q.prompt));source=SourceScope(core,q,cue,ctx,self.query_registry,self.fact_registry,ids,_GPT2_BYTE_DECODER,self.declared)
@@ -78,16 +75,10 @@ class StableBridge:
         original_components=core._language_token_components;original_cue=core._language_apical_cue;original_transmit=core._transmit_temporal_vector
         def current():
             return call.proposal is not None and source.validate_current(core,call.proposal)
-        def current_fact():
-            if source_policy=="fact":return "QUALIFIED",current()
-            status,permit=self.fact_registry.qualify(self.query_registry,cue,ctx,q.operation)
-            if permit is None:return status,False
-            try:return status,self.fact_registry.current(permit,self.query_registry,cue,ctx,q.operation)
-            finally:self.fact_registry.release(permit)
-        def new_lease(raw,writer_ids=None):
+        def new_lease(raw):
             if call.lease is not None:call.lease.close()
             lease=ReadLease(ro,self.pilot,self.rows);call.lease=lease
-            sdr=ro._compute_cortical_sdr2048(list(ids)if writer_ids is None else list(writer_ids),normalize=False)
+            sdr=ro._compute_cortical_sdr2048(list(ids),normalize=False)
             decision=lease.cleanup(ro,q.prompt,cue,raw,sdr);return decision
         def prepare(prompt,q_raw,**kwargs):
             require(prompt.strip().encode()==q.raw and call.proposal is None,"native input source mismatch/nested prepare")
@@ -127,35 +118,24 @@ class StableBridge:
             return selected,[selected],first
         @torch.no_grad()
         def imprint(receiver,query,stimulus_ids,response_content_ids,f_mod):
-            require(writing and receiver is ro and not call.writes and current()and current_fact()[1],"unbound actual shared write/fact")
+            require(writing and receiver is ro and not call.writes and current(),"unbound actual shared write")
             require(torch.allclose(query,call.proposal.anchor64,atol=2e-6,rtol=2e-6),"actual native memory query changed")
-            # Explicit historical full source reference versus exact original
-            # native filtered writer input. Both admit source before targets.
-            used=list(ids)if writer_source=="full"else list(stimulus_ids)
-            if writer_source=="native":
-                k=0
-                for token in used:
-                    while k<len(ids)and ids[k]!=token:k+=1
-                    require(k<len(ids),"native writer source not ordered subset of observed prompt");k+=1
-                cue_ids=tuple(source._spans[cue.role]);require(any(tuple(used[i:i+len(cue_ids)])==cue_ids for i in range(len(used)-len(cue_ids)+1)),"native writer lost complete witnessed cue span")
-            bank=capture_bank(ro);stage=self.pilot.stage(ro,bank,self.rows,cue,query.detach().cpu().numpy(),used,response_content_ids,f_mod)
+            bank=capture_bank(ro);stage=self.pilot.stage(ro,bank,self.rows,cue,query.detach().cpu().numpy(),list(ids),response_content_ids,f_mod)
             require(stage is not None and self.pilot.validate_stage(ro,bank,self.rows,stage),"shared native writer stage refused")
             if call.lease is not None:call.lease.close();call.lease=None
             for k in FIELDS:setattr(ro,k,getattr(stage.bank,k).clone())
             self.rows=stage.rows
             call.writes.append(dict(row=stage.row,status=stage.status,actual_memory_query=t_sha(query),source_bpe=list(ids),
-                  native_filtered_source=list(stimulus_ids),imprint_source_bpe=used,writer_source=writer_source,native_response_content=list(response_content_ids),bank_before=stage.prior_digest,bank_after=stage.result_digest))
+                  native_filtered_source=list(stimulus_ids),native_response_content=list(response_content_ids),bank_before=stage.prior_digest,bank_after=stage.result_digest))
             return stage.row
         def register(row,payload):
-            require(writing and current()and current_fact()[1]and len(call.writes)==1 and row==call.writes[0]["row"],"actual writer registration mismatch")
-            decision=new_lease(call.proposal.anchor64,call.writes[0]["imprint_source_bpe"]if writer_source=="native"else None)
+            require(writing and current()and len(call.writes)==1 and row==call.writes[0]["row"],"actual writer registration mismatch")
+            decision=new_lease(call.proposal.anchor64)
             require(decision.authority and decision.receipt.row==row,"actual scoped row not available after native writer")
             factcue=self.declarations[sid];annotation=f"{sid}:actual:{self.events}"
             require(self.index.observe(ro,factcue,call.lease,decision,annotation,"positive"),"shared fact annotation refused")
             with self.tracebank.capture(ro,factcue,call.lease,decision,annotation,f"actual-trace:{self.events}")as native:
-                require(current_fact()[1],"fact permit revoked before actual capture")
                 status=native(row,payload)
-                require(current_fact()[1],"fact permit revoked during actual capture")
             self.events+=1
             call.writes[0].update(native_global_status=status,actual_teacher_trace=list(payload),
                 global_trace=ro.episode_trace(row),fact_counts=self.tracebank.counts(),trace_event=f"actual-trace:{self.events-1}")
@@ -165,20 +145,8 @@ class StableBridge:
                 result=dict(pole_idx=None,resonance=0.,trace=[],trace_status="no_authority",reason="no_current_source_row")
             else:
                 require(source.resolve_selected(core,call.selected)is call.proposal,"selected source provenance")
-                if source_policy=="fact":
-                    with self.tracebank.read_scope(ro,call.lease)as rr:
-                        result=rr.apical_context(self.declarations[sid],call.decision,syntax_q,prefix=call.prefix,pos=call.pos)
-                else:
-                    fact_status,permit=self.fact_registry.qualify(self.query_registry,cue,ctx,q.operation)
-                    if permit is None:
-                        result=dict(pole_idx=None,resonance=0.,trace=[],trace_status="no_authority",reason="fact_slot_"+fact_status)
-                    else:
-                        try:
-                            require(self.fact_registry.current(permit,self.query_registry,cue,ctx,q.operation),"fact permit stale before trace query")
-                            with self.tracebank.read_scope(ro,call.lease)as rr:
-                                result=rr.apical_context(self.declarations[sid],call.decision,syntax_q,prefix=call.prefix,pos=call.pos)
-                            require(self.fact_registry.current(permit,self.query_registry,cue,ctx,q.operation),"fact permit stale after trace query")
-                        finally:self.fact_registry.release(permit)
+                with self.tracebank.read_scope(ro,call.lease)as rr:
+                    result=rr.apical_context(self.declarations[sid],call.decision,syntax_q,prefix=call.prefix,pos=call.pos)
             call.reads.append(dict(pos=call.pos,prefix=call.prefix,syntax_sha=t_sha(syntax_q),context=dict(result)))
             return result
         def cue_fn(ctx_value,pos):
@@ -204,10 +172,6 @@ class StableBridge:
                 feature_sha=t_sha(core.spiking_language_loop.decoder_input(core.spiking_language_loop.last_features)),
                 scores_sha=t_sha(logits)if isinstance(logits,torch.Tensor)else None,vocab_count=len(tokens),eventful=bool(core.spiking_language_loop.last_spike_nonzero)))
             return result
-        if route in ("stock_clause","source_fallback"):
-            from stock_clause_route import StockClauseRoute
-            stock=StockClauseRoute(core,ro,source,self.pilot,self.rows,call,q,cue,retain=route=="source_fallback",qualification=source_policy)
-            prepare=stock.prepare
         try:
             with ExitStack()as stack:
                 stack.enter_context(patch.object(core,"_prepare_language_query",prepare))

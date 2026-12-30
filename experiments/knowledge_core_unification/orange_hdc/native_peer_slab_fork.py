@@ -1,6 +1,5 @@
 """Common-A Orange source-identity binding × pinned Wave6 H6 slab credit."""
 from pathlib import Path
-from receipt_serialization import equal as receipt_equal
 import argparse,random,json,time,tempfile,shutil,hashlib,traceback,copy
 import numpy as np
 import torch
@@ -45,7 +44,7 @@ def run(seed,assets,out,waves,b_waves,shape,reference=None):
     report['A_map_receipts']=m.summary;last=report['A_evaluations']['A'+str(waves)];report['A_gate']=dict(train=sum(last[s]['correct']for s in A),held=sum(last[s]['correct']for s in AH),full=all(last[s]['correct']for s in A+AH));save()
     if reference is not None:
      p=Path(reference);r=json.loads(p.read_bytes());require(r['status']=='complete'and r['seed']==seed and r['root_sha']==root and r['root_restored'],'complete identity reference')
-     report['reference_sha']=hashlib.sha256(p.read_bytes()).hexdigest();report['reference_A_exact']=all(receipt_equal(report['A_evaluations'][k],r['A_evaluations'][k])for k in report['A_evaluations']);save()
+     report['reference_sha']=hashlib.sha256(p.read_bytes()).hexdigest();report['reference_A_exact']=all(report['A_evaluations'][k]==r['A_evaluations'][k]for k in report['A_evaluations']);save()
      require(report['reference_A_exact'],'same-seed original A actual receipt mismatch')
     cp=BridgeCheckpoint(core,bridge);report['fork_root']=dict(owner_sha=cp.owner,sidecar_sha=cp.side,bank_sha=cp.bank,trace_sha=cp.trace);save()
     for mode in MODES:

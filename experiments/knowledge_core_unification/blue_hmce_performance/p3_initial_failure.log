@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "replay_native_boundary.py", line 90, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "replay_native_boundary.py", line 65, in main
+    rows,summary=load();base=make('baseline');require(base.summary()==summary,'saved geometry fit exact')
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "replay_native_boundary.py", line 16, in require
+    if not c:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: saved geometry fit exact

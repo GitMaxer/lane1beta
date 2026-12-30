@@ -1,0 +1,102 @@
+{
+  "seed": 7611,
+  "wave": 6,
+  "training_sources_only": true,
+  "actual_onset_pairs": [
+    {
+      "sources": [
+        "train-0-0-giver-0",
+        "train-1-0-giver-0"
+      ],
+      "actual_physical_input_distinct": true,
+      "full_scores_distinct": true,
+      "actual_winners": [
+        27386,
+        27386
+      ],
+      "cosine": 0.9977357209462933,
+      "residual_ratio": 0.0672564580377289,
+      "onset_target_margins": [
+        -0.05014321208000183,
+        0.0631517767906189
+      ],
+      "target_minus_eos": [
+        0.03576713800430298,
+        0.09278461337089539
+      ],
+      "hypothetical_pair_bounds": [
+        {
+          "source": "train-0-0-giver-0",
+          "residual_norm": 0.13454465298714036,
+          "previous_actual_teacher_budget": 0.4033916311133028,
+          "one_update_pair_swing_bound": 0.07675529137902207,
+          "current_deficit": 0.05014321208000183,
+          "requested_point1_deficit": 0.15014321208000184
+        },
+        {
+          "source": "train-1-0-giver-0",
+          "residual_norm": 0.13454463983530096,
+          "previous_actual_teacher_budget": 0.4048436904917893,
+          "one_update_pair_swing_bound": 0.07703157426295676,
+          "current_deficit": 0.0,
+          "requested_point1_deficit": 0.03684822320938111
+        }
+      ]
+    },
+    {
+      "sources": [
+        "train-0-0-giver-1",
+        "train-1-0-giver-1"
+      ],
+      "actual_physical_input_distinct": true,
+      "full_scores_distinct": true,
+      "actual_winners": [
+        27386,
+        27386
+      ],
+      "cosine": 0.9975580185787493,
+      "residual_ratio": 0.06984267727714329,
+      "onset_target_margins": [
+        -0.05149483680725098,
+        0.06167256832122803
+      ],
+      "target_minus_eos": [
+        0.03252190351486206,
+        0.09425079822540283
+      ],
+      "hypothetical_pair_bounds": [
+        {
+          "source": "train-0-0-giver-1",
+          "residual_norm": 0.13971831119072542,
+          "previous_actual_teacher_budget": 0.40624990133800365,
+          "one_update_pair_swing_bound": 0.0802715398105767,
+          "current_deficit": 0.05149483680725098,
+          "requested_point1_deficit": 0.15149483680725098
+        },
+        {
+          "source": "train-1-0-giver-1",
+          "residual_norm": 0.13971829985683096,
+          "previous_actual_teacher_budget": 0.40635254325451653,
+          "one_update_pair_swing_bound": 0.08029181447072302,
+          "current_deficit": 0.0,
+          "requested_point1_deficit": 0.03832743167877198
+        }
+      ]
+    }
+  ],
+  "natural_successful_stop_rows": [
+    {
+      "source": "train-1-0-giver-0",
+      "actual_stop_margin": 0.10566160082817078,
+      "current_onset_span_rank": 2,
+      "stop_residual_ratio": 0.7470796003121584
+    },
+    {
+      "source": "train-1-0-giver-1",
+      "actual_stop_margin": 0.1060759425163269,
+      "current_onset_span_rank": 2,
+      "stop_residual_ratio": 0.7472446921546468
+    }
+  ],
+  "interpretation": "Observed query feature geometry and hypothetical bounded pair score movement only; not a new update or free-generation proof."
+}

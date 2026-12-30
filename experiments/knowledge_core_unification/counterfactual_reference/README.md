@@ -1,0 +1,3 @@
+# Counterfactual bounded reference
+
+Reviewed exact donor exp/radical-breakthrough `9ad6d4556416f1da22e06be62831e44189b12bc5`, `counterfactual.py` blob c88084ecb49f0b9062a0d6f1137b3304b9cd09cd, `clarification.py` blob 03676b75c0bec76dd75352939945f1a26b2378c9. Detached adaptation with bounded validated parameters, no active Flat import. Exhaustive 924 balanced binary worlds, all 11,088 reachable single-error paths, 24,023 nodes; 2/2 independent tests with guarded inputs. This is a declared simulator/planner reference, not evidence that the actual organism infers real-world truth or addresses distinct entities.

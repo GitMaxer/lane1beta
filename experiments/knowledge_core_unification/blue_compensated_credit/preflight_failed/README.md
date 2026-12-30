@@ -1,0 +1,1 @@
+Launcher preflight resolved the venv interpreter symlink to system Python, failing at torch import before construction, data or native ticks. Fixed executable path resolution with realpath -s; same source/seed/arms without changes to the protocol. Retained error receipts.

@@ -30,3 +30,10 @@ class TestFreshness(unittest.TestCase):
    self.assertAlmostEqual(md['bound'],2*float((q-v).norm()),places=12)
    self.assertEqual(md['budget_pass'],md['bound']+1e-10<budget)
    self.assertTrue(all(b in (4,8)for b in md['bits']))
+ def test_nonfinite_arithmetic_rejected(self):
+  t=lambda x:torch.tensor(x,dtype=torch.float64)
+  for s,d in (([1e308,-1e308],[1e307,-1e307]),([1.,0.],[1e308,-1e308]),([1e308,0.],[1e308,0.])):
+   with self.assertRaises(ValueError):
+    certificate(t(s),t(d))
+  with self.assertRaises(ValueError):
+   unpack_delta((bytes([127]),t([1e308]),1,8,1))

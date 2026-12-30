@@ -23,4 +23,6 @@ def binding(x,E,mode):
     elif mode=='signed_square':z=u*u.abs()
     else:raise ValueError("mode")
     if not torch.isfinite(z).all():raise ValueError("nonfinite projected code")
-    return z/z.norm(dim=1,keepdim=True).clamp_min(1e-12)
+    n=z.norm(dim=1,keepdim=True)
+    if not torch.isfinite(n).all():raise ValueError("nonfinite projected norm")
+    return z/n.clamp_min(1e-12)

@@ -7,7 +7,7 @@ No inference rule, output suppression, held-out rows or external fitting.
 """
 from __future__ import annotations
 from contextlib import contextmanager
-import math,time
+import math
 import torch
 from ziwago.cortex import spiking_language as sl
 from ziwago.organism.trainer_handoff import data_sha256
@@ -65,12 +65,9 @@ class CreditPolicy:
     """One native owner, persist only actual prior teacher rows across waves.
     Review-only research hook; no policy installed outside context.
     """
-    def __init__(self,mode,cap=64,*,freeze_history=False,guard_impl="dense",audit_dense_limit=0,dose=1.0):
-        if guard_impl not in ("dense","sparse"):raise ValueError("invalid guard implementation")
-        if mode not in ("stock","waterfill","guarded_waterfill","diagnostic_zero") or not 1<=cap<=256:raise ValueError("invalid credit policy")
-        if type(dose) not in (float,int) or not math.isfinite(dose) or not ((mode=='diagnostic_zero' and dose==0) or (mode!='diagnostic_zero' and 0<dose<=1 and (dose==1 or mode=='waterfill'))):
-            raise ValueError("invalid bounded waterfill dose")
-        self.dose=float(dose);self.mode=mode;self.cap=cap;self.history=[];self.receipts=[];self.freeze_history=freeze_history;self.guard_impl=guard_impl;self.audit_dense_limit=int(audit_dense_limit);self.audit_dense_count=0
+    def __init__(self,mode,cap=64):
+        if mode not in ("stock","waterfill","guarded_waterfill") or not 1<=cap<=256:raise ValueError("invalid credit policy")
+        self.mode=mode;self.cap=cap;self.history=[];self.receipts=[]
 
     @contextmanager
     def scope(self,loop,eos_id):
@@ -99,7 +96,7 @@ class CreditPolicy:
             if kwargs.get("optimizer","sgd")!="sgd"or kwargs.get("weight_decay",0.)!=0.:raise RuntimeError("unsupported optimizer")
             x=features.detach().to(weights);scores=x@weights
             if not torch.allclose(scores,active["scores"].to(scores),atol=2e-6,rtol=2e-6):raise RuntimeError("native score reconstruction")
-            if len(self.history)>=self.cap and not self.freeze_history:raise ValueError("prior teacher receipt capacity")
+            if len(self.history)>=self.cap:raise ValueError("prior teacher receipt capacity")
             active["calls"]+=1;target=loop.token_to_col[active["target"]];norm=float(x.double().norm());direction=x.double()/norm
             budget=float(gain)*norm*float(error.double().norm())
             old_margin=float(gaps(scores[None,:],torch.tensor([target],device=scores.device))[0])
@@ -116,22 +113,8 @@ class CreditPolicy:
                 changed_columns=None  # stock dense work, not measured rounded changed-column count
             else:
                 h,cert=waterfill(scores,target,norm,budget)
-                if self.dose!=1.:
-                    cert.update(dose=self.dose,pre_dose_norm=float(h.norm()),pre_dose_target_coeff=cert['target_coeff'])
-                    h=h*self.dose
-                    cert['target_coeff']*=self.dose
                 projected=hist_x.double()@direction
-                admit=guarded_scale
-                if self.guard_impl=="sparse":
-                    from sparse_guarded import sparse_guarded_scale
-                    admit=sparse_guarded_scale
-                if self.mode=="guarded_waterfill":
-                    started=time.perf_counter();alpha,floors,positive=admit(hist_scores,hist_y,projected,h);elapsed=time.perf_counter()-started;cert['guard_arithmetic_seconds']=elapsed
-                    if self.guard_impl=="sparse" and len(hist_y) and self.audit_dense_count<self.audit_dense_limit:
-                        started=time.perf_counter();a0,f0,p0=guarded_scale(hist_scores,hist_y,projected,h);dense_elapsed=time.perf_counter()-started
-                        if a0!=alpha or not torch.equal(f0,floors)or not torch.equal(p0,positive):raise RuntimeError('exact dense/sparse actual guard shadow disagreement')
-                        cert['actual_dense_shadow']=dict(exact=True,dense_seconds=dense_elapsed,sparse_seconds=elapsed,witness_rows=len(hist_y));self.audit_dense_count+=1
-                else:alpha,floors,positive=1.,None,None
+                alpha,floors,positive=guarded_scale(hist_scores,hist_y,projected,h) if self.mode=="guarded_waterfill"else (1.,None,None)
                 h*=alpha;cols=torch.where(h!=0)[0];old=weights[:,cols].clone()
                 if len(cols):
                     candidate=(old.double()+direction[:,None]*h[cols][None,:]).to(weights)
@@ -141,13 +124,13 @@ class CreditPolicy:
                 requested=float(h.norm());applied=actual;rounded_rejected=False
                 # Actual rounded W re-check of every full-vocabulary prior
                 # positive winner, rather than only fixed pair competitors.
-                if (actual>budget*self.dose+2e-6 or (positive is not None and bool(positive.any()) and
+                if (actual>budget+2e-6 or (positive is not None and bool(positive.any()) and
                     bool(((gaps(hist_x@weights,hist_y)[positive]<floors[positive]-4e-6) | (gaps(hist_x@weights,hist_y)[positive]<=0)).any()))):
                     weights[:,cols]=old;applied=0.;rounded_rejected=True
                 changed_columns=int((weights[:,cols]!=old).any(dim=0).sum()) if len(cols)else 0
                 cert.update(alpha=alpha,rounded_rejected=rounded_rejected,actual_norm=applied)
             after=x@weights;hist_post=gaps(hist_x@weights,hist_y)
-            if not self.freeze_history:self.history.append((x.cpu().clone(),target))
+            self.history.append((x.cpu().clone(),target))
             active["local"]=dict(feature=x.cpu().tolist(),feature_sha=data_sha256(x.cpu()),target=active["target"],
                    target_col=target,eos_col=eos,gain=float(gain),pre_score_sha=data_sha256(scores.cpu()),post_score_sha=data_sha256(after.cpu()),pre_margin=old_margin,post_margin=float(gaps(after[None,:],torch.tensor([target],device=after.device))[0]),
                    pre_role_gap=eos_gap,post_role_gap=float(after[eos]-after[target])if target!=eos else float(gaps(after[None,:],torch.tensor([target],device=after.device))[0]),

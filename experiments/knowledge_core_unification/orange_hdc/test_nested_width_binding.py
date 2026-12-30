@@ -12,3 +12,8 @@ class TestNested(unittest.TestCase):
   self.assertTrue(torch.equal(binding(torch.zeros(1,128),e,'square'),torch.zeros(1,256)))
   with self.assertRaises(ValueError):init(384,1)
   with self.assertRaises(ValueError):binding(torch.full((1,128),float('nan')),e,'linear')
+ def test_nonfinite_norm_rejected(self):
+  x=torch.full((1,128),3e38,dtype=torch.float32)
+  e=torch.full((1,128,256),.001,dtype=torch.float32)
+  with self.assertRaises(ValueError):
+   binding(x,e,'linear')

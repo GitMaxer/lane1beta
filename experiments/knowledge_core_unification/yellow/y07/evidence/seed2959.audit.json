@@ -1,0 +1,794 @@
+{
+  "contrasts": {
+    "cold/context": {
+      "counts": {
+        "changed_context_both_eventful": 2,
+        "changed_context_context": 2,
+        "changed_context_matched_ticks": 2,
+        "changed_context_mesh": 2,
+        "changed_context_pairs": 2,
+        "changed_context_read": 2,
+        "changed_context_scores": 2,
+        "changed_context_spikes": 0
+      },
+      "details": [
+        {
+          "a": "train-0-0-giver-0",
+          "b": "train-1-0-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "train-1-1-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        }
+      ]
+    },
+    "cold/off": {
+      "counts": {
+        "changed_context_both_eventful": 2,
+        "changed_context_context": 2,
+        "changed_context_matched_ticks": 2,
+        "changed_context_mesh": 0,
+        "changed_context_pairs": 2,
+        "changed_context_read": 0,
+        "changed_context_scores": 0,
+        "changed_context_spikes": 0
+      },
+      "details": [
+        {
+          "a": "train-0-0-giver-0",
+          "b": "train-1-0-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "train-1-1-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        }
+      ]
+    },
+    "cold/sham": {
+      "counts": {
+        "changed_context_both_eventful": 2,
+        "changed_context_context": 2,
+        "changed_context_matched_ticks": 2,
+        "changed_context_mesh": 0,
+        "changed_context_pairs": 2,
+        "changed_context_read": 0,
+        "changed_context_scores": 0,
+        "changed_context_spikes": 0
+      },
+      "details": [
+        {
+          "a": "train-0-0-giver-0",
+          "b": "train-1-0-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "train-1-1-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        }
+      ]
+    },
+    "learned/context": {
+      "counts": {
+        "changed_context_both_eventful": 8,
+        "changed_context_context": 8,
+        "changed_context_matched_ticks": 8,
+        "changed_context_mesh": 8,
+        "changed_context_pairs": 8,
+        "changed_context_read": 8,
+        "changed_context_scores": 8,
+        "changed_context_spikes": 8,
+        "same_context_both_eventful": 4,
+        "same_context_context": 4,
+        "same_context_matched_ticks": 4,
+        "same_context_mesh": 4,
+        "same_context_pairs": 4,
+        "same_context_read": 4,
+        "same_context_scores": 4,
+        "same_context_spikes": 2
+      },
+      "details": [
+        {
+          "a": "train-0-0-giver-0",
+          "b": "train-1-0-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-0-giver-0",
+          "b": "held-0-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "train-0-0-giver-0",
+          "b": "held-1-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-0-giver-0",
+          "b": "held-0-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-0-giver-0",
+          "b": "held-1-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "held-0-0-giver",
+          "b": "held-1-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "train-1-1-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "held-0-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "held-1-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-1-giver-0",
+          "b": "held-0-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-1-giver-0",
+          "b": "held-1-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "held-0-1-giver",
+          "b": "held-1-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": true,
+            "read": true,
+            "scores": true,
+            "spikes": true
+          },
+          "kind": "changed_context"
+        }
+      ]
+    },
+    "learned/off": {
+      "counts": {
+        "changed_context_both_eventful": 8,
+        "changed_context_context": 8,
+        "changed_context_matched_ticks": 8,
+        "changed_context_mesh": 0,
+        "changed_context_pairs": 8,
+        "changed_context_read": 0,
+        "changed_context_scores": 0,
+        "changed_context_spikes": 0,
+        "same_context_both_eventful": 4,
+        "same_context_context": 4,
+        "same_context_matched_ticks": 4,
+        "same_context_mesh": 0,
+        "same_context_pairs": 4,
+        "same_context_read": 0,
+        "same_context_scores": 0,
+        "same_context_spikes": 0
+      },
+      "details": [
+        {
+          "a": "train-0-0-giver-0",
+          "b": "train-1-0-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-0-giver-0",
+          "b": "held-0-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "train-0-0-giver-0",
+          "b": "held-1-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-0-giver-0",
+          "b": "held-0-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-0-giver-0",
+          "b": "held-1-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "held-0-0-giver",
+          "b": "held-1-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "train-1-1-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "held-0-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "held-1-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-1-giver-0",
+          "b": "held-0-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-1-giver-0",
+          "b": "held-1-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "held-0-1-giver",
+          "b": "held-1-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        }
+      ]
+    },
+    "learned/sham": {
+      "counts": {
+        "changed_context_both_eventful": 8,
+        "changed_context_context": 8,
+        "changed_context_matched_ticks": 8,
+        "changed_context_mesh": 0,
+        "changed_context_pairs": 8,
+        "changed_context_read": 0,
+        "changed_context_scores": 0,
+        "changed_context_spikes": 0,
+        "same_context_both_eventful": 4,
+        "same_context_context": 4,
+        "same_context_matched_ticks": 4,
+        "same_context_mesh": 0,
+        "same_context_pairs": 4,
+        "same_context_read": 0,
+        "same_context_scores": 0,
+        "same_context_spikes": 0
+      },
+      "details": [
+        {
+          "a": "train-0-0-giver-0",
+          "b": "train-1-0-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-0-giver-0",
+          "b": "held-0-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "train-0-0-giver-0",
+          "b": "held-1-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-0-giver-0",
+          "b": "held-0-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-0-giver-0",
+          "b": "held-1-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "held-0-0-giver",
+          "b": "held-1-0-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "train-1-1-giver-0",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "held-0-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "train-0-1-giver-0",
+          "b": "held-1-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-1-giver-0",
+          "b": "held-0-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        },
+        {
+          "a": "train-1-1-giver-0",
+          "b": "held-1-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "same_context"
+        },
+        {
+          "a": "held-0-1-giver",
+          "b": "held-1-1-giver",
+          "distinct": {
+            "both_eventful": true,
+            "context": true,
+            "matched_ticks": true,
+            "mesh": false,
+            "read": false,
+            "scores": false,
+            "spikes": false
+          },
+          "kind": "changed_context"
+        }
+      ]
+    }
+  },
+  "counts": {
+    "cold/context": {
+      "cases": 4,
+      "correct_onset": 0,
+      "eventful": 4,
+      "native_row_authority": 0,
+      "proposals": 4,
+      "ticks": 12,
+      "transport_applied": 4
+    },
+    "cold/off": {
+      "cases": 4,
+      "correct_onset": 0,
+      "eventful": 4,
+      "native_row_authority": 0,
+      "proposals": 4,
+      "ticks": 12,
+      "transport_applied": 0
+    },
+    "cold/sham": {
+      "cases": 4,
+      "correct_onset": 0,
+      "eventful": 4,
+      "native_row_authority": 0,
+      "proposals": 4,
+      "ticks": 12,
+      "transport_applied": 4
+    },
+    "learned/context": {
+      "cases": 8,
+      "correct_onset": 0,
+      "eventful": 8,
+      "native_row_authority": 8,
+      "proposals": 8,
+      "ticks": 48,
+      "transport_applied": 8
+    },
+    "learned/off": {
+      "cases": 8,
+      "correct_onset": 0,
+      "eventful": 8,
+      "native_row_authority": 8,
+      "proposals": 8,
+      "ticks": 48,
+      "transport_applied": 0
+    },
+    "learned/sham": {
+      "cases": 8,
+      "correct_onset": 0,
+      "eventful": 8,
+      "native_row_authority": 8,
+      "proposals": 8,
+      "ticks": 48,
+      "transport_applied": 8
+    },
+    "negative/context": {
+      "cases": 6,
+      "correct_onset": 0,
+      "eventful": 6,
+      "native_row_authority": 2,
+      "proposals": 2,
+      "ticks": 36,
+      "transport_applied": 2
+    },
+    "negative/off": {
+      "cases": 6,
+      "correct_onset": 0,
+      "eventful": 6,
+      "native_row_authority": 2,
+      "proposals": 2,
+      "ticks": 36,
+      "transport_applied": 0
+    },
+    "negative/sham": {
+      "cases": 6,
+      "correct_onset": 0,
+      "eventful": 6,
+      "native_row_authority": 2,
+      "proposals": 2,
+      "ticks": 36,
+      "transport_applied": 2
+    }
+  },
+  "execution_permitted": false,
+  "fact_trace_active": false,
+  "full_score_vectors": 54,
+  "panels": 54,
+  "physical_train_ticks": 40,
+  "raw_bytes": 21316681,
+  "raw_sha256": "dfc95d96ce0e77bc84bf416a4149c793662ee84ae8e64f38158c7796803e36dd",
+  "release_permitted": false,
+  "seed": 2959,
+  "status": "INDEPENDENT_NATIVE_CUE_ONLY_PREFLIGHT_PASS",
+  "tensor_receipts": 3072
+}

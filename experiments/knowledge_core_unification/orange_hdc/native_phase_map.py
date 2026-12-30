@@ -1,7 +1,6 @@
 """Observed generation-position MAP factor, not target EOS or output mask."""
 from contextlib import contextmanager
 from unittest.mock import patch
-import torch
 from proposal import SourceScope
 from native_flat_scope import require,t_sha
 from native_context_map import atom

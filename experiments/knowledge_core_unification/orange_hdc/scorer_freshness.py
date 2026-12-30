@@ -1,5 +1,6 @@
 """Finite, exact-frame detached comparison of old vs fresh score correction."""
 import torch
+import math
 
 def certificate(stale, delta, slack=1e-10):
     if stale.dtype!=torch.float64 or delta.dtype!=torch.float64 or stale.ndim!=1 or stale.shape!=delta.shape or len(stale)<2 or not torch.isfinite(stale).all() or not torch.isfinite(delta).all() or not 0<slack<1:
@@ -7,7 +8,10 @@ def certificate(stale, delta, slack=1e-10):
     top=stale.topk(2).values
     gap=float(top[0]-top[1]); width=float(delta.max()-delta.min())
     tol=slack*max(1.,float(stale.abs().max()),float(delta.abs().max()))
-    return dict(gap=gap,range=width,slack=tol,certified=gap>width+tol)
+    bound=width+tol
+    if not all(map(math.isfinite,(gap,width,tol,bound))) or not torch.isfinite(stale+delta).all():
+        raise ValueError("nonfinite score arithmetic")
+    return dict(gap=gap,range=width,slack=tol,certified=gap>bound)
 
 def pack_delta(v,bits=4,block=32):
     if v.ndim!=1 or v.dtype!=torch.float64 or not len(v) or not torch.isfinite(v).all() or bits not in (4,8) or block<1:
@@ -28,7 +32,9 @@ def unpack_delta(p):
     ints=list(raw) if bits==8 else [i for b in raw for i in (b&15,b>>4)]
     q=torch.tensor([i if i<2**(bits-1) else i-2**bits for i in ints[:n]],dtype=torch.float64)
     if (q.abs()>2**(bits-1)-1).any():raise ValueError("reserved signed value")
-    return q*scales.repeat_interleave(block)[:n]
+    out=q*scales.repeat_interleave(block)[:n]
+    if not torch.isfinite(out).all():raise ValueError("nonfinite decoded delta")
+    return out
 
 def mixed_delta(v,wmax,budget,block=32):
     """Minimum greedy upgrade schedule; actual quantization error, no target IDs."""

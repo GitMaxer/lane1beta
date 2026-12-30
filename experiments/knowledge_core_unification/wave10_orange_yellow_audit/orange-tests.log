@@ -1,0 +1,33 @@
+
+==================================== ERRORS ====================================
+_ ERROR collecting knowledge-core-unification-20261229/global_cam_audit/wave10_orange_yellow/orange/test_native_rehearsal_capture.py _
+ImportError while importing test module 'orange/test_native_rehearsal_capture.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+knowledge-core-unification-20261229/global_cam_audit/wave10_orange_yellow/orange/test_native_rehearsal_capture.py:4: in <module>
+    from native_rehearsal_capture import freeze
+knowledge-core-unification-20261229/global_cam_audit/wave10_orange_yellow/orange/native_rehearsal_capture.py:10: in <module>
+    from native_flat_scope import require,t_sha
+global-integration-20261230/wave9/candidate/experiments/knowledge_core_unification/orange_context_wave5/native_flat_scope.py:14: in <module>
+    from address import AddressAuthority
+global-integration-20261230/wave9/candidate/experiments/knowledge_core_unification/orange_context_wave5/address.py:11: in <module>
+    from knowledge_core import KnowledgeCore, Cue
+global-integration-20261230/wave9/candidate/experiments/knowledge_core_unification/core/knowledge_core.py:10: in <module>
+    from connectome import RelationalFiberConnectome, Event
+E   ModuleNotFoundError: No module named 'connectome'
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR knowledge-core-unification-20261229/global_cam_audit/wave10_orange_yellow/orange/test_native_rehearsal_capture.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 warning, 1 error in 4.13s

@@ -1,0 +1,12 @@
+# Blue03S — tested rank-one native writer protection seam (mechanical)
+Exact native runtime and _update_projector source pin. In actual SLL training the forward/event, cross-entropy error, old-W transpose credit and synaptic updates are computed before local projector update. Therefore replace **only the feature direction passed into the native final rank-one SGD W update**, not the physical forward read, teacher target, error signal or earlier synapse credit. If Q is orthonormal old source-qualified actual train-read span, use y = x − Q(Qᵀx). Original native tile arithmetic updates W with y times the same error row times gain. A matched direction-shrink sham keeps x direction and shrinks to the same norm. No scale amplification or global W freeze. Unsupported RMSProp and nonzero weight decay refuse before mutating; their additional state needs separate design.
+
+Mechanical validation uses actual qualified old training read span and the actual observed new training-panel read/logits from the first lexicographic valid B source of three published native owners. Teacher gradient direction recomputed from that observed score and known training target (not actual training receipt), fixed gain .01; identical disposable synthetic nonzero FP32 W buffers with real shape 516×50257, actual exact native _update_projector invoked. Actual rounded changes measured in tiles.
+
+| Source cohort | Stock actual delta norm / protected score movement | Projected actual delta norm / protected score movement | Same-norm sham delta / protected score movement |
+|---|---|---|---|
+| 3013 typed facet OFF | .013381 / .007616 | .011003 / **2.28e-8** | .011003 / .006262 |
+| 3013 key-only OFF | .016681 / .014293 | .008600 / **2.28e-8** | .008600 / .007369 |
+| 3089 typed facet OFF | .011252 / .006946 | .008852 / **2.27e-8** | .008852 / .005465 |
+
+The explicit update direction preserves old span scores to observed numerical tolerance while the equally reduced norm sham does not. This makes the next native controlled experiment feasible without external fitting or changing native event generation. It does NOT prove old knowledge retention or new B acquisition: old train span omits drifting read states, actual source/teacher-position binding, correct STOP protection, total owner/hook rollback and ordinary/sham/projection native comparison still needed. This is exact native writer arithmetic on a synthetic, disposable buffer, zero physical ticks/native owner training claimed.
