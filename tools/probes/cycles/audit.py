@@ -10,6 +10,7 @@ from pathlib import Path
 from tools.probes.swr.audit import check_plan, check_rollout, check_sleep, require
 from tools.probes.swr.priority import forgetting
 from tools.probes.wake.audit import check_guard
+from .waking import TEN, THREE, decide, verdict
 from .adaptive import CONTROLS, SCHEDULE, alternatives, choose, margins
 
 
@@ -64,6 +65,41 @@ def check_update(fit, bank, name, start, end, replay, skip):
             and proposal["skip"] == (None if proposal["movement"] else "no_safe_step"),
             "invalid proposal or replay mass")
     check_guard(fit, proposal, after, samples, {}, rescored=rescored)
+
+
+def check_waking(day, bank, previous, current, train, new, good, eos, compare):
+    """Rebuild the eligibility set and distinguish a preview from a live install."""
+    require(day["name"] == "day" and day["before"] == current and day["stop"] == eos,
+            "unmatched waking entry")
+    check_memory(day["trace"], bank)
+    prior = {k: [p["margin"] for p in bank[k][-1][1]] for k in train
+             if k not in new and k in bank and bank[k][-1][0] == previous}
+    signal = day["signal"]
+    require(prior.keys() == signal["prior"].keys() == signal["current"].keys()
+            and all(len(signal["prior"][k]) == 2 and
+                    all(math.isclose(a, b, abs_tol=2e-6) for a, b in zip(v, signal["prior"][k]))
+                    for k, v in prior.items()), "unverified wake anchors")
+    expected = decide(signal["prior"], signal["current"], eos,
+                      [q["target"] for q in new.values()], [new[k]["target"] for k in good])
+    require(signal == expected, "wrong waking trigger or coverage")
+    fit, skip, end = day["fit"], signal["skip"], day["end"]
+    if skip:
+        require(fit is None, "preview despite waking skip")
+    else:
+        require(fit is not None, "missing waking preview")
+        check_update(fit, bank, "day", current, {"projector": fit["after"]}, [], None)
+        latest = {(r["key"], r["position"]): r["before"]
+                  for r in fit["checks"] if r["source"] == "last"}
+        require(all(v == [latest[k, 0], latest[k, 1]] for k, v in signal["current"].items()),
+                "waking rescore differs from preview")
+        skip = verdict(fit, signal["degraded"], [k for k in eos if k in good])
+    paired = bool(compare and not skip and not eos and signal["degraded"])
+    require(day["skip"] == skip and day["control"] is paired
+            and end["tick"] == current["tick"] and end["outer"] == current["outer"]
+            and (end == current if skip else end["projector"] == fit["after"] != current["projector"]),
+            "wrong waking install or control")
+    return dict(eligible=list(prior), degraded=signal["degraded"], stop=eos,
+                missing=signal["missing"], skip=skip, installed=not skip, control=paired)
 
 
 def check_decision(decision, bank, fork, trace):
@@ -192,10 +228,14 @@ def _audit(records, *, interrupted):
     cases = {q["key"]: q for q in header["cases"]}
     prompts = {q["prompt"] for q in cases.values()}
     legacy = header["schema"] == "flat.cycles.v1"
-    adaptive = header["schema"] == "flat.reconsolidation.v1"
-    daytime = adaptive or header["schema"] in ("flat.cycles.day.v2", "flat.cycles.day.v3")
+    guarding = header["schema"] in (TEN, THREE)
+    if guarding:
+        require(type(header.get("compare_wake")) is bool, "missing control policy")
+    adaptive = header["schema"] in (TEN, "flat.reconsolidation.v1", "flat.reconsolidation.off.v1")
+    daytime = guarding or header["schema"] in (
+        "flat.reconsolidation.v1", "flat.cycles.day.v2", "flat.cycles.day.v3")
     valid = (header["schema"] in ("flat.cycles.v1", "flat.cycles.day.v2") if interrupted else
-             header["schema"] in ("flat.cycles.v3", "flat.cycles.day.v3"))
+             header["schema"] in (THREE, "flat.cycles.v3", "flat.cycles.day.v3"))
     families = 4 if adaptive else 3
     protocol = (not interrupted and order == SCHEDULE) if adaptive else (valid and sorted(order) == list("ABC"))
     require(protocol and carry["tick"] == 0
@@ -251,18 +291,23 @@ def _audit(records, *, interrupted):
         retain(bank, good, current)
         for k in new:
             past.setdefault(k, []).append(rows[k])
+        waking = None
         if daytime:
             day = take("day")
             eos = [k for k in new if rows[k]["decision_ids"] == [50256]]
-            covered = {q["target"] for k, q in new.items() if k in bank}
-            skip = ("no_early_stop" if not eos else
-                    "missing_target" if covered != {q["target"] for q in new.values()} else None)
-            require(day["name"] == "day" and day["before"] == current and day["stop"] == eos
-                    and day["skip"] == skip and day["end"]["tick"] == tick
-                    and day["end"]["outer"] == current["outer"]
-                    and (not skip or day["end"] == current), "wrong waking intervention")
-            check_memory(day["trace"], bank)
-            check_update(day["fit"], bank, "day", current, day["end"], [], skip)
+            if guarding:
+                waking = check_waking(day, bank, carry, current, train, new, good, eos,
+                                      header["compare_wake"])
+            else:
+                covered = {q["target"] for k, q in new.items() if k in bank}
+                skip = ("no_early_stop" if not eos else
+                        "missing_target" if covered != {q["target"] for q in new.values()} else None)
+                require(day["name"] == "day" and day["before"] == current and day["stop"] == eos
+                        and day["skip"] == skip and day["end"]["tick"] == tick
+                        and day["end"]["outer"] == current["outer"]
+                        and (not skip or day["end"] == current), "wrong waking intervention")
+                check_memory(day["trace"], bank)
+                check_update(day["fit"], bank, "day", current, day["end"], [], skip)
         projector = (day["end"] if daytime else current)["projector"]
         samples = take("rest")["samples"]
         require(1 <= len(samples) <= 32 and all(
@@ -270,11 +315,29 @@ def _audit(records, *, interrupted):
             and all(s["ado"] < .39 for s in samples[:-1])
             and (len(samples) == 32 or samples[-1]["ado"] >= .39), "wrong waking dose")
         tick = samples[-1]["tick"]
+        paired = guarding and waking["control"]
+        if paired:
+            receipt = take("wake_control")
+            untreated = receipt["end"]
+            require(receipt["fork"] == day["before"] and receipt["samples"] == samples
+                    and untreated["tick"] == tick
+                    and untreated["projector"] == day["before"]["projector"],
+                    "unmatched waking control")
+            control_set = panel("untreated", seen, tick, untreated)
         pre, rows, good, current = panel("pre", train, tick, observe=True)
         require(current["projector"] == projector, "unlogged waking fit")
         compare = i+1 in CONTROLS if adaptive else True
-        if compare:
+        if compare or paired:
             pre |= panel("pre_hold", hold, tick, current)
+        if paired:
+            require(receipt["protected"] == current, "wrong carried waking branch")
+            waking.update(untreated=sorted(control_set), gained=sorted(pre-control_set),
+                          lost=sorted(control_set-pre))
+        if guarding:
+            waking.update(old_pre=sorted(pre & (train.keys()-new.keys())),
+                          current_pre=sorted(pre & new.keys()), heldout_pre=sorted(pre & set(hold)),
+                          old_count=len(train)-len(new), current_count=len(new),
+                          heldout_count=len(hold) if compare or paired else 0)
         risk = {k: forgetting(past[k], rows[k], 50256) for k in train}
         refresh = {k: q for k, q in train.items() if k not in good}
         good.update(check_capture(take("capture"), {**refresh, **aug}, rows, current))
@@ -382,8 +445,10 @@ def _audit(records, *, interrupted):
         forgotten = {k for k in train if risk[k]["reason"].startswith("lost_")}
         lost = forgotten.intersection(replay)
         scores[modes[-1]] = sorted(correct)
+        if guarding:
+            scores["waking"] = waking
         if adaptive:
-            scores.update(novel=novel, pre_count=len(seen if compare else train),
+            scores.update(novel=novel, pre_count=len(seen if compare or paired else train),
                           lost_before_sleep=sorted(forgotten),
                           drift=check_drift(last_train, family, decision, pre),
                           selected=decision["selected"] if decision else None,
