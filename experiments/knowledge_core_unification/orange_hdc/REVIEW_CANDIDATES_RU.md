@@ -1,0 +1,33 @@
+# Orange HDC — кандидаты для ревью (рабочая сводка, не запрос merge)
+
+Область: только экспериментальная ветка multidimensional-orange. Ни основной shared multidimensional, ни main не изменяются. Числа ниже относятся к конкретным зафиксированным CPU-экспериментам и не являются доказательством производительности целого организма, энергопотребления или человеческого языка.
+
+## 1. Наиболее квалифицированные инженерные кандидаты
+
+| Пакет | Что проверено | Что необходимо до production |
+|---|---|---|
+| HDC182,193–195: палитра + журнал точного восстановления W | 4.50 МБ для математического восстановления трёх W, 67 реальных credit receipts, побитово совпадающие pre/post score и исходные W-пины; 10.82с cold replay; source/parent/report pin отказ | Не восстановление организма или физической памяти. Связать с жизненным циклом текущих source-records, независимыми seed и полным восстановлением; HDC194 взамен памяти может проиграть по времени. |
+| HDC192/197: immutable aligned read | 45 архивных score rows точны; 1.43–1.83× против уже загруженной плотной W; реальный BPE/физический компонент 4/4 scores+state, 1.71× median full guarded fixture read | Прямая целостность actual owner/source, полная нативная генерация на фиксированном post-training root, guard/RSS/throughput and CPU profiles; полный W остаётся для обучения. |
+| HDC196/199: полная историческая зависимость частного банка | Реальные source/fact registries 4 sources, relevant revoke blocks, unrelated preserves; actual physical component 2 distinct sources, отказ до нового tick, точный rollback bank metadata/columns | Не переносить stale historical private W как current knowledge. Связать с версионированием native owner, lifecycle, concurrency, архивами и конфликтами; strict optional, не default. |
+| HDC156/157: exact source-bounded DHT | 12× меньше geometric candidates в одном шестизапросном panel; 72→66 physical ticks with equal observed source/output (но не exact trajectory) | Реальная independent multi-owner retention, unknown negatives, source lease lifecycle; без утверждений о полной энергоэффективности. |
+
+## 2. Главная научная линия: различимость кода и физический дрейф
+
+- [HDC174](HDC174_REPORT.md): реальный source-private W, 12 actual teacher lessons, B6/6→OFF0/6→ON6/6; common W exact, но A6→3. Причинное доказательство работы частного банка, не решение забывания.
+- [HDC189](HDC189_REPORT.md): 67 actual update receipts восстановлены побитово, у потерянного старого первого токена ~81% падения target-vs-rival margin в transition, не в population (который доминирует в общей норме feature drift). Два механизма хранения, один seed.
+- [HDC201](HDC201_REPORT.md): exact actual native ONSET transition на 12/12 observations, квадрат нормированной проекции теряет ориентацию; локальный Jacobian и математическая чувствительность проверены.
+- [HDC202](HDC202_REPORT.md): detached counterfactual equal recorded budget, старый первый токен3→6/6 и новый6/6; missing actual EOS positions не реконструировались. Это не доказанные новые свободные ответы. HDC204 у конкретной native basis orthogonal cosine .339→.003 при signed-linear, actual within-source .989→.993.
+- HDC205 — подготовлена native signed-linear проверка на независимом challenge seed9081, известном исходном failure A3/B6, обязательный исходный root и строгий A6 admission, затем настоящий B3 и EOS. Не default.
+- HDC185/190/200 — actual source-current cue preparation, выбор по TRAIN geometry и full-vocab score distance, matched physical sham; shadow победителя без новых решений. Не подмена признаков или логитов.
+- HDC165 — независимый реальный owner16501: исходные source/position arms не изменили strict3/6, active matched source-position teacher gate admitted4/4 TRAIN; последующие teaching/retention pending (state на 08:42 UTC).
+
+## 3. Сохранённые отрицательные результаты
+
+- HDC86 actual phase+slab no gain, A3/6 во всех arms и B0/6 phase vs B6/6 sham, однако represented norm difference5.336% нарушает установленный5% gate. Не causal equal-dose verdict, не default.
+- HDC191 exact storage без prepared aligned tiles проигрывает direct already resident full W по score latency; HDC194 compact replay экономит logical bytes, но исходный concurrent benchmark медленнее dense. HDC195 холодный архив сравнивать по одинаковым затратам source initialization.
+- HDC176 cross-owner conformal qualification слабая, exact source authority не заменять геометрией.
+- HDC206 миграционный residual all variants restores archived first6/6, но 256-D residual actual norm почти2× native full, signed-specific difference не показан; HDC207 equal represented dose pending.
+
+## 4. Приоритет интеграции
+
+Сначала разделить точные архивные и read-only компоненты на небольшие review packages с independently qualified receiver, source dependency and rollback contracts, отдельными fixtures. Затем отдельно научные native-кандидаты, которые проходят независимые физические, source-current и full-vocabulary generation gates. Не переносить synthetic/archived first-score или same-owner wrapper evidence как доказательство способности к автономной речи. Следующий настоящий gate: новые факты + сохранение A + naturally correct EOS + unknown/conflict abstention на новых независимых организмах, целевое CPU/GPU/RSS/energy измерение отдельно.
