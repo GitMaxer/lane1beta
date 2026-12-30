@@ -106,6 +106,10 @@ NEVER grant native FactPermit or establish the truth of a claim.
   vs22 complete, same correct cases as FP32, all4 unsupported
   actual future queries unchanged. Different experimental runner,
   not proof that this portable package is already a live hook.
+- Y198: summary-only CPU certificate preserves all72 scalar values
+  and actual read/score digests; isolated peak scratch −20.14%,
+  modest 1.03–1.12× certificate-only timing. Full-bound diagnostic
+  unchanged. Combined22 focused tests pass.
 - Y185: conservative source semantic transfer proof misses all
   four native recovered cases. Do NOT equate numerical winner
   preservation with semantics or authorize inference by target.

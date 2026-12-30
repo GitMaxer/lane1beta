@@ -6,7 +6,7 @@ import torch
 from .codec import Binding,upper_norm,valid_sha
 from .bank import Bank,task
 from .compact import CompactBank
-from .certificate import bounds
+from .certificate import summary_bounds
 
 def req(v,m):
  if not v:raise ValueError(m)
@@ -54,7 +54,7 @@ class CPUScoreLease:
   d,err,exact=got;decoded=torch.from_numpy(d.copy());z=base+decoded
   req(bool(torch.isfinite(z).all()),"finite corrected read")
   s=(z@W).detach();req(bool(torch.isfinite(s).all()),"finite scores")
-  cert=bounds(base.detach().numpy(),decoded.numpy(),err,z.detach().numpy(),s.numpy(),W.detach().numpy(),self._wn);cert.pop("bound")
+  cert=summary_bounds(base.detach().numpy(),decoded.numpy(),err,z.detach().numpy(),s.numpy(),W.detach().numpy(),self._wn)
   allowed=bool(cert["tight_cert"]or exact)
   if allowed:read=z;scores=s;n=1
   else:read=base;scores=(base@W).detach();n=2
