@@ -47,6 +47,42 @@ def source_signal(core,scope,cues,answer_role):
         p,s=_frame(r);parts.append(core.anchors.code(by[r].identity)[p]*s)
     return roles,unit(np.sum(parts,axis=0))
 
+# FP64 unit-normalization can change a few last bits on different BLAS/CPU
+# reducers. This bound is a **refusal-only** guard, not identity equivalence,
+# a positive feature match, or semantic similarity. Never merge anchors.
+_CONFLICT_ULP_BOUND=16*np.finfo(np.float64).eps
+
+class _ConflictIndex:
+    """Independent signed-label conflicts at normalization-roundoff scale.
+
+    Exact duplicate feature bytes are grouped first. A sorted coordinate
+    bounds candidate searches; max component distance is checked explicitly.
+    No transitive chaining: only directly close vectors supply evidence.
+    """
+    def __init__(self,pairs):
+        rows={}
+        for x,p in pairs:
+            key=x.tobytes();entry=rows.setdefault(key,[x,{}]);signs=entry[1]
+            for name,v in p.categories:
+                if v!=.5:signs.setdefault(name,set()).add(v>.5)
+        unique=list(rows.values());self.x=np.stack([r[0] for r in unique]);self.signs=[r[1] for r in unique];self.axis=int(np.argmax(np.ptp(self.x,axis=0)));self.order=np.argsort(self.x[:,self.axis],kind='stable');self.first=self.x[self.order,self.axis]
+        self.bad=[]
+        for x in self.x:
+            signs={}
+            for i in self.near(x):
+                for name,values in self.signs[int(i)].items():signs.setdefault(name,set()).update(values)
+            self.bad.append(frozenset(name for name,v in signs.items()if len(v)>1))
+    def near(self,x):
+        e=_CONFLICT_ULP_BOUND
+        lo=np.searchsorted(self.first,np.nextafter(float(x[self.axis])-e,-np.inf),side='left')
+        hi=np.searchsorted(self.first,np.nextafter(float(x[self.axis])+e,np.inf),side='right')
+        ids=self.order[lo:hi]
+        return ids[np.max(np.abs(self.x[ids]-x),axis=1)<=e]
+    def categories(self,x):
+        # An inference vector adjacent to a refused training direction never
+        # regains the conflicting axis merely through another normalization.
+        return frozenset().union(*(self.bad[int(i)]for i in self.near(x)))
+
 class SourceTypedPerception:
     """Strictly source-trained per-role-signature heads; read-through by default."""
     def __init__(self,bridge,scope,answer_role,examples):
@@ -66,16 +102,11 @@ class SourceTypedPerception:
             seen.add(occurrence);rows.setdefault(roles,[]).append((x,p))
         models={};conflicts={}
         for roles,pairs in rows.items():
-            exact={}
-            for x,p in pairs:
-                signs=exact.setdefault(x.tobytes(),{})
-                for name,v in p.categories:
-                    if v!=.5:signs.setdefault(name,set()).add(v>.5)
-            bad={k:tuple(n for n,v in s.items() if len(v)>1)for k,s in exact.items()}
-            # Never train contradictory identical inputs into a false one-label
-            # consensus. Leave other independent axes/coordinates unchanged.
-            examples=[Code(x,Profile({k:v for k,v in p.categories if k not in bad[x.tobytes()]},**dict(p.fields)))for x,p in pairs]
-            models[roles]=Classifier(examples);conflicts[roles]=bad
+            index=_ConflictIndex(pairs)
+            # Never train contradictory machine-indistinguishable inputs into
+            # a false consensus; independent axes remain unchanged.
+            examples=[Code(x,Profile({k:v for k,v in p.categories if k not in index.categories(x)},**dict(p.fields)))for x,p in pairs]
+            models[roles]=Classifier(examples);conflicts[roles]=index
         return models,conflicts
 
     def estimate(self,cues):
@@ -84,7 +115,7 @@ class SourceTypedPerception:
         try:models,conflicts=self._fit()
         except (ValueError,KeyError):return TypedEstimate('training_evidence_unavailable',roles,Profile())
         if roles not in models:return TypedEstimate('unseen_role_signature',roles,Profile())
-        p=models[roles].predict(x);bad=conflicts[roles].get(x.tobytes(),())
+        p=models[roles].predict(x);bad=conflicts[roles].categories(x)
         tags={k:v for k,v in p.categories if k not in bad};out=Profile(tags)
         status='candidate_only' if tags else 'ambiguous_or_insufficient_support'
         return TypedEstimate(status,roles,out)
