@@ -26,3 +26,17 @@ source window; if actual physiology differs, report as measured,
 not matched dose unless equal. No default/main/shared changes.
 Independent full physiological/forecast, actual sparse update
 row+shield arithmetic and source trace audit; exact archive.
+
+Preflight09:28 EET: native helper import/help PASS, two
+focused independent sparse update/algebra and wrong target/
+wrong weight refusal tests PASS. Full actual physics and
+wake forecast audits preserve Y116 criteria except explicit
+source-qualified native apical write. Separate actual sparse
+rows/shield exact arithmetic with whole matrix digest chain
+and runtime isolation receipts, no claim of reconstructing
+entire matrix bytes. Archived original sensory comparator
+reads 54 selected native panels, physiology/window/callback
+actual evidence directly through Y128 without raw restore;
+requires exact pre-replay baseline and native source window,
+reports actual total physical dose equality separately.
+Known3491 native apical_sensory launched09:26; no result yet.
