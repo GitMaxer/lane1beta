@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "audit_p4.py", line 195, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "audit_p4.py", line 192, in main
+    role_swap={'native_pre':role_swap(native,ni,'pre-first','native'),'native_post':role_swap(native,ni,'post-first','native'),'A1':role_swap(angle,ai,'angle','angle')},
+                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "audit_p4.py", line 166, in role_swap
+    z=inv[k];g=(tuple(sorted(z['ids'])),z['query'],z['context'],z['phase'],z['template'],z['split']);groups[g].append(k)
+      ~~~^^^
+KeyError: 'A-heldout-0-0-recipient-2'

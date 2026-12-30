@@ -1,0 +1,50 @@
+"""Actual hippocampal storage and live-query read-only search shadow."""
+from pathlib import Path
+import argparse,json,random,tempfile,shutil,time,hashlib,traceback
+import numpy as np
+import torch
+import panel as rp
+from shared_pins import PINNED
+from shared_stable_bridge import StableBridge,render
+from native_flat_scope import require,pin
+from relation_acquisition import Experiment,EOS
+from native_dht_physical_audit import audit
+from live_dht_shadow import LiveDHTShadow
+from bpe_input import BPECodec
+from local_margin_credit import CreditPolicy
+from ziwago.organism.trainer_handoff import data_sha256
+from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14
+from ziwago.app.data import TokenizedDialogPair
+
+def run(seed,assets,out,shape):
+ random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);start=time.monotonic();codec=BPECodec(assets);pins={p:hashlib.sha256((Path(rp.__file__).parent/p).read_bytes()).hexdigest()for p in PINNED};require(pins==PINNED,'shared source pins')
+ panel={q.source_id:q for q in rp.source_panel()};truth=rp.teacher_inventory(rp.source_panel(),rp.observed_facts());train=tuple(s for s,q in panel.items()if q.split=='train');held=tuple(s for s,q in panel.items()if q.split=='held_wrapper');require(all(truth[s]['status']=='known'for s in train+held),'source-known fixed DHT fixture')
+ report=dict(status='in_progress',seed=seed,shape=shape,source_pins=pins,train=train,held=held,lessons=[])
+ def save():p=out.with_suffix('.tmp');p.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n');p.replace(out)
+ save()
+ with tempfile.TemporaryDirectory(prefix='orange-hdc-live-dht-')as tmp:
+  d=Path(tmp);target=d/'data'/'gpt2';target.mkdir(parents=True)
+  for n in ('vocab.json','merges.txt'):shutil.copyfile(assets/n,target/n)
+  core=ZiwagoPureSynapticDialogueOrganismV14(root=d,workers=1,cpu_threads=1,seed=seed,cortical_shape=tuple(shape),speech_representation='coincidence',collect_telemetry=False)
+  try:
+   core.life.cfg.language_full_window=True;core.life.cfg.ticks_per_token=3;core.apical_feedback_enabled=True;core.use_ngrams=False;loop=core.spiking_language_loop;loop.ensure_tokens(tuple(sorted(core._id_to_token_raw)));require(len(loop.token_ids)==50257,'full vocab');loop.representation_updates_enabled=False;loop.mesh_synapse_updates_enabled=False
+   require(getattr(getattr(core.life,'hippo',None),'episodic',None)is not None,'actual native hippocampus available')
+   for s in train+held:
+    q=panel[s];answer=truth[s]['response'];ids=core.encode_text(q.prompt);t=core.encode_text(answer);require(tuple(ids)==codec.tokens(q.raw)[0]and len(t)==1 and answer.encode()not in q.raw and t[0]not in ids,'observed source/target separation')
+   initial=core.export_runtime_state();root=data_sha256(initial);report['root_sha']=root;bridge=StableBridge(core,'context');ex=Experiment(core,bridge,panel,truth,report,save);policy=CreditPolicy('waterfill',cap=256);save()
+   try:
+    for i,sid in enumerate(train,1):
+     q=panel[sid];before=core.chemistry.tick;mark=len(policy.receipts)
+     with policy.scope(loop,EOS):
+      with bridge.scope(sid,writing=True,route='source_fallback',source_policy='source_only',writer_source='native')as call:
+       w=core.train_wave_with_neuromodulator_reward([TokenizedDialogPair('research:orange-hdc-physical-dht',core.encode_text(q.prompt),core.encode_text(truth[sid]['response']))],wave_idx=i,training_modules=['dendritic','spiking','hippocampus'])
+     require(len(w['pair_training_statuses'])==1 and len(call.writes)==1,'actual shared writer and hippocampal teacher');ep=core.life.hippo.episodic;report['lessons'].append(dict(sid=sid,ticks=core.chemistry.tick-before,native_status=w['pair_training_statuses'][0],actual_store_attempts=w['hippocampal_episode_store_attempts'],actual_stores=w['hippocampal_episodes_trained'],resident_count=len(ep.vsa_dht.episodes_vsa),credit=policy.receipts[mark:],**render(call)));save();print(seed,i,sid,'DHT',len(ep.vsa_dht.episodes_vsa),flush=True)
+    report['stored_address_audit']=audit(core);save()
+    shadow=LiveDHTShadow(core,bridge)
+    with shadow.scope():report['actual_free_eval']=ex.evaluate(train+held,max_tokens=3)
+    report['live_query_shadow']=dict(rows=shadow.rows,empty_queries=shadow.empty,extra_beyond_cap=shadow.extra);report['status']='complete';save()
+   except BaseException as e:report['failure']=dict(kind=type(e).__name__,reason=str(e),traceback=traceback.format_exc());save();raise
+   finally:bridge.close();ex.restore(initial,root);report['root_restored']=True;report['seconds']=time.monotonic()-start;save()
+  finally:core.close()
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--shape',type=int,nargs=2,default=(4,256));a=p.parse_args();torch.set_num_threads(1);run(a.seed,a.assets,a.out,tuple(a.shape))
