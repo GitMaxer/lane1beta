@@ -7,3 +7,5 @@ from .calibration import SourcePair, calibrate, calibrate_bank
 __all__+=("SourcePair","calibrate","calibrate_bank")
 from .snapshot import freeze, restore
 __all__+=("freeze","restore")
+from .compact import CompactBank
+__all__+=("CompactBank",)

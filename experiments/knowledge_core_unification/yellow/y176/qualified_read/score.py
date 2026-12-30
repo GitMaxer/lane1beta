@@ -5,6 +5,7 @@ import numpy as np
 import torch
 from .codec import Binding,upper_norm,valid_sha
 from .bank import Bank,task
+from .compact import CompactBank
 from .certificate import bounds
 
 def req(v,m):
@@ -28,7 +29,7 @@ class ScoreResult:
 class CPUScoreLease:
  """Detached scope. Does not grant native permission or arbitrate external writes."""
  def __init__(self,owner,W,ordered_token_ids,revision,epochs,bank):
-  req(owner is not None and type(bank)is Bank and valid_sha(revision)and type(epochs)is tuple and 0<len(epochs)<=32 and all(type(e)is int and e>=0 for e in epochs),"invalid scoped score owner")
+  req(owner is not None and type(bank)in (Bank,CompactBank) and valid_sha(revision)and type(epochs)is tuple and 0<len(epochs)<=32 and all(type(e)is int and e>=0 for e in epochs),"invalid scoped score owner")
   req(torch.is_tensor(W)and W.ndim==2 and W.shape[0]==516 and 2<=W.shape[1]<=65536 and W.dtype==torch.float32 and W.device.type=="cpu"and W.is_contiguous()and not W.requires_grad,"bounded contiguous CPU FP32 read-only projector")
   req(len(ordered_token_ids)==W.shape[1]and all(type(t)is int and t==i for i,t in enumerate(ordered_token_ids)),"complete ordered vocabulary only")
   req(raw_sha(W)==revision,"actual projector digest mismatch")
