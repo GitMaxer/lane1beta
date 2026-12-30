@@ -1,0 +1,94 @@
+"""Independent physical tick, actual replay and native held read audit."""
+import argparse,hashlib,importlib.util,json,math
+from collections import Counter
+from pathlib import Path
+import numpy as np
+from ziwago.organism.trainer_handoff import data_sha256
+import torch
+P=Path(__file__).resolve().parents[1]/"y24"/"audit.py"
+s=importlib.util.spec_from_file_location("y28_q8_reference",P);q=importlib.util.module_from_spec(s);s.loader.exec_module(q)
+b=q.base;req,st,arr=b.req,b.st,b.arr
+ARMS=("default_observe","recovery_observe","recovery_guarded","recovery_revoked")
+
+def audit(path):
+    digest=hashlib.sha256();rows=[]
+    with open(path,"rb")as f:
+        for l in f:digest.update(l);rows.append(json.loads(l))
+    start,t=rows[0],rows[-1];req(start["stage"]=="start"and t["stage"]=="terminal"and t["status"]=="COMPLETE"and start["seed"]==t["seed"]in (3461,3491,3511,3533),"complete physiological seed")
+    arm=start["arm"];req(arm==t["arm"]in ARMS,"prospective matched arm")
+    budget=start["physical_budget"];req(budget==t["physical_ticks"]==18432 and t["clock"]==180+budget and not t["natural_sleep_requested"],"actual fixed physical budget and no request")
+    cal=st(rows,"calibration_applied");req(len(cal)==1 and cal[0]["tick"]==180 and cal[0]["chemistry_before"]==cal[0]["chemistry_after"] and cal[0]["chemistry_state_unchanged"],"exact unchanged chemistry state boundary")
+    prior,current=cal[0]["previous"],cal[0]["current"];changed=[k for k in prior if prior[k]!=current[k]]
+    req(changed==([]if arm=="default_observe"else["sleep_recovery_multiplier"])and current["sleep_recovery_multiplier"]==(start["calibration"]["default_recovery"]if arm=="default_observe"else start["calibration"]["calibrated_recovery"]),"single explicit parameter")
+    wr,tr,credit=st(rows,"relation_ca3_write"),st(rows,"relation_native_trace"),st(rows,"native_pair_credit")
+    req(len(wr)==len(tr)==len(credit)==18 and t["train_ticks"]==180 and t["rows_before"]==18,"actual Q8 acquisition")
+    cases={r["key"]:r for r in start["cases"]};decl={d["source_id"]:d for d in start["source_declaration"]}
+    by={}
+    for w,r,c in zip(wr,tr,credit):
+        sid=w["source"];req(sid==r["source"]==c["lesson_id"].split("-",2)[2]and w["row"]==r["row"]and w["key"]==q.key(decl[sid],"q8")and r["actual_training_target_ids"]==cases[sid]["response_ids"]+[50256],"native source/pair/trace")
+        by[sid]=(w["row"],r["actual_training_target_ids"],c["actual"][-1],r["event_id"])
+    payloads=st(rows,"payload");req(len(payloads)==18,"actual stored replay candidates")
+    for p in payloads:
+        row,target,cr,ev=by[p["source"]];req(p["row"]==row and p["status"]=="pinned_actual_payload"and p["actual_target"]==target and p["credit"]==cr and p["event_id"]==ev,"actual original acquired payload")
+        v=arr(p["query"]);w=arr(p["row_vector"]);req(v.shape==w.shape==(64,)and data_sha256(torch.from_numpy(v.copy()))==p["query_sha"]and data_sha256(torch.from_numpy(w.copy()))==p["row_sha"],"actual row geometry bytes")
+    stream=st(rows,"sensory_stream")[0];req(stream["cadence"]==5 and len(stream["sources"])==18 and [r["source"]for r in stream["sources"]]==[w["source"]for w in wr],"actual training-source sensory stream")
+    for r in stream["sources"]:req(arr(r["vector"]).shape==(64,)and r["source"]in by,"native source only vector")
+    blocks=st(rows,"physical_receipt");req(len(blocks)==144,"actual 128-tick native receipts")
+    vals=np.concatenate([arr(r["values"])for r in blocks])
+    req(vals.shape==(budget,13) and np.array_equal(vals[:,0],np.arange(181,181+budget)),"actual physical every-tick inventory")
+    for i,r in enumerate(blocks):req(r["start"]==181+128*i and r["end"]==180+128*(i+1),"actual contiguous block range")
+    phases=vals[:,1];req(np.all(np.isin(phases,(0,1,2)))and np.all((vals[:,2:9]>=0)&(vals[:,2:9]<=1))and np.all(vals[:,9:]>=0),"actual bounded physical scalar evidence")
+    pc={name:int((phases==i).sum())for i,name in enumerate(("awake","nrem","rem"))}
+    overlap=(phases==1)&(vals[:,3]>=.35)&(vals[:,4]<=.4)
+    req(pc==t["phase_ticks"]and int(overlap.sum())==t["actual_nrem_mean_zone_overlap"],"independent native phase/gate tally")
+    req(np.allclose(vals[:,9:].mean(0),t["mean_effective_load"],atol=1e-12,rtol=1e-12)and np.allclose(vals[-1024:,9:].mean(0),t["last1024_effective_load"],atol=1e-12,rtol=1e-12),"actual per-tick load means")
+    maxpressure=float(vals[:,2].max());req(t["max_process_s"]>=maxpressure and t["max_process_s"]-maxpressure<1e-9,"actual maximum pressure")
+    ps=st(rows,"physiology");req(ps[0]["elapsed"]==0 and ps[-1]["elapsed"]==budget and ps[-1]["tick"]==t["clock"] and ps[-1]["phase"]==t["phase"],"physical sample endpoint")
+    req(all(r["tick"]==180+r["elapsed"] for r in ps) and all(a["elapsed"]<z["elapsed"]for a,z in zip(ps,ps[1:])), "actual sampled physical clock")
+    for r in ps[1:]:
+        v=vals[r["elapsed"]-1];req(v[0]==r["tick"]and v[1]==("awake","nrem","rem").index(r["phase"])and v[2]==r["process_s"]and v[4]==r["ach"],"sample and exact physical receipt join")
+    observed_trans=st(rows,"phase_transition");computed=[]
+    prev=("awake","nrem","rem").index(ps[0]["phase"])
+    for v in vals:
+        curr=int(v[1])
+        if curr!=prev:
+            computed.append(dict(stage="phase_transition",elapsed=int(v[0])-180,tick=int(v[0]),old=("awake","nrem","rem")[prev],new=("awake","nrem","rem")[curr]));prev=curr
+    req(observed_trans==computed==t["phase_transitions"],"actual independent phase transition reconstruction")
+    callbacks=st(rows,"actual_swr_callback");req(len(callbacks)==t["actual_swr_callbacks"] and Counter(r["status"]for r in callbacks)==t["callback_counts"],"actual callback receipts")
+    repin=st(rows,"trusted_evaluation_repin")
+    if repin:req(len(repin)==1 and repin[0]["exact_restored_payloads"]==18 and 0<=repin[0]["old_identity_matches"]<=18 and repin[0]["scope_sealed"],"actual trusted evaluation repin receipt")
+    rev=st(rows,"revocation");req(len(rev)==int(arm=="recovery_revoked"),"explicit source revocation control")
+    blocked=0;written=0
+    for r in callbacks:
+        v=vals[r["tick"]-181];req(r["phase"]=="nrem"and v[1]==1 and overlap[r["tick"]-181],"actual native mean-zone gate")
+        if r["source"] in by:req(r["row"]==by[r["source"]][0]and r["trace_payload"]==by[r["source"]][1],"native source/current row identity")
+        allowed=arm in ("recovery_guarded","recovery_revoked")and r["status"]=="qualified_current_source"and r["native_resolved"]==r["row"]
+        req(allowed==r["apical_write_permitted"]and r["trace_before"]==r["trace_after"],"actual scoped language replay and unchanged native trace")
+        if allowed:
+            req(all(x==r["row"]for x in r["registrations"]),"exact native registration row")
+            if r["apical_updates"]>0:req(r["w_before"]!=r["w_after"],"actual updated SWR weights")
+            written+=r["apical_updates"]
+        else:
+            req(r["w_before"]==r["w_after"]and not r["registrations"]and r["apical_updates"]==0,"blocked replay has no language write")
+        if rev and r["source"]==rev[0]["source"]:req(not allowed and r["status"]=="stale_event_row","revoked native source callback denied");blocked+=1
+    req(written==t["apical_updates"],"actual native apical write count")
+    panel={(r["tag"],r["key"]):r for r in st(rows,"panel")};held=[k for k,v in cases.items()if v["split"]=="held_wrapper"]
+    tags=["pre"]+([]if t["post_exact"]is None else ["post"])
+    req(set(panel)=={(tag,k)for tag in tags for k in held}and len(panel)==len(st(rows,"panel")),"actual held panel inventory")
+    exact={}
+    for (tag,k),r in panel.items():
+        actual=r["actual"];want=cases[k]["response_ids"]+[50256]
+        val=actual["decision_ids"]==want and actual["learned_eos"]and actual["eventless_decisions"]==0 and actual["observed_output"].strip()==cases[k]["response"]
+        req(r["exact"]==val,"independent actual complete output")
+        exact[tag,k]=val
+        for rk,rc,d in zip(r["ranks"],r["receipts"],actual["raw_decisions"]):
+            s=b.score(rk);req(rk["eventful"]==rc["eventful"]==d["eventful"],"actual native event")
+            if rk["eventful"]:req(int(s.argmax())==rk["winner"]==rc["argmax"]==d["argmax"],"independent full vocabulary winner")
+    req(sum(exact["pre",k]for k in held)==t["pre_exact"],"actual baseline exact")
+    if "post"in tags:req(t["phase"]=="awake"and sum(exact["post",k]for k in held)==t["post_exact"]and sum(exact["pre",k]and exact["post",k]for k in held)==t["retained"],"actual naturally awake output and retention")
+    return dict(status="INDEPENDENT_Y28_RECOVERY_AUDIT_PASS",seed=t["seed"],arm=arm,budget=budget,training_ticks=180,actual_callbacks=len(callbacks),apical_updates=written,revoked_callbacks_blocked=blocked,trusted_repin=bool(repin),phase_ticks=pc,transitions=observed_trans,final_phase=t["phase"],actual_gate_overlap=int(overlap.sum()),pre_exact=t["pre_exact"],post_exact=t["post_exact"],retained=t["retained"],final_mean_atp=float(vals[-1,5]),min_sleep_mean_atp=float(vals[phases==1,5].min())if pc["nrem"]else None,max_allostatic_drive=float(vals[:,8].max()),row_bank_exact=stream["row_digest"]==t["row_digest_after"],trace_exact=stream["trace_digest"]==t["trace_digest_after"],typed_arrays=sum(b.check_nested(r)for r in rows),raw_bytes=Path(path).stat().st_size,raw_sha256=digest.hexdigest(),execution_permitted=False)
+def main():
+    p=argparse.ArgumentParser();p.add_argument("raw",type=Path);p.add_argument("--out",type=Path,required=True);a=p.parse_args();d=audit(a.raw)
+    with a.out.open("x")as f:json.dump(d,f,indent=2,sort_keys=True);f.write("\n")
+    print(json.dumps(d,sort_keys=True))
+if __name__=="__main__":main()

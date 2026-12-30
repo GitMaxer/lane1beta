@@ -6,6 +6,10 @@ class EventScope(PilotScope):
   if binding not in ('scope_only','event_geometry'):raise ValueError('fixed event mode')
   super().__init__(owner,registry,capacity=capacity)
   self.contexts=MappingProxyType(dict(contexts));self.binding=binding
+  self.geometry_assignment='true';self.geometry_phase='fixed'
+ def set_geometry_assignment(self,assignment,phase):
+  if self.binding!='event_geometry' or (assignment,phase) not in (('swapped','train'),('true','eval')):raise ValueError('fixed training-only geometry assignment')
+  self.geometry_assignment=assignment;self.geometry_phase=phase
  def current_event(self,receipt):
   if not self.registry.current(receipt):return False
   r=self.contexts.get(receipt.source_id)

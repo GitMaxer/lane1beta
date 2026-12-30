@@ -1,0 +1,23 @@
+test_composition_source_exclusion (test_crossed_panel.TestCrossedPanel.test_composition_source_exclusion) ... ok
+test_crossing_coverage (test_crossed_panel.TestCrossedPanel.test_crossing_coverage) ... ok
+test_exact_axis_isolation (test_crossed_panel.TestCrossedPanel.test_exact_axis_isolation) ... ok
+test_identity_homonyms_and_aliases (test_crossed_panel.TestCrossedPanel.test_identity_homonyms_and_aliases) ... ok
+test_inventory_and_foldover (test_crossed_panel.TestCrossedPanel.test_inventory_and_foldover) ... ok
+test_metadata_not_factor_authority (test_crossed_panel.TestCrossedPanel.test_metadata_not_factor_authority) ... ok
+test_parser_refusals (test_crossed_panel.TestCrossedPanel.test_parser_refusals) ... ok
+test_query_not_selected (test_crossed_panel.TestCrossedPanel.test_query_not_selected) ... ok
+test_teacher_badge_absent_and_balance (test_crossed_panel.TestCrossedPanel.test_teacher_badge_absent_and_balance) ... FAIL
+test_v3_pairing_exact_source_certificate (test_crossed_panel.TestCrossedPanel.test_v3_pairing_exact_source_certificate) ... ok
+
+======================================================================
+FAIL: test_teacher_badge_absent_and_balance (test_crossed_panel.TestCrossedPanel.test_teacher_badge_absent_and_balance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/test_crossed_panel.py", line 95, in test_teacher_badge_absent_and_balance
+    self.assertEqual(len(set(counts)),1)
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.213s
+
+FAILED (failures=1)

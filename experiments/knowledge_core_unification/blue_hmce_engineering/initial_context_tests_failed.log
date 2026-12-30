@@ -1,0 +1,32 @@
+test_budget_and_exact_storage_receipts (test_context_chart.ContextTest.test_budget_and_exact_storage_receipts) ... ok
+test_context_alias_sham_and_identity (test_context_chart.ContextTest.test_context_alias_sham_and_identity) ... ok
+test_exact_context_noninterference (test_context_chart.ContextTest.test_exact_context_noninterference) ... ok
+test_random_world_does_not_admit_routes (test_context_chart.ContextTest.test_random_world_does_not_admit_routes) ... ok
+test_requires_two_independent_windows_and_idempotent (test_context_chart.ContextTest.test_requires_two_independent_windows_and_idempotent) ... ok
+test_revision_quarantines_only_touched_route (test_context_chart.ContextTest.test_revision_quarantines_only_touched_route) ... ok
+test_source_revision_not_independent_and_split (test_context_chart.ContextTest.test_source_revision_not_independent_and_split) ... ok
+test_support_source_revocation (test_context_chart.ContextTest.test_support_source_revocation) ... ok
+test_topology_change_requires_second_window (test_context_chart.ContextTest.test_topology_change_requires_second_window) ... FAIL
+test_two_independent_failed_windows_retire (test_context_chart.ContextTest.test_two_independent_failed_windows_retire) ... FAIL
+test_unknown_context_abstains_exact_native (test_context_chart.ContextTest.test_unknown_context_abstains_exact_native) ... ok
+
+======================================================================
+FAIL: test_topology_change_requires_second_window (test_context_chart.ContextTest.test_topology_change_requires_second_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/test_context_chart.py", line 144, in test_topology_change_requires_second_window
+    self.assertTrue(any(x['event']=='replaced_topology'for x in s['events']))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_two_independent_failed_windows_retire (test_context_chart.ContextTest.test_two_independent_failed_windows_retire)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/lane1-multidimensional-blue/experiments/knowledge_core_unification/blue_hmce_engineering/test_context_chart.py", line 134, in test_two_independent_failed_windows_retire
+    self.assertNotEqual(m.encode(o).route_status,'qualified_context')
+AssertionError: 'qualified_context' == 'qualified_context'
+
+----------------------------------------------------------------------
+Ran 11 tests in 5.342s
+
+FAILED (failures=2)

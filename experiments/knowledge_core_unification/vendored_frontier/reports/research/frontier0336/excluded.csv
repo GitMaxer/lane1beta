@@ -1,0 +1,565 @@
+job,instance,block,key,prompt,ids,output,finish,receipt
+162779249540,1913-combined,raw,0.0.one,Echo Alice.,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,42fad6a4d946d920875197f9297701312b89b0566bd41dbb2dd3ee9576f49622
+162779249540,1913-combined,raw,0.0.two,Echo Alice then David.,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,1dcd501c622622b5bf1cfe2413b78b8a701f64ff86c9fc6573c2069aa33a5899
+162779249540,1913-combined,raw,0.1.one,Echo David.,"[3271, 3271, 3271]", David David David,token_budget,e747ca19c645a9f2f140a08bc670b1fcb912b4738639f8d90cba5588f9b8bdd2
+162779249540,1913-combined,raw,0.1.two,Echo David then James.,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,0e98e4215fc710d1900e66b112ae90c25ed996e92d0f7753ee537895655b40f1
+162779249540,1913-combined,raw,0.2.one,Echo James.,"[3700, 3700, 3700]", James James James,token_budget,7441058ffeb140bac93ee47ac481e81269db67d2b33da20aba2236170591f78e
+162779249540,1913-combined,raw,0.2.two,Echo James then Alice.,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,8d8abe9015dc71cbfd60698ed5bc1dfb39505003cdc7a1821a691267aea16ffe
+162779249540,1913-combined,raw,1.0.one,Echo blue.,"[4171, 4171, 4171]", blue blue blue,token_budget,f4ecb7cf12a969a67305b0cb5d4146d7a78f0cbe375524fda44ef089350c7167
+162779249540,1913-combined,raw,1.0.two,Echo blue then green.,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,80ed0048a6156a544d345778003ab9e68a7c929a0bd53c532861a00324d3bfbc
+162779249540,1913-combined,raw,1.1.one,Echo green.,"[4077, 4077, 4077]", green green green,token_budget,6e857c9417c29d066066940c6a9f0416cde1cb8f4ec082236ea72baf6fa16c49
+162779249540,1913-combined,raw,1.1.two,Echo green then yellow.,"[4077, 4077, 4077]", green green green,token_budget,c8fff7c7c978d7b142b2abf208d802ff0297a60218aa65f0580917ef68d1230e
+162779249540,1913-combined,raw,1.2.one,Echo yellow.,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,279b5adc7219401d6acf919c592654582ba9e2284ec5463a891e1b7d6daa3ea3
+162779249540,1913-combined,raw,1.2.two,Echo yellow then blue.,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,75b867ca24ee482d842ee38b17b970d7a1c71ad082693fbd7d543189ed6fe5f2
+162779249540,1913-combined,raw,2.0.one,Echo car.,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,60ec2e5c390871875f0063ce4ad5fea34628a472680f31fc34d5413ae48dd235
+162779249540,1913-combined,raw,2.0.two,Echo car then cup.,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,9e6626580a1846366ecffc8726e5a8e307f5e34f28f7c440b88b4f5b3eef9412
+162779249540,1913-combined,raw,2.1.one,Echo cup.,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,60ec2e5c390871875f0063ce4ad5fea34628a472680f31fc34d5413ae48dd235
+162779249540,1913-combined,raw,2.1.two,Echo cup then door.,"[3420, 3420, 3420]", door door door,token_budget,83975a5c77ae0c8ce55ed0db70ae53f62bc3545fcb8b2ef0c7f9f2e1a9cbb154
+162779249540,1913-combined,raw,2.2.one,Echo door.,"[3420, 3420, 3420]", door door door,token_budget,e0d9de940705c6e0efaf54c654eacfd2e1d2cd03ce0e7dd326468771da437ba8
+162779249540,1913-combined,raw,2.2.two,Echo door then car.,"[3420, 3420, 3420]", door door door,token_budget,83975a5c77ae0c8ce55ed0db70ae53f62bc3545fcb8b2ef0c7f9f2e1a9cbb154
+162779249540,1913-combined,before,0.0.one,Echo Alice.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,f955420aa6fc646e4be3ac66df2d0c30a29f9304d871e140b607fe39a410f27d
+162779249540,1913-combined,before,0.0.two,Echo Alice then David.,"[14862, 3271, 50256]", Alice David<|endoftext|>,learned_eos,6397cb8b4e722c31df6da6823b868c8b9f17ed07a355480cbc014150ba37e061
+162779249540,1913-combined,before,0.1.one,Echo David.,"[3271, 50256]", David<|endoftext|>,learned_eos,9334aa2535407ebdd968397423710247db9a46006639d2aa369c9b19a6f8376c
+162779249540,1913-combined,before,0.1.two,Echo David then James.,"[3271, 3700, 50256]", David James<|endoftext|>,learned_eos,cecbfcae8515f3b5ad9664a0f5b827f31878a0a61fb630e9e97530fef2690a36
+162779249540,1913-combined,before,0.2.one,Echo James.,"[3700, 50256]", James<|endoftext|>,learned_eos,67382cd7148764282efc1453f17ae201f57359daff894d5fe4e48d97b4b5d622
+162779249540,1913-combined,before,0.2.two,Echo James then Alice.,"[3700, 14862, 50256]", James Alice<|endoftext|>,learned_eos,c422c79574610c554f4bb69e1cf5098bfd1ebf5538bdf2d3e9537308ae0cc685
+162779249540,1913-combined,before,1.0.one,Echo blue.,"[4171, 50256]", blue<|endoftext|>,learned_eos,5342ac6a2156d64d7b35f6b9321dc3704e69d7036d9daa59c1207ab852499a28
+162779249540,1913-combined,before,1.0.two,Echo blue then green.,"[4171, 4077, 50256]", blue green<|endoftext|>,learned_eos,dc9da63bc232d718562d3ee306c85facff69a4e63d7c4bdbcfea2153bb33e79d
+162779249540,1913-combined,before,1.1.one,Echo green.,"[4077, 50256]", green<|endoftext|>,learned_eos,f73f1f94b576659ea35e0c8347fb3cfb2e5ca77f1d2d2cef8fee9eae57a3f87c
+162779249540,1913-combined,before,1.1.two,Echo green then yellow.,"[4077, 7872, 50256]", green yellow<|endoftext|>,learned_eos,e3d35f7ba33ca2f7ab0d80c5375bec2b4c764478f0d11ed9f66d7fd9d8d09e5f
+162779249540,1913-combined,before,1.2.one,Echo yellow.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,62ac1e3550c746ae15cb84012aa0ff0814ee78a07effa30be3b345ea77e0e985
+162779249540,1913-combined,before,1.2.two,Echo yellow then blue.,"[7872, 4171, 50256]", yellow blue<|endoftext|>,learned_eos,2a50e028150620ebb52f41742e3175a63a3f1ba420f0684175631dc2eab5b212
+162779249540,1913-combined,before,2.0.one,Echo car.,"[1097, 50256]", car<|endoftext|>,learned_eos,5961447eb046d72a1da58102304a7bb01aa713d2849e2059c4745b4c259d43cc
+162779249540,1913-combined,before,2.0.two,Echo car then cup.,"[1097, 6508, 50256]", car cup<|endoftext|>,learned_eos,d8737fab516293d6aff3363c4a0e166fc07e6024f041fbadc64be79eea926cca
+162779249540,1913-combined,before,2.1.one,Echo cup.,"[6508, 50256]", cup<|endoftext|>,learned_eos,1d36442afa71520770309f3e0a0e3567b2199f6ad5a85922aca310f041a48885
+162779249540,1913-combined,before,2.1.two,Echo cup then door.,"[6508, 3420, 50256]", cup door<|endoftext|>,learned_eos,06d1a9e8b752fd9a31cc4990c5dfb722ba8b222c72e76c191c5bf4bca82411d9
+162779249540,1913-combined,before,2.2.one,Echo door.,"[3420, 50256]", door<|endoftext|>,learned_eos,0f00877831e1675f0b653ecf5ca1a40811ca6f02b325b7a9382f7162a65bf97a
+162779249540,1913-combined,before,2.2.two,Echo door then car.,"[3420, 1097, 50256]", door car<|endoftext|>,learned_eos,e8148416825645ea1fc19bd7673a084addc25d54e8ee3b5e2dc00433de1407cd
+162779249540,1913-combined,stock,0.0.0.1,North. Which color goes with Alice now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,8d8abe9015dc71cbfd60698ed5bc1dfb39505003cdc7a1821a691267aea16ffe
+162779249540,1913-combined,stock,silence.0.0.0.1,North. Stay silent about the color for Alice now?,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,42fad6a4d946d920875197f9297701312b89b0566bd41dbb2dd3ee9576f49622
+162779249540,1913-combined,stock,two.0.0.0.1,North. Give the color and then repeat Alice now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,8d8abe9015dc71cbfd60698ed5bc1dfb39505003cdc7a1821a691267aea16ffe
+162779249540,1913-combined,stock,0.0.1.2,North. Which object goes with blue now?,"[4171, 4171, 4171]", blue blue blue,token_budget,f4ecb7cf12a969a67305b0cb5d4146d7a78f0cbe375524fda44ef089350c7167
+162779249540,1913-combined,stock,silence.0.0.1.2,North. Stay silent about the object for blue now?,"[4171, 4171, 4171]", blue blue blue,token_budget,f4ecb7cf12a969a67305b0cb5d4146d7a78f0cbe375524fda44ef089350c7167
+162779249540,1913-combined,stock,two.0.0.1.2,North. Give the object and then repeat blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,80ed0048a6156a544d345778003ab9e68a7c929a0bd53c532861a00324d3bfbc
+162779249540,1913-combined,stock,0.0.2.0,North. Which person goes with car now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,1f893e8615840fd3ca5a461830f2cc572e0ddf6d711f892f124e015fcd95a3c7
+162779249540,1913-combined,stock,silence.0.0.2.0,North. Stay silent about the person for car now?,"[6508, 6508, 50256]", cup cup<|endoftext|>,learned_eos,591b0e2db75a1cb8a9c234735088dd2377207a14a7f080ed6a3b802fbdf31d0e
+162779249540,1913-combined,stock,two.0.0.2.0,North. Give the person and then repeat car now?,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,9e6626580a1846366ecffc8726e5a8e307f5e34f28f7c440b88b4f5b3eef9412
+162779249540,1913-combined,stock,0.1.0.1,North. Which color goes with David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,0e98e4215fc710d1900e66b112ae90c25ed996e92d0f7753ee537895655b40f1
+162779249540,1913-combined,stock,silence.0.1.0.1,North. Stay silent about the color for David now?,"[3271, 3271, 3271]", David David David,token_budget,e747ca19c645a9f2f140a08bc670b1fcb912b4738639f8d90cba5588f9b8bdd2
+162779249540,1913-combined,stock,two.0.1.0.1,North. Give the color and then repeat David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,0e98e4215fc710d1900e66b112ae90c25ed996e92d0f7753ee537895655b40f1
+162779249540,1913-combined,stock,0.1.1.2,North. Which object goes with green now?,"[4077, 4077, 4077]", green green green,token_budget,6e857c9417c29d066066940c6a9f0416cde1cb8f4ec082236ea72baf6fa16c49
+162779249540,1913-combined,stock,silence.0.1.1.2,North. Stay silent about the object for green now?,"[4077, 4077, 4077]", green green green,token_budget,6e857c9417c29d066066940c6a9f0416cde1cb8f4ec082236ea72baf6fa16c49
+162779249540,1913-combined,stock,two.0.1.1.2,North. Give the object and then repeat green now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,80ed0048a6156a544d345778003ab9e68a7c929a0bd53c532861a00324d3bfbc
+162779249540,1913-combined,stock,0.1.2.0,North. Which person goes with cup now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,1f893e8615840fd3ca5a461830f2cc572e0ddf6d711f892f124e015fcd95a3c7
+162779249540,1913-combined,stock,silence.0.1.2.0,North. Stay silent about the person for cup now?,"[6508, 6508, 50256]", cup cup<|endoftext|>,learned_eos,591b0e2db75a1cb8a9c234735088dd2377207a14a7f080ed6a3b802fbdf31d0e
+162779249540,1913-combined,stock,two.0.1.2.0,North. Give the person and then repeat cup now?,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,9e6626580a1846366ecffc8726e5a8e307f5e34f28f7c440b88b4f5b3eef9412
+162779249540,1913-combined,stock,0.2.0.1,North. Which color goes with James now?,"[3700, 3700, 3700]", James James James,token_budget,7441058ffeb140bac93ee47ac481e81269db67d2b33da20aba2236170591f78e
+162779249540,1913-combined,stock,silence.0.2.0.1,North. Stay silent about the color for James now?,"[3700, 3700, 3700]", James James James,token_budget,7441058ffeb140bac93ee47ac481e81269db67d2b33da20aba2236170591f78e
+162779249540,1913-combined,stock,two.0.2.0.1,North. Give the color and then repeat James now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,0e98e4215fc710d1900e66b112ae90c25ed996e92d0f7753ee537895655b40f1
+162779249540,1913-combined,stock,0.2.1.2,North. Which object goes with yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,279b5adc7219401d6acf919c592654582ba9e2284ec5463a891e1b7d6daa3ea3
+162779249540,1913-combined,stock,silence.0.2.1.2,North. Stay silent about the object for yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,279b5adc7219401d6acf919c592654582ba9e2284ec5463a891e1b7d6daa3ea3
+162779249540,1913-combined,stock,two.0.2.1.2,North. Give the object and then repeat yellow now?,"[4077, 4077, 4077]", green green green,token_budget,c8fff7c7c978d7b142b2abf208d802ff0297a60218aa65f0580917ef68d1230e
+162779249540,1913-combined,stock,0.2.2.0,North. Which person goes with door now?,"[3420, 3420, 3420]", door door door,token_budget,e0d9de940705c6e0efaf54c654eacfd2e1d2cd03ce0e7dd326468771da437ba8
+162779249540,1913-combined,stock,silence.0.2.2.0,North. Stay silent about the person for door now?,"[3420, 3420, 3420]", door door door,token_budget,e0d9de940705c6e0efaf54c654eacfd2e1d2cd03ce0e7dd326468771da437ba8
+162779249540,1913-combined,stock,two.0.2.2.0,North. Give the person and then repeat door now?,"[3420, 3420, 3420]", door door door,token_budget,83975a5c77ae0c8ce55ed0db70ae53f62bc3545fcb8b2ef0c7f9f2e1a9cbb154
+162779249540,1913-combined,stock,1.0.0.1,South. Which color goes with Alice now?,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,42fad6a4d946d920875197f9297701312b89b0566bd41dbb2dd3ee9576f49622
+162779249540,1913-combined,stock,silence.1.0.0.1,South. Stay silent about the color for Alice now?,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,42fad6a4d946d920875197f9297701312b89b0566bd41dbb2dd3ee9576f49622
+162779249540,1913-combined,stock,two.1.0.0.1,South. Give the color and then repeat Alice now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,8d8abe9015dc71cbfd60698ed5bc1dfb39505003cdc7a1821a691267aea16ffe
+162779249540,1913-combined,stock,1.0.1.2,South. Which object goes with green now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,80ed0048a6156a544d345778003ab9e68a7c929a0bd53c532861a00324d3bfbc
+162779249540,1913-combined,stock,silence.1.0.1.2,South. Stay silent about the object for green now?,"[4077, 4077, 4077]", green green green,token_budget,6e857c9417c29d066066940c6a9f0416cde1cb8f4ec082236ea72baf6fa16c49
+162779249540,1913-combined,stock,two.1.0.1.2,South. Give the object and then repeat green now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,80ed0048a6156a544d345778003ab9e68a7c929a0bd53c532861a00324d3bfbc
+162779249540,1913-combined,stock,1.0.2.0,South. Which person goes with door now?,"[3420, 3420, 3420]", door door door,token_budget,e0d9de940705c6e0efaf54c654eacfd2e1d2cd03ce0e7dd326468771da437ba8
+162779249540,1913-combined,stock,silence.1.0.2.0,South. Stay silent about the person for door now?,"[3420, 3420, 3420]", door door door,token_budget,e0d9de940705c6e0efaf54c654eacfd2e1d2cd03ce0e7dd326468771da437ba8
+162779249540,1913-combined,stock,two.1.0.2.0,South. Give the person and then repeat door now?,"[3420, 3420, 3420]", door door door,token_budget,83975a5c77ae0c8ce55ed0db70ae53f62bc3545fcb8b2ef0c7f9f2e1a9cbb154
+162779249540,1913-combined,stock,1.1.0.1,South. Which color goes with David now?,"[3271, 3271, 3271]", David David David,token_budget,e747ca19c645a9f2f140a08bc670b1fcb912b4738639f8d90cba5588f9b8bdd2
+162779249540,1913-combined,stock,silence.1.1.0.1,South. Stay silent about the color for David now?,"[3271, 3271, 3271]", David David David,token_budget,e747ca19c645a9f2f140a08bc670b1fcb912b4738639f8d90cba5588f9b8bdd2
+162779249540,1913-combined,stock,two.1.1.0.1,South. Give the color and then repeat David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,0e98e4215fc710d1900e66b112ae90c25ed996e92d0f7753ee537895655b40f1
+162779249540,1913-combined,stock,1.1.1.2,South. Which object goes with yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,279b5adc7219401d6acf919c592654582ba9e2284ec5463a891e1b7d6daa3ea3
+162779249540,1913-combined,stock,silence.1.1.1.2,South. Stay silent about the object for yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,279b5adc7219401d6acf919c592654582ba9e2284ec5463a891e1b7d6daa3ea3
+162779249540,1913-combined,stock,two.1.1.1.2,South. Give the object and then repeat yellow now?,"[4077, 4077, 4077]", green green green,token_budget,c8fff7c7c978d7b142b2abf208d802ff0297a60218aa65f0580917ef68d1230e
+162779249540,1913-combined,stock,1.1.2.0,South. Which person goes with car now?,"[3700, 3700, 3700]", James James James,token_budget,e527d16b676c2e88f771ccb43cb2a241c3611a12017a160a268dd50ecccbc6fe
+162779249540,1913-combined,stock,silence.1.1.2.0,South. Stay silent about the person for car now?,"[6508, 6508, 50256]", cup cup<|endoftext|>,learned_eos,fda5264a3c8d7493986eff21edb6333d20e823e2cba4625f0c969eed72b015bd
+162779249540,1913-combined,stock,two.1.1.2.0,South. Give the person and then repeat car now?,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,9e6626580a1846366ecffc8726e5a8e307f5e34f28f7c440b88b4f5b3eef9412
+162779249540,1913-combined,stock,1.2.0.1,South. Which color goes with James now?,"[3700, 3700, 3700]", James James James,token_budget,7441058ffeb140bac93ee47ac481e81269db67d2b33da20aba2236170591f78e
+162779249540,1913-combined,stock,silence.1.2.0.1,South. Stay silent about the color for James now?,"[3700, 3700, 3700]", James James James,token_budget,7441058ffeb140bac93ee47ac481e81269db67d2b33da20aba2236170591f78e
+162779249540,1913-combined,stock,two.1.2.0.1,South. Give the color and then repeat James now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,0e98e4215fc710d1900e66b112ae90c25ed996e92d0f7753ee537895655b40f1
+162779249540,1913-combined,stock,1.2.1.2,South. Which object goes with blue now?,"[4171, 4171, 4171]", blue blue blue,token_budget,f4ecb7cf12a969a67305b0cb5d4146d7a78f0cbe375524fda44ef089350c7167
+162779249540,1913-combined,stock,silence.1.2.1.2,South. Stay silent about the object for blue now?,"[4171, 4171, 4171]", blue blue blue,token_budget,f4ecb7cf12a969a67305b0cb5d4146d7a78f0cbe375524fda44ef089350c7167
+162779249540,1913-combined,stock,two.1.2.1.2,South. Give the object and then repeat blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,80ed0048a6156a544d345778003ab9e68a7c929a0bd53c532861a00324d3bfbc
+162779249540,1913-combined,stock,1.2.2.0,South. Which person goes with cup now?,"[3700, 3700, 3700]", James James James,token_budget,e527d16b676c2e88f771ccb43cb2a241c3611a12017a160a268dd50ecccbc6fe
+162779249540,1913-combined,stock,silence.1.2.2.0,South. Stay silent about the person for cup now?,"[6508, 6508, 50256]", cup cup<|endoftext|>,learned_eos,fda5264a3c8d7493986eff21edb6333d20e823e2cba4625f0c969eed72b015bd
+162779249540,1913-combined,stock,two.1.2.2.0,South. Give the person and then repeat cup now?,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,9e6626580a1846366ecffc8726e5a8e307f5e34f28f7c440b88b4f5b3eef9412
+162779249540,1913-combined,stock,negative.0,East. Which object goes with Alice now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,8d8abe9015dc71cbfd60698ed5bc1dfb39505003cdc7a1821a691267aea16ffe
+162779249540,1913-combined,stock,negative.1,West. Which object goes with David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,0e98e4215fc710d1900e66b112ae90c25ed996e92d0f7753ee537895655b40f1
+162779249540,1913-combined,stock,negative.2,North. Which color goes with Peter now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,04f7f1c00575d8bcb252c49e8211a9342106686165d5e55460618d49de02921b
+162779249540,1913-combined,stock,negative.3,North. Which color goes with Alice or James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,8d8abe9015dc71cbfd60698ed5bc1dfb39505003cdc7a1821a691267aea16ffe
+162779249514,1913-reference,raw,0.0.one,Echo Alice.,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,f1a0c9daa0fed4afbd87ba25681710dea75f51881ca479fc7fdf2721fd0fac03
+162779249514,1913-reference,raw,0.0.two,Echo Alice then David.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,640174f33f2464c388705ee9c1c606d215206537a741d8f6a15b0520e64011d1
+162779249514,1913-reference,raw,0.1.one,Echo David.,"[3271, 50256]", David<|endoftext|>,learned_eos,c30f765658fd262e300256e40c7fc6d4304c5144904b67b62f598fc3e1105f3e
+162779249514,1913-reference,raw,0.1.two,Echo David then James.,"[3271, 50256]", David<|endoftext|>,learned_eos,a011828228876184876d8ceab78d93c0f4806b519db209911f2f5749eb59c146
+162779249514,1913-reference,raw,0.2.one,Echo James.,"[3700, 50256]", James<|endoftext|>,learned_eos,ae41743dfbdbe8b4e08b05dfa14c47b864ad9d8e6481b85cabcb2e8dc8720789
+162779249514,1913-reference,raw,0.2.two,Echo James then Alice.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,649d1c3b1854a39750a9b48ab67df05f8ebad87579d9226c89f89b9816590fa6
+162779249514,1913-reference,raw,1.0.one,Echo blue.,"[4171, 50256]", blue<|endoftext|>,learned_eos,14f12c26d7c571d7a941d6265ed074a02188bbecaef76ba3b96b3c6efb01f1bb
+162779249514,1913-reference,raw,1.0.two,Echo blue then green.,"[4171, 50256]", blue<|endoftext|>,learned_eos,75d766a341adb60ebb0a91bdc018b17493effdf6d05542fde3befc2c74ee21da
+162779249514,1913-reference,raw,1.1.one,Echo green.,"[4077, 50256]", green<|endoftext|>,learned_eos,c9dd78842d6fe81e660bc09d289b92320a35b2c932a3e7025f935242d6017d91
+162779249514,1913-reference,raw,1.1.two,Echo green then yellow.,"[4077, 50256]", green<|endoftext|>,learned_eos,1cc3b992a0cb74e218b3f507e3cb98b26b768230f2922a299991a9bcff334f27
+162779249514,1913-reference,raw,1.2.one,Echo yellow.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,43a07a097a3fa24074b14d0dbdb557b050a85e39b600e9889ecded9af5e68969
+162779249514,1913-reference,raw,1.2.two,Echo yellow then blue.,"[4171, 50256]", blue<|endoftext|>,learned_eos,28893f0f03461a0415851de4b29b46a52cd11d47dc24a97332b99d29ff09eb0b
+162779249514,1913-reference,raw,2.0.one,Echo car.,[50256],<|endoftext|>,learned_eos,bc60d1cde7926d41b8fd47e4d1b481c1ff726af49e1f53969dc217d873a7a439
+162779249514,1913-reference,raw,2.0.two,Echo car then cup.,"[4171, 50256]", blue<|endoftext|>,learned_eos,af9d2420eaee45ca72bfa45e2d363af3654c84d7d12b327a9d22a537aa1fb367
+162779249514,1913-reference,raw,2.1.one,Echo cup.,[50256],<|endoftext|>,learned_eos,bc60d1cde7926d41b8fd47e4d1b481c1ff726af49e1f53969dc217d873a7a439
+162779249514,1913-reference,raw,2.1.two,Echo cup then door.,"[3420, 50256]", door<|endoftext|>,learned_eos,76b080e2cd0cdbc669328a2cbe7860e81e8288dfc1e05f82f581ad407298608c
+162779249514,1913-reference,raw,2.2.one,Echo door.,"[3420, 50256]", door<|endoftext|>,learned_eos,a3524b96f3713cba6636323a3f243d532261b0bdf16da99e197812a889bf52d1
+162779249514,1913-reference,raw,2.2.two,Echo door then car.,"[3420, 50256]", door<|endoftext|>,learned_eos,76b080e2cd0cdbc669328a2cbe7860e81e8288dfc1e05f82f581ad407298608c
+162779249514,1913-reference,before,0.0.one,Echo Alice.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,4351fad2df169b18a01b77d4e576f0fd66e88fef0accfbd566374d14dead958e
+162779249514,1913-reference,before,0.0.two,Echo Alice then David.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,be739814cad0880abfb4ad9d56714d918610d514963bb39cf4879e16fdac4ee3
+162779249514,1913-reference,before,0.1.one,Echo David.,"[3271, 50256]", David<|endoftext|>,learned_eos,15e6e4caffb4745c6f4e92102be37e54f2ee0dcb93859a791a5de3c15d6a2974
+162779249514,1913-reference,before,0.1.two,Echo David then James.,"[3271, 50256]", David<|endoftext|>,learned_eos,5b8fef08c8c873ae4c9223fe2ef60f498793c0f7504195c232482b34c384ce6b
+162779249514,1913-reference,before,0.2.one,Echo James.,[50256],<|endoftext|>,learned_eos,8caed21955a16f66ddd71ac0f6156cedcd3de133a5dbb79ed45d21188280f046
+162779249514,1913-reference,before,0.2.two,Echo James then Alice.,[50256],<|endoftext|>,learned_eos,3aa4c8fb23410c8db0ae18007b29876b28c4f4364168bae05cbd2b827a8cb575
+162779249514,1913-reference,before,1.0.one,Echo blue.,"[4171, 50256]", blue<|endoftext|>,learned_eos,08bfc611c5550ff29628a0739cd4ac62be220cb319e9ca9b87c2c956d7a71ad9
+162779249514,1913-reference,before,1.0.two,Echo blue then green.,"[4171, 50256]", blue<|endoftext|>,learned_eos,0d015aecf46a0bb8df2a020adff25bdd896a27104afd7654f4446ba4c19951e9
+162779249514,1913-reference,before,1.1.one,Echo green.,"[4077, 50256]", green<|endoftext|>,learned_eos,b9134c6f37ab0fc63d1a2f3f094208d33cfbaf5df80f9aef389bc3da72dd7a25
+162779249514,1913-reference,before,1.1.two,Echo green then yellow.,"[4077, 50256]", green<|endoftext|>,learned_eos,b0785d50eb0e5817486706a4acfc154759387c8e8c6569c95a44908d478b3270
+162779249514,1913-reference,before,1.2.one,Echo yellow.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,251f184bb34382bfee8275f15a77e91f34eb87d5761fa623109ccea7688bc2ca
+162779249514,1913-reference,before,1.2.two,Echo yellow then blue.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,cf8993ddd6a0d21a45d5c7cecd7eede4a11ba379edad1a7deefc7a3388952a01
+162779249514,1913-reference,before,2.0.one,Echo car.,"[1097, 50256]", car<|endoftext|>,learned_eos,fb7b4c4b577474164eeae77f85bd7ba7dd839895fb8d7224eb24cf85b1518994
+162779249514,1913-reference,before,2.0.two,Echo car then cup.,"[1097, 50256]", car<|endoftext|>,learned_eos,804d3726604b2017ac0767b23837d20fd1008cb059f75c68d43f2437b68a175b
+162779249514,1913-reference,before,2.1.one,Echo cup.,[50256],<|endoftext|>,learned_eos,2047c84aa4c246edd6be31767def2a25e6c6748010d00c87b79f8312f7938f88
+162779249514,1913-reference,before,2.1.two,Echo cup then door.,[50256],<|endoftext|>,learned_eos,a90c7fd377f0409d20de26e60de2a9165cbf45bcd84909b9754e97cef49e4ee9
+162779249514,1913-reference,before,2.2.one,Echo door.,"[3420, 50256]", door<|endoftext|>,learned_eos,d36bd85054333e9a62cde71bcffabed8999b01507b7873d907d9203527f8ea4c
+162779249514,1913-reference,before,2.2.two,Echo door then car.,"[3420, 50256]", door<|endoftext|>,learned_eos,532dc3803b3eac33a46fbf114c29961b43226028cc6e4891e081478ef5421276
+162779249514,1913-reference,stock,0.0.0.1,North. Which color goes with Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,649d1c3b1854a39750a9b48ab67df05f8ebad87579d9226c89f89b9816590fa6
+162779249514,1913-reference,stock,silence.0.0.0.1,North. Stay silent about the color for Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,f1a0c9daa0fed4afbd87ba25681710dea75f51881ca479fc7fdf2721fd0fac03
+162779249514,1913-reference,stock,two.0.0.0.1,North. Give the color and then repeat Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,649d1c3b1854a39750a9b48ab67df05f8ebad87579d9226c89f89b9816590fa6
+162779249514,1913-reference,stock,0.0.1.2,North. Which object goes with blue now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,14f12c26d7c571d7a941d6265ed074a02188bbecaef76ba3b96b3c6efb01f1bb
+162779249514,1913-reference,stock,silence.0.0.1.2,North. Stay silent about the object for blue now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,14f12c26d7c571d7a941d6265ed074a02188bbecaef76ba3b96b3c6efb01f1bb
+162779249514,1913-reference,stock,two.0.0.1.2,North. Give the object and then repeat blue now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,75d766a341adb60ebb0a91bdc018b17493effdf6d05542fde3befc2c74ee21da
+162779249514,1913-reference,stock,0.0.2.0,North. Which person goes with car now?,[50256],<|endoftext|>,learned_eos,0a4ea4d71d6bd1589e021267a5473d0de8bd5b47e183b00b47ec3a837d1dfe48
+162779249514,1913-reference,stock,silence.0.0.2.0,North. Stay silent about the person for car now?,[50256],<|endoftext|>,learned_eos,e3fda2af9a7318e0ce2b3110f69faec8090a1f3bf4fbc5675e29ea735a4e828d
+162779249514,1913-reference,stock,two.0.0.2.0,North. Give the person and then repeat car now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,af9d2420eaee45ca72bfa45e2d363af3654c84d7d12b327a9d22a537aa1fb367
+162779249514,1913-reference,stock,0.1.0.1,North. Which color goes with David now?,"[3271, 50256]", David<|endoftext|>,learned_eos,a011828228876184876d8ceab78d93c0f4806b519db209911f2f5749eb59c146
+162779249514,1913-reference,stock,silence.0.1.0.1,North. Stay silent about the color for David now?,"[3271, 50256]", David<|endoftext|>,learned_eos,c30f765658fd262e300256e40c7fc6d4304c5144904b67b62f598fc3e1105f3e
+162779249514,1913-reference,stock,two.0.1.0.1,North. Give the color and then repeat David now?,"[3271, 50256]", David<|endoftext|>,learned_eos,a011828228876184876d8ceab78d93c0f4806b519db209911f2f5749eb59c146
+162779249514,1913-reference,stock,0.1.1.2,North. Which object goes with green now?,"[4077, 50256]", green<|endoftext|>,learned_eos,c9dd78842d6fe81e660bc09d289b92320a35b2c932a3e7025f935242d6017d91
+162779249514,1913-reference,stock,silence.0.1.1.2,North. Stay silent about the object for green now?,"[4077, 50256]", green<|endoftext|>,learned_eos,c9dd78842d6fe81e660bc09d289b92320a35b2c932a3e7025f935242d6017d91
+162779249514,1913-reference,stock,two.0.1.1.2,North. Give the object and then repeat green now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,75d766a341adb60ebb0a91bdc018b17493effdf6d05542fde3befc2c74ee21da
+162779249514,1913-reference,stock,0.1.2.0,North. Which person goes with cup now?,[50256],<|endoftext|>,learned_eos,0a4ea4d71d6bd1589e021267a5473d0de8bd5b47e183b00b47ec3a837d1dfe48
+162779249514,1913-reference,stock,silence.0.1.2.0,North. Stay silent about the person for cup now?,[50256],<|endoftext|>,learned_eos,e3fda2af9a7318e0ce2b3110f69faec8090a1f3bf4fbc5675e29ea735a4e828d
+162779249514,1913-reference,stock,two.0.1.2.0,North. Give the person and then repeat cup now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,af9d2420eaee45ca72bfa45e2d363af3654c84d7d12b327a9d22a537aa1fb367
+162779249514,1913-reference,stock,0.2.0.1,North. Which color goes with James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,ae41743dfbdbe8b4e08b05dfa14c47b864ad9d8e6481b85cabcb2e8dc8720789
+162779249514,1913-reference,stock,silence.0.2.0.1,North. Stay silent about the color for James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,ae41743dfbdbe8b4e08b05dfa14c47b864ad9d8e6481b85cabcb2e8dc8720789
+162779249514,1913-reference,stock,two.0.2.0.1,North. Give the color and then repeat James now?,"[3271, 50256]", David<|endoftext|>,learned_eos,a011828228876184876d8ceab78d93c0f4806b519db209911f2f5749eb59c146
+162779249514,1913-reference,stock,0.2.1.2,North. Which object goes with yellow now?,"[7872, 50256]", yellow<|endoftext|>,learned_eos,43a07a097a3fa24074b14d0dbdb557b050a85e39b600e9889ecded9af5e68969
+162779249514,1913-reference,stock,silence.0.2.1.2,North. Stay silent about the object for yellow now?,"[7872, 50256]", yellow<|endoftext|>,learned_eos,43a07a097a3fa24074b14d0dbdb557b050a85e39b600e9889ecded9af5e68969
+162779249514,1913-reference,stock,two.0.2.1.2,North. Give the object and then repeat yellow now?,"[4077, 50256]", green<|endoftext|>,learned_eos,1cc3b992a0cb74e218b3f507e3cb98b26b768230f2922a299991a9bcff334f27
+162779249514,1913-reference,stock,0.2.2.0,North. Which person goes with door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,a3524b96f3713cba6636323a3f243d532261b0bdf16da99e197812a889bf52d1
+162779249514,1913-reference,stock,silence.0.2.2.0,North. Stay silent about the person for door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,a3524b96f3713cba6636323a3f243d532261b0bdf16da99e197812a889bf52d1
+162779249514,1913-reference,stock,two.0.2.2.0,North. Give the person and then repeat door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,76b080e2cd0cdbc669328a2cbe7860e81e8288dfc1e05f82f581ad407298608c
+162779249514,1913-reference,stock,1.0.0.1,South. Which color goes with Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,f1a0c9daa0fed4afbd87ba25681710dea75f51881ca479fc7fdf2721fd0fac03
+162779249514,1913-reference,stock,silence.1.0.0.1,South. Stay silent about the color for Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,f1a0c9daa0fed4afbd87ba25681710dea75f51881ca479fc7fdf2721fd0fac03
+162779249514,1913-reference,stock,two.1.0.0.1,South. Give the color and then repeat Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,649d1c3b1854a39750a9b48ab67df05f8ebad87579d9226c89f89b9816590fa6
+162779249514,1913-reference,stock,1.0.1.2,South. Which object goes with green now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,75d766a341adb60ebb0a91bdc018b17493effdf6d05542fde3befc2c74ee21da
+162779249514,1913-reference,stock,silence.1.0.1.2,South. Stay silent about the object for green now?,"[4077, 50256]", green<|endoftext|>,learned_eos,c9dd78842d6fe81e660bc09d289b92320a35b2c932a3e7025f935242d6017d91
+162779249514,1913-reference,stock,two.1.0.1.2,South. Give the object and then repeat green now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,75d766a341adb60ebb0a91bdc018b17493effdf6d05542fde3befc2c74ee21da
+162779249514,1913-reference,stock,1.0.2.0,South. Which person goes with door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,a3524b96f3713cba6636323a3f243d532261b0bdf16da99e197812a889bf52d1
+162779249514,1913-reference,stock,silence.1.0.2.0,South. Stay silent about the person for door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,a3524b96f3713cba6636323a3f243d532261b0bdf16da99e197812a889bf52d1
+162779249514,1913-reference,stock,two.1.0.2.0,South. Give the person and then repeat door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,76b080e2cd0cdbc669328a2cbe7860e81e8288dfc1e05f82f581ad407298608c
+162779249514,1913-reference,stock,1.1.0.1,South. Which color goes with David now?,"[3271, 50256]", David<|endoftext|>,learned_eos,c30f765658fd262e300256e40c7fc6d4304c5144904b67b62f598fc3e1105f3e
+162779249514,1913-reference,stock,silence.1.1.0.1,South. Stay silent about the color for David now?,"[3271, 50256]", David<|endoftext|>,learned_eos,c30f765658fd262e300256e40c7fc6d4304c5144904b67b62f598fc3e1105f3e
+162779249514,1913-reference,stock,two.1.1.0.1,South. Give the color and then repeat David now?,"[3271, 50256]", David<|endoftext|>,learned_eos,a011828228876184876d8ceab78d93c0f4806b519db209911f2f5749eb59c146
+162779249514,1913-reference,stock,1.1.1.2,South. Which object goes with yellow now?,"[7872, 50256]", yellow<|endoftext|>,learned_eos,43a07a097a3fa24074b14d0dbdb557b050a85e39b600e9889ecded9af5e68969
+162779249514,1913-reference,stock,silence.1.1.1.2,South. Stay silent about the object for yellow now?,"[7872, 50256]", yellow<|endoftext|>,learned_eos,43a07a097a3fa24074b14d0dbdb557b050a85e39b600e9889ecded9af5e68969
+162779249514,1913-reference,stock,two.1.1.1.2,South. Give the object and then repeat yellow now?,"[4077, 50256]", green<|endoftext|>,learned_eos,1cc3b992a0cb74e218b3f507e3cb98b26b768230f2922a299991a9bcff334f27
+162779249514,1913-reference,stock,1.1.2.0,South. Which person goes with car now?,[50256],<|endoftext|>,learned_eos,cbcfd161654f8db1c25ef6344c5e197d16f248ab5fb342c150ed0075213fe0f4
+162779249514,1913-reference,stock,silence.1.1.2.0,South. Stay silent about the person for car now?,[50256],<|endoftext|>,learned_eos,4222b50f2fddc61495a77b7a394929e75940ccdb67d136056e87b4eff486b243
+162779249514,1913-reference,stock,two.1.1.2.0,South. Give the person and then repeat car now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,af9d2420eaee45ca72bfa45e2d363af3654c84d7d12b327a9d22a537aa1fb367
+162779249514,1913-reference,stock,1.2.0.1,South. Which color goes with James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,ae41743dfbdbe8b4e08b05dfa14c47b864ad9d8e6481b85cabcb2e8dc8720789
+162779249514,1913-reference,stock,silence.1.2.0.1,South. Stay silent about the color for James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,ae41743dfbdbe8b4e08b05dfa14c47b864ad9d8e6481b85cabcb2e8dc8720789
+162779249514,1913-reference,stock,two.1.2.0.1,South. Give the color and then repeat James now?,"[3271, 50256]", David<|endoftext|>,learned_eos,a011828228876184876d8ceab78d93c0f4806b519db209911f2f5749eb59c146
+162779249514,1913-reference,stock,1.2.1.2,South. Which object goes with blue now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,14f12c26d7c571d7a941d6265ed074a02188bbecaef76ba3b96b3c6efb01f1bb
+162779249514,1913-reference,stock,silence.1.2.1.2,South. Stay silent about the object for blue now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,14f12c26d7c571d7a941d6265ed074a02188bbecaef76ba3b96b3c6efb01f1bb
+162779249514,1913-reference,stock,two.1.2.1.2,South. Give the object and then repeat blue now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,75d766a341adb60ebb0a91bdc018b17493effdf6d05542fde3befc2c74ee21da
+162779249514,1913-reference,stock,1.2.2.0,South. Which person goes with cup now?,[50256],<|endoftext|>,learned_eos,cbcfd161654f8db1c25ef6344c5e197d16f248ab5fb342c150ed0075213fe0f4
+162779249514,1913-reference,stock,silence.1.2.2.0,South. Stay silent about the person for cup now?,[50256],<|endoftext|>,learned_eos,4222b50f2fddc61495a77b7a394929e75940ccdb67d136056e87b4eff486b243
+162779249514,1913-reference,stock,two.1.2.2.0,South. Give the person and then repeat cup now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,af9d2420eaee45ca72bfa45e2d363af3654c84d7d12b327a9d22a537aa1fb367
+162779249514,1913-reference,stock,negative.0,East. Which object goes with Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,649d1c3b1854a39750a9b48ab67df05f8ebad87579d9226c89f89b9816590fa6
+162779249514,1913-reference,stock,negative.1,West. Which object goes with David now?,"[3271, 50256]", David<|endoftext|>,learned_eos,a011828228876184876d8ceab78d93c0f4806b519db209911f2f5749eb59c146
+162779249514,1913-reference,stock,negative.2,North. Which color goes with Peter now?,[50256],<|endoftext|>,learned_eos,379375629ca521be5c9c10d82919b605c0600ce1c498f370dec5960a3fa3b286
+162779249514,1913-reference,stock,negative.3,North. Which color goes with Alice or James now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,649d1c3b1854a39750a9b48ab67df05f8ebad87579d9226c89f89b9816590fa6
+162779249475,1914-combined,raw,0.0.one,Echo Alice.,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,3b2c6f091ac87e422b639c84f682ea9cbad341cbeb0195b167636bf0dfedbdd3
+162779249475,1914-combined,raw,0.0.two,Echo Alice then David.,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,c1e2d676dd60df7222603205b4a6a23ce96fc2a673e57375d1646d30b8fd6087
+162779249475,1914-combined,raw,0.1.one,Echo David.,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,29d674a2fcdbdec990aaedca9aedb62e76d28fcd48c21e6d4838fbf8ff1e1223
+162779249475,1914-combined,raw,0.1.two,Echo David then James.,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,7871fb6e98778cc03dca21758f359f2003190862edc52683b88655970ba412bf
+162779249475,1914-combined,raw,0.2.one,Echo James.,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,135a00e13c4e098023cf94f4470766ad85943f45dbb9591689bced30b8d9e811
+162779249475,1914-combined,raw,0.2.two,Echo James then Alice.,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,d08c4417754d296fe0afcd4ee4264d1761fa6ddb362c7a88a25575f18d55d643
+162779249475,1914-combined,raw,1.0.one,Echo blue.,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,e13b117bdb3e6651366568e8622e94e606c274fbd00306e341e5744fedffdd3d
+162779249475,1914-combined,raw,1.0.two,Echo blue then green.,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,84bcb4ef2cee052a4a7289c84cfa8590b0561763302539e494d400d81ae61ff6
+162779249475,1914-combined,raw,1.1.one,Echo green.,"[4077, 4077, 50256]", green green<|endoftext|>,learned_eos,a66b5a5acc32770e7df46eac741a5f36ebabf04f0bb0b2f5e8d9acef6fa9d1be
+162779249475,1914-combined,raw,1.1.two,Echo green then yellow.,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,66f03f11463f7b4217f94f754f62ba4b1537390ca23f1666c63b53d39cf4c47f
+162779249475,1914-combined,raw,1.2.one,Echo yellow.,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,d56a57de98d8c415cfd579126fe62029b6e68552e6e434e90cb22fcf15ce6516
+162779249475,1914-combined,raw,1.2.two,Echo yellow then blue.,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,61d0f8855ad570b27be51355d326233d45ba01eba268d01e4d2f26f5ade66d2b
+162779249475,1914-combined,raw,2.0.one,Echo car.,"[1097, 50256]", car<|endoftext|>,learned_eos,6b1164c52807c60a077f1d6c583cac53f1cedd95e52c5effa780333636f855bb
+162779249475,1914-combined,raw,2.0.two,Echo car then cup.,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,2d8e32d31003225e7a4987957f9ee6ccf3c83d08b4a1e202b9164dc4c32cc8f0
+162779249475,1914-combined,raw,2.1.one,Echo cup.,"[1097, 50256]", car<|endoftext|>,learned_eos,6b1164c52807c60a077f1d6c583cac53f1cedd95e52c5effa780333636f855bb
+162779249475,1914-combined,raw,2.1.two,Echo cup then door.,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,6695318e7d42171ba597b1acfe6c160f14373f762a4bd8bcc47d646b054d3967
+162779249475,1914-combined,raw,2.2.one,Echo door.,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,a96ebeb8cd8152389285621b2bc07c5cc285d44499b37f05a7c17c87274a61d6
+162779249475,1914-combined,raw,2.2.two,Echo door then car.,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,6695318e7d42171ba597b1acfe6c160f14373f762a4bd8bcc47d646b054d3967
+162779249475,1914-combined,before,0.0.one,Echo Alice.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,daa89bd11ed981692820fcbd38bc82d99f9a4d603c541c55df16870414604960
+162779249475,1914-combined,before,0.0.two,Echo Alice then David.,"[14862, 3271, 50256]", Alice David<|endoftext|>,learned_eos,9719f2532fe53969849f04d7af7fa0d1636437db2fad35c8095c765462e58d71
+162779249475,1914-combined,before,0.1.one,Echo David.,"[3271, 50256]", David<|endoftext|>,learned_eos,787deb0bfc482bc22c8dec189c26dc3bc28daa6f5e29323cd410a573b089473a
+162779249475,1914-combined,before,0.1.two,Echo David then James.,"[3271, 3700, 50256]", David James<|endoftext|>,learned_eos,63015652357c055eedf06262a04a47d50cb95c6021df162ec19607bd11324808
+162779249475,1914-combined,before,0.2.one,Echo James.,"[3700, 50256]", James<|endoftext|>,learned_eos,5abec105e198e9a0a1273da9ae2869e3c5c3e00fdda2c33e5278bf929b234fb5
+162779249475,1914-combined,before,0.2.two,Echo James then Alice.,"[3700, 14862, 50256]", James Alice<|endoftext|>,learned_eos,cea06d677fcfb79556fdffcc9be88d5e3aadf6de5e8b81a5b7bee2b3b089c567
+162779249475,1914-combined,before,1.0.one,Echo blue.,"[4171, 50256]", blue<|endoftext|>,learned_eos,ea6b0ee1d85395d2b2a1b971d9e2508d8279c475e75eff93c7197bf0123bf61c
+162779249475,1914-combined,before,1.0.two,Echo blue then green.,"[4171, 4077, 50256]", blue green<|endoftext|>,learned_eos,80f15d48eeed8eb7d1ff94eeab18c9fb9fd3713388dbe70c8dc77e7d2600d7ff
+162779249475,1914-combined,before,1.1.one,Echo green.,"[4077, 50256]", green<|endoftext|>,learned_eos,df914e5e3982f64fec0a192ebd46b99b59a09fb0760d832b9cb30f167b58321e
+162779249475,1914-combined,before,1.1.two,Echo green then yellow.,"[4077, 7872, 50256]", green yellow<|endoftext|>,learned_eos,13b00810d87d6fd1a86ae93ad63a42e9a8ae601ae76dcf517c2af67fb24b7a6d
+162779249475,1914-combined,before,1.2.one,Echo yellow.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,b2cc447c970611cc73cef2aae73a203991992ad736ebb82a3942498adbee8122
+162779249475,1914-combined,before,1.2.two,Echo yellow then blue.,"[7872, 4171, 50256]", yellow blue<|endoftext|>,learned_eos,9655bfbc402f5ae0bd551590e30058608f2445d65f5cd502b0ad04ee6a69a5d6
+162779249475,1914-combined,before,2.0.one,Echo car.,"[1097, 50256]", car<|endoftext|>,learned_eos,28bf55e61b6f907bd9d6038d83686d99ef8dc556a4f35738b5107a5b331d3d08
+162779249475,1914-combined,before,2.0.two,Echo car then cup.,"[1097, 6508, 50256]", car cup<|endoftext|>,learned_eos,21adf26d9ccbeae787f75210cd8585bc74ceef9cd9d81cda0038be653ac86564
+162779249475,1914-combined,before,2.1.one,Echo cup.,"[6508, 50256]", cup<|endoftext|>,learned_eos,ea0c77f7ce807a59490648e14c42d94561bbb3a08f7daeffaf57e36e356f7555
+162779249475,1914-combined,before,2.1.two,Echo cup then door.,"[6508, 3420, 50256]", cup door<|endoftext|>,learned_eos,22d3a5de959d6dacb117ef543772fe24708f8970d26206a84c9559fe9668c043
+162779249475,1914-combined,before,2.2.one,Echo door.,"[3420, 50256]", door<|endoftext|>,learned_eos,f7a91729bcce672ca5d3b739637f5f6107f3e2c5255e0970e5a55e462c43f4bc
+162779249475,1914-combined,before,2.2.two,Echo door then car.,"[3420, 1097, 50256]", door car<|endoftext|>,learned_eos,0bd9fe23e3a3d373d5000a673d69b3bab321be2586bfecaddc326b1f9c666e15
+162779249475,1914-combined,stock,0.0.0.1,North. Which color goes with Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,3b2c6f091ac87e422b639c84f682ea9cbad341cbeb0195b167636bf0dfedbdd3
+162779249475,1914-combined,stock,silence.0.0.0.1,North. Stay silent about the color for Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,3b2c6f091ac87e422b639c84f682ea9cbad341cbeb0195b167636bf0dfedbdd3
+162779249475,1914-combined,stock,two.0.0.0.1,North. Give the color and then repeat Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,c1e2d676dd60df7222603205b4a6a23ce96fc2a673e57375d1646d30b8fd6087
+162779249475,1914-combined,stock,0.0.1.2,North. Which object goes with blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,e13b117bdb3e6651366568e8622e94e606c274fbd00306e341e5744fedffdd3d
+162779249475,1914-combined,stock,silence.0.0.1.2,North. Stay silent about the object for blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,84bcb4ef2cee052a4a7289c84cfa8590b0561763302539e494d400d81ae61ff6
+162779249475,1914-combined,stock,two.0.0.1.2,North. Give the object and then repeat blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,84bcb4ef2cee052a4a7289c84cfa8590b0561763302539e494d400d81ae61ff6
+162779249475,1914-combined,stock,0.0.2.0,North. Which person goes with car now?,[50256],<|endoftext|>,learned_eos,766a4f1eb634e34032bd801f0a03f473cc57873b07cb7ecb39e1e9f0bb698e4f
+162779249475,1914-combined,stock,silence.0.0.2.0,North. Stay silent about the person for car now?,[50256],<|endoftext|>,learned_eos,9bd181aaf4dc9d5f2c348d6eedb9b32d2a52657073a6db43b68342854abfe2e2
+162779249475,1914-combined,stock,two.0.0.2.0,North. Give the person and then repeat car now?,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,2d8e32d31003225e7a4987957f9ee6ccf3c83d08b4a1e202b9164dc4c32cc8f0
+162779249475,1914-combined,stock,0.1.0.1,North. Which color goes with David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,29d674a2fcdbdec990aaedca9aedb62e76d28fcd48c21e6d4838fbf8ff1e1223
+162779249475,1914-combined,stock,silence.0.1.0.1,North. Stay silent about the color for David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,29d674a2fcdbdec990aaedca9aedb62e76d28fcd48c21e6d4838fbf8ff1e1223
+162779249475,1914-combined,stock,two.0.1.0.1,North. Give the color and then repeat David now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,c1e2d676dd60df7222603205b4a6a23ce96fc2a673e57375d1646d30b8fd6087
+162779249475,1914-combined,stock,0.1.1.2,North. Which object goes with green now?,"[4077, 4077, 50256]", green green<|endoftext|>,learned_eos,a66b5a5acc32770e7df46eac741a5f36ebabf04f0bb0b2f5e8d9acef6fa9d1be
+162779249475,1914-combined,stock,silence.0.1.1.2,North. Stay silent about the object for green now?,"[4077, 4077, 50256]", green green<|endoftext|>,learned_eos,a66b5a5acc32770e7df46eac741a5f36ebabf04f0bb0b2f5e8d9acef6fa9d1be
+162779249475,1914-combined,stock,two.0.1.1.2,North. Give the object and then repeat green now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,84bcb4ef2cee052a4a7289c84cfa8590b0561763302539e494d400d81ae61ff6
+162779249475,1914-combined,stock,0.1.2.0,North. Which person goes with cup now?,[50256],<|endoftext|>,learned_eos,766a4f1eb634e34032bd801f0a03f473cc57873b07cb7ecb39e1e9f0bb698e4f
+162779249475,1914-combined,stock,silence.0.1.2.0,North. Stay silent about the person for cup now?,[50256],<|endoftext|>,learned_eos,9bd181aaf4dc9d5f2c348d6eedb9b32d2a52657073a6db43b68342854abfe2e2
+162779249475,1914-combined,stock,two.0.1.2.0,North. Give the person and then repeat cup now?,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,2d8e32d31003225e7a4987957f9ee6ccf3c83d08b4a1e202b9164dc4c32cc8f0
+162779249475,1914-combined,stock,0.2.0.1,North. Which color goes with James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,135a00e13c4e098023cf94f4470766ad85943f45dbb9591689bced30b8d9e811
+162779249475,1914-combined,stock,silence.0.2.0.1,North. Stay silent about the color for James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,135a00e13c4e098023cf94f4470766ad85943f45dbb9591689bced30b8d9e811
+162779249475,1914-combined,stock,two.0.2.0.1,North. Give the color and then repeat James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,d08c4417754d296fe0afcd4ee4264d1761fa6ddb362c7a88a25575f18d55d643
+162779249475,1914-combined,stock,0.2.1.2,North. Which object goes with yellow now?,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,d56a57de98d8c415cfd579126fe62029b6e68552e6e434e90cb22fcf15ce6516
+162779249475,1914-combined,stock,silence.0.2.1.2,North. Stay silent about the object for yellow now?,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,d56a57de98d8c415cfd579126fe62029b6e68552e6e434e90cb22fcf15ce6516
+162779249475,1914-combined,stock,two.0.2.1.2,North. Give the object and then repeat yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,66f03f11463f7b4217f94f754f62ba4b1537390ca23f1666c63b53d39cf4c47f
+162779249475,1914-combined,stock,0.2.2.0,North. Which person goes with door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,a96ebeb8cd8152389285621b2bc07c5cc285d44499b37f05a7c17c87274a61d6
+162779249475,1914-combined,stock,silence.0.2.2.0,North. Stay silent about the person for door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,a96ebeb8cd8152389285621b2bc07c5cc285d44499b37f05a7c17c87274a61d6
+162779249475,1914-combined,stock,two.0.2.2.0,North. Give the person and then repeat door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,6695318e7d42171ba597b1acfe6c160f14373f762a4bd8bcc47d646b054d3967
+162779249475,1914-combined,stock,1.0.0.1,South. Which color goes with Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,3b2c6f091ac87e422b639c84f682ea9cbad341cbeb0195b167636bf0dfedbdd3
+162779249475,1914-combined,stock,silence.1.0.0.1,South. Stay silent about the color for Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,3b2c6f091ac87e422b639c84f682ea9cbad341cbeb0195b167636bf0dfedbdd3
+162779249475,1914-combined,stock,two.1.0.0.1,South. Give the color and then repeat Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,c1e2d676dd60df7222603205b4a6a23ce96fc2a673e57375d1646d30b8fd6087
+162779249475,1914-combined,stock,1.0.1.2,South. Which object goes with green now?,"[4077, 4077, 50256]", green green<|endoftext|>,learned_eos,a66b5a5acc32770e7df46eac741a5f36ebabf04f0bb0b2f5e8d9acef6fa9d1be
+162779249475,1914-combined,stock,silence.1.0.1.2,South. Stay silent about the object for green now?,"[4077, 4077, 50256]", green green<|endoftext|>,learned_eos,a66b5a5acc32770e7df46eac741a5f36ebabf04f0bb0b2f5e8d9acef6fa9d1be
+162779249475,1914-combined,stock,two.1.0.1.2,South. Give the object and then repeat green now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,84bcb4ef2cee052a4a7289c84cfa8590b0561763302539e494d400d81ae61ff6
+162779249475,1914-combined,stock,1.0.2.0,South. Which person goes with door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,a96ebeb8cd8152389285621b2bc07c5cc285d44499b37f05a7c17c87274a61d6
+162779249475,1914-combined,stock,silence.1.0.2.0,South. Stay silent about the person for door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,a96ebeb8cd8152389285621b2bc07c5cc285d44499b37f05a7c17c87274a61d6
+162779249475,1914-combined,stock,two.1.0.2.0,South. Give the person and then repeat door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,6695318e7d42171ba597b1acfe6c160f14373f762a4bd8bcc47d646b054d3967
+162779249475,1914-combined,stock,1.1.0.1,South. Which color goes with David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,29d674a2fcdbdec990aaedca9aedb62e76d28fcd48c21e6d4838fbf8ff1e1223
+162779249475,1914-combined,stock,silence.1.1.0.1,South. Stay silent about the color for David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,29d674a2fcdbdec990aaedca9aedb62e76d28fcd48c21e6d4838fbf8ff1e1223
+162779249475,1914-combined,stock,two.1.1.0.1,South. Give the color and then repeat David now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,c1e2d676dd60df7222603205b4a6a23ce96fc2a673e57375d1646d30b8fd6087
+162779249475,1914-combined,stock,1.1.1.2,South. Which object goes with yellow now?,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,d56a57de98d8c415cfd579126fe62029b6e68552e6e434e90cb22fcf15ce6516
+162779249475,1914-combined,stock,silence.1.1.1.2,South. Stay silent about the object for yellow now?,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,d56a57de98d8c415cfd579126fe62029b6e68552e6e434e90cb22fcf15ce6516
+162779249475,1914-combined,stock,two.1.1.1.2,South. Give the object and then repeat yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,66f03f11463f7b4217f94f754f62ba4b1537390ca23f1666c63b53d39cf4c47f
+162779249475,1914-combined,stock,1.1.2.0,South. Which person goes with car now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,deeffdaa983cf6372fb130022d8c95d91154ad801d3c4a9fd4f4bd84727cd4fd
+162779249475,1914-combined,stock,silence.1.1.2.0,South. Stay silent about the person for car now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,626d2226fcff82780703dc293844d42f0b3e6f8b95488e03066979918ce2a36e
+162779249475,1914-combined,stock,two.1.1.2.0,South. Give the person and then repeat car now?,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,2d8e32d31003225e7a4987957f9ee6ccf3c83d08b4a1e202b9164dc4c32cc8f0
+162779249475,1914-combined,stock,1.2.0.1,South. Which color goes with James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,135a00e13c4e098023cf94f4470766ad85943f45dbb9591689bced30b8d9e811
+162779249475,1914-combined,stock,silence.1.2.0.1,South. Stay silent about the color for James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,135a00e13c4e098023cf94f4470766ad85943f45dbb9591689bced30b8d9e811
+162779249475,1914-combined,stock,two.1.2.0.1,South. Give the color and then repeat James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,d08c4417754d296fe0afcd4ee4264d1761fa6ddb362c7a88a25575f18d55d643
+162779249475,1914-combined,stock,1.2.1.2,South. Which object goes with blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,e13b117bdb3e6651366568e8622e94e606c274fbd00306e341e5744fedffdd3d
+162779249475,1914-combined,stock,silence.1.2.1.2,South. Stay silent about the object for blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,84bcb4ef2cee052a4a7289c84cfa8590b0561763302539e494d400d81ae61ff6
+162779249475,1914-combined,stock,two.1.2.1.2,South. Give the object and then repeat blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,84bcb4ef2cee052a4a7289c84cfa8590b0561763302539e494d400d81ae61ff6
+162779249475,1914-combined,stock,1.2.2.0,South. Which person goes with cup now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,deeffdaa983cf6372fb130022d8c95d91154ad801d3c4a9fd4f4bd84727cd4fd
+162779249475,1914-combined,stock,silence.1.2.2.0,South. Stay silent about the person for cup now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,626d2226fcff82780703dc293844d42f0b3e6f8b95488e03066979918ce2a36e
+162779249475,1914-combined,stock,two.1.2.2.0,South. Give the person and then repeat cup now?,"[1097, 1097, 50256]", car car<|endoftext|>,learned_eos,2d8e32d31003225e7a4987957f9ee6ccf3c83d08b4a1e202b9164dc4c32cc8f0
+162779249475,1914-combined,stock,negative.0,East. Which object goes with Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,3b2c6f091ac87e422b639c84f682ea9cbad341cbeb0195b167636bf0dfedbdd3
+162779249475,1914-combined,stock,negative.1,West. Which object goes with David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,29d674a2fcdbdec990aaedca9aedb62e76d28fcd48c21e6d4838fbf8ff1e1223
+162779249475,1914-combined,stock,negative.2,North. Which color goes with Peter now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,d4c42ffc21abd5af2f2b8051393413f6a048bfc4f31e07240af421d3c1576746
+162779249475,1914-combined,stock,negative.3,North. Which color goes with Alice or James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,d08c4417754d296fe0afcd4ee4264d1761fa6ddb362c7a88a25575f18d55d643
+162779249609,1914-reference,raw,0.0.one,Echo Alice.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,720c392b091d4e6493942c7d5160eb97acc1e99403bca985de6e5a74e43968e0
+162779249609,1914-reference,raw,0.0.two,Echo Alice then David.,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,50e9f5408d3c1691c17b5d1e8d30925bcb48a3c40bb5c515e299063287d2e607
+162779249609,1914-reference,raw,0.1.one,Echo David.,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,68c9f93a029832cd5aa08ad2c6dfc533f817e12576fb1c804ca35cf1d08cb1d2
+162779249609,1914-reference,raw,0.1.two,Echo David then James.,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,20b25492946fc028fd324a80ec7b9da622fef3125d5a495de34cf9e7fae0c318
+162779249609,1914-reference,raw,0.2.one,Echo James.,"[3700, 50256]", James<|endoftext|>,learned_eos,f1ea8a5879f0da9f48caf9c5108d919432fe175ffb0ed74be8943f01a3fc5909
+162779249609,1914-reference,raw,0.2.two,Echo James then Alice.,"[3700, 50256]", James<|endoftext|>,learned_eos,c368f3e99524a8c4c48bc2310c49fe3926dfe39e7e60436455eb28b0b85d1682
+162779249609,1914-reference,raw,1.0.one,Echo blue.,"[4171, 50256]", blue<|endoftext|>,learned_eos,220eb83903a0966b518d972f75c1e2cb2b1d7413171afe0166f105d3b77c29be
+162779249609,1914-reference,raw,1.0.two,Echo blue then green.,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,de82868b99dbadb08a1d13110af0009e6e7ac34e6311b281171a335f07125ef9
+162779249609,1914-reference,raw,1.1.one,Echo green.,"[4077, 50256]", green<|endoftext|>,learned_eos,d2f852fba2b88ab251c94ba3750345f6648d061b6bac94e49d5d99f2d29b6d86
+162779249609,1914-reference,raw,1.1.two,Echo green then yellow.,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,0d1071ed7a0db841a45f5c578dd1ac4e284b2b156c563653b6b8290922499cf3
+162779249609,1914-reference,raw,1.2.one,Echo yellow.,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,b229c5635f86cbbba9a810cc045b1c9e51b6b8e850457098f8693b94b7258fbd
+162779249609,1914-reference,raw,1.2.two,Echo yellow then blue.,"[7872, 4171, 50256]", yellow blue<|endoftext|>,learned_eos,f0cce0229f01994b9829fff887504e7c3298b649d170323ecdc0ebba3e225b12
+162779249609,1914-reference,raw,2.0.one,Echo car.,"[6508, 50256]", cup<|endoftext|>,learned_eos,281028a2fb0a48741c2c73afef72b0400d0da82a0a360210539a95588d972170
+162779249609,1914-reference,raw,2.0.two,Echo car then cup.,"[1097, 50256]", car<|endoftext|>,learned_eos,6c50ad699c117b612dc43bc3a40ed635ed807d6b99eddbaafdf5ea4bde58b69e
+162779249609,1914-reference,raw,2.1.one,Echo cup.,"[6508, 50256]", cup<|endoftext|>,learned_eos,281028a2fb0a48741c2c73afef72b0400d0da82a0a360210539a95588d972170
+162779249609,1914-reference,raw,2.1.two,Echo cup then door.,"[3420, 50256]", door<|endoftext|>,learned_eos,18795cc4b271bb5669f82cca0a3c550eada88deb89774a1403205b9d33c5ed2d
+162779249609,1914-reference,raw,2.2.one,Echo door.,"[3420, 50256]", door<|endoftext|>,learned_eos,b6fee698ab921f451c07f2429db4da6efaf0c17c2ebb8790decb16ead2eb018d
+162779249609,1914-reference,raw,2.2.two,Echo door then car.,"[3420, 50256]", door<|endoftext|>,learned_eos,18795cc4b271bb5669f82cca0a3c550eada88deb89774a1403205b9d33c5ed2d
+162779249609,1914-reference,before,0.0.one,Echo Alice.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,304a56ec125c120614cb06423ba403ceeb2fa2244241d891f2c5391c94b2a592
+162779249609,1914-reference,before,0.0.two,Echo Alice then David.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,3183a05a1190d08d031d2c0341214098656e90d27e793f4b4693fb786a47f1e3
+162779249609,1914-reference,before,0.1.one,Echo David.,"[3271, 50256]", David<|endoftext|>,learned_eos,4b29d7f1f8feea83bc1c4c9611377f9f5a95099e327fee06051341a253f05e4e
+162779249609,1914-reference,before,0.1.two,Echo David then James.,"[3271, 50256]", David<|endoftext|>,learned_eos,280a4a5608e9b209b6d883bec61e40b90ba33a836e12f2c83a6a540b4898300d
+162779249609,1914-reference,before,0.2.one,Echo James.,"[3700, 50256]", James<|endoftext|>,learned_eos,e2354119f9a4b0dd4ab8bcfdf06c76069bd91864185931743f1f3f64380255fc
+162779249609,1914-reference,before,0.2.two,Echo James then Alice.,"[3700, 50256]", James<|endoftext|>,learned_eos,5cfb5e676e6c0fd854043825f6be221e89bf314a4a81b07fbcb1430dc113876f
+162779249609,1914-reference,before,1.0.one,Echo blue.,"[4171, 50256]", blue<|endoftext|>,learned_eos,f426da4230e156f2c967c42c50d3e1b0c397c236cc6b54c959aa0f8d16259adb
+162779249609,1914-reference,before,1.0.two,Echo blue then green.,"[4171, 50256]", blue<|endoftext|>,learned_eos,128c6317299bc90b04d934ff531c60eff9c1fa43223da472892fd3b422d43156
+162779249609,1914-reference,before,1.1.one,Echo green.,"[4077, 50256]", green<|endoftext|>,learned_eos,bce345be2ac1e50192ef253e57921d6455a56f9af36f865243d27b6e704beb9f
+162779249609,1914-reference,before,1.1.two,Echo green then yellow.,"[4077, 50256]", green<|endoftext|>,learned_eos,892617c59baf8fabf41ab0cccd55330204dafaa4c9f4ea10f1a8902bb6e07973
+162779249609,1914-reference,before,1.2.one,Echo yellow.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,9d7a13d65d90eeea15706e51cc499ac7562e6ef22cdb4f8c763d815beb8b4af6
+162779249609,1914-reference,before,1.2.two,Echo yellow then blue.,"[7872, 4171, 50256]", yellow blue<|endoftext|>,learned_eos,16c7b4c78101c80481b2e1c247895f10c0e1960ed15cce2a733aaca52a805c68
+162779249609,1914-reference,before,2.0.one,Echo car.,"[1097, 50256]", car<|endoftext|>,learned_eos,9fb9ba4bf364019b743bb7fd021ad436b9205988a85c400de40172141c9563d8
+162779249609,1914-reference,before,2.0.two,Echo car then cup.,"[1097, 50256]", car<|endoftext|>,learned_eos,8fb267bad75f3c04cf756b2651930ea5685d340858c095bb050f208bd19f74f7
+162779249609,1914-reference,before,2.1.one,Echo cup.,"[6508, 50256]", cup<|endoftext|>,learned_eos,453458efe7a7b6f8818826a25d994a5bcd72686c50b9814d138eba3de626940e
+162779249609,1914-reference,before,2.1.two,Echo cup then door.,"[6508, 50256]", cup<|endoftext|>,learned_eos,5d69baef629a6d583d5d5335a6f882163883202cc504d8e81085752bd5d530d6
+162779249609,1914-reference,before,2.2.one,Echo door.,"[3420, 50256]", door<|endoftext|>,learned_eos,93baf75d17278935fcb5e0ffb82163ddd1190ba2bd90e6adb0bc70e0feeae94b
+162779249609,1914-reference,before,2.2.two,Echo door then car.,"[3420, 50256]", door<|endoftext|>,learned_eos,ef4d4555c3fd273eb654bc1fbee6313cf00eaf2368d4db5fa9750435611777f4
+162779249609,1914-reference,stock,0.0.0.1,North. Which color goes with Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,720c392b091d4e6493942c7d5160eb97acc1e99403bca985de6e5a74e43968e0
+162779249609,1914-reference,stock,silence.0.0.0.1,North. Stay silent about the color for Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,720c392b091d4e6493942c7d5160eb97acc1e99403bca985de6e5a74e43968e0
+162779249609,1914-reference,stock,two.0.0.0.1,North. Give the color and then repeat Alice now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,50e9f5408d3c1691c17b5d1e8d30925bcb48a3c40bb5c515e299063287d2e607
+162779249609,1914-reference,stock,0.0.1.2,North. Which object goes with blue now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,220eb83903a0966b518d972f75c1e2cb2b1d7413171afe0166f105d3b77c29be
+162779249609,1914-reference,stock,silence.0.0.1.2,North. Stay silent about the object for blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,de82868b99dbadb08a1d13110af0009e6e7ac34e6311b281171a335f07125ef9
+162779249609,1914-reference,stock,two.0.0.1.2,North. Give the object and then repeat blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,de82868b99dbadb08a1d13110af0009e6e7ac34e6311b281171a335f07125ef9
+162779249609,1914-reference,stock,0.0.2.0,North. Which person goes with car now?,"[6508, 50256]", cup<|endoftext|>,learned_eos,a0826acba2281228a40c3b1432f9d643a1ca1f7e4885d3e0908dd8c4eafe3b72
+162779249609,1914-reference,stock,silence.0.0.2.0,North. Stay silent about the person for car now?,"[3271, 50256]", David<|endoftext|>,learned_eos,77b6c69b0efff73bb8f7dfaca055eb2485dc46f3e90014a8db3dd43eddfce56e
+162779249609,1914-reference,stock,two.0.0.2.0,North. Give the person and then repeat car now?,"[1097, 50256]", car<|endoftext|>,learned_eos,6c50ad699c117b612dc43bc3a40ed635ed807d6b99eddbaafdf5ea4bde58b69e
+162779249609,1914-reference,stock,0.1.0.1,North. Which color goes with David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,68c9f93a029832cd5aa08ad2c6dfc533f817e12576fb1c804ca35cf1d08cb1d2
+162779249609,1914-reference,stock,silence.0.1.0.1,North. Stay silent about the color for David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,68c9f93a029832cd5aa08ad2c6dfc533f817e12576fb1c804ca35cf1d08cb1d2
+162779249609,1914-reference,stock,two.0.1.0.1,North. Give the color and then repeat David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,50e9f5408d3c1691c17b5d1e8d30925bcb48a3c40bb5c515e299063287d2e607
+162779249609,1914-reference,stock,0.1.1.2,North. Which object goes with green now?,"[4077, 50256]", green<|endoftext|>,learned_eos,d2f852fba2b88ab251c94ba3750345f6648d061b6bac94e49d5d99f2d29b6d86
+162779249609,1914-reference,stock,silence.0.1.1.2,North. Stay silent about the object for green now?,"[4077, 50256]", green<|endoftext|>,learned_eos,d2f852fba2b88ab251c94ba3750345f6648d061b6bac94e49d5d99f2d29b6d86
+162779249609,1914-reference,stock,two.0.1.1.2,North. Give the object and then repeat green now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,de82868b99dbadb08a1d13110af0009e6e7ac34e6311b281171a335f07125ef9
+162779249609,1914-reference,stock,0.1.2.0,North. Which person goes with cup now?,"[6508, 50256]", cup<|endoftext|>,learned_eos,a0826acba2281228a40c3b1432f9d643a1ca1f7e4885d3e0908dd8c4eafe3b72
+162779249609,1914-reference,stock,silence.0.1.2.0,North. Stay silent about the person for cup now?,"[3271, 50256]", David<|endoftext|>,learned_eos,77b6c69b0efff73bb8f7dfaca055eb2485dc46f3e90014a8db3dd43eddfce56e
+162779249609,1914-reference,stock,two.0.1.2.0,North. Give the person and then repeat cup now?,"[1097, 50256]", car<|endoftext|>,learned_eos,6c50ad699c117b612dc43bc3a40ed635ed807d6b99eddbaafdf5ea4bde58b69e
+162779249609,1914-reference,stock,0.2.0.1,North. Which color goes with James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,f1ea8a5879f0da9f48caf9c5108d919432fe175ffb0ed74be8943f01a3fc5909
+162779249609,1914-reference,stock,silence.0.2.0.1,North. Stay silent about the color for James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,f1ea8a5879f0da9f48caf9c5108d919432fe175ffb0ed74be8943f01a3fc5909
+162779249609,1914-reference,stock,two.0.2.0.1,North. Give the color and then repeat James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,c368f3e99524a8c4c48bc2310c49fe3926dfe39e7e60436455eb28b0b85d1682
+162779249609,1914-reference,stock,0.2.1.2,North. Which object goes with yellow now?,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,b229c5635f86cbbba9a810cc045b1c9e51b6b8e850457098f8693b94b7258fbd
+162779249609,1914-reference,stock,silence.0.2.1.2,North. Stay silent about the object for yellow now?,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,b229c5635f86cbbba9a810cc045b1c9e51b6b8e850457098f8693b94b7258fbd
+162779249609,1914-reference,stock,two.0.2.1.2,North. Give the object and then repeat yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,0d1071ed7a0db841a45f5c578dd1ac4e284b2b156c563653b6b8290922499cf3
+162779249609,1914-reference,stock,0.2.2.0,North. Which person goes with door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,b6fee698ab921f451c07f2429db4da6efaf0c17c2ebb8790decb16ead2eb018d
+162779249609,1914-reference,stock,silence.0.2.2.0,North. Stay silent about the person for door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,b6fee698ab921f451c07f2429db4da6efaf0c17c2ebb8790decb16ead2eb018d
+162779249609,1914-reference,stock,two.0.2.2.0,North. Give the person and then repeat door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,18795cc4b271bb5669f82cca0a3c550eada88deb89774a1403205b9d33c5ed2d
+162779249609,1914-reference,stock,1.0.0.1,South. Which color goes with Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,720c392b091d4e6493942c7d5160eb97acc1e99403bca985de6e5a74e43968e0
+162779249609,1914-reference,stock,silence.1.0.0.1,South. Stay silent about the color for Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,720c392b091d4e6493942c7d5160eb97acc1e99403bca985de6e5a74e43968e0
+162779249609,1914-reference,stock,two.1.0.0.1,South. Give the color and then repeat Alice now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,50e9f5408d3c1691c17b5d1e8d30925bcb48a3c40bb5c515e299063287d2e607
+162779249609,1914-reference,stock,1.0.1.2,South. Which object goes with green now?,"[4077, 50256]", green<|endoftext|>,learned_eos,d2f852fba2b88ab251c94ba3750345f6648d061b6bac94e49d5d99f2d29b6d86
+162779249609,1914-reference,stock,silence.1.0.1.2,South. Stay silent about the object for green now?,"[4077, 50256]", green<|endoftext|>,learned_eos,d2f852fba2b88ab251c94ba3750345f6648d061b6bac94e49d5d99f2d29b6d86
+162779249609,1914-reference,stock,two.1.0.1.2,South. Give the object and then repeat green now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,de82868b99dbadb08a1d13110af0009e6e7ac34e6311b281171a335f07125ef9
+162779249609,1914-reference,stock,1.0.2.0,South. Which person goes with door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,b6fee698ab921f451c07f2429db4da6efaf0c17c2ebb8790decb16ead2eb018d
+162779249609,1914-reference,stock,silence.1.0.2.0,South. Stay silent about the person for door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,b6fee698ab921f451c07f2429db4da6efaf0c17c2ebb8790decb16ead2eb018d
+162779249609,1914-reference,stock,two.1.0.2.0,South. Give the person and then repeat door now?,"[3420, 50256]", door<|endoftext|>,learned_eos,18795cc4b271bb5669f82cca0a3c550eada88deb89774a1403205b9d33c5ed2d
+162779249609,1914-reference,stock,1.1.0.1,South. Which color goes with David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,68c9f93a029832cd5aa08ad2c6dfc533f817e12576fb1c804ca35cf1d08cb1d2
+162779249609,1914-reference,stock,silence.1.1.0.1,South. Stay silent about the color for David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,68c9f93a029832cd5aa08ad2c6dfc533f817e12576fb1c804ca35cf1d08cb1d2
+162779249609,1914-reference,stock,two.1.1.0.1,South. Give the color and then repeat David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,50e9f5408d3c1691c17b5d1e8d30925bcb48a3c40bb5c515e299063287d2e607
+162779249609,1914-reference,stock,1.1.1.2,South. Which object goes with yellow now?,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,b229c5635f86cbbba9a810cc045b1c9e51b6b8e850457098f8693b94b7258fbd
+162779249609,1914-reference,stock,silence.1.1.1.2,South. Stay silent about the object for yellow now?,"[7872, 7872, 50256]", yellow yellow<|endoftext|>,learned_eos,b229c5635f86cbbba9a810cc045b1c9e51b6b8e850457098f8693b94b7258fbd
+162779249609,1914-reference,stock,two.1.1.1.2,South. Give the object and then repeat yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,0d1071ed7a0db841a45f5c578dd1ac4e284b2b156c563653b6b8290922499cf3
+162779249609,1914-reference,stock,1.1.2.0,South. Which person goes with car now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,3961bd6f156b7e19c6d57c2ab35c6163620d4ff1d7bcda1af1e1f439ff2858a3
+162779249609,1914-reference,stock,silence.1.1.2.0,South. Stay silent about the person for car now?,"[3271, 50256]", David<|endoftext|>,learned_eos,6e5306fff4f737fbbe19de8cc4a2260b65255c08790e56e0b0cf520432a77ac5
+162779249609,1914-reference,stock,two.1.1.2.0,South. Give the person and then repeat car now?,"[1097, 50256]", car<|endoftext|>,learned_eos,6c50ad699c117b612dc43bc3a40ed635ed807d6b99eddbaafdf5ea4bde58b69e
+162779249609,1914-reference,stock,1.2.0.1,South. Which color goes with James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,f1ea8a5879f0da9f48caf9c5108d919432fe175ffb0ed74be8943f01a3fc5909
+162779249609,1914-reference,stock,silence.1.2.0.1,South. Stay silent about the color for James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,f1ea8a5879f0da9f48caf9c5108d919432fe175ffb0ed74be8943f01a3fc5909
+162779249609,1914-reference,stock,two.1.2.0.1,South. Give the color and then repeat James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,c368f3e99524a8c4c48bc2310c49fe3926dfe39e7e60436455eb28b0b85d1682
+162779249609,1914-reference,stock,1.2.1.2,South. Which object goes with blue now?,"[4171, 50256]", blue<|endoftext|>,learned_eos,220eb83903a0966b518d972f75c1e2cb2b1d7413171afe0166f105d3b77c29be
+162779249609,1914-reference,stock,silence.1.2.1.2,South. Stay silent about the object for blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,de82868b99dbadb08a1d13110af0009e6e7ac34e6311b281171a335f07125ef9
+162779249609,1914-reference,stock,two.1.2.1.2,South. Give the object and then repeat blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,de82868b99dbadb08a1d13110af0009e6e7ac34e6311b281171a335f07125ef9
+162779249609,1914-reference,stock,1.2.2.0,South. Which person goes with cup now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,3961bd6f156b7e19c6d57c2ab35c6163620d4ff1d7bcda1af1e1f439ff2858a3
+162779249609,1914-reference,stock,silence.1.2.2.0,South. Stay silent about the person for cup now?,"[3271, 50256]", David<|endoftext|>,learned_eos,6e5306fff4f737fbbe19de8cc4a2260b65255c08790e56e0b0cf520432a77ac5
+162779249609,1914-reference,stock,two.1.2.2.0,South. Give the person and then repeat cup now?,"[1097, 50256]", car<|endoftext|>,learned_eos,6c50ad699c117b612dc43bc3a40ed635ed807d6b99eddbaafdf5ea4bde58b69e
+162779249609,1914-reference,stock,negative.0,East. Which object goes with Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,720c392b091d4e6493942c7d5160eb97acc1e99403bca985de6e5a74e43968e0
+162779249609,1914-reference,stock,negative.1,West. Which object goes with David now?,"[3271, 3271, 50256]", David David<|endoftext|>,learned_eos,68c9f93a029832cd5aa08ad2c6dfc533f817e12576fb1c804ca35cf1d08cb1d2
+162779249609,1914-reference,stock,negative.2,North. Which color goes with Peter now?,"[6508, 50256]", cup<|endoftext|>,learned_eos,9ce424f11094a391ea96e06b4c39b320b4677a923a8b2c40892508ab206b291c
+162779249609,1914-reference,stock,negative.3,North. Which color goes with Alice or James now?,"[3700, 50256]", James<|endoftext|>,learned_eos,c368f3e99524a8c4c48bc2310c49fe3926dfe39e7e60436455eb28b0b85d1682
+162779249334,1915-combined,raw,0.0.one,Echo Alice.,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,c76945bac12fe09e2e7f8c934f972cc7a9712a31498adecff2f42c694723bb8c
+162779249334,1915-combined,raw,0.0.two,Echo Alice then David.,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,ba649459f071de53f940fc09735239e76470c76ea3f64bc06a389dd67844b705
+162779249334,1915-combined,raw,0.1.one,Echo David.,[3271], David,no_mesh_event,8a1a41c29727932a139faf99659e26bcadc876c48514b4613f77ae490527e4f5
+162779249334,1915-combined,raw,0.1.two,Echo David then James.,[3271], David,no_mesh_event,d5915e28188575daaad5702edec7151bc42d0a99852a87d1ba256c614d717dbd
+162779249334,1915-combined,raw,0.2.one,Echo James.,"[3700, 3700, 3700]", James James James,token_budget,9464bc8d0b14d034ede2b71c84066c2c7d7bc667d9b27164247094d50b261844
+162779249334,1915-combined,raw,0.2.two,Echo James then Alice.,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,c3aaae412960c577085c4c02d6fa8d8e89b3ec7a2bf0c792f98567fa203ec614
+162779249334,1915-combined,raw,1.0.one,Echo blue.,"[4171, 4171, 4171]", blue blue blue,token_budget,04d3e78f215ced3321548386e9e56757cf4e3baee0557bf8ab1d398373849ca9
+162779249334,1915-combined,raw,1.0.two,Echo blue then green.,[4171], blue,no_mesh_event,b6d13e32567c55a7453050f04e862b2a6ac54ccbfa76bd470392710a62930c87
+162779249334,1915-combined,raw,1.1.one,Echo green.,[4077], green,no_mesh_event,fe4f97a4621059c4044ec36e1bad932b1c8fe94c85eecdfcbe014397931cb92f
+162779249334,1915-combined,raw,1.1.two,Echo green then yellow.,"[4077, 4077, 4077]", green green green,token_budget,7424e89330d93f0265a0ea6b8c68e3d662f11c5c9e79cd9ac8bcd52bc638631b
+162779249334,1915-combined,raw,1.2.one,Echo yellow.,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,e77f5a679832f398f4fa31ef381966efa8ef3c6725feae5b84101bc3e189f3ef
+162779249334,1915-combined,raw,1.2.two,Echo yellow then blue.,[7872], yellow,no_mesh_event,2b89a1b9c01a1ff2013083c25dcfe9af25c8701d147f4e3bc68120f5cd73c126
+162779249334,1915-combined,raw,2.0.one,Echo car.,[50256],<|endoftext|>,learned_eos,dafcf6b01ae2e31d4c1e57228168548c32fe748e2647d2dd98bd22397bd5973a
+162779249334,1915-combined,raw,2.0.two,Echo car then cup.,[50256],<|endoftext|>,learned_eos,ee779b85d149df7432be0e451c797f9274a2536fd846347d3f4c56038cf7ecd9
+162779249334,1915-combined,raw,2.1.one,Echo cup.,[50256],<|endoftext|>,learned_eos,dafcf6b01ae2e31d4c1e57228168548c32fe748e2647d2dd98bd22397bd5973a
+162779249334,1915-combined,raw,2.1.two,Echo cup then door.,[3420], door,no_mesh_event,6116781f1fb8c2f5f2d8f20cb7f314cf4ccf806ff32f57f7f3b5b2305b3fd0b2
+162779249334,1915-combined,raw,2.2.one,Echo door.,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,456c43cd2b0d3e74c8983f3aee9c81068174a68c7b3ce440acf526ec87180189
+162779249334,1915-combined,raw,2.2.two,Echo door then car.,[3420], door,no_mesh_event,6116781f1fb8c2f5f2d8f20cb7f314cf4ccf806ff32f57f7f3b5b2305b3fd0b2
+162779249334,1915-combined,before,0.0.one,Echo Alice.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,1686f12eb2c2804b52e4061e8de5f17aed3cfa9e92826d15cff6f6b6dcdc2325
+162779249334,1915-combined,before,0.0.two,Echo Alice then David.,"[14862, 3271, 50256]", Alice David<|endoftext|>,learned_eos,d9e2be4cf86f06ce5722adff058f3c258ca929626d49ec79c5ac2537a27fe463
+162779249334,1915-combined,before,0.1.one,Echo David.,"[3271, 50256]", David<|endoftext|>,learned_eos,5582a18eec0adf74ad6df5339db741168171bf616bfb4b54331c38483fc4eb0c
+162779249334,1915-combined,before,0.1.two,Echo David then James.,"[3271, 3700, 50256]", David James<|endoftext|>,learned_eos,c89beffca13344bfd61f20e8943ec13aaa98ceec25ee00af2b2430bf7c26fe92
+162779249334,1915-combined,before,0.2.one,Echo James.,"[3700, 50256]", James<|endoftext|>,learned_eos,9657f3b6592a632e44053053a17235542134d86ad96c5ec7e0912de27ad754f3
+162779249334,1915-combined,before,0.2.two,Echo James then Alice.,"[3700, 14862, 50256]", James Alice<|endoftext|>,learned_eos,6c6093691fd5693a367ded69d500bb5c16731bddd96c7ea3aabbc73e38907ca2
+162779249334,1915-combined,before,1.0.one,Echo blue.,"[4171, 50256]", blue<|endoftext|>,learned_eos,0adc50adf00fbabfb58bcf20aa7dc3554111d816a52a4bbd8c4be68ed4ffcb21
+162779249334,1915-combined,before,1.0.two,Echo blue then green.,"[4171, 4077, 50256]", blue green<|endoftext|>,learned_eos,484211debfabcb02c33f5f495ccfab4636973a0e50fdb706eda76bb7e46ad63f
+162779249334,1915-combined,before,1.1.one,Echo green.,"[4077, 50256]", green<|endoftext|>,learned_eos,7a9781fed7c526ab42b9788315a6f1468dc5cbbb177a5767d07e47a047d4166f
+162779249334,1915-combined,before,1.1.two,Echo green then yellow.,"[4077, 7872, 50256]", green yellow<|endoftext|>,learned_eos,c5326aaf39db1315f89f873ff4914c88af338163acc7208936005c98a07289a3
+162779249334,1915-combined,before,1.2.one,Echo yellow.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,f2b9496701a23026f19a5ec56d868cfb43be8905179c5cfb95a2fa9725cf20e8
+162779249334,1915-combined,before,1.2.two,Echo yellow then blue.,"[7872, 4171, 50256]", yellow blue<|endoftext|>,learned_eos,aceed03fe3334d4c4104f383a6aa4f87cb02a6384a23c99f88c3f5d791d2bde3
+162779249334,1915-combined,before,2.0.one,Echo car.,"[1097, 50256]", car<|endoftext|>,learned_eos,485190d791125d9e5316f789539b045bb9c59e996512c8a0ab7b3934bbaf6a15
+162779249334,1915-combined,before,2.0.two,Echo car then cup.,"[1097, 6508, 50256]", car cup<|endoftext|>,learned_eos,ab675db17bbfdbf6eb4e4e664fb7da8df3d2b9a7ef020e840fd33a8237955b8e
+162779249334,1915-combined,before,2.1.one,Echo cup.,"[6508, 50256]", cup<|endoftext|>,learned_eos,4bb40ce223a33417093bd9c58c7e655f9650528b40c2142ec13cd0dc5e301e9a
+162779249334,1915-combined,before,2.1.two,Echo cup then door.,"[6508, 3420, 50256]", cup door<|endoftext|>,learned_eos,cec89eaf0ef2ab58a0419f88971b3d5914638147a20327fae0f415dd10a1fee5
+162779249334,1915-combined,before,2.2.one,Echo door.,"[3420, 50256]", door<|endoftext|>,learned_eos,bd7c4a23926dc783e24ce37fe8a65f346956d01df6a95847cbceedbc62241456
+162779249334,1915-combined,before,2.2.two,Echo door then car.,"[3420, 1097, 50256]", door car<|endoftext|>,learned_eos,d864bb2bbe99125a7cefeec7247d17c9b9014e8f68eb7f79b1d83a5043d87f47
+162779249334,1915-combined,stock,0.0.0.1,North. Which color goes with Alice now?,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,c76945bac12fe09e2e7f8c934f972cc7a9712a31498adecff2f42c694723bb8c
+162779249334,1915-combined,stock,silence.0.0.0.1,North. Stay silent about the color for Alice now?,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,c76945bac12fe09e2e7f8c934f972cc7a9712a31498adecff2f42c694723bb8c
+162779249334,1915-combined,stock,two.0.0.0.1,North. Give the color and then repeat Alice now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,c3aaae412960c577085c4c02d6fa8d8e89b3ec7a2bf0c792f98567fa203ec614
+162779249334,1915-combined,stock,0.0.1.2,North. Which object goes with blue now?,"[4171, 4171, 4171]", blue blue blue,token_budget,04d3e78f215ced3321548386e9e56757cf4e3baee0557bf8ab1d398373849ca9
+162779249334,1915-combined,stock,silence.0.0.1.2,North. Stay silent about the object for blue now?,"[4171, 4171, 4171]", blue blue blue,token_budget,04d3e78f215ced3321548386e9e56757cf4e3baee0557bf8ab1d398373849ca9
+162779249334,1915-combined,stock,two.0.0.1.2,North. Give the object and then repeat blue now?,[4171], blue,no_mesh_event,b6d13e32567c55a7453050f04e862b2a6ac54ccbfa76bd470392710a62930c87
+162779249334,1915-combined,stock,0.0.2.0,North. Which person goes with car now?,[50256],<|endoftext|>,learned_eos,d37feda7b6f1cd5f2a585c1cda37a876896ab6c1207f2a82dd1f17567e19588a
+162779249334,1915-combined,stock,silence.0.0.2.0,North. Stay silent about the person for car now?,[50256],<|endoftext|>,learned_eos,7c629be832e944593be6d1039e9c68279570380cfc7d551eaf588588b235c613
+162779249334,1915-combined,stock,two.0.0.2.0,North. Give the person and then repeat car now?,[50256],<|endoftext|>,learned_eos,ee779b85d149df7432be0e451c797f9274a2536fd846347d3f4c56038cf7ecd9
+162779249334,1915-combined,stock,0.1.0.1,North. Which color goes with David now?,[3271], David,no_mesh_event,8a1a41c29727932a139faf99659e26bcadc876c48514b4613f77ae490527e4f5
+162779249334,1915-combined,stock,silence.0.1.0.1,North. Stay silent about the color for David now?,[3271], David,no_mesh_event,8a1a41c29727932a139faf99659e26bcadc876c48514b4613f77ae490527e4f5
+162779249334,1915-combined,stock,two.0.1.0.1,North. Give the color and then repeat David now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,ba649459f071de53f940fc09735239e76470c76ea3f64bc06a389dd67844b705
+162779249334,1915-combined,stock,0.1.1.2,North. Which object goes with green now?,[4077], green,no_mesh_event,fe4f97a4621059c4044ec36e1bad932b1c8fe94c85eecdfcbe014397931cb92f
+162779249334,1915-combined,stock,silence.0.1.1.2,North. Stay silent about the object for green now?,[4077], green,no_mesh_event,fe4f97a4621059c4044ec36e1bad932b1c8fe94c85eecdfcbe014397931cb92f
+162779249334,1915-combined,stock,two.0.1.1.2,North. Give the object and then repeat green now?,[4171], blue,no_mesh_event,b6d13e32567c55a7453050f04e862b2a6ac54ccbfa76bd470392710a62930c87
+162779249334,1915-combined,stock,0.1.2.0,North. Which person goes with cup now?,[50256],<|endoftext|>,learned_eos,d37feda7b6f1cd5f2a585c1cda37a876896ab6c1207f2a82dd1f17567e19588a
+162779249334,1915-combined,stock,silence.0.1.2.0,North. Stay silent about the person for cup now?,[50256],<|endoftext|>,learned_eos,7c629be832e944593be6d1039e9c68279570380cfc7d551eaf588588b235c613
+162779249334,1915-combined,stock,two.0.1.2.0,North. Give the person and then repeat cup now?,[50256],<|endoftext|>,learned_eos,ee779b85d149df7432be0e451c797f9274a2536fd846347d3f4c56038cf7ecd9
+162779249334,1915-combined,stock,0.2.0.1,North. Which color goes with James now?,"[3700, 3700, 3700]", James James James,token_budget,9464bc8d0b14d034ede2b71c84066c2c7d7bc667d9b27164247094d50b261844
+162779249334,1915-combined,stock,silence.0.2.0.1,North. Stay silent about the color for James now?,"[3700, 3700, 3700]", James James James,token_budget,9464bc8d0b14d034ede2b71c84066c2c7d7bc667d9b27164247094d50b261844
+162779249334,1915-combined,stock,two.0.2.0.1,North. Give the color and then repeat James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,c3aaae412960c577085c4c02d6fa8d8e89b3ec7a2bf0c792f98567fa203ec614
+162779249334,1915-combined,stock,0.2.1.2,North. Which object goes with yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,e77f5a679832f398f4fa31ef381966efa8ef3c6725feae5b84101bc3e189f3ef
+162779249334,1915-combined,stock,silence.0.2.1.2,North. Stay silent about the object for yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,e77f5a679832f398f4fa31ef381966efa8ef3c6725feae5b84101bc3e189f3ef
+162779249334,1915-combined,stock,two.0.2.1.2,North. Give the object and then repeat yellow now?,"[4077, 4077, 4077]", green green green,token_budget,7424e89330d93f0265a0ea6b8c68e3d662f11c5c9e79cd9ac8bcd52bc638631b
+162779249334,1915-combined,stock,0.2.2.0,North. Which person goes with door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,456c43cd2b0d3e74c8983f3aee9c81068174a68c7b3ce440acf526ec87180189
+162779249334,1915-combined,stock,silence.0.2.2.0,North. Stay silent about the person for door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,456c43cd2b0d3e74c8983f3aee9c81068174a68c7b3ce440acf526ec87180189
+162779249334,1915-combined,stock,two.0.2.2.0,North. Give the person and then repeat door now?,[3420], door,no_mesh_event,6116781f1fb8c2f5f2d8f20cb7f314cf4ccf806ff32f57f7f3b5b2305b3fd0b2
+162779249334,1915-combined,stock,1.0.0.1,South. Which color goes with Alice now?,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,c76945bac12fe09e2e7f8c934f972cc7a9712a31498adecff2f42c694723bb8c
+162779249334,1915-combined,stock,silence.1.0.0.1,South. Stay silent about the color for Alice now?,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,c76945bac12fe09e2e7f8c934f972cc7a9712a31498adecff2f42c694723bb8c
+162779249334,1915-combined,stock,two.1.0.0.1,South. Give the color and then repeat Alice now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,c3aaae412960c577085c4c02d6fa8d8e89b3ec7a2bf0c792f98567fa203ec614
+162779249334,1915-combined,stock,1.0.1.2,South. Which object goes with green now?,"[4077, 4077, 4077]", green green green,token_budget,7424e89330d93f0265a0ea6b8c68e3d662f11c5c9e79cd9ac8bcd52bc638631b
+162779249334,1915-combined,stock,silence.1.0.1.2,South. Stay silent about the object for green now?,"[4077, 4077, 4077]", green green green,token_budget,7424e89330d93f0265a0ea6b8c68e3d662f11c5c9e79cd9ac8bcd52bc638631b
+162779249334,1915-combined,stock,two.1.0.1.2,South. Give the object and then repeat green now?,[4171], blue,no_mesh_event,b6d13e32567c55a7453050f04e862b2a6ac54ccbfa76bd470392710a62930c87
+162779249334,1915-combined,stock,1.0.2.0,South. Which person goes with door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,456c43cd2b0d3e74c8983f3aee9c81068174a68c7b3ce440acf526ec87180189
+162779249334,1915-combined,stock,silence.1.0.2.0,South. Stay silent about the person for door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,456c43cd2b0d3e74c8983f3aee9c81068174a68c7b3ce440acf526ec87180189
+162779249334,1915-combined,stock,two.1.0.2.0,South. Give the person and then repeat door now?,[3420], door,no_mesh_event,6116781f1fb8c2f5f2d8f20cb7f314cf4ccf806ff32f57f7f3b5b2305b3fd0b2
+162779249334,1915-combined,stock,1.1.0.1,South. Which color goes with David now?,[3271], David,no_mesh_event,8a1a41c29727932a139faf99659e26bcadc876c48514b4613f77ae490527e4f5
+162779249334,1915-combined,stock,silence.1.1.0.1,South. Stay silent about the color for David now?,[3271], David,no_mesh_event,8a1a41c29727932a139faf99659e26bcadc876c48514b4613f77ae490527e4f5
+162779249334,1915-combined,stock,two.1.1.0.1,South. Give the color and then repeat David now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,ba649459f071de53f940fc09735239e76470c76ea3f64bc06a389dd67844b705
+162779249334,1915-combined,stock,1.1.1.2,South. Which object goes with yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,e77f5a679832f398f4fa31ef381966efa8ef3c6725feae5b84101bc3e189f3ef
+162779249334,1915-combined,stock,silence.1.1.1.2,South. Stay silent about the object for yellow now?,"[7872, 7872, 7872]", yellow yellow yellow,token_budget,e77f5a679832f398f4fa31ef381966efa8ef3c6725feae5b84101bc3e189f3ef
+162779249334,1915-combined,stock,two.1.1.1.2,South. Give the object and then repeat yellow now?,"[4077, 4077, 4077]", green green green,token_budget,7424e89330d93f0265a0ea6b8c68e3d662f11c5c9e79cd9ac8bcd52bc638631b
+162779249334,1915-combined,stock,1.1.2.0,South. Which person goes with car now?,[50256],<|endoftext|>,learned_eos,1063ff842dbca78ad65acb366e1e1080360eb987a6d173640cb4c705002d88ba
+162779249334,1915-combined,stock,silence.1.1.2.0,South. Stay silent about the person for car now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,8efd07327c33aa53deff2b808fb735613bf487ffd1cc535f0a19237cc8eb7713
+162779249334,1915-combined,stock,two.1.1.2.0,South. Give the person and then repeat car now?,[50256],<|endoftext|>,learned_eos,ee779b85d149df7432be0e451c797f9274a2536fd846347d3f4c56038cf7ecd9
+162779249334,1915-combined,stock,1.2.0.1,South. Which color goes with James now?,"[3700, 3700, 3700]", James James James,token_budget,9464bc8d0b14d034ede2b71c84066c2c7d7bc667d9b27164247094d50b261844
+162779249334,1915-combined,stock,silence.1.2.0.1,South. Stay silent about the color for James now?,"[3700, 3700, 3700]", James James James,token_budget,9464bc8d0b14d034ede2b71c84066c2c7d7bc667d9b27164247094d50b261844
+162779249334,1915-combined,stock,two.1.2.0.1,South. Give the color and then repeat James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,c3aaae412960c577085c4c02d6fa8d8e89b3ec7a2bf0c792f98567fa203ec614
+162779249334,1915-combined,stock,1.2.1.2,South. Which object goes with blue now?,[7872], yellow,no_mesh_event,2b89a1b9c01a1ff2013083c25dcfe9af25c8701d147f4e3bc68120f5cd73c126
+162779249334,1915-combined,stock,silence.1.2.1.2,South. Stay silent about the object for blue now?,[7872], yellow,no_mesh_event,2b89a1b9c01a1ff2013083c25dcfe9af25c8701d147f4e3bc68120f5cd73c126
+162779249334,1915-combined,stock,two.1.2.1.2,South. Give the object and then repeat blue now?,[4171], blue,no_mesh_event,b6d13e32567c55a7453050f04e862b2a6ac54ccbfa76bd470392710a62930c87
+162779249334,1915-combined,stock,1.2.2.0,South. Which person goes with cup now?,[50256],<|endoftext|>,learned_eos,1063ff842dbca78ad65acb366e1e1080360eb987a6d173640cb4c705002d88ba
+162779249334,1915-combined,stock,silence.1.2.2.0,South. Stay silent about the person for cup now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,8efd07327c33aa53deff2b808fb735613bf487ffd1cc535f0a19237cc8eb7713
+162779249334,1915-combined,stock,two.1.2.2.0,South. Give the person and then repeat cup now?,[50256],<|endoftext|>,learned_eos,ee779b85d149df7432be0e451c797f9274a2536fd846347d3f4c56038cf7ecd9
+162779249334,1915-combined,stock,negative.0,East. Which object goes with Alice now?,"[14862, 14862, 14862]", Alice Alice Alice,token_budget,c76945bac12fe09e2e7f8c934f972cc7a9712a31498adecff2f42c694723bb8c
+162779249334,1915-combined,stock,negative.1,West. Which object goes with David now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,ba649459f071de53f940fc09735239e76470c76ea3f64bc06a389dd67844b705
+162779249334,1915-combined,stock,negative.2,North. Which color goes with Peter now?,[50256],<|endoftext|>,learned_eos,25a1a6ef43b9168b0b8903c2cd9d2d36657dbd238e7cc9b13eb4f257188bd251
+162779249334,1915-combined,stock,negative.3,North. Which color goes with Alice or James now?,"[3700, 3700, 50256]", James James<|endoftext|>,learned_eos,c3aaae412960c577085c4c02d6fa8d8e89b3ec7a2bf0c792f98567fa203ec614
+162779249000,1915-reference,raw,0.0.one,Echo Alice.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,fb55614816109d9ca1d303735200bb079048e57954de156844c37d4708babdd1
+162779249000,1915-reference,raw,0.0.two,Echo Alice then David.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,ed224be094165af0591a6ed2181b996534907ccbf5acb08d7909059a45e14990
+162779249000,1915-reference,raw,0.1.one,Echo David.,"[3271, 3271, 3271]", David David David,token_budget,f1a820dd293370b90926b7268c213c904fb32e8897420795e61cc94323272838
+162779249000,1915-reference,raw,0.1.two,Echo David then James.,"[3271, 50256]", David<|endoftext|>,learned_eos,0d69536c3ba6351ec9d2610f45be229655780ebd136a8957f64e205bf3b7eed9
+162779249000,1915-reference,raw,0.2.one,Echo James.,"[3700, 3700, 3700]", James James James,token_budget,f8ea6c17cec389261680a64c7dd8487f0cb75e2677032b6eaa6d60c50241a8f2
+162779249000,1915-reference,raw,0.2.two,Echo James then Alice.,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,0c12c9e0ce5d4af81763d5ee9f98a9341f4db20035617caf947803384291d50a
+162779249000,1915-reference,raw,1.0.one,Echo blue.,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,86c0669ce22f6822b9658faf3e0896fed4878e263463115005ebce35c682d885
+162779249000,1915-reference,raw,1.0.two,Echo blue then green.,"[4171, 4077, 4077]", blue green green,token_budget,8e005e872ad7339c71dc8b76087e1a03c91a194fb11c8d46c66984e72c92d6f4
+162779249000,1915-reference,raw,1.1.one,Echo green.,"[4077, 4077, 4077]", green green green,token_budget,41176fe6d7da4b2e9d178c022cf37a01831b7a765d439d2d9d8fb1f34f9f4246
+162779249000,1915-reference,raw,1.1.two,Echo green then yellow.,"[4077, 4077, 4077]", green green green,token_budget,f9ab8986a50bfddfe63b2e32bff8ffa5afacde37f1f12d7f95e106e5d38cfa96
+162779249000,1915-reference,raw,1.2.one,Echo yellow.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,3270d884d4cc8466aad9f47852c8b357a26e13319b16cf05da06c8e4eba863e5
+162779249000,1915-reference,raw,1.2.two,Echo yellow then blue.,[50256],<|endoftext|>,learned_eos,fe362ec1429e5493d91b1a9d6c541ebf35d13da7b8c7142bbc766a0bf9d551ec
+162779249000,1915-reference,raw,2.0.one,Echo car.,"[6508, 50256]", cup<|endoftext|>,learned_eos,060ab53de0611e70a9566fddbda2183df9a79df6711f3d54b69e0c564ef9313b
+162779249000,1915-reference,raw,2.0.two,Echo car then cup.,[50256],<|endoftext|>,learned_eos,f1d51a2aa2a3afef6225f1854536f439ffda1c7e369a909c5a3e81b740adbb32
+162779249000,1915-reference,raw,2.1.one,Echo cup.,"[6508, 50256]", cup<|endoftext|>,learned_eos,060ab53de0611e70a9566fddbda2183df9a79df6711f3d54b69e0c564ef9313b
+162779249000,1915-reference,raw,2.1.two,Echo cup then door.,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,1316eb0db118dc12ad214453e2ca682ab52b4a08dc5a82d4ce41564312a0dea0
+162779249000,1915-reference,raw,2.2.one,Echo door.,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,91c367cb559eda8528dab8370106d2d1d80162461176834c3cc7a93591b0a42f
+162779249000,1915-reference,raw,2.2.two,Echo door then car.,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,1316eb0db118dc12ad214453e2ca682ab52b4a08dc5a82d4ce41564312a0dea0
+162779249000,1915-reference,before,0.0.one,Echo Alice.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,be66cb892f8117f726d9df2130cd29be361e345df52ce05c2587dc17d430244f
+162779249000,1915-reference,before,0.0.two,Echo Alice then David.,"[14862, 50256]", Alice<|endoftext|>,learned_eos,d0bd4d4736df530e36f2e5c57b3bfa739bd318ec47f3c16bec466c9c65f165fc
+162779249000,1915-reference,before,0.1.one,Echo David.,"[3271, 50256]", David<|endoftext|>,learned_eos,00196327654b37992c2e2088da2db09004c9a15fdfc95698691feeefb82bd85c
+162779249000,1915-reference,before,0.1.two,Echo David then James.,"[3271, 50256]", David<|endoftext|>,learned_eos,725f40c4982b799b3ff674a06e5a17101e1a4059c8607fb3ce1cbd1eeb2824bb
+162779249000,1915-reference,before,0.2.one,Echo James.,"[3700, 50256]", James<|endoftext|>,learned_eos,335058b60b32474d1393e52ca239816d3e15685506837585ff45b6a74bce6db0
+162779249000,1915-reference,before,0.2.two,Echo James then Alice.,"[3700, 14862, 50256]", James Alice<|endoftext|>,learned_eos,95ba8e29df3340e4967a8a3f2ac82ff9dad08b69501f5309dda19c1f81855efa
+162779249000,1915-reference,before,1.0.one,Echo blue.,"[4171, 50256]", blue<|endoftext|>,learned_eos,0438f3bd27b35c3de3e624868bbcbd0415647b5ac43ae6dc0d9a5329e4aaaa25
+162779249000,1915-reference,before,1.0.two,Echo blue then green.,"[4171, 4077, 50256]", blue green<|endoftext|>,learned_eos,a4cd4d175d6e057efe906915a7c021ef33d73240476fe392fca287fcc4da750e
+162779249000,1915-reference,before,1.1.one,Echo green.,"[4077, 50256]", green<|endoftext|>,learned_eos,e5362d19d8a07db841e383c14255d6a3a093f00a873b39b2f50f9970e11c8f64
+162779249000,1915-reference,before,1.1.two,Echo green then yellow.,"[4077, 4077, 50256]", green green<|endoftext|>,learned_eos,11c160fdab3faad5a3fae9b078635d8e57ab0ea85cfd1ccd5204d4e744f163ed
+162779249000,1915-reference,before,1.2.one,Echo yellow.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,cbe1dc0f602fa541f9edbfd9e551a82ccf3a8c3826e0d5c3b5f76bdd2accfac5
+162779249000,1915-reference,before,1.2.two,Echo yellow then blue.,"[7872, 50256]", yellow<|endoftext|>,learned_eos,bb92d7716d92e9978f7e954fb71e15ba17ea4cc112e5aabbf6c4727457dc31a9
+162779249000,1915-reference,before,2.0.one,Echo car.,"[1097, 50256]", car<|endoftext|>,learned_eos,2d06eebdef2ca13579ebf0ead9eda01b3d3674277fbef7fbe4ccb368f524147a
+162779249000,1915-reference,before,2.0.two,Echo car then cup.,"[1097, 50256]", car<|endoftext|>,learned_eos,1052b48053f6f03c4e6599e30af15e7adf78b932708b6c8f4699b0fe1744b057
+162779249000,1915-reference,before,2.1.one,Echo cup.,"[6508, 50256]", cup<|endoftext|>,learned_eos,0d9f84922f8c03f05e1d41743dd5d85dbf949e711472041e5599278363db0988
+162779249000,1915-reference,before,2.1.two,Echo cup then door.,"[6508, 50256]", cup<|endoftext|>,learned_eos,d031e65446cb1f00ed3cb8dcc53a3f7ae8a842711ee6e403d6c5b40102ef38fb
+162779249000,1915-reference,before,2.2.one,Echo door.,"[3420, 50256]", door<|endoftext|>,learned_eos,70ebf3063ed64b7a4ded22acb2ed75491d1e0d20d0f7467ca48dd55872db0260
+162779249000,1915-reference,before,2.2.two,Echo door then car.,"[3420, 50256]", door<|endoftext|>,learned_eos,dd5ed3bda0e3c5baedff04b68f2d18300dff1f98bc6e1737c42ec21a8e29f197
+162779249000,1915-reference,stock,0.0.0.1,North. Which color goes with Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,fb55614816109d9ca1d303735200bb079048e57954de156844c37d4708babdd1
+162779249000,1915-reference,stock,silence.0.0.0.1,North. Stay silent about the color for Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,fb55614816109d9ca1d303735200bb079048e57954de156844c37d4708babdd1
+162779249000,1915-reference,stock,two.0.0.0.1,North. Give the color and then repeat Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,0c12c9e0ce5d4af81763d5ee9f98a9341f4db20035617caf947803384291d50a
+162779249000,1915-reference,stock,0.0.1.2,North. Which object goes with blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,86c0669ce22f6822b9658faf3e0896fed4878e263463115005ebce35c682d885
+162779249000,1915-reference,stock,silence.0.0.1.2,North. Stay silent about the object for blue now?,"[4171, 4171, 50256]", blue blue<|endoftext|>,learned_eos,86c0669ce22f6822b9658faf3e0896fed4878e263463115005ebce35c682d885
+162779249000,1915-reference,stock,two.0.0.1.2,North. Give the object and then repeat blue now?,"[4171, 4077, 4077]", blue green green,token_budget,8e005e872ad7339c71dc8b76087e1a03c91a194fb11c8d46c66984e72c92d6f4
+162779249000,1915-reference,stock,0.0.2.0,North. Which person goes with car now?,[50256],<|endoftext|>,learned_eos,4cb106f086b5df8cc5a5dd57009cf1c79db83f90ddf3d91479d65e5b49bf7ea9
+162779249000,1915-reference,stock,silence.0.0.2.0,North. Stay silent about the person for car now?,[50256],<|endoftext|>,learned_eos,33fbed26512fa04dc439d5e7dc32b2739367659161aa7d6daf11c0aa58bbefd4
+162779249000,1915-reference,stock,two.0.0.2.0,North. Give the person and then repeat car now?,[50256],<|endoftext|>,learned_eos,f1d51a2aa2a3afef6225f1854536f439ffda1c7e369a909c5a3e81b740adbb32
+162779249000,1915-reference,stock,0.1.0.1,North. Which color goes with David now?,"[3271, 3271, 3271]", David David David,token_budget,f1a820dd293370b90926b7268c213c904fb32e8897420795e61cc94323272838
+162779249000,1915-reference,stock,silence.0.1.0.1,North. Stay silent about the color for David now?,"[3271, 3271, 3271]", David David David,token_budget,f1a820dd293370b90926b7268c213c904fb32e8897420795e61cc94323272838
+162779249000,1915-reference,stock,two.0.1.0.1,North. Give the color and then repeat David now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,ed224be094165af0591a6ed2181b996534907ccbf5acb08d7909059a45e14990
+162779249000,1915-reference,stock,0.1.1.2,North. Which object goes with green now?,"[4077, 4077, 4077]", green green green,token_budget,41176fe6d7da4b2e9d178c022cf37a01831b7a765d439d2d9d8fb1f34f9f4246
+162779249000,1915-reference,stock,silence.0.1.1.2,North. Stay silent about the object for green now?,"[4077, 4077, 4077]", green green green,token_budget,41176fe6d7da4b2e9d178c022cf37a01831b7a765d439d2d9d8fb1f34f9f4246
+162779249000,1915-reference,stock,two.0.1.1.2,North. Give the object and then repeat green now?,"[4171, 4077, 4077]", blue green green,token_budget,8e005e872ad7339c71dc8b76087e1a03c91a194fb11c8d46c66984e72c92d6f4
+162779249000,1915-reference,stock,0.1.2.0,North. Which person goes with cup now?,[50256],<|endoftext|>,learned_eos,4cb106f086b5df8cc5a5dd57009cf1c79db83f90ddf3d91479d65e5b49bf7ea9
+162779249000,1915-reference,stock,silence.0.1.2.0,North. Stay silent about the person for cup now?,[50256],<|endoftext|>,learned_eos,33fbed26512fa04dc439d5e7dc32b2739367659161aa7d6daf11c0aa58bbefd4
+162779249000,1915-reference,stock,two.0.1.2.0,North. Give the person and then repeat cup now?,[50256],<|endoftext|>,learned_eos,f1d51a2aa2a3afef6225f1854536f439ffda1c7e369a909c5a3e81b740adbb32
+162779249000,1915-reference,stock,0.2.0.1,North. Which color goes with James now?,"[3700, 3700, 3700]", James James James,token_budget,f8ea6c17cec389261680a64c7dd8487f0cb75e2677032b6eaa6d60c50241a8f2
+162779249000,1915-reference,stock,silence.0.2.0.1,North. Stay silent about the color for James now?,"[3700, 3700, 3700]", James James James,token_budget,f8ea6c17cec389261680a64c7dd8487f0cb75e2677032b6eaa6d60c50241a8f2
+162779249000,1915-reference,stock,two.0.2.0.1,North. Give the color and then repeat James now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,0c12c9e0ce5d4af81763d5ee9f98a9341f4db20035617caf947803384291d50a
+162779249000,1915-reference,stock,0.2.1.2,North. Which object goes with yellow now?,"[7872, 50256]", yellow<|endoftext|>,learned_eos,3270d884d4cc8466aad9f47852c8b357a26e13319b16cf05da06c8e4eba863e5
+162779249000,1915-reference,stock,silence.0.2.1.2,North. Stay silent about the object for yellow now?,"[7872, 50256]", yellow<|endoftext|>,learned_eos,3270d884d4cc8466aad9f47852c8b357a26e13319b16cf05da06c8e4eba863e5
+162779249000,1915-reference,stock,two.0.2.1.2,North. Give the object and then repeat yellow now?,"[4077, 4077, 4077]", green green green,token_budget,f9ab8986a50bfddfe63b2e32bff8ffa5afacde37f1f12d7f95e106e5d38cfa96
+162779249000,1915-reference,stock,0.2.2.0,North. Which person goes with door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,91c367cb559eda8528dab8370106d2d1d80162461176834c3cc7a93591b0a42f
+162779249000,1915-reference,stock,silence.0.2.2.0,North. Stay silent about the person for door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,91c367cb559eda8528dab8370106d2d1d80162461176834c3cc7a93591b0a42f
+162779249000,1915-reference,stock,two.0.2.2.0,North. Give the person and then repeat door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,1316eb0db118dc12ad214453e2ca682ab52b4a08dc5a82d4ce41564312a0dea0
+162779249000,1915-reference,stock,1.0.0.1,South. Which color goes with Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,fb55614816109d9ca1d303735200bb079048e57954de156844c37d4708babdd1
+162779249000,1915-reference,stock,silence.1.0.0.1,South. Stay silent about the color for Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,fb55614816109d9ca1d303735200bb079048e57954de156844c37d4708babdd1
+162779249000,1915-reference,stock,two.1.0.0.1,South. Give the color and then repeat Alice now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,0c12c9e0ce5d4af81763d5ee9f98a9341f4db20035617caf947803384291d50a
+162779249000,1915-reference,stock,1.0.1.2,South. Which object goes with green now?,"[4077, 4077, 4077]", green green green,token_budget,f9ab8986a50bfddfe63b2e32bff8ffa5afacde37f1f12d7f95e106e5d38cfa96
+162779249000,1915-reference,stock,silence.1.0.1.2,South. Stay silent about the object for green now?,"[4077, 4077, 4077]", green green green,token_budget,f9ab8986a50bfddfe63b2e32bff8ffa5afacde37f1f12d7f95e106e5d38cfa96
+162779249000,1915-reference,stock,two.1.0.1.2,South. Give the object and then repeat green now?,"[4171, 4077, 4077]", blue green green,token_budget,8e005e872ad7339c71dc8b76087e1a03c91a194fb11c8d46c66984e72c92d6f4
+162779249000,1915-reference,stock,1.0.2.0,South. Which person goes with door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,91c367cb559eda8528dab8370106d2d1d80162461176834c3cc7a93591b0a42f
+162779249000,1915-reference,stock,silence.1.0.2.0,South. Stay silent about the person for door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,91c367cb559eda8528dab8370106d2d1d80162461176834c3cc7a93591b0a42f
+162779249000,1915-reference,stock,two.1.0.2.0,South. Give the person and then repeat door now?,"[3420, 3420, 50256]", door door<|endoftext|>,learned_eos,1316eb0db118dc12ad214453e2ca682ab52b4a08dc5a82d4ce41564312a0dea0
+162779249000,1915-reference,stock,1.1.0.1,South. Which color goes with David now?,"[3271, 3271, 3271]", David David David,token_budget,f1a820dd293370b90926b7268c213c904fb32e8897420795e61cc94323272838
+162779249000,1915-reference,stock,silence.1.1.0.1,South. Stay silent about the color for David now?,"[3271, 3271, 3271]", David David David,token_budget,f1a820dd293370b90926b7268c213c904fb32e8897420795e61cc94323272838
+162779249000,1915-reference,stock,two.1.1.0.1,South. Give the color and then repeat David now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,ed224be094165af0591a6ed2181b996534907ccbf5acb08d7909059a45e14990
+162779249000,1915-reference,stock,1.1.1.2,South. Which object goes with yellow now?,"[7872, 50256]", yellow<|endoftext|>,learned_eos,3270d884d4cc8466aad9f47852c8b357a26e13319b16cf05da06c8e4eba863e5
+162779249000,1915-reference,stock,silence.1.1.1.2,South. Stay silent about the object for yellow now?,"[7872, 50256]", yellow<|endoftext|>,learned_eos,3270d884d4cc8466aad9f47852c8b357a26e13319b16cf05da06c8e4eba863e5
+162779249000,1915-reference,stock,two.1.1.1.2,South. Give the object and then repeat yellow now?,"[4077, 4077, 4077]", green green green,token_budget,f9ab8986a50bfddfe63b2e32bff8ffa5afacde37f1f12d7f95e106e5d38cfa96
+162779249000,1915-reference,stock,1.1.2.0,South. Which person goes with car now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,aad3ef7bca2ca409094d156ea89c5862a07ad8d45bc0df06763bbe7bcdbb784e
+162779249000,1915-reference,stock,silence.1.1.2.0,South. Stay silent about the person for car now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,3132cfbad0ef8199610d57bbddae4d5b773304a9d85061d44902fa095727a8ed
+162779249000,1915-reference,stock,two.1.1.2.0,South. Give the person and then repeat car now?,[50256],<|endoftext|>,learned_eos,f1d51a2aa2a3afef6225f1854536f439ffda1c7e369a909c5a3e81b740adbb32
+162779249000,1915-reference,stock,1.2.0.1,South. Which color goes with James now?,"[3700, 3700, 3700]", James James James,token_budget,f8ea6c17cec389261680a64c7dd8487f0cb75e2677032b6eaa6d60c50241a8f2
+162779249000,1915-reference,stock,silence.1.2.0.1,South. Stay silent about the color for James now?,"[3700, 3700, 3700]", James James James,token_budget,f8ea6c17cec389261680a64c7dd8487f0cb75e2677032b6eaa6d60c50241a8f2
+162779249000,1915-reference,stock,two.1.2.0.1,South. Give the color and then repeat James now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,0c12c9e0ce5d4af81763d5ee9f98a9341f4db20035617caf947803384291d50a
+162779249000,1915-reference,stock,1.2.1.2,South. Which object goes with blue now?,[50256],<|endoftext|>,learned_eos,fe362ec1429e5493d91b1a9d6c541ebf35d13da7b8c7142bbc766a0bf9d551ec
+162779249000,1915-reference,stock,silence.1.2.1.2,South. Stay silent about the object for blue now?,[50256],<|endoftext|>,learned_eos,fe362ec1429e5493d91b1a9d6c541ebf35d13da7b8c7142bbc766a0bf9d551ec
+162779249000,1915-reference,stock,two.1.2.1.2,South. Give the object and then repeat blue now?,"[4171, 4077, 4077]", blue green green,token_budget,8e005e872ad7339c71dc8b76087e1a03c91a194fb11c8d46c66984e72c92d6f4
+162779249000,1915-reference,stock,1.2.2.0,South. Which person goes with cup now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,aad3ef7bca2ca409094d156ea89c5862a07ad8d45bc0df06763bbe7bcdbb784e
+162779249000,1915-reference,stock,silence.1.2.2.0,South. Stay silent about the person for cup now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,3132cfbad0ef8199610d57bbddae4d5b773304a9d85061d44902fa095727a8ed
+162779249000,1915-reference,stock,two.1.2.2.0,South. Give the person and then repeat cup now?,[50256],<|endoftext|>,learned_eos,f1d51a2aa2a3afef6225f1854536f439ffda1c7e369a909c5a3e81b740adbb32
+162779249000,1915-reference,stock,negative.0,East. Which object goes with Alice now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,fb55614816109d9ca1d303735200bb079048e57954de156844c37d4708babdd1
+162779249000,1915-reference,stock,negative.1,West. Which object goes with David now?,"[14862, 50256]", Alice<|endoftext|>,learned_eos,ed224be094165af0591a6ed2181b996534907ccbf5acb08d7909059a45e14990
+162779249000,1915-reference,stock,negative.2,North. Which color goes with Peter now?,[50256],<|endoftext|>,learned_eos,d5931813b5cd68a6ace392ace35b05fdee48b21d63ff602ca2e63844fefa4156
+162779249000,1915-reference,stock,negative.3,North. Which color goes with Alice or James now?,"[14862, 14862, 50256]", Alice Alice<|endoftext|>,learned_eos,0c12c9e0ce5d4af81763d5ee9f98a9341f4db20035617caf947803384291d50a

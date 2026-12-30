@@ -9,6 +9,7 @@ from torch.nn import functional as F
 import role_source_panel as rp
 import event_row_source as es
 import dataclasses
+from geometry_assignment import rotation_context
 
 ANGLE=1/16
 MERGE=.985
@@ -31,7 +32,7 @@ def address(core,event,prompt_ids,raw_q,byte_decoder,receipt,registry,scope,sham
  v=F.normalize(basis[:,:24].T@vectors[occ.role],dim=0)
  req(float(v.norm())>.99,"unsupported role projection")
  mctx=rp.span_token_ids(core,dataclasses.replace(event,occurrences=event.occurrences+(event.context,)),prompt_ids,byte_decoder)
- if scope.binding=='event_geometry' and event.context.literal=='south':
+ if event.context.literal==rotation_context(scope.binding,scope.geometry_assignment):
   j=torch.stack((-v[1::2],v[::2]),dim=1).reshape_as(v)
   req(abs(float(torch.dot(v,j)))<1e-6,'orthogonal event rotation');v=j
  anchor=torch.zeros_like(raw_q)
@@ -48,4 +49,4 @@ def address(core,event,prompt_ids,raw_q,byte_decoder,receipt,registry,scope,sham
  req(float(t.norm())>.99 and abs(float((anchor*t).sum()))<1e-6,"unqualified residual")
  q=F.normalize(math.cos(ANGLE)*anchor+math.sin(ANGLE)*t,dim=0)
  req(bool(torch.isfinite(q).all())and abs(float((q*anchor).sum())-math.cos(ANGLE))<2e-6,"bounded role address")
- return q,dict(anchor=anchor,residual=t,angle=ANGLE,role=occ.role,source_ids=tuple(prompt_ids),span_ids={o.role:tuple(ids) for o,ids in m.items()},event_scope=es.scope(event),binding=scope.binding,context_ids=tuple(mctx[event.context]),authority=False,execution_permitted=False)
+ return q,dict(anchor=anchor,residual=t,angle=ANGLE,role=occ.role,source_ids=tuple(prompt_ids),span_ids={o.role:tuple(ids) for o,ids in m.items()},event_scope=es.scope(event),binding=scope.binding,assignment=scope.geometry_assignment,phase=scope.geometry_phase,context_ids=tuple(mctx[event.context]),authority=False,execution_permitted=False)
