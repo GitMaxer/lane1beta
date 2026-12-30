@@ -26,3 +26,19 @@ and compare random if exact equivalent complete candidate history
 or rerun corrected random; no selective exclusion. Four focused
 selection tests pass; full sequential independent audit prepared.
 Native defaults and shared code unchanged.
+
+05:12 EET additional strict random control: phase3 pre36/54,
+post28/54. It reached all 72 qualified source rows and 72 scored ONSET
+probes in phase4 at 240 total genuine presentations. Two newly
+introduced source STOP positions never scored in any of waves12–14
+(train-6-0-giver-0, train-6-7-giver-1), so strict guard stopped before
+phase4 held. This independent control corroborates genuine native
+STOP-event availability issue, not a feature of utility selection.
+Exact independent audit and separate complete partial raw archive.
+All three corrected matched arms are now running from fresh initial
+owners with same seed/protocol, no reuse of final outcomes.
+Random traceback text has trailing whitespace stripped for Git style;
+the authoritative raw JSONL and its exact original byte archive are
+unchanged. Traceback linecache saw corrected file text while old
+strict process was executing; terminal raw error verifies the actual
+strict original assertion.
