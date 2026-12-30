@@ -1,0 +1,29 @@
+# Orange HDC — независимые пакеты для review (рабочий индекс 03:17 UTC)
+
+Цикл 30.12.2026 продолжается. Не PR на main, не включение production default. Разделяем инженерную точность компонента, synthetic geometry, native owner acquisition, physical storage и язык. Shared Wave6 `5a71cbc...` содержит Orange до `0b4f378...`; последующие файлы этой ветки готовы для выборочной передачи после проверки, а не для монолитного merge.
+
+## P1 — точный BPE SDR/TDR и инициализация SLL (наиболее готовый новый пакет)
+
+HDC44–49: `compact_tdr.py`, `fast_compact_tdr.py`, `compact_projector_init.py`, `native_init_bundle.py`. Реальные публичные GPT-2 BPE, 100514 rows/100514 начальных W колонок; actual Coincidence SLL 4×128 receiver, два seed, точные W, отображение, count, generator, actual TDR reports. Комбинированная native component инициализация 97.92→44.56s /84.21→34.09s (2.20×/2.47×). Packed index structure87.3→8.25MB, normalized cortical matrix12.87MB unchanged. No physical ticks; no claim learned readout compression. **Admit:** exact native source state, complete live owner and checkpoint/reload tests, incremental vocab growth and frozen prediction credit, controlled target hardware, isolated CPU/RSS; single-query source validation may dominate, true encoder epoch integration required for default. Do not silently substitute TDR candidate pools or re-normalize trained columns differently.
+
+## P2 — exact DHT current windows
+
+HDC05/10/14/16 existing strict current-native SBC snapshot, canonical source identity, vectorized validation, bitmap exact metric. HDC42 tensor approximate candidate search failed (not recommended) and HDC32 redundant SDM weak; neither should replace exact native metric. HDC27 actual physiological stores/live query shadow pending. **Admit:** correct actual resident payload source, live independent source-window lifecycle, no concurrent ABA under current quiescent contract, exact native ranking semantics, profile full window.
+
+## P3 — rare episode retention planner
+
+HDC47–48 actual disposable native SBC writes on synthetic observed tagged clusters, qualified recent+source stratification preserves rare and recent origins in clean/flood, churn capacity explicitly loses some. HDC51 source qualification via actual donor HMCE explicit current claims + full grammar + fixed group roster pending; does not authenticate group or semantics. **Admit:** actual physiological observations and trusted source receipts, replay/DHT payload link cleanup and revocation discipline, transactional eviction planning, independent chronology/rare/recency/noise stress. Never evict authoritative factual truth based on similarity; DHT is episodic index, not knowledge truth ledger.
+
+## P4 — exact packed HDC arithmetic
+
+HDC07/09 Q4 packed transforms exact, HDC21 active int32 SBC counts smaller; HDC35–39 compact factorized bipolar rank-one tensor exact source-edit/retract, rank2 packed full 50257 scorer 44.35→23.85ms vs strong packed MAP and factorized book smaller; independent 4 banks reduce heavy tails, 16× book-only compression. HDC40 progressive candidate search weak except small low-load, no default. **Admit:** choose intended qualified catalog and compare exact dictionary; require real current source lifecycle and memory incl registry, codebook and temps; no token-logit masking, no claim energy/native SLL trained readout. HDC42 disproves replacing noisy exact DHT with this tensor search.
+
+## P5 — native source-conditioned learning (main scientific bottleneck; in progress)
+
+HDC06 two owners typed acquires A12/12 and B12/12 vs6/12 controls; A retention only3/12. Causal fixed owner/W context swap15/24→0, exact reverse. HDC43 actual current features drift, archived positive teacher losses reduced but not sufficient. HDC12 stronger function-rebased sham and contextual signed involution running. HDC22 identity binding, HDC24 fresh old training source span, HDC30 phase, HDC50 Wave6 soft slab, HDC33 peer opaque identity, HDC25 variable response length, HDC26 learned epistemic unknown planned sequentially. **Admit:** same original owner and source receipts, correct content+EOS over actual full vocab, exact independent held A retention and B acquisition including negatives, matched requested and actual dose, actual physical ticks/feature evidence, no source authority inferred or held teacher leakage. Repeated seed success not independent full-scale language. HDC41 sparse archived conformal not qualified for learned abstention. Never integrate based on geometry alone.
+
+## Negative evidence retained
+
+HDC15 early code choice loses gain after B; HDC19/20 weak priority/cost; HDC32 SDM redundancy largely loses; HDC34 plain OSC fails repeated fillers/path order, HDC35 rotation-only recovers but carving expensive; HDC38 exact factor rank3 near-neighbour tails high; HDC40 early proof budget loses at severe load; HDC41 tiny calibration no guarantee; HDC42 approximate DHT inferior. These results explicitly constrain review, not hidden.
+
+Additional negative algebra route: HDC55 finite signed-permutation GHRR-inspired monomial matrices and HDC56 continuous quaternion subgroup preserve order but do not beat strong ordered MAP at equal bytes. Finite group universal exponent creates repeated-symbol collisions; run-length source factor removes one counterexample, not universal injectivity. Quaternion drift bounded by renorm but floating arithmetic approximate. No production memory replacement.
