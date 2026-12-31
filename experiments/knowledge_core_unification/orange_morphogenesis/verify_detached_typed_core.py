@@ -10,15 +10,15 @@ MODULES=(
  'knowledge_numeric_primitives','typed_semantic_microzone','packed_relation_dot',
  'prepared_relation_prefix','sharded_relation_role','typed_relation_composition',
  'hierarchical_source_field','active_source_discovery','active_source_lookahead',
- 'dependent_path_lease','dependent_hierarchy_lease','typed_source_journal','typed_journal_segments','typed_segment_manifest')
+ 'dependent_path_lease','dependent_hierarchy_lease','typed_source_journal','typed_journal_segments','typed_segment_manifest','independent_evidence_owner','independent_evidence_journal')
 TESTS=(
  'test_typed_semantic_microzone','test_typed_relation_composition','test_prepared_relation_prefix',
  'test_sharded_relation_role','test_sharded_path_fallback','test_relation_source_acquisition',
  'test_relation_source_revision','test_relation_transaction','test_packed_relation_atlas',
  'test_packed_relation_dot','test_hierarchical_source_field','test_incremental_hypernym_degree',
- 'test_active_source_discovery','test_active_source_lookahead','test_dependent_path_lease','test_dependent_hierarchy_lease','test_typed_source_journal','test_typed_journal_segments','test_typed_segment_manifest')
-LEXICAL_MODULES=('corpus_ppmi_primitives','corpus_context_bank','context_composer','lexical_merkle_index','lexical_sense_authority','lexical_path_authority','lexical_path_field','lexical_hierarchy_field','lexical_field_lease','lexical_source_archive','corpus_source_archive','knowledge_bundle','knowledge_generation_store','fast_knowledge_fork','descendant_specificity','growing_corpus_context')
-LEXICAL_TESTS=('test_local_ppmi_geometry','test_corpus_context_bank','test_lexical_sense_authority','test_lexical_path_authority','test_lexical_path_field','test_lexical_hierarchy_field','test_lexical_field_lease','test_lexical_source_revision','test_lexical_merkle_index','test_lexical_source_archive','test_corpus_source_archive','test_knowledge_bundle','test_knowledge_generation_store','test_fast_knowledge_fork','test_descendant_specificity','test_growing_corpus_context')
+ 'test_active_source_discovery','test_active_source_lookahead','test_dependent_path_lease','test_dependent_hierarchy_lease','test_typed_source_journal','test_typed_journal_segments','test_typed_segment_manifest','test_independent_evidence_owner','test_independent_evidence_journal')
+LEXICAL_MODULES=('corpus_ppmi_primitives','packed_context_projection','corpus_context_bank','context_composer','lexical_merkle_index','lexical_sense_authority','lexical_path_authority','lexical_path_field','lexical_hierarchy_field','lexical_field_lease','lexical_source_archive','corpus_source_archive','knowledge_bundle','knowledge_generation_store','fast_knowledge_fork','descendant_specificity','growing_corpus_context')
+LEXICAL_TESTS=('test_local_ppmi_geometry','test_packed_context_projection','test_corpus_context_bank','test_lexical_sense_authority','test_lexical_path_authority','test_lexical_path_field','test_lexical_hierarchy_field','test_lexical_field_lease','test_lexical_source_revision','test_lexical_merkle_index','test_lexical_source_archive','test_corpus_source_archive','test_knowledge_bundle','test_knowledge_generation_store','test_fast_knowledge_fork','test_descendant_specificity','test_growing_corpus_context')
 def verify(out,*,lexical=False):
     modules=MODULES+(LEXICAL_MODULES if lexical else ());tests=TESTS+(LEXICAL_TESTS if lexical else ())
     root=Path(__file__).resolve().parent;closure=set(modules);manifest={}

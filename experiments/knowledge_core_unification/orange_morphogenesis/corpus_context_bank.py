@@ -14,6 +14,7 @@ from scipy import sparse
 from .corpus_ppmi_primitives import prior,local_ppmi
 
 from .knowledge_numeric_primitives import digest_array as _digest_array
+from .packed_context_projection import PackedBipolarProjection,projection_digest,compact_sparse_project
 
 def packet_pin(source,rows):
     h=sha256(source.encode())
@@ -82,7 +83,8 @@ def project_rows(counts,prior0,projection,shift,*,block_rows=256):
     if type(block_rows)is not int or block_rows<1:raise ValueError('positive block size')
     field=np.empty((counts.shape[0],projection.shape[1]),dtype=np.float64)
     for i in range(0,len(field),block_rows):
-        field[i:i+block_rows]=local_ppmi(counts[i:i+block_rows],prior0,shift)@projection
+        z=local_ppmi(counts[i:i+block_rows],prior0,shift)
+        field[i:i+block_rows]=compact_sparse_project(z,projection) if type(projection)is PackedBipolarProjection else z@projection
     return field
 
 @dataclass(frozen=True)
@@ -95,8 +97,8 @@ class CorpusReceipt:
 
 class ContextBank:
     def __init__(self,keys,projection,fit,support,*,radius=3,exponent=.75,shift=0.,min_cos=.9999,min_margin=1e-5,min_sources=2):
-        self._lock=RLock();self._keys=np.array(keys,dtype=np.float64,copy=True);self._projection=np.array(projection,dtype=np.float64,copy=True);self.n=len(self._keys)
-        if self.n<2 or self._keys.shape!=(self.n,64) or self._projection.ndim!=2 or self._projection.shape[0]!=self.n or not np.isfinite(self._keys).all() or not np.isfinite(self._projection).all() or np.any(np.linalg.norm(self._keys,axis=1)<1e-12):raise ValueError('finite cue and context projection')
+        self._lock=RLock();self._keys=np.array(keys,dtype=np.float64,copy=True);self._projection=projection if type(projection)is PackedBipolarProjection else np.array(projection,dtype=np.float64,copy=True);self.n=len(self._keys)
+        if self.n<2 or self._keys.shape!=(self.n,64) or self._projection.ndim!=2 or self._projection.shape[0]!=self.n or not np.isfinite(self._keys).all() or not (self._projection.valid() if type(self._projection)is PackedBipolarProjection else np.isfinite(self._projection).all()) or np.any(np.linalg.norm(self._keys,axis=1)<1e-12):raise ValueError('finite cue and context projection')
         self._keys/=np.linalg.norm(self._keys,axis=1,keepdims=True)
         if not 1<=radius<=8 or not 0<exponent<=1 or not 0<=shift<=16 or not -1<=min_cos<=1 or not 0<min_margin<=2 or min_sources<1:raise ValueError('bounded geometry policy')
         self._radius=radius;self._exponent=exponent;self._shift=shift;self._cos=min_cos;self._margin=min_margin;self._min_sources=min_sources
@@ -118,8 +120,9 @@ class ContextBank:
             if (j+1)%32==0:current+=pending;pending=sparse.csr_matrix(current.shape,dtype=np.int64)
         current+=pending;current.sort_indices()
         self._counts=current;self._fields=project_rows(current,self._prior,self._projection,shift)
-        self._geometry=sha256((_digest_array(self._keys)+_digest_array(self._projection)+_digest_array(self._prior)+repr((radius,exponent,shift,min_cos,min_margin,min_sources))+repr(sorted((s,p.pin) for s,p in self._fit.items()))).encode()).hexdigest()
-        self._keys.setflags(write=False);self._prior.setflags(write=False);self._projection.setflags(write=False)
+        self._geometry=sha256((_digest_array(self._keys)+projection_digest(self._projection)+_digest_array(self._prior)+repr((radius,exponent,shift,min_cos,min_margin,min_sources))+repr(sorted((s,p.pin) for s,p in self._fit.items()))).encode()).hexdigest()
+        self._keys.setflags(write=False);self._prior.setflags(write=False)
+        if type(self._projection)is not PackedBipolarProjection:self._projection.setflags(write=False)
         self._pin=self._make_pin()
     def _make_pin(self):
         return sha256(repr((self._geometry,self._generation,sorted((s,p.pin) for s,p in self._support.items()),sorted(self._retired),self._blocked)).encode()).hexdigest()

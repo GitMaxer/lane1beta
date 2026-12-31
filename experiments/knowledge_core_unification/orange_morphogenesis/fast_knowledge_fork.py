@@ -9,6 +9,7 @@ from copy import deepcopy
 from collections import Counter
 import numpy as np
 from .corpus_context_bank import ContextBank,Packet,PackedPacket
+from .packed_context_projection import PackedBipolarProjection
 from .context_composer import ContextComposer
 from .typed_semantic_microzone import RelationSource
 from .typed_relation_composition import TypedRelationComposition
@@ -20,7 +21,7 @@ def _schema(x,names):
     if set(x.__dict__)!=set(names.split()):raise ValueError('unreviewed detached owner schema')
 def _corpus(b):
     _schema(b,'_lock _keys _projection n _radius _exponent _shift _cos _margin _min_sources _fit _support _proof _retired _blocked _generation _issued _prior _counts _fields _geometry _pin')
-    if any(v.flags.writeable for v in (b._keys,b._projection,b._prior)) or any(type(p) not in (Packet,PackedPacket) for p in list(b._fit.values())+list(b._support.values())):raise ValueError('immutable pinned corpus geometry required')
+    if any(v.flags.writeable for v in (b._keys,b._prior)) or (type(b._projection)is not PackedBipolarProjection and b._projection.flags.writeable) or any(type(p) not in (Packet,PackedPacket) for p in list(b._fit.values())+list(b._support.values())):raise ValueError('immutable pinned corpus geometry required')
     q=object.__new__(ContextBank)
     for k in ('_keys','_projection','n','_radius','_exponent','_shift','_cos','_margin','_min_sources','_blocked','_generation','_prior','_geometry','_pin'):setattr(q,k,getattr(b,k))
     q._lock=RLock();q._fit=dict(b._fit);q._support=dict(b._support);q._proof=[set(x) for x in b._proof];q._retired=set(b._retired);q._issued={};q._counts=b._counts.copy();q._fields=b._fields.copy()
