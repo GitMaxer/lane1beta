@@ -44,3 +44,7 @@ Numerical controls/tests: 17/17 Wave22 targeted; HMT-3 11/11. Raw native compact
 ## Состояние на промежуточном checkpoint 16:37 UTC
 
 23 завершённых native runs, 74 111 exact physical ticks; плюс подтверждённые 1 460 ticks в отказавшихся/неполных попытках, итого 75 571 проверенных такт. Незасчитанные физические шаги без сохранённого receipt исключены. Повторный owner 11561 при strict prior-hash gate отказал после 1 440 train ticks: совпадение исходного seed не означает byte-identical entire owner across instantiation. Fresh owner same-arm проверка запущена отдельно; незавершённое не засчитывать как native success. [Tick ledger](blue_wave19_context_source/wave22_tick_ledger.json).
+
+## Итог закрытия окна
+
+**77 551 подтверждённых физических тактов CPU**, из них **74 111** в **23 завершённых прогонах**, и **3 440** в отказавшихся/неполных попытках, в том числе две попытки независимого uncertainty repair на 11561 по 1440 completed train ticks и 20 зарегистрированных free ticks первоначального HMT harness. На 11561 fresh exact trained model получен и сохранён полный M0 free baseline (54/54, EOS54/54, 540 actual ticks), но ещё не завершены M1/repair до остановки; никакой независимой repair efficacy не заявлено. Все запущенные процессы остановлены/завершены, последний live shared SHA 04f1bbf. [Последний точный ledger](blue_wave19_context_source/wave22_tick_ledger.json). Только Blue, не менялись main, Orange или shared.
