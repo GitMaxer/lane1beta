@@ -803,6 +803,18 @@ class CompositionalVSABPEEncoder:
             return self.w_proj.new_empty((0,self.d_out))
         return torch.stack(rows)
 
+    def compile_harmonic_microzones(self, token_ids, *, dtype=None):
+        """Opt-in HMT-64 source capture; not interchangeable with native w_proj.
+
+        Keeps token IDs, sparse addresses and the eight local coordinate
+        blocks. Caller must hold a paused/exclusive encoder. Does not change
+        the projection, native table, checkpoint or learned router/readouts.
+        """
+        from .harmonic_microzones import compile_native_tokens
+
+        options = {} if dtype is None else {"dtype": dtype}
+        return compile_native_tokens(self, token_ids, **options)
+
     def decompose_oov_word(self, word: str) -> Dict[str, object]:
         """Разбивает неизвестное (OOV) композитное слово (например, `'cryptodragon'`) на известные
         морфемы словаря GPT-2 (`'crypto'` + `'dragon'`), а затем до базовых BPE-токенов `< 2048`,
