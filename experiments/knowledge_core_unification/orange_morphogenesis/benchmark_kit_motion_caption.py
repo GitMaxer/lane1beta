@@ -86,14 +86,18 @@ def encode(native,rows,seed):
     assert native.pins()==native.initial
     return cache
 
-def run(seed,rs,cache):
+def run(seed,rs,cache,*,split_override=None,physical_fit=None):
     groups=sorted({r['group'] for r in rs});rng=np.random.default_rng(seed)
     groups=list(rng.permutation(groups));nf=max(1,int(.6*len(groups)));nc=max(1,int(.2*len(groups)))
     fit=set(groups[:nf]);cal=set(groups[nf:nf+nc]);held=set(groups[nf+nc:])
-    split={k:[i for i,r in enumerate(rs) if r['group'] in g] for k,g in [('fit',fit),('cal',cal),('held',held)]}
+    split={k:[i for i,r in enumerate(rs) if r['group'] in g] for k,g in [('fit',fit),('cal',cal),('held',held)]} if split_override is None else split_override
+    fit,cal,held=({rs[i]['group'] for i in split[k]} for k in ('fit','cal','held'))
+    assert not (fit&cal or fit&held or cal&held)
+    phys=split['fit'] if physical_fit is None else physical_fit
+    assert set(phys)<=set(split['fit'])
     if min(map(len,split.values()))<3:return dict(seed=seed,qualified=False,counts={k:len(v) for k,v in split.items()})
-    x0=np.stack([physical(r,0) for r in rs]);x1=np.stack([physical(r,1) for r in rs]);mu=x0[split['fit']].mean(0);sd=np.maximum(x0[split['fit']].std(0),.05)
-    f0=(x0-mu)/sd;f1=(x1-mu)/sd;_,_,vt=np.linalg.svd(f0[split['fit']],full_matrices=False);basis=vt[:min(32,len(split['fit'])-1)]
+    x0=np.stack([physical(r,0) for r in rs]);x1=np.stack([physical(r,1) for r in rs]);mu=x0[phys].mean(0);sd=np.maximum(x0[phys].std(0),.05)
+    f0=(x0-mu)/sd;f1=(x1-mu)/sd;_,_,vt=np.linalg.svd(f0[phys],full_matrices=False);basis=vt[:min(32,len(phys)-1)]
     y0=f0@basis.T;y1=f1@basis.T
     # Same-motion physical view recovery measured separately.
     def normalize(x):
@@ -146,8 +150,8 @@ def run(seed,rs,cache):
     zero=metrics(np.zeros((len(c),y0.shape[1])),[i for i,q in c],split['held'],train_text,[q for i,q in c])
     return dict(seed=seed,qualified=True,counts={k:len(v) for k,v in split.items()},subject_groups=dict(fit=len(fit),cal=len(cal),held=len(held)),captions=dict(fit=len(a),cal=len(b),held=len(c)),physical_view=pv,zero=zero,selected=chosen,selected_held=allm[chosen]['held'],models=allm)
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--min-clips',type=int,default=60);a=p.parse_args()
-    rs,manifest=rows(a.assets);assert len(rs)>=a.min_clips,('insufficient qualified source',len(rs))
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--min-clips',type=int,default=60);p.add_argument('--limit',type=int);a=p.parse_args()
+    rs,manifest=rows(a.assets,a.limit);assert len(rs)>=a.min_clips,('insufficient qualified source',len(rs))
     native=Native(a.assets,186101);cache=encode(native,rs,186101);panels=[]
     for seed in (186101,186111,186121,186131,186141,186151):
         v=run(seed,rs,cache);panels.append(v);print(seed,v.get('selected'),v.get('selected_held'),flush=True)
