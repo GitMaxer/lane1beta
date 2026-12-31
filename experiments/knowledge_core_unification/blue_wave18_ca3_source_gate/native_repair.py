@@ -88,7 +88,7 @@ def post_scope(core,codes,posterior,model,owner,witness,mode,receipt,rotation=No
     finally:C.compute_clause_attractor_poles=clause0;R.clean_up_stimulus_in_ca3_attractor=clean0
 
 def run(seed,assets,out):
-    req(seed in (11213,11239,11261),'bounded seed');torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
+    req(seed in (11213,11239,11261,11273,11279),'bounded seed');torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     for f,h in ASSETS.items():req(sha256((assets/'data/gpt2'/f).read_bytes()).hexdigest()==h,'BPE hash')
     rows,codes,provenance=design(seed);owner,model,posterior=acquire_sources(seed,provenance,rows)
     cfg,shape,modules=PROFILES['fullwindow_bank'];core=Flat(assets,workers=1,cpu_threads=1,seed=seed,integration_config=cfg,cortical_shape=shape,speech_representation='coincidence',collect_telemetry=False)

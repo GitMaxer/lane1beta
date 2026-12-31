@@ -35,14 +35,16 @@ def dose_scope(seed,scale,receipt):
         try:yield
         finally:SpikingLanguageLoop.predict=pred;SpikingLanguageLoop.decoder_input=dec
 
-def run(seed,assets,trace,outdir):
-    assert seed==11261,'predeclared exposed archive only'
+def run(seed,assets,trace,outdir,proof=None):
+    assert seed in (11261,11273,11279),'predeclared centered seeds'
+    if seed!=11261:
+        assert proof is not None and proof['seed']==seed and proof['trace_sha']==sha256(trace.read_bytes()).hexdigest() and proof['qualified'],'fresh independent physical calibration gate'
     outdir.mkdir(parents=True,exist_ok=True)
     u,cal=audit(trace,seed);assert cal['qualified'],'physical CAL refused'
     # Random direction fixed before read; exact rank control, not equal dose.
     mask=typed_mask(seed+291);v=np.random.default_rng(seed+907).normal(size=len(mask))*mask;v/=np.linalg.norm(v)
     scale=math.sqrt(cal['fit']['energy_retained'])
-    result=dict(seed=seed,scope='exposed_archive_exploratory_not_confirmatory',calibration=cal,source_trace_sha=sha256(trace.read_bytes()).hexdigest(),axis_sha=sha256(u.astype('<f8').tobytes()).hexdigest(),random_axis_sha=sha256(v.astype('<f8').tobytes()).hexdigest(),fit_energy_scale=scale,arms={})
+    result=dict(seed=seed,scope='exposed_archive_exploratory_not_confirmatory'if seed==11261 else 'fresh_source_disjoint_calibration',calibration=cal,source_trace_sha=sha256(trace.read_bytes()).hexdigest(),axis_sha=sha256(u.astype('<f8').tobytes()).hexdigest(),random_axis_sha=sha256(v.astype('<f8').tobytes()).hexdigest(),fit_energy_scale=scale,arms={})
     def save(): (outdir/'summary.json').write_text(json.dumps(result,indent=2))
     save()
     for mode in ('stock_phase','centered','random_rank1','scalar_dose'):
@@ -52,6 +54,7 @@ def run(seed,assets,trace,outdir):
         (outdir/(mode+'.phase.json')).write_text(json.dumps(receipt,indent=2))
         x=json.loads(raw.read_text());a=x['arms']['bound'];assert x['status']=='complete'
         if 'pristine'in result:assert x['pristine']==result['pristine'],'same initial native owner'
+        if proof is not None:assert x['pristine']==proof['pristine'],'same calibrated initial owner'
         result['pristine']=x['pristine']
         path=sum(float(w['spiking_readout_applied_delta_norm_sum'])for w in a['weights'])
         result['arms'][mode]=dict(post=a['post']['completed_correct'],eos=a['post']['learned_eos'],train=sum(r['completed_correct']for r in a['post']['rows']if r['family_id']=='train'),newform=sum(r['completed_correct']for r in a['post']['rows']if r['family_id']=='newform'),newpair=sum(r['completed_correct']for r in a['post']['rows']if r['family_id']=='newpair'),actual_ticks=a['train_ticks']+a['pre']['physical_ticks']+a['post']['physical_ticks'],W_path=path,raw_sha256=sha256(raw.read_bytes()).hexdigest())

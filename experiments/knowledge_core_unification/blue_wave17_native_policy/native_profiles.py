@@ -17,7 +17,7 @@ PROFILES={
  'fullwindow_wide':(IntegrationConfig(language_full_window=True),(4,256),('spiking','hippocampus')),
 }
 def run(seed,assets,out,arms=ARMS,waves=3,*,profile="fullwindow"):
-    req(seed in (11213,11239,11251,11261) and profile in PROFILES and type(waves) is int and 1<=waves<=3,'predeclared bounded run')
+    req(seed in (11213,11239,11251,11261,11273,11279) and profile in PROFILES and type(waves) is int and 1<=waves<=3,'predeclared bounded run')
     torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     for f,h in ASSETS.items():req(sha256((assets/'data/gpt2'/f).read_bytes()).hexdigest()==h,'BPE hash')
     rows,codes,provenance=design(seed);started=time.monotonic()
