@@ -18,8 +18,8 @@ from .active_demonstration_authority import observe,register,retire,Demonstratio
 from .numeric_leaf_support import threshold,qualify
 from .cue_grounded_refinement import relmse
 
-def prepare(assets):
-    n=Native(assets,148101);phrases=tuple(sorted(set(q for v in GOALS.values() for q in v)|set(CAL_BAD)|set(HELD_BAD)))
+def prepare(assets,extra=()):
+    n=Native(assets,148101);phrases=tuple(sorted(set(q for v in GOALS.values() for q in v)|set(CAL_BAD)|set(HELD_BAD)|set(extra)))
     ids={q:tuple(n.ids(q)) for q in phrases};rep={q:np.asarray(feature(n.views(ids[q]),'position_map')) for q in phrases}
     f=data(n,'fit',FIT_WORDS);c=data(n,'cal',CAL_WORDS);model=fit([r[0] for r in f],[r[0] for r in c],length=False)
     counts={j:sum(r.observed=='positive' and jj==j and model.predict(r.views)=='positive' for r,_,jj in c) for j in range(len(POSITIVES))}
