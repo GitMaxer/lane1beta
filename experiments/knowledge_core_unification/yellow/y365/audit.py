@@ -92,7 +92,7 @@ def check(doc):
         for section in ('training','read'):
             for r,z in zip(a['phases'][part][section],b['phases'][part][section],strict=True):
                 assert all(r[k]==z[k] for k in ('source','text','ids','cue_input','input','rows','first','feature'))
-    rev=doc['revision'];s=rev['source'];assert s==groups['new'][-1] and rev['delta']['revoked_events']==2 and len(rev['refusals'])==3
+    rev=doc['revision'];s=rev['source'];assert s==groups['new'][-1] and rev['delta']['revoked_events']==sum(s0==s for s0,_,_ in events) and len(rev['refusals'])==3
     w.body.write(report('obs-'+s,'red',s,w.states[s],revision=1),expected_prior=0);mem=mem.refresh()
     R=np.zeros((256,32));xs=[];ys=[]
     for s0,x,y in events:
@@ -107,7 +107,7 @@ def check(doc):
     old=scores['reference']['new'];new=scores['candidate']['new']
     gates=dict(physical=missing==0 and all(v['count']==8 for v in (old['old'],old['new'],new['old'],new['new'])),old_error=stats['old_increase']<=1e-10,dose=stats['dose_increase']<=1e-10,
         held_old=new['old']['mse']<=old['old']['mse']+1e-12,held_new=new['new']['mse']<.95*old['new']['mse'],
-        presence=all(new[g]['mask_balanced_accuracy']>=old[g]['mask_balanced_accuracy'] for g in groups),revision=x is not None)
+        presence=all(new[g]['mask_balanced_accuracy']>=old[g]['mask_balanced_accuracy'] for g in groups),revision=x is not None and rev['delta']['revoked_events']==2)
     return dict(seed=seed,physical_ticks=ticks,exact_coordinates=coords,physical_missing=missing,stats=stats,scores=scores,gates=gates,qualified=all(gates.values()),revision_refusals=rev['refusals'])
 def main():
     p=argparse.ArgumentParser();p.add_argument('paths',nargs='+',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
