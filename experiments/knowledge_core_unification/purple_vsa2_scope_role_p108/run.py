@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from collections import Counter
 import numpy as np
 from .bpe import BPE,ASSETS
-from ..purple_vsa2_source_binding_p103.binding import bipolar
+from ..purple_vsa2_source_binding_p103.binding import bipolar,token_ids,MAX_ROWS
 
 NAMES={
  "fit":"Alice Ben Clara David Emma Frank Grace Hugo Irene Jack Kate Leo Mary Noah Olivia Paul Quinn Rose Sam Tina Uma Victor Wendy Xavier".split(),
@@ -37,14 +37,21 @@ NEG={
 @dataclass(frozen=True)
 class Names:
     rows:tuple=()
+    def __post_init__(self):
+        if type(self.rows) is not tuple or len(self.rows)>MAX_ROWS or any(type(r) is not tuple or len(r)!=2 or type(r[0]) is not tuple or type(r[1]) is not str or not 1<=len(r[1])<=256 for r in self.rows):
+            raise ValueError("bounded immutable name candidates required")
+        for seq,_ in self.rows:token_ids(seq)
     def acquire(self,codec,names):
+        if type(names) not in (tuple,list) or not 1<=len(names)<=MAX_ROWS or any(type(n) is not str or not 1<=len(n)<=256 for n in names):
+            raise ValueError("bounded declared lexical names required")
         additions=[]
         for n in names:
             ident=hashlib.sha256(n.encode()).hexdigest()[:20]
-            additions.append((codec.encode(n),ident))
-            additions.append((codec.encode(" "+n),ident))
+            additions.append((token_ids(codec.encode(n)),ident))
+            additions.append((token_ids(codec.encode(" "+n)),ident))
         return Names(tuple(sorted(set(self.rows)|set(additions))))
     def read(self,tokens):
+        tokens=token_ids(tokens)
         hits=set()
         for seq,i in self.rows:
             for a in range(len(tokens)-len(seq)+1):
@@ -57,7 +64,11 @@ class Names:
     def digest(self):return hashlib.sha256(repr(self.rows).encode()).hexdigest()
 
 def feature_keys(ids,spans):
-    (a,b,_),(c,d,_)=spans
+    ids=token_ids(ids)
+    if type(spans) not in (tuple,list) or len(spans)!=2 or any(type(s) is not tuple or len(s)!=3 or type(s[0]) is not int or type(s[1]) is not int or type(s[2]) is not str or not 1<=len(s[2])<=256 for s in spans):
+        raise ValueError("two exact candidate spans required")
+    (a,b,i),(c,d,j)=spans
+    if not 0<=a<b<=c<d<=len(ids) or i==j:raise ValueError("bounded disjoint candidate spans required")
     # Relative structural cues, no identity code. Preserve direction and
     # proximity to mention boundaries. Middle length and each adjacent pair.
     before,between,after=ids[:a],ids[b:c],ids[d:]
@@ -72,6 +83,10 @@ def feature_keys(ids,spans):
     return fs
 
 def features(ids,spans,width,seed,kind,vocab=None):
+    if kind not in ("hv","hash","sparse") or type(seed) is not int or not 0<=seed<2**32 or (kind!="sparse" and (type(width) is not int or width not in (64,256,512))):
+        raise ValueError("declared role feature geometry required")
+    if kind=="sparse" and (type(vocab) is not dict or len(vocab)>65536 or any(type(i) is not int or not 0<=i<len(vocab) for i in vocab.values())):
+        raise ValueError("bounded sparse feature map required")
     fs=feature_keys(ids,spans)
     if fs is None:return None
     if kind=="sparse":

@@ -12,7 +12,7 @@ import numpy as np
 
 from ..global_merge.unified_read import read as single_read
 from ..hkb.alternatives import VERSION, _parse
-from ..hkb.contract import LABELS, Query, decode, encode, name, require
+from ..hkb.contract import LABELS, Query, decode, encode, name, require, MAX_READ_BYTES
 from ..hkb.navigation_frame import navigate_read
 from ..hkb.relations import MAX_DEPTH
 from ..hkb.joint import factual
@@ -47,7 +47,7 @@ class JointTrajectory:
         return False
 
     def wire(self):
-        return encode({
+        raw=encode({
             "version": "purple.joint-trajectory.v1",
             "packet_sha": self.packet_sha,
             "atlas": self.atlas,
@@ -55,11 +55,13 @@ class JointTrajectory:
             "theta": self.theta,
             "path": self.path,
             "status": self.status,
-            "navigation": decode(self.navigation),
+            "navigation": decode(self.navigation,MAX_READ_BYTES),
             "branches": [vars(b) for b in self.branches],
             "marginals": self.marginals,
             "execution_permitted": False,
         })
+        require(len(raw)<=MAX_READ_BYTES,"generated joint frame budget")
+        return raw
 
 
 def _same_facts(a, b):
@@ -166,7 +168,7 @@ def finish_pinned(memory, program, packet, path, nav, atlas_pin, *, batched=True
     choices = _parse(packet)
     pins = (atlas_pin, memory.generation, program.digest,
             memory.owner._atlas.epoch, program.calibration._atlas.epoch)
-    status = gate or decode(nav.route)["semantic_spaces"]["status"]
+    status = gate or decode(nav.route,MAX_READ_BYTES)["semantic_spaces"]["status"]
     branches, marginals = (), ()
     if gate is not None:
         pass

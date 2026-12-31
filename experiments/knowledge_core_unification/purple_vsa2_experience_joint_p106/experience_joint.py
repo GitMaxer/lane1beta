@@ -6,7 +6,7 @@ current in the owner, and a candidate never supplies a factual orientation.
 from dataclasses import dataclass
 from ..global_merge.experience_core import ExperienceCore, _current_chart
 from ..hkb.alternatives import VERSION
-from ..hkb.contract import decode, encode, require
+from ..hkb.contract import decode, encode, require, MAX_READ_BYTES
 from ..hkb.navigation_frame import _navigate_pinned
 from ..hkb.trajectory import Program
 from ..purple_vsa2_joint_trajectory_p101.joint_trajectory import JointTrajectory,finish_pinned
@@ -22,8 +22,10 @@ class ExperienceJointFrame:
         return False
 
     def wire(self):
-        return encode(dict(version="purple.experience-joint.v1",generation=self.generation,
-                           frame=decode(self.frame.wire()),execution_permitted=False))
+        raw=encode(dict(version="purple.experience-joint.v1",generation=self.generation,
+                           frame=decode(self.frame.wire(),MAX_READ_BYTES),execution_permitted=False))
+        require(len(raw)<=MAX_READ_BYTES,"generated joint frame budget")
+        return raw
 
 
 def read(core,packet,view64,program,path,*,predicates=("sense",),width=256,seed=9413,
@@ -41,7 +43,7 @@ def read(core,packet,view64,program,path,*,predicates=("sense",),width=256,seed=
     require(memory.owner is body and memory.predicates==tuple(sorted(predicates))
             and memory.width==width and memory.seed==seed,"incompatible cached generation")
     nav=_navigate_pinned(body,packet,catalog,view64,atlas_pin,proposal=proposal)
-    route=decode(nav.route)["semantic_spaces"]
+    route=decode(nav.route,MAX_READ_BYTES)["semantic_spaces"]
     gate=None
     if decode(packet)["scope"]!=scope:
         gate="wrong_scope_navigation"

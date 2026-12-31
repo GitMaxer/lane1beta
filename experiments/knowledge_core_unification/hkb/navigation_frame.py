@@ -5,7 +5,7 @@ from hashlib import sha256
 
 import numpy as np
 
-from .contract import decode, encode, require
+from .contract import decode, encode, require, MAX_READ_BYTES
 from .joint import Joint, joint_read
 
 
@@ -18,16 +18,18 @@ class NavigationFrame:
     execution_permitted: bool = False
 
     def wire(self):
-        return encode(
+        raw=encode(
             {
                 "version": "hkb.navigation.v1",
                 "atlas_digest": self.atlas_digest,
                 "view_digest": self.view_digest,
-                "candidate": decode(self.route),
-                "read": decode(self.joint.wire()),
+                "candidate": decode(self.route, MAX_READ_BYTES),
+                "read": decode(self.joint.wire(), MAX_READ_BYTES),
                 "execution_permitted": False,
             }
         )
+        require(len(raw)<=MAX_READ_BYTES,"generated navigation frame budget")
+        return raw
 
 
 def _navigate_pinned(body, packet, catalog, view64, generation, *, proposal=None):
