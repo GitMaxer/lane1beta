@@ -16,7 +16,7 @@ source/analytic rows не превышает сертификат; worst certifi
 1.947e−6, actual drift <8e−7. Все 12 accepted weight-write counts
 совпадают с M109 full source matrix; new held voltage MSE
 практически равно (не обещаем bitwise θ). Память tensor backing
-storage + scalar bounds ~3.82–5.29× меньше. CPU median step speed
+storage + scalar bounds ~3.82–5.26× меньше. CPU median step speed
 0.70–1.43×, ускорение не установлено. Unit tests включают stale,
 30 unseen linear combinations, prefix retention.
 
