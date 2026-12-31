@@ -9,14 +9,14 @@ import unittest
 
 import numpy as np
 
-from . import mesh_error as e
-from . import mesh_error_benchmark as benchmark
-from . import mesh_error_capture as native
-from .mesh_attention_capture import verify_probe
-from .mesh_capture import ASSETS, MODES, TICKS, digest, verify
-from .mesh_memory import Forecast
-from .test_mesh_error import build
-from .test_mesh_attention import HIGH, LOW, panel
+from experiments.knowledge_core_unification.hkb import mesh_error as e
+from experiments.knowledge_core_unification.hkb import mesh_error_benchmark as benchmark
+from experiments.knowledge_core_unification.hkb import mesh_error_capture as native
+from experiments.knowledge_core_unification.hkb.mesh_attention_capture import verify_probe
+from experiments.knowledge_core_unification.hkb.mesh_capture import ASSETS, MODES, TICKS, digest, verify
+from experiments.knowledge_core_unification.hkb.mesh_memory import Forecast
+from experiments.knowledge_core_unification.hkb.test_mesh_error import build
+from experiments.knowledge_core_unification.hkb.test_mesh_attention import HIGH, LOW, panel
 
 
 class DirectionGuard(unittest.TestCase):
@@ -140,7 +140,7 @@ class CaptureBoundary(unittest.TestCase):
         with self.assertRaises(ValueError):verify_probe(corrupt)
 
     def test_compact_development_audit(self):
-        from .mesh_error_development_audit import audit
+        from experiments.knowledge_core_unification.hkb.mesh_error_development_audit import audit
         result=audit(Path(__file__).parent/'mesh_evidence/error_development.json')
         self.assertEqual(result['tested_owners'],5)
         self.assertEqual(result['same_depth_passes'],1)
@@ -150,8 +150,8 @@ class CaptureBoundary(unittest.TestCase):
 
     def test_full_detached_benchmark_serializes_both_guard_modes(self):
         from dataclasses import asdict
-        from .mesh_memory import Witness
-        from .test_mesh_attention import ADO, STOP
+        from experiments.knowledge_core_unification.hkb.mesh_memory import Witness
+        from experiments.knowledge_core_unification.hkb.test_mesh_attention import ADO, STOP
         rows=list(panel());rng=np.random.default_rng(14023)
         for i in range(16):
             prefix=rng.normal(size=(2,256))

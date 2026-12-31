@@ -1,0 +1,8 @@
+# P362 — exact live native parity staged sparse owner-local bank
+287 **additional actual native CPU ticks**, isolated P361 staged runtime. Same P352 seed12109 checkpoint, same true native source and 8 online waves, but actual score from currently committed support columns, staged mutation and settlement after consumed native credit. 
+- **Entire wave receipts, all 33 genuine local credit rows, every physical allocation/marker record exactly equal** prior dense PA (P352).
+- All **44/44 full actual native logit trajectories, surface token outputs and natural EOS** identical across start/final including B and negative. Learned old/A/B 18/18, same stock unsupported negative one.
+- Global W exact, final local reconstructed dense A exact SHA 371ba605...; sparse active support3. Actual owner-local journal reopened at complete wave8, generation33, exact sparse restore vs dense mirror and state SHA (RECOVERY.json).
+- Actual sparse score/settlement works in true native learning, not only detached replay. This is engineering reproduction of same owner, not independent scientific replication. Diagnostic dense mirror and hashes included, so not an end-to-end memory/speed claim. Entire native physiology transaction is not promised rollback; only local bank staging abort covered by P361. No production/default activation.
+
+Уточнение уровня эквивалентности: P352 final full state pin 38dfb370... и P362 aefbea71... различаются. Engineering parity относится к целиком совпавшим измеренным волнам, physical allocation/credit records, всем W/A/logit/response trajectories и exact local-bank recovery; не утверждается полная байтовая эквивалентность двух физиологических runtime snapshots.

@@ -1,0 +1,18 @@
+--- a/ziwago/organism/flat.py
++++ b/ziwago/organism/flat.py
+@@ -5573,11 +5573,10 @@
+                 max_resonance_seen = 2.5
+             else:
+                 u_ids = self.encode_text(cleaned_utt)
+-                c_ids = [
+-                    tid for tid in u_ids
+-                    if len(self.decode_token(tid).strip(p_strip)) >= 4
+-                    and self.decode_token(tid).strip(p_strip).lower() not in stop_words
+-                ] or u_ids
++                # Use the same observed content addresses as ordinary clause
++                # retrieval. A rejected CA3 match must not discard a valid
++                # short lexical distinction (e.g. dry vs wet).
++                c_ids = self.clause_content_ids(u_ids) or u_ids
+                 p_fallback, fb_info = self.dendritic_plateau_readout.clean_up_stimulus_in_ca3_attractor(
+                     self.compute_stimulus_vec64(c_ids),
+                     q_sdr2048=self.dendritic_plateau_readout._compute_cortical_sdr2048(

@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/e0e95cdc6630/blue17_checkout/experiments/knowledge_core_unification/blue_wave19_context_source/wave22_joint_composition.py", line 167, in <module>
+    prepared=prepare(a.seed,a.assets)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/blue17_checkout/experiments/knowledge_core_unification/blue_wave19_context_source/wave22_joint_composition.py", line 56, in prepare
+    axes=tuple(triples);initial=Joint(M0,m0,axes);allkeys=tuple(itertools.product(range(3),repeat=5));P={k:initial.probs(k)for k in allkeys}
+                                                                                                           ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/blue17_checkout/experiments/knowledge_core_unification/blue_wave19_context_source/wave22_joint_composition.py", line 48, in probs
+    p=factor_posterior(self.owner,self.model,(i,j,z),q,c)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/blue17_checkout/experiments/knowledge_core_unification/blue_wave19_context_source/wave22_factor_local.py", line 11, in posterior
+    require(len(match)==1 and all(not set(ids).intersection(f.axes)for f in factors if f is not match[0]),'isolated source factor only')
+  File "/workspace/scratch/e0e95cdc6630/blue17_checkout/experiments/knowledge_core_unification/blue_wave18_ca3_source_gate/gate.py", line 23, in require
+    if not ok:raise ValueError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: isolated source factor only
