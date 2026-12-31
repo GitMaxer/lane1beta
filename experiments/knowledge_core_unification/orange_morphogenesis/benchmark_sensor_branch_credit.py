@@ -13,7 +13,7 @@ from .real_sensor_patterns import patterns
 from .local_dendritic_intervention import Receiver,interaction,pin,unit
 from .branch_local_credit import physical_input,measured_voltage,train_branch,recode_tree
 
-def run(seed,width,mode,events,users,n,centered,*,amplitude_coded=False,amplitude_controls=False,pattern_provider=None,extra_arms=(),same_goal_pairs=False):
+def run(seed,width,mode,events,users,n,centered,*,amplitude_coded=False,amplitude_controls=False,pattern_provider=None,extra_arms=(),same_goal_pairs=False,pair_credit=None):
     train,held,info=(patterns if pattern_provider is None else pattern_provider)(seed,width,mode,events,users,n)
     desc={k:v for k,v in info.items() if k not in ('perm','sign','router','owner')}
     desc.update(seed=seed,width=width,mode=mode,centered=centered,qualified=False)
@@ -46,6 +46,12 @@ def run(seed,width,mode,events,users,n,centered,*,amplitude_coded=False,amplitud
     if same_goal_pairs:assert all(np.array_equal(held[i]['cue'],held[j]['cue']) for i,j in pairs)
     ii=np.array([i for i,j in pairs],int);jj=np.array([j for i,j in pairs],int)
     physical=len(held)*ticks;branch_ticks=len(train)+len(held);arms={}
+    train_pairs=[(i,j) for i,a in enumerate(train) for j,b in enumerate(train[:i]) if a['subject']==b['subject'] and a.get('goal')==b.get('goal') and a['activity']!=b['activity']] if pair_credit is not None else []
+    paired={i for pair in train_pairs for i in pair}
+    if pair_credit is not None:
+        if not same_goal_pairs or not 0<=pair_credit<=1 or len(paired)!=2*len(train_pairs):raise ValueError("disjoint same-goal local credit pairs")
+        assert all(np.array_equal(train[i]['cue'],train[j]['cue']) for i,j in train_pairs)
+
     for arm in (('bound','flat','sham','aligned','bound_constant','bound_shuffled') if amplitude_controls else ('bound','flat','sham','aligned'))+tuple(extra_arms):
         r=Receiver(width,rngseed,centered=centered)
         if arm=='aligned':r.trees[1]=recode_tree(r.trees[1],perm,sign)
@@ -59,11 +65,17 @@ def run(seed,width,mode,events,users,n,centered,*,amplitude_coded=False,amplitud
         before=measure();updates=0
         xs=[afferent(row['cue'],row[arm]) for row in train]
         for epoch in range(12):
-            for x0,y0 in zip(xs,targets):loss,u=train_branch(tr,x0,y0,eta=.005);updates+=u;branch_ticks+=1
+            if pair_credit is None:
+                for x0,y0 in zip(xs,targets):loss,u=train_branch(tr,x0,y0,eta=.005);updates+=u;branch_ticks+=1
+            else:
+                from .paired_branch_credit import train_pair
+                for i,j in train_pairs:loss,u=train_pair(tr,xs[i],xs[j],targets[i],targets[j],eta=.005,contrast=pair_credit);updates+=u;branch_ticks+=2
+                for i in range(len(xs)):
+                    if i not in paired:loss,u=train_branch(tr,xs[i],targets[i],eta=.005);updates+=u;branch_ticks+=1
         after=measure();assert torch.equal(tr.w_syn[:,:64],prefix) and pin(tr.alpha)==alpha and pin(tr.w_branch_cascade)==cascade and initial[:5]==r.theta()[:5] and initial[8:]==r.theta()[8:]
         arms[arm]=dict(before=before,after=after,updated_elements=updates,last_train_loss=loss)
     assert n.initial==n.pins()
-    desc.update(qualified=True,pairs=len(pairs),physical_ticks=physical,branch_ticks=branch_ticks,whole_gram_delta=gram,arms=arms,mean_direction_cosine={k:float(np.mean([unit(row[k])@unit(row['teacher']) for row in held])) for k in ('bound','flat','sham')+tuple(extra_arms)})
+    desc.update(qualified=True,pairs=len(pairs),pair_credit=pair_credit,train_pairs=len(train_pairs),physical_ticks=physical,branch_ticks=branch_ticks,whole_gram_delta=gram,arms=arms,mean_direction_cosine={k:float(np.mean([unit(row[k])@unit(row['teacher']) for row in held])) for k in ('bound','flat','sham')+tuple(extra_arms)})
     return desc
 if __name__=='__main__':
     c=argparse.ArgumentParser();c.add_argument('--assets',type=Path,required=True);c.add_argument('--out',type=Path,required=True);a=c.parse_args();torch.set_num_threads(1)
