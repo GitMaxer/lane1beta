@@ -86,6 +86,9 @@ def native(core,seed,torch):
 def main():
     import torch
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
+    from ziwago.cortex.moe_cortex import ZoneEventFrame
+    if "basal_compartment_by_zone" not in ZoneEventFrame.__dataclass_fields__:
+        raise RuntimeError("Y357 requires isolated reviewed Y354 experimental basal witness patch; do not modify qualified branch runtime")
     p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,choices=SEEDS,required=True);a=p.parse_args()
     for f,h in ASSETS.items():assert sha256((a.assets/'data/gpt2'/f).read_bytes()).hexdigest()==h
     torch.set_num_threads(1);random.seed(a.seed);np.random.seed(a.seed);torch.manual_seed(a.seed)

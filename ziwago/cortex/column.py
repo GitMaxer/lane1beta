@@ -395,7 +395,6 @@ class ColumnOut:
     refractory_dwell_summary: Optional[dict] = None
     cell_contacts: Optional[tuple[torch.Tensor, torch.Tensor]] = None
     voltage_rows: Optional[tuple] = None
-    basal_compartment: Optional[torch.Tensor] = None
 
 
 class CorticalColumn:
@@ -724,8 +723,7 @@ class CorticalColumn:
              capture_refractory_dwell: bool = False,
              capture_cell_contacts: bool = False,
              integration_trace: Optional[tuple] = None,
-             role_vsa_basal_drive: Optional[torch.Tensor] = None,
-             capture_basal_compartment: bool = False) -> ColumnOut:
+             role_vsa_basal_drive: Optional[torch.Tensor] = None) -> ColumnOut:
         """x_ff [B,n_in] → basal AMPA; x_fb [B,n_fb] → apical NMDA.
         hipp_drive — CA1→L5 через NMDA+Mg²⁺-гейт (прайминг, не спайк).
         The column's shared NO field is postsynaptic by construction; only a
@@ -1063,8 +1061,6 @@ class CorticalColumn:
             # Keep pathology and the hierarchy's afferent activity in sync
             # with the current reaching the soma, without adding recurrence.
             g_ampa = g_ampa + ff_delta
-        # Optional transient physical witness: exact argument before integrator.
-        basal_compartment = basal.detach().clone() if capture_basal_compartment else None
         factors = {} if integration_trace is not None else None
         out = self.pyr.step(basal, g_nmda, g_gaba_pv, i_ext,
                             ach=ach_val,
@@ -1404,8 +1400,7 @@ class CorticalColumn:
                          local_sigma_gain=local_plasticity_gain,
                          formal_l5_drive=out.s[:, self.layer_slices["L5"]],
                          refractory_dwell_summary=out.refractory_dwell_summary,
-                         cell_contacts=cell_contacts, voltage_rows=voltage_rows,
-                         basal_compartment=basal_compartment)
+                         cell_contacts=cell_contacts, voltage_rows=voltage_rows)
 
     @torch.no_grad()
     def advance_idle(self, dt_ms: float) -> None:

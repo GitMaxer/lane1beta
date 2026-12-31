@@ -1906,8 +1906,6 @@ class ZoneEventFrame:
     # Router credit is applied after the dwell, so it must not read a mutable
     # column input that later ticks have already overwritten.
     router_input: Optional[torch.Tensor] = None  # [batch, n_in]
-    # Opt-in exact native pyramidal basal argument, active zones only.
-    basal_compartment_by_zone: Optional[Dict[int, torch.Tensor]] = None
 
 
 @dataclass
@@ -3472,7 +3470,6 @@ class SparselyGatedCorticalMoE:
         zone_afferents = (x_in.new_zeros(self.n_columns, *x_in.shape)
                           if getattr(self, "capture_zone_afferents", False) else None)
         cell_contacts = {} if getattr(self, "capture_cell_contacts", False) else None
-        basal_compartment_by_zone = ({} if getattr(self, "capture_zone_basal_compartment", False) else None)
         integration = getattr(self, "_query_integration", None)
         voltage_rows = {} if integration is not None else None
         zone_prediction_error = torch.zeros(
@@ -3547,7 +3544,6 @@ class SparselyGatedCorticalMoE:
                 learn=learn,
                 capture_refractory_dwell=capture_refractory_dwell,
                 **({"capture_cell_contacts": True} if cell_contacts is not None else {}),
-                **({"capture_basal_compartment": True} if basal_compartment_by_zone is not None else {}),
                 **({"integration_trace": (integration.setdefault(cid, {}), int(self.global_clock_tick))}
                    if integration is not None else {}),
             )
@@ -3556,11 +3552,6 @@ class SparselyGatedCorticalMoE:
             if cell_contacts is not None:
                 cell_contacts[cid] = col_out.cell_contacts
             zone_spikes[cid] = col_out.s.detach()
-            if basal_compartment_by_zone is not None:
-                witness = getattr(col_out, "basal_compartment", None)
-                if not isinstance(witness, torch.Tensor):
-                    raise RuntimeError("active column missing actual basal compartment witness")
-                basal_compartment_by_zone[int(cid)] = witness
             if zone_afferents is not None:
                 zone_afferents[cid].copy_(col._last_x_ff.detach())
             if capture_refractory_dwell:
@@ -3842,7 +3833,6 @@ class SparselyGatedCorticalMoE:
                 refractory_dwell_by_zone if capture_refractory_dwell else None),
             recurrent_telemetry=recurrent_telemetry,
             router_input=x_in.detach().clone(),
-            basal_compartment_by_zone=basal_compartment_by_zone,
         )
 
         return MoECortexOut(
