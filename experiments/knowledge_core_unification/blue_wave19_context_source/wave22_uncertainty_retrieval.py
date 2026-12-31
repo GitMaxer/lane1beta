@@ -39,7 +39,7 @@ def qualify(stage,training,records,carrier):
 def scoped(core,old,new,mode,receipt,*,witness=None,bank=None,carrier='geometry'):
     req(mode in ('capture','qualified','nearest','wrong_state'),'explicit source policy')
     M0,M1=old['source'],new['source'];L0,L1=old['lease'],new['lease'];code=new[carrier]
-    req(current(L0,M0,L0.source_pin)and current(L1,M1,L1.source_pin),'two current source authorities')
+    req(current(L0,M0,L0.source_pin)and current(L1,M1,L1.source_pin)and L0.owner_pin==M0.owner.digest()and L1.owner_pin==M1.owner.digest(),'two current source authorities and canonical owner pins')
     req((M0.owner.digest()==M1.owner.digest())==(mode=='capture'),'historical capture versus actual revision')
     C=type(core);R=type(core.dendritic_plateau_readout);clause0=C.compute_clause_attractor_poles;clean0=R.clean_up_stimulus_in_ca3_attractor;stack=[]
     @wraps(clean0)

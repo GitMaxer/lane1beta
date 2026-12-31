@@ -24,6 +24,7 @@ from .learned_lexicon import learn
 from .native_reserve_growth import SourceIndex
 from .authority import issue
 from .factor_frame import SIMPLEX
+from .wave22_factor_local import posterior as factor_posterior
 
 SEEDS=(11543,11549)
 LITERALS=(('amber','ivory','indigo'),('circle','triangle','square'),('delta','gamma','sigma'),('red','blue','green'),('north','south','east'))
@@ -44,7 +45,8 @@ class Joint:
         for (i,j,z),q in zip(self.axes,((x,y),(u,v)),strict=True):
             cache=(i,j,z,q,c)
             if cache not in self._cache:
-                status,p=infer(self.owner,self.model,{i:q[0],j:q[1]},z,self.model.locations[c]);req(status=='inferred_candidate_only','actual qualified source relation');self._cache[cache]=np.asarray(p)
+                p=factor_posterior(self.owner,self.model,(i,j,z),q,c)
+                status,global_p=infer(self.owner,self.model,{i:q[0],j:q[1]},z,self.model.locations[c]);req(status=='inferred_candidate_only'and np.max(abs(p-global_p))<1e-12,'isolated and full joint posterior parity');self._cache[cache]=p
             out.append(self._cache[cache])
         return out
 
