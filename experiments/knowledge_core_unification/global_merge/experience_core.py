@@ -6,16 +6,17 @@ authenticates the source or that this view was produced by a live organism.
 One immutable single-writer generation, no duplicated factual authority.
 """
 from __future__ import annotations
-from dataclasses import dataclass,asdict
+from dataclasses import dataclass,asdict,field
 from hashlib import sha256
 import json
 
 from ..hkb.body import KnowledgeBody, _receipt
 from ..hkb.contract import Observation, decode, encode, require, name, MAX_READ_BYTES
-from ..hkb.navigation_frame import _navigate_pinned
+from ..hkb.navigation_frame import _navigate_pinned, candidate_tree
 from ..hkb.superposition import Memory
 from ..hkb.revision_refresh import RevisionMemory
 from ..hkb.content_search import Search, search as search_memory
+from ..hkb.adaptive import AdaptiveIndex
 from ..hkb.content_bound import bounded_search
 from ..hkb.content_scalar import SearchGeometry
 from ..hkb.sealed_read import SealedMemory
@@ -103,11 +104,12 @@ class CandidateFrame:
     navigation: bytes
     status: str
     search: Search | None
-    execution_permitted: bool=False
+    execution_permitted: bool=field(default=False,init=False)
 
     def wire(self):
+        require(self.search is None or (type(self.search) is Search and self.search.execution_permitted is False),"candidate search cannot grant execution authority")
         raw=encode(dict(version="ukc.experience-search.v1",generation=self.generation,
-                           atlas=self.atlas,navigation=decode(self.navigation, MAX_READ_BYTES),status=self.status,
+                           atlas=self.atlas,navigation=candidate_tree(decode(self.navigation, MAX_READ_BYTES)),status=self.status,
                            search=None if self.search is None else asdict(self.search),
                            authority="candidate_only",execution_permitted=False))
         require(len(raw)<=MAX_READ_BYTES,"generated candidate frame budget")
@@ -135,9 +137,11 @@ class ExperienceCore:
         self._memory={}
         self._seals={}
         self._geometry={}
+        self._indexes={}
         self._trackers={}
         self._prior_seals={}
         self._prior_geometry={}
+        self._prior_indexes={}
 
     @classmethod
     def restore(cls,blob):
@@ -148,9 +152,11 @@ class ExperienceCore:
         owner._memory={}
         owner._seals={}
         owner._geometry={}
+        owner._indexes={}
         owner._trackers={}
         owner._prior_seals={}
         owner._prior_geometry={}
+        owner._prior_indexes={}
         return owner
 
     def snapshot(self):
@@ -197,8 +203,10 @@ class ExperienceCore:
             self._memory={}
             self._prior_seals={k:v for k,v in self._seals.items() if trackers and k in trackers}
             self._prior_geometry={k:v for k,v in self._geometry.items() if trackers and k in trackers}
+            self._prior_indexes={k:v for k,v in self._indexes.items() if trackers and k in trackers}
             self._seals={}
             self._geometry={}
+            self._indexes={}
             self._trackers=trackers or {}
         return self.digest()
 
@@ -313,16 +321,18 @@ class ExperienceCore:
         return read(self,packet,view64,program,path,**options)
 
     def search(self,location,predicate,from_role,to_role,cue,view64,*,predicates=("sense",),
-               width=256,seed=9413,proposal=None,sealed=False,geometry_bound=False,**bounds):
+               width=256,seed=9413,proposal=None,sealed=False,geometry_bound=False,adaptive_bound=False,**bounds):
         """Content-addressed candidate retrieval, no entity identity in the request.
 
         A current adaptive chart qualifies the region; the actual current HKB
         distributed pages supply candidate scores. The result cannot create a
-        fact or supply a grounded orientation to the factual reader.
+        fact or supply a grounded orientation to the factual reader. With
+        sealed=True, adaptive_bound opts into one pruning byte per active
+        facet. This derived state never enters the shared journal.
         """
         from ..hmce.vsa2_projector.bridge import adaptive_navigation
         require(type(cue) is Field and type(sealed) is bool and type(geometry_bound) is bool
-                and (sealed or not geometry_bound),"externally observed typed cue/read mode")
+                and type(adaptive_bound) is bool and (sealed or not (geometry_bound or adaptive_bound)),"externally observed typed cue/read mode")
         generation=self.digest()
         catalog,body,bindings,scope,atlas_pin=self._active()
         key=(predicates,width,seed)
@@ -345,10 +355,32 @@ class ExperienceCore:
                         prior=self._prior_geometry.pop(key,None)
                         seal=self._seals[key]
                         self._geometry[key]=SearchGeometry(seal) if prior is None else prior.reseal_copy(seal)
+                    if adaptive_bound and key not in self._indexes:
+                        prior=self._prior_indexes.pop(key,None)
+                        seal=self._seals[key]
+                        self._indexes[key]=AdaptiveIndex(seal) if prior is None else prior.reseal_copy(seal)
                     result=bounded_search(self._seals[key],location,predicate,from_role,to_role,cue,
+                                          index=self._indexes.get(key) if adaptive_bound else None,
                                           geometry=self._geometry.get(key) if geometry_bound else None,**bounds).result
                 else:
                     result=search_memory(memory,location,predicate,from_role,to_role,cue,**bounds)
                 status=result.status
         require(generation==self.digest(),"experience generation changed during search")
         return CandidateFrame(generation,atlas_pin,encode(route),status,result)
+
+    def search_with_hint(self,location,predicate,from_role,to_role,cue,view64,available_mask,*,
+                         predicates=("sense",),width=256,seed=9413,**bounds):
+        """Return the unchanged candidate frame and an optional HMCE facet number.
+
+        Only the observer can supply the next value. A second search must pass
+        the usual chart, source, scope and ambiguity checks independently.
+        """
+        require(type(available_mask) is int and 0<=available_mask<2**64,"64D availability mask")
+        frame=self.search(location,predicate,from_role,to_role,cue,view64,predicates=predicates,
+                          width=width,seed=seed,sealed=True,adaptive_bound=True,**bounds)
+        if frame.status!="ambiguous":
+            return frame,None
+        index=self._indexes[predicates,width,seed]
+        hint=index.suggest(frame.search,available_mask & ~cue.mask,bounds.get("level_weight",.5))
+        require(frame.generation==self.digest(),"generation changed during facet selection")
+        return frame,hint

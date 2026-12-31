@@ -1,0 +1,28 @@
+--- a/ziwago/organism/flat.py
++++ b/ziwago/organism/flat.py
+@@ -5585,6 +5585,25 @@
+                 )
+                 if getattr(self.dendritic_plateau_readout, "last_consolidated_boost_applied", False):
+                     self.last_consolidated_schema_boost_used = True
++                # Experimental lexical source-view mixture only after a genuine
++                # unadmitted fallback. Keep the CA3 lookup and its exact observed
++                # BPE addresses unchanged; no second temporal transmission.
++                if not fb_info:
++                    vocab, merges, cache = _worker_bpe_state()
++                    pieces = _GPT2_PAT.findall(" " + cleaned_utt.strip())
++                    grouped = [(piece, _bpe_encode_piece(piece, vocab, merges, cache))
++                               for piece in pieces]
++                    if [tid for _, ids in grouped for tid in ids] == u_ids:
++                        span_sum = None
++                        for piece, ids in grouped:
++                            word = piece.strip()
++                            if not ids or not any(ch.isalnum() for ch in word):
++                                continue
++                            atom = F.normalize(torch.stack([self.get_vec64(tid) for tid in ids]).mean(0), dim=0)
++                            mass = 0.25 if word.casefold() in self.CONTENT_STOP else 1.0
++                            span_sum = atom * mass if span_sum is None else span_sum + atom * mass
++                        if span_sum is not None and bool(torch.isfinite(span_sum).all()) and float(span_sum.norm()) > 1e-8:
++                            p_fallback = F.normalize(0.75 * p_fallback + 0.25 * F.normalize(span_sum, dim=0), dim=0)
+                 fb_sc = float(fb_info[0][0]) if fb_info else 0.0
+                 max_resonance_seen = max(max_resonance_seen, fb_sc)
+                 selected_poles.append(p_fallback)

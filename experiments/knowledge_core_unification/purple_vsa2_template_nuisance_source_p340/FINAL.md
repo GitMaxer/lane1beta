@@ -1,0 +1,8 @@
+# P340 — typed source-span geometry repairs actual template collision at fixed trained physiology/W/A
+648 actual physical CPU ticks, same exact P334 wave4 state, local bank A and global W fixed, three fit-only source operator modes. Pooled original Theta vs full within-state template-nuisance projection (rank4) vs explicit role-typed lexical span **positive control**. Actual observed token span vector is mapped by a separately fit role ridge to source coordinate; no answer token supplied at inference. Two independent 12-prompt cohorts on four known property tuples, first P334 fresh, second genuinely new.
+| Source plan | New fit | Previous held | Fresh1 | Fresh2 | Old+oldfresh exact vs base | Unsupported adapter |
+|---|---:|---:|---:|---:|---:|---:|
+| Pooled (original) |8/8|8/8|9/12|10/12|12/12|0/4|
+| Template nuisance projection |2/8|2/8|2/12|3/12|12/12|0/4|
+| Typed role span |8/8|8/8|12/12|12/12|12/12|0/4|
+Actual full physical tuple correctness is exactly the same as free semantic counts in all groups. Source-only nuisance diagnostic slightly higher 6/8 fit, 3/12 fresh1, revealing actual receiver constraints; rank4 within-template projection removes necessary source structure, NO-GO. Explicit typed span source localization removes the observed new-template collapse, preserves exact old/state behavior, and recovers 24/24 vs19/24 independent formulations, with fixed A and W. The span selector knows the authored vocabulary warm/cold,dry/wet and explicit role, and does NOT prove general learned tokenization, unseen values or autonomous semantic identity. M evidence must remain independent. Old reference6/6 and oldfresh2/6 are unchanged (the prior oldfresh3→2 retention defect is not fixed by source recognition alone). No runtime/default promotion.

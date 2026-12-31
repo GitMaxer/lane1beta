@@ -39,7 +39,7 @@ class IndependentProjectionCharts:
             for bank in sorted((x[2]for x in self._charts),key=id):stack.enter_context(bank._lock)
             yield
     def _validate(self):
-        geometry=None;fit=set();used=set()
+        geometry=None;fit=set();used=set();fit_content=set();used_content=set()
         for name,basis,bank in self._charts:
             row=(digest_array(bank._keys),digest_array(bank._prior))
             if geometry is None:geometry=row
@@ -47,6 +47,15 @@ class IndependentProjectionCharts:
             ids=set(basis._sources)
             if ids&fit:raise ValueError('shared learned FIT identity')
             fit|=ids;used|=set(bank._support)|set(bank._fit)
+            # Source identities alone miss byte-identical renamed documents.
+            # For fresh bases, source content receipt exists; legacy cold v1
+            # restore deliberately does not pretend to have this extra proof.
+            if hasattr(basis,'_source_content'):
+                cp=set(basis._source_content.values())
+                if cp&fit_content:raise ValueError('shared learned FIT token content')
+                fit_content|=cp
+            used_content.update(bank._content_pins.values())
+        if fit_content&used_content:raise ValueError('learned FIT and support/reference token content overlap')
         if fit&used:raise ValueError('learned FIT and support/reference overlap')
     def _pin(self):
         return sha256(repr(tuple((name,basis.pin(),bank.pin())for name,basis,bank in self._charts)).encode()).hexdigest()

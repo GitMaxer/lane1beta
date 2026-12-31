@@ -1,0 +1,756 @@
+[
+  {
+    "seed": 8311,
+    "runtime": [
+      "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+      233
+    ],
+    "device": "CPU",
+    "coverage": {
+      "source_observations": 336,
+      "tokens": 2913,
+      "codec_events": 21504,
+      "declared_axes": 64,
+      "observed_source_writes": 128,
+      "external_reference_hkb": {
+        "recover": {
+          "256": 64,
+          "512": 64
+        },
+        "search": {
+          "256": 64,
+          "512": 64
+        },
+        "allocation": {
+          "256": {
+            "pages": 2,
+            "slots": 64,
+            "payload": 4096,
+            "directory": 11610,
+            "generation_and_epoch": 72
+          },
+          "512": {
+            "pages": 1,
+            "slots": 64,
+            "payload": 4096,
+            "directory": 11608,
+            "generation_and_epoch": 72
+          }
+        }
+      },
+      "arms": {
+        "stock": {
+          "known": 64,
+          "unknown": 8,
+          "raw_correct": 5,
+          "correct": 0,
+          "wrong": 0,
+          "unknown_admit": 0,
+          "known_refused": 64,
+          "radius": -1.0,
+          "margin": 2.0,
+          "diagnostic_hkb_correct": 0,
+          "diagnostic_hkb_wrong": 0,
+          "cal_correct": 3
+        },
+        "native": {
+          "known": 64,
+          "unknown": 8,
+          "raw_correct": 12,
+          "correct": 2,
+          "wrong": 0,
+          "unknown_admit": 0,
+          "known_refused": 62,
+          "radius": 0.5012972382054721,
+          "margin": 0.14415937786592306,
+          "diagnostic_hkb_correct": 2,
+          "diagnostic_hkb_wrong": 0,
+          "cal_correct": 12
+        },
+        "lexical": {
+          "known": 64,
+          "unknown": 8,
+          "raw_correct": 21,
+          "correct": 0,
+          "wrong": 0,
+          "unknown_admit": 0,
+          "known_refused": 64,
+          "radius": 0.6226624224491898,
+          "margin": 0.21105839515299216,
+          "diagnostic_hkb_correct": 0,
+          "diagnostic_hkb_wrong": 0,
+          "cal_correct": 24
+        },
+        "hybrid": {
+          "known": 64,
+          "unknown": 8,
+          "raw_correct": 20,
+          "correct": 2,
+          "wrong": 0,
+          "unknown_admit": 0,
+          "known_refused": 62,
+          "radius": 0.6399928262003324,
+          "margin": 0.1807436097718005,
+          "diagnostic_hkb_correct": 2,
+          "diagnostic_hkb_wrong": 0,
+          "cal_correct": 28
+        }
+      },
+      "revoked_axis_missing": true,
+      "protected_axes": 63,
+      "owner_before": "8998a05b089fc6dff65e62ac0c0178e59ed34b548dc47c9e3dedfa2320e5807d",
+      "owner_after": "4551c89e4ed2e8664e29920788e3dce7fca11a14c676e20699408d041a7b2c4f",
+      "unknown_mask_preserved": true
+    },
+    "chart": {
+      "observations": 99,
+      "tokens": 871,
+      "codec_events": 6336,
+      "fit_n": 24,
+      "cal_n": 12,
+      "contrast_n": 12,
+      "transport_fit_negative": 16,
+      "gain": 12.0,
+      "transport_pin": "081e141afb0db2c87cb8e21a5570349b49dd6510773e622f96120ed9f1aeffb2",
+      "sham_pin": "7cece5c30c9652a6ceae91817a7974200f5f62c69298b3f878c0cb7838a5c957",
+      "roundtrip_error": 1.02911220608049e-15,
+      "axis_count": 64,
+      "arms": {
+        "stock64": {
+          "acquisition": {
+            "owner_before": "3bab18018c4bd669bb88ea92beabd030b1627fdeeb7753716ec9e509246a5bdf",
+            "owner_after": "13d1ba7cbc598c416c050f14142b714d58a261270932589a09d52482f132f5a6",
+            "fact_writes": 48,
+            "geometry_changed": false,
+            "geometry": {
+              "version": "vsa2.experience-morphogenesis.v1",
+              "authority": "geometric_candidate_only",
+              "fit_n": 24,
+              "cal_n": 12,
+              "contrast_n": 12,
+              "protected_n": 0,
+              "rejected": [
+                {
+                  "component": 0,
+                  "reason": "no independently calibrated chart radius"
+                }
+              ],
+              "born": [],
+              "m_before": "84118183dcc94517a6b9fd8d09a80c1d78941f2ba39e96631557c37b44d6bb58",
+              "m_after": "84118183dcc94517a6b9fd8d09a80c1d78941f2ba39e96631557c37b44d6bb58",
+              "input_routes": {
+                "fit": {
+                  "unknown": 24
+                },
+                "cal": {
+                  "unknown": 12
+                }
+              },
+              "fit_components": 1,
+              "fit_noise": 0,
+              "fit_radius": 1.472908505800476,
+              "cal_unassigned": 0,
+              "cal_component_counts": [
+                12
+              ],
+              "owner_before": "7968bd715508bd3a26919cc7261b7e91f21ad9f47f0c3c2358e3b1b0cd631b38",
+              "owner_after": "7968bd715508bd3a26919cc7261b7e91f21ad9f47f0c3c2358e3b1b0cd631b38",
+              "source_pins_added": 0,
+              "source_qualification": "declared_digest_group_no_authentication"
+            },
+            "status": "fact_only"
+          },
+          "held": {
+            "results": {
+              "unknown": 15
+            },
+            "correct": 0,
+            "known": 9,
+            "unknown": 6,
+            "unknown_routed": 0
+          },
+          "stage6_prior": {
+            "results": {
+              "unknown": 20
+            },
+            "correct": 0,
+            "known": 15,
+            "unknown": 5,
+            "unknown_routed": 0
+          },
+          "owner_pin": "13d1ba7cbc598c416c050f14142b714d58a261270932589a09d52482f132f5a6"
+        },
+        "context64": {
+          "acquisition": {
+            "owner_before": "be843ed55bdbffef8985b8124586d667f85fc5ee115cc6066cae9357f98ab2a9",
+            "owner_after": "2807cd5f414d50785a7b8b65c09abf147d51d76c67cc764b19e5a83c7a4ae25b",
+            "fact_writes": 48,
+            "geometry_changed": false,
+            "geometry": {
+              "version": "vsa2.experience-morphogenesis.v1",
+              "authority": "geometric_candidate_only",
+              "fit_n": 24,
+              "cal_n": 12,
+              "contrast_n": 12,
+              "protected_n": 0,
+              "rejected": [
+                {
+                  "component": 0,
+                  "reason": "no independently calibrated chart radius"
+                }
+              ],
+              "born": [],
+              "m_before": "a934871c30bf00969146511756706a0e9faa559b7190ae8703398f9bbf9bcf0e",
+              "m_after": "a934871c30bf00969146511756706a0e9faa559b7190ae8703398f9bbf9bcf0e",
+              "input_routes": {
+                "fit": {
+                  "unknown": 24
+                },
+                "cal": {
+                  "unknown": 12
+                }
+              },
+              "fit_components": 1,
+              "fit_noise": 0,
+              "fit_radius": 1.3794911330071764,
+              "cal_unassigned": 0,
+              "cal_component_counts": [
+                12
+              ],
+              "owner_before": "d3a0f5d9a20eef97d9bd18362bc45f4e81b591d27a5a39837daa8094dd3f0663",
+              "owner_after": "d3a0f5d9a20eef97d9bd18362bc45f4e81b591d27a5a39837daa8094dd3f0663",
+              "source_pins_added": 0,
+              "source_qualification": "declared_digest_group_no_authentication"
+            },
+            "status": "fact_only"
+          },
+          "held": {
+            "results": {
+              "unknown": 15
+            },
+            "correct": 0,
+            "known": 9,
+            "unknown": 6,
+            "unknown_routed": 0
+          },
+          "stage6_prior": {
+            "results": {
+              "unknown": 20
+            },
+            "correct": 0,
+            "known": 15,
+            "unknown": 5,
+            "unknown_routed": 0
+          },
+          "owner_pin": "2807cd5f414d50785a7b8b65c09abf147d51d76c67cc764b19e5a83c7a4ae25b"
+        },
+        "transport64": {
+          "acquisition": {
+            "owner_before": "cf9a0a9ee901af4c60f1c2244c1023e60004c1bf3590fce5921f4788691a53a8",
+            "owner_after": "3342d467cd4aaaab085a017247d8f660fa575ab1fbfd568ac4739559b3553c65",
+            "fact_writes": 48,
+            "geometry_changed": false,
+            "geometry": {
+              "version": "vsa2.experience-morphogenesis.v1",
+              "authority": "geometric_candidate_only",
+              "fit_n": 24,
+              "cal_n": 12,
+              "contrast_n": 12,
+              "protected_n": 0,
+              "rejected": [
+                "no_dense_fit_component"
+              ],
+              "born": [],
+              "m_before": "e0c6afeb40a44e9f728618592de181c5be0c1d4186fa9b1b426509e088150c4a",
+              "m_after": "e0c6afeb40a44e9f728618592de181c5be0c1d4186fa9b1b426509e088150c4a",
+              "input_routes": {
+                "fit": {
+                  "unknown": 24
+                },
+                "cal": {
+                  "unknown": 12
+                }
+              },
+              "fit_components": 0,
+              "fit_noise": 24,
+              "fit_radius": 1.6327557014026575,
+              "owner_before": "f1e7a867c99f37d98ffe68c6bb17f8e55af35d769315e9d56676ae2e7cd2b192",
+              "owner_after": "f1e7a867c99f37d98ffe68c6bb17f8e55af35d769315e9d56676ae2e7cd2b192",
+              "source_pins_added": 0,
+              "source_qualification": "declared_digest_group_no_authentication"
+            },
+            "status": "fact_only"
+          },
+          "held": {
+            "results": {
+              "unknown": 15
+            },
+            "correct": 0,
+            "known": 9,
+            "unknown": 6,
+            "unknown_routed": 0
+          },
+          "stage6_prior": {
+            "results": {
+              "unknown": 20
+            },
+            "correct": 0,
+            "known": 15,
+            "unknown": 5,
+            "unknown_routed": 0
+          },
+          "owner_pin": "3342d467cd4aaaab085a017247d8f660fa575ab1fbfd568ac4739559b3553c65"
+        },
+        "spectrum_sham64": {
+          "acquisition": {
+            "owner_before": "f6ede283442860c4412360952fa50957cc9dc220274fa8b4632dc5d2e9b5c7b2",
+            "owner_after": "e3a9df1cf0848eb138664fccfb507f9312b073c8a62bc0a418a3238cfda25da1",
+            "fact_writes": 48,
+            "geometry_changed": false,
+            "geometry": {
+              "version": "vsa2.experience-morphogenesis.v1",
+              "authority": "geometric_candidate_only",
+              "fit_n": 24,
+              "cal_n": 12,
+              "contrast_n": 12,
+              "protected_n": 0,
+              "rejected": [
+                {
+                  "component": 0,
+                  "reason": "no independently calibrated chart radius"
+                }
+              ],
+              "born": [],
+              "m_before": "289dd44a3ed77b6c8e9531c14026272111b3dfdf98c77555053226bb77be3e4e",
+              "m_after": "289dd44a3ed77b6c8e9531c14026272111b3dfdf98c77555053226bb77be3e4e",
+              "input_routes": {
+                "fit": {
+                  "unknown": 24
+                },
+                "cal": {
+                  "unknown": 12
+                }
+              },
+              "fit_components": 1,
+              "fit_noise": 0,
+              "fit_radius": 1.6103016719946963,
+              "cal_unassigned": 0,
+              "cal_component_counts": [
+                12
+              ],
+              "owner_before": "868e9c88d728ca74ee4dfeebf3bab2156bd50e1719be7bf6d1366ac9c6fe2548",
+              "owner_after": "868e9c88d728ca74ee4dfeebf3bab2156bd50e1719be7bf6d1366ac9c6fe2548",
+              "source_pins_added": 0,
+              "source_qualification": "declared_digest_group_no_authentication"
+            },
+            "status": "fact_only"
+          },
+          "held": {
+            "results": {
+              "unknown": 15
+            },
+            "correct": 0,
+            "known": 9,
+            "unknown": 6,
+            "unknown_routed": 0
+          },
+          "stage6_prior": {
+            "results": {
+              "unknown": 20
+            },
+            "correct": 0,
+            "known": 15,
+            "unknown": 5,
+            "unknown_routed": 0
+          },
+          "owner_pin": "e3a9df1cf0848eb138664fccfb507f9312b073c8a62bc0a418a3238cfda25da1"
+        }
+      }
+    },
+    "clock_before": {
+      "chemistry": 0,
+      "cortex": 0
+    },
+    "clock_after": {
+      "chemistry": 0,
+      "cortex": 0
+    }
+  },
+  {
+    "seed": 8317,
+    "runtime": [
+      "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+      233
+    ],
+    "device": "CPU",
+    "coverage": {
+      "source_observations": 336,
+      "tokens": 2913,
+      "codec_events": 21504,
+      "declared_axes": 64,
+      "observed_source_writes": 128,
+      "external_reference_hkb": {
+        "recover": {
+          "256": 64,
+          "512": 64
+        },
+        "search": {
+          "256": 64,
+          "512": 64
+        },
+        "allocation": {
+          "256": {
+            "pages": 2,
+            "slots": 64,
+            "payload": 4096,
+            "directory": 11610,
+            "generation_and_epoch": 72
+          },
+          "512": {
+            "pages": 1,
+            "slots": 64,
+            "payload": 4096,
+            "directory": 11608,
+            "generation_and_epoch": 72
+          }
+        }
+      },
+      "arms": {
+        "stock": {
+          "known": 64,
+          "unknown": 8,
+          "raw_correct": 2,
+          "correct": 1,
+          "wrong": 0,
+          "unknown_admit": 0,
+          "known_refused": 63,
+          "radius": 0.4616506839158745,
+          "margin": 0.0627737640532649,
+          "diagnostic_hkb_correct": 1,
+          "diagnostic_hkb_wrong": 0,
+          "cal_correct": 6
+        },
+        "native": {
+          "known": 64,
+          "unknown": 8,
+          "raw_correct": 6,
+          "correct": 1,
+          "wrong": 2,
+          "unknown_admit": 0,
+          "known_refused": 61,
+          "radius": 0.47286297453934867,
+          "margin": 0.11006121441420103,
+          "diagnostic_hkb_correct": 1,
+          "diagnostic_hkb_wrong": 2,
+          "cal_correct": 9
+        },
+        "lexical": {
+          "known": 64,
+          "unknown": 8,
+          "raw_correct": 21,
+          "correct": 0,
+          "wrong": 0,
+          "unknown_admit": 0,
+          "known_refused": 64,
+          "radius": 0.6226624224491898,
+          "margin": 0.21105839515299216,
+          "diagnostic_hkb_correct": 0,
+          "diagnostic_hkb_wrong": 0,
+          "cal_correct": 24
+        },
+        "hybrid": {
+          "known": 64,
+          "unknown": 8,
+          "raw_correct": 21,
+          "correct": 0,
+          "wrong": 0,
+          "unknown_admit": 0,
+          "known_refused": 64,
+          "radius": 0.4298959477454254,
+          "margin": 0.1237937932761288,
+          "diagnostic_hkb_correct": 0,
+          "diagnostic_hkb_wrong": 0,
+          "cal_correct": 27
+        }
+      },
+      "revoked_axis_missing": true,
+      "protected_axes": 63,
+      "owner_before": "fc3b284a541bec32df8f0746255ae07b623cd5a422d81814b9b89b772cd74b27",
+      "owner_after": "6c065606bdad91a81f61de4e9ebaa8d7523b8e472f06dbd9b1653a57e95d3155",
+      "unknown_mask_preserved": true
+    },
+    "chart": {
+      "observations": 99,
+      "tokens": 871,
+      "codec_events": 6336,
+      "fit_n": 24,
+      "cal_n": 12,
+      "contrast_n": 12,
+      "transport_fit_negative": 16,
+      "gain": 12.0,
+      "transport_pin": "c3990189af690aa4bb86ef43b268bf5c8b98391e3837740bfdbded9e476dd495",
+      "sham_pin": "336bc27b422cc3cfbf096442f2e5a6166f56c3f80c0bb793d700cf4c9723b55f",
+      "roundtrip_error": 1.5029156547251876e-15,
+      "axis_count": 64,
+      "arms": {
+        "stock64": {
+          "acquisition": {
+            "owner_before": "3bab18018c4bd669bb88ea92beabd030b1627fdeeb7753716ec9e509246a5bdf",
+            "owner_after": "13d1ba7cbc598c416c050f14142b714d58a261270932589a09d52482f132f5a6",
+            "fact_writes": 48,
+            "geometry_changed": false,
+            "geometry": {
+              "version": "vsa2.experience-morphogenesis.v1",
+              "authority": "geometric_candidate_only",
+              "fit_n": 24,
+              "cal_n": 12,
+              "contrast_n": 12,
+              "protected_n": 0,
+              "rejected": [
+                {
+                  "component": 0,
+                  "reason": "no independently calibrated chart radius"
+                }
+              ],
+              "born": [],
+              "m_before": "84118183dcc94517a6b9fd8d09a80c1d78941f2ba39e96631557c37b44d6bb58",
+              "m_after": "84118183dcc94517a6b9fd8d09a80c1d78941f2ba39e96631557c37b44d6bb58",
+              "input_routes": {
+                "fit": {
+                  "unknown": 24
+                },
+                "cal": {
+                  "unknown": 12
+                }
+              },
+              "fit_components": 1,
+              "fit_noise": 0,
+              "fit_radius": 1.4732880412512777,
+              "cal_unassigned": 0,
+              "cal_component_counts": [
+                12
+              ],
+              "owner_before": "7968bd715508bd3a26919cc7261b7e91f21ad9f47f0c3c2358e3b1b0cd631b38",
+              "owner_after": "7968bd715508bd3a26919cc7261b7e91f21ad9f47f0c3c2358e3b1b0cd631b38",
+              "source_pins_added": 0,
+              "source_qualification": "declared_digest_group_no_authentication"
+            },
+            "status": "fact_only"
+          },
+          "held": {
+            "results": {
+              "unknown": 15
+            },
+            "correct": 0,
+            "known": 9,
+            "unknown": 6,
+            "unknown_routed": 0
+          },
+          "stage6_prior": {
+            "results": {
+              "unknown": 20
+            },
+            "correct": 0,
+            "known": 15,
+            "unknown": 5,
+            "unknown_routed": 0
+          },
+          "owner_pin": "13d1ba7cbc598c416c050f14142b714d58a261270932589a09d52482f132f5a6"
+        },
+        "context64": {
+          "acquisition": {
+            "owner_before": "be843ed55bdbffef8985b8124586d667f85fc5ee115cc6066cae9357f98ab2a9",
+            "owner_after": "2807cd5f414d50785a7b8b65c09abf147d51d76c67cc764b19e5a83c7a4ae25b",
+            "fact_writes": 48,
+            "geometry_changed": false,
+            "geometry": {
+              "version": "vsa2.experience-morphogenesis.v1",
+              "authority": "geometric_candidate_only",
+              "fit_n": 24,
+              "cal_n": 12,
+              "contrast_n": 12,
+              "protected_n": 0,
+              "rejected": [
+                {
+                  "component": 0,
+                  "reason": "no independently calibrated chart radius"
+                }
+              ],
+              "born": [],
+              "m_before": "a934871c30bf00969146511756706a0e9faa559b7190ae8703398f9bbf9bcf0e",
+              "m_after": "a934871c30bf00969146511756706a0e9faa559b7190ae8703398f9bbf9bcf0e",
+              "input_routes": {
+                "fit": {
+                  "unknown": 24
+                },
+                "cal": {
+                  "unknown": 12
+                }
+              },
+              "fit_components": 1,
+              "fit_noise": 0,
+              "fit_radius": 1.390717541385834,
+              "cal_unassigned": 0,
+              "cal_component_counts": [
+                12
+              ],
+              "owner_before": "d3a0f5d9a20eef97d9bd18362bc45f4e81b591d27a5a39837daa8094dd3f0663",
+              "owner_after": "d3a0f5d9a20eef97d9bd18362bc45f4e81b591d27a5a39837daa8094dd3f0663",
+              "source_pins_added": 0,
+              "source_qualification": "declared_digest_group_no_authentication"
+            },
+            "status": "fact_only"
+          },
+          "held": {
+            "results": {
+              "unknown": 15
+            },
+            "correct": 0,
+            "known": 9,
+            "unknown": 6,
+            "unknown_routed": 0
+          },
+          "stage6_prior": {
+            "results": {
+              "unknown": 20
+            },
+            "correct": 0,
+            "known": 15,
+            "unknown": 5,
+            "unknown_routed": 0
+          },
+          "owner_pin": "2807cd5f414d50785a7b8b65c09abf147d51d76c67cc764b19e5a83c7a4ae25b"
+        },
+        "transport64": {
+          "acquisition": {
+            "owner_before": "cf9a0a9ee901af4c60f1c2244c1023e60004c1bf3590fce5921f4788691a53a8",
+            "owner_after": "3342d467cd4aaaab085a017247d8f660fa575ab1fbfd568ac4739559b3553c65",
+            "fact_writes": 48,
+            "geometry_changed": false,
+            "geometry": {
+              "version": "vsa2.experience-morphogenesis.v1",
+              "authority": "geometric_candidate_only",
+              "fit_n": 24,
+              "cal_n": 12,
+              "contrast_n": 12,
+              "protected_n": 0,
+              "rejected": [
+                {
+                  "component": 0,
+                  "reason": "insufficient independent groups"
+                }
+              ],
+              "born": [],
+              "m_before": "e0c6afeb40a44e9f728618592de181c5be0c1d4186fa9b1b426509e088150c4a",
+              "m_after": "e0c6afeb40a44e9f728618592de181c5be0c1d4186fa9b1b426509e088150c4a",
+              "input_routes": {
+                "fit": {
+                  "unknown": 24
+                },
+                "cal": {
+                  "unknown": 12
+                }
+              },
+              "fit_components": 1,
+              "fit_noise": 0,
+              "fit_radius": 1.6005316630293551,
+              "cal_unassigned": 2,
+              "cal_component_counts": [
+                10
+              ],
+              "owner_before": "f1e7a867c99f37d98ffe68c6bb17f8e55af35d769315e9d56676ae2e7cd2b192",
+              "owner_after": "f1e7a867c99f37d98ffe68c6bb17f8e55af35d769315e9d56676ae2e7cd2b192",
+              "source_pins_added": 0,
+              "source_qualification": "declared_digest_group_no_authentication"
+            },
+            "status": "fact_only"
+          },
+          "held": {
+            "results": {
+              "unknown": 15
+            },
+            "correct": 0,
+            "known": 9,
+            "unknown": 6,
+            "unknown_routed": 0
+          },
+          "stage6_prior": {
+            "results": {
+              "unknown": 20
+            },
+            "correct": 0,
+            "known": 15,
+            "unknown": 5,
+            "unknown_routed": 0
+          },
+          "owner_pin": "3342d467cd4aaaab085a017247d8f660fa575ab1fbfd568ac4739559b3553c65"
+        },
+        "spectrum_sham64": {
+          "acquisition": {
+            "owner_before": "f6ede283442860c4412360952fa50957cc9dc220274fa8b4632dc5d2e9b5c7b2",
+            "owner_after": "e3a9df1cf0848eb138664fccfb507f9312b073c8a62bc0a418a3238cfda25da1",
+            "fact_writes": 48,
+            "geometry_changed": false,
+            "geometry": {
+              "version": "vsa2.experience-morphogenesis.v1",
+              "authority": "geometric_candidate_only",
+              "fit_n": 24,
+              "cal_n": 12,
+              "contrast_n": 12,
+              "protected_n": 0,
+              "rejected": [
+                "no_dense_fit_component"
+              ],
+              "born": [],
+              "m_before": "289dd44a3ed77b6c8e9531c14026272111b3dfdf98c77555053226bb77be3e4e",
+              "m_after": "289dd44a3ed77b6c8e9531c14026272111b3dfdf98c77555053226bb77be3e4e",
+              "input_routes": {
+                "fit": {
+                  "unknown": 24
+                },
+                "cal": {
+                  "unknown": 12
+                }
+              },
+              "fit_components": 0,
+              "fit_noise": 24,
+              "fit_radius": 1.581628314233793,
+              "owner_before": "868e9c88d728ca74ee4dfeebf3bab2156bd50e1719be7bf6d1366ac9c6fe2548",
+              "owner_after": "868e9c88d728ca74ee4dfeebf3bab2156bd50e1719be7bf6d1366ac9c6fe2548",
+              "source_pins_added": 0,
+              "source_qualification": "declared_digest_group_no_authentication"
+            },
+            "status": "fact_only"
+          },
+          "held": {
+            "results": {
+              "unknown": 15
+            },
+            "correct": 0,
+            "known": 9,
+            "unknown": 6,
+            "unknown_routed": 0
+          },
+          "stage6_prior": {
+            "results": {
+              "unknown": 20
+            },
+            "correct": 0,
+            "known": 15,
+            "unknown": 5,
+            "unknown_routed": 0
+          },
+          "owner_pin": "e3a9df1cf0848eb138664fccfb507f9312b073c8a62bc0a418a3238cfda25da1"
+        }
+      }
+    },
+    "clock_before": {
+      "chemistry": 0,
+      "cortex": 0
+    },
+    "clock_after": {
+      "chemistry": 0,
+      "cortex": 0
+    }
+  }
+]

@@ -67,6 +67,18 @@ def _packet_rows(packet):
         return (np.frombuffer(row,dtype='<i4') for row in packet.rows)
     raise ValueError('source packet integrity')
 
+def packet_content_pin(packet):
+    """Exact token stream identity independent of source name and packing.
+
+    This detects byte-identical renamed documents, not semantic duplicates
+    or authenticated independent observers.
+    """
+    if type(packet)not in (Packet,PackedPacket):raise ValueError('source packet integrity')
+    h=sha256(b'orange.corpus-content.v1\0')
+    for row in _packet_rows(packet):
+        a=np.asarray(row,dtype='<i4');h.update(len(a).to_bytes(8,'little'));h.update(a.tobytes())
+    return h.hexdigest()
+
 def contribution(packet,n,radius):
     if type(packet) not in (Packet,PackedPacket):raise ValueError('source packet integrity')
     u=[];v=[]
@@ -85,6 +97,7 @@ def project_rows(counts,prior0,projection,shift,*,block_rows=256):
     for i in range(0,len(field),block_rows):
         z=local_ppmi(counts[i:i+block_rows],prior0,shift)
         field[i:i+block_rows]=compact_sparse_project(z,projection) if type(projection)is PackedBipolarProjection else z@projection
+    if not np.isfinite(field).all():raise ValueError('nonfinite projected field')
     return field
 
 @dataclass(frozen=True)
@@ -98,16 +111,17 @@ class CorpusReceipt:
 class ContextBank:
     def __init__(self,keys,projection,fit,support,*,radius=3,exponent=.75,shift=0.,min_cos=.9999,min_margin=1e-5,min_sources=2):
         self._lock=RLock();self._keys=np.array(keys,dtype=np.float64,copy=True);self._projection=projection if type(projection)is PackedBipolarProjection else np.array(projection,dtype=np.float64,copy=True);self.n=len(self._keys)
-        if self.n<2 or self._keys.shape!=(self.n,64) or self._projection.ndim!=2 or self._projection.shape[0]!=self.n or not np.isfinite(self._keys).all() or not (self._projection.valid() if type(self._projection)is PackedBipolarProjection else np.isfinite(self._projection).all()) or np.any(np.linalg.norm(self._keys,axis=1)<1e-12):raise ValueError('finite cue and context projection')
-        self._keys/=np.linalg.norm(self._keys,axis=1,keepdims=True)
-        if not 1<=radius<=8 or not 0<exponent<=1 or not 0<=shift<=16 or not -1<=min_cos<=1 or not 0<min_margin<=2 or min_sources<1:raise ValueError('bounded geometry policy')
+        key_norms=np.linalg.norm(self._keys,axis=1) if self._keys.ndim==2 else np.array([])
+        if self.n<2 or self._keys.shape!=(self.n,64) or self._projection.ndim!=2 or self._projection.shape[0]!=self.n or not np.isfinite(self._keys).all() or not (self._projection.valid() if type(self._projection)is PackedBipolarProjection else np.isfinite(self._projection).all()) or not np.isfinite(key_norms).all()or np.any(key_norms<1e-12):raise ValueError('finite cue and context projection')
+        self._keys/=key_norms[:,None]
+        if type(radius)is not int or type(min_sources)is not int or not 1<=radius<=8 or not 0<exponent<=1 or not 0<=shift<=16 or not -1<=min_cos<=1 or not 0<min_margin<=2 or min_sources<1:raise ValueError('bounded geometry policy')
         self._radius=radius;self._exponent=exponent;self._shift=shift;self._cos=min_cos;self._margin=min_margin;self._min_sources=min_sources
-        self._fit={};self._support={};self._proof=[set() for _ in range(self.n)];self._retired=set();self._blocked=False;self._generation=0;self._issued={}
+        self._fit={};self._support={};self._content_pins={};self._proof=[set() for _ in range(self.n)];self._retired=set();self._blocked=False;self._generation=0;self._issued={}
         ref=sparse.csr_matrix((self.n,self.n),dtype=np.int64);current=ref.copy()
         pending=ref.copy()
         for i,p in enumerate(fit):
             if p.source in self._fit:raise ValueError('unique FIT source')
-            pending+=contribution(p,self.n,radius);self._fit[p.source]=p
+            pending+=contribution(p,self.n,radius);self._fit[p.source]=p;self._content_pins[p.source]=packet_content_pin(p)
             if (i+1)%32==0:ref+=pending;pending=sparse.csr_matrix(ref.shape,dtype=np.int64)
         ref+=pending;ref.sort_indices()
         if not self._fit:raise ValueError('observed FIT reference required')
@@ -115,7 +129,7 @@ class ContextBank:
         pending=current.copy()
         for j,p in enumerate(support):
             if p.source in self._fit or p.source in self._support:raise ValueError('independent source identity')
-            d=contribution(p,self.n,radius);pending+=d;self._support[p.source]=p
+            d=contribution(p,self.n,radius);pending+=d;self._support[p.source]=p;self._content_pins[p.source]=packet_content_pin(p)
             for i in np.flatnonzero(np.diff(d.indptr)):self._proof[i].add(p.source)
             if (j+1)%32==0:current+=pending;pending=sparse.csr_matrix(current.shape,dtype=np.int64)
         current+=pending;current.sort_indices()
@@ -130,8 +144,10 @@ class ContextBank:
         with self._lock:return self._pin
     def _cue(self,cue):
         a=np.asarray(cue,dtype=np.float64)
-        if a.shape!=(64,) or not np.isfinite(a).all() or np.linalg.norm(a)<1e-12:return None
-        return a/np.linalg.norm(a)
+        if a.shape!=(64,) or not np.isfinite(a).all():return None
+        norm=np.linalg.norm(a)
+        if not np.isfinite(norm)or norm<1e-12:return None
+        return a/norm
     def admit(self,cue,*,expected_pin):
         with self._lock:
             if self._blocked or expected_pin!=self._pin:return None
@@ -197,17 +213,17 @@ class ContextBank:
             if not np.isfinite(changed).all():raise ValueError('invalid field correction')
             self._counts=counts;self._fields[affected]=changed
             for i in affected:self._proof[i].remove(source)
-            del self._support[source];self._retired.add(source);self._generation+=1;self._issued.clear();self._pin=self._make_pin();return self._pin
+            del self._support[source];del self._content_pins[source];self._retired.add(source);self._generation+=1;self._issued.clear();self._pin=self._make_pin();return self._pin
     def add(self,p,*,expected_pin):
         with self._lock:
             if expected_pin!=self._pin or self._blocked or p.source in self._fit or p.source in self._support or p.source in self._retired:raise ValueError('stale or repeated source')
-            d=contribution(p,self.n,self._radius);affected=np.flatnonzero(np.diff(d.indptr));counts=self._counts+d
+            d=contribution(p,self.n,self._radius);cp=packet_content_pin(p);affected=np.flatnonzero(np.diff(d.indptr));counts=self._counts+d
             if np.any(counts.data<0):raise ValueError('integer count overflow')
             changed=project_rows(counts[affected],self._prior,self._projection,self._shift)
             if not np.isfinite(changed).all():raise ValueError('invalid field')
             self._counts=counts;self._fields[affected]=changed
             for i in affected:self._proof[i].add(p.source)
-            self._support[p.source]=p;self._generation+=1;self._issued.clear();self._pin=self._make_pin();return self._pin
+            self._support[p.source]=p;self._content_pins[p.source]=cp;self._generation+=1;self._issued.clear();self._pin=self._make_pin();return self._pin
     def diagnostic_state(self):
         """Hash complete numerical/current-source state, excluding generation.
         Verification only, no field readout or semantic key access.
@@ -222,7 +238,7 @@ class ContextBank:
         """
         with self._lock:
             if expected_pin!=self._pin or self._blocked or old_source not in self._support or self._support[old_source].pin!=expected_old or type(new_packet) not in (Packet,PackedPacket) or new_packet.source in self._fit or new_packet.source in self._support or new_packet.source in self._retired:raise ValueError('stale or foreign swap')
-            old=self._support[old_source];a=contribution(old,self.n,self._radius);b=contribution(new_packet,self.n,self._radius)
+            old=self._support[old_source];a=contribution(old,self.n,self._radius);b=contribution(new_packet,self.n,self._radius);cp=packet_content_pin(new_packet)
             ia=np.flatnonzero(np.diff(a.indptr));ib=np.flatnonzero(np.diff(b.indptr));affected=np.union1d(ia,ib);counts=self._counts-a+b;counts.eliminate_zeros();counts.sort_indices()
             if np.any(counts.data<0) or any(old_source not in self._proof[i] for i in ia):raise ValueError('invalid source swap')
             changed=project_rows(counts[affected],self._prior,self._projection,self._shift)
@@ -230,4 +246,4 @@ class ContextBank:
             self._counts=counts;self._fields[affected]=changed
             for i in ia:self._proof[i].remove(old_source)
             for i in ib:self._proof[i].add(new_packet.source)
-            del self._support[old_source];self._retired.add(old_source);self._support[new_packet.source]=new_packet;self._generation+=1;self._issued.clear();self._pin=self._make_pin();return self._pin
+            del self._support[old_source];del self._content_pins[old_source];self._retired.add(old_source);self._support[new_packet.source]=new_packet;self._content_pins[new_packet.source]=cp;self._generation+=1;self._issued.clear();self._pin=self._make_pin();return self._pin

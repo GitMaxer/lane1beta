@@ -1,0 +1,45 @@
+--- a/ziwago/cognition/language/scalable_events.py
++++ b/ziwago/cognition/language/scalable_events.py
+@@ -12,6 +12,20 @@
+ def _pool(tensor, bins):
+     # [batch, ticks, channels] -> [batch, bins, channels]
+     return F.adaptive_avg_pool1d(tensor.transpose(1, 2), bins).transpose(1, 2)
++
++
++def _population_normalize(projected):
++    """Match native coincidence's final population normalization exactly."""
++    norm = projected.norm(dim=-1, keepdim=True)
++    return torch.where(norm > 1e-6, projected / norm.clamp_min(1e-20), projected)
++
++
++def _population_vjp(raw, cotangent):
++    norm = raw.norm()
++    if norm <= 1e-6:
++        return cotangent
++    unit = raw / norm
++    return (cotangent - unit * (unit @ cotangent)) / norm
+ 
+ 
+ def validate_code(loop):
+@@ -74,6 +88,7 @@
+     if loop.architecture_id in (loop.ROLE_PRODUCT,loop.SCENE):
+         from .role_product import _product
+         projected = torch.where(onset[:,None], _product(u,loop.role_basis), projected)
++    projected = _population_normalize(projected)
+     rates = _pool(pop,n).abs().mean(2) * loop.rate_feature_scale
+     result = torch.cat((u,history,binding,projected,rates),1)
+     if loop.architecture_id==loop.SCENE:
+@@ -123,6 +138,13 @@
+     du = credit[:64] + _unit_vjp(u + prior.roll(1),credit[64:128]) + (basis @ dc)[:64]
+     product_onset = onset and loop.architecture_id in (loop.ROLE_PRODUCT,loop.SCENE)
+     if product_onset:
++        from .role_product import _product
++        raw_population = _product(u, loop.role_basis)
++    else:
++        raw_population = loop.last_mesh_vector_bins.mean(0) @ loop.temporal_encoder
++    credit = credit.clone()
++    credit[384:512] = _population_vjp(raw_population, credit[384:512])
++    if product_onset:
+         # On this step the contrast population *replaces* the temporal
+         # projection. Its credit follows the afferent, never both paths.
+         from .role_product import product_credit

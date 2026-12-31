@@ -1,0 +1,3 @@
+# P237 — Vectorized actual source-clock forward: CPU throughput NO-GO
+
+Two fresh actual owners11623/11633, 384 physical ticks, actual equal-dwell B2/4/8 and T4/8/12 batches. Same native source/clock admission; 18 matched timing/accuracy groups. Max forward difference 1.49e-7 vs existing scalar source-clock (FP32 reduction order; below 1e-5 gate). Zone-scatter scratch at largest shape 196,608 B vs activity-weighted tensor12,582,912 B (64× lower intermediate array, not RSS). Yet all measured vectorized CPU groups slower: scalar/batch speed ratios0.545–0.796×, B8 0.633–0.796×. Retain scalar for present CPU; no GPU or end-to-end batch training claim, no actual native runtime activation. Arithmetic is an optional representation-preserving path, throughput gate fails.

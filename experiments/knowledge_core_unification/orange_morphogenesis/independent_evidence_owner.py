@@ -18,8 +18,10 @@ class EvidencePacket:
     claims:tuple # (role,target,polarity +1/-1)
     @classmethod
     def observe(cls,source,group,subject,raw_pin,claims):
-        if any(type(x)is not str or not x for x in (source,group,subject,raw_pin)) or len(raw_pin)!=64 or any(type(r)is not str or not r or type(t)is not str or not t or type(p)is not int or p not in (-1,1) for r,t,p in claims):raise ValueError('canonical explicit observed evidence')
-        return cls(source,group,subject,raw_pin,tuple(sorted(set(claims))))
+        rows=tuple(claims)
+        if any(type(x)is not str or not x for x in (source,group,subject,raw_pin)) or len(raw_pin)!=64 or any(c not in '0123456789abcdef'for c in raw_pin)or any(type(x)not in (tuple,list)or len(x)!=3 for x in rows):raise ValueError('canonical explicit observed evidence')
+        if any(type(r)is not str or not r or type(t)is not str or not t or type(p)is not int or p not in (-1,1)for r,t,p in rows):raise ValueError('explicit signed evidence')
+        return cls(source,group,subject,raw_pin,tuple(sorted({tuple(x)for x in rows})))
     def digest(self):return sha256(repr((self.source,self.group,self.subject,self.raw_pin,self.claims)).encode()).hexdigest()
 @dataclass(frozen=True)
 class EvidenceReceipt:
@@ -45,12 +47,16 @@ def _votes(records,role,target,min_groups):
 class IndependentEvidenceOwner:
     def __init__(self,atlas,packets=(),*,min_groups=2):
         if type(atlas)is not RelationAtlas or type(min_groups)is not int or not 1<=min_groups<=64:raise ValueError('bounded evidence policy')
-        self.atlas=atlas;self.min_groups=min_groups;self._lock=RLock();self._packets={};self._subjects={};self._retired=set();self._epoch={}
+        self._atlas=atlas;self._min_groups=min_groups;self._lock=RLock();self._packets={};self._subjects={};self._retired=set();self._epoch={}
         for p in packets:
             self._validate(p)
             if p.source in self._packets:raise ValueError('distinct observed source')
             self._packets[p.source]=p;self._subjects.setdefault(p.subject,{})[p.source]=p
         aggregate=[self._aggregate(s,rows,0) for s,rows in sorted(self._subjects.items())];self.typed=TypedRelationComposition(atlas,aggregate,prepared_prefix=True,split_fallback=True,shard_fallback=True);self._ledger=sha256(repr((atlas.pin,min_groups,tuple(sorted((s,p.digest())for s,p in self._packets.items())))).encode()).hexdigest();self._typed_pin=self.typed.pin();self._pin=self._mix(self._ledger,self._typed_pin)
+    @property
+    def atlas(self):return self._atlas
+    @property
+    def min_groups(self):return self._min_groups
     def _validate(self,p):
         if type(p)is not EvidencePacket or p!=EvidencePacket.observe(p.source,p.group,p.subject,p.raw_pin,p.claims) or p.subject not in self.atlas.index or any(t not in self.atlas.index or r+':+' not in self.atlas._roles or r+':-' not in self.atlas._roles for r,t,sign in p.claims):raise ValueError('observed evidence atlas qualification')
     def _mix(self,l,t):return sha256(repr((l,t)).encode()).hexdigest()

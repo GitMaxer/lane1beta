@@ -7,6 +7,7 @@ projection prefixes and explicit separated-role control. Detached.
 from dataclasses import dataclass
 from hashlib import sha256
 from threading import RLock
+from types import MappingProxyType
 import numpy as np
 from .knowledge_numeric_primitives import digest_array as _digest_array
 
@@ -17,14 +18,21 @@ class RelationSource:
     edges:tuple # sorted (role,target) observed facts
     @classmethod
     def observe(cls,subject,raw_pin,edges):
-        if type(subject)is not str or not subject or type(raw_pin)is not str or len(raw_pin)!=64 or any(type(r)is not str or not r or type(t)is not str or not t for r,t in edges):raise ValueError('observed typed source')
-        return cls(subject,raw_pin,tuple(sorted(set(edges))))
+        # Materialize iterable once: validation cannot consume a generator
+        # and silently convert a nonempty source into observed-empty.
+        rows=tuple(edges)
+        if type(subject)is not str or not subject or type(raw_pin)is not str or len(raw_pin)!=64 or any(c not in '0123456789abcdef'for c in raw_pin)or any(type(x)not in (tuple,list)or len(x)!=2 or any(type(v)is not str or not v for v in x)for x in rows):raise ValueError('observed typed source')
+        return cls(subject,raw_pin,tuple(sorted({tuple(x)for x in rows})))
     def digest(self):return sha256(repr((self.subject,self.raw_pin,self.edges)).encode()).hexdigest()
 
 class RelationAtlas:
+    def __setattr__(self,name,value):
+        if getattr(self,'_sealed',False):raise AttributeError('immutable pinned atlas inventory')
+        object.__setattr__(self,name,value)
     def __init__(self,identities,roles,seed,width=1024,*,packed=False,packed_popcount=False):
-        if len(identities)<2 or len(set(identities))!=len(identities) or len(set(roles))!=len(roles) or type(width)is not int or width<1 or type(packed)is not bool or type(packed_popcount)is not bool or (packed_popcount and not packed):raise ValueError('unique bounded atlas')
-        self.ids=tuple(identities);self.index={v:i for i,v in enumerate(self.ids)};self.width=width;rand=np.random.default_rng(seed);self.packed=packed;self.packed_popcount=packed_popcount
+        identities,roles=tuple(identities),tuple(roles)
+        if len(identities)<2 or not roles or any(type(v)is not str or not v for v in identities+roles)or len(set(identities))!=len(identities) or len(set(roles))!=len(roles) or type(width)is not int or width<1 or type(packed)is not bool or type(packed_popcount)is not bool or (packed_popcount and not packed):raise ValueError('unique bounded atlas')
+        self.ids=tuple(identities);self.index=MappingProxyType({v:i for i,v in enumerate(self.ids)});self.width=width;rand=np.random.default_rng(seed);self.packed=packed;self.packed_popcount=packed_popcount
         shape=(len(self.ids),width)
         if packed:
             # 8192 rows consume a whole number of int8 RNG words for any
@@ -44,6 +52,7 @@ class RelationAtlas:
         # Storage is not part of semantic identity: canonical dense digest
         # and identical role RNG stream keep the same source receipts.
         self.pin=sha256(repr((self.ids,tuple(sorted(self._roles)),seed,width,digest)).encode()).hexdigest()
+        self._roles=MappingProxyType(self._roles);self._sealed=True
     @property
     def key_storage_bytes(self):
         return (self._packed_keys if self.packed else self._keys).nbytes

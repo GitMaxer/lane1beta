@@ -7,12 +7,14 @@ import gzip
 
 def need(ok,msg):
     if not ok: raise ValueError(msg)
-def geometry(rec,mode,expected_phase,case):
+def geometry(rec,mode,expected_phase,case,legacy_baseline=False):
     g=rec.get('geometry')
     if g is None:return False
     need(rec.get('source')==case['key'],'geometry source occurrence')
     want=('swapped','train') if mode=='assignment_swap' and expected_phase=='train' else ('true','eval') if mode=='assignment_swap' else ('true','fixed')
-    need((g.get('assignment'),g.get('phase'))==want,'assignment must match independently observed actual stage')
+    # Legacy seed3079 records predate the optional assignment/phase metadata.
+    legacy_missing=legacy_baseline and mode in ('scope_only','event_geometry') and not ({'assignment','phase'} & g.keys())
+    need(legacy_missing or (g.get('assignment'),g.get('phase'))==want,'assignment must match independently observed actual stage')
     need(g.get('binding')==('event_geometry' if mode=='assignment_swap' else mode),'fixed geometry binding')
     need(g.get('mixed_q')==rec.get('actual_q_sha') and isinstance(g.get('mixed_q'),str) and len(g['mixed_q'])==64,'actual transformed query hash join')
     ids=tuple(case['prompt_ids']);ctx=tuple(g.get('context_ids',()))
@@ -25,7 +27,8 @@ def check(rows,mode,seed=3191):
     need(type(start)is dict and start.get('stage')=='start' and start.get('mode')==mode and start.get('seed')==seed,'exact initial cohort')
     cases={row['key']:row for row in start['cases']}
     need(len(cases)==51 and Counter(c['split'] for c in cases.values())=={'train':32,'heldout':16,'negative':3},'complete case inventory')
-    wave=0;active=None;seen=set();train_counts=[];observed=set();anchor=False;counts=Counter();last=None;terminal=False;panel_keys=set()
+    legacy_baseline=seed==3079 and mode in ('scope_only','event_geometry')
+    wave=0;active=None;seen=set();train_counts=[];observed=set();anchor=False;counts=Counter();terminal=False;panel_keys=set();cleanup_records=set()
     for i,r in enumerate(it):
         need(i<10000 and type(r)is dict and not terminal,'bounded terminal chronology')
         st=r.get('stage')
@@ -34,10 +37,13 @@ def check(rows,mode,seed=3191):
             anchor=True
         elif st=='wave_begin':
             need(anchor and wave<3 and active is None and r.get('wave')==wave+1 and not counts['post-A'],'ordered native training wave')
-            wave+=1;active=wave;seen=set()
+            wave+=1;active=wave;seen=set();cleanup_records=set()
         elif st=='scoped_cleanup':
             need(active is not None and r.get('source') in cases and cases[r['source']]['split']=='train','top-level cleanup outside authenticated wave')
-            if geometry(r,mode,'train',cases[r['source']]):seen.add(r['source']);counts['train_geometry']+=1
+            if geometry(r,mode,'train',cases[r['source']],legacy_baseline):
+                pin=json.dumps(r,sort_keys=True,separators=(',',':'),allow_nan=False)
+                need(pin not in cleanup_records,'duplicate cleanup record in training wave')
+                cleanup_records.add(pin);seen.add(r['source']);counts['train_geometry']+=1
         elif st=='training':
             need(active==wave and r.get('wave')==wave,'native wave completion')
             lesson=r.get('lessons',[]);need(len(lesson)==len(set(lesson))==32 and all(k in cases and cases[k]['split']=='train' for k in lesson),'actual training keys')
@@ -54,13 +60,18 @@ def check(rows,mode,seed=3191):
             else:
                 need(wave==3 and len(train_counts)==3 and tag in ('post-A','negative','context-revoked'),'post-train panel chronology')
                 need((tag=='post-A' and cases[key]['split']!='negative') or (tag=='negative' and cases[key]['split']=='negative') or (tag=='context-revoked' and cases[key]['split']=='heldout'),'panel split')
-                gsum=0
+                gsum=0;cleanup_records=set()
                 for x in r.get('scoped',()):
                     if x.get('stage')=='scoped_cleanup':
-                        gsum+=geometry(x,mode,'eval',cases[key])
+                        if geometry(x,mode,'eval',cases[key],legacy_baseline):
+                            pin=json.dumps(x,sort_keys=True,separators=(',',':'),allow_nan=False)
+                            need(pin not in cleanup_records,'duplicate cleanup record in evaluation panel')
+                            cleanup_records.add(pin);gsum+=1
                 if tag in ('negative','context-revoked'):
                     need(gsum==0,'unqualified or revoked source geometry')
-                else:counts['post_with_geometry']+=gsum>0
+                else:
+                    need(gsum>0,'missing known post-A panel geometry')
+                    counts['post_with_geometry']+=1
                 counts['eval_geometry']+=gsum
             counts[tag]+=1
         elif st=='terminal':
@@ -75,7 +86,7 @@ def compare(audits,chronologies):
     need(set(audits)==set(chronologies)==set(modes),'all predeclared arms are mandatory')
     need(all(audits[m]['status']=='COMPLETE' and chronologies[m]['status']=='CHRONOLOGY_PASS' for m in modes),'no partial-arm promotion')
     need(len({audits[m]['anchor'] for m in modes})==1 and all(audits[m]['train_ticks']==960 and audits[m]['teacher_positions']==192 for m in modes),'exact shared pristine and native lesson budget')
-    need(len({chronologies[m]['seed'] for m in modes})==1 and all(chronologies[m]['all_known_post_geometry'] for m in modes),'exact same cohort and all known geometry')
+    need(len({chronologies[m]['seed'] for m in modes})==1 and all(chronologies[m]['mode']==m and chronologies[m]['all_known_post_geometry'] for m in modes),'exact same cohort and all known geometry')
     # Separate mechanical selection availability from final behavioral score.
     availability={m:tuple(tuple(audits[m]['results'][s][k]for k in ('count','first_eventful','authority','unique_trace'))for s in ('train','heldout'))for m in modes}
     equal=all(v==((32,32,32,32),(16,16,16,16))for v in availability.values())
@@ -94,6 +105,7 @@ def main():
         candidate=next((x for x in paths if x.is_file()),None)
         need(candidate is not None,'missing predeclared arm')
         audits[mode]=upstream.audit(candidate,mode,a.seed)
-        with (gzip.open(candidate,'rt') if candidate.suffix=='.gz' else candidate.open())as f:chronologies[mode]=check((json.loads(l)for l in f),mode,a.seed)
+        need(audits[mode]['status']=='COMPLETE','complete arm required before comparison')
+        chronologies[mode]=audits[mode]['geometry_chronology']
     print(json.dumps(compare(audits,chronologies),sort_keys=True,allow_nan=False))
 if __name__=='__main__':main()

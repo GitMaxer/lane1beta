@@ -42,7 +42,7 @@ def restore(blob,*,expected_archive,expected_owner,expected_prior,expected_fit_p
     if type(generation)is not int or type(blocked)is not bool or generation not in (0,1)or generation!=int(blocked)or type(retired)is not list or len(retired)!=generation or any(type(x)is not str or x not in sources for x in retired):raise ValueError('invalid basis lifecycle')
     packed=PackedBipolarProjection(rows,w,blob[4+n:],d['dense_pin'])
     if not _hex(d['dense_pin'])or not packed.valid():raise ValueError('basis coefficient integrity')
-    b=ObservedProjectionBasis.__new__(ObservedProjectionBasis);b._lock=RLock();b._sources=sources;b._retired=set(retired);b._blocked=blocked;b._generation=generation;b._matrix=packed;b._prior_pin=expected_prior;b.policy=tuple(p)
+    b=ObservedProjectionBasis.__new__(ObservedProjectionBasis);b._lock=RLock();b._sources=sources;b._retired=set(retired);b._blocked=blocked;b._generation=generation;b._matrix=packed;b._prior_pin=expected_prior;b._policy=tuple(p)
     b._geometry=sha256(repr((b.policy,b._prior_pin,projection_digest(packed),tuple(sorted(sources.items())))).encode()).hexdigest();b._pin=b._make_pin()
     if b._geometry!=d['geometry']or b.pin()!=expected_owner or canonical(_header(b,packed))!=raw:raise ValueError('basis reconstruction differs')
     return b

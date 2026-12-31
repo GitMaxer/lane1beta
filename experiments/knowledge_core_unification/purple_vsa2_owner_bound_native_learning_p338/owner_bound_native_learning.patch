@@ -1,0 +1,140 @@
+--- a/ziwago/cortex/spiking_language.py
++++ b/ziwago/cortex/spiking_language.py
+@@ -42,6 +42,54 @@
+         _NO_PREDICTION_CREDIT.reset(token)
+ 
+ 
++# Experimental owner-specific callbacks are transient, never checkpoint state.
++# Bind/unbind only when the native owner has no outstanding credit receipt.
++_LOCAL_READOUTS = weakref.WeakKeyDictionary()
++_LOCAL_UPDATE_CREDIT = ContextVar("ziwago_experimental_local_update_credit", default=None)
++
++
++@dataclass(frozen=True, eq=False)
++class _LocalReadoutBinding:
++    predict: object
++    stamp: object
++    update: object = None
++
++
++def bind_experimental_local_readout(loop, predict, stamp, update=None):
++    """Research-only owner-local binding; no process-global score callback."""
++    require_quiescent_prediction_credit(loop, "binding local readout")
++    if loop in _LOCAL_READOUTS:
++        raise RuntimeError("Local readout already bound to this owner")
++    if not callable(predict) or not callable(stamp):
++        raise TypeError("Local readout requires callable predictor and stamp")
++    if update is not None and not callable(update):
++        raise TypeError("Local readout update must be callable")
++    binding = _LocalReadoutBinding(predict, stamp, update)
++    _LOCAL_READOUTS[loop] = binding
++    return binding
++
++
++def unbind_experimental_local_readout(loop, binding):
++    """Precisely one owner, one binding; reject stale or foreign handles."""
++    require_quiescent_prediction_credit(loop, "unbinding local readout")
++    if binding is None or _LOCAL_READOUTS.get(loop) is not binding:
++        raise ValueError("Stale or foreign local readout binding")
++    del _LOCAL_READOUTS[loop]
++
++
++def _apply_owner_readout_update(loop, weights, features, error, gain, **kw):
++    binding = _LOCAL_READOUTS.get(loop)
++    if binding is None or binding.update is None:
++        return _update_projector(weights, features, error, gain, **kw)
++    if _LOCAL_UPDATE_CREDIT.get() != (loop, binding) or weights is not loop.w_projector:
++        raise RuntimeError("Local update requires this owner's consumed native credit")
++    raw, applied = binding.update(loop, weights, features, error, gain, **kw)
++    raw, applied = float(raw), float(applied)
++    if not (math.isfinite(raw) and math.isfinite(applied) and raw >= 0 and applied >= 0):
++        raise ValueError("Invalid local update diagnostics")
++    return raw, applied
++
++
+ def _update_projector(weights, features, error, gain, *,
+                       optimizer: str = "sgd",
+                       weight_decay: float = 0.0,
+@@ -166,7 +214,7 @@
+         _owner_credit_stamp(loop, output_ids, None),
+         _receipt_version(getattr(out, "mesh_activity", None)),
+     ))
+-    return (tuple(_stamp(t) for t in (loop.last_features, loop.w_projector,
++    stamp = (tuple(_stamp(t) for t in (loop.last_features, loop.w_projector,
+                                       loop.mesh_vector_encoder, loop.temporal_encoder, scores,
+                                       loop.last_mesh_vector_bins, loop.last_mesh_population_bins,
+                                       loop.last_mesh_population_ticks)),
+@@ -177,6 +225,8 @@
+             getattr(out, "language_onset", None),
+             output_ids, _receipt_version(getattr(out, "gating_weights", None)),
+             tuple(_frame_credit_stamp(loop, f, output_ids) for f in frames), legacy)
++    binding = _LOCAL_READOUTS.get(loop)
++    return stamp if binding is None else (*stamp, binding, binding.stamp(loop))
+ 
+ 
+ @dataclass(frozen=True)
+@@ -587,6 +637,14 @@
+         # projector for each token. Keep the sparse/reordered contract below.
+         if full_ordered:
+             scores = (read.to(self.w_projector) @ self.w_projector).to(features)
++            binding = _LOCAL_READOUTS.get(self)
++            if binding is not None:
++                candidate = binding.predict(self, cortical_out, features, scores)
++                if (not torch.is_tensor(candidate) or candidate.shape != scores.shape
++                        or candidate.dtype != scores.dtype or candidate.device != scores.device
++                        or not bool(torch.isfinite(candidate).all())):
++                    raise ValueError("Invalid experimental receiver local projection")
++                scores = candidate
+             if issue_credit:
+                 stamp = _credit_stamp(self, cortical_out, scores)
+                 cortical_out._scored_for_credit = True
+@@ -709,6 +767,9 @@
+         self.validate_online_learning()
+         task_modulation, modulators = self._learning_control_preflight(task_modulation, modulators)
+         receipt = _PREDICTIONS.get(self)
++        binding = _LOCAL_READOUTS.get(self)
++        if binding is not None and binding.update is not None and (receipt is None or receipt[0] is not cortical_out):
++            raise RuntimeError("Local update requires matching native prediction credit")
+         if getattr(cortical_out, "_credit_used", False):
+             raise ValueError("Forward already consumed")
+         if receipt is not None and receipt[0] is cortical_out:
+@@ -728,8 +789,15 @@
+             cortical_out._credit_used = True
+             kwargs = ({"coincidence": (previous, scores.detach())} if previous is not None
+                       else {"predicted": scores.detach()})
+-            return self._learn_token(cortical_out, target_token, self.token_ids,
+-                                     task_modulation, modulators, **kwargs)
++            if binding is None or binding.update is None:
++                return self._learn_token(cortical_out, target_token, self.token_ids,
++                                         task_modulation, modulators, **kwargs)
++            local_token = _LOCAL_UPDATE_CREDIT.set((self, binding))
++            try:
++                return self._learn_token(cortical_out, target_token, self.token_ids,
++                                         task_modulation, modulators, **kwargs)
++            finally:
++                _LOCAL_UPDATE_CREDIT.reset(local_token)
+         if self.requires_prediction_credit:
+             raise RuntimeError("Need this loop's latest full prediction or a frozen LocalProjector")
+         if receipt is not None:
+@@ -1035,8 +1103,8 @@
+                     rms_state = torch.zeros(self.w_projector.size(1), dtype=torch.float32,
+                                             device=self.w_projector.device)
+                     self._projector_rms_state = rms_state
+-                readout_update_norm, readout_applied_delta_norm = _update_projector(
+-                    self.w_projector, read, device_error, self.learning_rate * mod,
++                readout_update_norm, readout_applied_delta_norm = _apply_owner_readout_update(
++                    self, self.w_projector, read, device_error, self.learning_rate * mod,
+                     optimizer=opt,
+                     weight_decay=float(getattr(self, "projector_weight_decay", 0.0)),
+                     rms_state=rms_state,
+@@ -1286,8 +1354,8 @@
+             rms_state = torch.zeros(self.w_projector.size(1), dtype=torch.float32,
+                                     device=self.w_projector.device)
+             self._projector_rms_state = rms_state
+-        readout_update_norm, applied = _update_projector(
+-            self.w_projector, read, device_error, self.learning_rate * mod,
++        readout_update_norm, applied = _apply_owner_readout_update(
++            self, self.w_projector, read, device_error, self.learning_rate * mod,
+             optimizer=opt,
+             weight_decay=float(getattr(self, "projector_weight_decay", 0.0)),
+             rms_state=rms_state,

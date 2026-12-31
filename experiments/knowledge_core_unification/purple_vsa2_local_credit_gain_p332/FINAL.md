@@ -1,0 +1,7 @@
+# P332 — matched gain12 actual native online controls complete
+1358 actual CPU ticks, same independently old-qualified initial owner11867, same native source/operator scope, adaptive real physical receiver, zero initial local weight, matched dimension8×50257, fixed local learning-rate12× native gain, identical norm24 bound and native CE/reward receipt. Global W identical across arms and waves; condition changes only structured physical Walsh×phase vs dense actual native feature readout at equal initial size/learning gain.
+| Arm | Ticks | Local updates | Final A norm | Wave4 old/fit/held | Wave8 old/fit/held | Original-state replay old/fit/held |
+|---|---:|---:|---:|---|---|---|
+| Structured |689|63|24|6/8/8|6/8/8|6/0/0|
+| Dense |669|51|24|0/1/0|6/2/1|6/0/0|
+Two final negative fixtures have zero adapter and empty natural EOS in both arms. Adaptive structured passes original local scientific gate; equally sized dense fails. Since feature choice affects subsequent genuine physiology and availability, training updates differ (structured63 vs dense51, training marker39/64 vs33/64) rather than pretending post-training states identical. P336 independently controls final readout at exact identical physical state (zero/role/phase swaps). Old behavioral retention not byte-identical old logits from before training. P334 strict independent old retention fails despite additional held9/12. Cross-owner P335 pending. No runtime promotion.

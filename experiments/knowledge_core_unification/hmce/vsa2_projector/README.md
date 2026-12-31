@@ -198,3 +198,34 @@ superposition/FWHT decoding, immutable layout revisions and explicit
 ATP/Ado-budget deferral. No runtime or HKB authority change. Stage 3 actual
 Flat input verification completed but admitted zero held semantic candidates;
 Stage 4 must not hide that negative result with faster arithmetic.
+
+## Stage 5 — Evidence-Calibrated Intrinsic Geometry & Native Readout Qualification
+
+See [INTRINSIC_GEOMETRY.md](INTRINSIC_GEOMETRY.md). Independent fit/select/cal/held,
+local rank and metric selection, group-risk qualification, refusal on
+distribution shift, anonymous paired direction candidates, measured-unit
+path-cost selection and actual disposable Flat SWR apical readout probe.
+The candidate sidecar never grants HKB/native memory write authority.
+
+## Stage 6 — Causal Semantic Composition & Self-Organizing Metric Topology
+
+See [CAUSAL_COMPOSITION.md](CAUSAL_COMPOSITION.md). Qualified ordered
+factorial operators, conditional inverse, immutable directed hyperedge
+topology, independently calibrated two-hop paths, budgeted navigation,
+snapshot retention and Stage4 acquired coordinate readback bridge.
+Native input/physical diagnostic runs in disposable Flat; no HKB/native
+write authority and no claim native semantic qualification.
+
+## Stage 7 — Event-Aligned Native Composition & Evidence-Gated Relational Credit
+
+See [EVENT_RELATIONAL_CREDIT.md](EVENT_RELATIONAL_CREDIT.md): final-source
+MESH event attribution with complete same-state factorial + repeat receipts,
+independent directional calibration, protected-nullspace cue correction and
+fresh measured residual verification. Native pilot uses actual Flat physical
+frames and Coincidence SLL feature path, no plasticity or knowledge writes.
+
+```bash
+MOD=experiments.knowledge_core_unification.hmce.vsa2_projector
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v "${MOD}.test_event_credit"
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m "${MOD}.event_credit_benchmark" --seeds 2101 2102 2103 --out stage7-held.json
+```

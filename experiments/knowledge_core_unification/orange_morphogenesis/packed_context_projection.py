@@ -25,6 +25,13 @@ class PackedBipolarProjection:
     @property
     def nbytes(self):return len(self.data)
     def decode_rows(self,indices):
+        if isinstance(indices,slice):
+            if any(v is not None and type(v)is not int for v in (indices.start,indices.stop,indices.step))or indices.step not in (None,1)or any(v is not None and not 0<=v<=self.rows for v in (indices.start,indices.stop)):
+                raise ValueError('bounded packed row slice')
+        else:
+            ix=np.asarray(indices)
+            if ix.ndim!=1 or ix.dtype.kind not in 'iu' or np.any(ix<0)or np.any(ix>=self.rows):raise ValueError('bounded packed row indices')
+            indices=ix
         z=np.frombuffer(self.data,dtype=np.uint8).reshape(self.rows,(self.width+7)//8)
         out=np.unpackbits(z[indices],axis=-1,bitorder='little')[...,:self.width].astype(np.float64);out*=2;out-=1;return out
     def valid(self):
@@ -33,7 +40,7 @@ class PackedBipolarProjection:
         b=np.frombuffer(self.data,dtype=np.uint8).reshape(self.rows,(self.width+7)//8)
         if self.width%8 and np.any(b[:,-1]>> (self.width%8)):return False
         h=sha256(b'float64\0'+str(self.shape).encode()+b'\0')
-        for i in range(0,self.rows,2048):h.update(self.decode_rows(slice(i,i+2048)).tobytes())
+        for i in range(0,self.rows,2048):h.update(self.decode_rows(slice(i,min(i+2048,self.rows))).tobytes())
         return h.hexdigest()==self.dense_pin
 def projection_digest(projection):
     return projection.dense_pin if type(projection)is PackedBipolarProjection else digest_array(projection)
