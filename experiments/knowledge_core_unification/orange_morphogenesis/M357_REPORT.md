@@ -1,0 +1,5 @@
+# M357 durable bounded typed source transaction journal
+
+Journal owns source admit/revoke/replace publications, detects out-of-band generation mutation, seals exact canonical initial observed inventory and current transaction chain. Bounded compressed format, SHA-256 payload and optional trusted archive identity (expected final owner pin required), replay exact initial/pre/post source generations and source history. Atomic no-overwrite file publication with fsync; unsealed in-memory mutations are not durable. No pickle, native state or learned fields, no external authentication claim.
+
+Three actual OEWN 2025 independent sender/receiver process pairs; each 86,184 initial source rows, 12 actual controlled source transactions (4 admissions/4 withdrawals/4 revisions), ~4.208 MB archive. Dense sender to exact packed-popcount receiver. 96/96 current HDC path+hierarchy nested proof digests, 96/96 after identical next source admission, 21/21 wrong pin/hash/corrupt/replayed-version refusals. Seal 1.11–1.24 s, restore 2.39–2.85 s (owner reconstructed, queries excluded), actual detached CPU, not native runtime. Detached typed+lexical core closure 23 modules, 38/38 tests.
