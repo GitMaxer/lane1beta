@@ -1,8 +1,8 @@
 import unittest
 from dataclasses import replace
 import numpy as np
-from .composition import Pair,Observation,Memory,fit,read,segments
-from ..hmce.vsa2_projector.scoped_orientation_bank import ContextReceipt
+from experiments.knowledge_core_unification.purple_vsa2_compositional_source_p113.composition import Pair,Observation,Memory,fit,read,segments
+from experiments.knowledge_core_unification.hmce.vsa2_projector.scoped_orientation_bank import ContextReceipt
 
 def p(i):return tuple(np.eye(64)[i])
 def sha(i):return f"{i:064x}"
