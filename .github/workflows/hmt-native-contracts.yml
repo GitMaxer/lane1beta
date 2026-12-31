@@ -12,6 +12,7 @@ on:
       - 'ziwago/core/adaptive_harmonic_planning.py'
       - 'ziwago/core/multiscale_harmonic_foresight.py'
       - 'ziwago/core/native_harmonic_skill_binding.py'
+      - 'ziwago/core/precision_harmonic_morphogenesis.py'
       - 'ziwago/organism/harmonic_*probe.py'
       - 'tests/test_harmonic_microzones.py'
       - 'tests/test_adaptive_harmonic_morphogenesis.py'
@@ -22,6 +23,7 @@ on:
       - 'tests/test_adaptive_harmonic_planning.py'
       - 'tests/test_multiscale_harmonic_foresight.py'
       - 'tests/test_native_harmonic_skill_binding.py'
+      - 'tests/test_precision_harmonic_morphogenesis.py'
       - 'experiments/multidimensional_knowledge/hmt*/**'
       - '.github/workflows/hmt-native-contracts.yml'
   workflow_dispatch:
@@ -48,7 +50,7 @@ jobs:
           python -c "import torch; print(torch.__version__)"
       - name: Execute harmonic contracts including actual small native Flat
         run: |
-          python -m pytest -q -rs tests/test_harmonic_microzones.py tests/test_adaptive_harmonic_morphogenesis.py tests/test_native_causal_resonance.py tests/test_threshold_harmonic_plasticity.py tests/test_contextual_harmonic_atlas.py tests/test_predictive_harmonic_composition.py tests/test_adaptive_harmonic_planning.py tests/test_multiscale_harmonic_foresight.py tests/test_native_harmonic_skill_binding.py
+          python -m pytest -q -rs tests/test_harmonic_microzones.py tests/test_adaptive_harmonic_morphogenesis.py tests/test_native_causal_resonance.py tests/test_threshold_harmonic_plasticity.py tests/test_contextual_harmonic_atlas.py tests/test_predictive_harmonic_composition.py tests/test_adaptive_harmonic_planning.py tests/test_multiscale_harmonic_foresight.py tests/test_native_harmonic_skill_binding.py tests/test_precision_harmonic_morphogenesis.py
       - name: Attempt actual native atomic skill acquisition and free sequence
         run: |
           python experiments/multidimensional_knowledge/hmt9_skill_binding/audit.py --native > hmt9-native-receipt.json
@@ -57,6 +59,24 @@ jobs:
         with:
           name: hmt9-native-receipt
           path: hmt9-native-receipt.json
+          if-no-files-found: error
+      - name: Discover actual precision-aware local harmonic interventions
+        run: |
+          python experiments/multidimensional_knowledge/hmt10_precision_morphogenesis/audit.py --native > hmt10-native-receipt.json
+          python -c "import json; d=json.load(open('hmt10-native-receipt.json')); print(json.dumps({**{k:v for k,v in d.items() if k not in ('raw_records','campaigns')}, 'campaigns':[{k:v for k,v in c.items() if k!='attempts'} for c in d['campaigns']]}, indent=2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt10-native-receipt
+          path: hmt10-native-receipt.json
+          if-no-files-found: error
+      - name: Recompute HMT10 numerical audit (not native)
+        run: |
+          python experiments/multidimensional_knowledge/hmt10_precision_morphogenesis/audit.py > hmt10-synthetic-receipt.json
+          python -c "import json; d=json.load(open('hmt10-synthetic-receipt.json')); print({k:v for k,v in d.items() if k!='results'})"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt10-synthetic-receipt
+          path: hmt10-synthetic-receipt.json
           if-no-files-found: error
       - name: Recompute synthetic audit (separate from native)
         run: |
