@@ -215,8 +215,8 @@ def _surprise(features):
 class Decision:
     action: str
     surprise: float
-    threshold: float
-    gains: tuple[float, float]
+    threshold: float | None
+    gains: tuple[float, float] | None
 
 
 def _decide(features, reg, threshold):
@@ -378,6 +378,7 @@ class ErrorAttention:
         cal_groups = [w.group for w in rows if w.partition == "cal"]
         require(type(policy_only) is bool and (not policy_only or conditional_sign),
                 "policy radius requires explicit sign guard")
+        self._profile = None  # HKB-13 may bind a separately verified fixed route.
         self._sign_guard = conditional_sign
         self._policy_only = policy_only
         self._memory = memory
@@ -404,6 +405,8 @@ class ErrorAttention:
             return [z.shape, z.dtype.str, sha256(z.tobytes(order="C")).hexdigest()]
         m, p = self._model, self._model.policy
         version = VERSION + ".policy-radius" if self._policy_only else VERSION
+        if self._profile is not None:
+            version = [version, self._profile.receipt()]
         return _pin([version, self._generation, self._owner, self._cut,
                      self._sign_guard, sorted(self._status.items()),
                      m.routes, m.motion_energy, m.effect_energy,
@@ -521,7 +524,11 @@ class _Session:
         model = reader._model
         if self._decision is None:
             c.advance(model.policy, 8, order=model.routes[0])
-            self._decision = _decide(model.features(c), reader._reg, reader._threshold)
+            features = model.features(c)
+            if reader._profile is None:
+                self._decision = _decide(features, reader._reg, reader._threshold)
+            else:
+                self._decision = reader._profile.decision(features)
         route = model.routes[ACTIONS.index(self._decision.action)]
         ready = len(route) <= limit
         if ready:

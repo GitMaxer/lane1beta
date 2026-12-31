@@ -24,13 +24,15 @@ from .mesh_memory import MeshMemory, Witness
 CONTROLS = ("frozen", "mean", "nearest", "last_segment")
 
 
-def _panels(data, meta, *, tune=0, transfer=8):
+def _panels(data, meta, *, tune=0, transfer=8, verify=0):
     """The sole shared topics are support and its separate paraphrase panel."""
     split, sources, groups = {}, {}, {}
     seen_prefixes, seen_prompts = set(), set()
     counts = {"fit": 16, "cal": 8, "support": 8, "revisit": 8, "transfer": transfer}
     if tune:
         counts["tune"] = tune
+    if verify:
+        counts["verify"] = verify
     require(
         len(data) == len(meta["witnesses"]) == 2 * sum(counts.values()), "panel count"
     )

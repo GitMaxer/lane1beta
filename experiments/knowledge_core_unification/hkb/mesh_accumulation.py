@@ -280,6 +280,8 @@ class AccumulatingMemory:
         source = _Source(
             a.source, a.group, _prefix_id(prefix), (a.receipt(), b.receipt())
         )
+        if reader._profile is not None and partition != "verify":
+            require(not reader._profile.overlaps(source), "verification overlap")
         return source, prefix, a.array()[2:] - b.array()[2:]
 
     def revise(self, rows=(), *, expected, revoke=()):
