@@ -24,7 +24,7 @@ from .native_reserve_growth import SourceIndex
 from .learned_lexicon import learn
 from .reference_lens import basis
 
-SEEDS=(11501,11503)
+SEEDS=(11501,11503,11557,11561)
 UNKNOWN='unknown'
 def prepare(seed,assets):
     rows,codes,_,prov,initial=construct(seed,assets);Mbase,C,Ubase,H=source_fixture(seed+17000);req(Mbase.digest()==initial.owner.digest(),'canonical source')
@@ -75,10 +75,10 @@ def prepare(seed,assets):
     cnt=Counter(r['teacher']for r in output if r['split']=='train');req(set(cnt)==set(cb)and min(cnt.values())>=3,'all four native skills have independent source support')
     return output,stages,dict(seed=seed,codebook=cb,source_pins=[s['source'].model.source_pin for s in stages],owners=[s['source'].owner.digest()for s in stages],calibration=original.digest(),leases=[s['lease'].digest()for s in stages],guards=[s['lease'].guard for s in stages],refits=[r0,r1,r2],real_revisions=[n0,n1,n2],held_revisions=[h0,h1,h2],details=[s['details']for s in stages],training_counts=dict(cnt))
 
-def run(seed,assets,out,mode):
+def run(seed,assets,out,mode,prepared=None):
     req(seed in SEEDS and mode in ('geometry','typed'),'bounded predeclared arms');torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     for f,h in ASSETS.items():req(sha256((assets/'data/gpt2'/f).read_bytes()).hexdigest()==h,'exact BPE')
-    rows,stages,prov=prepare(seed,assets);cfg,shape,modules=PROFILES['fullwindow_bank'];core=Flat(assets,workers=1,cpu_threads=1,seed=seed,integration_config=cfg,cortical_shape=shape,speech_representation='coincidence',collect_telemetry=False)
+    rows,stages,prov=prepare(seed,assets)if prepared is None else prepared;cfg,shape,modules=PROFILES['fullwindow_bank'];core=Flat(assets,workers=1,cpu_threads=1,seed=seed,integration_config=cfg,cortical_shape=shape,speech_representation='coincidence',collect_telemetry=False)
     result=dict(seed=seed,mode=mode,source=prov,cases=rows,arms={},status='training',candidate_only=True)
     st=time.monotonic()
     def save():
@@ -114,10 +114,18 @@ def run(seed,assets,out,mode):
     except BaseException as e:result.update(status='failed',error=type(e).__name__+': '+str(e));save();raise
     finally:core.close()
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--seed',type=int,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=('geometry','typed'),default='geometry');p.add_argument('--preflight',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--seed',type=int,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=('geometry','typed','both'),default='geometry');p.add_argument('--preflight',action='store_true');a=p.parse_args()
     if a.preflight:
         try:
             r,s,d=prepare(a.seed,a.assets);a.out.write_text(json.dumps(dict(status='ready',source=d,cases=r,native_ticks=0),indent=2,allow_nan=False));print('ready',d['training_counts'],flush=True)
         except Exception as e:
             a.out.write_text(json.dumps(dict(status='refused',seed=a.seed,error=type(e).__name__+': '+str(e),native_ticks=0),indent=2));raise
+    elif a.mode=='both':
+        try:
+            prepared=prepare(a.seed,a.assets);r,s,d=prepared
+            a.out.write_text(json.dumps(dict(status='ready',source=d,cases=r,native_ticks=0),indent=2,allow_nan=False))
+        except Exception as e:
+            a.out.write_text(json.dumps(dict(status='refused',seed=a.seed,error=type(e).__name__+': '+str(e),native_ticks=0),indent=2));raise
+        for mode in ('geometry','typed'):
+            run(a.seed,a.assets,a.out.with_name(a.out.stem+'_'+mode+a.out.suffix),mode,prepared)
     else:run(a.seed,a.assets,a.out,a.mode)

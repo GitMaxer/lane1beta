@@ -13,6 +13,7 @@ from ..blue_wave17_hypergraph.hypergraph import _observations_on_body
 from ..blue_wave18_context_charts.charts import Factor,Model,seal,_ll,_lower
 from .fixture import Source
 from .authority import issue,issued
+from .wave22_cached_read import read as verified_cached_read
 from ..blue_wave17_hypergraph.benchmark import FACETS
 
 def read(owner,cohorts):
@@ -48,20 +49,20 @@ class Ledger:
 def query_pin(cohorts):
     return sha256(encode([[[sha256(q if isinstance(q,bytes) else encode(q)).hexdigest()for q in group]for group in cohort]for cohort in cohorts])).hexdigest()
 
-def compile_ledger(source,cohorts):
-    require(type(source)is Source and source.model.current(source.owner),'current canonical source')
-    parsed,locs,pin=read(source.owner,cohorts)
+def compile_ledger(source,cohorts,*,reader=read):
+    require(reader is read or reader is verified_cached_read,'verified source reader only');require(type(source)is Source and source.model.current(source.owner),'current canonical source')
+    parsed,locs,pin=reader(source.owner,cohorts)
     require(pin==source.model.source_pin and locs==source.model.locations,'exact compiled roster')
     return issue(Ledger(source.owner.digest(),pin,query_pin(cohorts),locs,parsed))
 
-def refit(old_source,new_owner,cohorts,ledger):
-    require(type(old_source)is Source and old_source.model.current(old_source.owner),'current old source')
+def refit(old_source,new_owner,cohorts,ledger,*,reader=read):
+    require(reader is read or reader is verified_cached_read,'verified source reader only');require(type(old_source)is Source and old_source.model.current(old_source.owner),'current old source')
     m=old_source.model;require(m.method=='local_shared_theta'and all(f.mode=='local'for c in m.charts for f in c),'fixed local family required')
     started=time.perf_counter()
     qp=query_pin(cohorts)
     require(type(ledger)is Ledger and issued(ledger) and (ledger.owner_pin,ledger.source_pin,ledger.query_pin)==(old_source.owner.digest(),m.source_pin,qp),'issued current verified source ledger')
     old,locs,pin=ledger.records,ledger.locations,ledger.source_pin
-    new,locs1,pin1=read(new_owner,cohorts)
+    new,locs1,pin1=reader(new_owner,cohorts)
     require(locs==locs1==m.locations and pin==m.source_pin and new_owner.digest()!=old_source.owner.digest(),'matched source lineage')
     local=[];changes=[];touches=0
     for i,(before,after) in enumerate(zip(old,new,strict=True)):
