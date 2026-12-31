@@ -83,7 +83,7 @@ class Chart:
         return Prediction('candidate',tuple(map(float,v)),tuple(sorted(pins)))
 
 
-def fit(fit_rows,cal_rows,*,threshold=.93,margin=.10,min_fit=3,min_cal=2):
+def fit(fit_rows,cal_rows,*,threshold=.93,margin=.10,min_fit=3,min_cal=2,cluster_threshold=None,cal_bias_limit=None):
     """Discover axes using only directional agreement. Keep all explicit failure
     modes (no effect, ambiguous direction, conflicting lexical correspondences).
     The fixed-angle gate is a model assumption, not calibrated causal certainty.
@@ -95,6 +95,9 @@ def fit(fit_rows,cal_rows,*,threshold=.93,margin=.10,min_fit=3,min_cal=2):
     width=len(fr[0].before)
     if any(len(r.before)!=width for r in allrows):raise ValueError('mixed width')
     if not 0<margin<threshold<1 or type(min_fit) is not int or min_fit<2 or type(min_cal) is not int or min_cal<1:raise ValueError('calibration contract')
+    coarse=threshold if cluster_threshold is None else cluster_threshold
+    if cal_bias_limit is not None and min_cal<2:raise ValueError("bias gate requires replicate CAL")
+    if not 0<coarse<=threshold or (cal_bias_limit is not None and not 0<cal_bias_limit<1):raise ValueError('coarse/CAL gate')
     # Deterministic complete-link directional clusters: a mixed or noisy point
     # cannot chain two unrelated axes through an intermediate vector.
     normalized=[_unit(r.delta()) for r in fr]
@@ -104,7 +107,7 @@ def fit(fit_rows,cal_rows,*,threshold=.93,margin=.10,min_fit=3,min_cal=2):
         matches=[]
         for ix,c in enumerate(clusters):
             sim=[float(u@normalized[j][0]) for j in c]
-            if all(abs(s)>=threshold for s in sim):matches.append(ix)
+            if all(abs(s)>=coarse for s in sim):matches.append(ix)
         if len(matches)==1:clusters[matches[0]].append(i)
         elif not matches:clusters.append([i])
     axes=[]
@@ -118,6 +121,7 @@ def fit(fit_rows,cal_rows,*,threshold=.93,margin=.10,min_fit=3,min_cal=2):
     for r,(u,n) in zip(fr,normalized):votes.setdefault(r.key,[]).append((_match(u,axes,threshold,margin),n,r.digest()))
     for r in cr:
         u,n=_unit(r.delta());cal.setdefault(r.key,[]).append((_match(u,axes,threshold,margin),n,r.digest()))
+    check_vectors={k:[r.delta() for r in cr if r.key==k] for k in cal}
     rows=[]
     for k,data in sorted(votes.items()):
         checks=cal.get(k,[])
@@ -129,6 +133,13 @@ def fit(fit_rows,cal_rows,*,threshold=.93,margin=.10,min_fit=3,min_cal=2):
         # Magnitude independently verified; no fitting on CAL. Relative
         # variation beyond 15% is unqualified rather than averaged silently.
         if any(abs(n-mag)>.15*mag for _,n,_ in checks):continue
+        if cal_bias_limit is not None:
+            vals=np.asarray(check_vectors[k]);center=vals.mean(axis=0)
+            # Unbiased estimate of squared systematic error under independent,
+            # zero-mean measurement noise. This is a gate, not a confidence bound.
+            noise_mean=float(((vals-center)**2).sum()/(len(vals)*(len(vals)-1)))
+            bias2=float(((center-s*mag*axes[i])**2).sum())-noise_mean
+            if max(bias2,0.)>(cal_bias_limit*mag)**2:continue
         rows.append((k,i,s,mag,tuple(sorted(p for _,_,p in data+checks))))
     # Keep axes even when no lexical alias qualified, for explicit diagnosis.
     return Chart(width,axes,rows,tuple(sorted(r.digest() for r in allrows)))
