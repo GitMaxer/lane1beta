@@ -66,4 +66,40 @@ class Contract(unittest.TestCase):
         self.assertEqual(r["owner12047"]["new_behavior"],{"new":8,"held":6,"fresh":12})
         self.assertEqual(r["owner12047"]["negative_empty_eos_no_adapter"],4)
 
+
+class CompleteEventReceipt(unittest.TestCase):
+    def setUp(self):
+        self.rows={'old':[row(1)],'oldfresh':[row(2)]}
+        for v in self.rows.values():
+            r=v[0];r['events']=[]
+            for j,s in enumerate(r['score']):
+                # The actual P341 producer logs the original content target
+                # at the EOS step, rather than relabeling it as EOS.
+                r['events'].append(dict(event=True,feature=digest('f'),logit_sha=s['logits'],
+                    target=7,top=7 if j==0 else 50256,target_logit=3. if j==0 else 0.,
+                    eos_logit=0. if j==0 else 1.,margin_eos=3. if j==0 else -1.,
+                    margin_rival=3. if j==0 else -1.,target_rank=1 if j==0 else 2,pos=j))
+        self.owner=digest('owner');self.st=digest('baseline')
+        self.plan=Plan.issue(self.owner,self.st,self.rows,required_counts={'old':1,'oldfresh':1})
+    def check(self,rows):
+        return assess(self.plan,self.owner,digest('candidate'),rows,expected_plan=self.plan.sha)
+    def test_complete_nominal(self):
+        self.assertTrue(self.check(self.rows)['old_gate'])
+    def test_natural_event_truncation(self):
+        r=copy.deepcopy(self.rows);r['old'][0]['events'].pop()
+        with self.assertRaisesRegex(ValueError,'incomplete native event trajectory'):self.check(r)
+    def test_nonfinite_continuation_does_not_pass(self):
+        r=copy.deepcopy(self.rows);r['old'][0]['events'][1]['margin_rival']=float('nan')
+        with self.assertRaisesRegex(ValueError,'nonfinite margin'):self.check(r)
+    def test_foreign_event_score_hash(self):
+        r=copy.deepcopy(self.rows);r['old'][0]['events'][1]['logit_sha']=digest('other')
+        with self.assertRaisesRegex(ValueError,'score/event receipt mismatch'):self.check(r)
+    def test_invalid_token_rank_and_order(self):
+        for key,value in [('target',True),('top',50257),('target_rank',True),('pos',7)]:
+            r=copy.deepcopy(self.rows);r['old'][0]['events'][1][key]=value
+            with self.assertRaises(ValueError):self.check(r)
+    def test_inconsistent_finish(self):
+        r=copy.deepcopy(self.rows);r['old'][0]['eos']=False
+        with self.assertRaisesRegex(ValueError,'inconsistent finish'):self.check(r)
+
 if __name__=="__main__":unittest.main()

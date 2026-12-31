@@ -29,6 +29,16 @@ def prepare_repair(current,name,new_basis,new_bank,*,expected_current,expected_r
         # Caller owns both staged objects exclusively until publication.
         with new_basis._lock,new_bank._lock:
             if new_basis._blocked or new_basis._generation!=0 or new_basis._retired or new_basis._sources!=retained|expected_new or new_basis.policy!=ob.policy or new_basis._prior_pin!=ob._prior_pin or not _same_reference(om,new_bank):raise ValueError('repair changed unrelated dependencies or policy')
+            # A different source name cannot reintroduce a retired FIT document.
+            # Legacy v1 cold snapshots lack this content history: no new FIT
+            # identity is admitted until original packets requalify the archive.
+            old_content=getattr(ob,'_source_content',None);new_content=getattr(new_basis,'_source_content',None)
+            if old_content is None:
+                if expected_new:raise ValueError('new FIT repair requires original content history')
+            else:
+                if new_content is None or set(new_content)!=set(new_basis._sources)or set(old_content)!=set(ob._sources):raise ValueError('complete FIT repair content history')
+                if any(old_content[s]!=new_content[s]for s in retained):raise ValueError('retained FIT content differs')
+                if {new_content[s]for s in expected_new}&set(old_content.values()):raise ValueError('retired or retained FIT content may not reenter under new identity')
             rows=[(n,new_basis,new_bank)if n==name else (n,b,m)for n,b,m in current._charts]
             # Avoid lock order inversion by releasing current before constructing
             # the result. Re-check after staging and ensure shared refs unchanged.

@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse, json, random, hashlib, os
 import numpy as np
 from ..purple_vsa2_native_trial_journal_p257.evaluation import test_rows
+from .panel import make_manifest, score_panel
 from tools.probes.prepare_wave42_source_qualification import runtime_package_sha256
 from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.app.data import TokenizedDialogPair
@@ -28,13 +29,25 @@ def main():
     import torch,ziwago
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
     p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--root",type=Path,required=True);p.add_argument("--seed",type=int,choices=SEEDS,required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
-    assert runtime_package_sha256(a.root)==RUNTIME and Path(ziwago.__file__).resolve().parents[1]==a.root.resolve()
-    for f,h in ASSETS.items():assert hashlib.sha256((a.assets/"data/gpt2"/f).read_bytes()).hexdigest()==h
+    if runtime_package_sha256(a.root)!=RUNTIME or Path(ziwago.__file__).resolve().parents[1]!=a.root.resolve():
+        raise ValueError("wrong pinned native runtime")
+    for f,h in ASSETS.items():
+        if hashlib.sha256((a.assets/"data/gpt2"/f).read_bytes()).hexdigest()!=h:
+            raise ValueError("wrong pinned BPE asset")
+    a.out.mkdir(parents=True,exist_ok=True)
+    for f in (f"{a.seed}.json",f"{a.seed}.pt",f"{a.seed}-B-sealed.json",
+              f"{a.seed}.tmp",f"{a.seed}-B-sealed.tmp"):
+        if (a.out/f).exists():
+            raise FileExistsError("preserve previous owner attempt: "+f)
     seed=a.seed;torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     core=Flat(a.assets,workers=1,cpu_threads=1,seed=seed,cortical_shape=(2,128),speech_representation="coincidence",collect_telemetry=False)
     try:
         loop=core.spiking_language_loop;loop.projector_optimizer="sgd";loop.representation_updates_enabled=False;loop.mesh_synapse_updates_enabled=False;core.online_learning_enabled=False;core.external_online_learning_allowed=False
         for q,t in OLD+OLD_HELD+A+B:core.encode_text(q);core.encode_text(t)
+        # Freeze the scored manifests before training; B stays separate and
+        # contributes no score to owner selection.
+        manifests={"old":make_manifest(OLD+OLD_HELD,core.encode_text),
+                   "monitor":make_manifest(A,core.encode_text)}
         start_pin=data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))
         waves=[];evals=[];ticks=0
         for i in range(1,17):
@@ -48,7 +61,7 @@ def main():
                 groups={"old":test_rows(core,OLD+OLD_HELD,torch)}
                 if i==16:groups["monitor"]=test_rows(core,A,torch)
                 ticks+=sum(x["teacher"]["physical_ticks"]+x["free_physical_ticks"] for group in groups.values() for x in group)
-                scores={g:sum(x["free_correct"] for x in rows) for g,rows in groups.items()}
+                scores={g:score_panel(rows,manifests[g]) for g,rows in groups.items()}
                 evals.append(dict(wave=i,groups=groups,scores=scores));print(seed,scores,flush=True)
         qualified=evals[-1]["scores"]=={"old":6,"monitor":6}
         pin=data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))
@@ -57,7 +70,8 @@ def main():
         confirmation=test_rows(core,B,torch)
         bticks=sum(x["teacher"]["physical_ticks"]+x["free_physical_ticks"] for x in confirmation)
         ticks+=bticks
-        assert data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))==pin
+        if data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))!=pin:
+            raise RuntimeError("sealed B changed the selected owner")
         bpath=a.out/f"{seed}-B-sealed.json"
         saved_json(bpath,dict(seed=seed,state=pin,rows=confirmation,ticks=bticks))
         if qualified:

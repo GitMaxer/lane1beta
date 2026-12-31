@@ -28,11 +28,15 @@ def normalize(rows):
     """Refuse duplicate source identity, malformed labels and unverifiable EOS.
     'correct' is an observed convenience field, never an authority.
     """
+    if type(rows) is not dict:
+        raise ValueError("invalid cohort")
     result = {}
     for group, items in rows.items():
         if type(group) is not str or type(items) is not list:
             raise ValueError("invalid cohort")
         for r in items:
+            if type(r) is not dict:
+                raise ValueError("invalid cohort row")
             source = pin(r["source"])
             if source in result:
                 raise ValueError("duplicate source")
@@ -42,6 +46,8 @@ def normalize(rows):
             actual = tokens(r["actual"])
             if type(r["eos"]) is not bool:
                 raise ValueError("invalid EOS")
+            if type(r["finish"]) is not str or (r["finish"] == "learned_eos" and not r["eos"]):
+                raise ValueError("inconsistent finish receipt")
             natural = r["eos"] and r["finish"] == "learned_eos"
             active = None
             if "score" in r:
@@ -63,18 +69,39 @@ def normalize(rows):
                 events = r["events"]
                 if type(events) is not list or not events:
                     raise ValueError("missing native events")
-                for e in events:
+                if natural and len(events) != len(actual) + 1:
+                    raise ValueError("incomplete native event trajectory")
+                for i, e in enumerate(events):
+                    if type(e) is not dict:
+                        raise ValueError("invalid event")
                     pin(e["logit_sha"]); pin(e["feature"])
                     if type(e["event"]) is not bool:
                         raise ValueError("invalid event")
+                    if ("pos" in e and (type(e["pos"]) is not int or e["pos"] != i)):
+                        raise ValueError("unordered event trajectory")
+                    if any(type(e[k]) is not int or not 0 <= e[k] <= EOS for k in ("target", "top")):
+                        raise ValueError("invalid native token identity")
+                    values = [e["target_logit"], e["eos_logit"], e["margin_eos"], e["margin_rival"]]
+                    if any(type(x) not in (int, float) or not math.isfinite(x) for x in values):
+                        raise ValueError("nonfinite margin")
+                    if not math.isclose(values[0]-values[1], values[2], rel_tol=0., abs_tol=2e-6) or values[3]>values[2]+2e-6:
+                        raise ValueError("inconsistent rival margin")
+                    if values[3] > 2e-6 and e["top"] != e["target"]:
+                        raise ValueError("positive margin disagrees with top")
+                    # The P341 trace supplies rank. Preserve the numerical
+                    # margin/tie policy if no rank was emitted by another producer.
+                    if "target_rank" in e:
+                        rank = e["target_rank"]
+                        if (type(rank) is not int or not 1 <= rank <= EOS+1
+                                or (e["top"] == e["target"] and rank != 1)
+                                or (e["top"] != e["target"] and values[3] > 2e-6)):
+                            raise ValueError("invalid native rank")
+                if "score" in r and (len(events) != len(scores)
+                        or any(e["logit_sha"] != s["logits"] for e,s in zip(events,scores))):
+                    raise ValueError("score/event receipt mismatch")
                 e = events[0]
                 if target is None or e["target"] != target[0]:
                     raise ValueError("onset target mismatch")
-                values = [e["target_logit"], e["eos_logit"], e["margin_eos"], e["margin_rival"]]
-                if any(type(x) not in (int, float) or not math.isfinite(x) for x in values):
-                    raise ValueError("nonfinite margin")
-                if not math.isclose(values[0]-values[1], values[2], abs_tol=2e-6) or values[3]>values[2]+2e-6:
-                    raise ValueError("inconsistent rival margin")
                 onset = (e["event"], float(e["margin_rival"]), e["top"])
             result[source] = (group, target, actual, natural, active, onset)
     return result
