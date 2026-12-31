@@ -18,8 +18,9 @@ class SourceIndex:
   if len(ids)!=len(b) or len(np.unique(ids))!=len(ids) or ids.ndim!=1:raise ValueError('unique exact token addresses')
   n=len(ids);keys=(b.astype(np.int32)+np.arange(8,dtype=np.int32)[None,:,None]*256).ravel();rows=np.repeat(np.arange(n,dtype=np.int32),40)
   order=np.argsort(keys,kind='stable');counts=np.bincount(keys,minlength=2048);offsets=np.concatenate(([0],np.cumsum(counts))).astype(np.int64);rows=rows[order]
-  for x in (ids,b,offsets,rows):x.setflags(write=False)
-  return cls(ids,b,offsets,rows)
+  # Immutable bytes backing: ndarray.setflags(write=True) cannot reopen it.
+  def freeze(x):return np.frombuffer(x.tobytes(),dtype=x.dtype).reshape(x.shape)
+  return cls(*(freeze(x) for x in (ids,b,offsets,rows)))
  def score(self,bins):
   x=h._canonical_bins(bins)
   if x.shape!=(8,5):raise ValueError('one exact source row required')

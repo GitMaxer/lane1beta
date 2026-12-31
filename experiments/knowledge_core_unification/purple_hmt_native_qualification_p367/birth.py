@@ -11,6 +11,7 @@ from tools.probes.prepare_wave42_source_qualification import runtime_package_sha
 from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.app.data import TokenizedDialogPair
 RUNTIMES={'historical':('87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71',233),'hmt2':('c1e83049bd8bb8ff829faabb6f62a18740c5a48074648e86148f0d41c6f72f37',235),'staged':('d5d96f18117c2fa3e8c2ea1429678f17524f4942b21771f17a0416639a8ef075',235)}
+RUNTIMES.update({'hmt3':('abc047160cde5e8359cbe133b9ccefdf2c22734dc95d3bbfc942066aa66366ef',237),'hmt3-staged':('668e8ab70093e1a8ca67f927e30e5d7707268112d75b7d3d43abb8c5f0ec825c',237)})
 HISTORICAL=(11867,12109)
 FRESH=(12401,12409,12413,12421,12433,12437)
 def main():
