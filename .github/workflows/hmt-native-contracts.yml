@@ -14,6 +14,8 @@ on:
       - 'ziwago/core/native_harmonic_skill_binding.py'
       - 'ziwago/core/precision_harmonic_morphogenesis.py'
       - 'ziwago/core/event_aligned_harmonic_reachability.py'
+      - 'ziwago/core/event_conditioned_graded_resonance.py'
+      - 'ziwago/organism/integrated.py'
       - 'ziwago/organism/harmonic_*probe.py'
       - 'tests/test_harmonic_microzones.py'
       - 'tests/test_adaptive_harmonic_morphogenesis.py'
@@ -26,6 +28,7 @@ on:
       - 'tests/test_native_harmonic_skill_binding.py'
       - 'tests/test_precision_harmonic_morphogenesis.py'
       - 'tests/test_event_aligned_harmonic_reachability.py'
+      - 'tests/test_event_conditioned_graded_resonance.py'
       - 'experiments/multidimensional_knowledge/hmt*/**'
       - '.github/workflows/hmt-native-contracts.yml'
   workflow_dispatch:
@@ -52,7 +55,25 @@ jobs:
           python -c "import torch; print(torch.__version__)"
       - name: Execute harmonic contracts including actual small native Flat
         run: |
-          python -m pytest -q -rs tests/test_harmonic_microzones.py tests/test_adaptive_harmonic_morphogenesis.py tests/test_native_causal_resonance.py tests/test_threshold_harmonic_plasticity.py tests/test_contextual_harmonic_atlas.py tests/test_predictive_harmonic_composition.py tests/test_adaptive_harmonic_planning.py tests/test_multiscale_harmonic_foresight.py tests/test_native_harmonic_skill_binding.py tests/test_precision_harmonic_morphogenesis.py tests/test_event_aligned_harmonic_reachability.py
+          python -m pytest -q -rs tests/test_harmonic_microzones.py tests/test_adaptive_harmonic_morphogenesis.py tests/test_native_causal_resonance.py tests/test_threshold_harmonic_plasticity.py tests/test_contextual_harmonic_atlas.py tests/test_predictive_harmonic_composition.py tests/test_adaptive_harmonic_planning.py tests/test_multiscale_harmonic_foresight.py tests/test_native_harmonic_skill_binding.py tests/test_precision_harmonic_morphogenesis.py tests/test_event_aligned_harmonic_reachability.py tests/test_event_conditioned_graded_resonance.py
+      - name: Measure actual equal-dose phase-conditioned graded amplitude
+        run: |
+          python experiments/multidimensional_knowledge/hmt12_graded_resonance/audit.py --native > hmt12-native-receipt.json
+          python -c "import json; d=json.load(open('hmt12-native-receipt.json')); print(json.dumps({**{k:v for k,v in d.items() if k not in ('raw_records','campaigns')}, 'campaigns':[{k:v for k,v in c.items() if k!='attempts'} for c in d['campaigns']]}, indent=2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt12-native-receipt
+          path: hmt12-native-receipt.json
+          if-no-files-found: error
+      - name: Recompute HMT12 phase and amplitude controls (synthetic only)
+        run: |
+          python experiments/multidimensional_knowledge/hmt12_graded_resonance/audit.py > hmt12-synthetic-receipt.json
+          python -c "import json; d=json.load(open('hmt12-synthetic-receipt.json')); print({k:v for k,v in d.items() if k!='rows'})"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt12-synthetic-receipt
+          path: hmt12-synthetic-receipt.json
+          if-no-files-found: error
       - name: Measure fixed-horizon native harmonic reachability
         run: |
           python experiments/multidimensional_knowledge/hmt11_event_aligned_reachability/audit.py --native > hmt11-native-receipt.json
