@@ -31,6 +31,13 @@ class GenerationAuthority:
     def revoke(self,group):
         p=self.__pin;o=self.__owner.revoke(group,self.__registry,expected_owner=p.owner,expected_registry=p.registry);op=o.digest()
         verify(o,self.__registry,op,p.registry);self.__owner=o;self.__pin=Pin(op,p.registry,p.generation+1);self.__installed.clear();return self.__pin
+    def correct(self,rows,old_group,replacement,*,expected_pin,expected_old_source):
+        from .goal_chart_correction import correct
+        p=self.__pin
+        if p!=expected_pin:raise ValueError("stale correction generation")
+        o,r,updated,receipt=correct(self.__owner,self.__registry,rows,old_group,replacement,expected_owner=p.owner,expected_registry=p.registry,expected_old_source=expected_old_source)
+        self.__owner=o;self.__registry=r;self.__pin=Pin(o.digest(),r.digest(),p.generation+1);self.__installed.clear()
+        return updated,receipt,self.__pin
     def check_installed(self,receipt,raw,cue,*,installed_pin,expected_receipt):
         # The installed receipt must already have been fully resolved by
         # this authority. Generation comparison is authoritative because

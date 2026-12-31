@@ -104,6 +104,16 @@ def classify(x,protos):
 def numeric(f,width):
     x=np.asarray(f,float);return np.asarray(vector(x,x,width,'boundary_state')),state_feature(x,'gravity_dynamic')
 def tuples(protos):return tuple(sorted((s,tuple(tuple(map(float,unit(q))) for q in v)) for s,v in protos.items()))
+def fit_chart(state,goal,f,c,width):
+    if len(f)<2 or len(c)<2:return _bad()
+    def obs(rs):
+        b=np.stack([numeric(r.before,width)[0] for r in rs]);y=np.stack([np.asarray(vector(np.asarray(r.after),np.asarray(r.before),width,'boundary_state')) for r in rs])-b
+        return b,y
+    x,y=obs(f);q,z=obs(c);mu=x.mean(0);mean=y.mean(0);xc=x-mu;yc=y-mean;opts=[(float(np.mean(relmse(mean,z))),0.,(),())]
+    for l in (.1,1.,10.):
+        a=np.linalg.solve(xc@xc.T+l*np.eye(len(xc)),yc);v=mean+((q-mu)@xc.T)@a;opts.append((float(np.mean(relmse(v,z))),l,tuple(tuple(map(float,r)) for r in xc),tuple(tuple(map(float,r)) for r in a)))
+    _,ridge,basis,alpha=min(opts,key=lambda x:x[0]);return Chart(state,goal,tuple(map(float,mu)),tuple(map(float,mean)),basis,alpha,tuple(sorted(r.group for r in f+c)),ridge)
+
 def build(registry,rows,width,*,expected_registry):
     if type(registry)is not Registry or not registry.current() or registry.digest()!=expected_registry or width not in (256,512):return _bad()
     rows=tuple(rows);inventory=dict(registry.rows)
@@ -132,13 +142,7 @@ def build(registry,rows,width,*,expected_registry):
         if state not in geom or goal not in geom:return _bad()
         f=[r for r in roles['transition_fit'] if (r.state,r.goal)==(state,goal)];c=[r for r in roles['transition_cal'] if (r.state,r.goal)==(state,goal)]
         if len(f)<2 or len(c)<2:continue
-        def obs(rs):
-            b=np.stack([numeric(r.before,width)[0] for r in rs]);y=np.stack([np.asarray(vector(np.asarray(r.after),np.asarray(r.before),width,'boundary_state')) for r in rs])-b
-            return b,y
-        x,y=obs(f);q,z=obs(c);mu=x.mean(0);mean=y.mean(0);xc=x-mu;yc=y-mean;opts=[(float(np.mean(relmse(mean,z))),0.,(),())]
-        for l in (.1,1.,10.):
-            a=np.linalg.solve(xc@xc.T+l*np.eye(len(xc)),yc);v=mean+((q-mu)@xc.T)@a;opts.append((float(np.mean(relmse(v,z))),l,tuple(tuple(map(float,r)) for r in xc),tuple(tuple(map(float,r)) for r in a)))
-        _,ridge,basis,alpha=min(opts,key=lambda x:x[0]);charts.append(Chart(state,goal,tuple(map(float,mu)),tuple(map(float,mean)),basis,alpha,tuple(sorted(r.group for r in f+c)),ridge))
+        charts.append(fit_chart(state,goal,f,c,width))
     return seal(Owner(expected_registry,width,gp,rp,lp,lb,threshold(sg),threshold(lg),groups,tuple(charts)))
 def read(owner,registry,raw_frame,goal_cue,*,expected_owner,expected_registry,strict=True):
     try:verify(owner,registry,expected_owner,expected_registry)

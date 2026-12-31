@@ -76,5 +76,5 @@ def patterns(seed,width,mode,events,users,n):
                 row=dict(cue=q,bound=field,raw=rawframe,receipt=rec,flat=flat,teacher=r['delta'],target_only=target,state_only=state,sham=field[perm]*sign,aligned=field[perm]*sign,subject=int(person),activity=a,goal=after,actual_before=before)
                 out.append(row)
         rows[part]=out;details[part]=dict(good=good,wrong=wrong,refused=refused,total=len(parts[part])*len(STATES))
-    info=dict(subjects={p:list(map(int,v)) for p,v in parts.items()},chart_cal=chart_cal,state_gate=sg,lex_gate=lg,known=sorted(STATES0),train=details['train'],held=details['held'],perm=perm,sign=sign,owner=owner,registry=registry)
+    info=dict(subjects={p:list(map(int,v)) for p,v in parts.items()},chart_cal=chart_cal,state_gate=sg,lex_gate=lg,known=sorted(STATES0),train=details['train'],held=details['held'],perm=perm,sign=sign,owner=owner,registry=registry,evidence=tuple(evidence))
     return rows['train'],rows['held'],info
