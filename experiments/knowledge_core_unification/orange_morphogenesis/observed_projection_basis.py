@@ -42,7 +42,8 @@ class ProjectionQualifiedContext:
     def __init__(self,basis,bank,*,expected_basis,expected_bank):
         if type(basis)is not ObservedProjectionBasis or type(bank)is not ContextBank:raise ValueError('current learned basis and corpus')
         with basis._lock,bank._lock:
-            if not basis.current(expected_basis) or bank.pin()!=expected_bank or projection_digest(bank._projection)!=digest_array(basis._matrix) or digest_array(bank._prior)!=basis._prior_pin:raise ValueError('pinned learned projection differs')
+            if not basis.current(expected_basis) or bank.pin()!=expected_bank or projection_digest(bank._projection)!=projection_digest(basis._matrix) or digest_array(bank._prior)!=basis._prior_pin:raise ValueError('pinned learned projection differs')
+            if set(basis._sources)&(set(bank._support)|set(bank._fit)):raise ValueError('projection FIT/support/reference source identities must be disjoint')
             self.basis=basis;self.bank=bank;self._basis=expected_basis;self._bank=expected_bank
     def read(self,cue,*,expected_basis,expected_bank):
         with self.basis._lock,self.bank._lock:
