@@ -2,13 +2,17 @@ import unittest
 import numpy as np
 from experiments.knowledge_core_unification.hkb.superposition import Memory as HKB
 from ..y286.bridge import qualified
-from ..y295.native import pack
+from .receipt import pack,unpack
 from ..y350.relation import world,key,CONTEXT
 from ..y370.store import Store
 from ..y371.gateway import FactorComposition
 from ..y379.route import StrictRoute
 from .gateway import Gateway
 class Tests(unittest.TestCase):
+    def test_typed_codec(self):
+        a=np.arange(128,dtype='<i4');r=pack(a,'<i4');np.testing.assert_array_equal(unpack(r),a)
+        for bad in (dict(r,dtype='<f8'),dict(r,shape=[129]),dict(r,sha256='0'*64),dict(r,base64='!'+r['base64'][1:])):
+            with self.assertRaises(ValueError):unpack(bad)
     def test_receipt_must_match_named_route(self):
         body,_,_,names,_,_=world(24715);mem=HKB.acquire(body,('sense',),width=256,seed=24715)
         source={};context={c:[] for c in CONTEXT};names=names[:2]
