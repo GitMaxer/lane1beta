@@ -15,7 +15,7 @@ RECEIVERS=(18151,18169,18181)
 AMPLITUDES=(6.,12.,24.,48.)
 
 
-def source_world(seed,width):
+def source_world(seed,width,extra_views=0):
     _,parts,s,state=fixture(seed)
     b=KnowledgeBody("physical-M",[f"sample-{i}" for i in range(160)]+["sensor","held","protected"],
                     {"sense":ROLES})
@@ -43,6 +43,7 @@ def source_world(seed,width):
     (blocked,_),status=read(c,q);assert status=="disputed_field" and not np.any(blocked)
     c.revise((report("held-obs","b","held",new,1),),expected_digest=c.digest())
     (b,flat_b),status=read(c,q);assert status=="inferred" and not np.allclose(a,b)
+    saved_b=c.snapshot()
     (pb,_),status=read(c,pq);assert status=="inferred"
     (frozen,_),status=read(ExperienceCore.restore(saved),q);assert status=="inferred"
     c.revise(tuple(report("held-obs",g,"held",state,2) for g in ("r","b")),
@@ -50,8 +51,20 @@ def source_world(seed,width):
     (restored,_),status=read(c,q);assert status=="inferred"
     assert np.allclose(a,frozen,atol=1e-10) and np.allclose(a,restored,atol=1e-10)
     assert np.allclose(pa,pb,atol=1e-10)
-    return view,dict(A=a,B=b,frozen=frozen,restored=restored,blocked=blocked,
-        cue_only=np.zeros(width),protected_A=pa,protected_B=pb,flat_A=flat,flat_B=flat_b),p.digest
+    base=(view,dict(A=a,B=b,frozen=frozen,restored=restored,blocked=blocked,
+        cue_only=np.zeros(width),protected_A=pa,protected_B=pb,flat_A=flat,flat_B=flat_b),p.digest)
+    if not extra_views:return base
+    old,new_owner=ExperienceCore.restore(saved),ExperienceCore.restore(saved_b)
+    variants=[];rejected=0
+    for observed in s.samples(0,extra_views):
+        view=observed.point
+        (va,_),sa=read(old,q)
+        (vb,_),sb=read(new_owner,q)
+        if sa=="inferred" and sb=="inferred":
+            assert np.allclose(va,a,atol=1e-10) and np.allclose(vb,b,atol=1e-10)
+            variants.append((view,va,vb))
+        else:rejected+=1
+    return (*base,variants,rejected)
 
 
 def diff(a,b):
