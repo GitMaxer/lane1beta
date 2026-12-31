@@ -49,11 +49,11 @@ def prepare(seed,assets):
     req(all(abs(np.linalg.norm(sw[k]-proj[k])-np.linalg.norm(exact[k]-proj[k]))<1e-9 and abs(np.linalg.norm(co[k]-proj[k])-np.linalg.norm(exact[k]-proj[k]))<1e-9 for k in HELD),'source intervention angle matched')
     return rows,arm_codes,dict(prov,frame=grown.digest(),initial=initial.digest(),calibration_context=0,reserve_fixture_codebook=words,source_gram=gram)
 
-def run(seed,assets,out):
+def run(seed,assets,out,*,balanced=False):
     req(seed in SEEDS,'predeclared native sensitivity seeds');torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     for f,h in ASSETS.items():req(sha256((assets/'data/gpt2'/f).read_bytes()).hexdigest()==h,'exact BPE')
     rows,arm_codes,prov=prepare(seed,assets);cfg,shape,modules=PROFILES['fullwindow_bank'];core=Flat(assets,workers=1,cpu_threads=1,seed=seed,integration_config=cfg,cortical_shape=shape,speech_representation='coincidence',collect_telemetry=False)
-    result=dict(seed=seed,cases=rows,source=prov,arms={},candidate_only=True,scope='native_frozen_signed_reserve_sensitivity_not_autonomous_semantic_acquisition');started=time.monotonic()
+    result=dict(seed=seed,cases=rows,source=prov,arms={},candidate_only=True,scope='native_frozen_signed_reserve_sensitivity_not_autonomous_semantic_acquisition',class_exposure_balanced=balanced);started=time.monotonic()
     def save():
         tmp=out.with_suffix('.tmp');tmp.write_text(json.dumps(result,indent=2,allow_nan=False));tmp.replace(out)
     try:
@@ -67,7 +67,19 @@ def run(seed,assets,out):
                 for wave in range(3):
                     # No duplicate lexical rows in denominator. Two repeats of
                     # each case per wave, equal across frozen evaluation arms.
-                    rng=np.random.default_rng(seed+wave+500);schedule=[training[i]for i in rng.permutation(len(training))]+[training[i]for i in rng.permutation(len(training))]
+                    rng=np.random.default_rng(seed+wave+500)
+                    if balanced:
+                        # Each old class has five distinct cues; each sign
+                        # class has two. Match 10 teacher/EOS exposures per
+                        # class without pretending repeats are new sources.
+                        from collections import Counter
+                        counts=Counter(r['answer']for r in training)
+                        req(sorted(counts.values())==[2,2,5,5,5],'complete balanced class inventory')
+                        items=[r for r in training for _ in range(10//counts[r['answer']])]
+                        schedule=[items[i]for i in rng.permutation(len(items))]
+                        req(set(Counter(r['answer']for r in schedule).values())=={10},'matched teacher class exposure')
+                    else:schedule=[training[i]for i in rng.permutation(len(training))]+[training[i]for i in rng.permutation(len(training))]
+                    result.setdefault('teacher_exposures',[]).append({word:sum(r['answer']==word for r in schedule)for word in sorted({r['answer']for r in training})})
                     pairs=[TokenizedDialogPair('blue20-signed-reserve-calibration',core.encode_text(r['prompt']),core.encode_text(r['answer']))for r in schedule]
                     report=core.train_wave_with_neuromodulator_reward(pairs,wave_idx=wave+1,training_modules=modules)
                     weights.append({k:v for k,v in report.items()if isinstance(v,(int,float))and ('delta_norm'in k or 'spiking_updates'in k or 'tokens_trained'in k or 'eos_targets'in k)})
@@ -82,7 +94,7 @@ def run(seed,assets,out):
     except BaseException as e:result.update(status='failed',error=type(e).__name__+': '+str(e));save();raise
     finally:core.close()
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--preflight',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--preflight',action='store_true');p.add_argument('--balanced',action='store_true');a=p.parse_args()
     if a.preflight:
         rows,codes,prov=prepare(a.seed,a.assets);a.out.write_text(json.dumps(dict(seed=a.seed,rows=rows,source=prov,arms=list(codes),native_ticks=0),indent=2))
-    else:run(a.seed,a.assets,a.out)
+    else:run(a.seed,a.assets,a.out,balanced=a.balanced)
