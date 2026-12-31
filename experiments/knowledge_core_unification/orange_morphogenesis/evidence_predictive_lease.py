@@ -42,6 +42,9 @@ class EvidencePredictiveLease:
     def __setattr__(self,name,value):
         if getattr(self,"_sealed",False):raise AttributeError("immutable predictive lease policy")
         object.__setattr__(self,name,value)
+    def __delattr__(self,name):
+        if getattr(self,"_sealed",False):raise AttributeError("immutable predictive lease policy")
+        object.__delattr__(self,name)
     def __init__(self, owner, calibration, *, expected_owner, mode='wilson', alpha=.2):
         if type(owner)is not IndependentEvidenceOwner or mode not in ('fraction','margin','wilson') or not isinstance(alpha,(float,int)) or isinstance(alpha,bool) or not isfinite(alpha) or not 0<alpha<1:raise ValueError('fixed bounded predictive policy')
         self._lock=RLock();self.owner=owner;self._owner=expected_owner;self.mode=mode;self.alpha=float(alpha);self._retired=False
@@ -83,6 +86,6 @@ class EvidencePredictiveLease:
             sign,s=confidence(r,self.mode)
             return PredictiveReceipt(expected_pin,r,sign,s,bool(sign and s>self.threshold))
     def verify(self,receipt,*,expected_pin):
-        if type(receipt)is not PredictiveReceipt or type(receipt.evidence)is not EvidenceReceipt or receipt.execution_permitted or receipt.lease_pin!=expected_pin:return False
+        if type(receipt)is not PredictiveReceipt or type(receipt.evidence)is not EvidenceReceipt or receipt.execution_permitted is not False or type(receipt.admitted)is not bool or type(receipt.sign)is not int or type(receipt.score)is not float or receipt.lease_pin!=expected_pin:return False
         r=receipt.evidence
         return receipt==self.predict(r.subject,r.role,r.target,expected_pin=expected_pin)
