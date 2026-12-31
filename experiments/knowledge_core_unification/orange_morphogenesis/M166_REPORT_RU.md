@@ -1,0 +1,5 @@
+# M166 — native64 навигация в observed sense membership и контекстные гипотезы
+
+127 482 конкурирующих HDC идентичности (lexeme + synset), 31 405 фактически наблюдаемых sense records для 11 112 слов. Лексический 64D cue проходит current corpus receipt, далее typed HDC unbind has_sense, поиск по всем ID и полная source qualification. Никакой смысл не назначается прямой строкой запроса. Только независимый контекст сравнивается с определениями, ранжирование **inferred**, не observed, execution_permitted=false.
+
+192 стратифицированных cue (по числу смыслов): 168 полного source-confirmed membership, 24 refusals. 113 результатов достаточно 256D, 41 требует512,14 требует1024. Лексический revoke: 168 старых receipt отказано, 167 неизменённых microzone хэшей точны, 168/168 независимый rebuild. Реальный corpus source swap: 64 старых query отказано,52 доступны после явной переквалификации. Контекстный WiC аудит 164/256 покрытых с top-sense overlap accuracy .616, однако без точного совпадения с лексикографическим примером только25/74 и .44. **Не доказана полная sense disambiguation**; membership наблюдаемое знание и inferred ranking строго отделены.
