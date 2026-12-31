@@ -1,0 +1,83 @@
+"""M305 source-qualified bounded traversal of typed HDC fields.
+The graph is not used to select neighbors: each hop unbinds a role and
+competes against the full atlas, then exact active source qualifies it.
+Unobserved subjects or undecodable fields are unresolved, not false facts.
+Returned paths are derived hypotheses with individual observed edge proofs,
+not asserted new source observations or action capability. Detached research.
+"""
+from dataclasses import dataclass
+from hashlib import sha256
+from threading import RLock
+from .typed_semantic_microzone import RelationSource,RelationAtlas,RelationMicrozone
+
+@dataclass(frozen=True)
+class PathResult:
+    owner_pin:str
+    subject:str
+    roles:tuple
+    paths:tuple
+    witnesses:tuple
+    unresolved:tuple
+    status:str
+    inferred:bool=True
+    execution_permitted:bool=False
+
+class TypedRelationComposition:
+    def __init__(self,atlas,sources,*,widths=(256,512,1024),split_fallback=False):
+        if type(atlas)is not RelationAtlas or type(widths)is not tuple or tuple(sorted(set(widths)))!=widths or not widths or any(type(w)is not int or not 1<=w<=atlas.width for w in widths) or type(split_fallback)is not bool:raise ValueError('bounded atlas config')
+        self.atlas=atlas;self.widths=widths;self.split_fallback=split_fallback;self._sources={};self._retired={};self._zones={};self._cache={};self._lock=RLock()
+        for s in sources:
+            if type(s)is not RelationSource or s!=RelationSource.observe(s.subject,s.raw_pin,s.edges) or s.subject in self._sources or s.subject not in atlas.index or any(r not in atlas._roles or t not in atlas.index for r,t in s.edges):raise ValueError('source inventory')
+            self._sources[s.subject]=s
+        self._pin=sha256(repr((atlas.pin,widths,split_fallback,tuple(sorted((k,s.digest()) for k,s in self._sources.items())))).encode()).hexdigest()
+    def pin(self):return self._pin
+    def _zone(self,subject,layout):
+        key=(subject,layout)
+        if key not in self._zones:
+            s=self._sources[subject];z=RelationMicrozone(self.atlas,s,layout=layout)
+            for r,t in sorted(self._retired.get(subject,set())):z.revoke(r,t,expected_pin=z.pin(),expected_source=s.digest())
+            self._zones[key]=z
+        return self._zones[key]
+    def _read(self,subject,role):
+        if subject not in self._sources:return None,'unobserved'
+        key=(subject,role)
+        if key in self._cache:return self._cache[key]
+        for layout in ('joint','split') if self.split_fallback else ('joint',):
+            z=self._zone(subject,layout)
+            if not z.role_count(role):
+                result=(None,'observed-empty');self._cache[key]=result;return result
+            for width in self.widths:
+                q=z.hypotheses(role,width,expected_pin=z.pin());r=z.qualify(q,expected_pin=z.pin()) if q is not None else None
+                if r is not None:
+                    result=(r,'qualified');self._cache[key]=result;return result
+        result=(None,'uncertain');self._cache[key]=result;return result
+    def query(self,subject,roles,*,expected_pin,frontier_limit=64):
+        with self._lock:
+            if expected_pin!=self._pin:return None
+            if subject not in self.atlas.index or type(roles)is not tuple or not 1<=len(roles)<=3 or any(r not in self.atlas._roles for r in roles) or type(frontier_limit)is not int or not 1<=frontier_limit<=64:raise ValueError('bounded typed path query')
+            front=[(subject,)];witness={};unresolved=[]
+            for depth,role in enumerate(roles):
+                nxt=[]
+                for path in front:
+                    r,status=self._read(path[-1],role)
+                    if status=='observed-empty':continue
+                    if status!='qualified':unresolved.append((depth,path,status));continue
+                    witness[(path[-1],role)]=r
+                    nxt.extend(path+(target,) for target in r.candidate.targets)
+                    if len(nxt)>frontier_limit:return PathResult(self._pin,subject,roles,(),tuple(sorted(witness.items())),((depth,(),'frontier-limit'),),'unresolved')
+                front=sorted(set(nxt))
+            return PathResult(self._pin,subject,roles,tuple(front),tuple(sorted(witness.items())),tuple(unresolved),'unresolved' if unresolved else 'complete-observed-inventory')
+    def verify(self,result,*,expected_pin,frontier_limit=64):
+        return type(result)is PathResult and result.owner_pin==expected_pin and expected_pin==self._pin and self.query(result.subject,result.roles,expected_pin=expected_pin,frontier_limit=frontier_limit)==result
+    def revoke(self,subject,role,target,*,expected_pin,expected_source):
+        with self._lock:
+            s=self._sources.get(subject);edge=(role,target)
+            if expected_pin!=self._pin or s is None or s.digest()!=expected_source or edge not in s.edges or edge in self._retired.get(subject,set()):raise ValueError('current observed edge required')
+            for (p,l),z in self._zones.items():
+                if p==subject:z.revoke(role,target,expected_pin=z.pin(),expected_source=s.digest())
+            self._retired.setdefault(subject,set()).add(edge)
+            # Joint superposition means all roles of subject change. Remove
+            # all subject cache entries, leave unrelated local receipts exact.
+            for k in tuple(self._cache):
+                if k[0]==subject:del self._cache[k]
+            self._pin=sha256(repr((self._pin,subject,edge,expected_source)).encode()).hexdigest();return self._pin
