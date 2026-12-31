@@ -7,6 +7,7 @@ import copy
 import numpy as np
 from experiments.knowledge_core_unification.hkb.superposition import Memory,_probe,values
 from experiments.knowledge_core_unification.hkb.joint import factual
+from experiments.knowledge_core_unification.hkb.contract import encode
 from ..y276.bank import canonical,digest
 from ..y283.paged import PagedMemory
 
@@ -15,6 +16,8 @@ def qualified(memory,key):
     if type(memory) is not Memory or not memory.current() or not memory.content_current():raise ValueError('stale or corrupt HKB generation')
     f=factual(memory.owner,_probe(key));status,q=memory.recover(key)
     if status!='recovered' or f.evidence.status!='observed' or q is None or not f.paired.rows or f.conflict_mask:raise ValueError('source not qualified')
+    slots=[s for page in memory.pages for s in page.slots if s.key==key]
+    if len(slots)!=1 or slots[0].proof!=sha256(encode(f.evidence.pins)).hexdigest() or tuple((i,l) for i,l,_ in q.rows)!=tuple((i,l) for i,l,_ in f.paired.rows):raise ValueError('HKB slot witness or facet mismatch')
     np.testing.assert_allclose(values(q),values(f.paired),atol=1e-8,rtol=0.)
     # Full pins and factual content, independent of global generation; changing either invalidates observation.
     proof=digest(canonical(dict(address=key,pins=f.evidence.pins,field=f.paired.rows)))
@@ -69,8 +72,8 @@ class Bridge:
     def refresh(self,memory):
         """Validate all tracked active source proofs; atomically publish changed role copies."""
         with self._lock:
-            if type(memory) is not Memory or memory.owner is not self._body or not memory.current() or not memory.content_current():raise ValueError('current same-owner HKB required')
-            if memory.generation==self._memory.generation:return dict(revoked=0,preserved=sum(e['active'] for e in self._entries.values()),roots=self.roots())
+            if type(memory) is not Memory or memory.owner is not self._body or (memory.width,memory.seed,memory.predicates)!=(self._memory.width,self._memory.seed,self._memory.predicates) or not memory.current() or not memory.content_current():raise ValueError('current same-owner and same-layout HKB required')
+            if memory.epoch==self._memory.epoch and memory.generation==self._memory.generation:return dict(revoked=0,preserved=sum(e['active'] for e in self._entries.values()),roots=self.roots())
             epoch=memory.epoch;valid={};bad=[];preserved=0
             for (role,source),entry in self._entries.items():
                 if not entry['active']:continue
