@@ -38,7 +38,7 @@ def verify(d):
         for width in (256,512):
             q=[reference[k][3] if width==256 else np.r_[reference[k][1],reference[k][3]] for k in keys]
             unique=len({v.tobytes() for v in q})
-            collision.append(dict(split=part,width=width,n=len(q),unique=unique,zeros=sum(np.linalg.norm(v)<=1e-12 for v in q)))
+            collision.append(dict(split=part,width=width,n=len(q),unique=unique,zeros=int(sum(np.linalg.norm(v)<=1e-12 for v in q))))
     return dict(seed=x['seed'],physical_ticks=tickcount,zero_event_ticks=zero,max_projection_difference=maxerror,
                 reference_cue_collision=collision,model_status=[dict(width=r['width'],status=r['status']) for r in d['evaluation']])
 def main():

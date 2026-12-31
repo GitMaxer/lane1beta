@@ -4,6 +4,12 @@ import argparse,json
 from pathlib import Path
 import numpy as np
 from .observability import bounds
+from ..y268.audit import decode
+
+def windows(v,width):
+    if width==256:return [v[i] for i in range(3,len(v),4)]
+    if width==512:return [np.r_[v[i-2],v[i]] for i in range(3,len(v),4)]
+    raise ValueError('native working width')
 ANCHORS=np.array([.35,.55,.75])
 LAMBDAS=(.01,.1,1.,10.)
 MODES=('candidate','shared','sham','nearest','mean','identity')
@@ -39,12 +45,11 @@ class Response:
 
 
 def group(rows,width,split):
-    from ..y268.capture import unpack,windows
     result={}
     for r in rows:
         if r['split']!=split:continue
-        v=windows(unpack(r['vectors']),width)
-        source=r['source'];x=v[0];g,y=zip(r['gains'][1:],v[1:],strict=True)
+        v=windows(decode(r['vectors']).astype(float),width)
+        source=r['source'];x=v[0];g,y=r['gains'][1:],v[1:]
         if source not in result:result[source]=(x,{})
         np.testing.assert_array_equal(result[source][0],x)
         for a,b in zip(g,y,strict=True):
@@ -69,11 +74,10 @@ def score(m,rows):
 
 
 def held_cases(rows,width):
-    from ..y268.capture import unpack,windows
     result=[]
     for r in rows:
         if r['split']!='held':continue
-        v=windows(unpack(r['vectors']),width)
+        v=windows(decode(r['vectors']).astype(float),width)
         result.append((r['source'],v[0],r['gains'][1],v[1]))
     return result
 
