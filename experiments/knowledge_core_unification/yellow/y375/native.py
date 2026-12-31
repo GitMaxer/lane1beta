@@ -59,10 +59,21 @@ def native(core,seed,torch):
         tests.append(('ambiguous',f'Report the observed status for {s} and {names[(i+1)%len(names)]}.'))
         tests.append(('suffix',f'Report the observed status for {s}x.'))
         tests.append(('unseen_boundary',f'Please explain about {s}.'))
-    refusals=[]
+    refusals=[];extra_ticks=0
+    def control_state():
+        snap=core.export_runtime_state(reuse_tensors=True,versions={});full=data_sha256(snap);cache=data_sha256(snap.pop('bpe_cache'));phys=data_sha256(snap)
+        return dict(full=full,bpe_cache=cache,physics=phys,tick=int(core.chemistry.tick),root=a.root)
     for kind,text in tests:
-        before=(digest(),int(core.chemistry.tick),a.root);ids=list(map(int,core.encode_text(text)));got=router.read(core,text,4)
-        assert got is None and before==(digest(),int(core.chemistry.tick),a.root);refusals.append(dict(kind=kind,text=text,ids=ids))
+        before=control_state();ids=list(map(int,core.encode_text(text)));got=router.read(core,text,4);after=control_state()
+        if got is None:
+            assert before['tick']==after['tick'] and before['root']==after['root']
+            if before['full']!=after['full']:print('REFUSED_CACHE_OR_STATE_CHANGE',seed,kind,text,before['physics']==after['physics'],before['bpe_cache']==after['bpe_cache'],flush=True)
+        else:
+            assert after['tick']==before['tick']+4 and before['root']==after['root']
+            extra_ticks+=4
+            got=dict(source=got['key'][5],text=text,**got)
+            print('FALSE_CONTROL_ROUTE',seed,kind,text,got['source'],flush=True)
+        refusals.append(dict(kind=kind,text=text,ids=ids,accepted=got is not None,receipt=got,before=before,after=after))
     s=names[-1];w.body.write(report('obs-'+s,'red',s,w.states[s],revision=1),expected_prior=0)
     before=(digest(),int(core.chemistry.tick),a.root)
     try:router.read(core,HELD[0].format(s),4)
@@ -74,7 +85,7 @@ def native(core,seed,torch):
     assert router.read(core,removed_text,4) is None and before[:2]==(digest(),int(core.chemistry.tick)) and newroot==a.root
     other=names[0];other_ids=list(map(int,core.encode_text(HELD[0].format(other))));assert router._resolver.route(other_ids)[0]==keys[other]
     retained=pack(a.state,'<f8');restore()
-    return dict(seed=seed,native_owner=pin,start=start,truth=truth,arms=arms,physical_ticks=384,refusals=refusals,revision=dict(source=s,delta=delta,retained=retained,removed_ids=removed_ids,other=other,other_ids=other_ids,stale_refused=True),rollback_exact=True)
+    return dict(seed=seed,native_owner=pin,start=start,truth=truth,arms=arms,physical_ticks=384+extra_ticks,matched_ticks=384,extra_control_ticks=extra_ticks,refusals=refusals,revision=dict(source=s,delta=delta,retained=retained,removed_ids=removed_ids,other=other,other_ids=other_ids,stale_refused=True),rollback_exact=True)
 def main():
     import torch
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat

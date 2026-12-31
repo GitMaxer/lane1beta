@@ -15,7 +15,7 @@ from ..y360.monotone import update
 from ..y374.resolver import Resolver
 from .native import SEEDS,NOVEL
 def check(doc):
-    seed=doc['seed'];assert seed in SEEDS and doc['physical_ticks']==384 and doc['rollback_exact']
+    seed=doc['seed'];assert seed in SEEDS and doc['matched_ticks']==384 and doc['physical_ticks']==384+doc['extra_control_ticks'] and doc['rollback_exact']
     a,b=doc['arms']['reference'],doc['arms']['routed'];assert a['owner_after']==b['owner_after']
     w=world(seed+20000,8);mem=Memory.acquire(w.body,('sense',),width=256,seed=seed);large=Memory.acquire(w.body,('sense',),width=512,seed=seed)
     names=sorted(w.states);keys={s:(*HOME,'sense','agent',s,'patient') for s in names};labels={}
@@ -72,10 +72,19 @@ def check(doc):
         for r,z in zip(a[section],b[section],strict=True):
             assert all(r[k]==z[k] for k in ('source','text','key','ids','cue_input','input','rows','first','feature','prediction'))
     assert read_scores['reference']==read_scores['routed']
-    kinds={}
+    kinds={};false_routes={};state_changes=0;cache_only=0;clock=doc['start']+192
     for v in doc['refusals']:
-        assert resolver.route(v['ids']) is None
+        route=resolver.route(v['ids']);assert (route is not None)==v['accepted']
         kinds[v['kind']]=kinds.get(v['kind'],0)+1
+        before,after=v['before'],v['after'];assert before['root']==after['root']
+        if route is not None:
+            r=v['receipt'];s=route[0][5];assert r['source']==s and r['ids']==v['ids']
+            validate(r,s,v['text'],clock,False,mem);clock+=4;assert after['tick']==before['tick']+4
+            false_routes[v['kind']]=false_routes.get(v['kind'],0)+1
+        else:
+            assert v['receipt'] is None and before['tick']==after['tick']
+            if before['full']!=after['full']:
+                state_changes+=1;cache_only+=int(before['physics']==after['physics'] and before['bpe_cache']!=after['bpe_cache'])
     assert kinds=={'unknown':4,'ambiguous':8,'suffix':8,'unseen_boundary':8}
     rev=doc['revision'];s=rev['source'];assert rev['stale_refused'] and rev['delta']['base']['revoked_events']==2 and rev['delta']['removed']==1
     w.body.write(report('obs-'+s,'red',s,w.states[s],revision=1),expected_prior=0)
@@ -88,8 +97,8 @@ def check(doc):
         if s0==s:continue
         R,_=update(R,x,y,xs,ys);xs.append(x);ys.append(y)
     np.testing.assert_array_equal(R,unpack(rev['retained']));coords+=R.size
-    assert ticks==384
-    return dict(seed=seed,physical_ticks=ticks,exact_coordinates=coords,physical_missing=missing,held_routes=route_count,refused=dict(**kinds,stale=1,revoked=1),read_scores=read_scores,qualified=route_count==32 and missing==0)
+    assert ticks==doc['physical_ticks']
+    return dict(seed=seed,physical_ticks=ticks,exact_coordinates=coords,physical_missing=missing,held_routes=route_count,refused=dict(**kinds,stale=1,revoked=1),read_scores=read_scores,false_routes=false_routes,state_changes=state_changes,bpe_cache_only_changes=cache_only,qualified=route_count==32 and missing==0 and not false_routes and state_changes==0)
 def main():
     p=argparse.ArgumentParser();p.add_argument('paths',nargs='+',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
     res=[check(json.loads(f.read_text())) for f in a.paths];print(res);a.out.write_text(json.dumps(res,indent=2,sort_keys=True,allow_nan=False)+'\n')
