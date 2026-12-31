@@ -1,0 +1,5 @@
+# M202. Адаптивный рост сегментов после исчерпания защищённого пространства
+Actual KIT signed effect, 6 subject-separated panels ×4 source waves. All previous observed cue responses protected at each wave; independent coordinate slice born if active nullspace projected energy/rank too small; prospective capacity uses only new and past numeric cue keys, not labels/held physical outcomes.
+* 6487 previously observed cue responses across 24 waves per arm. Maximum protected output drift fixed256 2.89e-14, fixed512 1.16e-14, adaptive 1.64e-14.
+* New observed physical MSE mean before→after fixed256 2.600→2.061, fixed512 2.408→.366, adaptive256→768 2.594→.591; six births across six panels, all final768. Fixed512 superior in this data with fewer coordinates than separate adaptive segment. Late unseen alternate MSE .963/.766/.937 and external1.499/1.397/1.530. **Separate segment growth not recommended as more efficient**, despite exact protection. M203 joint prefix-stable expansion tests whether unused capacity shared across slices improves.
+* Source https://doi.org/10.1089/big.2016.0028. Numerical M update, no native speech proof.
