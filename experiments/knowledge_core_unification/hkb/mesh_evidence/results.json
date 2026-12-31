@@ -1,0 +1,1230 @@
+{
+  "protocol": "hkb.mesh.v1",
+  "cut": 3,
+  "ticks": 8,
+  "torch": "2.14.1+cpu",
+  "numpy": "2.3.5",
+  "assets": {
+    "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+  },
+  "runs": [
+    {
+      "seed": 11701,
+      "owner": "eb91341b798e827ce84568722239806816190b42398a32c1a27b4883ecf87f75",
+      "mesh_sha": "f3db4cfb39d092e7cf88bd8ebb3364756a0e37f85d971e36193a1f806de67d0c",
+      "ticks": 512,
+      "rollback": true,
+      "partitions": {
+        "fit": {
+          "distinct_prefixes": 16,
+          "repeated_prefixes": 0,
+          "rows": 32,
+          "distinct": 32,
+          "seen_in_previous": 0,
+          "identical_branches": 0
+        },
+        "cal": {
+          "distinct_prefixes": 8,
+          "repeated_prefixes": 0,
+          "rows": 16,
+          "distinct": 16,
+          "seen_in_previous": 0,
+          "identical_branches": 0
+        },
+        "test": {
+          "distinct_prefixes": 8,
+          "repeated_prefixes": 0,
+          "rows": 16,
+          "distinct": 16,
+          "seen_in_previous": 0,
+          "identical_branches": 0
+        }
+      },
+      "zero_mesh_ticks": 64,
+      "no_spike_ticks": 320,
+      "memory": "3089803fbe54b4dca66dd7d04e54e734ec62fb1560e998720d472697b9d7c6d8",
+      "cost": {
+        "signal_bytes": 688128,
+        "paths_bytes": 677560,
+        "metadata_bytes": 8449
+      },
+      "build_ms": 63.042835,
+      "status": {
+        "sustain": "calibration_refusal",
+        "withdraw": "qualified"
+      },
+      "channels": [
+        {
+          "context": "sustain",
+          "history": 1.0,
+          "proof": "1a64627ead9c18b1e12f4222e654e9594a136a0258d4776ecc761208e25040e0",
+          "validation": [
+            0.01926535934092786,
+            0.3398909303163421,
+            0.026719392649356216,
+            0.017088426028294624
+          ],
+          "path": "6e4c4085b3836bb4c1b0373a6d224767c04d1561d4d2988b28ce1e1c23b6be4a",
+          "gain": [
+            0.39136698421239935,
+            1.0,
+            0.7330258096824597,
+            0.4413690694930159,
+            1.0
+          ],
+          "raw_gain": [
+            0.39136698421239935,
+            1.227750547046992,
+            0.7330258096824597,
+            0.4413690694930159,
+            1.7134268100785146
+          ]
+        },
+        {
+          "context": "withdraw",
+          "history": 0.0,
+          "proof": "fa2c49b7bb1db39a0e0be8ddaa9d5aa44e193e97521818f7c00a1def7f5fe63d",
+          "validation": [
+            0.00037790819520563084,
+            0.3397229594971572,
+            0.0052503143240326886,
+            0.0039746442020574735
+          ],
+          "path": "dcdf4c39065c3f790c4b0216a74fc55604137fcc90d7b8e3590a00b02483da2a",
+          "gain": [
+            0.6313250300845751,
+            0.004615732890514855,
+            0.8312920506647439,
+            0.8176139192089509,
+            1.0
+          ],
+          "raw_gain": [
+            0.6313250300845751,
+            0.004615732890514855,
+            0.8312920506647439,
+            0.8176139192089509,
+            2.4722090833655077
+          ]
+        }
+      ],
+      "rms": [
+        {
+          "context": "sustain",
+          "history": 1.0,
+          "status": "calibration_refusal",
+          "validation": [
+            0.01673347629283742,
+            0.3398909303163421,
+            0.026719392649356216,
+            0.017088426028294624
+          ],
+          "path": "51a170c42b31b176bb5379613423b01754d62517b755efe4f1a58a9eff4b8a84",
+          "sensitivity": [
+            0.39136698421239935,
+            1.227750547046992,
+            0.7330258096824597,
+            0.4413690694930159,
+            1.6147219527610772
+          ],
+          "gain": [
+            0.39136698421239935,
+            1.227750547046992,
+            0.7330258096824597,
+            0.4413690694930159,
+            1.6147219527610772
+          ]
+        },
+        {
+          "context": "withdraw",
+          "history": 0.0,
+          "status": "qualified",
+          "validation": [
+            0.0003777745666263165,
+            0.3397229594971572,
+            0.0052503143240326886,
+            0.0039746442020574735
+          ],
+          "path": "e71422c519b62fdebb51632ed74db5617956c68e7f8505f351bfecaf8a2ae4a3",
+          "sensitivity": [
+            0.6313250300845751,
+            0.0029140277059666536,
+            0.0024224080673868986,
+            0.0019805945538995825,
+            0.003961189107799165
+          ],
+          "gain": [
+            0.6313250300845751,
+            0.004615732890514855,
+            0.8312920506647439,
+            0.8176139192089509,
+            2.0
+          ]
+        }
+      ],
+      "compact_cost": {
+        "signal_bytes": 688128,
+        "paths_bytes": 215891,
+        "metadata_bytes": 8449
+      },
+      "compact_ranks": [
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          16,
+          16,
+          16,
+          16,
+          16
+        ]
+      ],
+      "local_permutations": {
+        "trials": 32,
+        "better_than_aligned": 0,
+        "median": 0.0032464043500060697,
+        "minimum": 0.003116148341871783,
+        "maximum": 0.003509803245121322
+      },
+      "physically_disjoint": true,
+      "prompts_better_than_control": 6,
+      "rms_gated_pairs": {
+        "correct": 0,
+        "wrong": 0,
+        "refused": 8
+      },
+      "rms_achieved_margin": true,
+      "scores": {
+        "bounded": {
+          "roll": 0.003048396758003624,
+          "last": 0.003800366723624278,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.7470594352924221,
+          "by_mode": [
+            0.0042882391151314895,
+            0.00043230905848057333
+          ]
+        },
+        "no_cap": {
+          "roll": 0.003298900372171099,
+          "last": 0.004263265138748922,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.8104860453783846,
+          "by_mode": [
+            0.004644074087913602,
+            0.00043224309804355566
+          ]
+        },
+        "no_history": {
+          "roll": 0.002836827690523019,
+          "last": 0.0035969311445632163,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.7012891074412252,
+          "by_mode": [
+            0.0039874852993933485,
+            0.0004323090584805754
+          ]
+        },
+        "ridge_only": {
+          "roll": 0.005394287314998925,
+          "last": 0.0039035733488373926,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.7494442351719679,
+          "by_mode": [
+            0.0061697729754139575,
+            0.004485660264051861
+          ]
+        },
+        "persistence": {
+          "roll": 0.33989668723286887,
+          "last": 0.3573465102609979,
+          "correct": 0,
+          "wrong": 0,
+          "refused": 8,
+          "effect_error": 1.0,
+          "by_mode": [
+            0.3399886060089061,
+            0.33980464695080626
+          ]
+        },
+        "phase_mean": {
+          "roll": 0.006189571581456822,
+          "last": 0.0036271053317178366,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.7002793828545366,
+          "by_mode": [
+            0.006791715661327867,
+            0.005521410708488607
+          ]
+        },
+        "direct": {
+          "roll": 0.005437733659482519,
+          "last": 0.004049274264041774,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.7659917277299053,
+          "by_mode": [
+            0.00624211665412903,
+            0.004490434343732449
+          ]
+        },
+        "direct_last": {
+          "roll": 0.005482913259018464,
+          "last": 0.0041620399408218295,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.7875679808979377,
+          "by_mode": [
+            0.006324048266564164,
+            0.004485604959704532
+          ]
+        },
+        "pooled": {
+          "roll": 0.0038883648812561553,
+          "last": 0.004883229392244638,
+          "correct": 0,
+          "wrong": 0,
+          "refused": 8,
+          "effect_error": 1.0,
+          "by_mode": [
+            0.0027345987155461063,
+            0.004771662547644393
+          ]
+        },
+        "swapped": {
+          "roll": 0.006771339790446828,
+          "last": 0.00845909922085678,
+          "correct": 1,
+          "wrong": 7,
+          "refused": 0,
+          "effect_error": 2.2647685692072903,
+          "by_mode": [
+            0.0056600990940220055,
+            0.007725275501141658
+          ]
+        },
+        "scrambled_history": {
+          "roll": 0.006834823601949417,
+          "last": 0.005039274823314165,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 1.7055818060221015,
+          "by_mode": [
+            0.009653698196842754,
+            0.00043230905848057333
+          ]
+        },
+        "local_scalar": {
+          "roll": 0.0031097051667904213,
+          "last": 0.0038907267132967586,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.7547622699501079,
+          "by_mode": [
+            0.0043628518575922716,
+            0.0005442561612433482
+          ]
+        },
+        "rms": {
+          "roll": 0.0032624034462078377,
+          "last": 0.0041796875578555635,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.8012255337746714,
+          "by_mode": [
+            0.004592247562438809,
+            0.00043224660069131744
+          ]
+        },
+        "compact": {
+          "roll": 0.003136714218585244,
+          "last": 0.003909144833809101,
+          "correct": 7,
+          "wrong": 1,
+          "refused": 0,
+          "effect_error": 0.7689494891944745,
+          "by_mode": [
+            0.004413720405080867,
+            0.00043230905848503216
+          ]
+        }
+      },
+      "best_control": "pooled",
+      "achieved_margin": true,
+      "gated_pairs": {
+        "correct": 0,
+        "wrong": 0,
+        "refused": 8
+      },
+      "accepted_reads": 8,
+      "read_median_ms": 0.877442,
+      "calibration_passed": false,
+      "change": {
+        "removed": 24,
+        "stale_blocked": true,
+        "restored_equal": true,
+        "sibling_reused": true
+      },
+      "file_sha": "af5f355e4fc2c6987b357f6af5951829ca0b27c4b773d589e49621189f8450a6"
+    },
+    {
+      "seed": 11717,
+      "owner": "91ae3c3012ca519b4989c826e7af540597b823ac985245d5525c80a3d605549f",
+      "mesh_sha": "7bd732e5aa1838d583f1637e3f7b6111ed1161a14ba4b605e81718f7f034bcd2",
+      "ticks": 512,
+      "rollback": true,
+      "partitions": {
+        "fit": {
+          "distinct_prefixes": 16,
+          "repeated_prefixes": 0,
+          "rows": 32,
+          "distinct": 32,
+          "seen_in_previous": 0,
+          "identical_branches": 0
+        },
+        "cal": {
+          "distinct_prefixes": 8,
+          "repeated_prefixes": 0,
+          "rows": 16,
+          "distinct": 16,
+          "seen_in_previous": 0,
+          "identical_branches": 0
+        },
+        "test": {
+          "distinct_prefixes": 8,
+          "repeated_prefixes": 0,
+          "rows": 16,
+          "distinct": 16,
+          "seen_in_previous": 0,
+          "identical_branches": 0
+        }
+      },
+      "zero_mesh_ticks": 64,
+      "no_spike_ticks": 320,
+      "memory": "87de4d5c4f337e97bfac53fc7eca9923abc2c1e8669f8b8740edbfbeae38a44b",
+      "cost": {
+        "signal_bytes": 688128,
+        "paths_bytes": 672585,
+        "metadata_bytes": 8443
+      },
+      "build_ms": 48.589472,
+      "status": {
+        "sustain": "calibration_refusal",
+        "withdraw": "qualified"
+      },
+      "channels": [
+        {
+          "context": "sustain",
+          "history": 1.0,
+          "proof": "943f01fd107cc4d022083bfada5b463acdc0b0b6c21120618cca67cc990d99db",
+          "validation": [
+            0.00836226653417454,
+            0.3360988699891665,
+            0.015095193395735356,
+            0.00772031162247547
+          ],
+          "path": "fbd165ffb8ee0d56409b7bb23d73a968555c8231a2dca5b8fe03add12306a72c",
+          "gain": [
+            0.3899703235025863,
+            1.0,
+            0.6909506237181462,
+            0.41598471974537077,
+            1.0
+          ],
+          "raw_gain": [
+            0.3899703235025863,
+            1.1552008275410397,
+            0.6909506237181462,
+            0.41598471974537077,
+            1.619500502623484
+          ]
+        },
+        {
+          "context": "withdraw",
+          "history": 0.0,
+          "proof": "1d3fcd9c58a7cc6fab0d122adb673a747c6670f6b9256d7c6899f66ce48fb6b3",
+          "validation": [
+            0.000332853162013726,
+            0.3360956094612802,
+            0.00662487768769684,
+            0.003651400239505666
+          ],
+          "path": "45afe4831c693ac7179aa9c99ed250ff06d8e44c8f1dd1e0d2811a1335c6bd5b",
+          "gain": [
+            0.6303542804392558,
+            0.006977814116523403,
+            0.6924870154216728,
+            0.7073595911925832,
+            1.0
+          ],
+          "raw_gain": [
+            0.6303542804392558,
+            0.006977814116523403,
+            0.6924870154216728,
+            0.7073595911925832,
+            3.178921448511034
+          ]
+        }
+      ],
+      "rms": [
+        {
+          "context": "sustain",
+          "history": 1.0,
+          "status": "qualified",
+          "validation": [
+            0.006722959298746724,
+            0.3360988699891665,
+            0.015095193395735356,
+            0.00772031162247547
+          ],
+          "path": "bde8410c78a69a5f3f3838a00780644578aa55a2d555f52760790261e8a66c7e",
+          "sensitivity": [
+            0.3899703235025863,
+            1.1552008275410397,
+            0.6909506237181462,
+            0.41598471974537077,
+            1.619500502623484
+          ],
+          "gain": [
+            0.3899703235025863,
+            1.1552008275410397,
+            0.6909506237181462,
+            0.41598471974537077,
+            1.619500502623484
+          ]
+        },
+        {
+          "context": "withdraw",
+          "history": 0.0,
+          "status": "qualified",
+          "validation": [
+            0.0003326729792361578,
+            0.3360956094612802,
+            0.00662487768769684,
+            0.003651400239505666
+          ],
+          "path": "5106812624d75afddc39a96da4d7f819a0da595fb7dbdec3e639e1fe4fdb55c3",
+          "sensitivity": [
+            0.6303542804392558,
+            0.004398494996459991,
+            0.0030459006724457404,
+            0.0021545470544744334,
+            0.004309094108948867
+          ],
+          "gain": [
+            0.6303542804392558,
+            0.006977814116523403,
+            0.6924870154216728,
+            0.7073595911925832,
+            2.0
+          ]
+        }
+      ],
+      "compact_cost": {
+        "signal_bytes": 688128,
+        "paths_bytes": 279732,
+        "metadata_bytes": 8443
+      },
+      "compact_ranks": [
+        [
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16,
+          16,
+          16
+        ]
+      ],
+      "local_permutations": {
+        "trials": 32,
+        "better_than_aligned": 0,
+        "median": 0.0069950427148206,
+        "minimum": 0.006945246026624931,
+        "maximum": 0.007332242595300005
+      },
+      "transfer_permutations": {
+        "trials": 32,
+        "better_than_aligned": 9,
+        "median": 0.007006501124999998,
+        "minimum": 0.006968529627956425,
+        "maximum": 0.007509625630039229
+      },
+      "physically_disjoint": true,
+      "prompts_better_than_control": 3,
+      "rms_gated_pairs": {
+        "correct": 6,
+        "wrong": 2,
+        "refused": 0
+      },
+      "rms_achieved_margin": false,
+      "scores": {
+        "bounded": {
+          "roll": 0.005114366807404142,
+          "last": 0.006791487860444817,
+          "correct": 5,
+          "wrong": 3,
+          "refused": 0,
+          "effect_error": 0.8580905649275373,
+          "by_mode": [
+            0.007230407161398096,
+            7.746713498197644e-05
+          ]
+        },
+        "no_cap": {
+          "roll": 0.004598100285439179,
+          "last": 0.005788802449719298,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.7717098016461745,
+          "by_mode": [
+            0.006500456666722201,
+            7.689616519070591e-05
+          ]
+        },
+        "no_history": {
+          "roll": 0.006502387522974274,
+          "last": 0.008612078790136696,
+          "correct": 2,
+          "wrong": 6,
+          "refused": 0,
+          "effect_error": 1.0914661537417256,
+          "by_mode": [
+            0.00919291459222482,
+            7.74671349819761e-05
+          ]
+        },
+        "ridge_only": {
+          "roll": 0.006816067605178214,
+          "last": 0.00867597169616144,
+          "correct": 2,
+          "wrong": 6,
+          "refused": 0,
+          "effect_error": 1.1337291521097563,
+          "by_mode": [
+            0.009593212822097281,
+            0.0009152828880682704
+          ]
+        },
+        "persistence": {
+          "roll": 0.3378071713947076,
+          "last": 0.35357647425898336,
+          "correct": 0,
+          "wrong": 0,
+          "refused": 8,
+          "effect_error": 1.0,
+          "by_mode": [
+            0.3379322329277743,
+            0.3376819260320271
+          ]
+        },
+        "phase_mean": {
+          "roll": 0.008242998154527338,
+          "last": 0.008893227343378747,
+          "correct": 2,
+          "wrong": 6,
+          "refused": 0,
+          "effect_error": 1.1733005523359492,
+          "by_mode": [
+            0.010805876191484263,
+            0.0043673133882258545
+          ]
+        },
+        "direct": {
+          "roll": 0.004753747929567287,
+          "last": 0.005873589824173064,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.7831537349336469,
+          "by_mode": [
+            0.0066582419319309374,
+            0.0009166070524672634
+          ]
+        },
+        "direct_last": {
+          "roll": 0.004741648113157675,
+          "last": 0.005857414362055393,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.7811335165870648,
+          "by_mode": [
+            0.006641164729905637,
+            0.0009152176647880845
+          ]
+        },
+        "pooled": {
+          "roll": 0.004841411783731966,
+          "last": 0.006161474238621922,
+          "correct": 0,
+          "wrong": 0,
+          "refused": 8,
+          "effect_error": 1.0,
+          "by_mode": [
+            0.006131393913579409,
+            0.003044501513984215
+          ]
+        },
+        "swapped": {
+          "roll": 0.006838014398471319,
+          "last": 0.008510326070868457,
+          "correct": 3,
+          "wrong": 5,
+          "refused": 0,
+          "effect_error": 1.3779661131955439,
+          "by_mode": [
+            0.008420982226467828,
+            0.0047515676981881505
+          ]
+        },
+        "scrambled_history": {
+          "roll": 0.008889075756220681,
+          "last": 0.009990266494315512,
+          "correct": 2,
+          "wrong": 6,
+          "refused": 0,
+          "effect_error": 1.4925705298157737,
+          "by_mode": [
+            0.012567362576019401,
+            7.746713498197644e-05
+          ]
+        },
+        "other_owner": {
+          "roll": 0.4337430761485452,
+          "last": 0.45838397738121356,
+          "correct": 2,
+          "wrong": 6,
+          "refused": 0,
+          "effect_error": 7.969746486600419,
+          "by_mode": [
+            0.42071431422922856,
+            0.44640543466283256
+          ]
+        },
+        "other_recentered": {
+          "roll": 0.006994950050071832,
+          "last": 0.008861519151587841,
+          "correct": 2,
+          "wrong": 6,
+          "refused": 0,
+          "effect_error": 1.1704340150916852,
+          "by_mode": [
+            0.009882495039079299,
+            0.00037601539854850653
+          ]
+        },
+        "other_scalar": {
+          "roll": 0.006973319382521184,
+          "last": 0.008844545776203847,
+          "correct": 2,
+          "wrong": 6,
+          "refused": 0,
+          "effect_error": 1.1668342166121364,
+          "by_mode": [
+            0.009851997176741699,
+            0.0003732168214684294
+          ]
+        },
+        "local_scalar": {
+          "roll": 0.0069735103267772654,
+          "last": 0.008842947349618194,
+          "correct": 2,
+          "wrong": 6,
+          "refused": 0,
+          "effect_error": 1.1668635749811114,
+          "by_mode": [
+            0.009852267132893245,
+            0.0003732220832958922
+          ]
+        },
+        "rms": {
+          "roll": 0.004598101847494792,
+          "last": 0.005788806108965914,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.7714831231427773,
+          "by_mode": [
+            0.00650045666672217,
+            7.708285131048866e-05
+          ]
+        },
+        "compact": {
+          "roll": 0.005121165125954531,
+          "last": 0.006795025140602569,
+          "correct": 5,
+          "wrong": 3,
+          "refused": 0,
+          "effect_error": 0.8590714239079537,
+          "by_mode": [
+            0.0072400187689861326,
+            7.752120967130058e-05
+          ]
+        }
+      },
+      "best_control": "direct_last",
+      "achieved_margin": false,
+      "gated_pairs": {
+        "correct": 0,
+        "wrong": 0,
+        "refused": 8
+      },
+      "accepted_reads": 8,
+      "read_median_ms": 0.8416950000000001,
+      "calibration_passed": false,
+      "change": {
+        "removed": 24,
+        "stale_blocked": true,
+        "restored_equal": true,
+        "sibling_reused": true
+      },
+      "file_sha": "cd002d1ec8958f6b3f9b0329b9d8d94361ed508c20b9e303ba9834e516bafa9b"
+    },
+    {
+      "seed": 11719,
+      "owner": "0df14493e88855fcc4c6a2859571ca4f4d27adb050925230945299fa2ad75511",
+      "mesh_sha": "586824086bd132e16f5ec5eb4d8e24ee436e01591c1ec93bac9917b9e5e463cd",
+      "ticks": 512,
+      "rollback": true,
+      "partitions": {
+        "fit": {
+          "distinct_prefixes": 16,
+          "repeated_prefixes": 0,
+          "rows": 32,
+          "distinct": 32,
+          "seen_in_previous": 0,
+          "identical_branches": 0
+        },
+        "cal": {
+          "distinct_prefixes": 8,
+          "repeated_prefixes": 0,
+          "rows": 16,
+          "distinct": 16,
+          "seen_in_previous": 0,
+          "identical_branches": 0
+        },
+        "test": {
+          "distinct_prefixes": 8,
+          "repeated_prefixes": 0,
+          "rows": 16,
+          "distinct": 16,
+          "seen_in_previous": 0,
+          "identical_branches": 0
+        }
+      },
+      "zero_mesh_ticks": 64,
+      "no_spike_ticks": 320,
+      "memory": "99ad39f8783cfaa9697f9ebea1236d8084448fd50ef89eb5b3d3e3113ea3cdc4",
+      "cost": {
+        "signal_bytes": 688128,
+        "paths_bytes": 707604,
+        "metadata_bytes": 8450
+      },
+      "build_ms": 46.80902,
+      "status": {
+        "sustain": "calibration_refusal",
+        "withdraw": "qualified"
+      },
+      "channels": [
+        {
+          "context": "sustain",
+          "history": 1.0,
+          "proof": "831cf7f1d90b398bb4af87e50f6ca9b0fc3e6c9c72969bf0fd65f0c9eef211fa",
+          "validation": [
+            0.006964381926282353,
+            0.33446333645688053,
+            0.011515579890182603,
+            0.0068379412284931265
+          ],
+          "path": "eaf447083f25aed230eb90e9ef8e6a5d4005a0750ad5e57dc1cd4a276255624e",
+          "gain": [
+            0.3940937925803436,
+            0.9938781503650658,
+            0.5949336705315963,
+            0.3593034567316954,
+            1.0
+          ],
+          "raw_gain": [
+            0.3940937925803436,
+            0.9938781503650658,
+            0.5949336705315963,
+            0.3593034567316954,
+            1.3777436736658542
+          ]
+        },
+        {
+          "context": "withdraw",
+          "history": 0.0,
+          "proof": "441f8ebb7772848f81c29f12ae25b317b7c828bea9287f55265d548b356ec162",
+          "validation": [
+            0.00021765527823729022,
+            0.3341026223189327,
+            0.004224766027435199,
+            0.002442554026899578
+          ],
+          "path": "7c7181518a92ff5d457cab5c2049a060452faaeb346ee09d37281fb1c5fac2f2",
+          "gain": [
+            0.6342876534213254,
+            0.047855787956869233,
+            0.6201745837803136,
+            0.6246459288953424,
+            1.0
+          ],
+          "raw_gain": [
+            0.6342876534213254,
+            0.047855787956869233,
+            0.6201745837803136,
+            0.6246459288953424,
+            1.0200689108789573
+          ]
+        }
+      ],
+      "rms": [
+        {
+          "context": "sustain",
+          "history": 0.5,
+          "status": "qualified",
+          "validation": [
+            0.006108778290720232,
+            0.33446333645688053,
+            0.011515579890182603,
+            0.0068379412284931265
+          ],
+          "path": "9a93fb0fd1df4c667a52293082f687b91ff6ac0bd8d1f7eecc9f5420e9cb5bd4",
+          "sensitivity": [
+            0.48724255212663325,
+            1.0887194431495804,
+            0.7889119913695682,
+            0.5121832272491136,
+            1.5121832272491136
+          ],
+          "gain": [
+            0.48724255212663325,
+            1.4640778554820155,
+            0.7554025448051249,
+            0.5726198155304361,
+            2.0
+          ]
+        },
+        {
+          "context": "withdraw",
+          "history": 0.0,
+          "status": "qualified",
+          "validation": [
+            0.00021764626636106937,
+            0.3341026223189327,
+            0.004224766027435199,
+            0.002442554026899578
+          ],
+          "path": "f34ea729ac31f900786a6b8dd1c823ca0d968eaeb258164e774a49dcedab571b",
+          "sensitivity": [
+            0.6342876534213254,
+            0.030354335445791112,
+            0.018824987351021526,
+            0.011758951710321913,
+            0.011994941064226326
+          ],
+          "gain": [
+            0.6342876534213254,
+            0.047855787956869233,
+            0.6201745837803136,
+            0.6246459288953424,
+            1.0200689108789573
+          ]
+        }
+      ],
+      "compact_cost": {
+        "signal_bytes": 688128,
+        "paths_bytes": 279759,
+        "metadata_bytes": 8449
+      },
+      "compact_ranks": [
+        [
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16,
+          16,
+          16
+        ]
+      ],
+      "local_permutations": {
+        "trials": 32,
+        "better_than_aligned": 0,
+        "median": 0.0033588027665373073,
+        "minimum": 0.0033164508986541787,
+        "maximum": 0.0036445579031670044
+      },
+      "transfer_permutations": {
+        "trials": 32,
+        "better_than_aligned": 19,
+        "median": 0.003410306484249903,
+        "minimum": 0.0033054076630386954,
+        "maximum": 0.0036385076704433853
+      },
+      "physically_disjoint": true,
+      "prompts_better_than_control": 3,
+      "rms_gated_pairs": {
+        "correct": 6,
+        "wrong": 2,
+        "refused": 0
+      },
+      "rms_achieved_margin": true,
+      "scores": {
+        "bounded": {
+          "roll": 0.0020627015107685443,
+          "last": 0.0028175311267051428,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.8047222425398077,
+          "by_mode": [
+            0.0029135106480161536,
+            0.000136794772815337
+          ]
+        },
+        "no_cap": {
+          "roll": 0.0018633932853271118,
+          "last": 0.0023729932506764938,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.7263921267376863,
+          "by_mode": [
+            0.002631338825347684,
+            0.00013680947110166882
+          ]
+        },
+        "no_history": {
+          "roll": 0.002918062580953103,
+          "last": 0.0039774274701644425,
+          "correct": 3,
+          "wrong": 5,
+          "refused": 0,
+          "effect_error": 1.1417219360352628,
+          "by_mode": [
+            0.004123956477379901,
+            0.00013679477281533628
+          ]
+        },
+        "ridge_only": {
+          "roll": 0.002937243866126405,
+          "last": 0.0032552989878635807,
+          "correct": 5,
+          "wrong": 3,
+          "refused": 0,
+          "effect_error": 0.9818169303279596,
+          "by_mode": [
+            0.003861345280986532,
+            0.0015302040577819737
+          ]
+        },
+        "persistence": {
+          "roll": 0.33481813471670363,
+          "last": 0.3501737594563008,
+          "correct": 0,
+          "wrong": 0,
+          "refused": 8,
+          "effect_error": 1.0,
+          "by_mode": [
+            0.334856362193314,
+            0.3347798828455866
+          ]
+        },
+        "phase_mean": {
+          "roll": 0.0054883306454433685,
+          "last": 0.004176218129265381,
+          "correct": 3,
+          "wrong": 5,
+          "refused": 0,
+          "effect_error": 1.2612857753797515,
+          "by_mode": [
+            0.006360344383613814,
+            0.004447938083814061
+          ]
+        },
+        "direct": {
+          "roll": 0.002409879015396343,
+          "last": 0.002385882000851198,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.7297922630176236,
+          "by_mode": [
+            0.0030452429364520956,
+            0.0015296122022957145
+          ]
+        },
+        "direct_last": {
+          "roll": 0.00241610174187248,
+          "last": 0.0023981477127532906,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.7330278986065756,
+          "by_mode": [
+            0.0030552157385910915,
+            0.0015293528694831544
+          ]
+        },
+        "pooled": {
+          "roll": 0.002130842613930916,
+          "last": 0.0027222852554139912,
+          "correct": 0,
+          "wrong": 0,
+          "refused": 8,
+          "effect_error": 1.0,
+          "by_mode": [
+            0.0027321133672316904,
+            0.0012708285822133555
+          ]
+        },
+        "swapped": {
+          "roll": 0.002908036398251014,
+          "last": 0.0037171801313001427,
+          "correct": 2,
+          "wrong": 6,
+          "refused": 0,
+          "effect_error": 1.392582129283384,
+          "by_mode": [
+            0.003609999006083817,
+            0.001969482588580156
+          ]
+        },
+        "scrambled_history": {
+          "roll": 0.004915091140149317,
+          "last": 0.0035643134213740844,
+          "correct": 4,
+          "wrong": 4,
+          "refused": 0,
+          "effect_error": 1.9259521705727358,
+          "by_mode": [
+            0.006948732969085086,
+            0.000136794772815337
+          ]
+        },
+        "other_owner": {
+          "roll": 0.4261215632555771,
+          "last": 0.45323844692790616,
+          "correct": 5,
+          "wrong": 3,
+          "refused": 0,
+          "effect_error": 11.078307970936983,
+          "by_mode": [
+            0.41468575579379174,
+            0.4372641471694847
+          ]
+        },
+        "other_recentered": {
+          "roll": 0.0034181276615995937,
+          "last": 0.004298138408507778,
+          "correct": 3,
+          "wrong": 5,
+          "refused": 0,
+          "effect_error": 1.3208155001579647,
+          "by_mode": [
+            0.004814275082925011,
+            0.00042886797411071476
+          ]
+        },
+        "other_scalar": {
+          "roll": 0.003306841772355562,
+          "last": 0.004211776594244222,
+          "correct": 3,
+          "wrong": 5,
+          "refused": 0,
+          "effect_error": 1.276867915833107,
+          "by_mode": [
+            0.004656426729190341,
+            0.0004271593467160834
+          ]
+        },
+        "local_scalar": {
+          "roll": 0.0032970974179611454,
+          "last": 0.004194643430479049,
+          "correct": 3,
+          "wrong": 5,
+          "refused": 0,
+          "effect_error": 1.2729600818880522,
+          "by_mode": [
+            0.004642609192704898,
+            0.00042694991252673347
+          ]
+        },
+        "rms": {
+          "roll": 0.0018740454659918822,
+          "last": 0.0024553844311541386,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.7310109404098935,
+          "by_mode": [
+            0.0026464215299719547,
+            0.0001368094711016703
+          ]
+        },
+        "compact": {
+          "roll": 0.002071462104950476,
+          "last": 0.00281788365787265,
+          "correct": 6,
+          "wrong": 2,
+          "refused": 0,
+          "effect_error": 0.8071825345708462,
+          "by_mode": [
+            0.0029259119585408008,
+            0.0001367947844365415
+          ]
+        }
+      },
+      "best_control": "pooled",
+      "achieved_margin": false,
+      "gated_pairs": {
+        "correct": 0,
+        "wrong": 0,
+        "refused": 8
+      },
+      "accepted_reads": 8,
+      "read_median_ms": 0.9255475,
+      "calibration_passed": false,
+      "change": {
+        "removed": 24,
+        "stale_blocked": true,
+        "restored_equal": true,
+        "sibling_reused": true
+      },
+      "file_sha": "2d108271d6aae866204cfa29dd21bb6a42eeaa04c4ac89a34f17ffb706710cee"
+    }
+  ]
+}

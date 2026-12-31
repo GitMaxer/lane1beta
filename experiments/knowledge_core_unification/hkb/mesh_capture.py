@@ -1,0 +1,173 @@
+"""HKB-07. Small CPU-only paired Flat measurements, without modifying Flat."""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import random
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+import numpy as np
+
+from ..hmce.vsa2_projector.native_probe import ASSETS, TOPICS, TEMPLATES
+from .contract import encode, require
+
+SEEDS = (11701, 11717, 11719)
+REPLICATION = (11923, 11933)
+MODES = ("sustain", "withdraw")
+CUT = 3
+TICKS = 8
+
+
+def corpus(seed):
+    """Each subject and its two sentence forms stay in one partition."""
+    for (part, names), n in zip(TOPICS, (8, 4, 4), strict=True):
+        held = seed in REPLICATION and part == "test"
+        forms = (("forecast", 0), ("metaphor", 2)) if held else (("warning", 0), ("hypothesis", 2))
+        for topic in (names[-n:] if held else names[:n]):
+            for family, form in forms:
+                yield part, topic, TEMPLATES[family][part][form].format(x=topic)
+
+
+def digest(x):
+    return sha256(np.ascontiguousarray(x, dtype="<f8").tobytes()).hexdigest()
+
+
+def capture(core, seed, torch):
+    from ziwago.organism.trainer_handoff import data_sha256
+
+    core.learning_enabled = core.life.learning_enabled = False
+    core.spiking_language_loop.learning_enabled = False
+    core.online_learning_enabled = core.dialogue_writes_enabled = False
+    core.external_online_learning_allowed = False
+
+    def runtime():
+        return data_sha256(core.export_runtime_state(reuse_tensors=True, versions={}))
+
+    def clock():
+        return int(core.chemistry.tick), int(core.moe_cortex.global_clock_tick)
+
+    def array(t):
+        return t.detach().contiguous().cpu().double().numpy().reshape(-1).copy()
+
+    # Precompute all cues before taking a matched, disposable start. No
+    # native tick runs here. Neither textual field enters the estimator.
+    cues = []
+    for part, topic, text in corpus(seed):
+        ids = core.encode_text(text)
+        vec = core.compute_stimulus_vec64(ids).detach().clone()
+        require(vec.numel() == 64 and vec.device.type == "cpu", "native CPU cue")
+        cues.append((part, topic, text, len(ids), vec))
+    base, pin, start = core.export_runtime_state(), runtime(), clock()
+    require(start[0] == start[1], "unaligned clocks")
+    rng = random.getstate(), np.random.get_state(), torch.random.get_rng_state()
+
+    def restore():
+        core.load_runtime_state(base, remove_missing_attributes=True, _transactional=False)
+        random.setstate(rng[0])
+        np.random.set_state(rng[1])
+        torch.random.set_rng_state(rng[2])
+        require(clock() == start and runtime() == pin, "native rollback failed")
+
+    traces, witnesses = [], []
+    began = perf_counter()
+    for i, (part, topic, text, length, vec) in enumerate(cues):
+        pair = []
+        for mode in MODES:
+            frames, spikes = [], []
+            try:
+                for t in range(TICKS):
+                    pulse = vec if t < CUT or mode == "sustain" else torch.zeros_like(vec)
+                    out = core._single_tick_cortical_step(pulse, hippocampal_learning_override=False)
+                    frames.append(array(out.mesh_activity))
+                    spikes.append(int(out.zone_spikes.sum().item()))
+                require(clock() == tuple(c+TICKS for c in start), "native tick discrepancy")
+                z = np.stack(frames)
+                require(z.shape == (TICKS, 256) and np.isfinite(z).all(), "Mesh dimensions")
+                pair.append(z)
+                witnesses.append(dict(partition=part, topic=topic, mode=mode, bpe=length,
+                                      prompt_sha=sha256(text.encode()).hexdigest(),
+                                      cue_sha=digest(array(vec)), mesh_sha=digest(z),
+                                      spikes=spikes))
+                traces.append(z)
+            finally:
+                restore()
+        require(np.array_equal(pair[0][:CUT], pair[1][:CUT]), "divergent prefix")
+        if (i+1) % 4 == 0:
+            print(seed, i+1, "pairs", round(perf_counter()-began, 1), "s", flush=True)
+    data = np.stack(traces)
+    return data, dict(seed=seed, owner=pin, assets=ASSETS, start=start, rollback_exact=True,
+                      torch=str(torch.__version__), numpy=np.__version__, learning=False,
+                      ticks=len(data)*TICKS, mesh_sha=digest(data), witnesses=witnesses)
+
+
+def verify(data, meta):
+    require(type(meta["owner"]) is str and len(meta["owner"]) == 64
+            and len(meta["start"]) == 2 and meta["start"][0] == meta["start"][1]
+            and len(meta["witnesses"]) == 64, "invalid owner or clock")
+    require(meta["assets"] == ASSETS and meta["seed"] in SEEDS + REPLICATION
+            and meta["rollback_exact"] is True
+            and meta["learning"] is False and meta["ticks"] == len(data)*TICKS
+            and data.shape == (64, TICKS, 256) and np.isfinite(data).all()
+            and meta["mesh_sha"] == digest(data), "capture mismatch")
+    expected = [(s, k, sha256(t.encode()).hexdigest(), m)
+                for s, k, t in corpus(meta["seed"]) for m in MODES]
+    for i, (record, spec) in enumerate(zip(meta["witnesses"], expected, strict=True)):
+        require(tuple(record[k] for k in ("partition", "topic", "prompt_sha", "mode")) == spec
+                and record["mesh_sha"] == digest(data[i]), "witness mismatch")
+        require(len(record["spikes"]) == TICKS and all(type(n) is int and n >= 0
+                for n in record["spikes"]), "spike counts")
+        if i % 2:
+            require(record["cue_sha"] == meta["witnesses"][i-1]["cue_sha"]
+                    and np.array_equal(data[i-1, :CUT], data[i, :CUT]), "pair mismatch")
+
+
+def read(path):
+    with np.load(path, allow_pickle=False) as record:
+        data, meta = record["mesh"], json.loads(record["metadata"].tobytes())
+    verify(data, meta)
+    return data, meta
+
+
+def main():
+    import torch
+    from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--assets", required=True, type=Path, help="directory with data/gpt2")
+    parser.add_argument("--out", required=True, type=Path)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--seed", type=int, choices=SEEDS+REPLICATION)
+    group.add_argument("--replication", action="store_true")
+    args = parser.parse_args()
+    args.out.mkdir(exist_ok=True, parents=True)
+    torch.set_num_threads(1)
+    selected = REPLICATION if args.replication else SEEDS
+    for seed in selected if args.seed is None else (args.seed,):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root/"data"/"gpt2"
+            folder.mkdir(parents=True)
+            for key, pin in ASSETS.items():
+                raw = (args.assets/"data"/"gpt2"/key).read_bytes()
+                require(sha256(raw).hexdigest() == pin, "BPE asset mismatch")
+                (folder/key).write_bytes(raw)
+            random.seed(seed)
+            np.random.seed(seed)
+            torch.manual_seed(seed)
+            core = Flat(root, workers=1, cpu_threads=1, seed=seed, cortical_shape=(2, 256),
+                        speech_representation="coincidence", collect_telemetry=False)
+            try:
+                data, meta = capture(core, seed, torch)
+            finally:
+                core.close()
+            verify(data, meta)
+            with (args.out/f"mesh-{seed}.npz").open("xb") as f:
+                np.savez_compressed(f, mesh=data, metadata=np.frombuffer(encode(meta), np.uint8))
+            print(seed, meta["ticks"], meta["mesh_sha"], flush=True)
+
+
+if __name__ == "__main__":
+    main()
