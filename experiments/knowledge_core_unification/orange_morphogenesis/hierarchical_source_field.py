@@ -28,10 +28,11 @@ class HierarchyReceipt:
     execution_permitted:bool=False
 
 class HierarchicalSourceField:
-    def __init__(self,owner,*,one_hop_limit=64):
-        if type(owner)is not TypedRelationComposition or any(k not in owner.atlas._roles for k in RELW) or type(one_hop_limit)is not int or not 1<=one_hop_limit<=256:raise ValueError('typed current graph required')
-        self.owner=owner;self.one_hop_limit=one_hop_limit;self._degree_pin=None;self._degree=None
+    def __init__(self,owner,*,one_hop_limit=64,incremental_degree=False):
+        if type(owner)is not TypedRelationComposition or any(k not in owner.atlas._roles for k in RELW) or type(one_hop_limit)is not int or not 1<=one_hop_limit<=256 or type(incremental_degree)is not bool:raise ValueError('typed current graph required')
+        self.owner=owner;self.one_hop_limit=one_hop_limit;self.incremental_degree=incremental_degree;self._degree_pin=None;self._degree=None
     def _degrees(self,g):
+        if self.incremental_degree:return self.owner._current_hypernym_degree()
         if self._degree_pin!=g:
             # Authoritative current source inventory provides only degrees.
             # Endpoints for field construction always come from HDC reads.

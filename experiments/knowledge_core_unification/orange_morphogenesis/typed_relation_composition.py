@@ -8,6 +8,7 @@ not asserted new source observations or action capability. Detached research.
 from dataclasses import dataclass
 from hashlib import sha256
 from threading import RLock
+from collections import Counter
 from .typed_semantic_microzone import RelationSource,RelationAtlas,RelationMicrozone
 from .prepared_relation_prefix import admit_prefix
 from .sharded_relation_role import ShardedRelationRole,as_path_witness
@@ -27,7 +28,7 @@ class PathResult:
 class TypedRelationComposition:
     def __init__(self,atlas,sources,*,widths=(256,512,1024),split_fallback=False,prepared_prefix=False,shard_fallback=False):
         if type(atlas)is not RelationAtlas or type(widths)is not tuple or tuple(sorted(set(widths)))!=widths or not widths or any(type(w)is not int or not 1<=w<=atlas.width for w in widths) or type(split_fallback)is not bool or type(prepared_prefix)is not bool or type(shard_fallback)is not bool:raise ValueError('bounded atlas config')
-        self.atlas=atlas;self.widths=widths;self.split_fallback=split_fallback;self.prepared_prefix=prepared_prefix;self.shard_fallback=shard_fallback;self._shards={};self._sources={};self._retired={};self._source_history={};self._zones={};self._cache={};self._lock=RLock()
+        self.atlas=atlas;self.widths=widths;self.split_fallback=split_fallback;self.prepared_prefix=prepared_prefix;self.shard_fallback=shard_fallback;self._shards={};self._sources={};self._retired={};self._source_history={};self._hypernym_degree=None;self._zones={};self._cache={};self._lock=RLock()
         for s in sources:
             if type(s)is not RelationSource or s!=RelationSource.observe(s.subject,s.raw_pin,s.edges) or s.subject in self._sources or s.subject not in atlas.index or any(r not in atlas._roles or t not in atlas.index for r,t in s.edges):raise ValueError('source inventory')
             self._sources[s.subject]=s
@@ -35,6 +36,25 @@ class TypedRelationComposition:
         if prepared_prefix:self._pin=sha256((self._pin+":prepared-prefix-v1").encode()).hexdigest()
         if shard_fallback:self._pin=sha256((self._pin+":role-shard-fallback-v1").encode()).hexdigest()
     def pin(self):return self._pin
+    def _current_hypernym_degree(self):
+        """Owner-private lazy counter. Call under the same current lock."""
+        with self._lock:
+            if self._hypernym_degree is None:
+                self._hypernym_degree=Counter(t for sid,s in self._sources.items() for r,t in s.edges if r=='hypernym' and (r,t) not in self._retired.get(sid,()))
+            return self._hypernym_degree
+    def _stage_degree(self,removed,added):
+        if self._hypernym_degree is None:return None
+        delta=Counter(added);delta.subtract(removed);out={}
+        for t,d in delta.items():
+            n=self._hypernym_degree[t]+d
+            if n<0:raise ValueError('inconsistent current hypernym degree')
+            if d:out[t]=n
+        return out
+    def _publish_degree(self,staged):
+        if staged is None:return
+        for t,n in staged.items():
+            if n:self._hypernym_degree[t]=n
+            else:self._hypernym_degree.pop(t,None)
     def _zone(self,subject,layout):
         key=(subject,layout)
         if key not in self._zones:
@@ -99,7 +119,8 @@ class TypedRelationComposition:
         with self._lock:
             if expected_pin!=self._pin or type(source)is not RelationSource or source!=RelationSource.observe(source.subject,source.raw_pin,source.edges) or source.subject in self._sources or source.subject not in self.atlas.index or any(r not in self.atlas._roles or t not in self.atlas.index for r,t in source.edges):raise ValueError('new current observed source required')
             next_pin=sha256(repr((self._pin,'admit-source-v1',source.subject,source.digest())).encode()).hexdigest()
-            self._sources[source.subject]=source;self._pin=next_pin
+            degree=self._stage_degree((),(t for r,t in source.edges if r=='hypernym'))
+            self._sources[source.subject]=source;self._publish_degree(degree);self._pin=next_pin
             return self._pin
     def replace_source(self,source,*,expected_pin,expected_source):
         """Atomically replace a known subject by a newly observed snapshot.
@@ -133,7 +154,8 @@ class TypedRelationComposition:
                 if check.pin()!=shard.pin():raise ValueError('inconsistent current shard zone')
                 stage_shards[k]=ShardedRelationRole(self.atlas,source,role,buckets=buckets)
             next_pin=sha256(repr((self._pin,'replace-source-v1',subject,old.digest(),source.digest())).encode()).hexdigest()
-            self._zones.update(stage_zones);self._shards.update(stage_shards);self._sources[subject]=source
+            degree=self._stage_degree((t for r,t in old.edges if r=='hypernym' and (r,t) not in previous),(t for r,t in source.edges if r=='hypernym'))
+            self._zones.update(stage_zones);self._shards.update(stage_shards);self._sources[subject]=source;self._publish_degree(degree)
             self._source_history[subject]=seen|{source.raw_pin};self._retired.pop(subject,None)
             for k in tuple(self._cache):
                 if k[0]==subject:del self._cache[k]
@@ -169,7 +191,8 @@ class TypedRelationComposition:
             next_pin=sha256(repr((self._pin,subject,edge,expected_source)).encode()).hexdigest()
             # Publish both representations and the current source generation
             # under the same owner lock. Unrelated zone objects remain exact.
-            self._zones.update(staged_zones);self._shards.update(staged_shards);self._retired[subject]=retired
+            degree=self._stage_degree((target,) if role=='hypernym' else (),())
+            self._zones.update(staged_zones);self._shards.update(staged_shards);self._retired[subject]=retired;self._publish_degree(degree)
             for k in tuple(self._cache):
                 if k[0]==subject:del self._cache[k]
             self._pin=next_pin;return next_pin
