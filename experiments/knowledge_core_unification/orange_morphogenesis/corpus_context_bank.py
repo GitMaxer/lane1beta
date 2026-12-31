@@ -128,3 +128,26 @@ class ContextBank:
             self._counts=counts;self._fields[affected]=changed
             for i in affected:self._proof[i].add(p.source)
             self._support[p.source]=p;self._generation+=1;self._pin=self._make_pin();return self._pin
+    def diagnostic_state(self):
+        """Hash complete numerical/current-source state, excluding generation.
+        Verification only, no field readout or semantic key access.
+        """
+        with self._lock:
+            c=self._counts.copy();c.sort_indices()
+            return (_digest_array(c.data),_digest_array(c.indices),_digest_array(c.indptr),_digest_array(self._fields),sha256(repr(tuple(tuple(sorted((name,self._support[name].pin) for name in proof)) for proof in self._proof)).encode()).hexdigest())
+    def replace(self,old_source,new_packet,*,expected_pin,expected_old):
+        """Atomic observed-source swap, without exposing intermediate M.
+        New source must be a distinct witnessed packet, not an old ID
+        rewritten by caller. It need not describe the same semantic fact.
+        """
+        with self._lock:
+            if expected_pin!=self._pin or self._blocked or old_source not in self._support or self._support[old_source].pin!=expected_old or type(new_packet)is not Packet or new_packet.source in self._fit or new_packet.source in self._support or new_packet.source in self._retired:raise ValueError('stale or foreign swap')
+            old=self._support[old_source];a=contribution(old,self.n,self._radius);b=contribution(new_packet,self.n,self._radius)
+            ia=np.flatnonzero(np.diff(a.indptr));ib=np.flatnonzero(np.diff(b.indptr));affected=np.union1d(ia,ib);counts=self._counts-a+b;counts.eliminate_zeros();counts.sort_indices()
+            if np.any(counts.data<0) or any(old_source not in self._proof[i] for i in ia):raise ValueError('invalid source swap')
+            changed=local_ppmi(counts[affected],self._prior,self._shift)@self._projection
+            if not np.isfinite(changed).all():raise ValueError('invalid source swap geometry')
+            self._counts=counts;self._fields[affected]=changed
+            for i in ia:self._proof[i].remove(old_source)
+            for i in ib:self._proof[i].add(new_packet.source)
+            del self._support[old_source];self._retired.add(old_source);self._support[new_packet.source]=new_packet;self._generation+=1;self._pin=self._make_pin();return self._pin

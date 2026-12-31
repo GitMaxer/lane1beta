@@ -19,3 +19,12 @@ class TestContextBank(unittest.TestCase):
         keys=np.eye(64)[:3];keys[1]=keys[0];fit=[Packet.observe('fit',[[0,1,2,1]])];s=Packet.observe('s',[[0,1,2,1]])
         b=ContextBank(keys,np.eye(3),fit,[s],min_sources=1,radius=1)
         self.assertIsNone(b.admit(keys[0],expected_pin=b.pin()))
+    def test_atomic_swap_complete_exact(self):
+        keys=np.eye(64)[:5];proj=np.eye(5);fit=[Packet.observe('fit',[[0,1,2,3,4,0,1,2]])];a=Packet.observe('a',[[0,1,0,1]]);b=Packet.observe('b',[[0,2,0,1]]);c=Packet.observe('c',[[3,4,3,4]]);d=Packet.observe('d',[[3,4,3,4]])
+        bank=ContextBank(keys,proj,fit,[a,b,c],min_sources=1,radius=1);p=bank.pin();before=bank.diagnostic_state()
+        for bad,oldpin in [(replace(d,pin='corrupt'),a.pin),(d,'stale')]:
+            with self.assertRaises(ValueError):bank.replace('a',bad,expected_pin=p,expected_old=oldpin)
+            self.assertEqual(p,bank.pin());self.assertEqual(before,bank.diagnostic_state())
+        q=bank.replace('a',d,expected_pin=p,expected_old=a.pin);ref=ContextBank(keys,proj,fit,[b,c,d],min_sources=1,radius=1)
+        self.assertNotEqual(p,q);self.assertEqual(bank.diagnostic_state(),ref.diagnostic_state())
+        with self.assertRaises(ValueError):bank.add(a,expected_pin=q)
