@@ -42,7 +42,7 @@ def prepare(assets):
         z=[shuffled[w] for w in tokens[q] if w in shuffled];reps['sham'][q]=unit(np.sum(z,axis=0)) if z and np.linalg.norm(np.sum(z,axis=0))>1e-12 else None
     assert native.pins()==native.initial and p==bank.pin()
     return reps,tok,dict(phrases=len(phrases),content_words=len(words),qualified_words=len(fields),phrase_coverage={m:sum(v is not None for v in x.values()) for m,x in reps.items()})
-def run(seed,events,users,reps,tokens):
+def run(seed,events,users,reps,tokens,*,grammar=None,mode_names=None):
     rng=np.random.default_rng(seed);u=list(rng.permutation(users));parts={'state_fit':u[:8],'state_cal':u[8:13],'trans_fit':u[13:21],'trans_cal':u[21:25],'held':u[25:]};rows=[]
     for part,role in [('state_fit','state_fit'),('state_cal','state_cal')]:
         for person in parts[part]:
@@ -67,10 +67,11 @@ def run(seed,events,users,reps,tokens):
             ev=events[person,a];state,x=current(ev['before']);y=np.asarray(vector(ev['after'],ev['before'],256,'boundary_state'))-x
             held.append(dict(state=state,x=x,teacher=y,actual=(before,after)))
     results={}
-    for mode in ('native','token','corpus','mixed','sham'):
+    for mode in (mode_names or ('native','token','corpus','mixed','sham')):
         support=[(s,q) for s,forms in GOALS.items() for q in forms[:3] if mode=='token' or reps[mode][q] is not None]
         if len({s for s,q in support})!=3:continue
         def pred(q):
+            if grammar is not None and grammar.get(q)!='positive':return None
             a=None if mode=='token' else reps[mode][q]
             if mode!='token' and a is None:return None
             scores0={}
