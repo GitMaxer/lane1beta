@@ -49,7 +49,7 @@ def run(d):
                     for mode in ('source','lesson'):
                         b=np.concatenate(deltas[mode]);na,nb=float(np.linalg.norm(a)),float(np.linalg.norm(b))
                         stats[mode]=dict(copy_update_norm=nb,relative_to_native=nb/na if na>0 else None,difference_norm=float(np.linalg.norm(a-b)),cosine=float(a@b/(na*nb)) if na>0 and nb>0 else None)
-                    copies.append(dict(source=source,tick=u['tick'],native_update_norm=float(np.linalg.norm(a)),**stats))
+                    copies.append(dict(stimulus_source=source,tick=u['tick'],native_update_norm=float(np.linalg.norm(a)),**stats))
             for k,vv in v['weights'].items():np.testing.assert_array_equal(weights[k],unpack(vv))
             total=sum(e['total'] for e in events)
             out[arm][phase]=dict(ticks=observations,events=events,copies=copies,source_fraction=sum(e['source_owned'] for e in events)/max(total,1e-30),lesson_fraction=sum(e['current_lesson'] for e in events)/max(total,1e-30))
