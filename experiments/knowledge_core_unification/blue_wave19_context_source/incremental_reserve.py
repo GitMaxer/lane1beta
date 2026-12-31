@@ -55,6 +55,10 @@ def extend(source,previous,queries,seed):
     witness={k:set(v)for k,v in prev.witnesses}
     for k,v in candidate.witnesses:witness.setdefault(k,set()).update(v)
     W=tuple((k,tuple(sorted(v)))for k,v in sorted(witness.items()))
+    # Exact repeated evidence is idempotent. Do not accumulate a recursive
+    # chain of no-op leases or churn the generation digest.
+    require(current(previous,source,pin),'source changed during lease compilation')
+    if total==0 and W==prev.witnesses:return previous
     updated=issue(reserve.ExpandedReserve(initial,tuple(new[n]for n in NAMES if n in new),prev.bound,W))
     # Validate the batch at frozen radius before publication. No new knowledge
     # is admitted by silently re-normalizing old accepted entries.
@@ -62,6 +66,7 @@ def extend(source,previous,queries,seed):
         status,z=reserve.encode(source,updated,key);require(status=='encoded' and z is not None,'new witness exceeds existing reserved radius')
         true=dict(zip(NAMES,features(source,key),strict=True));back=reserve.inverse(source,updated,z)
         require(max(float(np.max(abs(back[n]-true[n])))for n in back)<1e-8,'new lease inverse')
+    require(current(previous,source,pin) and current(updated,source,pin),'source changed before lease issue')
     return issue(Lease(previous,updated,total))
 
 def encode(source,lease,visible):

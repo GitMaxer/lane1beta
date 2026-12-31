@@ -1,11 +1,53 @@
 """Summarize physical signed reserve readouts without treating forms as seeds."""
 import argparse,json,collections
+
+ARMS=('exact','projected','novelty_constant','sign_swapped')
+FAMILIES={'old_train':15,'old_form':15,'cal_train':4,'cal_form':4,'held_context':16}
+
+def require(ok,message):
+    if not ok:raise ValueError(message)
+
+def validate(r):
+    require(r.get('candidate_only') is True,'candidate-only experiment ledger')
+    require(set(r['arms'])==set(ARMS),'all four native arms mandatory')
+    cases={c['key']:c for c in r['cases']}
+    require(len(cases)==len(r['cases'])==54 and len({c['prompt'] for c in cases.values()})==54 and collections.Counter(c['split'] for c in cases.values())==FAMILIES,'fixed unique native case inventory')
+    total=r['train_ticks']+r['pre']['physical_ticks']
+    if 'gate' in r:
+        gp=r['gate']['post'];rr=gp['rows'];wanted={k for k,c in cases.items()if c['split']in ('old_train','cal_train')}
+        require(len(rr)==19 and {q['case_id']for q in rr}==wanted and gp['case_count']==19 and gp['observed_rollout_receipts_verified']is True and gp['registered_vocab_count']==50257,'independent CAL gate receipt inventory')
+        require(sum(q['physical_ticks']for q in rr)==gp['physical_ticks']and r['gate']['qualified']==all(q['completed_correct']for q in rr if q['family_id']=='cal_train'),'CAL gate physical tick parity')
+        total+=gp['physical_ticks']
+    for mode in ARMS:
+        a=r['arms'][mode];post=a['post'];rows=post['rows']
+        require(len(rows)==54 and {x['case_id'] for x in rows}==set(cases) and post['case_count']==54,'full unique readout inventory')
+        prompts={x['prompt'] for x in a['transport']}
+        require(len(prompts)==len(a['transport'])==54 and prompts=={c['prompt'] for c in cases.values()},'complete unique transport inventory')
+        require(post['observed_rollout_receipts_verified'] is True and post['registered_vocab_count']==50257,'verified full-vocabulary receipts')
+        for row in rows:
+            c=cases[row['case_id']]
+            require(row['family_id']==c['split'] and row['native_surface_verified'] is True,'exact family and native surface')
+            content=row['observed_output'].strip()==c['answer']
+            eos=row['finish_reason']=='learned_eos'
+            require(eos==(row['decision_ids'][-1:]==[50256]) and 50256 not in row['decision_ids'][:-1],'natural EOS decision parity')
+            trace=row['raw_decisions'];require(bool(trace) and len(trace)==row['decision_count'] and all(type(d['eventful']) is bool for d in trace),'physical decision ledger')
+            eventless=sum(not d['eventful'] for d in trace)
+            require(eventless==row['eventless_decisions'] and all(d['vocabulary']==50257 and d['selected']==d['argmax'] for d in trace if d['eventful'] and d['selected'] is not None),'raw event/argmax parity')
+            require([d['selected'] for d in trace if d['eventful'] and d['selected'] is not None]==row['decision_ids'] and row['surface_ids']==[t for t in row['decision_ids'] if t!=50256],'raw committed decisions/surface')
+            require(row['content_exact'] is content and row['learned_eos'] is eos and row['completed_correct'] is (content and eos and not eventless),'raw content/natural EOS receipt disagreement')
+            require(type(row['physical_ticks']) is int and row['physical_ticks']>=0,'physical row ticks')
+        require(sum(x['physical_ticks'] for x in rows)==post['physical_ticks'] and sum(x['completed_correct'] for x in rows)==post['completed_correct'],'native aggregate parity')
+        total+=post['physical_ticks']
+    require(total==r['total_actual_ticks'],'actual total physical ticks')
+    return cases
 from pathlib import Path
 
 def summarize(r):
     if r.get('status')!='complete':return dict(seed=r['seed'],status=r.get('status'),error=r.get('error'),completed_arms=list(r.get('arms',{})),training_ticks=r.get('train_ticks'))
-    cases={x['key']:x for x in r['cases']};out={};reference=None;reference_rows=None;reference_transport=None
-    for mode,a in r['arms'].items():
+    cases=validate(r);out={};reference=None;reference_rows=None;reference_transport=None
+    # The exact arm is always the reference, irrespective of JSON insertion order.
+    for mode in ARMS:
+        a=r['arms'][mode]
         rows={x['case_id']:x for x in a['post']['rows']}
         if set(rows)!=set(cases):raise ValueError('full native readout inventory')
         if reference is None:
@@ -40,6 +82,6 @@ def summarize(r):
     # The four CAL-train cues must all be content+EOS; otherwise transfer has
     # no learned sign readout qualification. Controls are frozen read arms.
     cal=out['exact']['families']['cal_train'];held=out['exact']['held_both_forms']
-    return dict(seed=r['seed'],status='complete',total_actual_ticks=r['total_actual_ticks'],training_ticks=r['train_ticks'],trained_pin=r['trained_pin'],all_cal_content_eos=(cal['content_eos']==cal['total']),strong_native_gate=(cal['content_eos']==cal['total'] and all(held>v['held_both_forms'] for mode,v in out.items()if mode!='exact') and all(v['old_surface_parity']==v['old_total'] for v in out.values())),arms=out)
+    return dict(seed=r['seed'],status='complete',total_actual_ticks=r['total_actual_ticks'],training_ticks=r['train_ticks'],trained_pin=r['trained_pin'],all_cal_content_eos=(cal['content_eos']==cal['total']),strong_native_gate=(cal['content_eos']==cal['total'] and all(held>v['held_both_forms'] for mode,v in out.items()if mode!='exact') and all(v['old_surface_parity']==v['old_total'] and v['old_receipt_parity']==v['old_total'] for v in out.values())),arms=out)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('inputs',type=Path,nargs='+');p.add_argument('--out',type=Path,required=True);a=p.parse_args();a.out.write_text(json.dumps([summarize(json.loads(x.read_text()))for x in a.inputs],indent=2)+'\n')

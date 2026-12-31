@@ -21,6 +21,8 @@ class IncrementalReserveTests(unittest.TestCase):
   self.assertEqual(sum(inc.encode(self.source,self.second,k)[1]is not None for k in ALL),27)
   for k,v in old:
    if v is not None:self.assertTrue(np.array_equal(v,inc.encode(self.source,self.second,k)[1]))
+ def test_exact_repeat_is_idempotent(self):
+  self.assertIs(inc.extend(self.source,self.second,self.Q2,self.seed+22),self.second)
  def test_tampered_lease_refuses(self):
   bad=dataclasses.replace(self.second,added_rank=self.second.added_rank+1)
   with self.assertRaises(ValueError):inc.encode(self.source,bad,ALL[0])

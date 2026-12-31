@@ -35,7 +35,7 @@ def digest(x):
     return sha256(np.ascontiguousarray(x, dtype="<f8").tobytes()).hexdigest()
 
 
-def capture(core, seed, torch, *, replication=REPLICATION):
+def capture(core, seed, torch, *, replication=REPLICATION, prompts=corpus):
     from ziwago.organism.trainer_handoff import data_sha256
 
     core.learning_enabled = core.life.learning_enabled = False
@@ -55,7 +55,7 @@ def capture(core, seed, torch, *, replication=REPLICATION):
     # Precompute all cues before taking a matched, disposable start. No
     # native tick runs here. Neither textual field enters the estimator.
     cues = []
-    for part, topic, text in corpus(seed, replication=replication):
+    for part, topic, text in prompts(seed, replication=replication):
         ids = core.encode_text(text)
         vec = core.compute_stimulus_vec64(ids).detach().clone()
         require(vec.numel() == 64 and vec.device.type == "cpu", "native CPU cue")
@@ -103,20 +103,32 @@ def capture(core, seed, torch, *, replication=REPLICATION):
                       ticks=len(data)*TICKS, mesh_sha=digest(data), witnesses=witnesses)
 
 
-def verify(data, meta, *, seeds=SEEDS, replication=REPLICATION):
-    require(type(meta["owner"]) is str and len(meta["owner"]) == 64
-            and len(meta["start"]) == 2 and meta["start"][0] == meta["start"][1]
-            and len(meta["witnesses"]) == 64, "invalid owner or clock")
-    require(meta["assets"] == ASSETS and meta["seed"] in seeds + replication
-            and meta["rollback_exact"] is True
-            and meta["learning"] is False and meta["ticks"] == len(data)*TICKS
-            and data.shape == (64, TICKS, 256) and np.isfinite(data).all()
-            and meta["mesh_sha"] == digest(data), "capture mismatch")
+def digest_string(x):
+    return type(x) is str and len(x) == 64 and all(c in "0123456789abcdef" for c in x)
+
+
+def verify(data, meta, *, seeds=SEEDS, replication=REPLICATION, prompts=corpus):
+    require(type(meta) is dict and type(meta.get("seed")) is int
+            and meta["seed"] in seeds + replication, "capture seed")
     expected = [(s, k, sha256(t.encode()).hexdigest(), m)
-                for s, k, t in corpus(meta["seed"], replication=replication) for m in MODES]
+                for s, k, t in prompts(meta["seed"], replication=replication) for m in MODES]
+    require(0 < len(expected) <= 256 and len(set(expected)) == len(expected),
+            "bounded distinct expected witness rows")
+    require(digest_string(meta["owner"])
+            and type(meta["start"]) in (list, tuple) and len(meta["start"]) == 2
+            and all(type(t) is int and t >= 0 for t in meta["start"])
+            and meta["start"][0] == meta["start"][1]
+            and len(meta["witnesses"]) == len(expected), "invalid owner or clock")
+    require(meta["assets"] == ASSETS and meta["rollback_exact"] is True
+            and meta["learning"] is False and type(meta["ticks"]) is int
+            and meta["ticks"] == len(data)*TICKS
+            and type(data) is np.ndarray and data.dtype.kind in "fiu"
+            and data.shape == (len(expected), TICKS, 256) and np.isfinite(data).all()
+            and meta["mesh_sha"] == digest(data), "capture mismatch")
     for i, (record, spec) in enumerate(zip(meta["witnesses"], expected, strict=True)):
         require(tuple(record[k] for k in ("partition", "topic", "prompt_sha", "mode")) == spec
-                and record["mesh_sha"] == digest(data[i]), "witness mismatch")
+                and record["mesh_sha"] == digest(data[i]) and digest_string(record["cue_sha"])
+                and type(record["bpe"]) is int and 0 < record["bpe"] <= 512, "witness mismatch")
         require(len(record["spikes"]) == TICKS and all(type(n) is int and n >= 0
                 for n in record["spikes"]), "spike counts")
         if i % 2:
@@ -124,14 +136,14 @@ def verify(data, meta, *, seeds=SEEDS, replication=REPLICATION):
                     and np.array_equal(data[i-1, :CUT], data[i, :CUT]), "pair mismatch")
 
 
-def read(path, *, seeds=SEEDS, replication=REPLICATION):
+def read(path, *, seeds=SEEDS, replication=REPLICATION, prompts=corpus):
     with np.load(path, allow_pickle=False) as record:
         data, meta = record["mesh"], json.loads(record["metadata"].tobytes())
-    verify(data, meta, seeds=seeds, replication=replication)
+    verify(data, meta, seeds=seeds, replication=replication, prompts=prompts)
     return data, meta
 
 
-def run_capture(seeds, replication, probe=None):
+def run_capture(seeds, replication, probe=None, *, prompts=corpus):
     import torch
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
 
@@ -160,12 +172,12 @@ def run_capture(seeds, replication, probe=None):
             core = Flat(root, workers=1, cpu_threads=1, seed=seed, cortical_shape=(2, 256),
                         speech_representation="coincidence", collect_telemetry=False)
             try:
-                data, meta = capture(core, seed, torch, replication=replication)
+                data, meta = capture(core, seed, torch, replication=replication, prompts=prompts)
                 if probe is not None:
                     meta["probe"] = probe(core, meta["owner"], torch)
             finally:
                 core.close()
-            verify(data, meta, seeds=seeds, replication=replication)
+            verify(data, meta, seeds=seeds, replication=replication, prompts=prompts)
             with (args.out/f"mesh-{seed}.npz").open("xb") as f:
                 np.savez_compressed(f, mesh=data, metadata=np.frombuffer(encode(meta), np.uint8))
             print(seed, meta["ticks"], meta["mesh_sha"], flush=True)
