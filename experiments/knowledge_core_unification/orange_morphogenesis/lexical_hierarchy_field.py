@@ -40,7 +40,7 @@ class LexicalHierarchyField:
         for sid,score,proof in q.hypotheses:
             h=self.hierarchy.read(sid,expected_pin=expected_paths,width=width,mode=mode)
             if h is None:return None
-            partial|=bool(h.unresolved);receipts.append(h);x=atlas._keys[atlas.index[sid],:width].astype(np.float64);base.append(x/max(1e-12,float(np.linalg.norm(x))))
+            partial|=bool(h.unresolved);receipts.append(h);x=atlas.key_rows(atlas.index[sid],0,width).astype(np.float64);base.append(x/max(1e-12,float(np.linalg.norm(x))))
         if partial and not allow_partial:return None
         def norm(v):
             v=np.mean(np.stack(v),axis=0);n=float(np.linalg.norm(v));return frozen(v/max(n,1e-12))

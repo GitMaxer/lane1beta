@@ -21,7 +21,7 @@ def admit_prefix(zone,role,widths,*,expected_pin,min_support=-1.,min_margin=0.):
         for width in widths:
             if int(np.max(abs(bound[:width])))*width>=2**24:raise ValueError('score outside exact fp32 integer budget')
             q=(bound[start:width]*rolecode[start:width]).astype(np.float32)
-            for i in range(0,len(raw),8192):raw[i:i+8192]+=atlas._keys[i:i+8192,start:width].astype(np.float32)@q
+            for i in range(0,len(raw),8192):raw[i:i+8192]+=atlas.key_rows(slice(i,i+8192),start,width).astype(np.float32)@q
             start=width;s=raw/width;top=np.argpartition(s,-(k+1))[-(k+1):];order=sorted(map(int,top),key=lambda j:(-float(s[j]),j));selected=order[:k];support=float(min(s[j] for j in selected));gap=support-float(s[order[k]]);targets=tuple(sorted(atlas.ids[j] for j in selected))
             if support<min_support or gap<=0 or gap<min_margin or targets!=expected:continue
             cand=RelationCandidate(zone._pin,role,width,zone.layout,targets,support,max(0.,gap));proof=tuple(sha256(repr((zone._source.raw_pin,zone._source.subject,role,t)).encode()).hexdigest() for t in targets)

@@ -22,23 +22,47 @@ class RelationSource:
     def digest(self):return sha256(repr((self.subject,self.raw_pin,self.edges)).encode()).hexdigest()
 
 class RelationAtlas:
-    def __init__(self,identities,roles,seed,width=1024):
-        if len(identities)<2 or len(set(identities))!=len(identities) or len(set(roles))!=len(roles) or width<1:raise ValueError('unique bounded atlas')
-        self.ids=tuple(identities);self.index={v:i for i,v in enumerate(self.ids)};self.width=width;rand=np.random.default_rng(seed)
-        self._keys=rand.integers(0,2,size=(len(self.ids),width),dtype=np.int8);self._keys*=2;self._keys-=1
+    def __init__(self,identities,roles,seed,width=1024,*,packed=False):
+        if len(identities)<2 or len(set(identities))!=len(identities) or len(set(roles))!=len(roles) or type(width)is not int or width<1 or type(packed)is not bool:raise ValueError('unique bounded atlas')
+        self.ids=tuple(identities);self.index={v:i for i,v in enumerate(self.ids)};self.width=width;rand=np.random.default_rng(seed);self.packed=packed
+        shape=(len(self.ids),width)
+        if packed:
+            # 8192 rows consume a whole number of int8 RNG words for any
+            # positive width, so tile boundaries preserve the original stream.
+            self._keys=None;self._packed_keys=np.empty((shape[0],(width+7)//8),dtype=np.uint8)
+            h=sha256(b'int8\0'+str(shape).encode()+b'\0')
+            for i in range(0,shape[0],8192):
+                k=rand.integers(0,2,size=(min(8192,shape[0]-i),width),dtype=np.int8)
+                self._packed_keys[i:i+len(k)]=np.packbits(k,axis=1,bitorder='little')
+                k*=2;k-=1;h.update(k.tobytes())
+            self._packed_keys.setflags(write=False);digest=h.hexdigest()
+        else:
+            self._packed_keys=None;self._keys=rand.integers(0,2,size=shape,dtype=np.int8);self._keys*=2;self._keys-=1
+            self._keys.setflags(write=False);digest=_digest_array(self._keys)
         self._roles={r:rand.choice((-1,1),size=width).astype(np.int8) for r in sorted(roles)}
-        self._keys.setflags(write=False)
         for q in self._roles.values():q.setflags(write=False)
-        self.pin=sha256(repr((self.ids,tuple(sorted(self._roles)),seed,width,_digest_array(self._keys))).encode()).hexdigest()
+        # Storage is not part of semantic identity: canonical dense digest
+        # and identical role RNG stream keep the same source receipts.
+        self.pin=sha256(repr((self.ids,tuple(sorted(self._roles)),seed,width,digest)).encode()).hexdigest()
+    @property
+    def key_storage_bytes(self):
+        return (self._packed_keys if self.packed else self._keys).nbytes
+    def key_rows(self,rows,start=0,stop=None):
+        if stop is None:stop=self.width
+        if type(start)is not int or type(stop)is not int or not 0<=start<stop<=self.width:raise ValueError('bounded atlas key slice')
+        if not self.packed:return self._keys[rows,start:stop]
+        lo=start//8;hi=(stop+7)//8
+        k=np.unpackbits(self._packed_keys[rows,lo:hi],axis=-1,bitorder='little')[...,start-8*lo:stop-8*lo].astype(np.int8)
+        k*=2;k-=1;k.setflags(write=False);return k
     def contribution(self,role,target):
         if role not in self._roles or target not in self.index:raise ValueError('current atlas role/target')
-        return self._roles[role].astype(np.int32)*self._keys[self.index[target]].astype(np.int32)
+        return self._roles[role].astype(np.int32)*self.key_rows(self.index[target]).astype(np.int32)
     def scores(self,bound,role,width):
         if type(width)is not int or not 1<=width<=self.width or role not in self._roles or bound.shape!=(self.width,):raise ValueError('qualified relation prefix')
         q=bound[:width]*self._roles[role][:width]
         if int(np.max(abs(q)))*width>=2**24:raise ValueError('score outside exact fp32 integer budget')
         q=q.astype(np.float32);out=np.empty(len(self.ids),dtype=np.float32)
-        for i in range(0,len(out),8192):out[i:i+8192]=self._keys[i:i+8192,:width].astype(np.float32)@q
+        for i in range(0,len(out),8192):out[i:i+8192]=self.key_rows(slice(i,i+8192),0,width).astype(np.float32)@q
         return out/width
 
 @dataclass(frozen=True)

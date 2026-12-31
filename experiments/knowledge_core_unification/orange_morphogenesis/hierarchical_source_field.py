@@ -55,7 +55,7 @@ class HierarchicalSourceField:
             if mode=='specific':
                 for t in levels[0]:v[t]-=.8/math.sqrt(len(levels[0]))*(1-1/math.sqrt(1+math.log1p(degree[t])))
             # Keep deterministic ordering independent of hash seed.
-            ts=sorted(v);h=np.asarray([v[t] for t in ts],dtype=np.float64)@o.atlas._keys[[o.atlas.index[t] for t in ts],:width].astype(np.float64);n=float(np.linalg.norm(h));h=frozen(h/n if n>0 else h);fp=sha256(np.asarray(h,dtype='<f8').tobytes()).hexdigest()
+            ts=sorted(v);h=np.asarray([v[t] for t in ts],dtype=np.float64)@o.atlas.key_rows([o.atlas.index[t] for t in ts],0,width).astype(np.float64);n=float(np.linalg.norm(h));h=frozen(h/n if n>0 else h);fp=sha256(np.asarray(h,dtype='<f8').tobytes()).hexdigest()
             if expected_pin!=o.pin():return None
             return HierarchyReceipt(expected_pin,sid,width,mode,self.one_hop_limit,tuple(e),tuple(un),h,fp)
     def verify(self,receipt,*,expected_pin):

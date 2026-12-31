@@ -24,7 +24,7 @@ def reference(atlas,graph,sid,mode,width,degree):
             w=(.6 if depth==2 else .35)/math.sqrt(len(ts));w*=1/math.sqrt(1+math.log1p(degree[t])) if mode=='specific' else 1.;v[t]=v.get(t,0.)+w
     if mode=='specific':
         for t in levels[0]:v[t]-=.8/math.sqrt(len(levels[0]))*(1-1/math.sqrt(1+math.log1p(degree[t])))
-    ts=sorted(v);h=np.asarray([v[t] for t in ts],dtype=np.float64)@atlas._keys[[atlas.index[t] for t in ts],:width].astype(np.float64);n=float(np.linalg.norm(h));return h/n if n>0 else h
+    ts=sorted(v);h=np.asarray([v[t] for t in ts],dtype=np.float64)@atlas.key_rows([atlas.index[t] for t in ts],0,width).astype(np.float64);n=float(np.linalg.norm(h));return h/n if n>0 else h
 
 def run(seed,ids,graph,sources):
     atlas=RelationAtlas(ids,REL,seed,1024);o=TypedRelationComposition(atlas,sources,split_fallback=True,prepared_prefix=True);f=HierarchicalSourceField(o);p=o.pin();rng=np.random.default_rng(seed+313000);chosen=[];strata={(1,3):0,(4,10):0,(11,100000):0}

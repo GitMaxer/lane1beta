@@ -45,11 +45,11 @@ def prepare(assets):
     wrapper=POSITIVES[max(counts0,key=lambda j:(counts0[j],-j))]
     phrases=sorted(set(x for v in GOALS.values() for x in v)|set(CAL_BAD)|set(HELD_BAD));reps={m:{} for m in ('native','corpus','graph','graph_context')};tokens={q:set(native.ids(q)) for q in phrases};grammar={};info={'sense_queries':0,'sense_qualified':0,'graph_phrases':0}
     def gfield(sid):
-        z=atlas._keys[atlas.index[sid],:512].astype(float);src=edges.get(sid)
+        z=atlas.key_rows(atlas.index[sid],0,512).astype(float);src=edges.get(sid)
         if src is None:return unit(z)
         for role,weight in [('hypernym',.8),('similar',.8),('also',.3),('attribute',.2),('antonym',-.8),('mero_part',.25),('mero_member',.25)]:
             v=[t for r,t in src.edges if r==role]
-            if v:z+=weight*np.sum(atlas._keys[[atlas.index[t] for t in v],:512].astype(float),axis=0)/np.sqrt(len(v))
+            if v:z+=weight*np.sum(atlas.key_rows([atlas.index[t] for t in v],0,512).astype(float),axis=0)/np.sqrt(len(v))
         return unit(z)
     for q in phrases:
         # Operator cue is full sequence. Semantic cue content is separate,
