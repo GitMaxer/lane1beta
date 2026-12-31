@@ -1,0 +1,40 @@
+"""M92 trusted current source-generation authority for a field lease.
+Only constructor and monotone revoke own current state; all updates
+revalidate full source snapshot. Fast per-tick pin/receipt/frame check
+under this ownership contract, not arbitrary supplied current pins or
+untrusted caller-mutable owner. No production activation.
+"""
+from copy import deepcopy
+from dataclasses import dataclass
+from .goal_context_owner import verify,frame,point
+from .goal_field_receipt import FieldReceipt,resolve
+from .intervention_geometry import _pin
+@dataclass(frozen=True)
+class Pin:
+    owner:str
+    registry:str
+    generation:int
+class GenerationAuthority:
+    __slots__=('__owner','__registry','__pin','__installed')
+    def __init__(self,owner,registry,*,expected_owner,expected_registry):
+        verify(owner,registry,expected_owner,expected_registry)
+        self.__owner=deepcopy(owner);self.__registry=deepcopy(registry);self.__pin=Pin(expected_owner,expected_registry,0);self.__installed=set()
+        verify(self.__owner,self.__registry,expected_owner,expected_registry)
+    def pin(self):return self.__pin
+    def resolve(self,receipt,raw,cue,expected_receipt):
+        p=self.__pin
+        field=resolve(self.__owner,self.__registry,receipt,raw,cue,expected_owner=p.owner,expected_registry=p.registry,expected_receipt=expected_receipt)
+        if field is not None:
+            if len(self.__installed)>=4096 and expected_receipt not in self.__installed:raise ValueError('bounded installed receipts')
+            self.__installed.add(expected_receipt)
+        return field
+    def revoke(self,group):
+        p=self.__pin;o=self.__owner.revoke(group,self.__registry,expected_owner=p.owner,expected_registry=p.registry);op=o.digest()
+        verify(o,self.__registry,op,p.registry);self.__owner=o;self.__pin=Pin(op,p.registry,p.generation+1);self.__installed.clear();return self.__pin
+    def check_installed(self,receipt,raw,cue,*,installed_pin,expected_receipt):
+        # The installed receipt must already have been fully resolved by
+        # this authority. Generation comparison is authoritative because
+        # only monotone revoke changes the privately owned source snapshot.
+        if expected_receipt not in self.__installed or self.__pin!=installed_pin or type(receipt)is not FieldReceipt or receipt.owner_pin!=self.__pin.owner or receipt.registry_pin!=self.__pin.registry or receipt._seal!=receipt.digest() or receipt.digest()!=expected_receipt:return False
+        try:return receipt.frame_pin==_pin(('measured-frame',frame(raw))) and receipt.cue_pin==_pin(('numeric-goal',point(cue)))
+        except ValueError:return False

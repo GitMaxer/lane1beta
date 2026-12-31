@@ -10,15 +10,20 @@ import torch
 from ziwago.core.dendrite import DendriticTree
 from .local_dendritic_intervention import pin
 class GroupedDendrites:
-    def __init__(self,source,groups):
+    def __init__(self,source,groups,*,preserve_state=False):
         if type(source)is not DendriticTree or source.d<=64 or source.n%groups or (source.d-64)%groups or groups<1:raise ValueError('equal nonempty physical groups')
         self.n=source.n;self.d=source.d;self.k=source.k;self.groups=[];self.shards=[];self.slices=[]
         nw=(source.d-64)//groups;nn=source.n//groups
         for g in range(groups):
             idx=torch.arange(64+g*nw,64+(g+1)*nw);ns=slice(g*nn,(g+1)*nn);d=deepcopy(source)
-            d.n=nn;d.d=64+nw;d.mask=torch.cat((source.mask[:64],source.mask[idx]));d.w_syn=torch.cat((source.w_syn[:,:64],source.w_syn[:,idx]),dim=1);d.alpha=source.alpha[ns].clone();d.w_apical_gate=source.w_apical_gate[ns].clone();d._branch_mask_cache=None;d._branch_mask_key=None;d.reset_state(1)
+            d.n=nn;d.d=64+nw;d.mask=torch.cat((source.mask[:64],source.mask[idx]));d.w_syn=torch.cat((source.w_syn[:,:64],source.w_syn[:,idx]),dim=1);d.alpha=source.alpha[ns].clone();d.w_apical_gate=source.w_apical_gate[ns].clone();d._branch_mask_cache=None;d._branch_mask_key=None
+            if preserve_state:
+                for k in ('branch_v','plateau','bap_time','bursts','_last_branch_act','_last_on','_last_somatic_pred','_last_somatic_target'):
+                    v=getattr(source,k);setattr(d,k,None if v is None else v[:,ns].clone())
+                d._ca_fraction_last=(d.plateau>0).float().mean()
+            else:d.reset_state(1)
             assert torch.equal(d.w_syn[:,:64],source.w_syn[:,:64]);self.groups.append(d);self.shards.append(idx);self.slices.append(ns)
-        self.reset_state(1)
+        self._sync() if preserve_state else self.reset_state(1)
     def split(self,x):
         return [torch.cat((x[...,:64],x[...,idx.to(x.device)]),dim=-1) for idx in self.shards]
     def reset_state(self,batch,device=None,dtype=torch.float32):
@@ -27,6 +32,8 @@ class GroupedDendrites:
     def _sync(self):
         for k in ('branch_v','plateau','bap_time','bursts','_last_branch_act','_last_on','_last_somatic_pred'):
             setattr(self,k,torch.cat([getattr(d,k) for d in self.groups],dim=1))
+        self._last_somatic_target=None if any(d._last_somatic_target is None for d in self.groups) else torch.cat([d._last_somatic_target for d in self.groups],dim=1)
+        self._ca_fraction_last=(self.plateau>0).float().mean()
     @torch.no_grad()
     def step(self,x,s,apical_potential=None,dt=1.,*,plateau_receipt=None):
         out=[];receipt=[]
