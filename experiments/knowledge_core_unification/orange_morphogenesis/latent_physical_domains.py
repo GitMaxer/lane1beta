@@ -4,7 +4,21 @@ unlabelled CAL compactness/stability. No supplied action IDs or fixed K=6.
 """
 import numpy as np
 
-def distances(x,c):return np.sum((x[:,None,:]-c[None,:,:])**2,axis=2)
+def distances(x,c):
+    """Exact direct subtraction/square/reduction, bounded temporary size.
+    Do not substitute dot-product identity: it can reorder near ties.
+    """
+    x,c=np.asarray(x),np.asarray(c)
+    if x.ndim!=2 or c.ndim!=2 or x.shape[1]!=c.shape[1]:raise ValueError("matrix distance")
+    # Keep temporary arrays under a conservative ~4 MiB each (float64).
+    # Dtype and reduction order match original NumPy direct expression.
+    block=max(1,min(len(x),524288//max(1,len(c)*x.shape[1])))
+    out=None
+    for start in range(0,len(x),block):
+        part=np.sum((x[start:start+block,None,:]-c[None,:,:])**2,axis=2)
+        if out is None:out=np.empty((len(x),len(c)),dtype=part.dtype)
+        out[start:start+block]=part
+    return out if out is not None else np.sum((x[:,None,:]-c[None,:,:])**2,axis=2)
 def nearest(x,c):return distances(x,c).argmin(axis=1)
 def kmeans(x,k,seed):
     rng=np.random.default_rng(seed);best=None
