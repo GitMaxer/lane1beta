@@ -6,3 +6,6 @@ All seven actual physical histories available (three Y333 16-source + both arms 
 |64 (32 sources, partial)|65,536→16,384 (−75%)|376,832→327,680 (−13.0%)|6.39–7.13×|
 
 Compared with already vectorized QR dense Y366, factor acquisition is1.26–1.79×. Read is slower than strong dense kernel: 1.28–1.44× at rank32 and2.03–3.47× at rank64. Use for compact acquisition/archive; dense materialization may help high-frequency reads, at memory cost. No native runtime acceleration or new ticks. [16-source](actual16.json), [32-source partial](actual32_partial.json), [generated](scale.json). One factor/fallback unit check passed. Third 32-source owner pending. Numerical not bitwise.
+
+## Complete 32-source extensions
+Third actual owner23607 static/minimax both qualified. All nine actual histories (3 earlier +6 doubled-load arms),3,932,160 represented intermediate coords, max2.84e-14, same decisions and finite dense cert. Max original reference actual read diff1.02e-14. Rank64 actual complete acquire6.39–8.55× direct Y360, unchanged 75% operator and13% same-geometry total saving; strong dense read still2.03–3.47× faster than compact factor. [Final actual32](actual32_final.json).
