@@ -17,7 +17,15 @@ from experiments.knowledge_core_unification.hmce.input_geometry.geometry import 
     calibrate,
     training_weights,
 )
+from experiments.knowledge_core_unification.hmce.input_geometry.sensitivity import (
+    dropout,
+    sample,
+)
 from experiments.knowledge_core_unification.hmce.input_geometry.sensory import Stimulus
+from experiments.knowledge_core_unification.hmce.input_geometry.transfer import (
+    fit_transfer,
+    partitions,
+)
 from experiments.knowledge_core_unification.hmce.schema import LABELS
 
 I = np.eye(64)
@@ -167,3 +175,42 @@ class InputGeometryTests(unittest.TestCase):
                 mode="pooled",
                 retain_length=True,
             )
+
+    def test_partition_unit_is_the_whole_phrase(self):
+        axis = np.repeat(np.arange(64), 12)
+        groups = np.repeat(np.arange(192), 4)
+        split = partitions(axis, groups, 12)
+        np.testing.assert_array_equal(split, partitions(axis, groups, 12))
+        for k in range(3):
+            self.assertFalse(set(groups[split == k]) & set(groups[split != k]))
+            np.testing.assert_array_equal(np.bincount(axis[split == k]), np.full(64, 4))
+        with self.assertRaises(ValueError):
+            partitions(self.axis, self.groups, 12)
+        with self.assertRaises(ValueError):
+            partitions(axis[:-4], groups[:-4], 12)
+
+    def test_cross_fit_reuses_the_frozen_field(self):
+        axis = np.repeat(np.arange(64), 12)
+        groups = np.repeat(np.arange(192), 4)
+        state = np.tile(np.arange(4), 192)
+        cues = [cue(i, s) for i, s in zip(axis, state, strict=True)]
+        models = fit_transfer(cues, axis, state, groups)
+        self.assertEqual(set(models), {"standard", "mixed", "excluded"})
+        for model in models.values():
+            self.assertIs(model.field, models["standard"].field)
+            self.assertEqual(model.fit_groups, frozenset(groups))
+            self.assertEqual(model.matrix.shape, (64, 64))
+            self.assertFalse(model.matrix.flags.writeable)
+            np.testing.assert_array_equal(model.scores(cues)[0].argmax(1), axis)
+            self.assertFalse(model.propose(cues[0]).accepted)
+
+    def test_event_removal_controls_distinct_vectors(self):
+        events = I[[2, 1, 2, 0]].astype("<f4")
+        rng = np.random.default_rng(42)
+        specific, random, removed, total = dropout(events, {events[0].tobytes()}, rng)
+        self.assertEqual((removed, total), (1, 3))
+        np.testing.assert_array_equal(specific, I[[1, 0]])
+        self.assertEqual(len(np.unique(random, axis=0)), 2)
+        cleared = sample(self.cues[0], EMPTY, EMPTY)
+        self.assertTrue(np.all(self.model.scores([cleared])[0] == 0))
+        self.assertFalse(self.model.propose(cleared).accepted)
