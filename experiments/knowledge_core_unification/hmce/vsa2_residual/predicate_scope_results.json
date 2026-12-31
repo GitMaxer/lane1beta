@@ -1,0 +1,761 @@
+{
+  "scope": "native observed predicate spans, authored domains, independent lexical predicate families",
+  "seeds": [
+    8347,
+    8353
+  ],
+  "torch": "2.9.1+cpu",
+  "numpy": "2.3.5",
+  "assets": {
+    "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+    "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+  },
+  "source_sha256": {
+    "ziwago/core/sdr.py": "d34cfa74c7dd890925ec986fa1062536d20560cd510e5dbaf93abba725b3707b",
+    "ziwago/organism/flat.py": "65a3d70f2b944a4e4b4f0421fe7eeb1f2cc2354c4b087f61d2ec62b12165dd30",
+    "ziwago/cortex/genesis_engine.py": "9ff09f502e555c5cd8117fccaa45fda9d3a9b8becf254ef27e26d339766b478d",
+    "ziwago/app/tokenizer.py": "5742f08bdb8710b0d653e59f0325aae8de1bb200006b03921b573eefe09e8137"
+  },
+  "rows": [
+    {
+      "seed": 8347,
+      "predicate_templates": {
+        "fit": 48,
+        "cal": 36,
+        "held": 48
+      },
+      "predicate_family_counts": {
+        "fit": 40,
+        "cal": 30,
+        "held": 40
+      },
+      "distinct_lexical_ids": 456,
+      "native_tokens": 1345,
+      "native_codec_events": 14592,
+      "clocks_before": [
+        0,
+        0
+      ],
+      "clocks_after": [
+        0,
+        0
+      ],
+      "exact_context": {
+        "held_seen": {
+          "known": 32,
+          "unknown": 16,
+          "correct": 32,
+          "wrong": 0,
+          "refused_known": 0,
+          "false_unknown": 0,
+          "refused_unknown": 16
+        },
+        "held_new": {
+          "known": 32,
+          "unknown": 16,
+          "correct": 0,
+          "wrong": 0,
+          "refused_known": 32,
+          "false_unknown": 0,
+          "refused_unknown": 16
+        }
+      },
+      "models": {
+        "marker64:ridge": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 23,
+            "raw_wrong_known": 1,
+            "raw_false_unknown": 12,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 12,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 31,
+            "raw_wrong_known": 1,
+            "raw_false_unknown": 16,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        },
+        "marker64:nearest": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 4,
+            "raw_wrong_known": 20,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 8,
+            "raw_wrong_known": 24,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 5,
+            "raw_wrong_known": 27,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        },
+        "mean64:ridge": {
+          "gate": {
+            "margin": 0.3588753190018233,
+            "radius": 1.2695033068798216,
+            "coverage": 0.7083333333333334
+          },
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 19,
+            "raw_wrong_known": 5,
+            "raw_false_unknown": 1,
+            "correct": 17,
+            "wrong": 0,
+            "refused_known": 7,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 32,
+            "wrong": 0,
+            "refused_known": 0,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 25,
+            "raw_wrong_known": 7,
+            "raw_false_unknown": 9,
+            "correct": 16,
+            "wrong": 0,
+            "refused_known": 16,
+            "false_unknown": 3,
+            "refused_unknown": 13
+          }
+        },
+        "mean64:nearest": {
+          "gate": {
+            "margin": 0.3900634366849689,
+            "radius": 0.8751853454015437,
+            "coverage": 0.7083333333333334
+          },
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 22,
+            "raw_wrong_known": 2,
+            "raw_false_unknown": 1,
+            "correct": 17,
+            "wrong": 0,
+            "refused_known": 7,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 32,
+            "wrong": 0,
+            "refused_known": 0,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 26,
+            "raw_wrong_known": 6,
+            "raw_false_unknown": 8,
+            "correct": 16,
+            "wrong": 0,
+            "refused_known": 16,
+            "false_unknown": 4,
+            "refused_unknown": 12
+          }
+        },
+        "whole256:ridge": {
+          "gate": {
+            "margin": 0.3010461897848979,
+            "radius": 1.2695033068798216,
+            "coverage": 0.8333333333333334
+          },
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 21,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 2,
+            "correct": 20,
+            "wrong": 0,
+            "refused_known": 4,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 32,
+            "wrong": 0,
+            "refused_known": 0,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 29,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 9,
+            "correct": 21,
+            "wrong": 0,
+            "refused_known": 11,
+            "false_unknown": 6,
+            "refused_unknown": 10
+          }
+        },
+        "whole256:nearest": {
+          "gate": {
+            "margin": 0.1096183109076242,
+            "radius": 1.2695033068798216,
+            "coverage": 0.9166666666666666
+          },
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 23,
+            "raw_wrong_known": 1,
+            "raw_false_unknown": 5,
+            "correct": 22,
+            "wrong": 0,
+            "refused_known": 2,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 32,
+            "wrong": 0,
+            "refused_known": 0,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 29,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 10,
+            "correct": 20,
+            "wrong": 0,
+            "refused_known": 12,
+            "false_unknown": 5,
+            "refused_unknown": 11
+          }
+        },
+        "whole_repeat512:ridge": {
+          "gate": {
+            "margin": 0.3010461897848979,
+            "radius": 1.2695033068798216,
+            "coverage": 0.8333333333333334
+          },
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 21,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 2,
+            "correct": 20,
+            "wrong": 0,
+            "refused_known": 4,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 32,
+            "wrong": 0,
+            "refused_known": 0,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 29,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 9,
+            "correct": 21,
+            "wrong": 0,
+            "refused_known": 11,
+            "false_unknown": 6,
+            "refused_unknown": 10
+          }
+        },
+        "whole_repeat512:nearest": {
+          "gate": {
+            "margin": 0.10961831090762397,
+            "radius": 1.2695033068798216,
+            "coverage": 0.9166666666666666
+          },
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 23,
+            "raw_wrong_known": 1,
+            "raw_false_unknown": 5,
+            "correct": 22,
+            "wrong": 0,
+            "refused_known": 2,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 32,
+            "wrong": 0,
+            "refused_known": 0,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 29,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 10,
+            "correct": 20,
+            "wrong": 0,
+            "refused_known": 12,
+            "false_unknown": 5,
+            "refused_unknown": 11
+          }
+        }
+      }
+    },
+    {
+      "seed": 8353,
+      "predicate_templates": {
+        "fit": 48,
+        "cal": 36,
+        "held": 48
+      },
+      "predicate_family_counts": {
+        "fit": 40,
+        "cal": 30,
+        "held": 40
+      },
+      "distinct_lexical_ids": 456,
+      "native_tokens": 1345,
+      "native_codec_events": 14592,
+      "clocks_before": [
+        0,
+        0
+      ],
+      "clocks_after": [
+        0,
+        0
+      ],
+      "exact_context": {
+        "held_seen": {
+          "known": 32,
+          "unknown": 16,
+          "correct": 32,
+          "wrong": 0,
+          "refused_known": 0,
+          "false_unknown": 0,
+          "refused_unknown": 16
+        },
+        "held_new": {
+          "known": 32,
+          "unknown": 16,
+          "correct": 0,
+          "wrong": 0,
+          "refused_known": 32,
+          "false_unknown": 0,
+          "refused_unknown": 16
+        }
+      },
+      "models": {
+        "marker64:ridge": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 17,
+            "raw_wrong_known": 7,
+            "raw_false_unknown": 8,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 24,
+            "raw_wrong_known": 8,
+            "raw_false_unknown": 8,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 24,
+            "raw_wrong_known": 8,
+            "raw_false_unknown": 12,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        },
+        "marker64:nearest": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 5,
+            "raw_wrong_known": 19,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 8,
+            "raw_wrong_known": 24,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 7,
+            "raw_wrong_known": 25,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        },
+        "mean64:ridge": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 21,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 3,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 30,
+            "raw_wrong_known": 2,
+            "raw_false_unknown": 8,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        },
+        "mean64:nearest": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 22,
+            "raw_wrong_known": 2,
+            "raw_false_unknown": 4,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 29,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 9,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        },
+        "whole256:ridge": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 23,
+            "raw_wrong_known": 1,
+            "raw_false_unknown": 5,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 29,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 6,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        },
+        "whole256:nearest": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 23,
+            "raw_wrong_known": 1,
+            "raw_false_unknown": 6,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 28,
+            "raw_wrong_known": 4,
+            "raw_false_unknown": 9,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        },
+        "whole_repeat512:ridge": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 23,
+            "raw_wrong_known": 1,
+            "raw_false_unknown": 5,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 29,
+            "raw_wrong_known": 3,
+            "raw_false_unknown": 6,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        },
+        "whole_repeat512:nearest": {
+          "gate": null,
+          "cal": {
+            "known": 24,
+            "unknown": 12,
+            "raw_correct": 23,
+            "raw_wrong_known": 1,
+            "raw_false_unknown": 6,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 24,
+            "false_unknown": 0,
+            "refused_unknown": 12
+          },
+          "held_seen": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 32,
+            "raw_wrong_known": 0,
+            "raw_false_unknown": 0,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          },
+          "held_new": {
+            "known": 32,
+            "unknown": 16,
+            "raw_correct": 28,
+            "raw_wrong_known": 4,
+            "raw_false_unknown": 9,
+            "correct": 0,
+            "wrong": 0,
+            "refused_known": 32,
+            "false_unknown": 0,
+            "refused_unknown": 16
+          }
+        }
+      }
+    }
+  ]
+}
