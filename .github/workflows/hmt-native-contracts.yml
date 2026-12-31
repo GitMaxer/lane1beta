@@ -11,6 +11,7 @@ on:
       - 'ziwago/core/predictive_harmonic_composition.py'
       - 'ziwago/core/adaptive_harmonic_planning.py'
       - 'ziwago/core/multiscale_harmonic_foresight.py'
+      - 'ziwago/core/native_harmonic_skill_binding.py'
       - 'ziwago/organism/harmonic_*probe.py'
       - 'tests/test_harmonic_microzones.py'
       - 'tests/test_adaptive_harmonic_morphogenesis.py'
@@ -20,6 +21,7 @@ on:
       - 'tests/test_predictive_harmonic_composition.py'
       - 'tests/test_adaptive_harmonic_planning.py'
       - 'tests/test_multiscale_harmonic_foresight.py'
+      - 'tests/test_native_harmonic_skill_binding.py'
       - 'experiments/multidimensional_knowledge/hmt*/**'
       - '.github/workflows/hmt-native-contracts.yml'
   workflow_dispatch:
@@ -46,7 +48,16 @@ jobs:
           python -c "import torch; print(torch.__version__)"
       - name: Execute harmonic contracts including actual small native Flat
         run: |
-          python -m pytest -q -rs tests/test_harmonic_microzones.py tests/test_adaptive_harmonic_morphogenesis.py tests/test_native_causal_resonance.py tests/test_threshold_harmonic_plasticity.py tests/test_contextual_harmonic_atlas.py tests/test_predictive_harmonic_composition.py tests/test_adaptive_harmonic_planning.py tests/test_multiscale_harmonic_foresight.py
+          python -m pytest -q -rs tests/test_harmonic_microzones.py tests/test_adaptive_harmonic_morphogenesis.py tests/test_native_causal_resonance.py tests/test_threshold_harmonic_plasticity.py tests/test_contextual_harmonic_atlas.py tests/test_predictive_harmonic_composition.py tests/test_adaptive_harmonic_planning.py tests/test_multiscale_harmonic_foresight.py tests/test_native_harmonic_skill_binding.py
+      - name: Attempt actual native atomic skill acquisition and free sequence
+        run: |
+          python experiments/multidimensional_knowledge/hmt9_skill_binding/audit.py --native > hmt9-native-receipt.json
+          python -c "import json; d=json.load(open('hmt9-native-receipt.json')); print(json.dumps({k:v for k,v in d.items() if k not in ('raw_atomic_trials','raw_sequence','sequence_boundary','bank')}, indent=2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt9-native-receipt
+          path: hmt9-native-receipt.json
+          if-no-files-found: error
       - name: Recompute synthetic audit (separate from native)
         run: |
           python experiments/multidimensional_knowledge/hmt4_threshold_plasticity/audit.py > hmt4-synthetic-receipt.json
@@ -97,4 +108,14 @@ jobs:
         with:
           name: hmt8-synthetic-receipt
           path: hmt8-synthetic-receipt.json
+          if-no-files-found: error
+
+      - name: Recompute independent skill binding synthetic audit
+        run: |
+          python experiments/multidimensional_knowledge/hmt9_skill_binding/audit.py > hmt9-synthetic-receipt.json
+          cat hmt9-synthetic-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt9-synthetic-receipt
+          path: hmt9-synthetic-receipt.json
           if-no-files-found: error
