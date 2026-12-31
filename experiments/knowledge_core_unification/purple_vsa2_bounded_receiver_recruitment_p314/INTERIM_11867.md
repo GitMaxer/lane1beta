@@ -1,0 +1,2 @@
+# P314 first calibrated owner
+216 physical CPU ticks; baseline0 yields2 usable cells, +.25 gain4, +.50 gain5; fixed per-cell minimal local plan five cells92/73 at baseline0, cells74/96 at +.25, cell84 at +.50; common scalar best1/2/2. Uniform diagnostic spikes0 at baseline,1 per source at +.25/+ .50. Real independent comparator sensitivity, not actual five-axis learned source spikes; 2 independent P207 trained owners in queue. No active runtime.
