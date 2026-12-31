@@ -7,3 +7,5 @@ Y323 owner22501, actual 16 old/11 new admitted training presentations, five actu
 | original Y323 local protected | .063101 | .088832 / .060744 (local) | .068551 / .054964 |
 
 Linear observation-space ridge is a useful stronger baseline; exact protected linear old training drift3.52e−13, angular1.33e−15. But unprotected linear held old/new is better on this owner, and protected linear old held loss rises slightly more than allowed .01. Both conditional and end-to-end gates fail. Stored feature+coefficient+projector floats4,576 vs 4,096 for original dense operator, so no claimed memory saving. Stronger nearest observed-field diagnostic old0/new .02881 remains better. No claim promoted mechanism; independent Y323 owners pending. [Receipt](seed22501.json).
+
+Second independent fixed Y323 owner22503, one nominal training event missing. Linear protected old/new .065715/.055460 vs unprotected .059233/.050819, phaseA old .020179. Angular protected .066911/.065252 vs unprotected .066790/.065256; phaseA old .066782. Neither protected variant meets conditional strict criteria, fixed gate 0/2. Exact old training coordinate drift2.13e−13 /7.77e−16. [Receipt](seed22503.json).
