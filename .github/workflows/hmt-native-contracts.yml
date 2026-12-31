@@ -1,0 +1,88 @@
+name: HMT Native Contracts
+on:
+  push:
+    branches: [multidimensional]
+    paths:
+      - 'ziwago/core/harmonic_microzones.py'
+      - 'ziwago/core/adaptive_harmonic_morphogenesis.py'
+      - 'ziwago/core/native_causal_resonance.py'
+      - 'ziwago/core/threshold_harmonic_plasticity.py'
+      - 'ziwago/core/contextual_harmonic_atlas.py'
+      - 'ziwago/core/predictive_harmonic_composition.py'
+      - 'ziwago/core/adaptive_harmonic_planning.py'
+      - 'ziwago/organism/harmonic_*probe.py'
+      - 'tests/test_harmonic_microzones.py'
+      - 'tests/test_adaptive_harmonic_morphogenesis.py'
+      - 'tests/test_native_causal_resonance.py'
+      - 'tests/test_threshold_harmonic_plasticity.py'
+      - 'tests/test_contextual_harmonic_atlas.py'
+      - 'tests/test_predictive_harmonic_composition.py'
+      - 'tests/test_adaptive_harmonic_planning.py'
+      - 'experiments/multidimensional_knowledge/hmt*/**'
+      - '.github/workflows/hmt-native-contracts.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hmt-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install actual CPU native dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+          python -c "import torch; print(torch.__version__)"
+      - name: Execute harmonic contracts including actual small native Flat
+        run: |
+          python -m pytest -q -rs tests/test_harmonic_microzones.py tests/test_adaptive_harmonic_morphogenesis.py tests/test_native_causal_resonance.py tests/test_threshold_harmonic_plasticity.py tests/test_contextual_harmonic_atlas.py tests/test_predictive_harmonic_composition.py tests/test_adaptive_harmonic_planning.py
+      - name: Recompute synthetic audit (separate from native)
+        run: |
+          python experiments/multidimensional_knowledge/hmt4_threshold_plasticity/audit.py > hmt4-synthetic-receipt.json
+          cat hmt4-synthetic-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt4-synthetic-receipt
+          path: hmt4-synthetic-receipt.json
+          if-no-files-found: error
+
+      - name: Recompute contextual atlas synthetic audit
+        run: |
+          python experiments/multidimensional_knowledge/hmt5_contextual_atlas/audit.py > hmt5-synthetic-receipt.json
+          cat hmt5-synthetic-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt5-synthetic-receipt
+          path: hmt5-synthetic-receipt.json
+          if-no-files-found: error
+
+
+      - name: Recompute predictive harmonic composition synthetic audit
+        run: |
+          python experiments/multidimensional_knowledge/hmt6_predictive_composition/audit.py > hmt6-synthetic-receipt.json
+          cat hmt6-synthetic-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt6-synthetic-receipt
+          path: hmt6-synthetic-receipt.json
+          if-no-files-found: error
+
+
+      - name: Recompute closed-loop harmonic planning synthetic audit
+        run: |
+          python experiments/multidimensional_knowledge/hmt7_adaptive_planning/audit.py > hmt7-synthetic-receipt.json
+          cat hmt7-synthetic-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt7-synthetic-receipt
+          path: hmt7-synthetic-receipt.json
+          if-no-files-found: error
