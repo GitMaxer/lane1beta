@@ -7,7 +7,8 @@ from hashlib import sha256
 from pathlib import Path
 import numpy as np
 from .birth import ASSETS,A,B,OLD,OLD_HELD,saved_json
-from .hmt3_live import RUNTIME
+from .birth import RUNTIMES
+RUNTIME=RUNTIMES["hmt3"]
 from ziwago.app.data import TokenizedDialogPair
 from ..purple_vsa2_native_trial_journal_p257.evaluation import test_rows
 from tools.probes.prepare_wave42_source_qualification import runtime_package_sha256
