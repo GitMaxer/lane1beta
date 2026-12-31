@@ -204,6 +204,10 @@ class SkillBindingTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 q=z.sequence_case(120,0,60,kind=kind)
                 self.assertEqual(s.assess(z.r,z.bank,q.boundary,q.observation,target=q.target).status,expected)
+        # No small mathematical impulse may be counted as activity when
+        # it disappears at the actual FP32 cue seam.
+        self.assertFalse(s.fp32_realizable(np.ones(64),np.full(64,1e-10)))
+        self.assertTrue(s.fp32_realizable(np.ones(64),np.full(64,2**-10)))
         self.assertEqual(s.work_budget(s.Policy()),48)
         with self.assertRaisesRegex(ValueError,"work budget"):s.work_budget(replace(s.Policy(),max_work_ticks=47))
 

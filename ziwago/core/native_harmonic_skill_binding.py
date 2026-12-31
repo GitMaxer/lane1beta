@@ -358,7 +358,7 @@ class Observation:
     def identity(self):return h._digest(self.origin,self.bank_sha,self.boundary_sha,[q.identity for q in self.traces])
 
 
-def choose(receiver,bank,b,arm,index,row,history):
+def _choose(receiver,bank,b,arm,index,row,history):
     """Same target-free selector for native collection and independent replay."""
     if arm not in ARMS or index!=len(history):raise ValueError("invalid sequence policy clock")
     if bank.skills and b.vocabulary!=bank.skills[0].vocabulary:
@@ -384,6 +384,27 @@ def choose(receiver,bank,b,arm,index,row,history):
               origin=bank.atlas.origin,exclude=exclude,spent=spent,policy=bank.policy.planning)
     return _pick(bank,fresh.candidates,fresh.refusals,phase=1,support=fresh.identity)
 
+
+def fp32_realizable(cue,delta):
+    """Match HMT3's strict two-sided representability, without changing its cap."""
+    base=np.asarray(cue,dtype=np.float32)
+    desired=np.asarray(delta,dtype=np.float64)
+    shift=desired.astype(np.float32)
+    tol=max(h.EPS,1e-4*float(np.linalg.norm(desired)))
+    if not np.array_equal(base.astype(np.float64),cue):return False
+    return all(np.linalg.norm((base+sign*shift).astype(np.float64)-base.astype(np.float64)
+                              -sign*desired)<=tol for sign in (1,-1))
+
+
+def choose(receiver,bank,b,arm,index,row,history):
+    rd=_choose(receiver,bank,b,arm,index,row,history)
+    # Native readback must satisfy representability on the *current* cue.
+    # This gate is independently replayable; actual torch realization remains
+    # a second hard guard. Synthetic controls retain their declared precision.
+    if bank.atlas.origin=="native" and rd.action is not None and not fp32_realizable(row.cue,rd.action.native_delta):
+        return Choice("abstain_device_precision",support_sha=rd.support_sha,
+                      refusals=rd.refusals+((rd.candidate.identity,"fp32_unrepresentable"),))
+    return rd
 
 def capture_step(row,choice,window,pre,post):
     q=choice.candidate

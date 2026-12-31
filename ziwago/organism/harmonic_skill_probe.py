@@ -70,7 +70,20 @@ def collect_atomic(core,receiver,bank,boundary,address,*,disposable=False,max_wo
     ctx=s.x.capture_context(receiver,boundary.before,state,receipt,q,ch,boundary.frame,
                             boundary.initial.cue,anchor_sha=anchor,origin="native")
     cue,_=p._source(core,boundary.initial.token)
-    sweep=nt.collect_sweep(core,receiver,q,cue,disposable=True,policy=bank.atlas.threshold_policy,
+    threshold=bank.atlas.threshold_policy
+    plan=s.t.plan_amplitudes(receiver,q,ch,cue_norm=nt._cue_norm(core,cue),policy=threshold)
+    # A complete ladder must be representable before any physical branch.
+    # Do not silently drop small levels or inflate them to obtain a response.
+    # Only the exact native precision refusal is converted to a measured
+    # negative; other validation/runtime failures still propagate.
+    for level in plan.levels:
+        try:
+            n.realize_inputs(cue,s.t.scaled_action(receiver,q,level),threshold.max_relative_norm)
+        except ValueError as exc:
+            if str(exc)!="device precision cannot realize the proposed intervention":raise
+            nt._check_anchor(core,receiver,ch,anchor)
+            return "fp32_atomic_ladder_unrepresentable",ctx,None
+    sweep=nt.collect_sweep(core,receiver,q,cue,disposable=True,policy=threshold,
                            max_ticks_per_arm=1,max_work_ticks=max_work_ticks)
     nt._check_anchor(core,receiver,ch,anchor)
     return sweep.status,ctx,sweep
