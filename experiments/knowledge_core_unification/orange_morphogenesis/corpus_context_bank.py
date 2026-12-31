@@ -11,7 +11,7 @@ from hashlib import sha256
 from threading import RLock
 import numpy as np
 from scipy import sparse
-from .benchmark_corpus_ppmi_geometry import prior,local_ppmi
+from .corpus_ppmi_primitives import prior,local_ppmi
 
 from .knowledge_numeric_primitives import digest_array as _digest_array
 

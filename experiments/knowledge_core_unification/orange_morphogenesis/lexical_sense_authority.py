@@ -9,7 +9,7 @@ from hashlib import sha256
 from threading import RLock
 import numpy as np
 from .corpus_context_bank import ContextBank,_digest_array
-from .compositional_context_authority import ContextComposer
+from .context_composer import ContextComposer
 from .typed_semantic_microzone import RelationAtlas,RelationSource,RelationMicrozone
 
 @dataclass(frozen=True)

@@ -26,9 +26,9 @@ class LexicalHierarchyReceipt:
     execution_permitted:bool=False
 
 class LexicalHierarchyField:
-    def __init__(self,authority):
+    def __init__(self,authority,*,incremental_degree=False):
         if type(authority)is not LexicalPathAuthority:raise ValueError('current lexical graph authority')
-        self.authority=authority;self.hierarchy=HierarchicalSourceField(authority.paths,one_hop_limit=256)
+        self.authority=authority;self.hierarchy=HierarchicalSourceField(authority.paths,one_hop_limit=256,incremental_degree=incremental_degree)
     def read(self,cue,context,*,expected_lexical,expected_paths,width=256,mode='multi',sense_limit=8,allow_partial=True):
         if type(sense_limit)is not int or not 1<=sense_limit<=8 or type(allow_partial)is not bool:raise ValueError('bounded sense policy')
         a=self.authority

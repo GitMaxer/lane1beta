@@ -1,0 +1,5 @@
+# M352 detached lexical knowledge layer
+
+Extract pure local PPMI numerical functions and pure ContextComposer/Phrase from physical context authority; historical import paths re-export same classes/functions. No new semantic inference, numerical formula or native runtime change. Lexical sense authority now depends only on source-current corpus/context/typed core, not physical receiver or benchmark imports. Explicit optional incremental degree at lexical hierarchy layer retains default and current proof contract.
+
+Minimal 21 source modules (11 typed +10 lexical), 25 test modules, 35/35 tests in fresh isolated namespace; no torch, ziwago, sklearn, benchmark or dataset import. Includes source archive and growth, observed membership, ranked sense hypotheses, bounded lexical paths, hierarchy mixture and scoped field reads. File hashes in result. Actual stock Flat64 dense vs packed lexical geometry and source revocation requalification under M353; no claim of automatic semantic acquisition or production integration.

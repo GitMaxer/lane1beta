@@ -30,7 +30,7 @@ class TestContextBank(unittest.TestCase):
         with self.assertRaises(ValueError):bank.add(a,expected_pin=q)
     def test_packed_source_and_chunked_projection_exact(self):
         from .corpus_context_bank import PackedPacket,project_rows,contribution
-        from .benchmark_corpus_ppmi_geometry import prior,local_ppmi
+        from .corpus_ppmi_primitives import prior,local_ppmi
         a=Packet.observe('a',[[0,1,-1,0,1],[2,1]]);b=PackedPacket.observe('a',[[0,1,-1,0,1],[2,1]])
         self.assertEqual(a.pin,b.pin);x=contribution(a,5,3);y=contribution(b,5,3);self.assertEqual((x!=y).nnz,0)
         q=prior(x);proj=np.arange(35,dtype=float).reshape(5,7)

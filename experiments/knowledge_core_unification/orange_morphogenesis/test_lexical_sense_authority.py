@@ -2,7 +2,7 @@ import unittest
 from dataclasses import replace
 import numpy as np
 from .corpus_context_bank import Packet,ContextBank
-from .compositional_context_authority import ContextComposer
+from .context_composer import ContextComposer
 from .typed_semantic_microzone import RelationAtlas
 from .lexical_sense_authority import SenseRecord,LexicalSenseAuthority
 class TestLexicalSenseAuthority(unittest.TestCase):

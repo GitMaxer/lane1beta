@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 from scipy import sparse
-from .benchmark_corpus_ppmi_geometry import prior,local_ppmi
+from .corpus_ppmi_primitives import prior,local_ppmi
 class TestLocalPPMI(unittest.TestCase):
     def test_exact_row_local_withdrawal(self):
         a=sparse.csr_matrix(np.array([[3,2,0],[0,2,1],[1,0,1]],dtype=np.int32));b=sparse.csr_matrix(np.array([[2,0,0],[0,0,0],[0,0,0]],dtype=np.int32))

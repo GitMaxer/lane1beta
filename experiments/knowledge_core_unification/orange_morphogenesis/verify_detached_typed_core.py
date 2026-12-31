@@ -17,9 +17,12 @@ TESTS=(
  'test_relation_source_revision','test_relation_transaction','test_packed_relation_atlas',
  'test_packed_relation_dot','test_hierarchical_source_field','test_incremental_hypernym_degree',
  'test_active_source_discovery','test_active_source_lookahead','test_dependent_path_lease','test_dependent_hierarchy_lease')
-def verify(out):
-    root=Path(__file__).resolve().parent;closure=set(MODULES);manifest={}
-    for n in MODULES:
+LEXICAL_MODULES=('corpus_ppmi_primitives','corpus_context_bank','context_composer','lexical_sense_authority','lexical_path_authority','lexical_path_field','lexical_hierarchy_field','lexical_field_lease','corpus_source_archive','growing_corpus_context')
+LEXICAL_TESTS=('test_local_ppmi_geometry','test_corpus_context_bank','test_lexical_sense_authority','test_lexical_path_authority','test_lexical_path_field','test_lexical_hierarchy_field','test_lexical_field_lease','test_corpus_source_archive','test_growing_corpus_context')
+def verify(out,*,lexical=False):
+    modules=MODULES+(LEXICAL_MODULES if lexical else ());tests=TESTS+(LEXICAL_TESTS if lexical else ())
+    root=Path(__file__).resolve().parent;closure=set(modules);manifest={}
+    for n in modules:
         p=root/(n+'.py')
         for node in ast.walk(ast.parse(p.read_text())):
             if isinstance(node,ast.ImportFrom) and node.level==1:
@@ -31,22 +34,24 @@ def verify(out):
     with tempfile.TemporaryDirectory(prefix='orange-typed-core-') as tmp:
         base=Path(tmp);dst=base.joinpath(*NAMESPACE.split('.'));dst.mkdir(parents=True)
         for folder in (base/'experiments',base/'experiments'/'knowledge_core_unification',dst):(folder/'__init__.py').write_text('')
-        for n in MODULES+TESTS:shutil.copyfile(root/(n+'.py'),dst/(n+'.py'))
+        for n in modules+tests:shutil.copyfile(root/(n+'.py'),dst/(n+'.py'))
         code='''import sys,unittest,json
 ns="experiments.knowledge_core_unification.orange_morphogenesis."
 names=json.loads(sys.argv[1]);suite=unittest.defaultTestLoader.loadTestsFromNames([ns+n for n in names])
 r=unittest.TextTestRunner(verbosity=1).run(suite)
 for n in sys.modules:
-    assert not (n=='torch' or n.startswith('torch.') or n=='ziwago' or n.startswith('ziwago.') or n.startswith(ns+'benchmark_')),n
+    assert not (n=='torch' or n.startswith('torch.') or n=='ziwago' or n.startswith('ziwago.') or n.startswith(ns+'benchmark_') or n=='sklearn' or n.startswith('sklearn.')),n
 print(json.dumps(dict(tests=r.testsRun,failures=len(r.failures),errors=len(r.errors),native_imports=0,benchmark_imports=0)))
 sys.exit(not r.wasSuccessful())'''
         env=os.environ.copy()
         # Explicit dependency paths are allowed if outside the checkout;
         # remove repo roots from PYTHONPATH, leaving only installed deps.
         env['PYTHONPATH']=os.pathsep.join(str(Path(v).resolve()) for v in env.get('PYTHONPATH','').split(os.pathsep) if v and not (Path(v).resolve()==root or Path(v).resolve() in root.parents))
-        child=subprocess.run([sys.executable,'-c',code,json.dumps(TESTS)],cwd=base,env=env,capture_output=True,text=True,check=True)
+        child=subprocess.run([sys.executable,'-c',code,json.dumps(tests)],cwd=base,env=env,capture_output=True,text=True,check=False)
+        if child.returncode:
+            print(child.stderr);print(child.stdout);child.check_returncode()
         print(child.stderr);result=json.loads(child.stdout.strip().splitlines()[-1])
-    record=dict(complete=True,scope='explicit minimal detached typed HDC source/test closure; no native, datasets or benchmark imports',source_modules=len(MODULES),test_modules=len(TESTS),source_sha256=manifest,**result)
+    record=dict(complete=True,scope='explicit minimal detached '+('typed+lexical' if lexical else 'typed')+' HDC source/test closure; no native, datasets or benchmark imports',source_modules=len(modules),test_modules=len(tests),source_sha256=manifest,**result)
     out.write_text(json.dumps(record,indent=2,sort_keys=True)+'\n');print(record)
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);a=p.parse_args();verify(a.out)
+    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--lexical',action='store_true');a=p.parse_args();verify(a.out,lexical=a.lexical)
