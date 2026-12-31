@@ -1,0 +1,9 @@
+# Y313 — key-only identity transport first independent organism
+Actual owner 22201, 352 real full-organism physical ticks, no training or factual values in input. 5,632 independent input-coordinate comparisons, all actual current events present, exact initial owner rollback. Same cue with independently qualified key-derived address is highly discriminable at sensory input but fails at measured physical Mesh.
+| Arm | Sensory held identity /16 | Actual first-event Mesh identity /16 |
+|---|---:|---:|
+| lexical cue | 2 | 2 |
+| stable key-only address | 16 | 3 |
+| equal-angle per-template sham | 2 | 3 |
+| swapped address (expected swapped key) | 16 | 3 |
+Swapped lexical identity sensory 0/16, Mesh2/16. Stable input cross-source same-template cosine .44024, same source across form .63352. Actual Mesh cross-source same-template .9999040, same-source across form .9998422. No exact collisions, but near-collinear physical features lose transfer. Fixed strict gate fails; no promotion, no factual learning. Next remaining two fixed independent owners before choosing Y316 temporal transport fallback; Y319 separately localizes measured routing/afferents/spikes/feedback. [Independent audit](audit22201.json), [exact archived native receipt](seed22201.manifest.json), reconstruct via `python ../y287/restore_receipt.py seed22201.manifest.json --out seed22201.json`.
