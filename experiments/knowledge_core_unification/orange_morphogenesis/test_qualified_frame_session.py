@@ -55,3 +55,19 @@ def test_epoch_reversion_cannot_revive_foreign_or_retired_handles(tmp_path):
         with pytest.raises(ValueError): a.read(ident, expected=last)
     for old in (initial,current):
         with pytest.raises(ValueError): a.revise(enc, expected=old)
+
+
+def test_batch_preserves_order_duplicates_and_refuses_malformed_input(tmp_path):
+    enc,table,blobs=setup(tmp_path)
+    a=QualifiedFrameSession(enc,table,blobs(((0,1),(2,0),(1,2))))
+    b=QualifiedFrameSession(enc,table,blobs(((1,1),(2,0),(1,2))))
+    lease=a.lease
+    got=a.read_batch((2,0,2,99),expected=lease,allow_missing=True)
+    assert [None if r is None else r.token_ids for r in got]==[(1,2),(0,1),(1,2),None]
+    with pytest.raises(ValueError):a.read_batch((2,99),expected=lease)
+    with pytest.raises(ValueError):a.read_batch((2,True),expected=lease,allow_missing=True)
+    with pytest.raises(ValueError):a.read_batch((2,0),expected=b.lease)
+    with pytest.raises(ValueError):a.read_batch((2,0),expected=lease,allow_missing=1)
+    old=lease;lease,_=a.revise(enc,expected=lease)
+    with pytest.raises(ValueError):a.read_batch((0,),expected=old)
+    assert a.read_batch((0,),expected=lease)[0].token_ids==(0,1)

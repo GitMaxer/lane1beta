@@ -34,7 +34,11 @@ class QualifiedFrameSession:
     def _require(self, expected):
         if (type(expected) is not FrameSessionLease or type(expected.epoch) is not int
             or any(type(x) is not str for x in (expected.session, expected.source_owner, expected.source))
-            or expected.execution_permitted is not False or expected != self.lease):
+            or expected.execution_permitted is not False):
+            raise ValueError("exact current local frame-session lease required")
+        epoch, owner, source = self._engine.source_identity
+        if (expected.session != self._session or expected.epoch != epoch
+            or expected.source_owner != owner or expected.source != source):
             raise ValueError("exact current local frame-session lease required")
 
     def read(self, frame_id, *, expected):
@@ -42,6 +46,12 @@ class QualifiedFrameSession:
             self._require(expected)
             return self._engine.decode_active(frame_id, expected_epoch=expected.epoch,
                                               expected_owner=expected.source_owner)
+
+    def read_batch(self, frame_ids, *, expected, allow_missing=False):
+        with self._lock:
+            self._require(expected)
+            return self._engine.decode_active_batch(frame_ids,expected_epoch=expected.epoch,
+                    expected_owner=expected.source_owner,allow_missing=allow_missing)
 
     def revise(self, encoder, *, expected):
         with self._lock:
