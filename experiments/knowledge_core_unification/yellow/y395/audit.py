@@ -94,8 +94,8 @@ def evaluate(doc):
     out={};all_rows={};candidate_prototypes={'keyed':{},'cal_keyed':{}}
     assert len(ac['read'])==32 and len(ac['prototypes'])==32
     references={(r['kind'],r['source']):r for r in ac['prototypes']+ac['read'] if r['mode']=='keyed'};assert len(references)==8
-    fit={s:np.array([[int(unpack(z['lanes']['spikes'])[i].sum()) for i in range(2)] for z in references['prototype',s]['rows']],dtype=int) for s in ac['probe_subjects']}
-    budgets={s:conservative(np.stack([v for k,v in fit.items() if k!=s])).tolist() for s in ac['probe_subjects']};assert budgets==ac['budgets']
+    fit_schedules={s:np.array([[int(unpack(z['lanes']['spikes'])[i].sum()) for i in range(2)] for z in references['prototype',s]['rows']],dtype=int) for s in ac['probe_subjects']}
+    budgets={s:conservative(np.stack([v for k,v in fit_schedules.items() if k!=s])).tolist() for s in ac['probe_subjects']};assert budgets==ac['budgets']
     for r in ac['prototypes']+ac['read']:
         s,ctx,mode,ss,kind=(r[k] for k in ('source','context','mode','snapshot','kind'))
         assert s in ac['probe_subjects'] and ctx=='A' and mode in MODES and ss in STATES and kind in ('prototype','held')
