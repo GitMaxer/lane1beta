@@ -13,7 +13,9 @@ def arr(x):return x.detach().float().cpu().contiguous().numpy().reshape(-1).copy
 def run(core,torch,seed,checkpoint,reference):
  if checkpoint:
   obj=torch.load(checkpoint,map_location='cpu',weights_only=False);base=obj['state'];pin=obj['pin'];tr=obj['torch'];nr=obj['numpy'];rr=obj['random'];del obj
- else:base=core.export_runtime_state();pin=data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}));tr=torch.random.get_rng_state();nr=np.random.get_state();rr=random.getstate()
+ else:
+  start=int(core.chemistry.tick);core.spiking_language_loop.ensure_tokens(sorted(core._id_to_token_raw));assert len(core.spiking_language_loop.token_ids)==50257 and int(core.chemistry.tick)==start
+  base=core.export_runtime_state();pin=data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}));tr=torch.random.get_rng_state();nr=np.random.get_state();rr=random.getstate()
  def restore():
   core.load_runtime_state(base,remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(tr);np.random.set_state(nr);random.setstate(rr);assert data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))==pin
  ref={} if reference is None else {(r['source'],r['pos']):r['logit_sha'] for r in json.loads(reference.read_text())['seeds']['11867']['rows']};restore();prompts=[(t.format(a,b),label) for a,b,label in STATES2 for t in TRAIN2];poolmap={id(c.pyr):i for i,c in enumerate(core.moe_cortex.columns)};cls=type(core);dist0=cls._language_token_distribution;step0=USNeuronPool.step;sig=inspect.signature(step0);active=None;measured={};rows=[];ticks=0
@@ -42,7 +44,7 @@ def run(core,torch,seed,checkpoint,reference):
  USNeuronPool.step=step;cls._language_token_distribution=dist
  try:
   for p,t in prompts:
-   restore();poolmap={id(c.pyr):i for i,c in enumerate(core.moe_cortex.columns)};measured.clear();active=(p,t);r=core.teacher_forced_likelihood(p,t,native_trace_diagnostics=True);ticks+=r.get('measured_physical_ticks',0);active=None;print(seed,t,flush=True)
+   restore();poolmap={id(c.pyr):i for i,c in enumerate(core.moe_cortex.columns)};measured.clear();active=(p,t);r=core.teacher_forced_likelihood(p,t,native_trace_diagnostics=True);assert r.get('measured_physical_ticks',0)>0;ticks+=r['measured_physical_ticks'];active=None;print(seed,t,flush=True)
  finally:active=None;USNeuronPool.step=step0;cls._language_token_distribution=dist0;restore()
  return dict(seed=seed,pin=pin,physical_ticks=ticks,positions=len(rows),baseline_parity=sum(r['parity'] is True for r in rows),rows=rows)
 def main():
