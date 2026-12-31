@@ -145,7 +145,17 @@ def run(core,torch,checkpoint,sourceplan,receiver,capacity,arm,journal_path,runt
    if i in (2,4,8):
     e=evaluate();evals.append(dict(wave=i,**e));print(arm,i,e['scores'],flush=True)
    payload=dict(state=core.export_runtime_state(),pin=dg(),torch=torch.random.get_rng_state(),numpy=np.random.get_state(),random=random.getstate(),A=A.clone(),basis=basis,evals=evals,waves=waves,records=records,credit=credit,shadow_count=shadow_count);j.save(i,payload,torch);del payload
-  final=evals[-1]['scores'];return dict(arm=arm,pin=basepin,physical_ticks=sum(w['ticks']for w in waves)+sum(e['ticks']for e in evals),shadow_computations=shadow_count,waves=waves,evaluations=evals,records=records,credit=credit,base_w=w0,local_w=h(arr(A)),gate=final['old']==6 and final['new']>=6 and final['held']>=6 and evals[-1]['unqualified_adapter']==0)
+  final=evals[-1]['scores']
+  # Independent diagnostic: same newly trained local A, original real
+  # physiological state vs current trained state. Never count original-state
+  # replay as live post-training success.
+  post=core.export_runtime_state();postpin=dg();tr2=torch.random.get_rng_state();nr2=np.random.get_state();rr2=random.getstate();ap=h(arr(A))
+  obj=torch.load(checkpoint,map_location='cpu',weights_only=False,mmap=True);core.load_runtime_state(obj['state'],remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(obj['torch']);np.random.set_state(obj['numpy']);random.setstate(obj['random']);assert dg()==basepin;del obj
+  loop.projector_optimizer='sgd';loop.representation_updates_enabled=False;loop.mesh_synapse_updates_enabled=False;loop.projector_updates_enabled=True;core.online_learning_enabled=False;core.external_online_learning_allowed=False
+  for source,_ in train+held:core.encode_text(source)
+  replay=evaluate();assert h(arr(A))==ap;core.load_runtime_state(post,remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(tr2);np.random.set_state(nr2);random.setstate(rr2);assert dg()==postpin and h(arr(A))==ap;del post
+  return dict(arm=arm,pin=basepin,physical_ticks=sum(w['ticks']for w in waves)+sum(e['ticks']for e in evals)+replay['ticks'],shadow_computations=shadow_count,waves=waves,evaluations=evals,original_physiology_replay=replay,records=records,credit=credit,base_w=w0,local_w=h(arr(A)),gate=final['old']==6 and final['new']>=6 and final['held']>=6 and evals[-1]['unqualified_adapter']==0)
+
  finally:sl._EXPERIMENTAL_RECEIVER_HOOK=None;sl._EXPERIMENTAL_RECEIVER_STAMP=None;sl._update_projector=upd0;cls._prepare_language_query=prep0;cls._language_token_components=comp0;colcls.step=col0;USNeuronPool.step=ns0
 def main():
  import torch,ziwago
