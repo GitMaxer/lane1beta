@@ -39,6 +39,15 @@ class DomainAuthority:
         if d not in self.__cache:return None
         v,proof=self.__cache[d];pair=_pin((_point(x,len(g.center)),_point(y,len(g.center))))
         return _seal(DomainReceipt(p.geometry,p.inventory,pair,d,v,proof))
+    def witness(self,source,x,y,*,expected_pin):
+        """Exact witnessed SUPPORT frames; no caller-supplied domain."""
+        p=self.__pin
+        if p!=expected_pin or self.__inventory.blocked:return None
+        try:v=next((v for v in self.__inventory.observations if v.source==source),None);q=self.admit(x,y,expected_pin=p)
+        except ValueError:return None
+        if v is None or q is None or v.domain!=q.domain:return None
+        try:return q if v.before==_point(x,len(self.__geometry.center)) and v.after==_point(y,len(self.__geometry.center)) else None
+        except ValueError:return None
     def resolve(self,receipt,x,y,*,expected_pin,expected_receipt):
         p=self.__pin
         if expected_pin!=p or type(receipt)is not DomainReceipt or receipt.geometry_pin!=p.geometry or receipt.owner_pin!=p.inventory or receipt._seal!=receipt.digest() or receipt.digest()!=expected_receipt:return None
