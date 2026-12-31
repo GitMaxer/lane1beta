@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from threading import RLock
 from .typed_semantic_microzone import RelationSource,RelationAtlas,RelationMicrozone
+from .prepared_relation_prefix import admit_prefix
 
 @dataclass(frozen=True)
 class PathResult:
@@ -23,13 +24,14 @@ class PathResult:
     execution_permitted:bool=False
 
 class TypedRelationComposition:
-    def __init__(self,atlas,sources,*,widths=(256,512,1024),split_fallback=False):
-        if type(atlas)is not RelationAtlas or type(widths)is not tuple or tuple(sorted(set(widths)))!=widths or not widths or any(type(w)is not int or not 1<=w<=atlas.width for w in widths) or type(split_fallback)is not bool:raise ValueError('bounded atlas config')
-        self.atlas=atlas;self.widths=widths;self.split_fallback=split_fallback;self._sources={};self._retired={};self._zones={};self._cache={};self._lock=RLock()
+    def __init__(self,atlas,sources,*,widths=(256,512,1024),split_fallback=False,prepared_prefix=False):
+        if type(atlas)is not RelationAtlas or type(widths)is not tuple or tuple(sorted(set(widths)))!=widths or not widths or any(type(w)is not int or not 1<=w<=atlas.width for w in widths) or type(split_fallback)is not bool or type(prepared_prefix)is not bool:raise ValueError('bounded atlas config')
+        self.atlas=atlas;self.widths=widths;self.split_fallback=split_fallback;self.prepared_prefix=prepared_prefix;self._sources={};self._retired={};self._zones={};self._cache={};self._lock=RLock()
         for s in sources:
             if type(s)is not RelationSource or s!=RelationSource.observe(s.subject,s.raw_pin,s.edges) or s.subject in self._sources or s.subject not in atlas.index or any(r not in atlas._roles or t not in atlas.index for r,t in s.edges):raise ValueError('source inventory')
             self._sources[s.subject]=s
         self._pin=sha256(repr((atlas.pin,widths,split_fallback,tuple(sorted((k,s.digest()) for k,s in self._sources.items())))).encode()).hexdigest()
+        if prepared_prefix:self._pin=sha256((self._pin+":prepared-prefix-v1").encode()).hexdigest()
     def pin(self):return self._pin
     def _zone(self,subject,layout):
         key=(subject,layout)
@@ -46,6 +48,11 @@ class TypedRelationComposition:
             z=self._zone(subject,layout)
             if not z.role_count(role):
                 result=(None,'observed-empty');self._cache[key]=result;return result
+            if self.prepared_prefix:
+                r=admit_prefix(z,role,self.widths,expected_pin=z.pin())
+                if r is not None:
+                    result=(r,'qualified');self._cache[key]=result;return result
+                continue
             for width in self.widths:
                 q=z.hypotheses(role,width,expected_pin=z.pin());r=z.qualify(q,expected_pin=z.pin()) if q is not None else None
                 if r is not None:
