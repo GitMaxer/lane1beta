@@ -133,16 +133,16 @@ def evaluate(doc):
     references={(r['kind'],r['source'],r['context']):r for r in ac['prototypes']+ac['read'] if r['mode']=='keyed'};assert len(references)==8
     fit_schedules={s:np.array([[int(unpack(z['lanes']['spikes'])[i].sum()) for i in range(2)] for z in references['prototype',s,'A']['rows']],dtype=int) for s in ac['probe_subjects']}
     budgets={s:conservative(np.stack([v for k,v in fit_schedules.items() if k!=s])).tolist() for s in ac['probe_subjects']};assert budgets==ac['budgets']
-    fit={}
+    fit_profiles={}
     for i,r in enumerate(ac['fit_rows']):
         s=r['source'];actual=route.route(r['ids']);assert actual is not None and actual[0]==key(s,'A') and tuple(r['resolved']['key'])==actual[0] and r['resolved']['proof']==actual[1] and canonical(r['resolved']['pins'])==canonical(actual[2])
         cue=unpack(r['cue_input']).astype(float);x=unpack(r['input']).astype(float);np.testing.assert_allclose(x,interact(cue,address(key(s,'A')),.75),atol=2e-6,rtol=0.)
         assert r['drive']==[drive(seed,'factor',s,'A',j) for j in range(2)]
-        schedule=np.array([[int(unpack(z['lanes']['spikes'])[j].sum()) for j in range(2)] for z in r['rows']],dtype=int);fit[s,i%2]=schedule
+        schedule=np.array([[int(unpack(z['lanes']['spikes'])[j].sum()) for j in range(2)] for z in r['rows']],dtype=int);fit_profiles[s,i%2]=schedule
         if i%2==0 and s in ac['probe_subjects']:
             ref=references['prototype',s,'A'];assert r['rows']==ref['rows'] and r['cue_input']==ref['cue_input'] and r['input']==ref['input']
-    assert len(fit)==32
-    broad={s:conservative(np.stack([v for (k,i),v in fit.items() if k!=s])).tolist() for s in ac['probe_subjects']};assert broad==ac['broad_budgets']
+    assert len(fit_profiles)==32
+    broad={s:conservative(np.stack([v for (k,i),v in fit_profiles.items() if k!=s])).tolist() for s in ac['probe_subjects']};assert broad==ac['broad_budgets']
     def target_for(mode,s):return broad[s] if mode.startswith('broad_') else budgets[s]
     strict_count=0;strict_admitted=0
     for r in ac['prototypes']+ac['read']:
