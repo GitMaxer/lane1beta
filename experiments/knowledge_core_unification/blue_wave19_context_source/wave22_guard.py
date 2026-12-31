@@ -19,8 +19,10 @@ from hashlib import sha256
 SEEDS=(11337,11341)
 MODES=('stock','residual')
 def evaluate_gate(stock,candidate):
-    def keyed(a):return {r['case_id']:r for r in a['rows']}
-    b=keyed(stock);c=keyed(candidate);req(set(b)==set(c)and len(b)==19,'19 common calibration surfaces')
+    def keyed(a):
+        rows=a['rows'];req(type(rows)is list and len(rows)==19 and all(type(r['case_id'])is str and type(r['completed_correct'])is bool and type(r['learned_eos'])is bool for r in rows),'19 typed calibration rows')
+        out={r['case_id']:r for r in rows};req(len(out)==19,'unique calibration case IDs');return out
+    b=keyed(stock);c=keyed(candidate);req(set(b)==set(c)and all(b[k]['family_id']==c[k]['family_id']for k in b),'19 common calibration surfaces and families')
     cal=[k for k in b if b[k]['family_id']=='cal_form'];old=[k for k in b if b[k]['family_id']=='old_form']
     req(len(cal)==4 and len(old)==15,'disjoint calibration forms')
     old_losses=[k for k in old if b[k]['completed_correct']and not c[k]['completed_correct']]

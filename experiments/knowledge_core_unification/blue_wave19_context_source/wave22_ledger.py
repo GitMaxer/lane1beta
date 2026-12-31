@@ -51,9 +51,10 @@ def query_pin(cohorts):
 
 def compile_ledger(source,cohorts,*,reader=read):
     require(reader is read or reader is verified_cached_read,'verified source reader only');require(type(source)is Source and source.model.current(source.owner),'current canonical source')
-    parsed,locs,pin=reader(source.owner,cohorts)
+    generation=source.owner.digest();parsed,locs,pin=reader(source.owner,cohorts)
+    require(source.owner.digest()==generation and source.model.current(source.owner),'source changed during ledger capture')
     require(pin==source.model.source_pin and locs==source.model.locations,'exact compiled roster')
-    return issue(Ledger(source.owner.digest(),pin,query_pin(cohorts),locs,parsed))
+    return issue(Ledger(generation,pin,query_pin(cohorts),locs,parsed))
 
 def refit(old_source,new_owner,cohorts,ledger,*,reader=read):
     require(reader is read or reader is verified_cached_read,'verified source reader only');require(type(old_source)is Source and old_source.model.current(old_source.owner),'current old source')
@@ -62,8 +63,10 @@ def refit(old_source,new_owner,cohorts,ledger,*,reader=read):
     qp=query_pin(cohorts)
     require(type(ledger)is Ledger and issued(ledger) and (ledger.owner_pin,ledger.source_pin,ledger.query_pin)==(old_source.owner.digest(),m.source_pin,qp),'issued current verified source ledger')
     old,locs,pin=ledger.records,ledger.locations,ledger.source_pin
+    old_generation=old_source.owner.digest();new_generation=new_owner.digest()
     new,locs1,pin1=reader(new_owner,cohorts)
-    require(locs==locs1==m.locations and pin==m.source_pin and new_owner.digest()!=old_source.owner.digest(),'matched source lineage')
+    require(old_source.owner.digest()==old_generation and new_owner.digest()==new_generation and m.current(old_source.owner),'source changed during ledger capture')
+    require(locs==locs1==m.locations and pin==m.source_pin and new_generation!=old_generation,'matched source lineage')
     local=[];changes=[];touches=0
     for i,(before,after) in enumerate(zip(old,new,strict=True)):
         for b,a in zip(before,after,strict=True):
@@ -95,6 +98,7 @@ def refit(old_source,new_owner,cohorts,ledger,*,reader=read):
         guard.append(dict(context=i,fit_changed=changes[i],gain_lower=gain,prior_lower=prior_lower,nll=float(-_ll(q,Y).mean()),qualified=bool(gain>0 and prior_lower>=-.05)))
         charts.append(q)
     # Model diagnostic registration only; do not activate unqualified charts.
-    model=seal(Model(new_owner.digest(),m.facets,locs,m.topology,pin1,tuple(charts),tuple(x['qualified']for x in guard),'local_shared_theta'))
-    next_ledger=issue(Ledger(new_owner.digest(),pin1,qp,locs1,new))
+    require(old_source.owner.digest()==old_generation and new_owner.digest()==new_generation and m.current(old_source.owner),'source changed before ledger issue')
+    model=seal(Model(new_generation,m.facets,locs,m.topology,pin1,tuple(charts),tuple(x['qualified']for x in guard),'local_shared_theta'))
+    next_ledger=issue(Ledger(new_generation,pin1,qp,locs1,new))
     return Source(new_owner,model,old_source.axes,locs),next_ledger,dict(guard=guard,changed_fit=changes,changed_count_cells=touches,seconds=time.perf_counter()-started,theta_fixed=True,old_source_reads=0)

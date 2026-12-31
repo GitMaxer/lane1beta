@@ -26,8 +26,11 @@ def advance(old,new_owner,old_cohorts,new_cohorts,ledger):
     t=time.perf_counter();m=old.model
     require(type(old)is Source and m.current(old.owner) and m.method=='local_shared_theta','current fixed local model')
     require(type(ledger)is Ledger and issued(ledger) and (ledger.owner_pin,ledger.source_pin,ledger.query_pin)==(old.owner.digest(),m.source_pin,query_pin(old_cohorts)),'verified old roster')
-    require(old.owner.digest()!=new_owner.digest(),'distinct actual current owner')
-    A=ledger.records;B,loc,pin=read(new_owner,new_cohorts);require(loc==ledger.locations==m.locations,'fixed typed contexts')
+    old_generation=old.owner.digest();new_generation=new_owner.digest()
+    require(old_generation!=new_generation,'distinct actual current owner')
+    A=ledger.records;B,loc,pin=read(new_owner,new_cohorts)
+    require(old.owner.digest()==old_generation and new_owner.digest()==new_generation and m.current(old.owner),'source changed during growth capture')
+    require(loc==ledger.locations==m.locations,'fixed typed contexts')
     for o,n in zip(old_cohorts,new_cohorts,strict=True):require(o[1:]==n[1:],'unchanged TUNE/GUARD query roster')
     old_groups=active_groups(old.owner);new_groups=active_groups(new_owner)
     local=[];changes=[];touches=0
@@ -63,6 +66,7 @@ def advance(old,new_owner,old_cohorts,new_cohorts,ledger):
         gain=_lower(_ll(q,Y)-_ll(independent,Y));prior=_lower(_ll(q,Y)-_ll(m.charts[i],Y))
         guard.append(dict(context=i,gain_lower=gain,prior_lower=prior,qualified=bool(gain>0 and prior>=-.05)))
         charts.append(q)
-    model=seal(Model(new_owner.digest(),m.facets,loc,m.topology,pin,tuple(charts),tuple(r['qualified']for r in guard),'local_shared_theta'))
-    new=Source(new_owner,model,old.axes,loc);L=issue(Ledger(new_owner.digest(),pin,query_pin(new_cohorts),loc,B))
+    require(old.owner.digest()==old_generation and new_owner.digest()==new_generation and m.current(old.owner),'source changed before growth issue')
+    model=seal(Model(new_generation,m.facets,loc,m.topology,pin,tuple(charts),tuple(r['qualified']for r in guard),'local_shared_theta'))
+    new=Source(new_owner,model,old.axes,loc);L=issue(Ledger(new_generation,pin,query_pin(new_cohorts),loc,B))
     return new,L,dict(changes=changes,guard=guard,exact_direct_counts=True,touched_count_cells=touches,seconds=time.perf_counter()-t)

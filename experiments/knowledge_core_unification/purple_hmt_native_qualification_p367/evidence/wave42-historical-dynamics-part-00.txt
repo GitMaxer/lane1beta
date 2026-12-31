@@ -1,0 +1,500 @@
+{
+  "scope": "single-thread CPU sealed B1 held replay; no trainer or energy claim",
+  "qualification_sha256": "e9be382b084c3362a0b91b920e80ef766a634adf9f653e3f12063db665a2c7d9",
+  "workloads": [
+    {
+      "width": 32,
+      "zones": 2,
+      "fanout": 3,
+      "seed": 641,
+      "variant": 0,
+      "epochs": 6,
+      "ticks": 24,
+      "raw_seconds": {
+        "full": [
+          0.030450841,
+          0.039091056,
+          0.029190411
+        ],
+        "always": [
+          0.031993564,
+          0.031505862,
+          0.024524734
+        ],
+        "field_full": [
+          0.0164393,
+          0.017150056,
+          0.013289627
+        ],
+        "factorized_full": [
+          0.010514406,
+          0.009089209,
+          0.014356397
+        ],
+        "field_witness": [
+          0.010665683,
+          0.010192073,
+          0.011345022
+        ],
+        "factorized_witness": [
+          0.009345674,
+          0.012372142,
+          0.011854115
+        ]
+      },
+      "median_seconds": {
+        "full": 0.030450841,
+        "always": 0.031505862,
+        "field_full": 0.0164393,
+        "factorized_full": 0.010514406,
+        "field_witness": 0.010665683,
+        "factorized_witness": 0.011854115
+      },
+      "reps": [
+        {
+          "rep": 0,
+          "frame_parity_ticks": 144,
+          "counters": {
+            "full": {
+              "native_calls": 144,
+              "factorized_calls": 0,
+              "trace_only_ticks": 0,
+              "zonal_projections": 144,
+              "prepared_fields": 0,
+              "prepared_edge_tables": 0,
+              "witness_checks": 0,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 0,
+              "prepare_ns": 0
+            },
+            "always": {
+              "native_calls": 144,
+              "factorized_calls": 0,
+              "trace_only_ticks": 0,
+              "zonal_projections": 144,
+              "prepared_fields": 0,
+              "prepared_edge_tables": 0,
+              "witness_checks": 132,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 0,
+              "prepare_ns": 0
+            },
+            "field_full": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 0,
+              "witness_checks": 0,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 1312,
+              "prepare_ns": 591687
+            },
+            "factorized_full": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 12,
+              "witness_checks": 0,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 2576,
+              "prepare_ns": 939258
+            },
+            "field_witness": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 0,
+              "witness_checks": 132,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 1312,
+              "prepare_ns": 516734
+            },
+            "factorized_witness": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 12,
+              "witness_checks": 132,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 2576,
+              "prepare_ns": 576424
+            }
+          },
+          "factorized_witness_receipts": [
+            {
+              "start": 0,
+              "end": 24,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 24,
+              "end": 48,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 48,
+              "end": 72,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 72,
+              "end": 96,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 96,
+              "end": 120,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 120,
+              "end": 144,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            }
+          ]
+        },
+        {
+          "rep": 1,
+          "frame_parity_ticks": 0,
+          "counters": {
+            "field_full": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 0,
+              "witness_checks": 0,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 1312,
+              "prepare_ns": 791507
+            },
+            "factorized_full": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 12,
+              "witness_checks": 0,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 2576,
+              "prepare_ns": 587391
+            },
+            "field_witness": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 0,
+              "witness_checks": 132,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 1312,
+              "prepare_ns": 379750
+            },
+            "factorized_witness": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 12,
+              "witness_checks": 132,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 2576,
+              "prepare_ns": 876424
+            },
+            "full": {
+              "native_calls": 144,
+              "factorized_calls": 0,
+              "trace_only_ticks": 0,
+              "zonal_projections": 144,
+              "prepared_fields": 0,
+              "prepared_edge_tables": 0,
+              "witness_checks": 0,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 0,
+              "prepare_ns": 0
+            },
+            "always": {
+              "native_calls": 144,
+              "factorized_calls": 0,
+              "trace_only_ticks": 0,
+              "zonal_projections": 144,
+              "prepared_fields": 0,
+              "prepared_edge_tables": 0,
+              "witness_checks": 132,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 0,
+              "prepare_ns": 0
+            }
+          },
+          "factorized_witness_receipts": [
+            {
+              "start": 0,
+              "end": 24,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 24,
+              "end": 48,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 48,
+              "end": 72,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 72,
+              "end": 96,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 96,
+              "end": 120,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 120,
+              "end": 144,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            }
+          ]
+        },
+        {
+          "rep": 2,
+          "frame_parity_ticks": 0,
+          "counters": {
+            "field_witness": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 0,
+              "witness_checks": 132,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 1312,
+              "prepare_ns": 577466
+            },
+            "factorized_witness": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 12,
+              "witness_checks": 132,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 2576,
+              "prepare_ns": 612358
+            },
+            "full": {
+              "native_calls": 144,
+              "factorized_calls": 0,
+              "trace_only_ticks": 0,
+              "zonal_projections": 144,
+              "prepared_fields": 0,
+              "prepared_edge_tables": 0,
+              "witness_checks": 0,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 0,
+              "prepare_ns": 0
+            },
+            "always": {
+              "native_calls": 144,
+              "factorized_calls": 0,
+              "trace_only_ticks": 0,
+              "zonal_projections": 144,
+              "prepared_fields": 0,
+              "prepared_edge_tables": 0,
+              "witness_checks": 132,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 0,
+              "prepare_ns": 0
+            },
+            "field_full": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 0,
+              "witness_checks": 0,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 1312,
+              "prepare_ns": 660041
+            },
+            "factorized_full": {
+              "native_calls": 6,
+              "factorized_calls": 138,
+              "trace_only_ticks": 0,
+              "zonal_projections": 12,
+              "prepared_fields": 6,
+              "prepared_edge_tables": 12,
+              "witness_checks": 0,
+              "verification_ticks": 0,
+              "cache_peak_bytes": 2576,
+              "prepare_ns": 999920
+            }
+          },
+          "factorized_witness_receipts": [
+            {
+              "start": 0,
+              "end": 24,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
+            },
+            {
+              "start": 24,
+              "end": 48,
+              "admitted_at": null,
+              "native_calls": 1,
+              "factorized_calls": 23,
+              "trace_only_ticks": 0,
+              "prepared_fields": 1,
+              "prepared_edge_tables": 2,
+              "zonal_projections": 2,
+              "witness_checks": 22,
+              "verification_ticks": 0,
+              "edge_cache_fallback": false,
+              "cache_bytes": 2576
