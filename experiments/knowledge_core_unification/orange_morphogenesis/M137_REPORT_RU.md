@@ -17,7 +17,7 @@ Seen/anchor top1 correct among stable:
 Fixed4 568/405. Conditional не улучшил top1, despite entropy reduction
 at4 .459/.574 vs naive .455/.569. Sparse joint histogram with only
 FIT support insufficient; greater posterior confidence not reliable
-semantic evidence. Strict CAL also fails zero held errors. 
+semantic evidence. Strict CAL also fails zero held errors.
 No unseen synonym accepted, unsupported authored OOD0/36.
 Conclude no default conditional likelihood; M140 CAL-selected
 measurement stopping cost rather than gratuitous additional queries.
