@@ -1,12 +1,12 @@
 import unittest
-from .test_active_cue_microzone import ActiveCueTests
+from . import test_active_cue_microzone as fixtures
 from .active_cue_revision import revise
 from .active_demonstration_authority import retire,DemonstrationAuthority
 from .demonstration_transcript import admit
 
 class RevisionTests(unittest.TestCase):
     def test_explicit_correction_and_atomic_failure(self):
-        t=ActiveCueTests();t.setUp();m=t.m;p=m.acquire(t.r,t.q,t.cg,t.tg,expected=m.pin(),min_participants=2)
+        t=fixtures.ActiveCueTests();t.setUp();m=t.m;p=m.acquire(t.r,t.q,t.cg,t.tg,expected=m.pin(),min_participants=2)
         f=retire(t.frames,'b1',expected=t.kw['expected_frames']);nk=dict(t.kw,expected_frames=f.digest());z=t.x.z
         a=DemonstrationAuthority(z.o,z.r,z.rows,f,**nk)
         r=admit(a,t.q,t.cg,('c1','c2'),min_participants=2,**nk)
