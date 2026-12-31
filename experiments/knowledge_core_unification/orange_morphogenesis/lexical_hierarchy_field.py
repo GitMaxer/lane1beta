@@ -49,4 +49,10 @@ class LexicalHierarchyField:
         return LexicalHierarchyReceipt(expected_lexical,expected_paths,q,tuple(receipts),width,mode,partial,field,self_field,fp)
     def verify(self,z,cue,context,*,expected_lexical,expected_paths,sense_limit=8,allow_partial=True):
         if type(z)is not LexicalHierarchyReceipt or not z.inferred or z.execution_permitted or z.lexical_pin!=expected_lexical or z.path_pin!=expected_paths:return False
-        x=self.read(cue,context,expected_lexical=expected_lexical,expected_paths=expected_paths,width=z.width,mode=z.mode,sense_limit=sense_limit,allow_partial=allow_partial);return x is not None and x.lexical==z.lexical and x.partial==z.partial and x.field_pin==z.field_pin and np.array_equal(x.field,z.field) and np.array_equal(x.self_field,z.self_field)
+        x=self.read(cue,context,expected_lexical=expected_lexical,expected_paths=expected_paths,width=z.width,mode=z.mode,sense_limit=sense_limit,allow_partial=allow_partial)
+        if x is None or x.lexical!=z.lexical or x.partial!=z.partial or x.field_pin!=z.field_pin or not np.array_equal(x.field,z.field) or not np.array_equal(x.self_field,z.self_field) or type(z.hierarchy)is not tuple or len(x.hierarchy)!=len(z.hierarchy):return False
+        # Aggregate equality alone is insufficient: preserve every independently
+        # qualified source receipt in the same observed lexical sense order.
+        for a,b in zip(x.hierarchy,z.hierarchy):
+            if type(b)is not type(a) or (a.owner_pin,a.root,a.width,a.mode,a.one_hop_limit,a.evidence,a.unresolved,a.field_pin,a.inferred,a.execution_permitted)!=(b.owner_pin,b.root,b.width,b.mode,b.one_hop_limit,b.evidence,b.unresolved,b.field_pin,b.inferred,b.execution_permitted) or not np.array_equal(a.field,b.field):return False
+        return True
