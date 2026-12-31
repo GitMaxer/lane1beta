@@ -45,17 +45,20 @@ class Ledger:
     def digest(self):
         return sha256(encode(dict(owner=self.owner_pin,source=self.source_pin,query=self.query_pin,locations=self.locations,records=[[[vars(r)for r in p]for p in c]for c in self.records]))).hexdigest()
 
+def query_pin(cohorts):
+    return sha256(encode([[[sha256(q if isinstance(q,bytes) else encode(q)).hexdigest()for q in group]for group in cohort]for cohort in cohorts])).hexdigest()
+
 def compile_ledger(source,cohorts):
     require(type(source)is Source and source.model.current(source.owner),'current canonical source')
     parsed,locs,pin=read(source.owner,cohorts)
     require(pin==source.model.source_pin and locs==source.model.locations,'exact compiled roster')
-    return issue(Ledger(source.owner.digest(),pin,sha256(encode(cohorts)).hexdigest(),locs,parsed))
+    return issue(Ledger(source.owner.digest(),pin,query_pin(cohorts),locs,parsed))
 
 def refit(old_source,new_owner,cohorts,ledger):
     require(type(old_source)is Source and old_source.model.current(old_source.owner),'current old source')
     m=old_source.model;require(m.method=='local_shared_theta'and all(f.mode=='local'for c in m.charts for f in c),'fixed local family required')
     started=time.perf_counter()
-    qp=sha256(encode(cohorts)).hexdigest()
+    qp=query_pin(cohorts)
     require(type(ledger)is Ledger and issued(ledger) and (ledger.owner_pin,ledger.source_pin,ledger.query_pin)==(old_source.owner.digest(),m.source_pin,qp),'issued current verified source ledger')
     old,locs,pin=ledger.records,ledger.locations,ledger.source_pin
     new,locs1,pin1=read(new_owner,cohorts)
