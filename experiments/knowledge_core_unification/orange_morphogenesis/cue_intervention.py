@@ -6,6 +6,11 @@ from dataclasses import dataclass,replace,field
 import numpy as np
 from .intervention_geometry import _key,_pin,Prediction
 from .revision_intervention import Owner
+from .orthogonal_revision import OrthogonalOwner
+from .local_chart_revision import LocalChartOwner
+
+def _supported(owner):
+    return type(owner) in (Owner,OrthogonalOwner,LocalChartOwner)
 
 def _cue(v):
     if type(v) is not tuple or len(v)!=64 or any(type(x) not in (int,float) or not np.isfinite(x) or abs(x)>1e6 for x in v):raise ValueError('finite 64D cue')
@@ -40,7 +45,7 @@ class CueRouter:
         supplies independently trusted old/new owner pins; no source is minted.
         A removed alias remains a numeric candidate but cannot read content.
         """
-        if type(old) is not Owner or type(new) is not Owner or not old.current() or not new.current() or not self.current() or old.digest()!=expected_old or new.digest()!=expected_new or self.owner_pin!=expected_old or self.digest()!=expected_digest:
+        if not _supported(old) or type(new) is not type(old) or not old.current() or not new.current() or not self.current() or old.digest()!=expected_old or new.digest()!=expected_new or self.owner_pin!=expected_old or self.digest()!=expected_digest:
             raise ValueError('trusted current generation')
         if old.width!=new.width or new.epoch<old.epoch or not set(old.inventory)<=set(new.inventory) or not set(old.retired)<=set(new.retired) or set(self.groups).intersection(g for g,p in new.inventory):
             raise ValueError('generation lineage mismatch')
@@ -53,7 +58,7 @@ class CueRouter:
         t=dict(self.gates).get(k)
         return k if t is not None and scores[i]>=t else None
     def read(self,owner,points,*,expected_digest,expected_owner):
-        if type(owner) is not Owner or not owner.current() or not self.current() or owner.digest()!=expected_owner or expected_owner!=self.owner_pin or self.digest()!=expected_digest:return Prediction('foreign_generation',None)
+        if not _supported(owner) or not owner.current() or not self.current() or owner.digest()!=expected_owner or expected_owner!=self.owner_pin or self.digest()!=expected_digest:return Prediction('foreign_generation',None)
         if type(points) is not tuple or not 1<=len(points)<=8:raise ValueError('bounded numeric cue matrix')
         keys=tuple(self.route(p) for p in points)
         if any(k is None for k in keys):return Prediction('unknown',None)
@@ -62,7 +67,7 @@ class CueRouter:
         return Prediction('candidate',out.vector,tuple(sorted(set(out.source_pins+self.evidence))))
 
 def fit(owner,fr,cr,*,expected_owner):
-    if type(owner) is not Owner or not owner.current() or owner.digest()!=expected_owner:raise ValueError('current geometry owner required')
+    if not _supported(owner) or not owner.current() or owner.digest()!=expected_owner:raise ValueError('current geometry owner required')
     fr,cr=tuple(fr),tuple(cr);allrows=fr+cr
     if not fr or not cr or len(allrows)>4096 or any(type(r) is not CueObservation for r in allrows):raise ValueError('bounded independent cue observations')
     ids={r.group for r in allrows}
