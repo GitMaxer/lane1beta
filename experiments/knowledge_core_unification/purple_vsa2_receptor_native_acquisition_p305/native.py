@@ -73,7 +73,7 @@ def run(core,torch,checkpoint,sourceplan,calibration,arm,journal_path,runtime,pr
   # Use an independently verified full local snapshot per evaluation cohort,
   # explicitly restore between every teacher/free read; no evaluation write
   # survives. Record any transient state difference instead of bypassing guard.
-  snapshot=core.export_runtime_state();pin0=dg();pin_saved=data_sha256(snapshot);assert pin_saved==pin0,(pin_saved,pin0)
+  before_pin=dg();expected_ids=[core.encode_text(target)for _,target in rows];assert dg()==before_pin;snapshot=core.export_runtime_state();pin0=dg();pin_saved=data_sha256(snapshot);assert pin_saved==pin0==before_pin,(pin_saved,pin0,before_pin)
   tr0=torch.random.get_rng_state();nr0=np.random.get_state();rr0=random.getstate()
   def rngpin():
    n=np.random.get_state();return sha256(torch.random.get_rng_state().numpy().tobytes()+n[1].tobytes()+repr((n[0],n[2:],random.getstate())).encode()).hexdigest()
@@ -84,18 +84,19 @@ def run(core,torch,checkpoint,sourceplan,calibration,arm,journal_path,runtime,pr
    current=core.export_runtime_state(reuse_tensors=True,versions={});d=data_sha256(current);rn=rngpin();changed=[]
    if d!=pin0:
     changed=[k for k in sorted(set(snapshot)|set(current))if k not in snapshot or k not in current or data_sha256(snapshot[k])!=data_sha256(current[k])]
-   evaluation_audits.append(dict(wave=waveid,phase=phase,source=source,mode=which,transient_state_equal=d==pin0,transient_rng_equal=rn==rp,changed_keys=changed))
+   evaluation_audits.append(dict(wave=waveid,phase=phase,source=source,mode=which,transient_state_equal=d==pin0,transient_rng_equal=rn==rp,changed_keys=changed,restore_required=(d!=pin0 or rn!=rp)))
    del current
+   if d!=pin0 or rn!=rp:restore_eval()
   out=[]
-  for prompt,target in rows:
-   restore_eval();source=sha256(prompt.encode()).hexdigest();teacher=core.teacher_forced_likelihood(prompt,target,native_trace_diagnostics=True)
+  for (prompt,target),exp in zip(rows,expected_ids):
+   source=sha256(prompt.encode()).hexdigest();teacher=core.teacher_forced_likelihood(prompt,target,native_trace_diagnostics=True)
    if teacher.get('available'):
     t=teacher['token_rank_trace'][0];term=teacher.get('termination',{});teach=dict(event=t['mesh_event_available'],target_rank=t['target_rank_in_evaluated_distribution'],candidate_count=t['candidate_count'],top1=t['correct_top1'],eos=term.get('correct'),physical_ticks=teacher.get('measured_physical_ticks',0))
    else:teach=dict(available=False,reason=teacher.get('reason'),physical_ticks=0)
-   audit('teacher',source);restore_eval();start=int(core.chemistry.tick)
+   audit('teacher',source);start=int(core.chemistry.tick)
    with core.evaluation_context():resp=core.pure_neural_generate_response(prompt,max_tokens=2,use_ngrams=False,beam_width=1,branch_factor=1,release_adaptation=False);nt=int(core.chemistry.tick)-start
-   audit('free',source);restore_eval();exp=core.encode_text(target);actual=resp.get('selected_surface_token_ids',[]);eos=bool(resp.get('stopped_by_learned_eos'));out.append(dict(source=source,target=exp,teacher=teach,free_ids=actual,free_eos=eos,free_correct=actual==exp and eos,finish=resp.get('generation_finish_reason'),free_physical_ticks=nt))
-  restore_eval();return out
+   audit('free',source);actual=resp.get('selected_surface_token_ids',[]);eos=bool(resp.get('stopped_by_learned_eos'));out.append(dict(source=source,target=exp,teacher=teach,free_ids=actual,free_eos=eos,free_correct=actual==exp and eos,finish=resp.get('generation_finish_reason'),free_physical_ticks=nt))
+  assert dg()==pin0 and rngpin()==rp;return out
  def ev_ticks(g):return sum(r['teacher']['physical_ticks']+r['free_physical_ticks']for vs in g.values()for r in vs)
  def scores(g):return {k:sum(r['free_correct']for r in vs)for k,vs in g.items()}
  identity=dict(base=basepin,runtime=list(runtime),arm=arm,source=sha256(sourceplan.read_bytes()).hexdigest(),cal=sha256(calibration.read_bytes()).hexdigest(),script=sha256(Path(__file__).read_bytes()).hexdigest())
