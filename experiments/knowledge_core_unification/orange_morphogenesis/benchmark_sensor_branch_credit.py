@@ -13,8 +13,8 @@ from .real_sensor_patterns import patterns
 from .local_dendritic_intervention import Receiver,interaction,pin,unit
 from .branch_local_credit import physical_input,measured_voltage,train_branch,recode_tree
 
-def run(seed,width,mode,events,users,n,centered,*,amplitude_coded=False,amplitude_controls=False):
-    train,held,info=patterns(seed,width,mode,events,users,n)
+def run(seed,width,mode,events,users,n,centered,*,amplitude_coded=False,amplitude_controls=False,pattern_provider=None,extra_arms=(),same_goal_pairs=False):
+    train,held,info=(patterns if pattern_provider is None else pattern_provider)(seed,width,mode,events,users,n)
     desc={k:v for k,v in info.items() if k not in ('perm','sign','router','owner')}
     desc.update(seed=seed,width=width,mode=mode,centered=centered,qualified=False)
     if not train or not held:return desc
@@ -36,16 +36,17 @@ def run(seed,width,mode,events,users,n,centered,*,amplitude_coded=False,amplitud
         desc.update(constant_train_gain=const/scale)
     def afferent(c,z):return physical_input(c,z,field_scale=scale)
     def inter(c,z):return interaction(c,z,field_scale=scale)
-    desc.update(amplitude_coded=amplitude_coded,field_scale=scale,mean_input_square={k:float(np.mean([np.linalg.norm(inter(row['cue'],row[k]))**2 for row in held])) for k in (('bound','flat','teacher','sham','bound_constant','bound_shuffled') if amplitude_controls else ('bound','flat','teacher','sham'))})
+    desc.update(amplitude_coded=amplitude_coded,field_scale=scale,mean_input_square={k:float(np.mean([np.linalg.norm(inter(row['cue'],row[k]))**2 for row in held])) for k in (('bound','flat','teacher','sham','bound_constant','bound_shuffled') if amplitude_controls else ('bound','flat','teacher','sham'))+tuple(extra_arms)})
     x=np.stack([inter(r['cue'],r['bound']) for r in rows]);y=np.stack([inter(r['cue'],r['sham']) for r in rows]);gram=float(np.max(abs(x@x.T-y@y.T)));assert gram<1e-10
     targets=[measured_voltage(tree,afferent(r['cue'],r['teacher'])) for r in train];ticks=16
     truth=[teacher.episode(r['cue'],r['teacher'],ticks=ticks,field_scale=scale) for r in held];vh=[measured_voltage(tree,afferent(r['cue'],r['teacher'])) for r in held]
     ts=np.stack([r['spikes'][:,1,0] for r in truth]);tm=np.stack([r['mesh'] for r in truth])
     # Contrasts across actions for same held person; labels used only in evaluation.
-    pairs=[(i,j) for i,a in enumerate(held) for j,b in enumerate(held[:i]) if a['subject']==b['subject'] and a['activity']!=b['activity']]
+    pairs=[(i,j) for i,a in enumerate(held) for j,b in enumerate(held[:i]) if a['subject']==b['subject'] and a['activity']!=b['activity'] and (not same_goal_pairs or (a['goal']==b['goal'] and a['actual_before']!=b['actual_before']))]
+    if same_goal_pairs:assert all(np.array_equal(held[i]['cue'],held[j]['cue']) for i,j in pairs)
     ii=np.array([i for i,j in pairs],int);jj=np.array([j for i,j in pairs],int)
     physical=len(held)*ticks;branch_ticks=len(train)+len(held);arms={}
-    for arm in (('bound','flat','sham','aligned','bound_constant','bound_shuffled') if amplitude_controls else ('bound','flat','sham','aligned')):
+    for arm in (('bound','flat','sham','aligned','bound_constant','bound_shuffled') if amplitude_controls else ('bound','flat','sham','aligned'))+tuple(extra_arms):
         r=Receiver(width,rngseed,centered=centered)
         if arm=='aligned':r.trees[1]=recode_tree(r.trees[1],perm,sign)
         tr=r.trees[1];prefix=tr.w_syn[:,:64].clone();alpha=pin(tr.alpha);cascade=pin(tr.w_branch_cascade);initial=r.theta()
@@ -62,7 +63,7 @@ def run(seed,width,mode,events,users,n,centered,*,amplitude_coded=False,amplitud
         after=measure();assert torch.equal(tr.w_syn[:,:64],prefix) and pin(tr.alpha)==alpha and pin(tr.w_branch_cascade)==cascade and initial[:5]==r.theta()[:5] and initial[8:]==r.theta()[8:]
         arms[arm]=dict(before=before,after=after,updated_elements=updates,last_train_loss=loss)
     assert n.initial==n.pins()
-    desc.update(qualified=True,pairs=len(pairs),physical_ticks=physical,branch_ticks=branch_ticks,whole_gram_delta=gram,arms=arms,mean_direction_cosine={k:float(np.mean([unit(row[k])@unit(row['teacher']) for row in held])) for k in ('bound','flat','sham')})
+    desc.update(qualified=True,pairs=len(pairs),physical_ticks=physical,branch_ticks=branch_ticks,whole_gram_delta=gram,arms=arms,mean_direction_cosine={k:float(np.mean([unit(row[k])@unit(row['teacher']) for row in held])) for k in ('bound','flat','sham')+tuple(extra_arms)})
     return desc
 if __name__=='__main__':
     c=argparse.ArgumentParser();c.add_argument('--assets',type=Path,required=True);c.add_argument('--out',type=Path,required=True);a=c.parse_args();torch.set_num_threads(1)
