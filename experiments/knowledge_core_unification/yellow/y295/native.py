@@ -60,7 +60,7 @@ def native(core,seed,torch,checkpoint=None):
         base,pin,rng,_=state;core.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)
         torch.random.set_rng_state(rng[0]);np.random.set_state(rng[1]);random.setstate(rng[2])
         if digest()!=pin:raise RuntimeError('exact runtime rollback failure')
-    base=snapshot();manifest=dict(seed=seed,owner=base[1],frozen=frozen_pin,initial_weights=initial_weights,anatomy=dict(zone=pack(mesh.zone_targets.detach().cpu().numpy(),'<i8'),recurrent=pack(mesh.recurrent_targets.detach().cpu().numpy(),'<i8'),learning_rate=float(mesh.learning_rate)),groups=groups,memory256=m.generation,memory512=large.generation,truth=truth,protocol='Y295-v2-trace-observation')
+    base=snapshot();manifest=dict(seed=seed,owner=base[1],frozen=frozen_pin,initial_weights=initial_weights,anatomy=dict(zone=pack(mesh.zone_targets.detach().cpu().numpy(),'<i8'),recurrent=pack(mesh.recurrent_targets.detach().cpu().numpy(),'<i8'),learning_rate=float(mesh.learning_rate),base_retention=float(mesh.base_retention)),groups=groups,memory256=m.generation,memory512=large.generation,truth=truth,protocol='Y295-v3-physical-credit-observation')
     # JSON-normalize tuple/list metadata only; numerical arrays use explicit native bytes.
     manifest=json.loads(json.dumps(manifest,sort_keys=True,allow_nan=False))
     result=dict(manifest=manifest,calibration=[],initial=[],arms={})
@@ -76,6 +76,7 @@ def native(core,seed,torch,checkpoint=None):
         begin=(int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick));raw=[];counts=[];frames=[];update=None;first=None;why='no_zonal_event'
         trace_start=None if arm is None else dict(zone=pack(arr(mesh.eligibility)),recurrent=pack(arr(mesh.recurrent_eligibility)))
         for i in range(4):
+            prior_population=None if arm is None else arr(mesh.population_state).reshape(128)
             out=core._single_tick_cortical_step(a,hippocampal_learning_override=False);f=out.zone_event_frames[-1]
             assert int(f.tick_id)==int(mesh.last_tick_id)
             r=arr(f.mesh_activity).reshape(128);n=int(torch.count_nonzero(f.mesh_final_source>=0).item());raw.append(r);counts.append(n)
@@ -102,7 +103,8 @@ def native(core,seed,torch,checkpoint=None):
                     delta=mesh.learn(v[None],eligibility_by_tick=(z,),recurrent_eligibility_by_tick=(rv,),plasticity_by_tick=(ch.plasticity_at(int(f.tick_id)),),temporal_credit_denominator=1,task_modulation=mod)
                     after=weights();dz=arr(mesh.zone_connection_weights)-prior_z;dr=arr(mesh.recurrent_connection_weights)-prior_r;calc=float(np.sqrt(np.sum(dz*dz)+np.sum(dr*dr)))
                     assert abs(delta-calc)<=2e-6 and np.isfinite(delta)
-                    update=dict(tick=int(f.tick_id),teacher=teacher,credit=pack(credit),raw_credit_norm=norm,zonal_trace=pack(arr(z)),recurrent_trace=pack(arr(rv)),before={k:v['sha256'] for k,v in prior.items()},after={k:v['sha256'] for k,v in after.items()},after_weights=after,delta=float(delta),zonal_delta=pack(dz),recurrent_delta=pack(dr))
+                    physical=dict(prior=pack(prior_population),spikes=pack(arr(f.spikes_by_zone).reshape(2,128)),zone_weights=pack(arr(f.zone_weights)),zone_state=pack(arr(ch.zone_state)),ach=float(ch.global_state.get('ach',.5)),p_release=float(ch.global_state.get('p_release',1.)),ne_gain=pack(arr(f.mesh_ne_surprise_gain)),final_source=pack(f.mesh_final_source.detach().cpu().numpy().reshape(128),'<i8'))
+                    update=dict(physical=physical,tick=int(f.tick_id),teacher=teacher,credit=pack(credit),raw_credit_norm=norm,zonal_trace=pack(arr(z)),recurrent_trace=pack(arr(rv)),before={k:v['sha256'] for k,v in prior.items()},after={k:v['sha256'] for k,v in after.items()},after_weights=after,delta=float(delta),zonal_delta=pack(dz),recurrent_delta=pack(dr))
                     why='local_update' if delta>0 else 'zero_native_delta'
         end=(int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick));assert end==(begin[0]+4,begin[1]+4) and frozen()==frozen_pin
         return dict(source=s,cue=text,ids=ids,bound=bound,input=pack(x),pins=truth[s]['pins'],raw=pack(np.stack(raw)),winners=counts,frames=frames,first=first,update=update,status=why,trace_start=trace_start)
