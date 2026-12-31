@@ -1,5 +1,5 @@
 """Persistent deterministic Merkle treap over the same alias evidence lifecycle."""
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 from hashlib import sha256
 from experiments.knowledge_core_unification.purple_vsa2_alias_evidence_lifecycle_p318.memory import Evidence,Bucket,pin,atom,digest
 EMPTY=digest([])
@@ -51,15 +51,23 @@ class Memory:
  generation:int
  root:Node|None
  sha:str
+ _issued:tuple|None=field(default=None,init=False,repr=False,compare=False)
  @classmethod
- def initial(cls):return cls(0,None,digest([0,EMPTY]))
+ def _create(cls,*args):
+  m=cls(*args);object.__setattr__(m,'_issued',(m.generation,m.root,m.sha));return m
+ def current(self):
+  if self._issued is None:return False
+  generation,owner,sha=self._issued
+  return self.generation==generation and self.root is owner and self.sha==sha
+ @classmethod
+ def initial(cls):return cls._create(0,None,digest([0,EMPTY]))
  def resolve(self,key,*,expected):
-  if self.sha!=pin(expected):return ('stale',None)
+  if self.sha!=pin(expected) or not self.current():return ('stale',None)
   if type(key)is not tuple or len(key)!=3:raise ValueError('bad key')
   for x in key:atom(x)
   b=lookup(self.root,key);return ('unknown',None)if b is None else (b.status,b.canonical)
  def revise(self,events,*,expected):
-  if self.sha!=pin(expected):raise ValueError('stale owner')
+  if self.sha!=pin(expected) or not self.current():raise ValueError('stale owner')
   events=tuple(events)
   if any(type(x)is not Evidence for x in events):raise ValueError('untyped evidence')
   changed={};accepted=0
@@ -77,4 +85,4 @@ class Memory:
   if root is None:root=bulk(bs)
   else:
    for b in sorted(bs,key=lambda x:x.key):root=insert(root,b)
-  g=self.generation+1;return Memory(g,root,digest([g,root.sha if root else EMPTY]))
+  g=self.generation+1;return Memory._create(g,root,digest([g,root.sha if root else EMPTY]))

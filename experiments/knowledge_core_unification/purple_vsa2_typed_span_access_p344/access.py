@@ -30,7 +30,8 @@ def project(access,source,evidence,memory,project_token,encode,split,*,text,ids,
     if type(access)is not SpanAccess or type(source)is not SourcePlan or type(evidence)is not Evidence or type(memory)is not Memory:raise ValueError("untyped request")
     if access.sha!=pin(expected_access) or access.owner_sha!=pin(expected_receiver_owner) or access.vector_space_sha!=pin(expected_space) or memory.sha!=pin(expected_memory):raise ValueError("stale operator/owner/space/M")
     if evidence.sha!=pin(expected_evidence) or evidence.owner_sha!=pin(expected_evidence_owner) or source.input_digest!=pin(expected_source) or evidence.source_sha!=expected_source or evidence.span_plan_sha!=source.digest or evidence.scope!=expected_scope:raise ValueError("foreign source/evidence")
-    if not verify(source,text,access.tokenizer_pin,split,encode,ids,stop):raise ValueError("source BPE mismatch")
+    ids=tuple(ids)
+    if any(type(i)is not int or not 0<=i<50257 for i in ids) or not verify(source,text,access.tokenizer_pin,split,encode,ids,stop):raise ValueError("source BPE mismatch")
     if type(evidence.statuses)is not tuple or len(evidence.statuses)!=2 or type(evidence.spans)is not tuple or len(evidence.spans)!=2:raise ValueError("invalid roles")
     occupied=[]
     for status,occ in zip(evidence.statuses,evidence.spans):
@@ -55,10 +56,13 @@ def project(access,source,evidence,memory,project_token,encode,split,*,text,ids,
         # a deterministic first actual occurrence and preserve token boundary.
         canonical,raw=vals[0];left=raw[:len(raw)-len(raw.lstrip())];right=raw[len(raw.rstrip()):]
         tok=tuple(encode(left+canonical+right))
-        if not tok or any(type(i)is not int or i<0 for i in tok):raise ValueError("invalid canonical span tokens")
+        if not tok or any(type(i)is not int or not 0<=i<50257 for i in tok):raise ValueError("invalid canonical span tokens")
         v=np.stack([np.asarray(project_token(i),dtype='<f8')for i in tok])
         if v.shape!=(len(tok),64) or not np.isfinite(v).all():raise ValueError("invalid role projection")
-        vector=v.mean(0);score=float(np.clip((vector-mean[j])@theta[j],-1.,1.))
+        with np.errstate(over="ignore",invalid="ignore"):
+            vector=v.mean(0);raw_score=(vector-mean[j])@theta[j]
+        if not np.isfinite(vector).all() or not np.isfinite(raw_score):raise ValueError("nonfinite role score")
+        score=float(np.clip(raw_score,-1.,1.))
         row.update(canonical=canonical,token_ids=tok,vector_sha=sha256(vector.astype('<f8').tobytes()).hexdigest())
         if abs(score)<access.min_abs:row['status']="uncertain_margin"
         else:row.update(coordinate=score,qualified=True)

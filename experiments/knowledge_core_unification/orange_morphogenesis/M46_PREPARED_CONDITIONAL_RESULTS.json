@@ -1,0 +1,816 @@
+{
+  "archive_sha": "4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09",
+  "assets": {
+    "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+  },
+  "license": "CC BY 4.0",
+  "panels": [
+    {
+      "binding_correct": 3,
+      "charts": 4,
+      "cross_before_accept": 20,
+      "cross_before_total": 80,
+      "cue": {
+        "0.25": {
+          "good": 19,
+          "held_shape": {
+            "cosine": 0.9336343136896079,
+            "count": 19,
+            "good_shape": 15,
+            "relative_error": 0.32954987024303517
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 14,
+          "refused": 11,
+          "revoked_missing": 5,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 14,
+          "held_shape": {
+            "cosine": 0.932136768941378,
+            "count": 14,
+            "good_shape": 11,
+            "relative_error": 0.3553268723415524
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 11,
+          "refused": 16,
+          "revoked_missing": 3,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": false,
+          "cal_error": null,
+          "chart_mode": null
+        },
+        "8": {
+          "acquired": true,
+          "cal_error": 0.3577530647583027,
+          "chart_mode": "ridge:0.1"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.26501584366913067,
+          "chart_mode": "ridge:0.1"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.18154075027572997,
+          "chart_mode": "ridge:0.1"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.3622122091476877,
+          "chart_mode": "ridge:0.1"
+        },
+        "12": {
+          "acquired": false,
+          "cal_error": null,
+          "chart_mode": null
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        8,
+        10,
+        11,
+        12
+      ],
+      "mode": "boundary_state",
+      "prepared": {
+        "0.25": {
+          "batch_s": 0.0225518090010155,
+          "direct_s": 1.4563802359989495,
+          "exact": 225,
+          "including_compile": 22.47390803803284,
+          "prepare_s": 0.042251350001606625,
+          "speedup": 64.57930873453962,
+          "stale_refused": 45
+        },
+        "0.7": {
+          "batch_s": 0.0206097909995151,
+          "direct_s": 1.329635545000201,
+          "exact": 225,
+          "including_compile": 21.325363239815275,
+          "prepare_s": 0.04174016900105926,
+          "speedup": 64.51475150968218,
+          "stale_refused": 45
+        }
+      },
+      "protected_exact": 11,
+      "revoked_missing": 5,
+      "seed": 46101,
+      "split_subjects": {
+        "gc": [
+          1,
+          16,
+          4,
+          11,
+          20,
+          6,
+          12,
+          30
+        ],
+        "gf": [
+          17,
+          21,
+          18,
+          27,
+          9,
+          2,
+          19,
+          15
+        ],
+        "held": [
+          10,
+          25,
+          3,
+          13,
+          14
+        ],
+        "lc": [
+          29,
+          7,
+          26,
+          24
+        ],
+        "lf": [
+          23,
+          5,
+          22,
+          8
+        ]
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.9336343136896079,
+          "count": 19,
+          "good_shape": 15,
+          "oracle_chart_same_gate": {
+            "cosine": 0.9359040813802404,
+            "count": 19,
+            "good_shape": 16,
+            "relative_error": 0.3205965349535013
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.9157982959104083,
+            "count": 19,
+            "good_shape": 16,
+            "relative_error": 0.4174250868512151
+          },
+          "relative_error": 0.32954987024303517
+        },
+        "conditional_unguarded": {
+          "cosine": 0.9168043028264353,
+          "count": 20,
+          "good_shape": 15,
+          "oracle_chart_same_gate": {
+            "cosine": 0.9188862086586205,
+            "count": 20,
+            "good_shape": 16,
+            "relative_error": 0.34648649285040667
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8840358072092771,
+            "count": 20,
+            "good_shape": 16,
+            "relative_error": 0.4497079907428966
+          },
+          "relative_error": 0.3569070870964421
+        },
+        "direct_label_chart": {
+          "cosine": 0.896633733807414,
+          "count": 25,
+          "good_shape": 20,
+          "relative_error": 0.3589474578763467
+        },
+        "lex_mean": {
+          "cosine": 0.864044890873702,
+          "count": 30,
+          "good_shape": 22,
+          "relative_error": 0.48473118099795953
+        },
+        "raw_mean": {
+          "cosine": 0.8625789279997956,
+          "count": 30,
+          "good_shape": 23,
+          "relative_error": 0.48293537310729046
+        }
+      },
+      "width": 256
+    },
+    {
+      "binding_correct": 4,
+      "charts": 5,
+      "cross_before_accept": 63,
+      "cross_before_total": 80,
+      "cue": {
+        "0.25": {
+          "good": 19,
+          "held_shape": {
+            "cosine": 0.8911185117707211,
+            "count": 19,
+            "good_shape": 14,
+            "relative_error": 0.45763985099761806
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 14,
+          "refused": 11,
+          "revoked_missing": 5,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 12,
+          "held_shape": {
+            "cosine": 0.8902179800968155,
+            "count": 12,
+            "good_shape": 9,
+            "relative_error": 0.4654480797487895
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 9,
+          "refused": 18,
+          "revoked_missing": 3,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": true,
+          "cal_error": 0.6932139455591885,
+          "chart_mode": "ridge:1.0"
+        },
+        "8": {
+          "acquired": true,
+          "cal_error": 0.4137750919651376,
+          "chart_mode": "rbf"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.41255445131307833,
+          "chart_mode": "mean"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.3880930902396366,
+          "chart_mode": "mean"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.5208731758105287,
+          "chart_mode": "ridge:1.0"
+        },
+        "12": {
+          "acquired": false,
+          "cal_error": null,
+          "chart_mode": null
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        7,
+        8,
+        10,
+        11
+      ],
+      "mode": "relative_motion",
+      "prepared": {
+        "0.25": {
+          "batch_s": 0.02252107200001774,
+          "direct_s": 2.1628500759998133,
+          "exact": 225,
+          "including_compile": 28.13701749397213,
+          "prepare_s": 0.054347418999896036,
+          "speedup": 96.03672844694559,
+          "stale_refused": 45
+        },
+        "0.7": {
+          "batch_s": 0.036201685999913025,
+          "direct_s": 1.583474382001441,
+          "exact": 225,
+          "including_compile": 14.890649958170219,
+          "prepare_s": 0.0701384930016502,
+          "speedup": 43.74034905460606,
+          "stale_refused": 45
+        }
+      },
+      "protected_exact": 9,
+      "revoked_missing": 5,
+      "seed": 46101,
+      "split_subjects": {
+        "gc": [
+          1,
+          16,
+          4,
+          11,
+          20,
+          6,
+          12,
+          30
+        ],
+        "gf": [
+          17,
+          21,
+          18,
+          27,
+          9,
+          2,
+          19,
+          15
+        ],
+        "held": [
+          10,
+          25,
+          3,
+          13,
+          14
+        ],
+        "lc": [
+          29,
+          7,
+          26,
+          24
+        ],
+        "lf": [
+          23,
+          5,
+          22,
+          8
+        ]
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.8911185117707211,
+          "count": 19,
+          "good_shape": 14,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8911185117707211,
+            "count": 19,
+            "good_shape": 14,
+            "relative_error": 0.45763985099761806
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8637916315834854,
+            "count": 19,
+            "good_shape": 11,
+            "relative_error": 0.5069112903568929
+          },
+          "relative_error": 0.45763985099761806
+        },
+        "conditional_unguarded": {
+          "cosine": 0.8933773821112807,
+          "count": 20,
+          "good_shape": 15,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8933773821112807,
+            "count": 20,
+            "good_shape": 15,
+            "relative_error": 0.4584933500409343
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8674168459334067,
+            "count": 20,
+            "good_shape": 12,
+            "relative_error": 0.5053012174322453
+          },
+          "relative_error": 0.4584933500409343
+        },
+        "direct_label_chart": {
+          "cosine": 0.902230867635616,
+          "count": 30,
+          "good_shape": 24,
+          "relative_error": 0.43965803369467366
+        },
+        "lex_mean": {
+          "cosine": 0.8735628155465763,
+          "count": 30,
+          "good_shape": 15,
+          "relative_error": 0.5030695559614521
+        },
+        "raw_mean": {
+          "cosine": 0.8849238435170335,
+          "count": 30,
+          "good_shape": 21,
+          "relative_error": 0.4708632786222144
+        }
+      },
+      "width": 256
+    },
+    {
+      "binding_correct": 4,
+      "charts": 6,
+      "cross_before_accept": 11,
+      "cross_before_total": 80,
+      "cue": {
+        "0.25": {
+          "good": 17,
+          "held_shape": {
+            "cosine": 0.8664130413864315,
+            "count": 17,
+            "good_shape": 11,
+            "relative_error": 0.5709972431024655
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 12,
+          "refused": 13,
+          "revoked_missing": 5,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 14,
+          "held_shape": {
+            "cosine": 0.8491950287979096,
+            "count": 14,
+            "good_shape": 8,
+            "relative_error": 0.6274660189750907
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 10,
+          "refused": 16,
+          "revoked_missing": 4,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": true,
+          "cal_error": 0.6485967871397907,
+          "chart_mode": "rbf"
+        },
+        "8": {
+          "acquired": true,
+          "cal_error": 0.41562242480192113,
+          "chart_mode": "ridge:0.1"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.24396520378801817,
+          "chart_mode": "ridge:1.0"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.17286624134948703,
+          "chart_mode": "ridge:1.0"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.3409600153728256,
+          "chart_mode": "ridge:0.1"
+        },
+        "12": {
+          "acquired": true,
+          "cal_error": 0.30771757549734713,
+          "chart_mode": "ridge:1.0"
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "mode": "boundary_state",
+      "prepared": {
+        "0.25": {
+          "batch_s": 0.05861507900044671,
+          "direct_s": 5.459017870000025,
+          "exact": 225,
+          "including_compile": 30.366905276993354,
+          "prepare_s": 0.12115358099981677,
+          "speedup": 93.13333638872041,
+          "stale_refused": 45
+        },
+        "0.7": {
+          "batch_s": 0.08437284899991937,
+          "direct_s": 5.74759088600149,
+          "exact": 225,
+          "including_compile": 22.39238258063688,
+          "prepare_s": 0.1723033159996703,
+          "speedup": 68.12133232584077,
+          "stale_refused": 45
+        }
+      },
+      "protected_exact": 10,
+      "revoked_missing": 5,
+      "seed": 46111,
+      "split_subjects": {
+        "gc": [
+          30,
+          27,
+          1,
+          3,
+          4,
+          11,
+          21,
+          12
+        ],
+        "gf": [
+          17,
+          29,
+          20,
+          9,
+          18,
+          26,
+          24,
+          25
+        ],
+        "held": [
+          23,
+          15,
+          7,
+          14,
+          16
+        ],
+        "lc": [
+          8,
+          19,
+          22,
+          6
+        ],
+        "lf": [
+          2,
+          10,
+          5,
+          13
+        ]
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.8664130413864315,
+          "count": 17,
+          "good_shape": 11,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8664130413864315,
+            "count": 17,
+            "good_shape": 11,
+            "relative_error": 0.5709972431024655
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8111208525416457,
+            "count": 17,
+            "good_shape": 10,
+            "relative_error": 0.740097823287818
+          },
+          "relative_error": 0.5709972431024655
+        },
+        "conditional_unguarded": {
+          "cosine": 0.8505982628921522,
+          "count": 20,
+          "good_shape": 13,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8505982628921522,
+            "count": 20,
+            "good_shape": 13,
+            "relative_error": 0.5592910489594174
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.7928462247006789,
+            "count": 20,
+            "good_shape": 12,
+            "relative_error": 0.7226765374267135
+          },
+          "relative_error": 0.5592910489594174
+        },
+        "direct_label_chart": {
+          "cosine": 0.8806176198063085,
+          "count": 30,
+          "good_shape": 22,
+          "relative_error": 0.4806647665610513
+        },
+        "lex_mean": {
+          "cosine": 0.7785421778261626,
+          "count": 30,
+          "good_shape": 11,
+          "relative_error": 0.7738029476450939
+        },
+        "raw_mean": {
+          "cosine": 0.8240626151417307,
+          "count": 30,
+          "good_shape": 20,
+          "relative_error": 0.6349041693586904
+        }
+      },
+      "width": 512
+    },
+    {
+      "binding_correct": 4,
+      "charts": 5,
+      "cross_before_accept": 64,
+      "cross_before_total": 80,
+      "cue": {
+        "0.25": {
+          "good": 14,
+          "held_shape": {
+            "cosine": 0.8744124298593314,
+            "count": 14,
+            "good_shape": 8,
+            "relative_error": 0.4895790366258126
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 12,
+          "refused": 16,
+          "revoked_missing": 2,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 8,
+          "held_shape": {
+            "cosine": 0.8581553325074858,
+            "count": 8,
+            "good_shape": 3,
+            "relative_error": 0.5226342543275864
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 6,
+          "refused": 22,
+          "revoked_missing": 2,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": true,
+          "cal_error": 0.6371454777378387,
+          "chart_mode": "ridge:1.0"
+        },
+        "8": {
+          "acquired": true,
+          "cal_error": 0.42994730232349043,
+          "chart_mode": "ridge:1.0"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.46659970819492896,
+          "chart_mode": "rbf"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.3830084814686829,
+          "chart_mode": "mean"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.5027655448197696,
+          "chart_mode": "ridge:1.0"
+        },
+        "12": {
+          "acquired": false,
+          "cal_error": null,
+          "chart_mode": null
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        7,
+        8,
+        9,
+        11
+      ],
+      "mode": "relative_motion",
+      "prepared": {
+        "0.25": {
+          "batch_s": 0.04376284700083488,
+          "direct_s": 4.234245458999794,
+          "exact": 225,
+          "including_compile": 25.402079391551048,
+          "prepare_s": 0.12292608400093741,
+          "speedup": 96.7543418488979,
+          "stale_refused": 45
+        },
+        "0.7": {
+          "batch_s": 0.0590435170015553,
+          "direct_s": 3.2510504020010558,
+          "exact": 225,
+          "including_compile": 19.460975037468643,
+          "prepare_s": 0.10801134000030288,
+          "speedup": 55.06193680697269,
+          "stale_refused": 45
+        }
+      },
+      "protected_exact": 6,
+      "revoked_missing": 2,
+      "seed": 46111,
+      "split_subjects": {
+        "gc": [
+          30,
+          27,
+          1,
+          3,
+          4,
+          11,
+          21,
+          12
+        ],
+        "gf": [
+          17,
+          29,
+          20,
+          9,
+          18,
+          26,
+          24,
+          25
+        ],
+        "held": [
+          23,
+          15,
+          7,
+          14,
+          16
+        ],
+        "lc": [
+          8,
+          19,
+          22,
+          6
+        ],
+        "lf": [
+          2,
+          10,
+          5,
+          13
+        ]
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.8744124298593314,
+          "count": 14,
+          "good_shape": 8,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8744124298593314,
+            "count": 14,
+            "good_shape": 8,
+            "relative_error": 0.4895790366258126
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8456766188327706,
+            "count": 14,
+            "good_shape": 7,
+            "relative_error": 0.5295637877670726
+          },
+          "relative_error": 0.4895790366258126
+        },
+        "conditional_unguarded": {
+          "cosine": 0.8635140584684272,
+          "count": 20,
+          "good_shape": 10,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8635140584684272,
+            "count": 20,
+            "good_shape": 10,
+            "relative_error": 0.525443977089173
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8325279742066785,
+            "count": 20,
+            "good_shape": 9,
+            "relative_error": 0.5466092753099016
+          },
+          "relative_error": 0.525443977089173
+        },
+        "direct_label_chart": {
+          "cosine": 0.8897052930289834,
+          "count": 30,
+          "good_shape": 20,
+          "relative_error": 0.4606550567877819
+        },
+        "lex_mean": {
+          "cosine": 0.8617653003888127,
+          "count": 30,
+          "good_shape": 17,
+          "relative_error": 0.5076788125421614
+        },
+        "raw_mean": {
+          "cosine": 0.8690479035211509,
+          "count": 30,
+          "good_shape": 19,
+          "relative_error": 0.47476525560160093
+        }
+      },
+      "width": 512
+    }
+  ],
+  "scope": "exact numeric-cue conditional state batch on real HAPT sensor before-state",
+  "source": "https://doi.org/10.24432/C54G7M"
+}

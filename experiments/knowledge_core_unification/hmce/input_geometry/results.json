@@ -1,0 +1,817 @@
+{
+  "bpe": {"merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5", "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"},
+  "numpy": "2.3.5",
+  "records": "0cc25afd73efc79d98ab897b35038322f9059ef0958059cc2e311bec9d59a8e1",
+  "rows": [
+    {
+      "consensus": {
+        "bytes": 2367504,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 252, "correct": 0, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 232, "all_polarities": 32, "correct": 16, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 8},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 176, "all_polarities": 56, "both_phrases": 104, "correct": 80, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 240, "all_polarities": 43, "both_phrases": 99, "correct": 16, "joint": 205, "n": 256, "polarity": 253, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 116, "both_orders": 64, "correct": 12, "joint": 106, "n": 128, "polarity": 128, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "dual_temporal": {
+        "bytes": 961408,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 205, "correct": 47, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 208, "all_polarities": 32, "correct": 40, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 8},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 132, "all_polarities": 56, "both_phrases": 104, "correct": 124, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 237, "all_polarities": 43, "both_phrases": 99, "correct": 19, "joint": 205, "n": 256, "polarity": 253, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 118, "both_orders": 64, "correct": 10, "joint": 106, "n": 128, "polarity": 128, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "exact": {
+        "angles": {"matching": 0.247458, "other": 0.045463},
+        "bytes": 623056,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 7, "n": 256, "polarity": 256, "top1": 7, "top2": 16, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 9, "correct": 0, "joint": 36, "n": 256, "polarity": 256, "top1": 36, "top2": 40, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 37, "both_phrases": 28, "correct": 0, "joint": 151, "n": 256, "polarity": 256, "top1": 151, "top2": 186, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 28, "both_phrases": 28, "correct": 0, "joint": 28, "n": 256, "polarity": 49, "top1": 139, "top2": 175, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 68, "top2": 86, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_exact": {
+        "angles": {"matching": 0.450699, "other": 0.033696},
+        "bytes": 943552,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 32, "correct": 46, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 14},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 18, "wrong": 0},
+          "new": {"abstain": 144, "all_polarities": 56, "both_phrases": 104, "correct": 112, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 201, "all_polarities": 43, "both_phrases": 99, "correct": 8, "joint": 42, "n": 256, "polarity": 52, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 47},
+          "switch": {"abstain": 116, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 12}
+        }
+      },
+      "extra_lexical": {
+        "bytes": 2041136,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 119, "n": 256, "polarity": 256, "top1": 119, "top2": 144, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 33, "correct": 0, "joint": 138, "n": 256, "polarity": 256, "top1": 138, "top2": 170, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 56, "both_phrases": 111, "correct": 0, "joint": 225, "n": 256, "polarity": 256, "top1": 225, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 40, "both_phrases": 100, "correct": 0, "joint": 33, "n": 256, "polarity": 36, "top1": 200, "top2": 214, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 42, "n": 128, "polarity": 62, "top1": 88, "top2": 98, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_no_matrix": {
+        "angles": {"matching": 0.55609, "other": 0.196156},
+        "bytes": 927168,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 112, "n": 256, "polarity": 256, "top1": 112, "top2": 154, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 31, "correct": 48, "joint": 124, "n": 256, "polarity": 256, "top1": 124, "top2": 161, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 12},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 22, "wrong": 0},
+          "new": {"abstain": 134, "all_polarities": 57, "both_phrases": 100, "correct": 122, "joint": 228, "n": 256, "polarity": 256, "top1": 228, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 201, "all_polarities": 45, "both_phrases": 96, "correct": 10, "joint": 41, "n": 256, "polarity": 52, "top1": 211, "top2": 233, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 45},
+          "switch": {"abstain": 120, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 102, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 8}
+        }
+      },
+      "extra_ordered256": {
+        "bytes": 263168,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 51, "n": 256, "polarity": 233, "top1": 59, "top2": 85, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 4, "correct": 0, "joint": 35, "n": 256, "polarity": 239, "top1": 36, "top2": 58, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 20, "both_phrases": 12, "correct": 0, "joint": 120, "n": 256, "polarity": 232, "top1": 134, "top2": 160, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 1, "both_phrases": 4, "correct": 0, "joint": 15, "n": 256, "polarity": 62, "top1": 37, "top2": 60, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 7, "top1": 18, "top2": 26, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_pooled": {
+        "angles": {"matching": 0.14738, "other": 0.01605},
+        "bytes": 17408,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 49, "n": 256, "polarity": 253, "top1": 50, "top2": 63, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 6, "correct": 0, "joint": 28, "n": 256, "polarity": 253, "top1": 29, "top2": 38, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 28, "both_phrases": 8, "correct": 0, "joint": 118, "n": 256, "polarity": 255, "top1": 119, "top2": 153, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 5, "both_phrases": 5, "correct": 0, "joint": 10, "n": 256, "polarity": 35, "top1": 67, "top2": 101, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 1, "n": 128, "polarity": 36, "top1": 5, "top2": 23, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_ridge": {
+        "angles": {"matching": 0.141634, "other": 0.016878},
+        "bytes": 17408,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 51, "n": 256, "polarity": 254, "top1": 52, "top2": 66, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 6, "correct": 0, "joint": 26, "n": 256, "polarity": 253, "top1": 27, "top2": 41, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 26, "both_phrases": 8, "correct": 0, "joint": 117, "n": 256, "polarity": 255, "top1": 118, "top2": 156, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 5, "both_phrases": 3, "correct": 0, "joint": 12, "n": 256, "polarity": 38, "top1": 71, "top2": 103, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 2, "n": 128, "polarity": 38, "top1": 7, "top2": 21, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_shuffled": {
+        "angles": {"matching": 0.450699, "other": 0.033696},
+        "bytes": 943552,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 4, "n": 256, "polarity": 256, "top1": 4, "top2": 8, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 2, "correct": 0, "joint": 8, "n": 256, "polarity": 256, "top1": 8, "top2": 12, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 1, "both_phrases": 0, "correct": 0, "joint": 4, "n": 256, "polarity": 256, "top1": 4, "top2": 8, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 0, "both_phrases": 1, "correct": 0, "joint": 1, "n": 256, "polarity": 52, "top1": 3, "top2": 8, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 0, "top2": 4, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_stock64": {
+        "bytes": 66560,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 38, "n": 256, "polarity": 250, "top1": 41, "top2": 61, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 3, "correct": 0, "joint": 22, "n": 256, "polarity": 249, "top1": 23, "top2": 42, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 24, "both_phrases": 5, "correct": 0, "joint": 111, "n": 256, "polarity": 251, "top1": 114, "top2": 147, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 7, "both_phrases": 6, "correct": 0, "joint": 16, "n": 256, "polarity": 54, "top1": 69, "top2": 86, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 3, "n": 128, "polarity": 59, "top1": 11, "top2": 23, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_tokens": {
+        "angles": {"matching": 0.39522, "other": 0.022179},
+        "bytes": 440896,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 242, "correct": 14, "joint": 109, "n": 256, "polarity": 254, "top1": 109, "top2": 152, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 244, "all_polarities": 27, "correct": 8, "joint": 114, "n": 256, "polarity": 252, "top1": 114, "top2": 141, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 3, "wrong": 0},
+          "new": {"abstain": 218, "all_polarities": 55, "both_phrases": 90, "correct": 38, "joint": 220, "n": 256, "polarity": 256, "top1": 220, "top2": 236, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 246, "all_polarities": 37, "both_phrases": 80, "correct": 0, "joint": 11, "n": 256, "polarity": 19, "top1": 194, "top2": 221, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 10},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 96, "top2": 106, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_tree": {
+        "angles": {"matching": 0.450699, "other": 0.033696},
+        "bytes": 943552,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 32, "correct": 46, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 14},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 18, "wrong": 0},
+          "new": {"abstain": 144, "all_polarities": 56, "both_phrases": 104, "correct": 112, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 201, "all_polarities": 43, "both_phrases": 99, "correct": 8, "joint": 42, "n": 256, "polarity": 52, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 47},
+          "switch": {"abstain": 116, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 12}
+        }
+      },
+      "lexical": {
+        "bytes": 2041136,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 3, "n": 256, "polarity": 256, "top1": 3, "top2": 9, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 8, "correct": 0, "joint": 32, "n": 256, "polarity": 256, "top1": 32, "top2": 53, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 41, "both_phrases": 24, "correct": 0, "joint": 164, "n": 256, "polarity": 256, "top1": 164, "top2": 190, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 24, "both_phrases": 20, "correct": 0, "joint": 25, "n": 256, "polarity": 56, "top1": 136, "top2": 161, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 5, "n": 128, "polarity": 11, "top1": 56, "top2": 65, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "no_matrix": {
+        "angles": {"matching": 0.400936, "other": 0.220105},
+        "bytes": 606672,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 8, "n": 256, "polarity": 256, "top1": 8, "top2": 16, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 9, "correct": 0, "joint": 36, "n": 256, "polarity": 256, "top1": 36, "top2": 40, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 36, "both_phrases": 28, "correct": 0, "joint": 151, "n": 256, "polarity": 256, "top1": 151, "top2": 186, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 28, "both_phrases": 28, "correct": 0, "joint": 28, "n": 256, "polarity": 49, "top1": 140, "top2": 176, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 66, "top2": 86, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "ordered256": {
+        "bytes": 263168,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 4, "n": 256, "polarity": 227, "top1": 6, "top2": 19, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 2, "correct": 0, "joint": 15, "n": 256, "polarity": 232, "top1": 15, "top2": 29, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 11, "both_phrases": 9, "correct": 0, "joint": 83, "n": 256, "polarity": 238, "top1": 89, "top2": 115, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 0, "both_phrases": 1, "correct": 0, "joint": 13, "n": 256, "polarity": 71, "top1": 38, "top2": 64, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 2, "n": 128, "polarity": 19, "top1": 22, "top2": 25, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "pooled": {
+        "angles": {"matching": 0.112336, "other": 0.007534},
+        "bytes": 17408,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 3, "n": 256, "polarity": 249, "top1": 4, "top2": 9, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 0, "correct": 0, "joint": 1, "n": 256, "polarity": 251, "top1": 1, "top2": 11, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 17, "both_phrases": 0, "correct": 0, "joint": 79, "n": 256, "polarity": 250, "top1": 81, "top2": 119, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 4, "both_phrases": 0, "correct": 0, "joint": 15, "n": 256, "polarity": 41, "top1": 59, "top2": 81, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 8, "n": 128, "polarity": 45, "top1": 25, "top2": 30, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "ridge": {
+        "angles": {"matching": 0.113256, "other": 0.014379},
+        "bytes": 17408,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 3, "n": 256, "polarity": 251, "top1": 4, "top2": 9, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 0, "correct": 0, "joint": 5, "n": 256, "polarity": 251, "top1": 5, "top2": 8, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 19, "both_phrases": 3, "correct": 0, "joint": 78, "n": 256, "polarity": 251, "top1": 80, "top2": 123, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 6, "both_phrases": 0, "correct": 0, "joint": 15, "n": 256, "polarity": 40, "top1": 62, "top2": 80, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 6, "n": 128, "polarity": 45, "top1": 22, "top2": 27, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "shuffled": {
+        "angles": {"matching": 0.247458, "other": 0.045463},
+        "bytes": 623056,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 0, "n": 256, "polarity": 256, "top1": 0, "top2": 0, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 1, "correct": 0, "joint": 6, "n": 256, "polarity": 256, "top1": 6, "top2": 8, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 1, "both_phrases": 4, "correct": 0, "joint": 4, "n": 256, "polarity": 256, "top1": 4, "top2": 8, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 0, "both_phrases": 3, "correct": 0, "joint": 1, "n": 256, "polarity": 49, "top1": 3, "top2": 8, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 2, "top2": 2, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "stock64": {
+        "angles": {"matching": 0.658866, "other": 0.624281},
+        "bytes": 66560,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 4, "n": 256, "polarity": 229, "top1": 5, "top2": 9, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 0, "correct": 0, "joint": 6, "n": 256, "polarity": 236, "top1": 6, "top2": 10, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 15, "both_phrases": 0, "correct": 0, "joint": 66, "n": 256, "polarity": 234, "top1": 75, "top2": 111, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 5, "both_phrases": 0, "correct": 0, "joint": 15, "n": 256, "polarity": 67, "top1": 57, "top2": 73, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 7, "n": 128, "polarity": 60, "top1": 18, "top2": 27, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "temporal": {
+        "bytes": 961408,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 32, "correct": 46, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 14},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 144, "all_polarities": 56, "both_phrases": 104, "correct": 112, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 237, "all_polarities": 43, "both_phrases": 99, "correct": 19, "joint": 205, "n": 256, "polarity": 253, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 116, "both_orders": 64, "correct": 12, "joint": 106, "n": 128, "polarity": 128, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "tokens": {
+        "angles": {"matching": 0.206141, "other": 0.045366},
+        "bytes": 268240,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 4, "n": 256, "polarity": 254, "top1": 4, "top2": 6, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 7, "correct": 0, "joint": 31, "n": 256, "polarity": 252, "top1": 31, "top2": 41, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 38, "both_phrases": 23, "correct": 0, "joint": 160, "n": 256, "polarity": 256, "top1": 160, "top2": 186, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 29, "both_phrases": 23, "correct": 0, "joint": 9, "n": 256, "polarity": 19, "top1": 143, "top2": 166, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 64, "top2": 82, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "tree": {
+        "angles": {"matching": 0.247458, "other": 0.045463},
+        "bytes": 623056,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 7, "n": 256, "polarity": 256, "top1": 7, "top2": 16, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 9, "correct": 0, "joint": 36, "n": 256, "polarity": 256, "top1": 36, "top2": 40, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 37, "both_phrases": 28, "correct": 0, "joint": 151, "n": 256, "polarity": 256, "top1": 151, "top2": 186, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 28, "both_phrases": 28, "correct": 0, "joint": 28, "n": 256, "polarity": 49, "top1": 139, "top2": 175, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 68, "top2": 86, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "unordered": {
+        "bytes": 960416,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 32, "correct": 46, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 14},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 144, "all_polarities": 56, "both_phrases": 104, "correct": 112, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 224, "all_polarities": 43, "both_phrases": 99, "correct": 32, "joint": 206, "n": 256, "polarity": 254, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "both_orders": 0, "correct": 0, "joint": 52, "n": 128, "polarity": 63, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      }
+    },
+    {
+      "consensus": {
+        "bytes": 2367504,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 252, "correct": 0, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 232, "all_polarities": 32, "correct": 16, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 8},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 176, "all_polarities": 56, "both_phrases": 104, "correct": 80, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 240, "all_polarities": 43, "both_phrases": 99, "correct": 16, "joint": 205, "n": 256, "polarity": 253, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 116, "both_orders": 64, "correct": 12, "joint": 106, "n": 128, "polarity": 128, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "dual_temporal": {
+        "bytes": 961408,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 205, "correct": 47, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 208, "all_polarities": 32, "correct": 40, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 8},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 132, "all_polarities": 56, "both_phrases": 104, "correct": 124, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 237, "all_polarities": 43, "both_phrases": 99, "correct": 19, "joint": 205, "n": 256, "polarity": 253, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 118, "both_orders": 64, "correct": 10, "joint": 106, "n": 128, "polarity": 128, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "exact": {
+        "angles": {"matching": 0.247458, "other": 0.045463},
+        "bytes": 623056,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 7, "n": 256, "polarity": 256, "top1": 7, "top2": 16, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 9, "correct": 0, "joint": 36, "n": 256, "polarity": 256, "top1": 36, "top2": 40, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 37, "both_phrases": 28, "correct": 0, "joint": 151, "n": 256, "polarity": 256, "top1": 151, "top2": 186, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 28, "both_phrases": 28, "correct": 0, "joint": 28, "n": 256, "polarity": 49, "top1": 139, "top2": 175, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 68, "top2": 86, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_exact": {
+        "angles": {"matching": 0.450699, "other": 0.033696},
+        "bytes": 943552,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 32, "correct": 46, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 14},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 18, "wrong": 0},
+          "new": {"abstain": 144, "all_polarities": 56, "both_phrases": 104, "correct": 112, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 201, "all_polarities": 43, "both_phrases": 99, "correct": 8, "joint": 42, "n": 256, "polarity": 52, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 47},
+          "switch": {"abstain": 116, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 12}
+        }
+      },
+      "extra_lexical": {
+        "bytes": 2041136,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 119, "n": 256, "polarity": 256, "top1": 119, "top2": 144, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 33, "correct": 0, "joint": 138, "n": 256, "polarity": 256, "top1": 138, "top2": 170, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 56, "both_phrases": 111, "correct": 0, "joint": 225, "n": 256, "polarity": 256, "top1": 225, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 40, "both_phrases": 100, "correct": 0, "joint": 33, "n": 256, "polarity": 36, "top1": 200, "top2": 214, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 42, "n": 128, "polarity": 62, "top1": 88, "top2": 98, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_no_matrix": {
+        "angles": {"matching": 0.55609, "other": 0.196156},
+        "bytes": 927168,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 112, "n": 256, "polarity": 256, "top1": 112, "top2": 154, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 31, "correct": 48, "joint": 124, "n": 256, "polarity": 256, "top1": 124, "top2": 161, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 12},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 22, "wrong": 0},
+          "new": {"abstain": 134, "all_polarities": 57, "both_phrases": 100, "correct": 122, "joint": 228, "n": 256, "polarity": 256, "top1": 228, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 201, "all_polarities": 45, "both_phrases": 96, "correct": 10, "joint": 41, "n": 256, "polarity": 52, "top1": 211, "top2": 233, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 45},
+          "switch": {"abstain": 120, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 102, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 8}
+        }
+      },
+      "extra_ordered256": {
+        "bytes": 263168,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 59, "n": 256, "polarity": 243, "top1": 63, "top2": 89, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 1, "correct": 0, "joint": 23, "n": 256, "polarity": 232, "top1": 25, "top2": 42, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 26, "both_phrases": 18, "correct": 0, "joint": 136, "n": 256, "polarity": 228, "top1": 150, "top2": 176, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 2, "both_phrases": 4, "correct": 0, "joint": 22, "n": 256, "polarity": 75, "top1": 56, "top2": 83, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 19, "top2": 29, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_pooled": {
+        "angles": {"matching": 0.146687, "other": 0.04121},
+        "bytes": 17408,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 37, "n": 256, "polarity": 255, "top1": 37, "top2": 53, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 7, "correct": 0, "joint": 35, "n": 256, "polarity": 253, "top1": 35, "top2": 57, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 29, "both_phrases": 15, "correct": 0, "joint": 130, "n": 256, "polarity": 256, "top1": 130, "top2": 175, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 7, "both_phrases": 13, "correct": 0, "joint": 14, "n": 256, "polarity": 46, "top1": 84, "top2": 106, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 14, "n": 128, "polarity": 62, "top1": 31, "top2": 43, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_ridge": {
+        "angles": {"matching": 0.146329, "other": 0.04345},
+        "bytes": 17408,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 40, "n": 256, "polarity": 255, "top1": 40, "top2": 57, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 8, "correct": 0, "joint": 38, "n": 256, "polarity": 253, "top1": 38, "top2": 57, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 30, "both_phrases": 15, "correct": 0, "joint": 135, "n": 256, "polarity": 256, "top1": 135, "top2": 170, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 8, "both_phrases": 13, "correct": 0, "joint": 18, "n": 256, "polarity": 52, "top1": 85, "top2": 111, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 15, "n": 128, "polarity": 63, "top1": 31, "top2": 41, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_shuffled": {
+        "angles": {"matching": 0.450699, "other": 0.033696},
+        "bytes": 943552,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 4, "n": 256, "polarity": 256, "top1": 4, "top2": 8, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 0, "correct": 0, "joint": 0, "n": 256, "polarity": 256, "top1": 0, "top2": 5, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 0, "both_phrases": 0, "correct": 0, "joint": 0, "n": 256, "polarity": 256, "top1": 0, "top2": 4, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 0, "both_phrases": 0, "correct": 0, "joint": 0, "n": 256, "polarity": 52, "top1": 0, "top2": 4, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 0, "top2": 2, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_stock64": {
+        "bytes": 66560,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 35, "n": 256, "polarity": 254, "top1": 35, "top2": 50, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 7, "correct": 0, "joint": 39, "n": 256, "polarity": 250, "top1": 39, "top2": 57, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 29, "both_phrases": 19, "correct": 0, "joint": 126, "n": 256, "polarity": 252, "top1": 129, "top2": 168, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 9, "both_phrases": 16, "correct": 0, "joint": 16, "n": 256, "polarity": 76, "top1": 73, "top2": 96, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 10, "n": 128, "polarity": 64, "top1": 21, "top2": 35, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_tokens": {
+        "angles": {"matching": 0.39522, "other": 0.022179},
+        "bytes": 440896,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 242, "correct": 14, "joint": 109, "n": 256, "polarity": 254, "top1": 109, "top2": 152, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 244, "all_polarities": 27, "correct": 8, "joint": 114, "n": 256, "polarity": 252, "top1": 114, "top2": 141, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 3, "wrong": 0},
+          "new": {"abstain": 218, "all_polarities": 55, "both_phrases": 90, "correct": 38, "joint": 220, "n": 256, "polarity": 256, "top1": 220, "top2": 236, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 246, "all_polarities": 37, "both_phrases": 80, "correct": 0, "joint": 11, "n": 256, "polarity": 19, "top1": 194, "top2": 221, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 10},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 96, "top2": 106, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "extra_tree": {
+        "angles": {"matching": 0.450699, "other": 0.033696},
+        "bytes": 943552,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 32, "correct": 46, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 14},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 18, "wrong": 0},
+          "new": {"abstain": 144, "all_polarities": 56, "both_phrases": 104, "correct": 112, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 201, "all_polarities": 43, "both_phrases": 99, "correct": 8, "joint": 42, "n": 256, "polarity": 52, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 47},
+          "switch": {"abstain": 116, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 12}
+        }
+      },
+      "lexical": {
+        "bytes": 2041136,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 3, "n": 256, "polarity": 256, "top1": 3, "top2": 9, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 8, "correct": 0, "joint": 32, "n": 256, "polarity": 256, "top1": 32, "top2": 53, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 41, "both_phrases": 24, "correct": 0, "joint": 164, "n": 256, "polarity": 256, "top1": 164, "top2": 190, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 24, "both_phrases": 20, "correct": 0, "joint": 25, "n": 256, "polarity": 56, "top1": 136, "top2": 161, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 5, "n": 128, "polarity": 11, "top1": 56, "top2": 65, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "no_matrix": {
+        "angles": {"matching": 0.400936, "other": 0.220105},
+        "bytes": 606672,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 8, "n": 256, "polarity": 256, "top1": 8, "top2": 16, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 9, "correct": 0, "joint": 36, "n": 256, "polarity": 256, "top1": 36, "top2": 40, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 36, "both_phrases": 28, "correct": 0, "joint": 151, "n": 256, "polarity": 256, "top1": 151, "top2": 186, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 28, "both_phrases": 28, "correct": 0, "joint": 28, "n": 256, "polarity": 49, "top1": 140, "top2": 176, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 66, "top2": 86, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "ordered256": {
+        "bytes": 263168,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 9, "n": 256, "polarity": 229, "top1": 11, "top2": 14, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 0, "correct": 0, "joint": 7, "n": 256, "polarity": 226, "top1": 7, "top2": 16, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 13, "both_phrases": 6, "correct": 0, "joint": 89, "n": 256, "polarity": 233, "top1": 99, "top2": 129, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 3, "both_phrases": 5, "correct": 0, "joint": 22, "n": 256, "polarity": 86, "top1": 47, "top2": 67, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 1, "n": 128, "polarity": 15, "top1": 22, "top2": 31, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "pooled": {
+        "angles": {"matching": 0.132206, "other": 0.045195},
+        "bytes": 17408,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 4, "n": 256, "polarity": 255, "top1": 4, "top2": 4, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 1, "correct": 0, "joint": 6, "n": 256, "polarity": 250, "top1": 6, "top2": 14, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 28, "both_phrases": 6, "correct": 0, "joint": 117, "n": 256, "polarity": 254, "top1": 119, "top2": 141, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 9, "both_phrases": 2, "correct": 0, "joint": 10, "n": 256, "polarity": 43, "top1": 78, "top2": 97, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 5, "n": 128, "polarity": 47, "top1": 18, "top2": 28, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "ridge": {
+        "angles": {"matching": 0.133042, "other": 0.044856},
+        "bytes": 17408,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 4, "n": 256, "polarity": 255, "top1": 4, "top2": 9, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 0, "correct": 0, "joint": 5, "n": 256, "polarity": 250, "top1": 5, "top2": 13, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 29, "both_phrases": 5, "correct": 0, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 150, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 11, "both_phrases": 1, "correct": 0, "joint": 10, "n": 256, "polarity": 48, "top1": 78, "top2": 95, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 10, "n": 128, "polarity": 52, "top1": 22, "top2": 31, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "shuffled": {
+        "angles": {"matching": 0.247458, "other": 0.045463},
+        "bytes": 623056,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 5, "n": 256, "polarity": 256, "top1": 5, "top2": 16, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 1, "correct": 0, "joint": 4, "n": 256, "polarity": 256, "top1": 4, "top2": 8, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 1, "both_phrases": 0, "correct": 0, "joint": 4, "n": 256, "polarity": 256, "top1": 4, "top2": 12, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 1, "both_phrases": 0, "correct": 0, "joint": 1, "n": 256, "polarity": 49, "top1": 5, "top2": 9, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 4, "top2": 6, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "stock64": {
+        "angles": {"matching": 0.619205, "other": 0.585234},
+        "bytes": 66560,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 4, "n": 256, "polarity": 236, "top1": 4, "top2": 7, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 1, "correct": 0, "joint": 7, "n": 256, "polarity": 231, "top1": 7, "top2": 13, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 25, "both_phrases": 7, "correct": 0, "joint": 101, "n": 256, "polarity": 235, "top1": 112, "top2": 140, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 8, "both_phrases": 2, "correct": 0, "joint": 17, "n": 256, "polarity": 64, "top1": 65, "top2": 83, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 7, "n": 128, "polarity": 64, "top1": 15, "top2": 26, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "temporal": {
+        "bytes": 961408,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 32, "correct": 46, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 14},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 144, "all_polarities": 56, "both_phrases": 104, "correct": 112, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 237, "all_polarities": 43, "both_phrases": 99, "correct": 19, "joint": 205, "n": 256, "polarity": 253, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 116, "both_orders": 64, "correct": 12, "joint": 106, "n": 128, "polarity": 128, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "tokens": {
+        "angles": {"matching": 0.206141, "other": 0.045366},
+        "bytes": 268240,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 4, "n": 256, "polarity": 254, "top1": 4, "top2": 6, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 7, "correct": 0, "joint": 31, "n": 256, "polarity": 252, "top1": 31, "top2": 41, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 38, "both_phrases": 23, "correct": 0, "joint": 160, "n": 256, "polarity": 256, "top1": 160, "top2": 186, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 29, "both_phrases": 23, "correct": 0, "joint": 9, "n": 256, "polarity": 19, "top1": 143, "top2": 166, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 64, "top2": 82, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "tree": {
+        "angles": {"matching": 0.247458, "other": 0.045463},
+        "bytes": 623056,
+        "calibrated": false,
+        "scores": {
+          "cal": {"abstain": 256, "correct": 0, "joint": 7, "n": 256, "polarity": 256, "top1": 7, "top2": 16, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "held": {"abstain": 256, "all_polarities": 9, "correct": 0, "joint": 36, "n": 256, "polarity": 256, "top1": 36, "top2": 40, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 0},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 256, "all_polarities": 37, "both_phrases": 28, "correct": 0, "joint": 151, "n": 256, "polarity": 256, "top1": 151, "top2": 186, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 256, "all_polarities": 28, "both_phrases": 28, "correct": 0, "joint": 28, "n": 256, "polarity": 49, "top1": 139, "top2": 175, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "correct": 0, "joint": 0, "n": 128, "polarity": 0, "top1": 68, "top2": 86, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      },
+      "unordered": {
+        "bytes": 960416,
+        "calibrated": true,
+        "scores": {
+          "cal": {"abstain": 201, "correct": 51, "joint": 113, "n": 256, "polarity": 256, "top1": 113, "top2": 149, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 4},
+          "held": {"abstain": 196, "all_polarities": 32, "correct": 46, "joint": 128, "n": 256, "polarity": 256, "top1": 128, "top2": 160, "unsurveyed": 16, "unsurveyed_open": 0, "wrong": 14},
+          "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 64, "unsurveyed_open": 0, "wrong": 0},
+          "new": {"abstain": 144, "all_polarities": 56, "both_phrases": 104, "correct": 112, "joint": 227, "n": 256, "polarity": 256, "top1": 227, "top2": 240, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "rewrite": {"abstain": 224, "all_polarities": 43, "both_phrases": 99, "correct": 32, "joint": 206, "n": 256, "polarity": 254, "top1": 208, "top2": 229, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+          "switch": {"abstain": 128, "both_orders": 0, "correct": 0, "joint": 52, "n": 128, "polarity": 63, "top1": 106, "top2": 108, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+        }
+      }
+    }
+  ],
+  "seeds": [
+    8311,
+    8317
+  ],
+  "source": "03a4aa7f2919eed10a64e9b76cdfe6b1599df980",
+  "torch": "2.14.1+cpu",
+  "totals": {
+    "consensus": {
+      "cal": {"abstain": 504, "correct": 0, "joint": 226, "n": 512, "polarity": 512, "top1": 226, "top2": 298, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 8},
+      "held": {"abstain": 464, "all_polarities": 64, "correct": 32, "joint": 256, "n": 512, "polarity": 512, "top1": 256, "top2": 320, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 16},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 352, "all_polarities": 112, "both_phrases": 208, "correct": 160, "joint": 454, "n": 512, "polarity": 512, "top1": 454, "top2": 480, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 480, "all_polarities": 86, "both_phrases": 198, "correct": 32, "joint": 410, "n": 512, "polarity": 506, "top1": 416, "top2": 458, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 232, "both_orders": 128, "correct": 24, "joint": 212, "n": 256, "polarity": 256, "top1": 212, "top2": 216, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "dual_temporal": {
+      "cal": {"abstain": 410, "correct": 94, "joint": 226, "n": 512, "polarity": 512, "top1": 226, "top2": 298, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 8},
+      "held": {"abstain": 416, "all_polarities": 64, "correct": 80, "joint": 256, "n": 512, "polarity": 512, "top1": 256, "top2": 320, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 16},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 264, "all_polarities": 112, "both_phrases": 208, "correct": 248, "joint": 454, "n": 512, "polarity": 512, "top1": 454, "top2": 480, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 474, "all_polarities": 86, "both_phrases": 198, "correct": 38, "joint": 410, "n": 512, "polarity": 506, "top1": 416, "top2": 458, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 236, "both_orders": 128, "correct": 20, "joint": 212, "n": 256, "polarity": 256, "top1": 212, "top2": 216, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "exact": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 14, "n": 512, "polarity": 512, "top1": 14, "top2": 32, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 18, "correct": 0, "joint": 72, "n": 512, "polarity": 512, "top1": 72, "top2": 80, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 74, "both_phrases": 56, "correct": 0, "joint": 302, "n": 512, "polarity": 512, "top1": 302, "top2": 372, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 56, "both_phrases": 56, "correct": 0, "joint": 56, "n": 512, "polarity": 98, "top1": 278, "top2": 350, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 136, "top2": 172, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "extra_exact": {
+      "cal": {"abstain": 402, "correct": 102, "joint": 226, "n": 512, "polarity": 512, "top1": 226, "top2": 298, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 8},
+      "held": {"abstain": 392, "all_polarities": 64, "correct": 92, "joint": 256, "n": 512, "polarity": 512, "top1": 256, "top2": 320, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 28},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 36, "wrong": 0},
+      "new": {"abstain": 288, "all_polarities": 112, "both_phrases": 208, "correct": 224, "joint": 454, "n": 512, "polarity": 512, "top1": 454, "top2": 480, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 402, "all_polarities": 86, "both_phrases": 198, "correct": 16, "joint": 84, "n": 512, "polarity": 104, "top1": 416, "top2": 458, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 94},
+      "switch": {"abstain": 232, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 212, "top2": 216, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 24}
+    },
+    "extra_lexical": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 238, "n": 512, "polarity": 512, "top1": 238, "top2": 288, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 66, "correct": 0, "joint": 276, "n": 512, "polarity": 512, "top1": 276, "top2": 340, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 112, "both_phrases": 222, "correct": 0, "joint": 450, "n": 512, "polarity": 512, "top1": 450, "top2": 480, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 80, "both_phrases": 200, "correct": 0, "joint": 66, "n": 512, "polarity": 72, "top1": 400, "top2": 428, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 84, "n": 256, "polarity": 124, "top1": 176, "top2": 196, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "extra_no_matrix": {
+      "cal": {"abstain": 402, "correct": 102, "joint": 224, "n": 512, "polarity": 512, "top1": 224, "top2": 308, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 8},
+      "held": {"abstain": 392, "all_polarities": 62, "correct": 96, "joint": 248, "n": 512, "polarity": 512, "top1": 248, "top2": 322, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 24},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 44, "wrong": 0},
+      "new": {"abstain": 268, "all_polarities": 114, "both_phrases": 200, "correct": 244, "joint": 456, "n": 512, "polarity": 512, "top1": 456, "top2": 480, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 402, "all_polarities": 90, "both_phrases": 192, "correct": 20, "joint": 82, "n": 512, "polarity": 104, "top1": 422, "top2": 466, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 90},
+      "switch": {"abstain": 240, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 204, "top2": 216, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 16}
+    },
+    "extra_ordered256": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 110, "n": 512, "polarity": 476, "top1": 122, "top2": 174, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 5, "correct": 0, "joint": 58, "n": 512, "polarity": 471, "top1": 61, "top2": 100, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 46, "both_phrases": 30, "correct": 0, "joint": 256, "n": 512, "polarity": 460, "top1": 284, "top2": 336, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 3, "both_phrases": 8, "correct": 0, "joint": 37, "n": 512, "polarity": 137, "top1": 93, "top2": 143, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 0, "n": 256, "polarity": 7, "top1": 37, "top2": 55, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "extra_pooled": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 86, "n": 512, "polarity": 508, "top1": 87, "top2": 116, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 13, "correct": 0, "joint": 63, "n": 512, "polarity": 506, "top1": 64, "top2": 95, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 57, "both_phrases": 23, "correct": 0, "joint": 248, "n": 512, "polarity": 511, "top1": 249, "top2": 328, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 12, "both_phrases": 18, "correct": 0, "joint": 24, "n": 512, "polarity": 81, "top1": 151, "top2": 207, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 15, "n": 256, "polarity": 98, "top1": 36, "top2": 66, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "extra_ridge": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 91, "n": 512, "polarity": 509, "top1": 92, "top2": 123, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 14, "correct": 0, "joint": 64, "n": 512, "polarity": 506, "top1": 65, "top2": 98, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 56, "both_phrases": 23, "correct": 0, "joint": 252, "n": 512, "polarity": 511, "top1": 253, "top2": 326, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 13, "both_phrases": 16, "correct": 0, "joint": 30, "n": 512, "polarity": 90, "top1": 156, "top2": 214, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 17, "n": 256, "polarity": 101, "top1": 38, "top2": 62, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "extra_shuffled": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 8, "n": 512, "polarity": 512, "top1": 8, "top2": 16, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 2, "correct": 0, "joint": 8, "n": 512, "polarity": 512, "top1": 8, "top2": 17, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 1, "both_phrases": 0, "correct": 0, "joint": 4, "n": 512, "polarity": 512, "top1": 4, "top2": 12, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 0, "both_phrases": 1, "correct": 0, "joint": 1, "n": 512, "polarity": 104, "top1": 3, "top2": 12, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 0, "top2": 6, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "extra_stock64": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 73, "n": 512, "polarity": 504, "top1": 76, "top2": 111, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 10, "correct": 0, "joint": 61, "n": 512, "polarity": 499, "top1": 62, "top2": 99, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 53, "both_phrases": 24, "correct": 0, "joint": 237, "n": 512, "polarity": 503, "top1": 243, "top2": 315, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 16, "both_phrases": 22, "correct": 0, "joint": 32, "n": 512, "polarity": 130, "top1": 142, "top2": 182, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 13, "n": 256, "polarity": 123, "top1": 32, "top2": 58, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "extra_tokens": {
+      "cal": {"abstain": 484, "correct": 28, "joint": 218, "n": 512, "polarity": 508, "top1": 218, "top2": 304, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 488, "all_polarities": 54, "correct": 16, "joint": 228, "n": 512, "polarity": 504, "top1": 228, "top2": 282, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 8},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 6, "wrong": 0},
+      "new": {"abstain": 436, "all_polarities": 110, "both_phrases": 180, "correct": 76, "joint": 440, "n": 512, "polarity": 512, "top1": 440, "top2": 472, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 492, "all_polarities": 74, "both_phrases": 160, "correct": 0, "joint": 22, "n": 512, "polarity": 38, "top1": 388, "top2": 442, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 20},
+      "switch": {"abstain": 256, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 192, "top2": 212, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "extra_tree": {
+      "cal": {"abstain": 402, "correct": 102, "joint": 226, "n": 512, "polarity": 512, "top1": 226, "top2": 298, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 8},
+      "held": {"abstain": 392, "all_polarities": 64, "correct": 92, "joint": 256, "n": 512, "polarity": 512, "top1": 256, "top2": 320, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 28},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 36, "wrong": 0},
+      "new": {"abstain": 288, "all_polarities": 112, "both_phrases": 208, "correct": 224, "joint": 454, "n": 512, "polarity": 512, "top1": 454, "top2": 480, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 402, "all_polarities": 86, "both_phrases": 198, "correct": 16, "joint": 84, "n": 512, "polarity": 104, "top1": 416, "top2": 458, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 94},
+      "switch": {"abstain": 232, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 212, "top2": 216, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 24}
+    },
+    "lexical": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 6, "n": 512, "polarity": 512, "top1": 6, "top2": 18, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 16, "correct": 0, "joint": 64, "n": 512, "polarity": 512, "top1": 64, "top2": 106, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 82, "both_phrases": 48, "correct": 0, "joint": 328, "n": 512, "polarity": 512, "top1": 328, "top2": 380, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 48, "both_phrases": 40, "correct": 0, "joint": 50, "n": 512, "polarity": 112, "top1": 272, "top2": 322, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 10, "n": 256, "polarity": 22, "top1": 112, "top2": 130, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "no_matrix": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 16, "n": 512, "polarity": 512, "top1": 16, "top2": 32, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 18, "correct": 0, "joint": 72, "n": 512, "polarity": 512, "top1": 72, "top2": 80, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 72, "both_phrases": 56, "correct": 0, "joint": 302, "n": 512, "polarity": 512, "top1": 302, "top2": 372, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 56, "both_phrases": 56, "correct": 0, "joint": 56, "n": 512, "polarity": 98, "top1": 280, "top2": 352, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 132, "top2": 172, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "ordered256": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 13, "n": 512, "polarity": 456, "top1": 17, "top2": 33, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 2, "correct": 0, "joint": 22, "n": 512, "polarity": 458, "top1": 22, "top2": 45, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 24, "both_phrases": 15, "correct": 0, "joint": 172, "n": 512, "polarity": 471, "top1": 188, "top2": 244, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 3, "both_phrases": 6, "correct": 0, "joint": 35, "n": 512, "polarity": 157, "top1": 85, "top2": 131, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 3, "n": 256, "polarity": 34, "top1": 44, "top2": 56, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "pooled": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 7, "n": 512, "polarity": 504, "top1": 8, "top2": 13, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 1, "correct": 0, "joint": 7, "n": 512, "polarity": 501, "top1": 7, "top2": 25, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 45, "both_phrases": 6, "correct": 0, "joint": 196, "n": 512, "polarity": 504, "top1": 200, "top2": 260, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 13, "both_phrases": 2, "correct": 0, "joint": 25, "n": 512, "polarity": 84, "top1": 137, "top2": 178, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 13, "n": 256, "polarity": 92, "top1": 43, "top2": 58, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "ridge": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 7, "n": 512, "polarity": 506, "top1": 8, "top2": 18, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 0, "correct": 0, "joint": 10, "n": 512, "polarity": 501, "top1": 10, "top2": 21, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 48, "both_phrases": 8, "correct": 0, "joint": 206, "n": 512, "polarity": 507, "top1": 208, "top2": 273, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 17, "both_phrases": 1, "correct": 0, "joint": 25, "n": 512, "polarity": 88, "top1": 140, "top2": 175, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 16, "n": 256, "polarity": 97, "top1": 44, "top2": 58, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "shuffled": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 5, "n": 512, "polarity": 512, "top1": 5, "top2": 16, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 2, "correct": 0, "joint": 10, "n": 512, "polarity": 512, "top1": 10, "top2": 16, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 2, "both_phrases": 4, "correct": 0, "joint": 8, "n": 512, "polarity": 512, "top1": 8, "top2": 20, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 1, "both_phrases": 3, "correct": 0, "joint": 2, "n": 512, "polarity": 98, "top1": 8, "top2": 17, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 6, "top2": 8, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "stock64": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 8, "n": 512, "polarity": 465, "top1": 9, "top2": 16, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 1, "correct": 0, "joint": 13, "n": 512, "polarity": 467, "top1": 13, "top2": 23, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 40, "both_phrases": 7, "correct": 0, "joint": 167, "n": 512, "polarity": 469, "top1": 187, "top2": 251, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 13, "both_phrases": 2, "correct": 0, "joint": 32, "n": 512, "polarity": 131, "top1": 122, "top2": 156, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 14, "n": 256, "polarity": 124, "top1": 33, "top2": 53, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "temporal": {
+      "cal": {"abstain": 402, "correct": 102, "joint": 226, "n": 512, "polarity": 512, "top1": 226, "top2": 298, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 8},
+      "held": {"abstain": 392, "all_polarities": 64, "correct": 92, "joint": 256, "n": 512, "polarity": 512, "top1": 256, "top2": 320, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 28},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 288, "all_polarities": 112, "both_phrases": 208, "correct": 224, "joint": 454, "n": 512, "polarity": 512, "top1": 454, "top2": 480, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 474, "all_polarities": 86, "both_phrases": 198, "correct": 38, "joint": 410, "n": 512, "polarity": 506, "top1": 416, "top2": 458, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 232, "both_orders": 128, "correct": 24, "joint": 212, "n": 256, "polarity": 256, "top1": 212, "top2": 216, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "tokens": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 8, "n": 512, "polarity": 508, "top1": 8, "top2": 12, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 14, "correct": 0, "joint": 62, "n": 512, "polarity": 504, "top1": 62, "top2": 82, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 76, "both_phrases": 46, "correct": 0, "joint": 320, "n": 512, "polarity": 512, "top1": 320, "top2": 372, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 58, "both_phrases": 46, "correct": 0, "joint": 18, "n": 512, "polarity": 38, "top1": 286, "top2": 332, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 128, "top2": 164, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "tree": {
+      "cal": {"abstain": 512, "correct": 0, "joint": 14, "n": 512, "polarity": 512, "top1": 14, "top2": 32, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "held": {"abstain": 512, "all_polarities": 18, "correct": 0, "joint": 72, "n": 512, "polarity": 512, "top1": 72, "top2": 80, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 0},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 512, "all_polarities": 74, "both_phrases": 56, "correct": 0, "joint": 302, "n": 512, "polarity": 512, "top1": 302, "top2": 372, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 512, "all_polarities": 56, "both_phrases": 56, "correct": 0, "joint": 56, "n": 512, "polarity": 98, "top1": 278, "top2": 350, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "correct": 0, "joint": 0, "n": 256, "polarity": 0, "top1": 136, "top2": 172, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    },
+    "unordered": {
+      "cal": {"abstain": 402, "correct": 102, "joint": 226, "n": 512, "polarity": 512, "top1": 226, "top2": 298, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 8},
+      "held": {"abstain": 392, "all_polarities": 64, "correct": 92, "joint": 256, "n": 512, "polarity": 512, "top1": 256, "top2": 320, "unsurveyed": 32, "unsurveyed_open": 0, "wrong": 28},
+      "mention": {"abstain": 0, "correct": 0, "joint": 0, "n": 0, "polarity": 0, "top1": 0, "top2": 0, "unsurveyed": 128, "unsurveyed_open": 0, "wrong": 0},
+      "new": {"abstain": 288, "all_polarities": 112, "both_phrases": 208, "correct": 224, "joint": 454, "n": 512, "polarity": 512, "top1": 454, "top2": 480, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "rewrite": {"abstain": 448, "all_polarities": 86, "both_phrases": 198, "correct": 64, "joint": 412, "n": 512, "polarity": 508, "top1": 416, "top2": 458, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0},
+      "switch": {"abstain": 256, "both_orders": 0, "correct": 0, "joint": 104, "n": 256, "polarity": 126, "top1": 212, "top2": 216, "unsurveyed": 0, "unsurveyed_open": 0, "wrong": 0}
+    }
+  }
+}

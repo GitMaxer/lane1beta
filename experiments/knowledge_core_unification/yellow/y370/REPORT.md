@@ -1,0 +1,8 @@
+# Y370 — versioned source-qualified compact factor checkpoints: 6/6
+Six real physical archive owners Y333 address23101/03/07 and Y345 static23601/03/07, 288 chronological actual source admissions, 2,506,752 bitwise represented intermediate/counterfactual FP64 coords versus fresh factor replay,288 held current-source reads. Direct dense monotone reference numerical max2.84e-14, max read difference6.42e-15, not bitwise vs direct dense. 66 state-neutral stale/withdraw/revision/duplicate refusals; HKB teacher source verified, no caller labels. Distinct versioned factor root; all existing default paths unchanged.
+| protected actual history | stride | dense checkpoint payload | compact factor checkpoint payload | saving |
+|---|---:|---:|---:|---:|
+|32 observed rows (16 identities)|8|327,680 B|20,480 B|−93.75%|
+|64 observed rows (32 identities)|8|589,824 B|73,728 B|−87.5%|
+
+No duplicate basis, Rinv or source rows in checkpoint payload. On late same-value revision, reconstruct exact geometry prefix24 or56 from retained immutable rows, verify basis and inverse hashes, restore C and replay just6 full factor updates. Earlier withdrawal replays 28 or60 from zero; unrelated source revision zero replay. All corrected operator bytes match fresh factor counterfactual, old plan and receipt refusals. Explicit dense checkpoint fallback when rank deficient, tested in local unit; corrupted checkpoint and wrong proof rejected. Numeric checkpoint payload accounting only, not whole-process memory/time. 2 unit tests pass; no new native ticks. [23101](audit23101.json), [23103](audit23103.json), [23107](audit23107.json), [23601](audit23601.json), [23603](audit23603.json), [23607](audit23607.json).

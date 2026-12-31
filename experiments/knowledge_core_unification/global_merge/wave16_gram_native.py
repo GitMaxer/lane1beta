@@ -12,7 +12,8 @@ from ziwago.organism.trainer_handoff import data_sha256
 from .native_memory_response import code,unit,interact
 from ..blue_distributed_tangent.gram_sham import compile_sham
 
-CUES=("Describe the measurement.","What does the signal indicate?","Read the current condition.","What is the recorded state?")
+from .native_panel import CUES,WAVE16_SEEDS,WAVE16_CUES,panel_identity
+
 def native(core,seed,torch,*,cues=CUES,replicate=False):
     def digest():return data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))
     core.learning_enabled=False;core.life.learning_enabled=False;core.spiking_language_loop.learning_enabled=False
@@ -32,7 +33,11 @@ def native(core,seed,torch,*,cues=CUES,replicate=False):
     np.testing.assert_allclose(values(q1[1]),values(q15[1]),atol=1e-8,rtol=0)
     np.testing.assert_allclose(values(q1[1]),values(factual(b,_probe(key)).paired),atol=1e-8,rtol=0)
     z=[code(q0[1]),code(q1[1])];assert np.linalg.norm(z[0]-z[1])>.1
-    queries=[core.compute_stimulus_vec64(core.encode_text(t)).detach().float().cpu().contiguous().numpy().reshape(64).astype(np.float64) for t in cues]
+    cue_ids=[tuple(core.encode_text(t)) for t in cues]
+    if len(set(cue_ids))!=len(cues) or not all(cue_ids):raise ValueError("cue BPE collision or empty input")
+    if replicate and set(cue_ids)&{tuple(core.encode_text(t)) for t in WAVE16_CUES+CUES}:
+        raise ValueError("replication cue BPE overlaps historical panel")
+    queries=[core.compute_stimulus_vec64(list(ids)).detach().float().cpu().contiguous().numpy().reshape(64).astype(np.float64) for ids in cue_ids]
     sham=compile_sham(np.array(queries),seed+73411)
     if sham is None:raise RuntimeError("cue subspace leaves no qualified sham")
     rotation,rank,dim=sham
@@ -92,7 +97,7 @@ def native(core,seed,torch,*,cues=CUES,replicate=False):
             distances=np.linalg.norm((a[:,0]-a[:,1]).reshape(len(cues),-1),axis=1)
             metrics[k]=dict(differing_pairs=int(np.count_nonzero(distances>1e-8)),
                 l2_delta=distances.tolist(),max_abs_delta=float(np.max(abs(a[:,0]-a[:,1]))),
-                held_correct=sum(v==j for row in preds for j,v in enumerate(row)),
+                held_predictions=preds,held_correct=sum(v==j for row in preds for j,v in enumerate(row)),
                 held_refused=sum(v is None for row in preds for v in row),
                 held_wrong=sum(v is not None and v!=j for row in preds for j,v in enumerate(row)),
                 sha256=sha256(a.astype("<f4").tobytes()).hexdigest())
@@ -106,16 +111,19 @@ def native(core,seed,torch,*,cues=CUES,replicate=False):
     restore()
     return dict(memory_before=m0.generation,memory_after=m1.generation,memory_revoked=revoked.generation,
                 field_angle=float(z[0]@z[1]),sham_rank=rank,sham_complement=dim,gram_delta=gram_delta,native_gram_delta=native_gram_delta,matched_initial=pin,rollback_exact=True,physical_ticks=ticktotal,
-                refusal_exact_stock=True,width_parity_256_512=True,clock_after_restore=start,rows=rows,no_training=True)
+                refusal_exact_stock=True,width_parity_256_512=True,clock_after_restore=start,rows=rows,cue_bpe_ids=cue_ids,no_training=True)
 def main():
     import torch
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
-    p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--replication",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--assets",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--replication",action="store_true",help="require explicit fresh owner seeds and cue templates")
+    p.add_argument("--seeds",type=int,nargs="+",default=WAVE16_SEEDS)
+    p.add_argument("--cues",nargs=4,default=WAVE16_CUES)
+    a=p.parse_args();panel=panel_identity(a.seeds,a.cues,a.replication)
     torch.set_num_threads(1);out={}
     for f,h in ASSETS.items():
         if sha256((a.assets/"data/gpt2"/f).read_bytes()).hexdigest()!=h:raise RuntimeError("BPE mismatch")
-    seeds=(10103,10111,10133)
-    cues=("What is the verified reading?","Tell me the recorded condition.","Describe the current observation.","Which state does the evidence show?")
+    seeds=tuple(a.seeds)
+    cues=tuple(a.cues)
     for seed in seeds:
         random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
         core=Flat(a.assets,workers=1,cpu_threads=1,seed=seed,cortical_shape=(2,128),speech_representation="coincidence",collect_telemetry=False)
@@ -123,5 +131,5 @@ def main():
             r=native(core,seed,torch,cues=cues,replicate=a.replication);out[str(seed)]=r
             print(seed,{m:{k:(v["differing_pairs"],v["held_correct"],v["held_wrong"],v["held_refused"]) for k,v in rows.items()} for m,rows in r["rows"].items()},flush=True)
         finally:core.close()
-    a.out.write_text(json.dumps(dict(scope="wave16_native_memory_readout_full_gram_isometric_sham",assets=ASSETS,seeds=out,replication=a.replication,cues=cues),indent=2,sort_keys=True)+"\n")
+    a.out.write_text(json.dumps(dict(scope="wave16_native_memory_readout_full_gram_isometric_sham",assets=ASSETS,seeds=out,replication=a.replication,cues=cues,panel=panel),indent=2,sort_keys=True)+"\n")
 if __name__=="__main__":main()

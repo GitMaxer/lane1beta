@@ -12,3 +12,16 @@ def test_same_content_deterministic_order_and_equivalence():
  assert all(am.resolve(r.key,expected=am.sha)==bm.resolve(r.key,expected=bm.sha)for r in x)
  assert am.resolve(x[0].key,expected=a.sha)==('stale',None)
  with pytest.raises(ValueError):am.revise((x[0],),expected=a.sha)
+
+def test_public_reconstruction_cannot_issue_alias_under_retained_pin():
+ # Public dataclass reconstruction is not an acquisition event. Before this
+ # guard, a caller could replace a root bucket's canonical output while keeping
+ # the same previously published generation and node hashes.
+ a=Memory.initial();x=Evidence('scope','role','fog','group',0,'observed','old',digest(['source']))
+ m=a.revise((x,),expected=a.sha)
+ forged=replace(m,root=replace(m.root,bucket=replace(m.root.bucket,canonical='new')))
+ assert forged.resolve(x.key,expected=m.sha)==('stale',None)
+ with pytest.raises(ValueError):forged.revise((x,),expected=m.sha)
+ # Same expected pin never authorizes freshly rehashed externally supplied nodes.
+ assert replace(m,sha=m.sha).resolve(x.key,expected=m.sha)==('stale',None)
+ assert m.resolve(x.key,expected=m.sha)==('observed','old')

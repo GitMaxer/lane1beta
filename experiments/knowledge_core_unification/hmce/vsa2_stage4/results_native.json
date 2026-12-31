@@ -1,0 +1,1464 @@
+[
+  {
+    "seed": 8311,
+    "device": "cpu",
+    "torch": "2.5.1+cpu",
+    "runtime": [
+      "bfe9bdeeaf6550ec7f442672585f58b27d791568a4a3f0ba17ae3dcceeb84673",
+      238
+    ],
+    "bpe": {
+      "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+      "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+    },
+    "encoded_observations": 2200,
+    "token_observations": 39278,
+    "temporal_codec_events": 140800,
+    "clocks_before": {
+      "chemistry": 0,
+      "cortex": 0
+    },
+    "clocks_after": {
+      "chemistry": 0,
+      "cortex": 0
+    },
+    "fit_axes": 64,
+    "fit_rows": 768,
+    "cal_rows": 528,
+    "new_novel_rows": 256,
+    "active_runtime_hooks": false,
+    "physical_training": false,
+    "arms": {
+      "stock64": {
+        "model_pin": "787e266fb50416ac567dcae32aa21f7ee6dff34148c1badfe0eb3e1f6830eb91",
+        "threshold": [
+          0.8408455773237693,
+          0.12621924754657082
+        ],
+        "weight_bytes": 86320,
+        "sections": {
+          "cal_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 11,
+            "correct": 0,
+            "wrong": 11,
+            "raw_correct": 4,
+            "precision": 0.0,
+            "covered_axes": 0
+          },
+          "cal_comp": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 142,
+            "correct": 142,
+            "wrong": 0,
+            "raw_correct": 228,
+            "precision": 1.0,
+            "covered_axes": 54
+          },
+          "cal_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 1,
+            "correct": 0,
+            "wrong": 1,
+            "raw_correct": 0,
+            "precision": 0.0,
+            "covered_axes": 0
+          },
+          "held_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 38,
+            "correct": 31,
+            "wrong": 7,
+            "raw_correct": 95,
+            "precision": 0.8157894736842105,
+            "covered_axes": 10
+          },
+          "held_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          }
+        },
+        "roles": {
+          "n": 16,
+          "complete": 0,
+          "exact": 0
+        },
+        "scenes": {
+          "n": 128,
+          "complete": 1,
+          "exact": 1,
+          "total_cells": 576,
+          "accepted_cells": 140,
+          "correct_cells": 133,
+          "wrong_cells": 7,
+          "masses_preserved": 128
+        }
+      },
+      "ordered256": {
+        "model_pin": "bc7a59933aa573bb75eac0e1eba1d47288729c2ff3fe827cd1803f3aa60869e4",
+        "threshold": [
+          1.0822044813320024,
+          0.21103596047690648
+        ],
+        "weight_bytes": 341296,
+        "sections": {
+          "cal_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 1,
+            "correct": 0,
+            "wrong": 1,
+            "raw_correct": 11,
+            "precision": 0.0,
+            "covered_axes": 0
+          },
+          "cal_comp": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 146,
+            "correct": 133,
+            "wrong": 13,
+            "raw_correct": 186,
+            "precision": 0.910958904109589,
+            "covered_axes": 55
+          },
+          "cal_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          },
+          "held_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 27,
+            "correct": 27,
+            "wrong": 0,
+            "raw_correct": 98,
+            "precision": 1.0,
+            "covered_axes": 10
+          },
+          "held_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          }
+        },
+        "roles": {
+          "n": 16,
+          "complete": 0,
+          "exact": 0
+        },
+        "scenes": {
+          "n": 128,
+          "complete": 1,
+          "exact": 1,
+          "total_cells": 576,
+          "accepted_cells": 129,
+          "correct_cells": 77,
+          "wrong_cells": 52,
+          "masses_preserved": 128
+        }
+      },
+      "lexical1536": {
+        "model_pin": "bc51ff708f64613b8a284d653fe7828f83af78e5be33f79de0925e69bc3966f0",
+        "threshold": [
+          1.1460150817697634,
+          0.11239022753172499
+        ],
+        "weight_bytes": 2041136,
+        "sections": {
+          "cal_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 42,
+            "correct": 14,
+            "wrong": 28,
+            "raw_correct": 35,
+            "precision": 0.3333333333333333,
+            "covered_axes": 4
+          },
+          "cal_comp": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 256,
+            "correct": 256,
+            "wrong": 0,
+            "raw_correct": 256,
+            "precision": 1.0,
+            "covered_axes": 64
+          },
+          "cal_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          },
+          "held_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 163,
+            "correct": 155,
+            "wrong": 8,
+            "raw_correct": 213,
+            "precision": 0.950920245398773,
+            "covered_axes": 40
+          },
+          "held_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          }
+        },
+        "roles": {
+          "n": 16,
+          "complete": 16,
+          "exact": 16
+        },
+        "scenes": {
+          "n": 128,
+          "complete": 128,
+          "exact": 128,
+          "total_cells": 576,
+          "accepted_cells": 576,
+          "correct_cells": 576,
+          "wrong_cells": 0,
+          "masses_preserved": 128
+        }
+      },
+      "hybrid1792": {
+        "model_pin": "a3805b7e1073825d19efe3955fb93ad15cf63afaec904a6d9d36f6cf8f5a3351",
+        "threshold": [
+          1.1539025745287002,
+          0.06652681383136785
+        ],
+        "weight_bytes": 2381104,
+        "sections": {
+          "cal_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 42,
+            "correct": 13,
+            "wrong": 29,
+            "raw_correct": 34,
+            "precision": 0.30952380952380953,
+            "covered_axes": 4
+          },
+          "cal_comp": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 256,
+            "correct": 256,
+            "wrong": 0,
+            "raw_correct": 256,
+            "precision": 1.0,
+            "covered_axes": 64
+          },
+          "cal_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          },
+          "held_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 165,
+            "correct": 163,
+            "wrong": 2,
+            "raw_correct": 211,
+            "precision": 0.9878787878787879,
+            "covered_axes": 44
+          },
+          "held_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          }
+        },
+        "roles": {
+          "n": 16,
+          "complete": 16,
+          "exact": 16
+        },
+        "scenes": {
+          "n": 128,
+          "complete": 127,
+          "exact": 127,
+          "total_cells": 576,
+          "accepted_cells": 575,
+          "correct_cells": 575,
+          "wrong_cells": 0,
+          "masses_preserved": 128
+        }
+      }
+    },
+    "joint": {
+      "seed": 8311,
+      "hkb_pin": "2bdd5ce40b32da921e18af34a8faabc1713b65fd",
+      "theta_unchanged": true,
+      "memory_changed": true,
+      "reference_before": {
+        "same": true,
+        "opposed": true,
+        "novel": true,
+        "reverse": true
+      },
+      "reference_after": {
+        "same": true,
+        "opposed": true,
+        "novel": true,
+        "reverse": true
+      },
+      "native_producer": {
+        "same": {
+          "status": "inferred",
+          "correct": true,
+          "hmce": {
+            "goal": [
+              0.9999999932583388,
+              3.0149183520104352e-09,
+              3.726742914267334e-09
+            ]
+          },
+          "hkb": {
+            "goal": [
+              1.0,
+              1.850371707708594e-17,
+              1.850371707708594e-17
+            ]
+          },
+          "factual_unknown": true,
+          "packet_sha": "2195dd6fb1c5f90b451ef4c94ae0a18972da689a036ec1583fd412481d34c7ab",
+          "after_correct": true,
+          "after_hmce": {
+            "goal": [
+              3.495096786062153e-09,
+              0.9999999936185675,
+              2.886335688974857e-09
+            ]
+          },
+          "after_hkb": {
+            "goal": [
+              1.850371707708594e-17,
+              0.9999999910258843,
+              8.974115746814467e-09
+            ]
+          },
+          "after_factual_unknown": true,
+          "same_packet_sha": true
+        },
+        "opposed": {
+          "status": "inferred",
+          "correct": true,
+          "hmce": {
+            "goal": [
+              0.0,
+              0.5000000010574067,
+              0.49999999894259317
+            ]
+          },
+          "hkb": {
+            "goal": [
+              0.0,
+              0.5,
+              0.5
+            ]
+          },
+          "factual_unknown": true,
+          "packet_sha": "a8ba626e9b3b55f2a24329a8654b16b93c747aa07bf397869bc636b5ba0aa672",
+          "after_correct": true,
+          "after_hmce": {
+            "goal": [
+              0.4999999990456567,
+              0.0,
+              0.5000000009543434
+            ]
+          },
+          "after_hkb": {
+            "goal": [
+              0.5,
+              4.4870578919109505e-09,
+              0.4999999955129421
+            ]
+          },
+          "after_factual_unknown": true,
+          "same_packet_sha": true
+        },
+        "novel": {
+          "status": "inferred",
+          "correct": true,
+          "hmce": {
+            "goal": [
+              1.687723622719877e-08,
+              0.9999999831227638,
+              0.0
+            ]
+          },
+          "hkb": {
+            "goal": [
+              7.401486830834377e-17,
+              0.9999999999999999,
+              3.700743415417188e-17
+            ]
+          },
+          "factual_unknown": true,
+          "packet_sha": "428b34afbd98e5873ed1f9954c39f973a86fb823954cd095c7c196ff551de6c0",
+          "after_correct": true,
+          "after_hmce": {
+            "goal": [
+              0.0,
+              1.6413943486788123e-08,
+              0.9999999835860565
+            ]
+          },
+          "after_hkb": {
+            "goal": [
+              8.974115746814467e-09,
+              1.1102230246251565e-16,
+              0.9999999910258842
+            ]
+          },
+          "after_factual_unknown": true,
+          "same_packet_sha": true
+        },
+        "reverse": {
+          "status": "inferred",
+          "correct": true,
+          "hmce": {
+            "goal": [
+              1.5447537908963634e-08,
+              0.0,
+              0.999999984552462
+            ]
+          },
+          "hkb": {
+            "goal": [
+              7.401486830834377e-17,
+              3.700743415417188e-17,
+              0.9999999999999999
+            ]
+          },
+          "factual_unknown": true,
+          "packet_sha": "6b2fcf3c9a5d7d7a4341cfc0c6367c0ada40d5766e4c0afecd34f81b488ffbcb",
+          "after_correct": true,
+          "after_hmce": {
+            "goal": [
+              0.9999999848096274,
+              1.5190372576579654e-08,
+              0.0
+            ]
+          },
+          "after_hkb": {
+            "goal": [
+              0.9999999910258842,
+              8.974115820829335e-09,
+              0.0
+            ]
+          },
+          "after_factual_unknown": true,
+          "same_packet_sha": true
+        }
+      },
+      "actual_content_change": true,
+      "unknown_marginal_dependency_refused": true,
+      "independent_soft_correct": true,
+      "ungrounded_refused": true,
+      "uncertain_refused": true,
+      "protected_exact": true,
+      "no_factual_promotion": true,
+      "self_denied": true,
+      "readonly_denied": true,
+      "conflict_refused": true,
+      "conflict_revoke_restored": true,
+      "returned_A": true,
+      "revoked_unknown": true,
+      "bytes": {
+        "hkb_journal": 64755,
+        "hmce_operators": 1024,
+        "hmce_receipt_index": 5505,
+        "theta_keys": 65536
+      },
+      "reference_values": {
+        "same": {
+          "before": {
+            "goal": [
+              0.9999999932583388,
+              3.0149183520104352e-09,
+              3.726742914267334e-09
+            ]
+          },
+          "after": {
+            "goal": [
+              3.495096786062153e-09,
+              0.9999999936185675,
+              2.886335688974857e-09
+            ]
+          },
+          "hkb": {
+            "goal": [
+              1.850371707708594e-17,
+              0.9999999910258843,
+              8.974115746814467e-09
+            ]
+          }
+        },
+        "opposed": {
+          "before": {
+            "goal": [
+              0.0,
+              0.5000000010574067,
+              0.49999999894259317
+            ]
+          },
+          "after": {
+            "goal": [
+              0.4999999990456567,
+              0.0,
+              0.5000000009543434
+            ]
+          },
+          "hkb": {
+            "goal": [
+              0.5,
+              4.4870578919109505e-09,
+              0.4999999955129421
+            ]
+          }
+        },
+        "novel": {
+          "before": {
+            "goal": [
+              1.687723622719877e-08,
+              0.9999999831227638,
+              0.0
+            ]
+          },
+          "after": {
+            "goal": [
+              0.0,
+              1.6413943486788123e-08,
+              0.9999999835860565
+            ]
+          },
+          "hkb": {
+            "goal": [
+              8.974115746814467e-09,
+              1.1102230246251565e-16,
+              0.9999999910258842
+            ]
+          }
+        },
+        "reverse": {
+          "before": {
+            "goal": [
+              1.5447537908963634e-08,
+              0.0,
+              0.999999984552462
+            ]
+          },
+          "after": {
+            "goal": [
+              0.9999999848096274,
+              1.5190372576579654e-08,
+              0.0
+            ]
+          },
+          "hkb": {
+            "goal": [
+              0.9999999910258842,
+              8.974115820829335e-09,
+              0.0
+            ]
+          }
+        }
+      },
+      "note": "Actual pinned HKB + independent unitary binding state; fixture modular law controlled, two axes, no free-language or neural claim."
+    },
+    "multi_joint": {
+      "seed": 8311,
+      "width_real": 512,
+      "theta_unchanged": true,
+      "memory_changed": true,
+      "results": {
+        "three-A": {
+          "reference_before": true,
+          "reference_after": true,
+          "protected_warning": true,
+          "reference_before_values": {
+            "goal": [
+              1.4190128433021404e-08,
+              0.9999999858098716,
+              0.0
+            ],
+            "warning": [
+              0.9999999902006795,
+              4.056763591719915e-09,
+              5.742556874466232e-09
+            ]
+          },
+          "reference_after_values": {
+            "goal": [
+              0.0,
+              1.4538942150723494e-08,
+              0.9999999854610577
+            ],
+            "warning": [
+              0.9999999902006795,
+              4.056763591719915e-09,
+              5.742556874466232e-09
+            ]
+          },
+          "native_complete": true,
+          "native_before": true,
+          "native_after": true,
+          "native_packet_pin": "97fc4d3b13b7533d231537b431c497e7d715e378158c8367b2277940b4f23e72",
+          "native_facts_unknown": true
+        },
+        "three-B": {
+          "reference_before": true,
+          "reference_after": true,
+          "protected_warning": true,
+          "reference_before_values": {
+            "goal": [
+              1.5185709438724266e-08,
+              0.0,
+              0.9999999848142905
+            ],
+            "warning": [
+              0.0,
+              6.4716676263701506e-09,
+              0.9999999935283325
+            ]
+          },
+          "reference_after_values": {
+            "goal": [
+              0.9999999848006279,
+              1.5199372144600474e-08,
+              0.0
+            ],
+            "warning": [
+              0.0,
+              6.4716676263701506e-09,
+              0.9999999935283325
+            ]
+          },
+          "native_complete": true,
+          "native_before": true,
+          "native_after": true,
+          "native_packet_pin": "06e526ff0027c9ce642501732502973de4291f00ce0186515d371cdfa93c7e2e",
+          "native_facts_unknown": true
+        },
+        "three-C": {
+          "reference_before": true,
+          "reference_after": true,
+          "protected_warning": true,
+          "reference_before_values": {
+            "goal": [
+              0.5000000070950642,
+              0.4999999929049358,
+              0.0
+            ],
+            "warning": [
+              0.49999999510033977,
+              0.4999999992431524,
+              5.656507848677132e-09
+            ]
+          },
+          "reference_after_values": {
+            "goal": [
+              0.0,
+              0.500000007269471,
+              0.49999999273052886
+            ],
+            "warning": [
+              0.49999999510033977,
+              0.4999999992431524,
+              5.656507848677132e-09
+            ]
+          },
+          "native_complete": true,
+          "native_before": true,
+          "native_after": true,
+          "native_packet_pin": "15d9263a2f579c424a737763f383dda7f5746abcd31c8168d7a6c0839b1482cb",
+          "native_facts_unknown": true
+        }
+      },
+      "bytes": {
+        "hkb_journal": 101809,
+        "hmce_operators": 4096,
+        "hmce_receipt_index": 33314,
+        "theta_keys": 131072
+      }
+    },
+    "seconds": 14.926431269000204
+  },
+  {
+    "seed": 8317,
+    "device": "cpu",
+    "torch": "2.5.1+cpu",
+    "runtime": [
+      "bfe9bdeeaf6550ec7f442672585f58b27d791568a4a3f0ba17ae3dcceeb84673",
+      238
+    ],
+    "bpe": {
+      "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+      "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+    },
+    "encoded_observations": 2200,
+    "token_observations": 39371,
+    "temporal_codec_events": 140800,
+    "clocks_before": {
+      "chemistry": 0,
+      "cortex": 0
+    },
+    "clocks_after": {
+      "chemistry": 0,
+      "cortex": 0
+    },
+    "fit_axes": 64,
+    "fit_rows": 768,
+    "cal_rows": 528,
+    "new_novel_rows": 256,
+    "active_runtime_hooks": false,
+    "physical_training": false,
+    "arms": {
+      "stock64": {
+        "model_pin": "b62e349343fef2515d4bd1bc573cfe2e65fc8c31f8a43684b907341e93014ea2",
+        "threshold": [
+          0.9936914208029717,
+          0.11842417831949956
+        ],
+        "weight_bytes": 86320,
+        "sections": {
+          "cal_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 11,
+            "correct": 0,
+            "wrong": 11,
+            "raw_correct": 16,
+            "precision": 0.0,
+            "covered_axes": 0
+          },
+          "cal_comp": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 100,
+            "correct": 100,
+            "wrong": 0,
+            "raw_correct": 226,
+            "precision": 1.0,
+            "covered_axes": 48
+          },
+          "cal_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          },
+          "held_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 50,
+            "correct": 41,
+            "wrong": 9,
+            "raw_correct": 126,
+            "precision": 0.82,
+            "covered_axes": 13
+          },
+          "held_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 1,
+            "correct": 0,
+            "wrong": 1,
+            "raw_correct": 0,
+            "precision": 0.0,
+            "covered_axes": 0
+          }
+        },
+        "roles": {
+          "n": 16,
+          "complete": 0,
+          "exact": 0
+        },
+        "scenes": {
+          "n": 128,
+          "complete": 1,
+          "exact": 1,
+          "total_cells": 576,
+          "accepted_cells": 178,
+          "correct_cells": 177,
+          "wrong_cells": 1,
+          "masses_preserved": 128
+        }
+      },
+      "ordered256": {
+        "model_pin": "3ea98c4493fc4fdc28efea3ebd6af72265cb4d4ab1ec137a5df255e2f58a4077",
+        "threshold": [
+          1.4707171807330433,
+          0.14500309354820734
+        ],
+        "weight_bytes": 341296,
+        "sections": {
+          "cal_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 16,
+            "precision": null,
+            "covered_axes": 0
+          },
+          "cal_comp": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 22,
+            "correct": 20,
+            "wrong": 2,
+            "raw_correct": 165,
+            "precision": 0.9090909090909091,
+            "covered_axes": 20
+          },
+          "cal_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          },
+          "held_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 6,
+            "correct": 6,
+            "wrong": 0,
+            "raw_correct": 106,
+            "precision": 1.0,
+            "covered_axes": 4
+          },
+          "held_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          }
+        },
+        "roles": {
+          "n": 16,
+          "complete": 0,
+          "exact": 0
+        },
+        "scenes": {
+          "n": 128,
+          "complete": 0,
+          "exact": 0,
+          "total_cells": 576,
+          "accepted_cells": 13,
+          "correct_cells": 10,
+          "wrong_cells": 3,
+          "masses_preserved": 128
+        }
+      },
+      "lexical1536": {
+        "model_pin": "bc51ff708f64613b8a284d653fe7828f83af78e5be33f79de0925e69bc3966f0",
+        "threshold": [
+          1.1460150817697634,
+          0.11239022753172499
+        ],
+        "weight_bytes": 2041136,
+        "sections": {
+          "cal_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 42,
+            "correct": 14,
+            "wrong": 28,
+            "raw_correct": 35,
+            "precision": 0.3333333333333333,
+            "covered_axes": 4
+          },
+          "cal_comp": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 256,
+            "correct": 256,
+            "wrong": 0,
+            "raw_correct": 256,
+            "precision": 1.0,
+            "covered_axes": 64
+          },
+          "cal_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          },
+          "held_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 163,
+            "correct": 155,
+            "wrong": 8,
+            "raw_correct": 213,
+            "precision": 0.950920245398773,
+            "covered_axes": 40
+          },
+          "held_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          }
+        },
+        "roles": {
+          "n": 16,
+          "complete": 16,
+          "exact": 16
+        },
+        "scenes": {
+          "n": 128,
+          "complete": 128,
+          "exact": 128,
+          "total_cells": 576,
+          "accepted_cells": 576,
+          "correct_cells": 576,
+          "wrong_cells": 0,
+          "masses_preserved": 128
+        }
+      },
+      "hybrid1792": {
+        "model_pin": "6c8b5f0270297fb7cd5bb4661531fb99294c936cce282057e1264235cb795701",
+        "threshold": [
+          1.1526350793600988,
+          0.11014079456705597
+        ],
+        "weight_bytes": 2381104,
+        "sections": {
+          "cal_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 34,
+            "correct": 9,
+            "wrong": 25,
+            "raw_correct": 34,
+            "precision": 0.2647058823529412,
+            "covered_axes": 3
+          },
+          "cal_comp": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 256,
+            "correct": 256,
+            "wrong": 0,
+            "raw_correct": 256,
+            "precision": 1.0,
+            "covered_axes": 64
+          },
+          "cal_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          },
+          "held_novel": {
+            "n": 256,
+            "reviewed": 256,
+            "accepted": 169,
+            "correct": 162,
+            "wrong": 7,
+            "raw_correct": 201,
+            "precision": 0.9585798816568047,
+            "covered_axes": 43
+          },
+          "held_ood": {
+            "n": 16,
+            "reviewed": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "raw_correct": 0,
+            "precision": null,
+            "covered_axes": 0
+          }
+        },
+        "roles": {
+          "n": 16,
+          "complete": 7,
+          "exact": 7
+        },
+        "scenes": {
+          "n": 128,
+          "complete": 128,
+          "exact": 128,
+          "total_cells": 576,
+          "accepted_cells": 576,
+          "correct_cells": 576,
+          "wrong_cells": 0,
+          "masses_preserved": 128
+        }
+      }
+    },
+    "joint": {
+      "seed": 8317,
+      "hkb_pin": "2bdd5ce40b32da921e18af34a8faabc1713b65fd",
+      "theta_unchanged": true,
+      "memory_changed": true,
+      "reference_before": {
+        "same": true,
+        "opposed": true,
+        "novel": true,
+        "reverse": true
+      },
+      "reference_after": {
+        "same": true,
+        "opposed": true,
+        "novel": true,
+        "reverse": true
+      },
+      "native_producer": {
+        "same": {
+          "status": "inferred",
+          "correct": true,
+          "hmce": {
+            "goal": [
+              0.9999999948852103,
+              1.754464037014477e-09,
+              3.3603257398873162e-09
+            ]
+          },
+          "hkb": {
+            "goal": [
+              1.0,
+              1.850371707708594e-17,
+              1.850371707708594e-17
+            ]
+          },
+          "factual_unknown": true,
+          "packet_sha": "2195dd6fb1c5f90b451ef4c94ae0a18972da689a036ec1583fd412481d34c7ab",
+          "after_correct": true,
+          "after_hmce": {
+            "goal": [
+              3.29367934777854e-09,
+              0.9999999940710755,
+              2.6352451887312607e-09
+            ]
+          },
+          "after_hkb": {
+            "goal": [
+              1.850371707708594e-17,
+              0.9999999910258843,
+              8.974115746814467e-09
+            ]
+          },
+          "after_factual_unknown": true,
+          "same_packet_sha": true
+        },
+        "opposed": {
+          "status": "inferred",
+          "correct": true,
+          "hmce": {
+            "goal": [
+              0.0,
+              0.5000000018283595,
+              0.4999999981716405
+            ]
+          },
+          "hkb": {
+            "goal": [
+              0.0,
+              0.5,
+              0.5
+            ]
+          },
+          "factual_unknown": true,
+          "packet_sha": "a8ba626e9b3b55f2a24329a8654b16b93c747aa07bf397869bc636b5ba0aa672",
+          "after_correct": true,
+          "after_hmce": {
+            "goal": [
+              0.499999999119068,
+              0.0,
+              0.5000000008809319
+            ]
+          },
+          "after_hkb": {
+            "goal": [
+              0.5,
+              4.4870578919109505e-09,
+              0.4999999955129421
+            ]
+          },
+          "after_factual_unknown": true,
+          "same_packet_sha": true
+        },
+        "novel": {
+          "status": "inferred",
+          "correct": true,
+          "hmce": {
+            "goal": [
+              1.7382860649599466e-08,
+              0.9999999826171394,
+              0.0
+            ]
+          },
+          "hkb": {
+            "goal": [
+              7.401486830834377e-17,
+              0.9999999999999999,
+              3.700743415417188e-17
+            ]
+          },
+          "factual_unknown": true,
+          "packet_sha": "428b34afbd98e5873ed1f9954c39f973a86fb823954cd095c7c196ff551de6c0",
+          "after_correct": true,
+          "after_hmce": {
+            "goal": [
+              0.0,
+              1.7249567341375956e-08,
+              0.9999999827504327
+            ]
+          },
+          "after_hkb": {
+            "goal": [
+              8.974115746814467e-09,
+              1.1102230246251565e-16,
+              0.9999999910258842
+            ]
+          },
+          "after_factual_unknown": true,
+          "same_packet_sha": true
+        },
+        "reverse": {
+          "status": "inferred",
+          "correct": true,
+          "hmce": {
+            "goal": [
+              1.2058832461069155e-08,
+              0.0,
+              0.9999999879411674
+            ]
+          },
+          "hkb": {
+            "goal": [
+              7.401486830834377e-17,
+              3.700743415417188e-17,
+              0.9999999999999999
+            ]
+          },
+          "factual_unknown": true,
+          "packet_sha": "6b2fcf3c9a5d7d7a4341cfc0c6367c0ada40d5766e4c0afecd34f81b488ffbcb",
+          "after_correct": true,
+          "after_hmce": {
+            "goal": [
+              0.9999999861796054,
+              1.3820394684694752e-08,
+              0.0
+            ]
+          },
+          "after_hkb": {
+            "goal": [
+              0.9999999910258842,
+              8.974115820829335e-09,
+              0.0
+            ]
+          },
+          "after_factual_unknown": true,
+          "same_packet_sha": true
+        }
+      },
+      "actual_content_change": true,
+      "unknown_marginal_dependency_refused": true,
+      "independent_soft_correct": true,
+      "ungrounded_refused": true,
+      "uncertain_refused": true,
+      "protected_exact": true,
+      "no_factual_promotion": true,
+      "self_denied": true,
+      "readonly_denied": true,
+      "conflict_refused": true,
+      "conflict_revoke_restored": true,
+      "returned_A": true,
+      "revoked_unknown": true,
+      "bytes": {
+        "hkb_journal": 64755,
+        "hmce_operators": 1024,
+        "hmce_receipt_index": 5505,
+        "theta_keys": 65536
+      },
+      "reference_values": {
+        "same": {
+          "before": {
+            "goal": [
+              0.9999999948852103,
+              1.754464037014477e-09,
+              3.3603257398873162e-09
+            ]
+          },
+          "after": {
+            "goal": [
+              3.29367934777854e-09,
+              0.9999999940710755,
+              2.6352451887312607e-09
+            ]
+          },
+          "hkb": {
+            "goal": [
+              1.850371707708594e-17,
+              0.9999999910258843,
+              8.974115746814467e-09
+            ]
+          }
+        },
+        "opposed": {
+          "before": {
+            "goal": [
+              0.0,
+              0.5000000018283595,
+              0.4999999981716405
+            ]
+          },
+          "after": {
+            "goal": [
+              0.499999999119068,
+              0.0,
+              0.5000000008809319
+            ]
+          },
+          "hkb": {
+            "goal": [
+              0.5,
+              4.4870578919109505e-09,
+              0.4999999955129421
+            ]
+          }
+        },
+        "novel": {
+          "before": {
+            "goal": [
+              1.7382860649599466e-08,
+              0.9999999826171394,
+              0.0
+            ]
+          },
+          "after": {
+            "goal": [
+              0.0,
+              1.7249567341375956e-08,
+              0.9999999827504327
+            ]
+          },
+          "hkb": {
+            "goal": [
+              8.974115746814467e-09,
+              1.1102230246251565e-16,
+              0.9999999910258842
+            ]
+          }
+        },
+        "reverse": {
+          "before": {
+            "goal": [
+              1.2058832461069155e-08,
+              0.0,
+              0.9999999879411674
+            ]
+          },
+          "after": {
+            "goal": [
+              0.9999999861796054,
+              1.3820394684694752e-08,
+              0.0
+            ]
+          },
+          "hkb": {
+            "goal": [
+              0.9999999910258842,
+              8.974115820829335e-09,
+              0.0
+            ]
+          }
+        }
+      },
+      "note": "Actual pinned HKB + independent unitary binding state; fixture modular law controlled, two axes, no free-language or neural claim."
+    },
+    "multi_joint": {
+      "seed": 8317,
+      "width_real": 512,
+      "theta_unchanged": true,
+      "memory_changed": true,
+      "results": {
+        "three-A": {
+          "reference_before": true,
+          "reference_after": true,
+          "protected_warning": true,
+          "reference_before_values": {
+            "goal": [
+              1.4567987662077115e-08,
+              0.9999999854320122,
+              0.0
+            ],
+            "warning": [
+              0.9999999860479113,
+              6.2727025795794605e-09,
+              7.679386164009355e-09
+            ]
+          },
+          "reference_after_values": {
+            "goal": [
+              0.0,
+              1.2955213377343863e-08,
+              0.9999999870447865
+            ],
+            "warning": [
+              0.9999999860479113,
+              6.2727025795794605e-09,
+              7.679386164009355e-09
+            ]
+          },
+          "native_complete": true,
+          "native_before": true,
+          "native_after": true,
+          "native_packet_pin": "97fc4d3b13b7533d231537b431c497e7d715e378158c8367b2277940b4f23e72",
+          "native_facts_unknown": true
+        },
+        "three-B": {
+          "reference_before": true,
+          "reference_after": true,
+          "protected_warning": true,
+          "reference_before_values": {
+            "goal": [
+              1.607446562860832e-08,
+              0.0,
+              0.9999999839255344
+            ],
+            "warning": [
+              0.0,
+              8.106678344069552e-09,
+              0.9999999918933217
+            ]
+          },
+          "reference_after_values": {
+            "goal": [
+              0.9999999843114447,
+              1.5688555411956204e-08,
+              0.0
+            ],
+            "warning": [
+              0.0,
+              8.106678344069552e-09,
+              0.9999999918933217
+            ]
+          },
+          "native_complete": true,
+          "native_before": true,
+          "native_after": true,
+          "native_packet_pin": "06e526ff0027c9ce642501732502973de4291f00ce0186515d371cdfa93c7e2e",
+          "native_facts_unknown": true
+        },
+        "three-C": {
+          "reference_before": true,
+          "reference_after": true,
+          "protected_warning": true,
+          "reference_before_values": {
+            "goal": [
+              0.5000000072839939,
+              0.4999999927160061,
+              0.0
+            ],
+            "warning": [
+              0.49999999302395565,
+              0.5000000001980076,
+              6.778036792827939e-09
+            ]
+          },
+          "reference_after_values": {
+            "goal": [
+              0.0,
+              0.5000000064776067,
+              0.49999999352239327
+            ],
+            "warning": [
+              0.49999999302395565,
+              0.5000000001980076,
+              6.778036792827939e-09
+            ]
+          },
+          "native_complete": true,
+          "native_before": true,
+          "native_after": true,
+          "native_packet_pin": "15d9263a2f579c424a737763f383dda7f5746abcd31c8168d7a6c0839b1482cb",
+          "native_facts_unknown": true
+        }
+      },
+      "bytes": {
+        "hkb_journal": 101809,
+        "hmce_operators": 4096,
+        "hmce_receipt_index": 33314,
+        "theta_keys": 131072
+      }
+    },
+    "seconds": 14.770364126999993
+  }
+]

@@ -1,5 +1,5 @@
 """Persistent source-observed alias lifecycle; no factual or output authority."""
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 from hashlib import sha256
 from bisect import bisect_left
 import json
@@ -51,18 +51,26 @@ class Memory:
  generation:int
  shards:tuple[Shard,...]
  sha:str
+ _issued:tuple|None=field(default=None,init=False,repr=False,compare=False)
+ @classmethod
+ def _create(cls,*args):
+  m=cls(*args);object.__setattr__(m,'_issued',(m.generation,m.shards,m.sha));return m
+ def current(self):
+  if self._issued is None:return False
+  generation,owner,sha=self._issued
+  return self.generation==generation and self.shards is owner and self.sha==sha
  @classmethod
  def initial(cls):
-  s=(EMPTY,)*SHARDS;return cls(0,s,digest([0,[x.sha for x in s]]))
+  s=(EMPTY,)*SHARDS;return cls._create(0,s,digest([0,[x.sha for x in s]]))
  def resolve(self,key,*,expected):
-  if self.sha!=pin(expected):return ("stale",None)
+  if self.sha!=pin(expected) or not self.current():return ("stale",None)
   if type(key)is not tuple or len(key)!=3:raise ValueError("bad key")
   for x in key:atom(x)
   s=self.shards[index(key)];i=bisect_left(s.keys,key)
   if i==len(s.keys) or s.keys[i]!=key:return ("unknown",None)
   b=s.buckets[i];return b.status,b.canonical
  def revise(self,events,*,expected):
-  if self.sha!=pin(expected):raise ValueError("stale owner")
+  if self.sha!=pin(expected) or not self.current():raise ValueError("stale owner")
   events=tuple(events)
   if any(type(x)is not Evidence for x in events):raise ValueError("untyped evidence")
   changed={};accepted=0
@@ -77,4 +85,4 @@ class Memory:
   if not accepted:return self
   s=list(self.shards)
   for j,m in changed.items():s[j]=Shard.build(Bucket.build(k,supports.values())for k,supports in m.items())
-  s=tuple(s);g=self.generation+1;return Memory(g,s,digest([g,[x.sha for x in s]]))
+  s=tuple(s);g=self.generation+1;return Memory._create(g,s,digest([g,[x.sha for x in s]]))

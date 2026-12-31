@@ -1,0 +1,2088 @@
+[
+  {
+    "seed": 11003,
+    "kind": "parity",
+    "chosen": "hypergraph",
+    "order": [
+      2,
+      4,
+      0,
+      3,
+      5,
+      1
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.560829082127238
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "gain": -0.19699320686494692,
+        "lower": -0.33801325347832645,
+        "parameters": 16,
+        "nll": 6.757822288992185
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "gain": 2.151225146460401,
+        "lower": 2.07896739009509,
+        "parameters": 52,
+        "nll": 4.409603935666837
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": 0.5218985471741909,
+        "lower": -0.3523115156021064,
+        "parameters": 728,
+        "nll": 6.038930534953047
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0,
+            3,
+            5
+          ],
+          [
+            1,
+            2,
+            4
+          ]
+        ],
+        "gain": -0.20054079550855283,
+        "lower": -0.4073847742740254,
+        "parameters": 52,
+        "nll": 6.761369877635791
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 24,
+        "total": 72,
+        "refused": 0,
+        "nll": 80.27721950198097,
+        "nll_with_uniform_refusal": 80.27721950198097,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 22,
+        "total": 72,
+        "refused": 0,
+        "nll": 80.12084939611755,
+        "nll_with_uniform_refusal": 80.12084939611755,
+        "parameters": 16
+      },
+      "hypergraph": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.46755437773419156,
+        "nll_with_uniform_refusal": 0.46755437773419156,
+        "parameters": 52
+      },
+      "dense": {
+        "correct": 55,
+        "total": 72,
+        "refused": 17,
+        "nll": 0.10137035306872928,
+        "nll_with_uniform_refusal": 18.7777792604266,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 21,
+        "total": 72,
+        "refused": 0,
+        "nll": 89.52367718274314,
+        "nll_with_uniform_refusal": 89.52367718274314,
+        "parameters": 52
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.16185916499944142,
+    "fit_s": 0.21470513500025845,
+    "source_digest": "4ff7c58dd460827016178d95af030a150cd04373d152beb2ed7a64641eec4543",
+    "owner": "9febe91fe998b18373827a809d3d4264ff217368374da99abb7f7a06fe0f5f32",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11003,
+    "kind": "pair",
+    "chosen": "pairwise",
+    "order": [
+      2,
+      4,
+      0,
+      3,
+      5,
+      1
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.642816000397708
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "gain": 3.3044694049120387,
+        "lower": 3.2334678800377064,
+        "parameters": 24,
+        "nll": 3.3383465954856697
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "gain": 3.3044694049120387,
+        "lower": 3.2334678800377064,
+        "parameters": 24,
+        "nll": 3.3383465954856697
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": 2.9185925754124953,
+        "lower": 2.385272291169353,
+        "parameters": 728,
+        "nll": 3.724223424985214
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "gain": 1.1404656863931066,
+        "lower": 1.015309905249192,
+        "parameters": 24,
+        "nll": 5.502350314004602
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 25,
+        "total": 72,
+        "refused": 0,
+        "nll": 80.42308735309264,
+        "nll_with_uniform_refusal": 80.42308735309264,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.41037557905708527,
+        "nll_with_uniform_refusal": 0.41037557905708527,
+        "parameters": 24
+      },
+      "hypergraph": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.41037557905708527,
+        "nll_with_uniform_refusal": 0.41037557905708527,
+        "parameters": 24
+      },
+      "dense": {
+        "correct": 66,
+        "total": 72,
+        "refused": 6,
+        "nll": 0.04862469064824506,
+        "nll_with_uniform_refusal": 6.640298422656903,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 38,
+        "total": 72,
+        "refused": 0,
+        "nll": 54.13413315437171,
+        "nll_with_uniform_refusal": 54.13413315437171,
+        "parameters": 24
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.10860465399946406,
+    "fit_s": 0.2141638189996229,
+    "source_digest": "1babb3f47926a119083db072cdd2c70de1ca6413710cf8aac6ac5608ba170ecc",
+    "owner": "1f71762c140bb7ef1decc2feaa562bda0bb5b05b96d8c3f5cf8b91101ced7450",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11003,
+    "kind": "null",
+    "chosen": "independent",
+    "order": [
+      2,
+      4,
+      0,
+      3,
+      5,
+      1
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.600563370229299
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "gain": -0.19699320686494684,
+        "lower": -0.33801325347832634,
+        "parameters": 16,
+        "nll": 6.7975565770942445
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "gain": -0.19699320686494684,
+        "lower": -0.33801325347832634,
+        "parameters": 16,
+        "nll": 6.7975565770942445
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": -3.8254152461469957,
+        "lower": -4.48543640634933,
+        "parameters": 728,
+        "nll": 10.425978616376296
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0,
+            5
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "gain": 0.04139919299097372,
+        "lower": -0.019890200126810212,
+        "parameters": 16,
+        "nll": 6.559164177238325
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 24,
+        "total": 72,
+        "refused": 0,
+        "nll": 79.84294723789678,
+        "nll_with_uniform_refusal": 79.84294723789678,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 22,
+        "total": 72,
+        "refused": 0,
+        "nll": 79.68657713203336,
+        "nll_with_uniform_refusal": 79.68657713203336,
+        "parameters": 16
+      },
+      "hypergraph": {
+        "correct": 22,
+        "total": 72,
+        "refused": 0,
+        "nll": 79.68657713203336,
+        "nll_with_uniform_refusal": 79.68657713203336,
+        "parameters": 16
+      },
+      "dense": {
+        "correct": 7,
+        "total": 72,
+        "refused": 44,
+        "nll": 129.89125482769884,
+        "nll_with_uniform_refusal": 178.23019552909557,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 22,
+        "total": 72,
+        "refused": 0,
+        "nll": 78.41308105275635,
+        "nll_with_uniform_refusal": 78.41308105275635,
+        "parameters": 16
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.09170523800003139,
+    "fit_s": 0.1978979169998638,
+    "source_digest": "90d8eb2d6be3647be1041819ceacb5e23a65a7557ee3e9c66c30757d43138374",
+    "owner": "d125b73f47afda505cd316449d5177bc502a6e769fcf7ec17b9824ddc7ac75a6",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11003,
+    "kind": "dense",
+    "chosen": "dense",
+    "order": [
+      2,
+      4,
+      0,
+      3,
+      5,
+      1
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.55319637327545
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3
+          ]
+        ],
+        "gain": 2.1418000939382353,
+        "lower": 2.0858162016496684,
+        "parameters": 20,
+        "nll": 4.411396279337214
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3
+          ]
+        ],
+        "gain": 2.1418000939382353,
+        "lower": 2.0858162016496684,
+        "parameters": 20,
+        "nll": 4.411396279337214
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": 4.3299029674143235,
+        "lower": 4.280417870399602,
+        "parameters": 728,
+        "nll": 2.2232934058611256
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0,
+            4
+          ],
+          [
+            1
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3
+          ]
+        ],
+        "gain": 1.0489562580278864,
+        "lower": 0.980120838119791,
+        "parameters": 20,
+        "nll": 5.504240115247562
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 24,
+        "total": 72,
+        "refused": 0,
+        "nll": 79.81000203888038,
+        "nll_with_uniform_refusal": 79.81000203888038,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 55,
+        "total": 72,
+        "refused": 0,
+        "nll": 26.948771793847392,
+        "nll_with_uniform_refusal": 26.948771793847392,
+        "parameters": 20
+      },
+      "hypergraph": {
+        "correct": 55,
+        "total": 72,
+        "refused": 0,
+        "nll": 26.948771793847392,
+        "nll_with_uniform_refusal": 26.948771793847392,
+        "parameters": 20
+      },
+      "dense": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.017439901168276643,
+        "nll_with_uniform_refusal": 0.017439901168276643,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 36,
+        "total": 72,
+        "refused": 0,
+        "nll": 58.18716278534963,
+        "nll_with_uniform_refusal": 58.18716278534963,
+        "parameters": 20
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.14604276200043387,
+    "fit_s": 0.31224934500005475,
+    "source_digest": "6679389d55aaf7e84e56046ef545ed47fb9cb0ff8edd4c7f569a28c088c6a26c",
+    "owner": "2d79578247cc96805a24c993ebf35223d4fba39147686185ed0a6feece5d2d6a",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11027,
+    "kind": "parity",
+    "chosen": "hypergraph",
+    "order": [
+      4,
+      1,
+      5,
+      0,
+      2,
+      3
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.5888694314061125
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.5888694314061125
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            4,
+            5
+          ]
+        ],
+        "gain": 2.193697256302011,
+        "lower": 2.1070763757907436,
+        "parameters": 52,
+        "nll": 4.395172175104101
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": 1.691077667635173,
+        "lower": 1.0556570697446763,
+        "parameters": 728,
+        "nll": 4.897791763770939
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0,
+            4,
+            5
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "gain": 0.012288208108627538,
+        "lower": -0.17748043460911728,
+        "parameters": 52,
+        "nll": 6.576581223297484
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 26,
+        "total": 72,
+        "refused": 0,
+        "nll": 79.08838310827025,
+        "nll_with_uniform_refusal": 79.08838310827025,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 26,
+        "total": 72,
+        "refused": 0,
+        "nll": 79.08838310827025,
+        "nll_with_uniform_refusal": 79.08838310827025,
+        "parameters": 12
+      },
+      "hypergraph": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.4183272806790067,
+        "nll_with_uniform_refusal": 0.4183272806790067,
+        "parameters": 52
+      },
+      "dense": {
+        "correct": 53,
+        "total": 72,
+        "refused": 19,
+        "nll": 0.10218801047690503,
+        "nll_with_uniform_refusal": 20.975821495170997,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 22,
+        "total": 72,
+        "refused": 4,
+        "nll": 85.61315633988971,
+        "nll_with_uniform_refusal": 90.00760549456213,
+        "parameters": 52
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.10964423299992632,
+    "fit_s": 0.18827940099981788,
+    "source_digest": "05f087ea0183b45ac72e5e98031331af02e3472ce9a287e61d7dd7e07ee9c19e",
+    "owner": "53ca3bb019863c4f5057f53f4241d80097a5cecbca83ef33688dc147980ef497",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11027,
+    "kind": "pair",
+    "chosen": "pairwise",
+    "order": [
+      4,
+      1,
+      5,
+      0,
+      2,
+      3
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.578467719194179
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "gain": 3.272680810123049,
+        "lower": 3.2513265228055475,
+        "parameters": 24,
+        "nll": 3.3057869090711294
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "gain": 3.272680810123049,
+        "lower": 3.2513265228055475,
+        "parameters": 24,
+        "nll": 3.3057869090711294
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": 3.1857700278672216,
+        "lower": 3.054795222142804,
+        "parameters": 728,
+        "nll": 3.3926976913269566
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "gain": 1.0485720315688016,
+        "lower": 0.9447496113566654,
+        "parameters": 24,
+        "nll": 5.529895687625377
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 21,
+        "total": 72,
+        "refused": 0,
+        "nll": 79.13388273697632,
+        "nll_with_uniform_refusal": 79.13388273697632,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.3983048415076426,
+        "nll_with_uniform_refusal": 0.3983048415076426,
+        "parameters": 24
+      },
+      "hypergraph": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.3983048415076426,
+        "nll_with_uniform_refusal": 0.3983048415076426,
+        "parameters": 24
+      },
+      "dense": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.05305385626909449,
+        "nll_with_uniform_refusal": 0.05305385626909449,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 37,
+        "total": 72,
+        "refused": 0,
+        "nll": 55.516861144672994,
+        "nll_with_uniform_refusal": 55.516861144672994,
+        "parameters": 24
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.09760960700077703,
+    "fit_s": 0.20935891899989656,
+    "source_digest": "d25b4473589624cddae2603df6f8d48a3941258c7ecbd589154a59f07e70ae61",
+    "owner": "0dffe2361fa3d47dc4de22964d6f14a972f20e615417ca841df6cbc2aeecbe76",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11027,
+    "kind": "null",
+    "chosen": "independent",
+    "order": [
+      4,
+      1,
+      5,
+      0,
+      2,
+      3
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.60677299299272
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.60677299299272
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.60677299299272
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": -3.956560717844875,
+        "lower": -4.575869086411277,
+        "parameters": 728,
+        "nll": 10.563333710837595
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.60677299299272
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 28,
+        "total": 72,
+        "refused": 0,
+        "nll": 78.2113345174541,
+        "nll_with_uniform_refusal": 78.2113345174541,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 28,
+        "total": 72,
+        "refused": 0,
+        "nll": 78.2113345174541,
+        "nll_with_uniform_refusal": 78.2113345174541,
+        "parameters": 12
+      },
+      "hypergraph": {
+        "correct": 28,
+        "total": 72,
+        "refused": 0,
+        "nll": 78.2113345174541,
+        "nll_with_uniform_refusal": 78.2113345174541,
+        "parameters": 12
+      },
+      "dense": {
+        "correct": 10,
+        "total": 72,
+        "refused": 41,
+        "nll": 130.19033280761715,
+        "nll_with_uniform_refusal": 175.23343664300955,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 28,
+        "total": 72,
+        "refused": 0,
+        "nll": 78.2113345174541,
+        "nll_with_uniform_refusal": 78.2113345174541,
+        "parameters": 12
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.09471612099969207,
+    "fit_s": 0.22358303999953932,
+    "source_digest": "773b25c23d9bee1831cca7b11edf9149f51cda0f8341883617f5e6845d7dcb83",
+    "owner": "4eda38d747195f14fe4bc409b330958ce0654b8fbb5a03d376501681849389c8",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11027,
+    "kind": "dense",
+    "chosen": "dense",
+    "order": [
+      4,
+      1,
+      5,
+      0,
+      2,
+      3
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.602897175772703
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 2.1982677038682454,
+        "lower": 2.1690437255705057,
+        "parameters": 20,
+        "nll": 4.404629471904457
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 2.1982677038682454,
+        "lower": 2.1690437255705057,
+        "parameters": 20,
+        "nll": 4.404629471904457
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": 4.401288149855991,
+        "lower": 4.372242406772682,
+        "parameters": 728,
+        "nll": 2.2016090259167114
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0,
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 1.1087463194203648,
+        "lower": 1.0807415097246325,
+        "parameters": 20,
+        "nll": 5.494150856352338
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 27,
+        "total": 72,
+        "refused": 0,
+        "nll": 77.8447023463944,
+        "nll_with_uniform_refusal": 77.8447023463944,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 59,
+        "total": 72,
+        "refused": 0,
+        "nll": 25.34191506822607,
+        "nll_with_uniform_refusal": 25.34191506822607,
+        "parameters": 20
+      },
+      "hypergraph": {
+        "correct": 59,
+        "total": 72,
+        "refused": 0,
+        "nll": 25.34191506822607,
+        "nll_with_uniform_refusal": 25.34191506822607,
+        "parameters": 20
+      },
+      "dense": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.015371420811690626,
+        "nll_with_uniform_refusal": 0.015371420811690626,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 44,
+        "total": 72,
+        "refused": 0,
+        "nll": 52.65219190753603,
+        "nll_with_uniform_refusal": 52.65219190753603,
+        "parameters": 20
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.1694026010000016,
+    "fit_s": 0.31274358200062125,
+    "source_digest": "ea2ac9fccfe38907466b4e78dac17bcdf257e130e192a532c520dbc118425ff0",
+    "owner": "d8da5fbe42f3e2b05b96257916fd5b8168b2ef32b7a00d9284c2bd0e12ce38bc",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11047,
+    "kind": "parity",
+    "chosen": "hypergraph",
+    "order": [
+      4,
+      5,
+      1,
+      2,
+      3,
+      0
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.706078566597945
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.706078566597945
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            4,
+            5
+          ]
+        ],
+        "gain": 2.1722078164250416,
+        "lower": 2.1419752451419916,
+        "parameters": 52,
+        "nll": 4.533870750172902
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": 1.6373315938538917,
+        "lower": 1.041802502642136,
+        "parameters": 728,
+        "nll": 5.068746972744052
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0,
+            4,
+            5
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "gain": -0.07537969341331392,
+        "lower": -0.253402710537074,
+        "parameters": 52,
+        "nll": 6.7814582600112585
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 21,
+        "total": 72,
+        "refused": 0,
+        "nll": 81.05422581286359,
+        "nll_with_uniform_refusal": 81.05422581286359,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 21,
+        "total": 72,
+        "refused": 0,
+        "nll": 81.05422581286359,
+        "nll_with_uniform_refusal": 81.05422581286359,
+        "parameters": 12
+      },
+      "hypergraph": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.4328247909619508,
+        "nll_with_uniform_refusal": 0.4328247909619508,
+        "parameters": 52
+      },
+      "dense": {
+        "correct": 57,
+        "total": 72,
+        "refused": 15,
+        "nll": 0.10333783883145327,
+        "nll_with_uniform_refusal": 16.582522168853103,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 24,
+        "total": 72,
+        "refused": 0,
+        "nll": 80.96980358365198,
+        "nll_with_uniform_refusal": 80.96980358365198,
+        "parameters": 52
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.09327943100015545,
+    "fit_s": 0.20186663399999816,
+    "source_digest": "79254249211012993721aea619b50db7ac2cd683c8cce7c4991f6140f7872ae5",
+    "owner": "9a53ab42af1145b572fc640f464d5024d67168003bf865cd6e7efe2c906e62e6",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11047,
+    "kind": "pair",
+    "chosen": "pairwise",
+    "order": [
+      4,
+      5,
+      1,
+      2,
+      3,
+      0
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.6324254302065855
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "gain": 3.299299647571596,
+        "lower": 3.2182447136030725,
+        "parameters": 24,
+        "nll": 3.333125782634989
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "gain": 3.299299647571596,
+        "lower": 3.2182447136030725,
+        "parameters": 24,
+        "nll": 3.333125782634989
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": 3.2088753491506075,
+        "lower": 3.055090322566129,
+        "parameters": 728,
+        "nll": 3.4235500810559785
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "gain": 1.1076438569684857,
+        "lower": 0.9573316106389991,
+        "parameters": 24,
+        "nll": 5.524781573238099
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 18,
+        "total": 72,
+        "refused": 0,
+        "nll": 80.75379227855889,
+        "nll_with_uniform_refusal": 80.75379227855889,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.41255203605461177,
+        "nll_with_uniform_refusal": 0.41255203605461177,
+        "parameters": 24
+      },
+      "hypergraph": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.41255203605461177,
+        "nll_with_uniform_refusal": 0.41255203605461177,
+        "parameters": 24
+      },
+      "dense": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.06832944232484965,
+        "nll_with_uniform_refusal": 0.06832944232484965,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 38,
+        "total": 72,
+        "refused": 0,
+        "nll": 56.845680314669416,
+        "nll_with_uniform_refusal": 56.845680314669416,
+        "parameters": 24
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.10039919500013639,
+    "fit_s": 0.21232555200003844,
+    "source_digest": "6a97a8e9ba15791a2579140f811c7a2eb7124777ade3dd1f9a0542f6137fa38c",
+    "owner": "08101b17e855a1b751f8bec6c7f4481dfc402ba945cac4f09dcd5ae4f316a6b3",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11047,
+    "kind": "null",
+    "chosen": "independent",
+    "order": [
+      4,
+      5,
+      1,
+      2,
+      3,
+      0
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.675212688869073
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.675212688869073
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.675212688869073
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": -3.324274352157063,
+        "lower": -4.106013421795427,
+        "parameters": 728,
+        "nll": 9.999487041026136
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.675212688869073
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 20,
+        "total": 72,
+        "refused": 0,
+        "nll": 81.2419377704179,
+        "nll_with_uniform_refusal": 81.2419377704179,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 20,
+        "total": 72,
+        "refused": 0,
+        "nll": 81.2419377704179,
+        "nll_with_uniform_refusal": 81.2419377704179,
+        "parameters": 12
+      },
+      "hypergraph": {
+        "correct": 20,
+        "total": 72,
+        "refused": 0,
+        "nll": 81.2419377704179,
+        "nll_with_uniform_refusal": 81.2419377704179,
+        "parameters": 12
+      },
+      "dense": {
+        "correct": 11,
+        "total": 72,
+        "refused": 46,
+        "nll": 102.5393817841136,
+        "nll_with_uniform_refusal": 153.07554706284657,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 20,
+        "total": 72,
+        "refused": 0,
+        "nll": 81.2419377704179,
+        "nll_with_uniform_refusal": 81.2419377704179,
+        "parameters": 12
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.14963857699967775,
+    "fit_s": 0.32122458499998174,
+    "source_digest": "a0222e6c903785ac174c5bd6543f3e7527737ccfa74c8d389a2f3a52cd09a5d1",
+    "owner": "92d749f32876abc88d6fab3247e383658cee3c400c920ab9fa169b158fe6464c",
+    "native_ticks": 0
+  },
+  {
+    "seed": 11047,
+    "kind": "dense",
+    "chosen": "dense",
+    "order": [
+      4,
+      5,
+      1,
+      2,
+      3,
+      0
+    ],
+    "cal": {
+      "independent": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "gain": 0.0,
+        "lower": 0.0,
+        "parameters": 12,
+        "nll": 6.660781017806438
+      },
+      "pairwise": {
+        "partition": [
+          [
+            0,
+            5
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "gain": 2.206389633344353,
+        "lower": 2.160929775004824,
+        "parameters": 20,
+        "nll": 4.454391384462085
+      },
+      "hypergraph": {
+        "partition": [
+          [
+            0,
+            5
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "gain": 2.206389633344353,
+        "lower": 2.160929775004824,
+        "parameters": 20,
+        "nll": 4.454391384462085
+      },
+      "dense": {
+        "partition": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "gain": 4.399485970183677,
+        "lower": 4.359118621875685,
+        "parameters": 728,
+        "nll": 2.261295047622761
+      },
+      "topology_sham": {
+        "partition": [
+          [
+            0
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "gain": 1.0771787344007775,
+        "lower": 1.0522272070042635,
+        "parameters": 20,
+        "nll": 5.58360228340566
+      }
+    },
+    "held": {
+      "independent": {
+        "correct": 23,
+        "total": 72,
+        "refused": 0,
+        "nll": 79.14814109567732,
+        "nll_with_uniform_refusal": 79.14814109567732,
+        "parameters": 12
+      },
+      "pairwise": {
+        "correct": 59,
+        "total": 72,
+        "refused": 0,
+        "nll": 26.263457306373546,
+        "nll_with_uniform_refusal": 26.263457306373546,
+        "parameters": 20
+      },
+      "hypergraph": {
+        "correct": 59,
+        "total": 72,
+        "refused": 0,
+        "nll": 26.263457306373546,
+        "nll_with_uniform_refusal": 26.263457306373546,
+        "parameters": 20
+      },
+      "dense": {
+        "correct": 72,
+        "total": 72,
+        "refused": 0,
+        "nll": 0.015154384524890428,
+        "nll_with_uniform_refusal": 0.015154384524890428,
+        "parameters": 728
+      },
+      "topology_sham": {
+        "correct": 39,
+        "total": 72,
+        "refused": 0,
+        "nll": 53.98373089177204,
+        "nll_with_uniform_refusal": 53.98373089177204,
+        "parameters": 20
+      }
+    },
+    "fit_rows": 120,
+    "cal_rows": 48,
+    "held_rows": 72,
+    "actual_hkb_sources": 480,
+    "construction_s": 0.17959252099990408,
+    "fit_s": 0.3154069239999444,
+    "source_digest": "60619a42e13a9741b86f55743b0504739a7a4d5be007b085a06dbed9f73e9dad",
+    "owner": "c92dddbb800563934feb00d3326ed03fa2a2cd418959e85e69a0718ad6051f48",
+    "native_ticks": 0
+  }
+]

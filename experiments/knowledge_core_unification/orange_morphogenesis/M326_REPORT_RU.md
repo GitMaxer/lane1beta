@@ -1,0 +1,5 @@
+# M326 — новое наблюдение natural definition text как кандидат на родовое понятие
+
+Actual OEWN observed member/gloss source inventory, 80% subjects initially observed; held definition text подано впервые как query evidence, held parent edge только audit. Candidate sense set из совпадающих member phrases, position/genus clue + IDF gloss overlap; CAL выбирает предварительно заданный schedule, строгое selective admission требует ≥80% precision и ≥5 CAL accepts. Это inferred hypothesis, не факт; не HDC full-atlas competition.
+
+800 independent CAL и 800 HELD whole-root examples, 639/800 HELD parents observed,383/800 present in text-derived candidate set. Positionless 48/800 strict top1, CAL-selected positional+gloss schedule(.5,.2) **117/800** (2.44×), CAL102/800. Но strict confidence gate не квалифицировал ни одного запроса (CAL no safe threshold, HELD0 accepted). Новое наблюдение определения улучшает candidate generation, но пока не самостоятельное формирование знания. Для admission нужна независимая проверка как в M319/M320. [OEWN](https://en-word.net/downloads).

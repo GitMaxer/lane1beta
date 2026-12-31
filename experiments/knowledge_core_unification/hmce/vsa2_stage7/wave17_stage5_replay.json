@@ -1,0 +1,909 @@
+{
+  "scope": "Same-panel Stage5 native BPE input-only replay after Wave17 guard fixes, not independent generalization",
+  "donor": "458a77a9061308eff56905807d86c43ac513800c",
+  "base": "635879821aae99caf09a74582ff2cbde66fcccaf",
+  "raw_result_sha256": "c62d3f6e4ec57c8695615e324efdf2c22370e551f5c24c1b83381869cc05255e",
+  "seeds": [
+    {
+      "seed": 8311,
+      "runtime": [
+        "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        233
+      ],
+      "tokens": 8409,
+      "codec_events": 77376,
+      "clocks": {
+        "chemistry": 0,
+        "cortex": 0
+      },
+      "arms": {
+        "position": {
+          "same_metrics": true,
+          "donor_threshold": 0.11954737799563675,
+          "wave17_threshold": 0.11954737799527343,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 30,
+              "correct": 30,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 16,
+              "correct": 6,
+              "wrong": 10,
+              "unknown_false_admits": 10,
+              "precision": 0.375
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 8,
+              "correct": 0,
+              "wrong": 8,
+              "unknown_false_admits": 8,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 21,
+              "correct": 21,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        },
+        "raw_lexical": {
+          "same_metrics": true,
+          "donor_threshold": 0.1422241630890818,
+          "wave17_threshold": 0.14222416308901814,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 86,
+              "correct": 85,
+              "wrong": 1,
+              "unknown_false_admits": 0,
+              "precision": 0.9883720930232558
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 18,
+              "correct": 8,
+              "wrong": 10,
+              "unknown_false_admits": 10,
+              "precision": 0.4444444444444444
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 8,
+              "correct": 0,
+              "wrong": 8,
+              "unknown_false_admits": 8,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 66,
+              "correct": 66,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        },
+        "native64": {
+          "same_metrics": true,
+          "donor_threshold": 2.0,
+          "wave17_threshold": null,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 0,
+              "correct": 0,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": null
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 0,
+              "correct": 0,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": null
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 0,
+              "correct": 0,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": null
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 0,
+              "correct": 0,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": null
+            }
+          }
+        },
+        "masked_lexical": {
+          "same_metrics": true,
+          "donor_threshold": 0.28232485941007285,
+          "wave17_threshold": 0.28232485941008745,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 144,
+              "correct": 144,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 60,
+              "correct": 36,
+              "wrong": 24,
+              "unknown_false_admits": 24,
+              "precision": 0.6
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 16,
+              "correct": 0,
+              "wrong": 16,
+              "unknown_false_admits": 16,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 104,
+              "correct": 104,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        },
+        "masked_native": {
+          "same_metrics": true,
+          "donor_threshold": 0.20859392320960024,
+          "wave17_threshold": 0.20859392320959608,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 144,
+              "correct": 144,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 120,
+              "correct": 72,
+              "wrong": 48,
+              "unknown_false_admits": 48,
+              "precision": 0.6
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 16,
+              "correct": 0,
+              "wrong": 16,
+              "unknown_false_admits": 16,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 112,
+              "correct": 112,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        },
+        "mixed": {
+          "same_metrics": true,
+          "donor_threshold": 0.033266526665972185,
+          "wave17_threshold": 0.03326652666595775,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 144,
+              "correct": 144,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 132,
+              "correct": 84,
+              "wrong": 48,
+              "unknown_false_admits": 48,
+              "precision": 0.6363636363636364
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 16,
+              "correct": 0,
+              "wrong": 16,
+              "unknown_false_admits": 16,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 112,
+              "correct": 112,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        }
+      },
+      "qualification": {
+        "before": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "after": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 144,
+            "correct": 144,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "conflict": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 120,
+            "correct": 120,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "restored": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 144,
+            "correct": 144,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "reverted": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "expanded": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 144,
+            "correct": 144,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 84,
+            "correct": 84,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        }
+      },
+      "conflict_localized": 24
+    },
+    {
+      "seed": 8317,
+      "runtime": [
+        "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+        233
+      ],
+      "tokens": 8409,
+      "codec_events": 77376,
+      "clocks": {
+        "chemistry": 0,
+        "cortex": 0
+      },
+      "arms": {
+        "position": {
+          "same_metrics": true,
+          "donor_threshold": 0.11954737799563675,
+          "wave17_threshold": 0.11954737799527343,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 30,
+              "correct": 30,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 16,
+              "correct": 6,
+              "wrong": 10,
+              "unknown_false_admits": 10,
+              "precision": 0.375
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 8,
+              "correct": 0,
+              "wrong": 8,
+              "unknown_false_admits": 8,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 21,
+              "correct": 21,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        },
+        "raw_lexical": {
+          "same_metrics": true,
+          "donor_threshold": 0.1422241630890818,
+          "wave17_threshold": 0.14222416308901814,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 86,
+              "correct": 85,
+              "wrong": 1,
+              "unknown_false_admits": 0,
+              "precision": 0.9883720930232558
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 18,
+              "correct": 8,
+              "wrong": 10,
+              "unknown_false_admits": 10,
+              "precision": 0.4444444444444444
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 8,
+              "correct": 0,
+              "wrong": 8,
+              "unknown_false_admits": 8,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 66,
+              "correct": 66,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        },
+        "native64": {
+          "same_metrics": true,
+          "donor_threshold": 2.0,
+          "wave17_threshold": null,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 0,
+              "correct": 0,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": null
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 0,
+              "correct": 0,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": null
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 0,
+              "correct": 0,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": null
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 0,
+              "correct": 0,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": null
+            }
+          }
+        },
+        "masked_lexical": {
+          "same_metrics": true,
+          "donor_threshold": 0.28232485941007285,
+          "wave17_threshold": 0.28232485941008745,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 144,
+              "correct": 144,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 60,
+              "correct": 36,
+              "wrong": 24,
+              "unknown_false_admits": 24,
+              "precision": 0.6
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 16,
+              "correct": 0,
+              "wrong": 16,
+              "unknown_false_admits": 16,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 104,
+              "correct": 104,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        },
+        "masked_native": {
+          "same_metrics": true,
+          "donor_threshold": 0.3700776024251522,
+          "wave17_threshold": 0.3700776024251814,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 144,
+              "correct": 144,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 84,
+              "correct": 60,
+              "wrong": 24,
+              "unknown_false_admits": 24,
+              "precision": 0.7142857142857143
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 16,
+              "correct": 0,
+              "wrong": 16,
+              "unknown_false_admits": 16,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 112,
+              "correct": 112,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        },
+        "mixed": {
+          "same_metrics": true,
+          "donor_threshold": 0.21055784433086439,
+          "wave17_threshold": 0.21055784433085917,
+          "results": {
+            "held_known": {
+              "n": 288,
+              "positives": 144,
+              "accepted": 144,
+              "correct": 144,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            },
+            "held_new": {
+              "n": 192,
+              "positives": 96,
+              "accepted": 108,
+              "correct": 72,
+              "wrong": 36,
+              "unknown_false_admits": 36,
+              "precision": 0.6666666666666666
+            },
+            "held_semantic": {
+              "n": 16,
+              "positives": 0,
+              "accepted": 16,
+              "correct": 0,
+              "wrong": 16,
+              "unknown_false_admits": 16,
+              "precision": 0.0
+            },
+            "calibration": {
+              "n": 240,
+              "positives": 112,
+              "accepted": 104,
+              "correct": 104,
+              "wrong": 0,
+              "unknown_false_admits": 0,
+              "precision": 1.0
+            }
+          }
+        }
+      },
+      "qualification": {
+        "before": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "after": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 144,
+            "correct": 144,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "conflict": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 120,
+            "correct": 120,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "restored": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 144,
+            "correct": 144,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "reverted": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        },
+        "expanded": {
+          "held_known": {
+            "n": 288,
+            "positives": 144,
+            "accepted": 144,
+            "correct": 144,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_new": {
+            "n": 192,
+            "positives": 96,
+            "accepted": 72,
+            "correct": 72,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": 1.0
+          },
+          "held_semantic": {
+            "n": 16,
+            "positives": 0,
+            "accepted": 0,
+            "correct": 0,
+            "wrong": 0,
+            "unknown_false_admits": 0,
+            "precision": null
+          }
+        }
+      },
+      "conflict_localized": 24
+    }
+  ],
+  "group_metrics_exact": true
+}

@@ -1,0 +1,25 @@
+# Wave17 Stream A — VSA 2.0 Stage 5–7 integration and native pilot
+
+Pinned donor `4a2ae889d47f893e253c9f43b4f3f10ef7ac1956` (`research/vsa-microzone-router`) against Wave16 `635879821aae99caf09a74582ff2cbde66fcccaf` (both native `ziwago` tree `ce85da1d6e40ccfb031fd356759c4c2862b54cc0`). The integration adds Stage 5 intrinsic geometry/cost and anonymous role direction, Stage 6 ordered factorial composition/inverse and versioned directed hyperedges, and Stage 7 source-event credit + protected residual verification. All remain detached, candidate-only research; no runtime, memory write or decoder authority changes. Target-only Wave15/16 role orientation, scope and acquisition code is preserved (31 apparent donor-relative deletions are not applied). Exact BPE SHA checked; all 235 present native files matched pinned blobs (9 unused older v1/v2 spec assets absent from stage, no missing Python files). CPU Torch 2.9.1, NumPy 2.3.5, 1 thread.
+
+## Fixed harness and actual native event evidence
+
+The donor dedicated Stage 7 job failed before physical capture because `Model.predict` returns scalar operand support for a 1D input while returning a batched numeric output. Fix both operand orders to use explicit one-row inputs and check both shape contracts. Regression proves scalar/batched output parity and scalar/batched support parity. Rerun on the same frozen seeds 8311/8317; this is a harness completion, not a fresh independent physiological replication.
+
+| Seed | Gain 1 interaction | Gain 4 diagnostic | Held qualified stock 64D |
+|---|---:|---:|---:|
+| 8311 | 0.02038 (unresolved) | 0.08260 (observed) | 0/36 |
+| 8317 | 0.02252 (unresolved) | 0.22949 (observed) | 0/36 |
+
+32 independent rollback transactions, 24 physical ticks each, 768 total; all arms including zero input eventful under native SLL extractor, clock/fingerprint restored, repeated observed response exact. Gain 4 was already prescribed by donor and is diagnostic only; not a new default. Final-source event matched 9/9 union ticks except gain4 seed8317 8/9. Both raw operator predictions and swaps lacked operand support. At gain1 raw prediction relative response error was .00895 vs swapped .08488 vs zero .07842 on 8311, but on 8317 prediction .05979 loses to swapped .05637 (zero .27598). Gain4 supports only observed physical interaction and cannot qualify a native credit gate from one group per seed/gain. Native correction and learned speech untested and not activated. See `wave17_event_credit_8311.json`, `wave17_event_credit_8317.json`. SLL event features use tagged source frames; formal L5 and combined deep-drive are separated.
+
+## Zero-physical-tick composition control
+
+Actual stock Flat BPE source/token/analog and single-slot normal theta/gamma codec, same Stage 6 seeds and authored groups (528 pairs per seed, of which held144). Compare direct joined-token analog to constructive cache of base sum, content sum, local-position-weighted content sum and counts, merged with exact positional offset; normalize once. Independently exact directed-transition join from unnormalized moments + last-left→first-right term. This is deliberately richer than two compressed 64D packets, not a matched-information arm. Normal codec transmits one event per coordinate and total event count is constant 64; compare exact delay signatures. `native_join_diagnostic.py` exercises actual pinned Flat, `test_native_join_diagnostic.py` covers independent moment arithmetic and a mathematical delay collision.
+
+- 1,056/1,056 token-ID concatenation and moment-to-native delay signature parity; both seed clocks stayed (0,0). Max moment analog L2 1.387e-7, post-codec exact vector parity. BPE whitespace mismatch does not explain the Stage 6 0/36.
+- Max one-transmission analog-to-decoded L2 .033798; two clipped held cases (two coordinates) on 8311, zero on 8317; all within analytic conservative clipping+quantization bound, no new delay collisions in 1,584 within-group distinct-outcome pair comparisons. This does not exclude other-input collisions, as explicit synthetic example shows.
+- Directed transition join max L2 3.191e-16; independent relative-role superposition differs by up to 1.557 L2 because all position buckets are recomputed by joined length. Independent clause summaries may discard precisely the state required to reconstruct a joined packet. This does not rescue the earlier unqualified operator or demonstrate semantic transfer.
+- Stage6 0/36 held groups and unsupported raw operands per seed/view remain negative; Stage5 0/64 independent apical qualification remains negative. No GPU, native writer, full-vocabulary inference or learning claim.
+
+Full package test discovery, including pre-existing target extensions: 147/147. Raw zero-tick results `wave17_native_join.json` and source/asset pins retained. The next actual semantic gate should isolate same-cue HKB M0→M1→M0 causal intervention with equal-information controls and existing physical route budget, then paired native free generation with learned EOS only if support passes; do not broaden default gain or use this diagnostic as a new authority.

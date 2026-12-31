@@ -1,0 +1,5 @@
+# M365 source-derived structural descendant weighting
+
+Resnik-inspired structural broadness proxy, not actual corpus information content. Reverse inventory only counts observed descendants, never selects HDC path endpoints. Current verified hierarchy receipt required, source pin invalidates stale index. Depth1 inverse variant exactly reconstructs original degree-specific geometry; 2,593 actual source fields exact. Three stock Flat64 lexical source panels, 333 covered human similarity pairs,320 without shared observed lexical sense. Predeclared descendant depth/inverse/IC variants, human scores audit only.
+
+All-pair mean rho base .43660, 8:IC .46446, 32:IC .46483. Independent-other mean base .39387 → 8:IC .42530, 32:IC .42571; all 3 panels improve with IC proxy. Inverse descendant weighting instead harms mean performance (.3649/.3648 other). This is promising numerical semantics, not new facts or physical spike transfer. M368 disjoint pair validation with predeclared 8-hop IC, multiple widths and source mutation count audit. No default. Source: https://arxiv.org/abs/cmp-lg/9511007.

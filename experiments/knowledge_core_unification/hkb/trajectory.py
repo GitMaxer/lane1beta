@@ -214,7 +214,16 @@ class Trajectory:
     recovered: Field | None = None
     inferred: tuple = ()
     failed_step: int | None = None
-    execution_permitted: bool = False
+    inferred_levels: tuple = ()  # witnessed destination layout, not a learned numeric label
+    execution_permitted: bool = field(default=False, init=False)
+
+    def __post_init__(self):
+        if self.inferred_levels:
+            require(type(self.inferred_levels) is tuple and self.status=="inferred"
+                    and all(type(row) is tuple and len(row)==2 and row[0] in LABELS
+                            and type(row[1]) is int and 0<=row[1]<64 for row in self.inferred_levels)
+                    and tuple(k for k,_ in self.inferred_levels)==tuple(k for k,_ in self.inferred),
+                    "inferred ordinal layout must match inferred facets")
 
     @property
     def inferred_mask(self):
@@ -222,6 +231,9 @@ class Trajectory:
 
     def wire(self):
         data = asdict(self)
+        data["execution_permitted"] = False
+        if not self.inferred_levels:
+            data.pop("inferred_levels",None)  # preserve legacy HKB-04 wire
         for k, v in vars(self.facts).items():
             if k.endswith("_mask"):
                 data["facts"][k] = hex(v)
@@ -230,6 +242,39 @@ class Trajectory:
         data["version"] = "hkb.trajectory.v1"
         data["inferred_mask"] = hex(self.inferred_mask)
         return encode(data)
+
+
+def _recover_start(memory, location, groups, q, facts, plan=None):
+    """Common witness and interference checks for both kinds of transition."""
+    if facts.evidence.status != "observed":
+        return facts.evidence.status, None, None
+    if address(q)[:3] != location:
+        return "wrong_context", None, None
+    if set(facts.evidence.groups).intersection(groups):
+        return "group_overlap", None, None
+    if facts.conflict_mask or facts.insufficient_mask:
+        return "disputed_field", None, None
+    if facts.micro_mask != facts.paired.mask or not facts.paired.rows:
+        return "incomplete_field", None, None
+    require(plan is None or type(plan) is ReadPlan, "layout-only plan")
+    status, field = (
+        memory.recover(address(q)) if plan is None else plan.recover(memory, address(q))
+    )
+    if field is None:
+        return status, None, None
+    # The distributed state is the computational input; the separate witness
+    # lane verifies that its recovered content actually belongs to this epoch.
+    # No substitution of expected values, including as a fallback.
+    expected,received=facts.paired.rows,field.rows
+    if len(received)!=len(expected) or any(
+        observed[:2]!=recovered[:2] or
+        not np.allclose(observed[2],recovered[2],rtol=0.0,atol=TOL)
+        for observed,recovered in zip(expected,received,strict=True)):
+        return "interference", None, None
+    start = condition(field, q)
+    if start is None:
+        return "incompatible_cue", None, None
+    return "recovered", field, start
 
 
 def travel(memory, program, packet, path, *, inverse=False, plan=None):
@@ -255,34 +300,9 @@ def travel(memory, program, packet, path, *, inverse=False, plan=None):
 
     if not memory.current() or not program.current():
         return finish("stale")
-    if facts.evidence.status != "observed":
-        return finish(facts.evidence.status)
-    if address(q)[:3] != program.location:
-        return finish("wrong_context")
-    if set(facts.evidence.groups).intersection(program.groups):
-        return finish("group_overlap")
-    if facts.conflict_mask or facts.insufficient_mask:
-        return finish("disputed_field")
-    if facts.micro_mask != facts.paired.mask or not facts.paired.rows:
-        return finish("incomplete_field")
-    require(plan is None or type(plan) is ReadPlan, "layout-only plan")
-    status, field = (
-        memory.recover(address(q)) if plan is None else plan.recover(memory, address(q))
-    )
-    if field is None:
-        return finish(status)
-    # The distributed state is the computational input; the separate witness
-    # lane verifies that its recovered content actually belongs to this epoch.
-    # No substitution of expected values, including as a fallback.
-    expected,received=facts.paired.rows,field.rows
-    if len(received)!=len(expected) or any(
-        observed[:2]!=recovered[:2] or
-        not np.allclose(observed[2],recovered[2],rtol=0.0,atol=TOL)
-        for observed,recovered in zip(expected,received,strict=True)):
-        return finish("interference")
-    start = condition(field, q)
+    status, field, start = _recover_start(memory, program.location, program.groups, q, facts, plan)
     if start is None:
-        return finish("incompatible_cue")
+        return finish(status)
     z = signal(start, memory.width)
     laws = {law.name: law for law in program.laws}
     for step, op in enumerate(reversed(path) if inverse else path, 1):

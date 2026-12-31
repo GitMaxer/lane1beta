@@ -1,0 +1,5 @@
+# M367 durable typed segment commit markers
+
+Numbered immutable manifest commits after fsynced base and ordered segment files. Validate component SHA, predecessor/prefix and source transaction header pre/post chain before atomic no-overwrite link and directory sync; semantic source replay still verified on recovery. Trusted manifest SHA and final pin externally required, no scanning for arbitrary latest. Previous manifest remains recoverable on failed stage, and uncommitted later orphan segment ignored. Not live WAL, external authentication, or cross-owner durable commit.
+
+Three actual OEWN 12-transaction sender/independent packed receiver panels, three new manifest commits each. Nine injected pre-link/missing-segment/forged-final failures leave prior current path+hierarchy proof exactly recoverable. 384/384 query proof digests across four committed manifests per seed, 96/96 after same next source observation; all three orphan future segments ignored. Canonical manifest ~452–586 bytes; commit includes full base/delta hash and transaction header validation, not just small file write. Pre-link fault test, not destructive machine power-loss metrology.
