@@ -82,7 +82,7 @@ class RankedTransitionDiscovery:
         if fg&cg or set(fs)&set(cs)or fc&cc:raise ValueError('independent source/group/content')
         params=fit_variance(X);sf=likelihood_scores(X[None],params)[0];sc=likelihood_scores(Y[None],params)[0];i,margin=_winner(sf);j,_=_winner(sc)
         cal_gap=float(sc[i]-max(sc[k]for k in range(len(sc))if k!=i));test=cal_max_test(Y,params,seed=seed,repetitions=repetitions)
-        self._params=params;self._index=i;self._fit_gap=margin;self._cal_gap=cal_gap;self._test=test;self._qualified=bool(i==j and margin>=min_gap and cal_gap>=min_gap and sf[i]>0 and sc[i]>0 and test[1]<=alpha);self._lock=RLock();self._retired=False;self._sources=MappingProxyType({**fs,**cs})
+        self._params=params;self._index=i;self._fit_gap=margin;self._cal_gap=cal_gap;self._test=test;self._qualified=bool(i==j and margin>=min_gap and cal_gap>=min_gap and sf[i]>0 and sc[i]>0 and test[1]<=alpha);self._lock=RLock();self._retired=False;self._sources=MappingProxyType({**fs,**cs});self._fit_sources=MappingProxyType(fs);self._cal_sources=MappingProxyType(cs)
         self._pin=_pin(('ranked-transition-v1',seed,repetitions,alpha,min_gap,tuple(sorted(fs.items())),tuple(sorted(cs.items())),tuple(digest_array(x)for x in params),digest_array(sf),digest_array(sc),test,i,self._qualified));self._sealed=True
     def pin(self):return self._pin
     def read(self,*,expected_lease):
