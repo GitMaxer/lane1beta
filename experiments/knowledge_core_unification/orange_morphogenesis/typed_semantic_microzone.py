@@ -22,9 +22,9 @@ class RelationSource:
     def digest(self):return sha256(repr((self.subject,self.raw_pin,self.edges)).encode()).hexdigest()
 
 class RelationAtlas:
-    def __init__(self,identities,roles,seed,width=1024,*,packed=False):
-        if len(identities)<2 or len(set(identities))!=len(identities) or len(set(roles))!=len(roles) or type(width)is not int or width<1 or type(packed)is not bool:raise ValueError('unique bounded atlas')
-        self.ids=tuple(identities);self.index={v:i for i,v in enumerate(self.ids)};self.width=width;rand=np.random.default_rng(seed);self.packed=packed
+    def __init__(self,identities,roles,seed,width=1024,*,packed=False,packed_popcount=False):
+        if len(identities)<2 or len(set(identities))!=len(identities) or len(set(roles))!=len(roles) or type(width)is not int or width<1 or type(packed)is not bool or type(packed_popcount)is not bool or (packed_popcount and not packed):raise ValueError('unique bounded atlas')
+        self.ids=tuple(identities);self.index={v:i for i,v in enumerate(self.ids)};self.width=width;rand=np.random.default_rng(seed);self.packed=packed;self.packed_popcount=packed_popcount
         shape=(len(self.ids),width)
         if packed:
             # 8192 rows consume a whole number of int8 RNG words for any
@@ -57,13 +57,18 @@ class RelationAtlas:
     def contribution(self,role,target):
         if role not in self._roles or target not in self.index:raise ValueError('current atlas role/target')
         return self._roles[role].astype(np.int32)*self.key_rows(self.index[target]).astype(np.int32)
+    def raw_dot(self,q,start,stop):
+        if type(start)is not int or type(stop)is not int or not 0<=start<stop<=self.width or q.shape!=(stop-start,) or not np.issubdtype(q.dtype,np.signedinteger) or max(-int(q.min()),int(q.max()))*(stop-start)>=2**24:raise ValueError('bounded exact integer prefix score')
+        if self.packed_popcount:
+            from .packed_relation_dot import packed_integer_dot
+            return packed_integer_dot(self,q,start,stop).astype(np.float32)
+        q=q.astype(np.float32);out=np.empty(len(self.ids),dtype=np.float32)
+        for i in range(0,len(out),8192):out[i:i+8192]=self.key_rows(slice(i,i+8192),start,stop).astype(np.float32)@q
+        return out
     def scores(self,bound,role,width):
         if type(width)is not int or not 1<=width<=self.width or role not in self._roles or bound.shape!=(self.width,):raise ValueError('qualified relation prefix')
         q=bound[:width]*self._roles[role][:width]
-        if int(np.max(abs(q)))*width>=2**24:raise ValueError('score outside exact fp32 integer budget')
-        q=q.astype(np.float32);out=np.empty(len(self.ids),dtype=np.float32)
-        for i in range(0,len(out),8192):out[i:i+8192]=self.key_rows(slice(i,i+8192),0,width).astype(np.float32)@q
-        return out/width
+        return self.raw_dot(q,0,width)/width
 
 @dataclass(frozen=True)
 class RelationCandidate:

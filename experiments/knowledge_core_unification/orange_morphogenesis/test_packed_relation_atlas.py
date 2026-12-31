@@ -30,3 +30,13 @@ class TestPackedAtlas(unittest.TestCase):
         for o in owners:o.revoke('1','hypernym','3',expected_pin=o.pin(),expected_source=sources[1].digest())
         self.assertEqual(a.pin(),b.pin());self.assertFalse(b.verify(x,expected_pin=b.pin()));self.assertEqual(a.query('0',roles,expected_pin=a.pin()),b.query('0',roles,expected_pin=b.pin()))
         self.assertTrue(np.array_equal(fa.read('0',expected_pin=a.pin(),mode='specific',width=1024).field,fb.read('0',expected_pin=b.pin(),mode='specific',width=1024).field))
+
+    def test_popcount_source_receipts(self):
+        ids=tuple(map(str,range(180)));s=(RelationSource.observe('0','a'*64,[('similar',str(i)) for i in range(1,72)]),RelationSource.observe('100','b'*64,[('hypernym','101')]))
+        owners=[TypedRelationComposition(RelationAtlas(ids,RELW,17,1024,packed=p,packed_popcount=c),s,prepared_prefix=True,split_fallback=True,shard_fallback=True) for p,c in ((False,False),(True,False),(True,True))]
+        p=owners[0].pin();x=owners[0].query('0',('similar',),expected_pin=p,frontier_limit=256);self.assertEqual(len(x.paths),71)
+        for o in owners:
+            self.assertEqual(o.query('0',('similar',),expected_pin=p,frontier_limit=256),x)
+            o.revoke('0','similar','1',expected_pin=p,expected_source=s[0].digest())
+        q=owners[0].pin();x=owners[0].query('0',('similar',),expected_pin=q,frontier_limit=256)
+        for o in owners:self.assertEqual(o.query('0',('similar',),expected_pin=q,frontier_limit=256),x)
