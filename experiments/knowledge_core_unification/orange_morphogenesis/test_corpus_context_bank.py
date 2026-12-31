@@ -28,3 +28,21 @@ class TestContextBank(unittest.TestCase):
         q=bank.replace('a',d,expected_pin=p,expected_old=a.pin);ref=ContextBank(keys,proj,fit,[b,c,d],min_sources=1,radius=1)
         self.assertNotEqual(p,q);self.assertEqual(bank.diagnostic_state(),ref.diagnostic_state())
         with self.assertRaises(ValueError):bank.add(a,expected_pin=q)
+    def test_packed_source_and_chunked_projection_exact(self):
+        from .corpus_context_bank import PackedPacket,project_rows,contribution
+        from .benchmark_corpus_ppmi_geometry import prior,local_ppmi
+        a=Packet.observe('a',[[0,1,-1,0,1],[2,1]]);b=PackedPacket.observe('a',[[0,1,-1,0,1],[2,1]])
+        self.assertEqual(a.pin,b.pin);x=contribution(a,5,3);y=contribution(b,5,3);self.assertEqual((x!=y).nnz,0)
+        q=prior(x);proj=np.arange(35,dtype=float).reshape(5,7)
+        np.testing.assert_array_equal(project_rows(x,q,proj,0.,block_rows=2),local_ppmi(x,q,0.)@proj)
+        fit=[Packet.observe('fit',[[0,1,2,3,4,0,1,2]])];keys=np.eye(64)[:5]
+        p=ContextBank(keys,proj,fit,[a],min_sources=1);r=ContextBank(keys,proj,fit,[b],min_sources=1)
+        self.assertEqual(p.diagnostic_state(),r.diagnostic_state())
+    def test_prepared_exact_and_stale(self):
+        keys=np.eye(64)[:5];proj=np.eye(5);fit=[Packet.observe('fit',[[0,1,2,3,4,0,1,2]])];a=Packet.observe('a',[[0,1,0,1]]);b=Packet.observe('b',[[0,2,0,1]])
+        bank=ContextBank(keys,proj,fit,[a,b],min_sources=1,radius=1);p=bank.pin();r=bank.admit(keys[0],expected_pin=p)
+        self.assertEqual(bank.admit_prepared(keys[0],expected_pin=p),r)
+        np.testing.assert_array_equal(bank.resolve_prefix_prepared(r,keys[0],3,expected_pin=p),bank.resolve_prefix(r,keys[0],3,expected_pin=p))
+        self.assertIsNone(bank.resolve_prefix_prepared(replace(r,row=1),keys[0],3,expected_pin=p))
+        self.assertIsNone(bank.resolve_prefix_prepared(r,keys[1],3,expected_pin=p))
+        q=bank.revoke('a',expected_pin=p);self.assertIsNone(bank.admit_prepared(keys[0],expected_pin=p));self.assertIsNone(bank.resolve_prefix_prepared(r,keys[0],3,expected_pin=q))
