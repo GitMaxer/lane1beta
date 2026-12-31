@@ -1,0 +1,2 @@
+# P331 native gain1 fixed receptor structured control sealed
+639 actual physical CPU ticks, no shadow local computations, only five genuine local updates (adaptive same-gain control had60), training marker3/64 (adaptive37/64). Norm0.458; new/held0 at all waves, old6/6 initially and wave2, 0 at wave4, 5/6 at wave8. Original physiology replay exact old6,new/held0. Global W unchanged. Fixed-cell physical access fails continuous learning; dynamic physical allocation improves availability but under native gain alone still fails semantics. No promotion.
