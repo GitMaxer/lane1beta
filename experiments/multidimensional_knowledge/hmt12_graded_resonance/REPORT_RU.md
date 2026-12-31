@@ -1,6 +1,6 @@
 # HMT-12 — Native Event-Conditioned Graded Resonance & Causal Amplitude Credit
 
-Статус: исследовательский opt-in контур; запуск нативной проверки — через HMT Native Contracts. Не активирует обучение или память в production.
+Статус: исследовательский opt-in контур; нативные HMT1–12 tests и HMT12 campaign PASS, raw receipt верифицирован. Не активирует обучение или память в production.
 
 ## Мотивация и математический контракт
 
@@ -20,4 +20,33 @@ HMT12 проводит две однотипные физические 8-так
 
 ## Проверка
 
-Синтетический audit отделён от native. `synthetic_summary.json` содержит результаты известных контролируемых законов и противопримеров. Raw native campaign сохраняет все actual cues, frames, raw physical arrays, scores, chemistry, планы и отказы; GitHub Actions artifact будет проверен отдельно. До получения его bytes не заявляется native qualification.
+Синтетический audit отделён от native. `synthetic_summary.json` содержит результаты известных контролируемых законов и противопримеров. Raw native campaign сохраняет все actual cues, frames, raw physical arrays, scores, chemistry, планы и отказы. Синтетически 8/8 positive и 120/120 negative controls; 91 локальный тест PASS, 12 пропусков из-за отсутствия torch. Отдельная локальная панельная проверка на 8 seed: 8/8 положительных synthetic panels, 8/8 отказов при protected loss. Не нативные навыки.
+
+## Проверенные нативные результаты (не симуляция)
+
+- Code commit [f6b7032216dee87123d1aacb078f46b0b0db2c06](https://github.com/GitMaxer/lane1beta/commit/f6b7032216dee87123d1aacb078f46b0b0db2c06), [run 53056915876](https://github.com/GitMaxer/lane1beta/actions/runs/53056915876), job 164292312069. Все шаги HMT1–12 tests, HMT12 native & synthetic, HMT11 native & synthetic PASS; позднейшие старые аудиты на момент первичного скачивания ещё выполнялись. Python syntax PASS. Отдельные общие CI Tests и UKC native-components-cpu / hmt7-source-review по-прежнему отказывают из-за исторических source/runtime review pins; не обновлять их под данный результат без независимого review.
+- [Raw ZIP artifact 18367183233](https://github.com/GitMaxer/lane1beta/actions/runs/53056915876/artifacts/18367183233): 3 225 977 bytes, ZIP SHA256 `ba39c28e98cd64a86778943b17a4e8eef0275bd2306830985c899569a9eda8fe`; JSON 34 068 623 bytes, SHA256 `7f3da7f8b28a641eff4f535042fb6083ba52b53c35a0b72706245f42678fe96c`. Фактически скачан и проверен. `verify_receipt.py` независимо восстанавливает dtype-tagged физические хеши, все actual pulses, базовые сигнатуры, полный словарь, двусторонний FP32 residual и дозу, clock/rollback claims, показатели и evidence digest. 1152/1152 кадров, 6/6 границ. Offline проверка не заменяет native execution/receiver map или доказательство authenticity.
+- 48 границ: 14 ready, 6 исключены (точно HMT11 observed ticks 10,13,16 в обеих ролях), 6 новых observed (ticks 19,22,28 в обеих ролях), 2 campaign budget, 34 no complete FP32 ladder. 64 source ticks + 1152 counterfactual ticks + 16 default-schedule control ticks = 1232. Шесть точных rollback; 2/2 штатный constant-cue present vs новый постоянный schedule: точное совпадение arm, frames, telemetry, runtime start/end. Max actual integrated relative norm = 0.0050230476332633195 (cap .1), max realized FP32 residual/tolerance = 0.9696287566455347 (cap 1).
+
+| Измерение | Early (+1,+4) | Aligned (+3,+6) |
+|---|---:|---:|
+| Физические амплитудные уровни | 18 | 18 |
+| Exact route/cell occupancy/spike counts/source topology | 18/18 | 18/18 |
+| Chemistry admitted | 16/18 | 16/18 |
+| Измерялась local delivery и ненулевой local odd | 12/18 | 12/18 |
+| Физический graded-local response (все пространственные, chemical, curvature, relative-floor gates) | 2/18 | **6/18** |
+| Full-vocab logit change | 18/18 | 18/18 |
+| Plus-winner change | 0/18 | 0/18 |
+| Максимальный logit delta | 5.1818788e-6 | 2.0481646e-5 |
+
+**Ключевое открытие HMT12:** на всех 12 наблюдениях с локальной доставкой одинаковая физическая доза в фазовом расписании дала local odd response / dose в **7.9055–101.8283×** выше раннего расписания (median 17.9236×). Это отношение, а не 100× улучшение речи; в некоторых early controls знаменатель ниже относительного floor. Абсолютный aligned local odd max 0.0013774434 (tick 19 role97), при этом selected zone содержит лишь 78.26% зональной энергии и нет второго локального события. Не считать его qualified local credit.
+
+**Фаза не универсальна:** в обеих ролях tick19 локальная доставка только +3; tick22 выбранная зона не доставляла ни одного события (но full-vocab scores изменились); tick28 local events +3,+5,+6,+8. Полное фазовое совпадение early no local / aligned both local = 6/18. На tick28 zone0 в 6/6 aligned levels вся **зональная** odd energy принадлежала этой зоне, но присутствовал recurrent odd (не засчитывается в локальную энергию). Эти 6 уровней прошли физический graded-local gate. Никаких изменений per-cell spike occupancy во всех 36 groups. Знаковая local amplitude dose-response согласована: среди 4 границ с локальной доставкой adjacent cosine min >0.9999994, dose-normalized norm ratio max <1.00108 (не межконтекстная transfer qualification).
+
+**Причинный readout не квалифицирован:** заранее закреплённый `h` (7), aligned plus-margin gain диапазон [-1.1868775e-5, +2.2321939e-5], reverse loss [-1.1838973e-5,+2.2228807e-5]; неизменный min_gain=1e-4. Все 6 физически локальных phase-matched levels (tick28) дают отрицательный gain для h, baseline winner d. Не переключать target post-hoc на d. Всего contrast verdicts: 6 insufficient_directional_gain, 10 phase_prediction_miss, 2 pulse_chemistry_refused; 0 qualified phase hypotheses, 0 learned engram/skill. Дословные arm winners **в каждом расписании**: `hhhh` ×6, `bbbb` ×6, `dddd` ×6, одиночные SLL решения, не free sequence. На 2 lock anchors последующие preflights: 16 overlapping clock, 10 no complete locked ladder, 0 physically observed locked cases, no independent native fit/held/protected/fresh confirmation. Порог не уменьшен.
+
+**Диагностика механизма (не mediation):** действительный NeuroMesh `qualified = projected_zonal_events * zone_weight * local_gain * ne_surprise_gain * global_release_gain`; при неизменных сырых значениях spikes и source, на ненасыщенных local cells можно проверить совместимость относительной odd амплитуды с odd относительным gate. В 30 early и 30 aligned local-event rows, 28 и 30 соответственно с ненулевой относительной odd реакцией: residual L2 / Mesh relative odd L2 ≤0.10 в 58/58. Median residual ratio early 0.00266182, aligned 0.000168936 (0.266% / 0.0169%). Это сильная численная совместимость с модуляцией маршрутизирующего веса на данном event regime. ATP/Ado, prediction error, NE и release также могут меняться; не причинное исключение остальных путей. Не делать вывод о Mesh-only mediation или о возможности переносить коэффициент на G3.
+
+## Следующий этап: HMT-13
+
+**Native Adaptive Event-Phase Locking & Source-Resolved Metabolic Gate Credit.** Фазовая чувствительность доказана, но фиксированная фаза ошибалась на 12/18 уровней. Следует предсказывать фазу локальной доставки из предшествующего refractory/chemical/route состояния без использования будущих scores; строить event-source-resolved factorization фактического qualified amplitude (route gain, ATP/Ado, NE surprise, release, saturation, recurrence) и проверять независимые matched interventions. Отдельно решить проблему переноса fixed harmonic plane/ladder: target-free контекстный atlas допустимых плоскостей с перспективной точной квалификацией для каждой binding. Нельзя считать локальное усиление положительным языковым кредитом без исходного HMT3 min_gain и независимых protected/fresh панелей.
