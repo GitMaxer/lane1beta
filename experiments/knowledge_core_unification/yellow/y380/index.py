@@ -30,13 +30,21 @@ class Resolver(Scalar):
                 if not all(len(v)==1 for v in pp):continue
                 bounds=tuple(sorted({boundary(t,i[0],span) for t,i in zip(forms,pp,strict=True)},key=repr))
                 sig.append(Signature(k,p,tuple(q),span,bounds))
-        self._signatures=tuple(sig);self._seal=self._pin();self._rebuild()
+        self._signatures=tuple(sig);self._seal=self._pin();self._issued_source_seal=self._seal;self._rebuild()
     def _index_digest(self):
         return digest(canonical([self._seal,sorted(self._index.items()),self._lengths]))
     def _rebuild(self):
         self._index=build(self._signatures);self._lengths=tuple(sorted({len(v) for v in self._index}));self._index_seal=self._index_digest()
+    def _index_current(self):
+        # Never let a self-rehashed posting table change exact matching or
+        # ambiguity. Reconstruct the bounded source-proven directory once per
+        # batch; checking only the derived hash cannot prove construction.
+        expected=build(self._signatures)
+        return (self._issued_source_seal==self._seal==self._pin() and
+                self._index==expected and self._lengths==tuple(sorted({len(v) for v in expected})) and
+                self._index_seal==self._index_digest())
     def route_many(self,requests):
-        if not self._memory.current() or not self._memory.content_current() or self._seal!=self._pin() or self._index_seal!=self._index_digest():
+        if not self._memory.current() or not self._memory.content_current() or not self._index_current():
             raise ValueError('stale or corrupt source routes/index')
         epoch=self._memory.epoch;requests=tuple(requests)
         if not 1<=len(requests)<=65536:raise ValueError('bounded routes')
@@ -51,9 +59,9 @@ class Resolver(Scalar):
             if s.key not in current:current[s.key]=qualified(self._memory,s.key)
             p,q=current[s.key]
             out.append((s.key,p,q) if p==s.proof and canonical(q)==canonical(s.pins) else None)
-        if not self._memory.current() or self._memory.owner._atlas.epoch!=epoch or self._seal!=self._pin() or self._index_seal!=self._index_digest():raise ValueError('source changed')
+        if not self._memory.current() or self._memory.owner._atlas.epoch!=epoch or not self._index_current():raise ValueError('source changed')
         return tuple(out)
     def route(self,ids,*,exclude=None):return self.route_many(((ids,exclude),))[0]
     def refresh(self,memory):
-        if self._index_seal!=self._index_digest():raise ValueError('corrupt index')
-        n=super().refresh(memory);self._rebuild();return n
+        if not self._index_current():raise ValueError('corrupt index')
+        n=super().refresh(memory);self._issued_source_seal=self._seal;self._rebuild();return n

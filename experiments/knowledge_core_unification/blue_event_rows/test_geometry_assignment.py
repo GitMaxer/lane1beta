@@ -24,8 +24,8 @@ class GeometryAssignmentTests(unittest.TestCase):
             rotation_context("event_geometry", "other")
 
     def test_legacy_baseline_geometry_receipt_remains_auditable(self):
-        validate_assignment_metadata("event_geometry", {"binding": "event_geometry"})
-        validate_assignment_metadata("scope_only", {"binding": "scope_only"})
+        validate_assignment_metadata("event_geometry", {"binding": "event_geometry"}, "train", legacy_baseline=True)
+        validate_assignment_metadata("scope_only", {"binding": "scope_only"}, "eval", legacy_baseline=True)
 
     def test_baseline_accepts_only_fixed_assignment_when_metadata_exists(self):
         validate_assignment_metadata("event_geometry", {"assignment": "true", "phase": "fixed"})
@@ -33,14 +33,22 @@ class GeometryAssignmentTests(unittest.TestCase):
             validate_assignment_metadata("event_geometry", {"assignment": "swapped", "phase": "train"})
 
     def test_swap_arm_requires_training_swap(self):
-        validate_assignment_metadata("assignment_swap", {"assignment": "swapped", "phase": "train"})
+        validate_assignment_metadata("assignment_swap", {"assignment": "swapped", "phase": "train"}, "train")
         with self.assertRaises(RuntimeError):
-            validate_assignment_metadata("assignment_swap", {"assignment": "true", "phase": "train"})
+            validate_assignment_metadata("assignment_swap", {"assignment": "true", "phase": "train"}, "train")
+
+    def test_swap_cannot_self_declare_phase(self):
+        with self.assertRaises(RuntimeError):
+            validate_assignment_metadata("assignment_swap", {"assignment": "true", "phase": "eval"})
+
+    def test_missing_modern_baseline_metadata_refused(self):
+        with self.assertRaises(RuntimeError):
+            validate_assignment_metadata("scope_only", {"binding": "scope_only"}, "train")
 
     def test_swap_arm_requires_true_evaluation_mapping(self):
-        validate_assignment_metadata("assignment_swap", {"assignment": "true", "phase": "eval"})
+        validate_assignment_metadata("assignment_swap", {"assignment": "true", "phase": "eval"}, "eval")
         with self.assertRaises(RuntimeError):
-            validate_assignment_metadata("assignment_swap", {"assignment": "swapped", "phase": "eval"})
+            validate_assignment_metadata("assignment_swap", {"assignment": "swapped", "phase": "eval"}, "eval")
 
 
 if __name__ == "__main__":

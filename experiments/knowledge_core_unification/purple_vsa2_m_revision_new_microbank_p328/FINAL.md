@@ -1,0 +1,7 @@
+# P328 — native M-only reversible revision on newly trained output microbank
+516 actual CPU ticks on qualified owner 11867. Independently reconstructed both P325 replay-trained local weight pins exactly. The experiment then freezes global W, local adapter A, and source/receiver operators; only independently maintained source-qualified role-scoped alias memory M is acquired/revised/reversed. Free generation, full vocabulary, natural EOS; source status suppresses the residual when evidence is unavailable.
+| Physical feature arm | Acquired correct | Revised correct | Reversal correct | Correct reversible flips | Old correct each phase | Protected exact across acquired/revised/reversed |
+|---|---:|---:|---:|---:|---:|---:|
+| Structured physical role bits |3/4|4/4|3/4|3|6/6|10/10|
+| Swapped bits, same trained weights |1/4|2/4|1/4|0|6/6|10/10|
+The protected set contains six old and four other labels: the latter are 3/4 semantically correct at each post-acquisition phase, not 4/4. Exact stability therefore does not imply perfect task accuracy. The four affected prompts are formulations of one role-scoped alias correction, not four unrelated new facts. No unsupported adapter activity or unsupported emission on the fixture unknowns. This is native causal functional evidence for independently mutable M after explicit local readout learning, not spontaneous continuous online learning; P331 tests the latter separately. No production activation.

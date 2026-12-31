@@ -1,0 +1,2 @@
+# P297 — P285 ordered fallback does not transfer to native factor physiology
+496 actual CPU ticks, identical qualified owner and full old+new data, P262 baseline vs P285 ordered source candidate. Old6/6 in both, new/held0/8 both. Query moisture CCGP 4→6/8, presented4→5/8, features4→4/8, actual spikes and final Mesh0→0/8; temperature8/8 at query/features and4/8 at spikes/Mesh in both. Source geometry improvement genuine but ends before physical factor representation; no default. P301 local receptor path tests distinct mechanism.

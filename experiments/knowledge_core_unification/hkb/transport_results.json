@@ -1,0 +1,2841 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "threshold": 1e-07,
+  "panels": [
+    {
+      "seed": 10831,
+      "width": 256,
+      "noise": 0.0,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 2,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1771,
+          "generation_and_epoch": 72
+        },
+        "journal": 412060,
+        "factors": 6144,
+        "dense_factors": 98304,
+        "metadata": 2616,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 98.786361,
+      "median_ms": {
+        "distributed": 10.281651,
+        "inverse": 10.013567,
+        "shuffled_order": 10.0916165,
+        "matched": 0.015478,
+        "linear": 0.004932,
+        "nearest": 0.0426125,
+        "marginal": 0.027225
+      },
+      "max_wire_bytes": 4412,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.585215764798254e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.445886945839942e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.627135087708963e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.494907352705381e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.23233316870000603
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15973082161154406
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2277150698126195
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.5699030749582e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.480730865692218e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.611107751474108e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.519251816088514e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.23026458051059848
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15134820632006374
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22771506981262
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.67902916723526e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.441274368724694e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.610142228723388e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.439958501691917e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2590036809515122
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.159312010914572
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22771506981261957
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.437758380642047e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.460380188098128e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.586091169661581e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.639622780236734e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24024122737825138
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15453874981708296
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24578074134055838
+          }
+        }
+      },
+      "retained": {
+        "a": 40,
+        "b": 40
+      }
+    },
+    {
+      "seed": 10831,
+      "width": 256,
+      "noise": 0.15,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 2,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1771,
+          "generation_and_epoch": 72
+        },
+        "journal": 412060,
+        "factors": 6144,
+        "dense_factors": 98304,
+        "metadata": 2619,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 83.25155,
+      "median_ms": {
+        "distributed": 10.253765,
+        "inverse": 10.229985,
+        "shuffled_order": 10.750156,
+        "matched": 0.015683000000000002,
+        "linear": 0.004742,
+        "nearest": 0.041466,
+        "marginal": 0.0263185
+      },
+      "max_wire_bytes": 4415,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.567680410652337e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.569296804305179e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.495987815166826e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.08517390942118329
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24652315962401172
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15973082161154406
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22771506981261952
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.496698650608601e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.679255567065302e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.512158674109441e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.08479076567115253
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.23026458051059848
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15134820632006374
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22771506981261994
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.593529205417542e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.611194723696536e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.47206970645208e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.08845054007195137
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2590036809515122
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.159312010914572
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22771506981261966
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.626014220996612e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.498033596087091e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.719647213649654e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.09941388878856355
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.27291458921430567
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15453874981708296
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24578074134055827
+          }
+        }
+      },
+      "retained": {
+        "a": 34,
+        "b": 34
+      }
+    },
+    {
+      "seed": 10831,
+      "width": 512,
+      "noise": 0.0,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 1,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1769,
+          "generation_and_epoch": 72
+        },
+        "journal": 412060,
+        "factors": 6144,
+        "dense_factors": 196608,
+        "metadata": 2618,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 185.674839,
+      "median_ms": {
+        "distributed": 46.670274,
+        "inverse": 47.837247500000004,
+        "shuffled_order": 47.031513000000004,
+        "matched": 0.0173,
+        "linear": 0.005242500000000001,
+        "nearest": 0.041481500000000004,
+        "marginal": 0.02728
+      },
+      "max_wire_bytes": 4422,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.901566118848205e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.0374947769117025e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.024321631701946e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.9936250959812255e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.23233316870000603
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15973082161154406
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22771506981261994
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.033123994895414e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.86757466663754e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.064009792909919e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.935132722333445e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.23026458051059848
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15134820632006374
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22771506981262024
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.921698021029031e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.010148978757486e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.043521315265631e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.9285252093393604e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2590036809515122
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.159312010914572
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22771506981262013
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.969209478404693e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.0346657003416876e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.236018635090548e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.0262004252093846e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24024122737825138
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15453874981708296
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2457807413405602
+          }
+        }
+      },
+      "retained": {
+        "a": 40,
+        "b": 40
+      }
+    },
+    {
+      "seed": 10831,
+      "width": 512,
+      "noise": 0.15,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 1,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1769,
+          "generation_and_epoch": 72
+        },
+        "journal": 412060,
+        "factors": 6144,
+        "dense_factors": 196608,
+        "metadata": 2618,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 159.15178,
+      "median_ms": {
+        "distributed": 49.1943285,
+        "inverse": 48.08860249999999,
+        "shuffled_order": 48.669788499999996,
+        "matched": 0.016284,
+        "linear": 0.0050875,
+        "nearest": 0.0436395,
+        "marginal": 0.028366500000000003
+      },
+      "max_wire_bytes": 4418,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.003918697538946e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.909583477140543e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.003646344965579e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.0851739094211844
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24652315962401172
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15973082161154406
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2277150698126199
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.0100564698815155e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.249185936764519e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.972449166869883e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.08479076567115255
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.23026458051059848
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15134820632006374
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2277150698126201
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.234361021957e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.340284992735144e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.053317737034725e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.08845054007194951
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2590036809515122
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.159312010914572
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22771506981261994
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.086540380556975e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.974045223592299e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.0129926689489634e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.09941388878856303
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.27291458921430567
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15453874981708296
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2457807413405599
+          }
+        }
+      },
+      "retained": {
+        "a": 34,
+        "b": 34
+      }
+    },
+    {
+      "seed": 10837,
+      "width": 256,
+      "noise": 0.0,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 2,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1771,
+          "generation_and_epoch": 72
+        },
+        "journal": 412316,
+        "factors": 6144,
+        "dense_factors": 98304,
+        "metadata": 2619,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 86.277376,
+      "median_ms": {
+        "distributed": 11.161372,
+        "inverse": 11.0850095,
+        "shuffled_order": 11.854823,
+        "matched": 0.015297000000000002,
+        "linear": 0.005413,
+        "nearest": 0.0433995,
+        "marginal": 0.0254425
+      },
+      "max_wire_bytes": 4419,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.14991287994222e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.340552195869245e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.244619030286447e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.160879088239555e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2333437896073134
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.148568161542831
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25227654048604903
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.317260924270285e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.270731733746342e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.053210354904241e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.29914386036446e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24620427452322619
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15610005286377202
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2522765404860504
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.142375698527795e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.245705256861234e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.312883625820802e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.125830147365891e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2596979519196495
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.16026303989562726
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2522765404860491
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.407939846334438e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.439484241561628e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.03323152659462e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.094829215868297e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25326874481018113
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1562291103708139
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22671307046223188
+          }
+        }
+      },
+      "retained": {
+        "a": 40,
+        "b": 40
+      }
+    },
+    {
+      "seed": 10837,
+      "width": 256,
+      "noise": 0.15,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 2,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1771,
+          "generation_and_epoch": 72
+        },
+        "journal": 412316,
+        "factors": 6144,
+        "dense_factors": 98304,
+        "metadata": 2619,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 99.681902,
+      "median_ms": {
+        "distributed": 10.620169,
+        "inverse": 11.146115,
+        "shuffled_order": 11.7691665,
+        "matched": 0.016459,
+        "linear": 0.005212,
+        "nearest": 0.0422475,
+        "marginal": 0.0293785
+      },
+      "max_wire_bytes": 4419,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.143283449331952e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.130927438743705e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.246762019138299e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.09466616123728748
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2552677328861473
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.148568161542831
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2522765404860491
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.262778919139031e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.270009877978792e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.10857793931037e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.0889971125084484
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2535751020440646
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15610005286377202
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25227654048605036
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.160123475582711e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.283192820293804e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.249520604728672e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.13330564803416506
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2596979519196495
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.16026303989562726
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25227654048604914
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.087401976470313e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.079786829435539e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.331795396640717e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.09374432676200313
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25326874481018113
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1562291103708139
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2267130704622322
+          }
+        }
+      },
+      "retained": {
+        "a": 34,
+        "b": 34
+      }
+    },
+    {
+      "seed": 10837,
+      "width": 512,
+      "noise": 0.0,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 1,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1769,
+          "generation_and_epoch": 72
+        },
+        "journal": 412316,
+        "factors": 6144,
+        "dense_factors": 196608,
+        "metadata": 2618,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 169.308287,
+      "median_ms": {
+        "distributed": 44.5844285,
+        "inverse": 47.9997135,
+        "shuffled_order": 45.494414500000005,
+        "matched": 0.016704499999999997,
+        "linear": 0.005698,
+        "nearest": 0.044435,
+        "marginal": 0.026684
+      },
+      "max_wire_bytes": 4420,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.914774856579855e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.922084271207883e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.85419143143719e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.065400129382747e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2333437896073134
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.148568161542831
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.252276540486051
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.670066117181174e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.868434775237049e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.870161528789248e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.73324559257922e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24620427452322619
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15610005286377202
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25227654048605114
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.096308545266661e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.927490841721763e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.91782401754066e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.033455064944558e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2596979519196495
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.16026303989562726
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25227654048605097
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.986844771581467e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.845084389244266e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.935696461626158e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.569600669189995e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25326874481018113
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1562291103708139
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22671307046223535
+          }
+        }
+      },
+      "retained": {
+        "a": 40,
+        "b": 40
+      }
+    },
+    {
+      "seed": 10837,
+      "width": 512,
+      "noise": 0.15,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 1,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1769,
+          "generation_and_epoch": 72
+        },
+        "journal": 412316,
+        "factors": 6144,
+        "dense_factors": 196608,
+        "metadata": 2618,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 192.778461,
+      "median_ms": {
+        "distributed": 48.6721535,
+        "inverse": 49.5763885,
+        "shuffled_order": 50.62808,
+        "matched": 0.016594499999999998,
+        "linear": 0.0051975,
+        "nearest": 0.0434085,
+        "marginal": 0.0268195
+      },
+      "max_wire_bytes": 4419,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.823226497996372e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.074386699915306e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.895065776859624e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.094666161237288
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2552677328861473
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.148568161542831
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2522765404860513
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.952092044186118e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.750565745693661e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.897081558172924e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.08899711250844615
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2535751020440646
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15610005286377202
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2522765404860514
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.831600489421395e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.843724842205391e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.954874301173907e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.13330564803416553
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2596979519196495
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.16026303989562726
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25227654048605114
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.23793718212882e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.854389273562003e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.956074200280386e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.09374432676200256
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25326874481018113
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1562291103708139
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.22671307046223557
+          }
+        }
+      },
+      "retained": {
+        "a": 34,
+        "b": 34
+      }
+    },
+    {
+      "seed": 10847,
+      "width": 256,
+      "noise": 0.0,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 2,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1771,
+          "generation_and_epoch": 72
+        },
+        "journal": 412264,
+        "factors": 6144,
+        "dense_factors": 98304,
+        "metadata": 2619,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 129.102264,
+      "median_ms": {
+        "distributed": 11.4974275,
+        "inverse": 11.8844925,
+        "shuffled_order": 11.437875,
+        "matched": 0.0163635,
+        "linear": 0.005243,
+        "nearest": 0.042918,
+        "marginal": 0.027200000000000002
+      },
+      "max_wire_bytes": 4416,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.162323937816275e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.130688904097637e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.034014872725639e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.19862546817321e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1912559428032847
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15553646204354296
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2570704676913806
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.135444932741541e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.235298666451851e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.112788950908038e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.955350272879485e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.223869972663137
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1548697249489703
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25707046769138164
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.125870838980313e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.140221726545386e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 7.882154411148356e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.225931976539495e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24728297562944365
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.16191172149203287
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25707046769138064
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.404754217421446e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.321505877564739e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.351427221048452e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.238764302962015e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2392755913923379
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1593859003963248
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2381249408068263
+          }
+        }
+      },
+      "retained": {
+        "a": 40,
+        "b": 40
+      }
+    },
+    {
+      "seed": 10847,
+      "width": 256,
+      "noise": 0.15,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 2,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1771,
+          "generation_and_epoch": 72
+        },
+        "journal": 412264,
+        "factors": 6144,
+        "dense_factors": 98304,
+        "metadata": 2619,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 105.199498,
+      "median_ms": {
+        "distributed": 11.6316055,
+        "inverse": 11.354404500000001,
+        "shuffled_order": 12.058619,
+        "matched": 0.015668,
+        "linear": 0.0059285,
+        "nearest": 0.0410205,
+        "marginal": 0.028517
+      },
+      "max_wire_bytes": 4415,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.012738999662656e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.278200940380844e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.041430377462115e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.11454310772923851
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2540294765041795
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15553646204354296
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25707046769138076
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.423035001361558e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.09269689109558e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.070327987304912e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.12605908206890054
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2510079384477085
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1548697249489703
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2570704676913818
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.003492443414196e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.187839011355235e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.05154747602221e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.10643838563750072
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24555783921155508
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.16191172149203287
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2570704676913809
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.211128271021267e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.287520381740783e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 8.025927219920912e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.12275310175240578
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2569121537365027
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1593859003963248
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.23812494080682683
+          }
+        }
+      },
+      "retained": {
+        "a": 34,
+        "b": 34
+      }
+    },
+    {
+      "seed": 10847,
+      "width": 512,
+      "noise": 0.0,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 1,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1769,
+          "generation_and_epoch": 72
+        },
+        "journal": 412264,
+        "factors": 6144,
+        "dense_factors": 196608,
+        "metadata": 2619,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 169.693524,
+      "median_ms": {
+        "distributed": 50.4973895,
+        "inverse": 50.5834565,
+        "shuffled_order": 52.4132495,
+        "matched": 0.0165645,
+        "linear": 0.0054529999999999995,
+        "nearest": 0.044635999999999995,
+        "marginal": 0.0279715
+      },
+      "max_wire_bytes": 4423,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.002691099995919e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.12970167568107e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.1540809489296765e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.06648374097841e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1912559428032847
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15553646204354296
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2570704676913822
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.128409729180626e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.052984733972676e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.0054491839715935e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.126331131129959e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.223869972663137
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1548697249489703
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.257070467691381
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 5.940937366583274e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 5.895328782302147e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.047048554349166e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 5.9810476309578184e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24728297562944365
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.16191172149203287
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25707046769138225
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.020304589299711e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.197854182631706e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.1023668416474614e-15
+          },
+          "linear": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 5.983040788536025e-15
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2392755913923379
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1593859003963248
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.23812494080682484
+          }
+        }
+      },
+      "retained": {
+        "a": 40,
+        "b": 40
+      }
+    },
+    {
+      "seed": 10847,
+      "width": 512,
+      "noise": 0.15,
+      "train": 40,
+      "costs": {
+        "observer": {
+          "pages": 1,
+          "slots": 12,
+          "payload": 4096,
+          "directory": 1769,
+          "generation_and_epoch": 72
+        },
+        "journal": 412264,
+        "factors": 6144,
+        "dense_factors": 196608,
+        "metadata": 2618,
+        "exported_receipts": 43162,
+        "flat_factors": 9216,
+        "flat_linear": 9216
+      },
+      "build_ms": 187.333674,
+      "median_ms": {
+        "distributed": 46.507261,
+        "inverse": 45.54748,
+        "shuffled_order": 48.482906,
+        "matched": 0.0230735,
+        "linear": 0.007906,
+        "nearest": 0.0630225,
+        "marginal": 0.03763
+      },
+      "max_wire_bytes": 4420,
+      "paths": {
+        "ab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.159477549265685e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.347012431731615e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.104530393469779e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1145431077292396
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2540294765041795
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.15553646204354296
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25707046769138214
+          }
+        },
+        "ba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.089699956699251e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.17232633770095e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.206015800135237e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1260590820689021
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2510079384477085
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1548697249489703
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.25707046769138114
+          }
+        },
+        "aba": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.168579129047099e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.2097287875191234e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.1716550174245205e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.10643838563750105
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.24555783921155508
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.16191172149203287
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2570704676913822
+          }
+        },
+        "bbab": {
+          "distributed": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 5.937195255054305e-15
+          },
+          "inverse": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.2036468029773404e-15
+          },
+          "matched": {
+            "correct": 12,
+            "wrong": 0,
+            "refused": 0,
+            "worst": 6.0207103935383456e-15
+          },
+          "linear": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.12275310175240506
+          },
+          "nearest": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.2569121537365027
+          },
+          "marginal": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.1593859003963248
+          },
+          "shuffled_order": {
+            "correct": 0,
+            "wrong": 12,
+            "refused": 0,
+            "worst": 0.23812494080682453
+          }
+        }
+      },
+      "retained": {
+        "a": 34,
+        "b": 34
+      }
+    }
+  ],
+  "interventions": [
+    {
+      "seed": 10831,
+      "width": 256,
+      "theta": "58623c4c9353fac9d8def51c0a44e17446e0643341b5c21535e63c1b93a6cab2",
+      "observed_memory": "136ee35f695f4b93a0d87e5eb614f1ac0ad40d6b2a8039bc31cb649066f6d807",
+      "generations": [
+        "27e0723d79a59c5fde349b47a6c1302501d744ef3ffa77101ea8643786ea9fe9",
+        "b50e9a92383b34c7a45668366e11e249faf480216a8f1f9a9234666d8b9e118b",
+        "a7872353234df61bbf11a304d947c3a196522ad6de4f63962e9762a9d0577ba0"
+      ],
+      "journal_delta": 215480,
+      "refresh_ms": 34.661536,
+      "protected": 8,
+      "new_subject": true,
+      "replay": true,
+      "foreign_context": true,
+      "disputed": true,
+      "revoked": true,
+      "self_blocked": true,
+      "stale_blocked": true,
+      "frozen_old_error": 0.18926330770506994,
+      "changed_error": 3.3972392464327955e-15,
+      "restored_error": 2.7755575615628914e-16,
+      "example_facet": "agent",
+      "abc": [
+        [
+          0.3282453638110181,
+          0.36503753207931167,
+          0.3067171041096702
+        ],
+        [
+          0.36091771012330104,
+          0.2967441055146027,
+          0.34233818436209623
+        ],
+        [
+          0.3282453638110181,
+          0.36503753207931167,
+          0.30671710410967024
+        ]
+      ]
+    },
+    {
+      "seed": 10831,
+      "width": 512,
+      "theta": "c05b3b07607262d9ce1b79a3806cb092cbc65a7d0d59a1f85ce0a1ef726d547b",
+      "observed_memory": "e46edb323744e571b7ac82b0792ea3d157fb564809b033ca44a2b80caf126d3d",
+      "generations": [
+        "10651ddc4b08db0d01c93209f6c35f19a41d2577cbac9240943f3c27b9effeba",
+        "8a24be297ec7807a95d288d61174379f602231e8e78cd2e33d69228ec316bfb9",
+        "4b017d993d0a40b8e48830fdee0c4eb0a644f38b823e27c44f1ef3cc240716b5"
+      ],
+      "journal_delta": 215480,
+      "refresh_ms": 61.331252,
+      "protected": 8,
+      "new_subject": true,
+      "replay": true,
+      "foreign_context": true,
+      "disputed": true,
+      "revoked": true,
+      "self_blocked": true,
+      "stale_blocked": true,
+      "frozen_old_error": 0.18926330770506639,
+      "changed_error": 5.050018400991745e-15,
+      "restored_error": 4.335559509131367e-16,
+      "example_facet": "agent",
+      "abc": [
+        [
+          0.3282453638110163,
+          0.3650375320793135,
+          0.3067171041096703
+        ],
+        [
+          0.36091771012329976,
+          0.296744105514605,
+          0.3423381843620952
+        ],
+        [
+          0.3282453638110163,
+          0.36503753207931344,
+          0.3067171041096702
+        ]
+      ]
+    },
+    {
+      "seed": 10837,
+      "width": 256,
+      "theta": "58623c4c9353fac9d8def51c0a44e17446e0643341b5c21535e63c1b93a6cab2",
+      "observed_memory": "3c40d69f5cd3f30d23b3ff7b4330200d8985f4fedd7c4cd2ccc06fda7603bbcf",
+      "generations": [
+        "02362ef000c065d7e900ed3ff597407ee0351327068e85682feb06b6202d7b01",
+        "2021ec4a9106a4b5490c86151907933c33909abed19095c460f0a1609108fac0",
+        "414679ffe1fabc037e76c4778c64ad22109a97bac8ef785cb13768efbe6b89af"
+      ],
+      "journal_delta": 215514,
+      "refresh_ms": 56.641091,
+      "protected": 8,
+      "new_subject": true,
+      "replay": true,
+      "foreign_context": true,
+      "disputed": true,
+      "revoked": true,
+      "self_blocked": true,
+      "stale_blocked": true,
+      "frozen_old_error": 0.1687010272965447,
+      "changed_error": 5.187816937879223e-15,
+      "restored_error": 3.597533769998862e-16,
+      "example_facet": "agent",
+      "abc": [
+        [
+          0.3690401499214656,
+          0.2928988170406972,
+          0.33806103303783724
+        ],
+        [
+          0.29917293921259636,
+          0.35730605852465785,
+          0.3435210022627459
+        ],
+        [
+          0.36904014992146555,
+          0.29289881704069726,
+          0.3380610330378372
+        ]
+      ]
+    },
+    {
+      "seed": 10837,
+      "width": 512,
+      "theta": "c05b3b07607262d9ce1b79a3806cb092cbc65a7d0d59a1f85ce0a1ef726d547b",
+      "observed_memory": "19a3b2cd79ebd963f9d6dfc30f72af27b5b30393ad3717bc6a5d2d7be69ab0c7",
+      "generations": [
+        "17f5e9716adc00d73eb5f5004eb0076f3f726311048451ab416e4074c189dcad",
+        "91fe9502c46630a0c7117d31a73d3a8e50d86981dd369086a581fa393ed16c46",
+        "0d0407abc4bb308fc628834ec8dd43de3995a80b20b2990b483694c8ff4e736d"
+      ],
+      "journal_delta": 215514,
+      "refresh_ms": 62.0226,
+      "protected": 8,
+      "new_subject": true,
+      "replay": true,
+      "foreign_context": true,
+      "disputed": true,
+      "revoked": true,
+      "self_blocked": true,
+      "stale_blocked": true,
+      "frozen_old_error": 0.16870102729654607,
+      "changed_error": 4.490715622233186e-15,
+      "restored_error": 3.925231146709438e-16,
+      "example_facet": "agent",
+      "abc": [
+        [
+          0.36904014992146544,
+          0.292898817040696,
+          0.3380610330378386
+        ],
+        [
+          0.299172939212595,
+          0.35730605852466035,
+          0.3435210022627446
+        ],
+        [
+          0.36904014992146555,
+          0.29289881704069587,
+          0.3380610330378386
+        ]
+      ]
+    },
+    {
+      "seed": 10847,
+      "width": 256,
+      "theta": "58623c4c9353fac9d8def51c0a44e17446e0643341b5c21535e63c1b93a6cab2",
+      "observed_memory": "9918c737da2ffc56fb2ad060ab21dae19c0409fe3bf2bed0192229b71a135beb",
+      "generations": [
+        "664424b05bda5f4cec623c4f460c16fcf1071f2dbec9e32696a8e72c906a6f32",
+        "e73a467955fa025955f08d943637c58b8b22fb32ce8930ad3377a7eb60acbe59",
+        "3a9755e074b5f2d40ab81e7875490d1c6467b580a4ef6a81b644911264652c7e"
+      ],
+      "journal_delta": 215448,
+      "refresh_ms": 38.439179,
+      "protected": 8,
+      "new_subject": true,
+      "replay": true,
+      "foreign_context": true,
+      "disputed": true,
+      "revoked": true,
+      "self_blocked": true,
+      "stale_blocked": true,
+      "frozen_old_error": 0.14563125741356941,
+      "changed_error": 4.965042817611244e-15,
+      "restored_error": 3.8459253727671276e-16,
+      "example_facet": "agent",
+      "abc": [
+        [
+          0.320125420872354,
+          0.35578048123949824,
+          0.32409409788814764
+        ],
+        [
+          0.3147630423412801,
+          0.3517623116262676,
+          0.33347464603245225
+        ],
+        [
+          0.32012542087235396,
+          0.35578048123949835,
+          0.32409409788814764
+        ]
+      ]
+    },
+    {
+      "seed": 10847,
+      "width": 512,
+      "theta": "c05b3b07607262d9ce1b79a3806cb092cbc65a7d0d59a1f85ce0a1ef726d547b",
+      "observed_memory": "e2ff1d31d719d508507f486a671d5583909821ba2c93f40184b110c25e253722",
+      "generations": [
+        "5d59f1ab7778fcad3484250e48075b5b120c4f39b28e57a280bb05e77ca4960b",
+        "b83fe8d8d265cbf6527e4b5548a1057a65ff1e1eb8e87840a62d73ff958375c1",
+        "68b8b94832f8bcbd61ddd554a530dd4c0baf785237becdeb2e00d744273694c1"
+      ],
+      "journal_delta": 215448,
+      "refresh_ms": 49.932335,
+      "protected": 8,
+      "new_subject": true,
+      "replay": true,
+      "foreign_context": true,
+      "disputed": true,
+      "revoked": true,
+      "self_blocked": true,
+      "stale_blocked": true,
+      "frozen_old_error": 0.14563125741356434,
+      "changed_error": 4.1164209135638635e-15,
+      "restored_error": 3.236828524569469e-16,
+      "example_facet": "agent",
+      "abc": [
+        [
+          0.32012542087235324,
+          0.3557804812394988,
+          0.32409409788814786
+        ],
+        [
+          0.3147630423412793,
+          0.3517623116262684,
+          0.3334746460324522
+        ],
+        [
+          0.3201254208723532,
+          0.35578048123949885,
+          0.3240940978881479
+        ]
+      ]
+    }
+  ]
+}

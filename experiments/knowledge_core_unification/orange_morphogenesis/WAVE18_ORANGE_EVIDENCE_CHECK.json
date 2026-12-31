@@ -1,0 +1,132 @@
+{
+  "scope": "Independent arithmetic/index audit of donor archival JSON; raw corpora/native journals not rerun. Donor original reports/results unchanged.",
+  "donor": "ea912a5328254bdfcd8be1ab18c6870b32ccd784",
+  "target": "71b25377522fa0ae8b27dd7034582876d52f50f7",
+  "inventory": {
+    "M20_M386_suffix_RESULTS_json": 354,
+    "distinct_phase_ids": 343,
+    "complete_flags": {
+      "True": 271,
+      "absent": 83
+    },
+    "report_files": 330
+  },
+  "derived": {
+    "348": {
+      "source_file": "M348_INCREMENTAL_HYPERNYM_DEGREE_RESULTS.json",
+      "source_sha256": "404b2069cc2ce6b33a918bfacd2adfd7b4b29451479c3e7400f2536d290b8a35",
+      "steps": 36,
+      "fields_exact": 1152,
+      "all_degrees_exact": true
+    },
+    "374": {
+      "source_file": "M374_INDEPENDENT_EVIDENCE_HAPT_RESULTS.json",
+      "source_sha256": "88e34c4e22c583826724bbbad9cc308f452c8ea9210095a30bd1d033925d5bfa",
+      "held": {
+        "correct": 357,
+        "held_observed": 635,
+        "majority_correct": 569,
+        "majority_qualified": 625,
+        "majority_wrong": 56,
+        "qualified": 364,
+        "wrong": 7
+      },
+      "initial_status": {
+        "conflict": 55,
+        "insufficient": 4,
+        "negative": 24,
+        "positive": 25
+      }
+    },
+    "378": {
+      "physical_ticks": 1116,
+      "warm_ticks": 192,
+      "exact_replay": 18,
+      "source_file": "M378_NATIVE_EVIDENCE_CONFLICT_RESULTS.json",
+      "source_sha256": "85556dc6aa2f23d62af0aa7f863f5312a2219af2442e39c4fcbeda21bb688915",
+      "cases": 9,
+      "all_conflict_and_restore": true,
+      "conflict_spikes_changed": 1,
+      "restoration_spikes_changed": 1
+    },
+    "380": {
+      "all_field_rows_exact": 299445,
+      "query_exact": 1536,
+      "source_file": "M380_PACKED_CONTEXT_PROJECTION_RESULTS.json",
+      "source_sha256": "a748051862cd1cf4b9f655246b5b130f3937f4731bed18bd8dfa906ad2a506ce"
+    },
+    "381": {
+      "coefficient_exact": 15331584,
+      "query_exact": 768,
+      "qualified": 712,
+      "blocked_reads": 768,
+      "refusals": 9,
+      "source_file": "M381_PROJECTION_BASIS_ARCHIVE_RESULTS.json",
+      "source_sha256": "57323afc57ec1397935ac240d958eff050f53c1113fe4867252ab2c41a67ef0a"
+    },
+    "382": {
+      "unaffected_chart_exact": 2694,
+      "stale_or_global_refusal": 5388,
+      "source_file": "M382_INDEPENDENT_PROJECTION_CHARTS_RESULTS.json",
+      "source_sha256": "d0e7b545db47aed8cd7e421f608b716fa6fff7ee58b8914b3caec4168d76fdc7",
+      "quality_mean": {
+        "chartA128": 0.1769243350893626,
+        "chartB128": 0.15678097378309747,
+        "charts256": 0.17131633611403937,
+        "global256": 0.19351148555856915
+      }
+    },
+    "383": {
+      "unaffected_chart_exact": 2694,
+      "stale_or_global_refusal": 5388,
+      "source_file": "M383_WIDE_PROJECTION_CHARTS_RESULTS.json",
+      "source_sha256": "88cd5b90d721d3a0d4eddf41756543e102cdc80d5a2c35c8582fe8c78ac3020b",
+      "quality_mean": {
+        "chartA256": 0.13942237592256354,
+        "chartB256": 0.12030998993413626,
+        "charts512": 0.1346667065936137,
+        "global512": 0.1783338004582526
+      }
+    },
+    "384": {
+      "affected_fields_changed": 2694,
+      "qualified_exact": 2694,
+      "unrelated_fields_exact": 2694,
+      "full_all_rows_exact": 119778,
+      "rejections": 5394,
+      "source_file": "M384_PROJECTION_CHART_REPAIR_RESULTS.json",
+      "source_sha256": "45b6d1cbf8dd134c7db0ecf4a1a2ab27ed75880279d8b65cc4dc736a6c938002",
+      "speedups": [
+        1.9531105770673427,
+        2.0351294568715934,
+        1.9445354266875514
+      ]
+    },
+    "386": {
+      "base_unchanged": 2694,
+      "blocked_scaled_reads": 5388,
+      "qualified": 2694,
+      "source_file": "M386_SOURCE_CALIBRATED_SPECTRAL_SCALE_RESULTS.json",
+      "source_sha256": "9787f62930b88c6c501fdb5d0c0aef11dfa1cba47e47fae5301759b837d5e8be",
+      "quality_mean": {
+        "calibrated512": 0.1585775866176838,
+        "raw256prefix": 0.14730899048856377,
+        "raw512": 0.12125755751906506
+      }
+    }
+  },
+  "donor-review": {
+    "archive_sha256": "5534714973cb0495b480e78d162420c52be2dc15a8c7c6d3fd496de3e0fa9367",
+    "archive_bytes": 124787,
+    "focused_tests": 50,
+    "native_imports": 0,
+    "benchmark_imports": 0
+  },
+  "final-guarded-review": {
+    "archive_sha256": "d5b2c5a086ca7c9f6a505f4b63112a5a8fe014346941a56bc6eeacb35d88d11d",
+    "archive_bytes": 126043,
+    "focused_tests": 50,
+    "native_imports": 0,
+    "benchmark_imports": 0
+  }
+}

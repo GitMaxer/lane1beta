@@ -1,0 +1,138 @@
+--- a/ziwago/cognition/language/scalable_events.py
++++ b/ziwago/cognition/language/scalable_events.py
+@@ -14,6 +14,46 @@
+     return F.adaptive_avg_pool1d(tensor.transpose(1, 2), bins).transpose(1, 2)
+ 
+ 
++def _population_normalize(projected):
++    """Match native coincidence's final population normalization exactly."""
++    norm = projected.norm(dim=-1, keepdim=True)
++    return torch.where(norm > 1e-6, projected / norm.clamp_min(1e-20), projected)
++
++
++def _population_vjp(raw, cotangent):
++    norm = raw.norm()
++    if norm <= 1e-6:
++        return cotangent
++    unit = raw / norm
++    return (cotangent - unit * (unit @ cotangent)) / norm
++
++
++
++@torch.no_grad()
++def _source_clock_population(activity, sources, afferents, ticks, E, T, credit=None):
++    """Existing relative physical clock code and local source-bound adjoint."""
++    if len(ticks)!=len(activity) or not ticks or any(type(t) is not int for t in ticks) or any(b<=a for a,b in zip(ticks,ticks[1:])):
++        raise ValueError("Source-clock requires explicit ordered tick IDs")
++    w=T.shape[1]//2;raw=T.new_zeros(2,w);cache=[]
++    basis_ids=torch.arange(afferents.shape[1]*64,device=E.device).reshape(afferents.shape[1],64)%len(E)
++    basis=E[basis_ids]
++    for i,t in enumerate(ticks):
++        active=(sources[i]>=0).nonzero().flatten()
++        if not len(active):continue
++        zones=sources[i,active].long();ff=afferents[i].to(E);pre=(ff[:,:,None]*basis).sum(1);mass=activity[i,active].to(E)
++        bound=(mass[:,None]*E[active]*pre[zones]).sum(0);code=bound@T[:,:w];f=1./(1+t-ticks[0]);raw[0].add_(code,alpha=f);raw[1].add_(code,alpha=1.-f)
++        if credit is not None:cache.append((i,active,zones,pre,mass,bound,f,ff))
++    flat=raw.flatten();value=F.normalize(flat,dim=0)
++    if credit is None:return value
++    dx=torch.zeros_like(activity);dE=torch.zeros_like(E);dT=torch.zeros_like(T)
++    # A zero direction does not convey a physical gradient; do not amplify epsilon.
++    if flat.norm()<=1e-12:return dx,dE,dT
++    grad=_unit_vjp(flat,_population_vjp(value,credit)).reshape(2,w)
++    for i,active,zones,pre,mass,bound,f,ff in cache:
++        dc=f*grad[0]+(1.-f)*grad[1];db=T[:,:w]@dc;dT[:,:w].add_(torch.outer(bound,dc));dx[i,active]=(E[active]*pre[zones])@db;dE.index_add_(0,active,mass[:,None]*pre[zones]*db);dpre=torch.zeros_like(pre).index_add_(0,zones,mass[:,None]*E[active]*db);dE.index_add_(0,basis_ids.flatten(),(ff[:,:,None]*dpre[:,None,:]).reshape(-1,E.shape[1]))
++    return dx,dE,dT
++
++
+ def validate_code(loop):
+     if loop.trace_control != "native" or loop.mode != "normal":
+         raise ValueError("This kernel requires native coincidence events")
+@@ -23,7 +63,7 @@
+         if loop.architecture_id==loop.SCENE:
+             from .partner_trace import validate_gate
+             validate_gate(getattr(loop,"partner_gate",None))
+-    elif loop.architecture_id != loop.ARCHITECTURE:
++    elif loop.architecture_id not in (loop.ARCHITECTURE,getattr(loop,"SOURCE_CLOCK",None)):
+         raise ValueError("Unsupported coincidence representation for local credit")
+ 
+ 
+@@ -39,7 +79,7 @@
+ 
+ 
+ @torch.no_grad()
+-def encode(loop, activity, sources, afferents, spikes, previous, onset, *, partner=None):
++def encode(loop, activity, sources, afferents, spikes, previous, onset, *, partner=None, tick_ids=None):
+     """Return all features + final event availability without touching the loop."""
+     validate_code(loop)
+     b, t, p = activity.shape
+@@ -74,6 +114,14 @@
+     if loop.architecture_id in (loop.ROLE_PRODUCT,loop.SCENE):
+         from .role_product import _product
+         projected = torch.where(onset[:,None], _product(u,loop.role_basis), projected)
++    if loop.architecture_id==getattr(loop,"SOURCE_CLOCK",None):
++        if not isinstance(tick_ids,torch.Tensor) or tick_ids.shape!=(b,t) or tick_ids.dtype not in (torch.int32,torch.int64) or not bool((tick_ids[:,1:]>tick_ids[:,:-1]).all()):raise ValueError("Source-clock requires explicit ordered tick IDs")
++        rows=[]
++        for i in range(b):
++            rows.append(_source_clock_population(activity[i],sources[i],afferents[i],tuple(map(int,tick_ids[i].tolist())),E,T) if bool(onset[i]) else projected[i])
++        projected=torch.stack(rows)
++    elif tick_ids is not None:raise ValueError("Unexpected source-clock IDs")
++    projected = _population_normalize(projected)
+     rates = _pool(pop,n).abs().mean(2) * loop.rate_feature_scale
+     result = torch.cat((u,history,binding,projected,rates),1)
+     if loop.architecture_id==loop.SCENE:
+@@ -122,6 +170,16 @@
+     basis_update = torch.outer(pre,dc).repeat(E.size(0)//128,1)
+     du = credit[:64] + _unit_vjp(u + prior.roll(1),credit[64:128]) + (basis @ dc)[:64]
+     product_onset = onset and loop.architecture_id in (loop.ROLE_PRODUCT,loop.SCENE)
++    clock_onset=onset and loop.architecture_id==getattr(loop,"SOURCE_CLOCK",None)
++    if product_onset:
++        from .role_product import _product
++        raw_population = _product(u, loop.role_basis)
++    else:
++        raw_population = loop.last_mesh_vector_bins.mean(0) @ loop.temporal_encoder
++    credit = credit.clone()
++    if clock_onset:
++        dx_clock,dE_clock,dT_clock=_source_clock_population(a,src,ff,tuple(int(f.tick_id) for f in frames),E,loop.temporal_encoder,credit[384:512]);credit[384:512].zero_()
++    else:credit[384:512] = _population_vjp(raw_population, credit[384:512])
+     if product_onset:
+         # On this step the contrast population *replaces* the temporal
+         # projection. Its credit follows the afferent, never both paths.
+@@ -135,4 +193,5 @@
+     dmass = (ff * aff_tick[:,None,:]).sum(2)
+     direct = dmass.gather(1,idx) * (src>=0)
+     latent = credit.new_zeros((n,128)) if product_onset else credit[384:512].expand(n,-1) / n
++    if clock_onset:return latent,credit[512:516],direct+dx_clock,basis_update+dE_clock,dT_clock
+     return latent, credit[512:516], direct, basis_update
+--- a/ziwago/cortex/spiking_language.py
++++ b/ziwago/cortex/spiking_language.py
+@@ -823,14 +823,19 @@
+             # Local transpose credit assignment at the token synapse; no global BPTT.
+             device_error = error.to(weights)
+             credit = self.decoder_input((weights @ device_error).to(features))
++            temporal_extra = None
+             if coincidence is None:
+                 pattern_credit = credit[:self.pattern_feature_dim]
+                 rate_credit = credit[self.pattern_feature_dim:]
+                 latent_credit = pattern_credit.reshape(self.temporal_bins, self.latent_populations)
+             else:
+                 from ziwago.cognition.language.scalable_events import local_credit
+-                latent_credit, rate_credit, direct, binding = local_credit(
+-                    self, event_frames, coincidence[0], cortical_out.language_onset, credit)
++                local = local_credit(self, event_frames, coincidence[0], cortical_out.language_onset, credit)
++                if len(local) not in (4,5):raise ValueError("Unexpected local representation credit")
++                latent_credit, rate_credit, direct, binding = local[:4]
++                if len(local)==5:
++                    temporal_extra=local[4]
++                    if not isinstance(temporal_extra,torch.Tensor) or temporal_extra.shape!=self.temporal_encoder.shape or not bool(torch.isfinite(temporal_extra).all()):raise ValueError("Invalid source-clock temporal credit")
+             vector_bins = self.last_mesh_vector_bins.to(features)
+             population_bins = self.last_mesh_population_bins.to(features)
+             population_ticks = self.last_mesh_population_ticks.to(features)
+@@ -986,6 +991,8 @@
+             encoder_update = (torch.zeros_like(self.temporal_encoder)
+                               if freeze_representation
+                               else vector_bins.transpose(0, 1) @ latent_credit)
++            if temporal_extra is not None and not freeze_representation:
++                encoder_update.add_(temporal_extra.to(encoder_update))
+             encoder_update = encoder_update / float(self.temporal_bins)
+             temporal_encoder_before = self.temporal_encoder.clone()
+             if not freeze_representation:

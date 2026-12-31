@@ -1,0 +1,359 @@
+{
+  "assets": {
+    "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+  },
+  "balanced_models": {
+    "all": {
+      "fit": 1562,
+      "held_all": {
+        "accuracy": 0.5742857142857143,
+        "balanced": 0.5742857142857143,
+        "fn": 340,
+        "fp": 256,
+        "majority": 0.5,
+        "n": 1400,
+        "tn": 444,
+        "tp": 360
+      },
+      "held_no_exact_lexicon_example": {
+        "accuracy": 0.5812807881773399,
+        "balanced": 0.5672413793103448,
+        "fn": 58,
+        "fp": 27,
+        "majority": 0.7142857142857143,
+        "n": 203,
+        "tn": 31,
+        "tp": 87
+      },
+      "selected_C": 0.01,
+      "val": 486,
+      "val_metrics": {
+        "accuracy": 0.5843621399176955,
+        "balanced": 0.613998724489796,
+        "fn": 155,
+        "fp": 47,
+        "majority": 0.6049382716049383,
+        "n": 486,
+        "tn": 145,
+        "tp": 139
+      }
+    },
+    "no_exact_example": {
+      "fit": 302,
+      "held_all": {
+        "accuracy": 0.5664285714285714,
+        "balanced": 0.5664285714285714,
+        "fn": 288,
+        "fp": 319,
+        "majority": 0.5,
+        "n": 1400,
+        "tn": 381,
+        "tp": 412
+      },
+      "held_no_exact_lexicon_example": {
+        "accuracy": 0.6305418719211823,
+        "balanced": 0.5810344827586207,
+        "fn": 44,
+        "fp": 31,
+        "majority": 0.7142857142857143,
+        "n": 203,
+        "tn": 27,
+        "tp": 101
+      },
+      "selected_C": 1.0,
+      "val": 84,
+      "val_metrics": {
+        "accuracy": 0.6309523809523809,
+        "balanced": 0.6641414141414141,
+        "fn": 26,
+        "fp": 5,
+        "majority": 0.7857142857142857,
+        "n": 84,
+        "tn": 13,
+        "tp": 40
+      }
+    }
+  },
+  "cal_rows": 2048,
+  "complete": true,
+  "held_no_exact_lexicon_example": 203,
+  "held_rows": 1400,
+  "oewn_sha": "7d749f6e2c39e6970e4997839dcf6e42fd281f3c2fae0171d2192bae8cfa4b51",
+  "results": {
+    "context": {
+      "cal": 382,
+      "cal_metrics": {
+        "accuracy": 0.5052356020942408,
+        "balanced": 0.6106167480557063,
+        "fn": 172,
+        "fp": 17,
+        "majority": 0.7460732984293194,
+        "n": 382,
+        "tn": 80,
+        "tp": 113
+      },
+      "held_all": {
+        "accuracy": 0.5384615384615384,
+        "balanced": 0.5402010679030742,
+        "covered": 1326,
+        "fn": 499,
+        "fp": 113,
+        "majority": 0.5030165912518854,
+        "n": 1326,
+        "selective": 28,
+        "selective_wrong": 7,
+        "tn": 546,
+        "total": 1400,
+        "tp": 168
+      },
+      "held_no_exact_lexicon_example": {
+        "accuracy": 0.4797979797979798,
+        "balanced": 0.5563643150429265,
+        "covered": 198,
+        "fn": 88,
+        "fp": 15,
+        "majority": 0.7121212121212122,
+        "n": 198,
+        "selective": 7,
+        "selective_wrong": 0,
+        "tn": 42,
+        "total": 203,
+        "tp": 53
+      },
+      "strict_high": 0.6252283530764177,
+      "strict_low": -0.1329351770767153,
+      "threshold": 0.3180914907468444
+    },
+    "gloss_corpus": {
+      "cal": 293,
+      "cal_metrics": {
+        "accuracy": 0.6518771331058021,
+        "balanced": 0.6034209085933224,
+        "fn": 55,
+        "fp": 47,
+        "majority": 0.6928327645051194,
+        "n": 293,
+        "tn": 43,
+        "tp": 148
+      },
+      "held_all": {
+        "accuracy": 0.5089567966280295,
+        "balanced": 0.5192980108821693,
+        "covered": 949,
+        "fn": 142,
+        "fp": 324,
+        "majority": 0.5321390937829295,
+        "n": 949,
+        "selective": 42,
+        "selective_wrong": 12,
+        "tn": 181,
+        "total": 1400,
+        "tp": 302
+      },
+      "held_no_exact_lexicon_example": {
+        "accuracy": 0.5925925925925926,
+        "balanced": 0.5410906298003072,
+        "covered": 135,
+        "fn": 30,
+        "fp": 25,
+        "majority": 0.6888888888888889,
+        "n": 135,
+        "selective": 10,
+        "selective_wrong": 0,
+        "tn": 17,
+        "total": 203,
+        "tp": 63
+      },
+      "strict_high": 0.934517247884575,
+      "strict_low": 0.08181434678570969,
+      "threshold": 0.6460645193176009
+    },
+    "gloss_lexical": {
+      "cal": 123,
+      "cal_metrics": {
+        "accuracy": 0.5934959349593496,
+        "balanced": 0.5691860465116279,
+        "fn": 28,
+        "fp": 22,
+        "majority": 0.6504065040650406,
+        "n": 123,
+        "tn": 21,
+        "tp": 52
+      },
+      "held_all": {
+        "accuracy": 0.5064935064935064,
+        "balanced": 0.5029329907942625,
+        "covered": 308,
+        "fn": 71,
+        "fp": 81,
+        "majority": 0.5616883116883117,
+        "n": 308,
+        "selective": 6,
+        "selective_wrong": 0,
+        "tn": 92,
+        "total": 1400,
+        "tp": 64
+      },
+      "held_no_exact_lexicon_example": {
+        "accuracy": 0.5,
+        "balanced": 0.5180921052631579,
+        "covered": 54,
+        "fn": 20,
+        "fp": 7,
+        "majority": 0.7037037037037037,
+        "n": 54,
+        "selective": 0,
+        "selective_wrong": 0,
+        "tn": 9,
+        "total": 203,
+        "tp": 18
+      },
+      "strict_high": 0.9955169346919214,
+      "strict_low": 0.3331382892752396,
+      "threshold": 0.8277138211314304
+    },
+    "gloss_parent": {
+      "cal": 293,
+      "cal_metrics": {
+        "accuracy": 0.6416382252559727,
+        "balanced": 0.5991242474001095,
+        "fn": 59,
+        "fp": 46,
+        "majority": 0.6928327645051194,
+        "n": 293,
+        "tn": 44,
+        "tp": 144
+      },
+      "held_all": {
+        "accuracy": 0.5163329820864068,
+        "balanced": 0.5263647310677013,
+        "covered": 949,
+        "fn": 141,
+        "fp": 318,
+        "majority": 0.5321390937829295,
+        "n": 949,
+        "selective": 42,
+        "selective_wrong": 11,
+        "tn": 187,
+        "total": 1400,
+        "tp": 303
+      },
+      "held_no_exact_lexicon_example": {
+        "accuracy": 0.6,
+        "balanced": 0.533410138248848,
+        "covered": 135,
+        "fn": 27,
+        "fp": 27,
+        "majority": 0.6888888888888889,
+        "n": 135,
+        "selective": 9,
+        "selective_wrong": 0,
+        "tn": 15,
+        "total": 203,
+        "tp": 66
+      },
+      "strict_high": 0.9389631303395477,
+      "strict_low": 0.1155721655203797,
+      "threshold": 0.6647947728443497
+    },
+    "native": {
+      "cal": 386,
+      "cal_metrics": {
+        "accuracy": 0.6295336787564767,
+        "balanced": 0.5358286699750114,
+        "fn": 78,
+        "fp": 65,
+        "majority": 0.7435233160621761,
+        "n": 386,
+        "tn": 34,
+        "tp": 209
+      },
+      "held_all": {
+        "accuracy": 0.5207142857142857,
+        "balanced": 0.5207142857142857,
+        "covered": 1400,
+        "fn": 192,
+        "fp": 479,
+        "majority": 0.5,
+        "n": 1400,
+        "selective": 41,
+        "selective_wrong": 10,
+        "tn": 221,
+        "total": 1400,
+        "tp": 508
+      },
+      "held_no_exact_lexicon_example": {
+        "accuracy": 0.6157635467980296,
+        "balanced": 0.5086206896551724,
+        "covered": 203,
+        "fn": 35,
+        "fp": 43,
+        "majority": 0.7142857142857143,
+        "n": 203,
+        "selective": 6,
+        "selective_wrong": 1,
+        "tn": 15,
+        "total": 203,
+        "tp": 110
+      },
+      "strict_high": 0.44102834205553654,
+      "strict_low": -0.3187443385351619,
+      "threshold": -0.039085035116190533
+    },
+    "token": {
+      "cal": 386,
+      "cal_metrics": {
+        "accuracy": 0.45595854922279794,
+        "balanced": 0.6043712385175799,
+        "fn": 201,
+        "fp": 9,
+        "majority": 0.7435233160621761,
+        "n": 386,
+        "tn": 90,
+        "tp": 86
+      },
+      "held_all": {
+        "accuracy": 0.5557142857142857,
+        "balanced": 0.5557142857142857,
+        "covered": 1400,
+        "fn": 553,
+        "fp": 69,
+        "majority": 0.5,
+        "n": 1400,
+        "selective": 59,
+        "selective_wrong": 11,
+        "tn": 631,
+        "total": 1400,
+        "tp": 147
+      },
+      "held_no_exact_lexicon_example": {
+        "accuracy": 0.4729064039408867,
+        "balanced": 0.5844827586206897,
+        "covered": 203,
+        "fn": 98,
+        "fp": 9,
+        "majority": 0.7142857142857143,
+        "n": 203,
+        "selective": 12,
+        "selective_wrong": 1,
+        "tn": 49,
+        "total": 203,
+        "tp": 47
+      },
+      "strict_high": 0.18181818181818185,
+      "strict_low": -5e-324,
+      "threshold": 0.058823529411764705
+    }
+  },
+  "scope": "noncommercial lemma-disjoint local pair calibration using balanced accuracy, source overlap separate, no held labels fit",
+  "sources": [
+    "https://pilehvar.github.io/wic/package/WiC_dataset.zip",
+    "https://en-word.net/static/english-wordnet-2025-json.zip",
+    "https://huggingface.co/datasets/Salesforce/wikitext/tree/f776294184f13b8ff2337b3841cf9269a6216d1e/wikitext-2-raw-v1",
+    "https://aclanthology.org/N19-1128/"
+  ],
+  "target_overlap": 0,
+  "wic_sha": "f1a2fb67d903c5b9b1180f1035d4228f7c0254e8f5f868d556235457046bd4b2",
+  "wiki_sha": "49280f3dd993cbdfd322186194133d5d1935f81e1c91064c239f2a70ebb02701"
+}

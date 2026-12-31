@@ -1,0 +1,8 @@
+import unittest
+from dataclasses import replace
+from .typed_relation_composition import TypedRelationComposition
+from .typed_semantic_microzone import RelationAtlas,RelationSource
+class PathTest(unittest.TestCase):
+    def test_composition_source_revocation(self):
+        a=RelationAtlas(tuple(f'i{i}' for i in range(32)),('hypernym','part'),305,1024);s=(RelationSource.observe('i0','a'*64,[('hypernym','i1'),('part','i8')]),RelationSource.observe('i1','b'*64,[('hypernym','i2'),('hypernym','i3')]),RelationSource.observe('i5','c'*64,[('hypernym','i6')]),RelationSource.observe('i6','d'*64,[('hypernym','i7')]),RelationSource.observe('i8','e'*64,[]));o=TypedRelationComposition(a,s,split_fallback=True);p=o.pin();roles=('hypernym','hypernym');x=o.query('i0',roles,expected_pin=p);y=o.query('i5',roles,expected_pin=p);self.assertEqual(x.paths,(('i0','i1','i2'),('i0','i1','i3')));self.assertTrue(o.verify(x,expected_pin=p));self.assertFalse(o.verify(replace(x,execution_permitted=True),expected_pin=p));self.assertEqual(o.query('i0',('part','hypernym'),expected_pin=p).status,'complete-observed-inventory');self.assertEqual(o.query('i0',roles+('hypernym',),expected_pin=p).status,'unresolved');self.assertEqual(o.query('i0',roles,expected_pin=p,frontier_limit=1).status,'unresolved');n=o.revoke('i1','hypernym','i2',expected_pin=p,expected_source=s[1].digest());self.assertIsNone(o.query('i0',roles,expected_pin=p));self.assertFalse(o.verify(x,expected_pin=n));z=o.query('i0',roles,expected_pin=n);self.assertEqual(z.paths,(('i0','i1','i3'),));u=o.query('i5',roles,expected_pin=n);self.assertEqual(u.paths,y.paths);self.assertEqual(u.witnesses,y.witnesses)
+        with self.assertRaises(ValueError):o.revoke('i1','hypernym','i3',expected_pin=p,expected_source=s[1].digest())

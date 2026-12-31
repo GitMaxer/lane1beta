@@ -1,0 +1,2 @@
+# P295 — factor-specific threshold interval screen: NO-GO
+64 additional actual CPU ticks, eight independent fit and eight held source prompts. Native first onset margin intervals support 2 temperature options, 0 moisture. No distinct pair satisfies the preregistered bounded interval; no threshold or output modification, no held tuning, no spiking claim. Receiver access sensitivity and source coordinate learning must be tested separately (P296).

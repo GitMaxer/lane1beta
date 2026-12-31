@@ -1,0 +1,2 @@
+# P315 — Independent actual trained owner three-factor calibration PASS
+56 actual physical CPU ticks, earlier old-unqualified owner10957. Source Θ fit16/16 and held16/16 for all three observed temperature/moisture/light coordinates. Independent actual local AMPA Jacobian rank3, singular .245673/.227146/.225849; cross-talk0 measured, robust .033636mV. Cells79/90/125, fixed P309 offsets .044633/.088640/.040285, gains .150000/.149144/.137896. Calibration only; actual source transport P320 pending, old competence unqualified. No default.
