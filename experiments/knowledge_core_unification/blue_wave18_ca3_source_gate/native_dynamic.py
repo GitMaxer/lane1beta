@@ -17,6 +17,7 @@ from ..blue_wave17_hypergraph.benchmark import fixture,FACETS
 from ..blue_wave17_hypergraph.hypergraph import fit,predict
 from ..blue_wave17_hypergraph.spectral import fit_spectral,joint
 from .source_compiler import learn,resolve
+from .balanced_design import balanced
 from . import native_repair as base
 from . import native_retrieval
 
@@ -56,7 +57,7 @@ class Posterior:
     def __getitem__(self,key):return self.dynamic.probabilities(key)[0].tolist()
 
 def construct(seed,assets):
-    old_rows,_,prov=original_design(seed);owner,fq,cq,_,_,_=fixture(seed+10000,'parity',144,72,144)
+    old_rows,_,prov=balanced(seed);owner,fq,cq,_,_,_=fixture(seed+10000,'parity',144,72,144)
     model,models,_=fit(owner,fq,cq,FACETS);plan=fit_spectral(owner,model,fq,cq)
     req(model.current(owner) and model.digest()==prov['model']and plan.digest()==prov['spectrum'],'current independently acquired source law')
     enc,dec=codec(assets);observed=tuple((r['key'],r['prompt'],tuple(r['visible']))for r in old_rows if r['split']=='train')
