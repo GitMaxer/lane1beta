@@ -39,6 +39,8 @@ class ScopeKnowledge:
     # only grow; newly learned unknown domains cannot erase old correct ones.
     checks:tuple=()
     _model:FrameRouter|None=field(init=False,repr=False,compare=False)
+    _blob:str=field(init=False,repr=False,compare=False)
+    _digest:str=field(init=False,repr=False,compare=False)
     def __post_init__(self):
         if type(self.pairs) is not tuple or type(self.checks) is not tuple or len(self.pairs)+len(self.checks)>MAX_ROWS:
             raise ValueError("bounded immutable knowledge")
@@ -57,14 +59,17 @@ class ScopeKnowledge:
                 if q.context is not None and q.context!=c.expected or accepted!=good:
                     raise ValueError("retention/calibration receipt mismatch")
         object.__setattr__(self,"_model",model)
+        p=dict(version=VERSION,pairs=[asdict(x) for x in self.pairs],checks=[[asdict(c),a] for c,a in self.checks])
+        blob=_dump(dict(payload=p,sha256=_sha(p)))
+        if len(blob)>64<<20:raise ValueError("bounded canonical scope journal")
+        object.__setattr__(self,"_blob",blob)
+        object.__setattr__(self,"_digest",sha256(blob.encode()).hexdigest())
     def model(self):return self._model
     def read(self,x):
         m=self.model()
         return ScopeCandidate("unknown",None,None,None) if m is None else m.read(x)
-    def snapshot(self):
-        p=dict(version=VERSION,pairs=[asdict(x) for x in self.pairs],checks=[[asdict(c),a] for c,a in self.checks])
-        return _dump(dict(payload=p,sha256=_sha(p)))
-    def digest(self):return sha256(self.snapshot().encode()).hexdigest()
+    def snapshot(self):return self._blob
+    def digest(self):return self._digest
     def extend(self,pairs,checks,*,expected_digest,minimum=.5):
         if self.digest()!=expected_digest:raise ValueError("stale knowledge")
         if type(minimum) is not float or not .5<=minimum<=1:
