@@ -141,8 +141,12 @@ def build(registry,rows,width,*,expected_registry):
         _,ridge,basis,alpha=min(opts,key=lambda x:x[0]);charts.append(Chart(state,goal,tuple(map(float,mu)),tuple(map(float,mean)),basis,alpha,tuple(sorted(r.group for r in f+c)),ridge))
     return seal(Owner(expected_registry,width,gp,rp,lp,lb,threshold(sg),threshold(lg),groups,tuple(charts)))
 def read(owner,registry,raw_frame,goal_cue,*,expected_owner,expected_registry,strict=True):
-    try:
-        verify(owner,registry,expected_owner,expected_registry);b,g=numeric(frame(raw_frame),owner.width);q=point(goal_cue)
+    try:verify(owner,registry,expected_owner,expected_registry)
+    except ValueError:return Prediction('foreign_generation',None)
+    return _read_verified(owner,registry,raw_frame,goal_cue,strict=strict)
+
+def _read_verified(owner,registry,raw_frame,goal_cue,*,strict):
+    try:b,g=numeric(frame(raw_frame),owner.width);q=point(goal_cue)
     except ValueError:return Prediction('foreign_generation',None)
     dead=set(owner.retired)
     if dead&set(owner.global_groups):return Prediction('uncertain',None)
