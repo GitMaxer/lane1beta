@@ -4,6 +4,7 @@ references become historical tombstones, not deleted knowledge; even exact
 source reversion cannot resurrect them without explicit new qualification.
 Live access requires current epoch AND source owner. No native writes.
 """
+from bisect import bisect_left
 from dataclasses import dataclass
 from threading import RLock
 import numpy as np
@@ -40,13 +41,21 @@ class SourceMaintenanceSession:
     @property
     def state(self):
         with self._lock:return SessionReceipt(self._epoch,self._store.owner,self._store.source,self._active,tuple(r.frame_id for r in self._history),0)
+    @property
+    def source_identity(self):
+        # Constant-time boundary identity, unlike a full history receipt.
+        with self._lock:return self._epoch,self._store.owner,self._store.source
     def _require(self,epoch,owner):
         if type(epoch)is not int or epoch!=self._epoch or owner!=self._store.owner:raise ValueError('current live epoch and source owner required')
     def decode_active(self,frame_id,*,expected_epoch,expected_owner):
         with self._lock:
             self._require(expected_epoch,expected_owner)
-            if type(frame_id)is not int or frame_id not in self._active:raise ValueError('historical frame is not current')
-            i=self._active.index(frame_id);return self._store.decode(self._blobs[i],expected_source=self._store.source,expected_owner=self._store.owner)
+            if type(frame_id)is not int or frame_id<0:raise ValueError('exact nonnegative frame identity required')
+            # Active IDs are initially sorted, and every revision only filters
+            # that ordered tuple. Binary search needs no second resident index.
+            i=bisect_left(self._active,frame_id)
+            if i>=len(self._active) or self._active[i]!=frame_id:raise ValueError('historical frame is not current')
+            return self._store.decode(self._blobs[i],expected_source=self._store.source,expected_owner=self._store.owner)
     def update(self,enc,*,expected_epoch,expected_owner):
         with self._lock:
             self._require(expected_epoch,expected_owner);g=generation(enc);table,receipt=refresh_direct(self._tail,enc,expected_source=self._tail.source)
