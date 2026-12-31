@@ -15,10 +15,10 @@ class Pin:
     registry:str
     generation:int
 class GenerationAuthority:
-    __slots__=('__owner','__registry','__pin','__installed','__plans')
+    __slots__=('__owner','__registry','__pin','__installed','__plans','__correction')
     def __init__(self,owner,registry,*,expected_owner,expected_registry):
         verify(owner,registry,expected_owner,expected_registry)
-        self.__owner=deepcopy(owner);self.__registry=deepcopy(registry);self.__pin=Pin(expected_owner,expected_registry,0);self.__installed=set();self.__plans={}
+        self.__owner=deepcopy(owner);self.__registry=deepcopy(registry);self.__pin=Pin(expected_owner,expected_registry,0);self.__installed=set();self.__plans={};self.__correction=None
         verify(self.__owner,self.__registry,expected_owner,expected_registry)
     def pin(self):return self.__pin
     def resolve(self,receipt,raw,cue,expected_receipt):
@@ -30,13 +30,13 @@ class GenerationAuthority:
         return field
     def revoke(self,group):
         p=self.__pin;o=self.__owner.revoke(group,self.__registry,expected_owner=p.owner,expected_registry=p.registry);op=o.digest()
-        verify(o,self.__registry,op,p.registry);self.__owner=o;self.__pin=Pin(op,p.registry,p.generation+1);self.__installed.clear();self.__plans.clear();return self.__pin
+        verify(o,self.__registry,op,p.registry);self.__owner=o;self.__pin=Pin(op,p.registry,p.generation+1);self.__installed.clear();self.__plans.clear();self.__correction=None;return self.__pin
     def correct(self,rows,old_group,replacement,*,expected_pin,expected_old_source):
         from .goal_chart_correction import correct
         p=self.__pin
         if p!=expected_pin:raise ValueError("stale correction generation")
         o,r,updated,receipt=correct(self.__owner,self.__registry,rows,old_group,replacement,expected_owner=p.owner,expected_registry=p.registry,expected_old_source=expected_old_source)
-        self.__owner=o;self.__registry=r;self.__pin=Pin(o.digest(),r.digest(),p.generation+1);self.__installed.clear();self.__plans.clear()
+        self.__owner=o;self.__registry=r;self.__pin=Pin(o.digest(),r.digest(),p.generation+1);self.__installed.clear();self.__plans.clear();self.__correction=receipt
         return updated,receipt,self.__pin
     def prepare_binding(self,namespace):
         from .charted_field_binding import prepare
@@ -54,6 +54,21 @@ class GenerationAuthority:
         if plan is None:return None
         v=self.resolve(receipt,raw,cue,expected_receipt)
         return _bind_verified(plan,receipt,v,expected_plan,expected_receipt)
+    def compile_chart_guard(self,tree,protected,receipts,*,namespace,scale,amplitude=2.):
+        from .source_chart_guard import SourceChartGuard
+        pp=self.prepare_binding(namespace)
+        return SourceChartGuard(self,self.__owner,self.__plans[pp],tree,tuple(protected),tuple(receipts),scale=scale,amplitude=amplitude)
+    def compile_correction_guard(self,tree,correction,receipts,*,namespace,scale,amplitude=2.):
+        # The correction must be the authoritative current transaction,
+        # not a caller-chosen chart key or arbitrary sealed geometry.
+        from .goal_chart_correction import Correction
+        from .source_chart_guard import SourceChartGuard
+        if type(correction)is not Correction or self.__correction is None or correction!=self.__correction or correction.new_owner!=self.__pin.owner or correction.new_registry!=self.__pin.registry:
+            raise ValueError("foreign or stale correction transaction")
+        key=(correction.state,correction.goal)
+        protected=tuple((c.state,c.goal) for c in self.__owner.charts if (c.state,c.goal)!=key and not set(c.groups)&set(self.__owner.retired))
+        pp=self.prepare_binding(namespace)
+        return SourceChartGuard(self,self.__owner,self.__plans[pp],tree,protected,tuple(receipts),scale=scale,amplitude=amplitude,allowed=(key,))
     def check_bound(self,receipt,bound,raw,cue,*,installed_pin,expected_plan,expected_receipt,expected_bound):
         from .charted_field_binding import BoundField,_bind_verified
         plan=self.__plans.get(expected_plan)
