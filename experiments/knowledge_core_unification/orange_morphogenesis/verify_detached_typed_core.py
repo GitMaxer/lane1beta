@@ -17,8 +17,8 @@ TESTS=(
  'test_relation_source_revision','test_relation_transaction','test_packed_relation_atlas',
  'test_packed_relation_dot','test_hierarchical_source_field','test_incremental_hypernym_degree',
  'test_active_source_discovery','test_active_source_lookahead','test_dependent_path_lease','test_dependent_hierarchy_lease')
-LEXICAL_MODULES=('corpus_ppmi_primitives','corpus_context_bank','context_composer','lexical_sense_authority','lexical_path_authority','lexical_path_field','lexical_hierarchy_field','lexical_field_lease','corpus_source_archive','growing_corpus_context')
-LEXICAL_TESTS=('test_local_ppmi_geometry','test_corpus_context_bank','test_lexical_sense_authority','test_lexical_path_authority','test_lexical_path_field','test_lexical_hierarchy_field','test_lexical_field_lease','test_lexical_source_revision','test_corpus_source_archive','test_growing_corpus_context')
+LEXICAL_MODULES=('corpus_ppmi_primitives','corpus_context_bank','context_composer','lexical_merkle_index','lexical_sense_authority','lexical_path_authority','lexical_path_field','lexical_hierarchy_field','lexical_field_lease','corpus_source_archive','growing_corpus_context')
+LEXICAL_TESTS=('test_local_ppmi_geometry','test_corpus_context_bank','test_lexical_sense_authority','test_lexical_path_authority','test_lexical_path_field','test_lexical_hierarchy_field','test_lexical_field_lease','test_lexical_source_revision','test_lexical_merkle_index','test_corpus_source_archive','test_growing_corpus_context')
 def verify(out,*,lexical=False):
     modules=MODULES+(LEXICAL_MODULES if lexical else ());tests=TESTS+(LEXICAL_TESTS if lexical else ())
     root=Path(__file__).resolve().parent;closure=set(modules);manifest={}

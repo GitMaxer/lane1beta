@@ -11,6 +11,7 @@ import numpy as np
 from .corpus_context_bank import ContextBank,_digest_array
 from .context_composer import ContextComposer
 from .typed_semantic_microzone import RelationAtlas,RelationSource,RelationMicrozone
+from .lexical_merkle_index import LexicalMerkleIndex,record_leaf,tombstone_leaf
 
 @dataclass(frozen=True)
 class SenseRecord:
@@ -42,16 +43,20 @@ class SenseHypotheses:
     execution_permitted:bool=False
 
 class LexicalSenseAuthority:
-    def __init__(self,base,composer,atlas,records,word_encoder):
-        if type(base)is not ContextBank or type(composer)is not ContextComposer or composer.bank is not base or type(atlas)is not RelationAtlas or not callable(word_encoder):raise ValueError('trusted lexical context/atlas/encoder')
+    def __init__(self,base,composer,atlas,records,word_encoder,*,merkle_pin=False):
+        if type(base)is not ContextBank or type(composer)is not ContextComposer or composer.bank is not base or type(atlas)is not RelationAtlas or not callable(word_encoder) or type(merkle_pin)is not bool:raise ValueError('trusted lexical context/atlas/encoder')
         self.base=base;self.composer=composer;self.atlas=atlas;self._encoder=word_encoder;self._lock=RLock();self._records={};self._members={};self._retired=set();self._source_versions={};self._compiled={};self._decoded={};self._gloss={};self._generation=0
         for r in records:
             if type(r)is not SenseRecord or r!=SenseRecord.observe(r.synset,r.raw_pin,r.members,r.gloss_words) or r.synset in self._records or r.synset not in atlas.index or any(i>=base.n or f'lex:{i}' not in atlas.index for i in r.members):raise ValueError('source record integrity')
             self._records[r.synset]=r
             for i in r.members:self._members.setdefault(i,set()).add(r.synset)
+        self._merkle=LexicalMerkleIndex(len(atlas.ids),((atlas.index[s],record_leaf(s,r.digest())) for s,r in self._records.items())) if merkle_pin else None
         self._pin=self._make_pin()
-    def _pin_for(self,records,retired,generation):
-        lex=sha256(repr((self.atlas.pin,sorted((s,r.digest()) for s,r in records.items()),sorted(retired))).encode()).hexdigest()
+    def _pin_for(self,records,retired,generation,merkle_root=None):
+        if self._merkle is not None:
+            root=self._merkle.root if merkle_root is None else merkle_root
+            lex=sha256(repr(('lex-merkle-v1',self.atlas.pin,len(self.atlas.ids),root.hex())).encode()).hexdigest()
+        else:lex=sha256(repr((self.atlas.pin,sorted((s,r.digest()) for s,r in records.items()),sorted(retired))).encode()).hexdigest()
         return SensePin(self.base.pin(),lex,generation)
     def _make_pin(self):return self._pin_for(self._records,self._retired,self._generation)
     def pin(self):
@@ -118,7 +123,9 @@ class LexicalSenseAuthority:
                 x.remove(source)
             if i in newrows:x.add(source)
             stage[i]=x
-        next_pin=self._pin_for(records,retired,self._generation+1)
+        stage_merkle=None if self._merkle is None else self._merkle.stage(self.atlas.index[source],tombstone_leaf(source) if new is None else record_leaf(source,new.digest()))
+        next_pin=self._pin_for(records,retired,self._generation+1,None if stage_merkle is None else stage_merkle.new_root)
+        if stage_merkle is not None:self._merkle.commit(stage_merkle)
         self._records=records;self._retired=retired;self._source_versions[source]=versions
         for i,x in stage.items():
             if x:self._members[i]=x
