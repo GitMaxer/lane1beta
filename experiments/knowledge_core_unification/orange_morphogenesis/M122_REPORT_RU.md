@@ -26,7 +26,7 @@ Shared spectral rank 2–4 (95%) / 6–14 (99.9%). Atlas95 сильно
 от 29 до71 / от2 до12 при atlas95, однако концентрация shared
 energy в немногих физических координатах ухудшает первый fit.
 M126 исследует conjugate isometry QᵀP_cQ: сохраняет локальную
-shared геометрию в исходных распределенных координатах. 
+shared геометрию в исходных распределенных координатах.
 Никакого автоматического semantic discovery или food/activity
 answer claim: chart source domains externally witnessed.
 `M122_SHARED_ATLAS_RESULTS.json`; [WISDM](https://doi.org/10.24432/C5HK59).
