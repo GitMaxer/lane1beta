@@ -12,7 +12,7 @@ from ziwago.core.neuron import USNeuronPool
 ARMS=('learned',)
 OLD_CAL=tuple((t.format(name),label)for name,label in (('quartz','white'),('obsidian','black'))for t in ('Tell me the color assigned to the {} lamp.','What is the recorded color of the lamp named {}?','The {} lamp has a color code. What is it?','Give the color for the lamp labelled {}.','The lamp designation is {}. Report the color.','What color does the {} lamp have?'))
 from ..purple_vsa2_cell_margin_calibration_p290.native import HELD as SOURCE_HELD
-def run(core,torch,checkpoint,reference,calibration,sourceplan,arm):
+def run(core,torch,checkpoint,reference,calibration,sourceplan,arm,basis_out):
  obj=torch.load(checkpoint,map_location='cpu',weights_only=False);base=obj['state'];pin=obj['pin'];tr=obj['torch'];nr=obj['numpy'];rr=obj['random'];del obj
  def restore():
   core.load_runtime_state(base,remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(tr);np.random.set_state(nr);random.setstate(rr);assert data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))==pin
@@ -100,7 +100,17 @@ def run(core,torch,checkpoint,reference,calibration,sourceplan,arm):
  accepted={r['source']for r in old if r['group']=='oldcal' and r['correct']};calrows=[r for r in record if r['group']=='oldcal' and r['source']in accepted and 'features'in r['values']];X=np.stack([r['values']['features']for r in oldfit]).astype(float);XA=np.stack([r['values']['features']for r in oldfit+calrows]).astype(float)
  def basis(A):
   _,sv,vh=np.linalg.svd(A,full_matrices=False);rk=int(np.sum(sv>max(sv[0]*1e-8,1e-10)));return vh[:rk],sv,rk
- B,sv,rk=basis(X);BA,sva,rka=basis(XA);rng=np.random.default_rng(312);R=np.linalg.qr(rng.normal(size=(X.shape[1],rka)))[0].T
+ B,sv,rk=basis(X);BA,sva,rka=basis(XA)
+ # Local generated diagnostic features, never published; verify calibration context and pin on later use.
+ import os,tempfile
+ fd,tmp=tempfile.mkstemp(prefix=basis_out.name+'.',dir=basis_out.parent);os.close(fd)
+ try:
+  with open(tmp,'wb')as f:np.savez(f,old=B.astype('<f8'),expanded=BA.astype('<f8'),old_features=X.astype('<f8'),expanded_features=XA.astype('<f8'),owner_pin=np.array(pin),source_plan_sha=np.array(sha256(sourceplan.read_bytes()).hexdigest()),receiver_calibration_sha=np.array(sha256(calibration.read_bytes()).hexdigest()),oldcal_qualified=np.array(len(accepted)),fit_source_hashes=np.array(sorted({r['source']for r in oldfit+calrows})))
+  os.replace(tmp,basis_out)
+ finally:
+  if os.path.exists(tmp):os.unlink(tmp)
+ basis_file_sha=sha256(basis_out.read_bytes()).hexdigest()
+ rng=np.random.default_rng(312);R=np.linalg.qr(rng.normal(size=(X.shape[1],rka)))[0].T
  geom={}
  for name,basis0 in [('old_null',B),('expanded_old_null',BA),('random_null',R)]:
   proj=[];norms={}
@@ -110,13 +120,13 @@ def run(core,torch,checkpoint,reference,calibration,sourceplan,arm):
     v=o['values']['features'].astype(float);w=v-basis0.T@(basis0@v);norm=float(np.linalg.norm(w)/max(np.linalg.norm(v),1e-12));norms.setdefault(r['group']+':'+str(r['pos']),[]).append(norm);o['values']['features']=w
    proj.append(o)
   geom[name]=dict(norms={k:dict(min=min(v),max=max(v),mean=float(np.mean(v)),count=len(v))for k,v in norms.items()},factor=ccp(proj,'features'),old_train_residual=float(np.linalg.norm(X-X@basis0.T@basis0)/np.linalg.norm(X)),expanded_train_residual=float(np.linalg.norm(XA-XA@basis0.T@basis0)/np.linalg.norm(XA)))
- return dict(pin=pin,arm=arm,physical_ticks=ticks,old=old,metrics=metrics,geometry=geom,old_basis_rank=rk,expanded_basis_rank=rka,oldcal_qualified=len(accepted),oldcal_feature_rows=len(calrows),expanded_basis_sha=sha256(BA.astype('<f8').tobytes()).hexdigest(),old_basis_singular_values=sv.tolist(),old_basis_sha=sha256(B.astype('<f8').tobytes()).hexdigest(),rows=receipts,plans=plans,baseline_parity=sum(r['baseline_parity']for r in receipts))
+ return dict(pin=pin,arm=arm,physical_ticks=ticks,old=old,metrics=metrics,geometry=geom,old_basis_rank=rk,expanded_basis_rank=rka,basis_file_sha=basis_file_sha,oldcal_qualified=len(accepted),oldcal_feature_rows=len(calrows),expanded_basis_sha=sha256(BA.astype('<f8').tobytes()).hexdigest(),old_basis_singular_values=sv.tolist(),old_basis_sha=sha256(B.astype('<f8').tobytes()).hexdigest(),rows=receipts,plans=plans,baseline_parity=sum(r['baseline_parity']for r in receipts))
 def main():
  import torch,ziwago
  from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
- p=argparse.ArgumentParser();p.add_argument('--source-plan',type=Path,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--checkpoint',type=Path,required=True);p.add_argument('--reference',type=Path,required=True);p.add_argument('--calibration',type=Path,required=True);p.add_argument('--candidate-root',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--arm',choices=ARMS,required=True);a=p.parse_args();runtime=runtime_package_sha256(a.candidate_root);assert runtime==('537a586ebdb5c15086690c983209b98ac1017f3908178c6932cf8293003a043f',233);assert Path(ziwago.__file__).resolve().parents[1]==a.candidate_root.resolve()
+ p=argparse.ArgumentParser();p.add_argument('--source-plan',type=Path,required=True);p.add_argument('--basis-out',type=Path,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--checkpoint',type=Path,required=True);p.add_argument('--reference',type=Path,required=True);p.add_argument('--calibration',type=Path,required=True);p.add_argument('--candidate-root',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--arm',choices=ARMS,required=True);a=p.parse_args();runtime=runtime_package_sha256(a.candidate_root);assert runtime==('537a586ebdb5c15086690c983209b98ac1017f3908178c6932cf8293003a043f',233);assert Path(ziwago.__file__).resolve().parents[1]==a.candidate_root.resolve()
  for f,h0 in ASSETS.items():assert sha256((a.assets/'data/gpt2'/f).read_bytes()).hexdigest()==h0
  seed=11867;torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);core=Flat(a.assets,workers=1,cpu_threads=1,seed=seed,cortical_shape=(2,128),speech_representation='coincidence',collect_telemetry=False)
- try:r=run(core,torch,a.checkpoint,a.reference,a.calibration,a.source_plan,a.arm);a.out.write_text(json.dumps(dict(scope='P312_independent_old_credit_basis',runtime=runtime,assets=ASSETS,result=r),indent=2,sort_keys=True,allow_nan=False)+'\n')
+ try:r=run(core,torch,a.checkpoint,a.reference,a.calibration,a.source_plan,a.arm,a.basis_out);a.out.write_text(json.dumps(dict(scope='P312_independent_old_credit_basis',runtime=runtime,assets=ASSETS,result=r),indent=2,sort_keys=True,allow_nan=False)+'\n')
  finally:core.close()
 if __name__=='__main__':main()
