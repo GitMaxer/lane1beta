@@ -83,7 +83,14 @@ class Ledger:
     def digest(self):return sha256(self.snapshot()).hexdigest()
 
     @classmethod
-    def restore(cls,core,raw):
+    def restore(cls,core,raw,*,expected_digest):
+        # The source receipt proves a role/identity, not this numeric cue.
+        # The caller must retain the approved live ledger digest separately.
+        # Neither the archive nor a matching self-hash authenticates meaning.
+        require(type(raw)is bytes and 0<len(raw)<=LIMIT
+                and type(expected_digest)is str and len(expected_digest)==64
+                and sha256(raw).hexdigest()==expected_digest,
+                "trusted mention archive digest mismatch")
         d=decode(raw,LIMIT);p=d["payload"]
         require(d["sha256"]==sha256(encode(p)).hexdigest()
                 and p["version"]=="orange.mention-bindings.v1","invalid mention archive")

@@ -106,10 +106,12 @@ class CandidateFrame:
     execution_permitted: bool=False
 
     def wire(self):
-        return encode(dict(version="ukc.experience-search.v1",generation=self.generation,
+        raw=encode(dict(version="ukc.experience-search.v1",generation=self.generation,
                            atlas=self.atlas,navigation=decode(self.navigation, MAX_READ_BYTES),status=self.status,
                            search=None if self.search is None else asdict(self.search),
                            authority="candidate_only",execution_permitted=False))
+        require(len(raw)<=MAX_READ_BYTES,"generated candidate frame budget")
+        return raw
 
 
 def _current_chart(catalog,body,bindings,row):
@@ -288,7 +290,7 @@ class ExperienceCore:
         key=(predicates,width,seed)
         memory=self._read_memory(body,key)
         nav=_navigate_pinned(body,packet,catalog,view64,atlas_pin,proposal=proposal)
-        route=decode(nav.route)["semantic_spaces"]
+        route=decode(nav.route,MAX_READ_BYTES)["semantic_spaces"]
         if decode(packet)["scope"]!=scope:
             f=UnifiedFrame(sha256(packet).hexdigest(),atlas_pin,memory.generation,program.digest,
                            "wrong_scope_navigation",nav.wire(),None)
@@ -304,6 +306,11 @@ class ExperienceCore:
         require(generation==self.digest(),"experience generation changed during read")
         return f
 
+
+    def read_alternatives(self,packet,view64,program,path,**options):
+        """Explicit correlated candidate read on the same immutable owner."""
+        from .joint_knowledge import read
+        return read(self,packet,view64,program,path,**options)
 
     def search(self,location,predicate,from_role,to_role,cue,view64,*,predicates=("sense",),
                width=256,seed=9413,proposal=None,sealed=False,geometry_bound=False,**bounds):

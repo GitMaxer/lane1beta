@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import replace
+from hashlib import sha256
 from ..hkb.bound_world import world,report
 from ..hkb.contract import encode,decode
 from .receipt_transport import Table,pack,unpack,TAG
@@ -23,6 +24,16 @@ class ReceiptTransportTests(unittest.TestCase):
         with self.assertRaises(ValueError):pack(encode({TAG:0}),t,current_generation=g)
         stale=list(pin);stale[1]+=1
         with self.assertRaises(ValueError):pack(encode({"pins":[stale]}),t,current_generation=g)
+
+    def test_literal_receipts_cannot_bypass_table_reference(self):
+        w=world(18103,25);g="a"*64;t=Table.from_body(w.body,g)
+        for pin in (t.entries[0],("foreign",0,"group","1"*64,"2"*64)):
+            frame=encode({"facts":{"pins":[pin]}})
+            wire=encode(dict(version="orange.receipt-frame.v1",generation=g,
+                             table=t.digest,frame_sha=sha256(frame).hexdigest(),
+                             payload=decode(frame)))
+            with self.assertRaisesRegex(ValueError,"literal source receipt"):
+                unpack(wire,t,current_generation=g)
 
 if __name__=="__main__":
     unittest.main()

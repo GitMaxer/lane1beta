@@ -109,7 +109,9 @@ def _expand(x,entries,budget):
             require(budget[0]>=0,"expanded receipt byte budget")
             return list(pin)
         return {k:_expand(v,entries,budget) for k,v in x.items()}
-    if type(x)is list:return [_expand(v,entries,budget) for v in x]
+    if type(x)is list:
+        require(not _pin(x),"literal source receipt forbidden in interned frame")
+        return [_expand(v,entries,budget) for v in x]
     return x
 
 

@@ -60,7 +60,8 @@ def run(seed,width,assets):
     numeric=dict(decode(yes.trajectory.trajectory)["inferred"])
     for i,v in target(state,path,maps).items():
         np.testing.assert_allclose(numeric[LABELS[i]],v,atol=1e-10)
-    archived=Ledger.restore(core,ledger.snapshot())
+    archive_digest=ledger.digest()
+    archived=Ledger.restore(core,ledger.snapshot(),expected_digest=archive_digest)
     assert read(core,parser,predicates,archived,text,q,view,program,path)==yes
     assert ledger.resolve(left)==ledger.resolve(left,flat=True)
     # Exact same identity spelling source cannot be repurposed as different span.
@@ -73,7 +74,7 @@ def run(seed,width,assets):
     # Manifest that claims another identity is rejected even with outer SHA.
     doc=decode(ledger.snapshot(),4<<20);doc["payload"]["rows"][0][2]="sample-159"
     doc["sha256"]=sha256(encode(doc["payload"])).hexdigest()
-    try:Ledger.restore(core,encode(doc))
+    try:Ledger.restore(core,encode(doc),expected_digest=archive_digest)
     except ValueError:pass
     else:raise AssertionError("forged role identity")
     # Prefix/trailing filler from same authored group produces inflated
