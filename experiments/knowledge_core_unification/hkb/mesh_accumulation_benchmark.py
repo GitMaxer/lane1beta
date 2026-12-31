@@ -286,6 +286,64 @@ def _revision_audit(memory, pairs, inputs, sessions):
     }
 
 
+def _influence(reader, memory, pairs, inputs):
+    """Post-trial intervention on every binding. Never consumes transfer targets."""
+    packet = memory.checkpoint()
+    copy = AccumulatingMemory.restore(reader, packet, expected=memory.generation)
+    anchors = copy._state.apply(*inputs["support"])
+    baseline = copy._state.apply(*inputs["transfer"])
+    weights = copy._state.weights(inputs["transfer"][0])
+    columns = {s.source: j for j, s in enumerate(copy._state.sources)}
+    changed = np.zeros_like(weights, dtype=bool)
+    peak_error, peak_drift, nonzero = 0.0, 0.0, 0
+    for i, (a, b) in enumerate(pairs):
+        target = a.array()[2:] - b.array()[2:]
+        if np.linalg.norm(target) <= 1e-10:
+            continue
+        nonzero += 1
+        z = a.array().copy()
+        z[2:] = b.array()[2:] - target
+        inverted = replace(a, values=z.tobytes())
+        source = a.source
+        damaged = copy.revise(
+            (inverted, b), expected=copy.generation, revoke=(copy.receipts()[source],)
+        )
+        observed = copy._state.apply(*inputs["support"])
+        require(np.linalg.norm(_delta(observed)[i] + target) < 1e-8, "missed fault")
+        protected = np.arange(len(anchors)) != i
+        drift = np.linalg.norm(observed[protected] - anchors[protected])
+        peak_drift = max(peak_drift, float(drift))
+        require(drift < 1e-8, "damage to another anchor")
+        altered = copy._state.apply(*inputs["transfer"])
+        require(np.array_equal(altered[:, 1], baseline[:, 1]), "changed withdrawal")
+        col = columns[source]
+        actual = altered[:, 0] - baseline[:, 0]
+        expected = -2 * weights[:, col, None, None] * target
+        error = np.linalg.norm(actual - expected)
+        peak_error = max(peak_error, float(error))
+        require(error < 1e-8, "unexplained transfer shift")
+        changed[:, col] = np.linalg.norm(actual, axis=(1, 2)) > 1e-10
+        copy.revise((a, b), expected=damaged, revoke=(copy.receipts()[source],))
+        require(
+            np.array_equal(copy._state.apply(*inputs["support"]), anchors)
+            and np.array_equal(copy._state.apply(*inputs["transfer"]), baseline),
+            "inexact recovery",
+        )
+    require(memory.checkpoint() == packet, "fault escaped audit copy")
+    return {
+        "inverted_and_restored": nonzero,
+        "silent_skipped": len(pairs) - nonzero,
+        "protected_checks": nonzero * (len(pairs) - 1),
+        "protected_max_drift": peak_drift,
+        "transfer_max_discrepancy": peak_error,
+        "influential_sources": int(changed.any(axis=0).sum()),
+        "affected_queries": int(changed.any(axis=1).sum()),
+        "changed_pairs": int(changed.sum()),
+        "tested_pairs": len(weights) * nonzero,
+        "mean_effective_sources": float(np.mean(1 / np.sum(weights**2, axis=1))),
+    }
+
+
 def _verdict(scores):
     """Freeze the preregistered primary criterion, with no silent-denominator pass."""
     base, result = scores["frozen"], scores["accumulated"]
@@ -353,6 +411,7 @@ def evaluate(data, meta):
     other = _summarize(reverse, split, order[::-1], inputs["revisit"][1])
     verdict = _verdict(primary["stages"][-1]["transfer"])
     target = split["transfer"][:, :, 2:]
+    influence = _influence(reader, memory, pairs, inputs)
     revision = _revision_audit(memory, pairs, inputs["transfer"], sessions)
     require(
         base.generation == gen and reader.current() and reader._evidence == frozen_pin,
@@ -386,6 +445,7 @@ def evaluate(data, meta):
         "forward": primary,
         "reverse": other,
         "revision": revision,
+        "influence": influence,
         **verdict,
     }
 

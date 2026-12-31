@@ -10,11 +10,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
+
 from experiments.knowledge_core_unification.hkb import mesh_accumulation as m
 from experiments.knowledge_core_unification.hkb import mesh_accumulation_benchmark as b
 from experiments.knowledge_core_unification.hkb import mesh_accumulation_capture as c
 from experiments.knowledge_core_unification.hkb.mesh_error import Gate
 from experiments.knowledge_core_unification.hkb.test_mesh_attention import (
+    ADO,
     HIGH,
     LOW,
     STOP,
@@ -335,6 +337,78 @@ class Trial(unittest.TestCase):
         scores["nearest"]["effect_error"] = 0.0
         self.assertIsNone(b._verdict(scores)["gain"])
 
+    def test_future_substitution_cannot_change_acquired_memory_or_forecasts(self):
+        rows = list(panel())
+        for part, start in (("support", 0), ("revisit", 8), ("transfer", 16)):
+            for i, w in enumerate(support(start, 8)):
+                group = ("past-" if part != "transfer" else "new-") + str(i // 4)
+                rows.append(replace(w, partition=part, group=group))
+        data = np.stack([np.vstack((w.array()[0], w.array())) for w in rows])
+        meta = {
+            "owner": "lab",
+            "ticks": len(rows) * 8,
+            "seed": 0,
+            "mesh_sha": "fixture",
+            "torch": "none",
+            "numpy": np.__version__,
+            "rollback_exact": True,
+            "probe": {
+                "arms": {
+                    k: {"state": vars(v)}
+                    for k, v in (
+                        ("normal", HIGH),
+                        ("empty", STOP),
+                        ("atp", LOW),
+                        ("ado", ADO),
+                    )
+                }
+            },
+            "witnesses": [
+                {
+                    "topic": w.group,
+                    "prompt_sha": w.source,
+                    "partition": w.partition,
+                    "mode": w.context,
+                    "spikes": [0] * 8,
+                }
+                for w in rows
+            ],
+        }
+        original = b._trajectory
+        snapshots = []
+
+        def observe(*args):
+            memory, history = original(*args)
+            snapshots.append(
+                (
+                    memory.checkpoint(),
+                    [s["transfer"]["accumulated"].tobytes() for s in history],
+                    [s["revisit"].tobytes() for s in history],
+                )
+            )
+            return memory, history
+
+        with patch.object(b, "_trajectory", side_effect=observe):
+            first = b.evaluate(data, meta)
+            altered = data.copy()
+            altered[-32::2, b.CUT :] *= -1
+            second = b.evaluate(altered, meta)
+        self.assertEqual(len(snapshots), 4)
+        self.assertEqual(snapshots[:2], snapshots[2:])
+        self.assertNotEqual(first["frozen_revisit"], second["frozen_revisit"])
+        self.assertNotEqual(
+            first["forward"]["stages"][-1]["transfer"],
+            second["forward"]["stages"][-1]["transfer"],
+        )
+        self.assertEqual(first["influence"], second["influence"])
+        self.assertEqual(first["influence"]["protected_checks"], 56)
+        self.assertEqual(first["influence"]["inverted_and_restored"], 8)
+        self.assertEqual(first["exact_restarts"], 8)
+        self.assertTrue(first["revision"]["correction_exact"])
+        with self.assertRaises(ValueError):
+            altered[-2:, : b.CUT] = data[:2, : b.CUT]
+            b._panels(altered, meta)
+
     @unittest.skipUnless(
         os.environ.get("HKB_ACCUMULATION_TRACES"), "optional physical HKB-10 replay"
     )
@@ -350,6 +424,8 @@ class Trial(unittest.TestCase):
             self.assertEqual(result["pass"], ref["pass"])
             self.assertAlmostEqual(result["gain"], ref["gain"])
             self.assertEqual(result["revision"], ref["revision"])
+            for key in ("changed_pairs", "inverted_and_restored", "protected_checks"):
+                self.assertEqual(result["influence"][key], ref["influence"][key])
             self.assertEqual(result["original_admissions"], ref["original_admissions"])
             self.assertEqual(result["ticks"], 768)
             self.assertTrue(result["same_final_reverse"])
