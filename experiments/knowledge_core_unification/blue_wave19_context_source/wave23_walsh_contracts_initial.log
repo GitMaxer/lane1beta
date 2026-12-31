@@ -1,0 +1,16 @@
+test_atomic_transaction_and_stale_refusal (experiments.knowledge_core_unification.blue_wave19_context_source.test_wave23_walsh.Tests.test_atomic_transaction_and_stale_refusal) ... ok
+test_exact_walsh_orthogonality_and_reversal (experiments.knowledge_core_unification.blue_wave19_context_source.test_wave23_walsh.Tests.test_exact_walsh_orthogonality_and_reversal) ... ok
+test_path_only_decoder_change (experiments.knowledge_core_unification.blue_wave19_context_source.test_wave23_walsh.Tests.test_path_only_decoder_change) ... FAIL
+
+======================================================================
+FAIL: test_path_only_decoder_change (experiments.knowledge_core_unification.blue_wave19_context_source.test_wave23_walsh.Tests.test_path_only_decoder_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/e0e95cdc6630/blue17_checkout/experiments/knowledge_core_unification/blue_wave19_context_source/test_wave23_walsh.py", line 44, in test_path_only_decoder_change
+    self.assertEqual(len({z['path_sha']for z in receipts}),4)
+AssertionError: 3 != 4
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.021s
+
+FAILED (failures=1)
