@@ -19,10 +19,13 @@ def unit(x):
     if n<1e-12:return np.zeros_like(x)
     return x/n
 
-def interaction(cue,z,gain=.75):
+def interaction(cue,z,gain=.75,*,field_scale=None):
     a=unit(cue);b=unit(z)
     if a.shape!=(64,) or not np.all(np.isfinite(a)) or not np.all(np.isfinite(b)):raise ValueError('finite cue and M')
     if np.linalg.norm(b)<1e-12:return np.concatenate((a,np.zeros_like(b)))
+    if field_scale is not None:
+        if not np.isfinite(field_scale) or field_scale<=0:raise ValueError('finite positive train-only field scale')
+        b=b*min(float(np.linalg.norm(z))/field_scale,1.)
     return np.concatenate((np.sqrt(1-gain*gain)*a,gain*b))
 
 class Receiver:
@@ -41,8 +44,8 @@ class Receiver:
     def theta(self):
         return tuple(pin(getattr(t,k)) for t in self.trees for k in ('mask','w_syn','alpha','w_branch_cascade','w_apical_gate'))+tuple(pin(getattr(self.mesh,k)) for k in ('zone_targets','zone_connection_weights','recurrent_targets','recurrent_connection_weights'))
     @torch.no_grad()
-    def episode(self,cue,field,*,teacher_trace=None,eta=.005,ticks=16,amplitude=12.,credit="fep",capture=False):
-        self.reset();before=self.theta();x=[torch.from_numpy((amplitude*v).astype(np.float32))[None,:] for v in (unit(cue),interaction(cue,field))]
+    def episode(self,cue,field,*,teacher_trace=None,eta=.005,ticks=16,amplitude=12.,credit="fep",capture=False,field_scale=None):
+        self.reset();before=self.theta();x=[torch.from_numpy((amplitude*v).astype(np.float32))[None,:] for v in (unit(cue),interaction(cue,field,field_scale=field_scale))]
         if credit not in ("fep","event_trace"):raise ValueError("local credit mode")
         ss=[];ms=[];ds=[];energy=[];learn=[];evidence=[]
         trace=torch.zeros_like(self.zero)

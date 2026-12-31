@@ -13,7 +13,7 @@ from .real_sensor_patterns import patterns
 from .local_dendritic_intervention import Receiver,interaction,pin,unit
 from .branch_local_credit import physical_input,measured_voltage,train_branch,recode_tree
 
-def run(seed,width,mode,events,users,n,centered):
+def run(seed,width,mode,events,users,n,centered,*,amplitude_coded=False,amplitude_controls=False):
     train,held,info=patterns(seed,width,mode,events,users,n)
     desc={k:v for k,v in info.items() if k not in ('perm','sign','router','owner')}
     desc.update(seed=seed,width=width,mode=mode,centered=centered,qualified=False)
@@ -23,26 +23,40 @@ def run(seed,width,mode,events,users,n,centered):
     tree=teacher.trees[1];tree.w_syn[:,64:]=torch.randn(tree.w_syn[:,64:].shape,generator=torch.Generator().manual_seed(rngseed+330019))*(.9/(width/tree.k)**.5)*(torch.arange(tree.k)[:,None]==tree.mask[64:][None,:])
     assert torch.equal(tree.w_syn[:,:64],template.trees[1].w_syn[:,:64])
     rows=train+held
-    x=np.stack([interaction(r['cue'],r['bound']) for r in rows]);y=np.stack([interaction(r['cue'],r['sham']) for r in rows]);gram=float(np.max(abs(x@x.T-y@y.T)));assert gram<1e-10
-    targets=[measured_voltage(tree,physical_input(r['cue'],r['teacher'])) for r in train];ticks=16
-    truth=[teacher.episode(r['cue'],r['teacher'],ticks=ticks) for r in held];vh=[measured_voltage(tree,physical_input(r['cue'],r['teacher'])) for r in held]
+    scale=float(np.quantile([np.linalg.norm(r['teacher']) for r in train],.90)) if amplitude_coded else None
+    if amplitude_controls:
+        if scale is None:raise ValueError('amplitude controls require TRAIN scale')
+        const=float(np.sqrt(np.mean([min(np.linalg.norm(r['bound'])/scale,1.)**2 for r in train])))*scale
+        rng=np.random.default_rng(seed+54011)
+        for part in (train,held):
+            norms=[min(np.linalg.norm(r['bound']),scale) for r in part];shuffled=np.asarray(norms)[rng.permutation(len(part))]
+            for row,mag in zip(part,shuffled):
+                row['bound_constant']=unit(row['bound'])*const
+                row['bound_shuffled']=unit(row['bound'])*mag
+        desc.update(constant_train_gain=const/scale)
+    def afferent(c,z):return physical_input(c,z,field_scale=scale)
+    def inter(c,z):return interaction(c,z,field_scale=scale)
+    desc.update(amplitude_coded=amplitude_coded,field_scale=scale,mean_input_square={k:float(np.mean([np.linalg.norm(inter(row['cue'],row[k]))**2 for row in held])) for k in (('bound','flat','teacher','sham','bound_constant','bound_shuffled') if amplitude_controls else ('bound','flat','teacher','sham'))})
+    x=np.stack([inter(r['cue'],r['bound']) for r in rows]);y=np.stack([inter(r['cue'],r['sham']) for r in rows]);gram=float(np.max(abs(x@x.T-y@y.T)));assert gram<1e-10
+    targets=[measured_voltage(tree,afferent(r['cue'],r['teacher'])) for r in train];ticks=16
+    truth=[teacher.episode(r['cue'],r['teacher'],ticks=ticks,field_scale=scale) for r in held];vh=[measured_voltage(tree,afferent(r['cue'],r['teacher'])) for r in held]
     ts=np.stack([r['spikes'][:,1,0] for r in truth]);tm=np.stack([r['mesh'] for r in truth])
     # Contrasts across actions for same held person; labels used only in evaluation.
     pairs=[(i,j) for i,a in enumerate(held) for j,b in enumerate(held[:i]) if a['subject']==b['subject'] and a['activity']!=b['activity']]
     ii=np.array([i for i,j in pairs],int);jj=np.array([j for i,j in pairs],int)
     physical=len(held)*ticks;branch_ticks=len(train)+len(held);arms={}
-    for arm in ('bound','flat','sham','aligned'):
+    for arm in (('bound','flat','sham','aligned','bound_constant','bound_shuffled') if amplitude_controls else ('bound','flat','sham','aligned')):
         r=Receiver(width,rngseed,centered=centered)
         if arm=='aligned':r.trees[1]=recode_tree(r.trees[1],perm,sign)
         tr=r.trees[1];prefix=tr.w_syn[:,:64].clone();alpha=pin(tr.alpha);cascade=pin(tr.w_branch_cascade);initial=r.theta()
         def measure():
             nonlocal physical,branch_ticks
-            vals=[measured_voltage(tr,physical_input(row['cue'],row[arm])) for row in held];branch_ticks+=len(vals)
-            pred=[r.episode(row['cue'],row[arm],ticks=ticks) for row in held];physical+=len(held)*ticks
+            vals=[measured_voltage(tr,afferent(row['cue'],row[arm])) for row in held];branch_ticks+=len(vals)
+            pred=[r.episode(row['cue'],row[arm],ticks=ticks,field_scale=scale) for row in held];physical+=len(held)*ticks
             s=np.stack([p['spikes'][:,1,0] for p in pred]);m=np.stack([p['mesh'] for p in pred])
             return dict(voltage_mse=float(np.mean([float((a-b).square().mean()) for a,b in zip(vals,vh)])),spike_hamming=float(np.mean(s!=ts)),mesh_mse=float(np.mean((m-tm)**2)),contrast_spike_mse=float(np.mean(((s[ii]-s[jj])-(ts[ii]-ts[jj]))**2)) if pairs else None,contrast_mesh_mse=float(np.mean(((m[ii]-m[jj])-(tm[ii]-tm[jj]))**2)) if pairs else None,teacher_distinct=int(sum(bool(np.any(a)) for a in ts[ii]-ts[jj])),student_distinct=int(sum(bool(np.any(a)) for a in s[ii]-s[jj])))
         before=measure();updates=0
-        xs=[physical_input(row['cue'],row[arm]) for row in train]
+        xs=[afferent(row['cue'],row[arm]) for row in train]
         for epoch in range(12):
             for x0,y0 in zip(xs,targets):loss,u=train_branch(tr,x0,y0,eta=.005);updates+=u;branch_ticks+=1
         after=measure();assert torch.equal(tr.w_syn[:,:64],prefix) and pin(tr.alpha)==alpha and pin(tr.w_branch_cascade)==cascade and initial[:5]==r.theta()[:5] and initial[8:]==r.theta()[8:]

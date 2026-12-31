@@ -10,7 +10,7 @@ import torch
 from .local_dendritic_intervention import unit,interaction,pin
 
 
-def physical_input(cue,field,amplitude=12.):return torch.from_numpy((amplitude*interaction(cue,field)).astype(np.float32))[None,:]
+def physical_input(cue,field,amplitude=12.,*,field_scale=None):return torch.from_numpy((amplitude*interaction(cue,field,field_scale=field_scale)).astype(np.float32))[None,:]
 
 @torch.no_grad()
 def measured_voltage(tree,x):

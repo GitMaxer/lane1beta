@@ -13,7 +13,7 @@ from .revision_intervention import Pair
 from .intervention_geometry import Observation
 from .benchmark_scope_operator import Native,ASSETS
 
-def run(seed,width,mode,events,users,n,cue_eval=False,prepared_mode=False,witnessed_mode=False,state_gate_eval=False):
+def run(seed,width,mode,events,users,n,cue_eval=False,prepared_mode=False,witnessed_mode=False,state_gate_eval=False,coupled_gate_eval=False):
     rng=np.random.default_rng(seed);users=list(rng.permutation(users));splits={'gf':users[:8],'gc':users[8:16],'lf':users[16:20],'lc':users[20:24],'held':users[24:]};keys={a:tuple(n.ids(w)) for a,w in PHRASES.items()};cache={}
     for user in users:
         for activity in PHRASES:
@@ -86,6 +86,16 @@ def run(seed,width,mode,events,users,n,cue_eval=False,prepared_mode=False,witnes
                 for r in raw(part,a):
                     if inventory.get(r.group)==r.digest():target.append(r);sr.append((r.group,r.digest(),str(BEFORE[a])))
         sreg=issue_state_registry(HAPT_SHA,sr,tuple((k,str(BEFORE[a])) for a,k in keys.items()));state_gate=fit_state(o,sreg,sf,sc,expected_owner=p,expected_registry=sreg.digest());statepin=state_gate.digest();extra['state_gate_models']=[k for k,pos,neg,t in state_gate.models]
+    if coupled_gate_eval:
+        from .coupled_sensor_state import issue_registry as issue_frame_registry,fit as fit_frame,read as coupled_read,frame_pin
+        frecs=[];ff=[];fc=[];inventory=dict(o.inventory)
+        for a,k in keys.items():
+            for part,target in (('gf',ff),('gc',fc)):
+                for user,r in zip(splits[part],raw(part,a)):
+                    if inventory.get(r.group)!=r.digest():continue
+                    measured=events[user,a]['before'];target.append((r,measured));frecs.append((r.group,r.digest(),frame_pin(measured),str(BEFORE[a])))
+        freg=issue_frame_registry(HAPT_SHA,frecs,tuple((k,str(BEFORE[a])) for a,k in keys.items()))
+        cgate=fit_frame(o,freg,ff,fc,mode,expected_owner=p,expected_registry=freg.digest());cgpin=cgate.digest();extra['coupled_models']=[k for k,pos,neg,t in cgate.models]
     if cue_eval:
         from .conditional_cue import fit
         from .cue_intervention import CueObservation
@@ -132,6 +142,28 @@ def run(seed,width,mode,events,users,n,cue_eval=False,prepared_mode=False,witnes
                             for k in other:
                                 b=cache[u,k][1];cross_total+=1;v=router.read(o,q,b,expected_owner=p,expected_digest=rp);after=state_read(o,router,state_gate,q,b,expected_owner=p,expected_cue=rp,expected_gate=statepin);before_cross+=int(v.vector is not None);after_cross+=int(after.vector is not None)
                     extra['state_guard']=dict(known_good=sg_good,wrong=sg_wrong,refused=sg_refused,before_known=before_known,cross_before=before_cross,cross_after=after_cross,cross_total=cross_total)
+                if coupled_gate_eval and context==.25:
+                    good2=wrong2=refused2=cross2=basecross=statecross=ct=0;parity=0;stategood=0;stale=0
+                    heldraw=[events[u,a]['before'] for u in splits['held'] for a in PHRASES]
+                    for (a,b,q,v),measured in zip(observations,heldraw):
+                        ca=coupled_read(o,router,cgate,q,measured,expected_owner=p,expected_cue=rp,expected_gate=cgpin,expected_registry=freg.digest())
+                        old=state_read(o,router,state_gate,q,b,expected_owner=p,expected_cue=rp,expected_gate=statepin)
+                        stategood+=int(old.vector is not None and router.numeric.route(q)==keys[a])
+                        if ca.vector is None:refused2+=1
+                        elif router.numeric.route(q)==keys[a]:good2+=1;parity+=int(ca.vector==v.vector)
+                        else:wrong2+=1
+                        stale+=int(coupled_read(rev,rr,cgate,q,measured,expected_owner=rev.digest(),expected_cue=rr.digest(),expected_gate=cgpin,expected_registry=freg.digest()).status=='foreign_generation')
+                    for u in splits['held']:
+                        for a in PHRASES:
+                            q=cue(keys[a],'held',context);other=[]
+                            for k in PHRASES:
+                                if BEFORE[k]!=BEFORE[a] and BEFORE[k] not in [BEFORE[z] for z in other]:other.append(k)
+                            for k in other:
+                                b=cache[u,k][1];measured=events[u,k]['before'];ct+=1
+                                basecross+=int(router.read(o,q,b,expected_owner=p,expected_digest=rp).vector is not None)
+                                statecross+=int(state_read(o,router,state_gate,q,b,expected_owner=p,expected_cue=rp,expected_gate=statepin).vector is not None)
+                                cross2+=int(coupled_read(o,router,cgate,q,measured,expected_owner=p,expected_cue=rp,expected_gate=cgpin,expected_registry=freg.digest()).vector is not None)
+                    extra['coupled_guard']=dict(good=good2,wrong=wrong2,refused=refused2,state_good=stategood,matched_vector=parity,base_cross=basecross,state_cross=statecross,coupled_cross=cross2,cross_total=ct,stale_rejected=stale)
                 if prepared_mode:
                     from .prepared_conditional import prepare
                     qs=tuple((q,b) for a,b,q,v in observations)+tuple((cue(tuple(n.ids(w)),'held',context),b) for w in OOD[1::2] for a,b,t in held[:5]);t=time.perf_counter();direct=tuple(router.read(o,q,b,expected_owner=p,expected_digest=rp) for q,b in qs);dt=time.perf_counter()-t
