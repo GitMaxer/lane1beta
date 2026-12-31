@@ -67,7 +67,8 @@ def physical_models(seed,rs,X,Y,B,G,C,chart_mode='dense'):
     n=np.asarray(norm);_,rev,count=np.unique(g,return_inverse=True,return_counts=True);w=1./count[rev];ix=np.argsort(n,kind='stable');c=np.cumsum(w[ix]);bound=max(float(n[ix[min(int(np.searchsorted(c,.9*c[-1],side='left')),len(n)-1)]]),1e-8)
     assert owner.digest()==qual['expected_generation'];return dict(owner=owner,prior=prior,train=train,test=test,corrections=corrections,models=models,full=full,pins=model_pins,bound=bound,groups=len(groups),source_receipts=len(all_receipts),held_groups=len(set(G[test])),full_rank=full.rank,U=U,V=V)
 
-def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mode="dense",diagnostic_only=False,source_dwell=0):
+def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mode="dense",diagnostic_only=False,source_dwell=0,trace_ladder=False):
+    if trace_ladder and not diagnostic_only:raise ValueError("trace ladder is diagnostic only")
     if type(source_dwell)is not int or not 0<=source_dwell<=32:raise ValueError("bounded source dwell")
     if chart_mode not in ("dense","segregated","mixed","yaw"):raise ValueError("chart mode")
     if window_mode not in ("baseline","full","recover"):raise ValueError("native window mode")
@@ -118,12 +119,30 @@ def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mod
     def restore():
         for c,d in zip(columns,owners):c.dendrite=d
         core.load_runtime_state(base,remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(rt);np.random.set_state(rn);random.setstate(rr);assert root==digest()
-    def first_decision(query,v,scale,capture_numeric=False):
-        restore();rich(v,scale);integrate_source(query);cue=core.compute_stimulus_vec64(core.encode_text(query));q,poles,_=core._prepare_language_query(query,cue,use_ngrams=False,fast=True);q=core._decoder_query(q,poles);tokens,logits,out,l5=core._language_token_distribution(q,[],0,mesh_recovery_extra_windows=recovery)
+    def first_decision(query,v,scale,capture_numeric=False,capture_receipts=False):
+        restore();rich(v,scale);integrate_source(query)
+        if capture_receipts:core.moe_cortex.capture_cell_contacts=True;core.moe_cortex.capture_query_integration=True
+        cue=core.compute_stimulus_vec64(core.encode_text(query));q,poles,_=core._prepare_language_query(query,cue,use_ngrams=False,fast=True);q=core._decoder_query(q,poles);tokens,logits,out,l5=core._language_token_distribution(q,[],0,mesh_recovery_extra_windows=recovery)
         event=bool(((getattr(core,'last_token_evidence_trace',[]) or [{}])[-1]).get('mesh_event_available',False) and logits.numel() and len(tokens)==logits.numel());ranks={}
         for k,t in [(str(s),v[0]) for s,v in targets.items()]:
             col=tokens.index(t) if event and t in tokens else None;ranks[k]=dict(rank=int(1+(logits>logits[col]).sum()+(logits[:col]==logits[col]).sum()) if col is not None else None,score=float(logits[col]) if col is not None else None)
         feat=core.spiking_language_loop.last_features.detach().float().cpu().numpy().reshape(-1).copy();meta=dict(event=event,ranks=ranks,feature_norm=float(np.linalg.norm(feat)),feature_sha=__import__('hashlib').sha256(feat.tobytes()).hexdigest())
+        if trace_ladder:
+            frames=tuple(out.zone_event_frames)
+            if not frames:raise ValueError('missing physical token frames')
+            import hashlib
+            meta['mesh_sha']=hashlib.sha256(torch.stack([f.mesh_activity.detach().cpu() for f in frames]).numpy().tobytes()).hexdigest()
+            meta['soma_sha']=hashlib.sha256(torch.stack([f.spikes_by_zone.detach().cpu() for f in frames]).numpy().tobytes()).hexdigest()
+            if capture_receipts:
+                from ziwago.cognition.language.speech_trace import grounded_zone_trace,source_clock_binding
+                from ziwago.cognition.language.cell_binding import bind_contacts,bind_voltage
+                from torch.nn import functional as TF
+                def pool(z):
+                    z=z.detach().float().cpu().reshape(len(z),-1);return TF.adaptive_avg_pool1d(z.T.unsqueeze(0),4).reshape(-1).numpy().copy()
+                def arr(x):return x.detach().float().cpu().numpy().reshape(-1).copy()
+                mass=torch.stack([f.cell_source_mass for f in frames]);spikes=torch.stack([f.spikes_by_zone for f in frames]);mesh=torch.stack([f.mesh_activity for f in frames]);src=torch.stack([f.mesh_final_source for f in frames]);zonal=mesh*(src>=0);source_address=torch.stack([mesh*(src==k) for k in range(len(columns))],dim=1)
+                ladder=dict(raw_soma=pool(spikes),raw_final_zonal=pool(zonal),raw_source_address=pool(source_address),raw_source_mass=pool(mass),raw_mesh=pool(mesh),grounded_ff=arr(grounded_zone_trace(frames,n_zones=len(columns),width=64,bins=core.spiking_language_loop.temporal_bins,expected_population=core.spiking_language_loop.mesh_population_size)),population_bins=arr(core.spiking_language_loop.last_mesh_population_bins),mesh_vector_bins=arr(core.spiking_language_loop.last_mesh_vector_bins),source_clock=arr(source_clock_binding(frames,core.spiking_language_loop.mesh_vector_encoder,core.spiking_language_loop.temporal_encoder)),cell_contact=arr(bind_contacts(frames)),voltage_contact=arr(bind_voltage(frames,representation='contact')),voltage_carrier=arr(bind_voltage(frames,representation='carrier')))
+                return meta,feat,ladder
         return (meta,feat) if capture_numeric else meta
     def wrong_index(i):
         # Same partition, deterministic independent actor; no future label.
@@ -136,13 +155,19 @@ def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mod
     if diagnostic_only:
         # Actual event-bearing native feature comparison, not a new output
         # head. FIT actor cross-validation and detached held probes only.
-        ids=np.r_[train,test];n=len(train);T=np.sign(Y[ids,-1]);group=G[train];F={k:[] for k in ('actual','prior_only','wrong_residual','zero_m')};E={k:[] for k in F};ranks={k:[] for k in F}
+        ids=np.r_[train,test];n=len(train);T=np.sign(Y[ids,-1]);group=G[train];F={k:[] for k in ('actual','prior_only','wrong_residual','zero_m')};E={k:[] for k in F};ranks={k:[] for k in F};L={k:[] for k in F};parity=False
         try:
             for i in ids:
                 q=prior[i];d=correction(i);v=vector(q,d);scale=fit_scale(v);w=correction(wrong_index(i));norm=lambda z:np.linalg.norm(z if chart_mode=='dense' else z@m['V']);w=w*norm(d)/max(norm(w),1e-12)
                 fields={'actual':v,'prior_only':vector(q,np.zeros(47)),'wrong_residual':vector(q,w),'zero_m':np.zeros(256)}
                 for name,field in fields.items():
-                    meta,feature=first_decision(prompt,field,scale,True);F[name].append(feature);E[name].append(meta['event']);ranks[name].append(meta['ranks'])
+                    if trace_ladder:
+                        if not parity:
+                            before,bf=first_decision(prompt,field,scale,True,False);meta,feature,ladder=first_decision(prompt,field,scale,True,True);assert before==meta;np.testing.assert_array_equal(bf,feature);parity=True
+                        else:meta,feature,ladder=first_decision(prompt,field,scale,True,True)
+                        L[name].append(ladder)
+                    else:meta,feature=first_decision(prompt,field,scale,True)
+                    F[name].append(feature);E[name].append(meta['event']);ranks[name].append(meta['ranks'])
                 print(seed,'feature audit',len(F['actual']),flush=True)
             F={k:np.stack(z) for k,z in F.items()};E={k:np.asarray(z,dtype=bool) for k,z in E.items()}
             F['actual_minus_prior']=F['actual']-F['prior_only'];E['actual_minus_prior']=E['actual']&E['prior_only'];F['wrong_minus_prior']=F['wrong_residual']-F['prior_only'];E['wrong_minus_prior']=E['wrong_residual']&E['prior_only']
@@ -164,7 +189,17 @@ def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mod
                 if p is None:cross[a+'__'+b]=dict(correct=0,coverage=0);continue
                 y,_,ok=p.predict(F[b][n:]);ok=ok&E[b][n:];cross[a+'__'+b]=dict(correct=int(((y==T[n:])&ok).sum()),coverage=int(ok.sum()))
             distance={k:float(np.mean(np.linalg.norm(F['actual']-F[k],axis=1))) for k in ('prior_only','wrong_residual','zero_m')}
-            return dict(seed=seed,qualified=True,diagnostic_only=True,source_dwell=source_dwell,window_mode=window_mode,chart_mode=chart_mode,source_receipts=m['source_receipts'],train=len(train),held=len(test),fit_training_groups=m['groups'],held_groups=m['held_groups'],training=training,full_vocab=len(core.spiking_language_loop.token_ids),warm_spikes=warm,first_feature_reports=reports,cross=cross,mean_feature_distance=distance,full_ranks=ranks,rollback_exact=True)
+            ladder_report={}
+            if trace_ladder:
+                for name in L['actual'][0]:
+                    A={k:np.stack([z[name] for z in v]) for k,v in L.items()};row={};probes2={}
+                    for k,Z in A.items():probes2[k],row[k]=audit(Z,E[k])
+                    p=probes2['actual'];ctrl={}
+                    for k in ('prior_only','wrong_residual','zero_m'):
+                        if p is None:ctrl[k]=dict(correct=0,coverage=0);continue
+                        y,_,ok=p.predict(A[k][n:]);ok=ok&E[k][n:];ctrl[k]=dict(correct=int(((y==T[n:])&ok).sum()),coverage=int(ok.sum()))
+                    row['cross']=ctrl;row['mean_actual_distance']={k:float(np.mean(np.linalg.norm(A['actual']-A[k],axis=1))) for k in ('prior_only','wrong_residual','zero_m')};ladder_report[name]=row
+            return dict(seed=seed,qualified=True,diagnostic_only=True,source_dwell=source_dwell,window_mode=window_mode,chart_mode=chart_mode,source_receipts=m['source_receipts'],train=len(train),held=len(test),fit_training_groups=m['groups'],held_groups=m['held_groups'],training=training,full_vocab=len(core.spiking_language_loop.token_ids),warm_spikes=warm,first_feature_reports=reports,cross=cross,mean_feature_distance=distance,full_ranks=ranks,rollback_exact=True,trace_ladder=ladder_report,capture_parity=parity)
         finally:restore()
     trials=[]
     try:
@@ -187,8 +222,8 @@ def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mod
 
 if __name__=='__main__':
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--limit',type=int);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,default=269101);p.add_argument('--window-mode',choices=('baseline','full','recover'),default='baseline');p.add_argument('--no-novel-audit',action='store_true');p.add_argument('--chart-mode',choices=('dense','segregated','mixed','yaw'),default='dense');p.add_argument('--diagnostic-only',action='store_true');p.add_argument('--source-dwell',type=int,default=0);a=p.parse_args();torch.set_num_threads(1)
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--limit',type=int);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,default=269101);p.add_argument('--window-mode',choices=('baseline','full','recover'),default='baseline');p.add_argument('--no-novel-audit',action='store_true');p.add_argument('--chart-mode',choices=('dense','segregated','mixed','yaw'),default='dense');p.add_argument('--diagnostic-only',action='store_true');p.add_argument('--source-dwell',type=int,default=0);p.add_argument('--trace-ladder',action='store_true');a=p.parse_args();torch.set_num_threads(1)
     rs,manifest=rows(a.assets,a.limit);X,Y,B,G,C=records(rs);seed=a.seed;random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);core=Flat(a.assets,workers=1,cpu_threads=1,seed=seed,cortical_shape=(2,128),speech_representation='coincidence',collect_telemetry=False)
-    try:r=run(core,seed,rs,X,Y,B,G,C,a.window_mode,not a.no_novel_audit,a.chart_mode,a.diagnostic_only,a.source_dwell)
+    try:r=run(core,seed,rs,X,Y,B,G,C,a.window_mode,not a.no_novel_audit,a.chart_mode,a.diagnostic_only,a.source_dwell,a.trace_ladder)
     finally:core.close()
     a.out.write_text(json.dumps(dict(scope='native free prospective direction generation from grouped current HKB packets, cross-fitted actors, isometric physical prior and correction, identical BPE query held controls and separate novel formulation, no decoder manipulation',source='https://doi.org/10.1089/big.2016.0028',manifest=manifest,window_mode=a.window_mode,chart_mode=a.chart_mode,result=r,complete=True),indent=2,sort_keys=True)+'\n')
