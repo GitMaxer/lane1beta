@@ -200,12 +200,14 @@ class Reader:
         )
         return Observation(source_sha, stamp, point, pin)
 
-    def read(self, observation, state, *, expected_pin, order="adaptive"):
+    def read(self, observation, state, *, expected_pin, order="adaptive",
+             certificate="independent"):
         require(
             type(observation) is Observation
             and type(expected_pin) is str
-            and order in ("adaptive", "variance", "fixed", "full"),
-            "observation and read order",
+            and order in ("adaptive", "variance", "fixed", "full")
+            and certificate in ("independent", "pairwise"),
+            "observation, read order and certificate",
         )
         require(
             type(state) is MetabolicState
@@ -249,10 +251,10 @@ class Reader:
         memory = self.core._read_memory(body, ((self.predicate,), width, self.seed))
         if not memory.current() or not memory.content_current():
             return finish("interference")
-        return _scan(memory, self, bound.point, order, budget, finish)
+        return _scan(memory, self, bound.point, order, budget, finish, certificate)
 
 
-def _scan(memory, reader, point, order, budget, finish):
+def _scan(memory, reader, point, order, budget, finish, certificate="independent"):
     axes = reader.sensor.axes
     prefix = (*reader.location, reader.predicate, reader.from_role)
     mask = sum(1 << i for i, _ in axes)
@@ -284,7 +286,7 @@ def _scan(memory, reader, point, order, budget, finish):
         entries.extend((s, fields[s.key]) for s in keep)
     if not entries:
         return finish("unknown", decoded_pages=decoded)
-    status, idx, measured = _decide(reader, entries, point, order, budget)
+    status, idx, measured = _decide(reader, entries, point, order, budget, certificate)
     if not memory.current():
         return finish("stale", decoded_pages=decoded)
     slot = entries[idx][0] if idx is not None else None
@@ -309,7 +311,33 @@ def _exact(entries, rows, reader):
     return "candidate_only", scores.index(best)
 
 
-def _decide(reader, entries, point, order, budget):
+def _pairwise_gap(vectors, known, count, lower, upper, left, corners, best, margin):
+    """Prove rank by subtracting distances before bounding shared unread axes.
+
+    Restrict to equal effective masks: their coverage and divisors match.
+    No reads of the pinned query occur in this function. Unequal masks retain
+    the independent interval. The caller must separately certify the absolute
+    upper threshold; an exact tie cannot be issued.
+    """
+    for rival in range(len(vectors)):
+        if rival == best or lower[rival] > upper[best] + margin + _PAD:
+            continue
+        if not np.array_equal(known[rival], known[best]):
+            return False
+        unread = left & known[best]
+        a, b = vectors[best, unread], vectors[rival, unread]
+        # d(q,b)-d(q,a) = (b-a)·(b+a-2q), affine in q. Evaluate
+        # six corners of the entire triangle x ordinal prism.
+        diff = np.sum((b-a)[:, None, :] *
+                      ((b+a)[:, None, :] - 2*corners[None, :, :]), axis=2)
+        gap = lower[rival] - lower[best] + diff.min(axis=1).sum() / count[best]
+        if not np.isfinite(gap) or gap <= margin + _PAD:
+            return False
+    return True
+
+
+def _decide(reader, entries, point, order, budget, certificate="independent"):
+
     """Bound the final full-mask scores, including mask penalties from step 0."""
     axes = reader.sensor.axes
     positions = {i: j for j, (i, _) in enumerate(axes)}
@@ -335,9 +363,9 @@ def _decide(reader, entries, point, order, budget):
     # Supremum over a simplex times a bounded ordinal occurs at a corner.
     # This also bounds the continuous interpolation of a single sensor.
     far = np.zeros_like(known, dtype=float)
-    for p in np.eye(3):
-        for level in (0, 63):
-            np.maximum(far, np.sum((vectors - embed(level, p)) ** 2, axis=2), out=far)
+    corners = np.array([embed(level, p) for p in np.eye(3) for level in (0, 63)])
+    for corner in corners:
+        np.maximum(far, np.sum((vectors - corner) ** 2, axis=2), out=far)
     far *= known / count[:, None]
     left = np.ones(len(axes), dtype=bool)
     measured = []
@@ -388,5 +416,12 @@ def _decide(reader, entries, point, order, budget):
         if upper[best] + _PAD <= reader.max_score and np.all(
             (np.arange(len(entries)) == best) | (lower > upper[best] + margin + _PAD)
         ):
+            return "candidate_only", best, tuple(measured)
+        # Extra work only at the budget boundary, where the independent
+        # certificate would otherwise defer. No policy relaxation.
+        if (certificate == "pairwise" and len(measured) == budget
+                and upper[best] + _PAD <= reader.max_score
+                and _pairwise_gap(vectors, known, count, lower, upper, left,
+                                  corners, best, margin)):
             return "candidate_only", best, tuple(measured)
     return "deferred", None, tuple(measured)

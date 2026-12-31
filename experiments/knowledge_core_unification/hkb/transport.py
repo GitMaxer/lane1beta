@@ -76,6 +76,9 @@ class RelationMemory:
     entities: tuple
     generation: str
     _binding: tuple = field(repr=False, compare=False)
+    # Public dataclass reconstruction is not an acquisition event. A derived
+    # link and its rehashed metadata are not evidence of a source-qualified fit.
+    _issued: str = field(default="", init=False, repr=False, compare=False)
 
     @property
     def theta(self):
@@ -94,11 +97,17 @@ class RelationMemory:
             h.update(link.move.factors)
         return h.hexdigest()
 
+    def content_current(self):
+        try:
+            return bool(self._issued and self._issued == self.generation == self._digest())
+        except (AttributeError, TypeError, ValueError):
+            return False
+
     def current(self):
         m = self.memory
         owner, atlas, epoch = self._binding
         return (m.owner._owner is owner and m.owner._atlas is atlas and m.epoch == epoch
-                and m.current() and m.content_current() and self.generation == self._digest())
+                and m.current() and m.content_current() and self.content_current())
 
     @classmethod
     def acquire(cls, memory, location, operators, *, previous=None):
@@ -113,7 +122,7 @@ class RelationMemory:
                 "distinct registered relation predicates")
         old = {}
         if previous is not None:
-            require(type(previous) is cls and previous.generation == previous._digest(),
+            require(type(previous) is cls and previous.content_current(),
                     "corrupt previous relations")
             old = {link.predicate: link for link in previous.links}
         groups, entities, links, denied = {}, {}, [], []
@@ -142,10 +151,12 @@ class RelationMemory:
         result = cls(memory, location, tuple(links), tuple(denied), tuple(sorted(groups)),
                      tuple(sorted(entities)), "", (body._owner, body._atlas, memory.epoch))
         result = replace(result, generation=result._digest())
+        object.__setattr__(result, "_issued", result.generation)
         require(result.current(), "concurrent change")
         return result
 
     def refresh(self):
+        require(self.content_current(), "corrupt previous relations")
         ops = tuple(x.predicate for x in self.links) + tuple(dict(self.denied))
         return self.acquire(self.memory.refresh(), self.location, ops, previous=self)
 
@@ -192,4 +203,5 @@ class RelationMemory:
         inferred = tuple((LABELS[i], tuple(map(float, w)))
                          for (i, _), w in zip(layout, p, strict=True))
         require(self.current(), "concurrent change")
-        return finish("inferred", recovered=field, inferred=inferred)
+        inferred_levels=tuple((LABELS[i],level) for i,level in layout)
+        return finish("inferred", recovered=field, inferred=inferred, inferred_levels=inferred_levels)

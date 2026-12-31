@@ -75,6 +75,13 @@ class MotionTests(unittest.TestCase):
         move = replace(a.move, factors=bytes(len(a.move.factors)))
         broken = replace(m, links=(replace(a, move=move), b))
         self.assertFalse(broken.current())
+        # Recomputing a digest is not a trusted acquisition, even when
+        # replayed on unchanged observed endpoints.
+        forged = replace(broken, generation=broken._digest())
+        self.assertFalse(forged.current())
+        with self.assertRaises(ValueError):
+            forged.refresh()
+        self.assertEqual(forged.read(w.queries[0], ("a",)).status, "stale")
         with self.assertRaises(ValueError):
             broken.refresh()
         self.assertFalse(replace(m, location=("lab", "other", 7)).current())

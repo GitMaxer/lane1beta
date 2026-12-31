@@ -2,10 +2,10 @@
 No candidate can authorize a fact; no role or answer is inferred from a chart ID.
 The output is research content, not a physical read input or an execution grant.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 from hashlib import sha256
-from ..hkb.contract import decode, encode, require, SPATIAL_QUERY
-from ..hkb.navigation_frame import navigate_read, _navigate_pinned
+from ..hkb.contract import decode, encode, require, SPATIAL_QUERY, MAX_READ_BYTES
+from ..hkb.navigation_frame import navigate_read, _navigate_pinned, candidate_tree
 from ..hkb.trajectory import travel, Program
 from ..hkb.superposition import Memory
 
@@ -18,14 +18,17 @@ class UnifiedFrame:
     status: str
     navigation: bytes
     trajectory: bytes | None
-    execution_permitted: bool = False
+    execution_permitted: bool = field(default=False,init=False)
 
     def wire(self):
-        return encode(dict(version="ukc.unified-read.v1",query_sha=self.query_sha,
+        nav=candidate_tree(decode(self.navigation, MAX_READ_BYTES))
+        traj=None if self.trajectory is None else candidate_tree(decode(self.trajectory, MAX_READ_BYTES))
+        raw=encode(dict(version="ukc.unified-read.v1",query_sha=self.query_sha,
                            atlas=self.atlas,memory=self.memory,theta=self.theta,status=self.status,
-                           navigation=decode(self.navigation),
-                           trajectory=None if self.trajectory is None else decode(self.trajectory),
+                           navigation=nav,trajectory=traj,
                            execution_permitted=False))
+        require(len(raw)<=MAX_READ_BYTES,"generated unified frame budget")
+        return raw
 
 
 def _finish_pinned(memory,program,packet,path,nav,atlas_pin):
@@ -36,7 +39,7 @@ def _finish_pinned(memory,program,packet,path,nav,atlas_pin):
     theta_pin=program.digest
     observed_epoch=memory.owner._atlas.epoch
     calibration_epoch=program.calibration._atlas.epoch
-    route=decode(nav.route)["semantic_spaces"]
+    route=decode(nav.route,MAX_READ_BYTES)["semantic_spaces"]
     status=route["status"]
     trajectory=None
     if not memory.current() or not program.current():

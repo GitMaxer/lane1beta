@@ -1,0 +1,211 @@
+FFFFFF...                                                                [100%]
+=================================== FAILURES ===================================
+___________ test_batch_matches_independent_sequential_loops[False-1] ___________
+
+ticks = 1, product = False
+
+    @pytest.mark.parametrize("ticks", [1, 3, 7])
+    @pytest.mark.parametrize("product", [False, True])
+    def test_batch_matches_independent_sequential_loops(ticks,product):
+        a, s, f, z, prev, onset = _inputs(ticks=ticks)
+        loops = [_loop(100) for _ in range(3)]
+        for loop, history in zip(loops, prev):
+            if product:
+                from ziwago.cognition.language.role_product import fit_product
+                loop.select_onset_code("role-product")
+                loop.role_basis = fit_product(torch.randn(5,2,64,generator=torch.Generator().manual_seed(74)))
+            loop.last_features[64:128].copy_(history)
+        features, fresh = encode(loops[0], a, s, f, z, prev, onset)
+        assert features.shape == (3, 516) and fresh.shape == (3,)
+        assert fresh.dtype == torch.bool
+        for b, loop in enumerate(loops):
+            out = SimpleNamespace(zone_event_frames=_frames(a, s, f, z, b),
+                                  language_onset=bool(onset[b]))
+            loop.ensure_tokens([3,5])
+            loop.predict(out,[3,5])
+            expected = loop.last_features
+>           torch.testing.assert_close(features[b], expected)
+E           AssertionError: Tensor-likes are not close!
+E           
+E           Mismatched elements: 128 / 516 (24.8%)
+E           Greatest absolute difference: 1.4044010639190674 at index (492,) (up to 1e-05 allowed)
+E           Greatest relative difference: 5.633303165435791 at index (484,) (up to 1.3e-06 allowed)
+
+tests/test_scalable_events.py:61: AssertionError
+___________ test_batch_matches_independent_sequential_loops[False-3] ___________
+
+ticks = 3, product = False
+
+    @pytest.mark.parametrize("ticks", [1, 3, 7])
+    @pytest.mark.parametrize("product", [False, True])
+    def test_batch_matches_independent_sequential_loops(ticks,product):
+        a, s, f, z, prev, onset = _inputs(ticks=ticks)
+        loops = [_loop(100) for _ in range(3)]
+        for loop, history in zip(loops, prev):
+            if product:
+                from ziwago.cognition.language.role_product import fit_product
+                loop.select_onset_code("role-product")
+                loop.role_basis = fit_product(torch.randn(5,2,64,generator=torch.Generator().manual_seed(74)))
+            loop.last_features[64:128].copy_(history)
+        features, fresh = encode(loops[0], a, s, f, z, prev, onset)
+        assert features.shape == (3, 516) and fresh.shape == (3,)
+        assert fresh.dtype == torch.bool
+        for b, loop in enumerate(loops):
+            out = SimpleNamespace(zone_event_frames=_frames(a, s, f, z, b),
+                                  language_onset=bool(onset[b]))
+            loop.ensure_tokens([3,5])
+            loop.predict(out,[3,5])
+            expected = loop.last_features
+>           torch.testing.assert_close(features[b], expected)
+E           AssertionError: Tensor-likes are not close!
+E           
+E           Mismatched elements: 128 / 516 (24.8%)
+E           Greatest absolute difference: 1.5547930002212524 at index (492,) (up to 1e-05 allowed)
+E           Greatest relative difference: 5.778177261352539 at index (479,) (up to 1.3e-06 allowed)
+
+tests/test_scalable_events.py:61: AssertionError
+___________ test_batch_matches_independent_sequential_loops[False-7] ___________
+
+ticks = 7, product = False
+
+    @pytest.mark.parametrize("ticks", [1, 3, 7])
+    @pytest.mark.parametrize("product", [False, True])
+    def test_batch_matches_independent_sequential_loops(ticks,product):
+        a, s, f, z, prev, onset = _inputs(ticks=ticks)
+        loops = [_loop(100) for _ in range(3)]
+        for loop, history in zip(loops, prev):
+            if product:
+                from ziwago.cognition.language.role_product import fit_product
+                loop.select_onset_code("role-product")
+                loop.role_basis = fit_product(torch.randn(5,2,64,generator=torch.Generator().manual_seed(74)))
+            loop.last_features[64:128].copy_(history)
+        features, fresh = encode(loops[0], a, s, f, z, prev, onset)
+        assert features.shape == (3, 516) and fresh.shape == (3,)
+        assert fresh.dtype == torch.bool
+        for b, loop in enumerate(loops):
+            out = SimpleNamespace(zone_event_frames=_frames(a, s, f, z, b),
+                                  language_onset=bool(onset[b]))
+            loop.ensure_tokens([3,5])
+            loop.predict(out,[3,5])
+            expected = loop.last_features
+>           torch.testing.assert_close(features[b], expected)
+E           AssertionError: Tensor-likes are not close!
+E           
+E           Mismatched elements: 128 / 516 (24.8%)
+E           Greatest absolute difference: 1.2308626174926758 at index (492,) (up to 1e-05 allowed)
+E           Greatest relative difference: 4.905776023864746 at index (415,) (up to 1.3e-06 allowed)
+
+tests/test_scalable_events.py:61: AssertionError
+___________ test_batch_matches_independent_sequential_loops[True-1] ____________
+
+ticks = 1, product = True
+
+    @pytest.mark.parametrize("ticks", [1, 3, 7])
+    @pytest.mark.parametrize("product", [False, True])
+    def test_batch_matches_independent_sequential_loops(ticks,product):
+        a, s, f, z, prev, onset = _inputs(ticks=ticks)
+        loops = [_loop(100) for _ in range(3)]
+        for loop, history in zip(loops, prev):
+            if product:
+                from ziwago.cognition.language.role_product import fit_product
+                loop.select_onset_code("role-product")
+                loop.role_basis = fit_product(torch.randn(5,2,64,generator=torch.Generator().manual_seed(74)))
+            loop.last_features[64:128].copy_(history)
+        features, fresh = encode(loops[0], a, s, f, z, prev, onset)
+        assert features.shape == (3, 516) and fresh.shape == (3,)
+        assert fresh.dtype == torch.bool
+        for b, loop in enumerate(loops):
+            out = SimpleNamespace(zone_event_frames=_frames(a, s, f, z, b),
+                                  language_onset=bool(onset[b]))
+            loop.ensure_tokens([3,5])
+            loop.predict(out,[3,5])
+            expected = loop.last_features
+>           torch.testing.assert_close(features[b], expected)
+E           AssertionError: Tensor-likes are not close!
+E           
+E           Mismatched elements: 128 / 516 (24.8%)
+E           Greatest absolute difference: 1.7184251546859741 at index (489,) (up to 1e-05 allowed)
+E           Greatest relative difference: 6.200817584991455 at index (465,) (up to 1.3e-06 allowed)
+
+tests/test_scalable_events.py:61: AssertionError
+___________ test_batch_matches_independent_sequential_loops[True-3] ____________
+
+ticks = 3, product = True
+
+    @pytest.mark.parametrize("ticks", [1, 3, 7])
+    @pytest.mark.parametrize("product", [False, True])
+    def test_batch_matches_independent_sequential_loops(ticks,product):
+        a, s, f, z, prev, onset = _inputs(ticks=ticks)
+        loops = [_loop(100) for _ in range(3)]
+        for loop, history in zip(loops, prev):
+            if product:
+                from ziwago.cognition.language.role_product import fit_product
+                loop.select_onset_code("role-product")
+                loop.role_basis = fit_product(torch.randn(5,2,64,generator=torch.Generator().manual_seed(74)))
+            loop.last_features[64:128].copy_(history)
+        features, fresh = encode(loops[0], a, s, f, z, prev, onset)
+        assert features.shape == (3, 516) and fresh.shape == (3,)
+        assert fresh.dtype == torch.bool
+        for b, loop in enumerate(loops):
+            out = SimpleNamespace(zone_event_frames=_frames(a, s, f, z, b),
+                                  language_onset=bool(onset[b]))
+            loop.ensure_tokens([3,5])
+            loop.predict(out,[3,5])
+            expected = loop.last_features
+>           torch.testing.assert_close(features[b], expected)
+E           AssertionError: Tensor-likes are not close!
+E           
+E           Mismatched elements: 128 / 516 (24.8%)
+E           Greatest absolute difference: 1.6591318845748901 at index (492,) (up to 1e-05 allowed)
+E           Greatest relative difference: 5.3564772605896 at index (465,) (up to 1.3e-06 allowed)
+
+tests/test_scalable_events.py:61: AssertionError
+___________ test_batch_matches_independent_sequential_loops[True-7] ____________
+
+ticks = 7, product = True
+
+    @pytest.mark.parametrize("ticks", [1, 3, 7])
+    @pytest.mark.parametrize("product", [False, True])
+    def test_batch_matches_independent_sequential_loops(ticks,product):
+        a, s, f, z, prev, onset = _inputs(ticks=ticks)
+        loops = [_loop(100) for _ in range(3)]
+        for loop, history in zip(loops, prev):
+            if product:
+                from ziwago.cognition.language.role_product import fit_product
+                loop.select_onset_code("role-product")
+                loop.role_basis = fit_product(torch.randn(5,2,64,generator=torch.Generator().manual_seed(74)))
+            loop.last_features[64:128].copy_(history)
+        features, fresh = encode(loops[0], a, s, f, z, prev, onset)
+        assert features.shape == (3, 516) and fresh.shape == (3,)
+        assert fresh.dtype == torch.bool
+        for b, loop in enumerate(loops):
+            out = SimpleNamespace(zone_event_frames=_frames(a, s, f, z, b),
+                                  language_onset=bool(onset[b]))
+            loop.ensure_tokens([3,5])
+            loop.predict(out,[3,5])
+            expected = loop.last_features
+>           torch.testing.assert_close(features[b], expected)
+E           AssertionError: Tensor-likes are not close!
+E           
+E           Mismatched elements: 128 / 516 (24.8%)
+E           Greatest absolute difference: 1.484222412109375 at index (489,) (up to 1e-05 allowed)
+E           Greatest relative difference: 5.050827503204346 at index (468,) (up to 1.3e-06 allowed)
+
+tests/test_scalable_events.py:61: AssertionError
+=============================== warnings summary ===============================
+../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_scalable_events.py::test_batch_matches_independent_sequential_loops[False-1]
+FAILED tests/test_scalable_events.py::test_batch_matches_independent_sequential_loops[False-3]
+FAILED tests/test_scalable_events.py::test_batch_matches_independent_sequential_loops[False-7]
+FAILED tests/test_scalable_events.py::test_batch_matches_independent_sequential_loops[True-1]
+FAILED tests/test_scalable_events.py::test_batch_matches_independent_sequential_loops[True-3]
+FAILED tests/test_scalable_events.py::test_batch_matches_independent_sequential_loops[True-7]
+6 failed, 3 passed, 1 warning in 3.25s

@@ -283,7 +283,18 @@ class MeshAttention:
         require(self.current(), "concurrent revision")
 
     def current(self):
-        return self._memory.generation == self._generation
+        # A retained generation ID alone does not detect changed source rows
+        # or paths. Recheck the existing memory seal and both evidence sets
+        # before admitting (or resuming) a measurement.
+        try:
+            if self._memory.generation != self._generation:
+                return False
+            for mode in MODES:
+                self._memory.snapshot(self._owner, mode, self._cut,
+                                      expected=self._generation)
+            return self._memory.generation == self._generation
+        except (AttributeError, TypeError, ValueError):
+            return False
 
     def calibration(self, budget, mode):
         return self._scores[budget, mode]
@@ -350,7 +361,10 @@ class _Session:
         return self._pin
 
     def advance(self, state, *, expected_pin):
-        require(type(state) is MetabolicState, "explicit metabolic state")
+        require(type(state) is MetabolicState
+                and all(type(x) in (float, int) and 0 <= x <= 1
+                        for x in (state.atp_reserve, state.ado_burden)),
+                "explicit metabolic state")
         r, c = self._reader, self._cursor
         if not r.current():
             return Read("stale", self.pin)

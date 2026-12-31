@@ -69,6 +69,11 @@ class Program:
         except (AttributeError,TypeError,ValueError):
             return False
 
+    def content_current(self):
+        """Digest compatibility check; current() additionally validates owner/epoch."""
+        try: return sha256(self.packed()).hexdigest() == self.digest
+        except (AttributeError,TypeError,ValueError): return False
+
     def packed(self):
         return encode(
             [
@@ -209,7 +214,16 @@ class Trajectory:
     recovered: Field | None = None
     inferred: tuple = ()
     failed_step: int | None = None
-    execution_permitted: bool = False
+    inferred_levels: tuple = ()  # witnessed destination layout, not a learned numeric label
+    execution_permitted: bool = field(default=False, init=False)
+
+    def __post_init__(self):
+        if self.inferred_levels:
+            require(type(self.inferred_levels) is tuple and self.status=="inferred"
+                    and all(type(row) is tuple and len(row)==2 and row[0] in LABELS
+                            and type(row[1]) is int and 0<=row[1]<64 for row in self.inferred_levels)
+                    and tuple(k for k,_ in self.inferred_levels)==tuple(k for k,_ in self.inferred),
+                    "inferred ordinal layout must match inferred facets")
 
     @property
     def inferred_mask(self):
@@ -217,6 +231,9 @@ class Trajectory:
 
     def wire(self):
         data = asdict(self)
+        data["execution_permitted"] = False
+        if not self.inferred_levels:
+            data.pop("inferred_levels",None)  # preserve legacy HKB-04 wire
         for k, v in vars(self.facts).items():
             if k.endswith("_mask"):
                 data["facts"][k] = hex(v)

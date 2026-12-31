@@ -221,6 +221,24 @@ class Continuation(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.session()
 
+    def test_corrupt_evidence_or_channel_blocks_resume(self):
+        s = self.session()
+        s.advance(LOW, expected_pin=s.pin)
+        original = self.memory.channel("sustain")
+        self.memory._channels["sustain"] = replace(
+            original, path=replace(original.path, history=1.-original.path.history))
+        self.assertEqual(s.advance(HIGH, expected_pin=s.pin).status, "stale")
+        self.assertEqual(len(s._cursor.indices), 8)
+        self.memory._channels["sustain"] = original
+        key = next(k for k in self.memory._rows if k[0] == "sustain")
+        witness = self.memory._rows[key]
+        self.memory._rows[key] = replace(witness, group="changed")
+        self.assertEqual(s.advance(HIGH, expected_pin=s.pin).status, "stale")
+        self.assertEqual(len(s._cursor.indices), 8)
+        self.memory._rows[key] = witness
+        with self.assertRaises(ValueError):
+            s.advance(m.MetabolicState(True, 0.), expected_pin=s.pin)
+
     def test_scope_and_shape(self):
         for owner, cut, x in (
             ("x", 3, self.x),

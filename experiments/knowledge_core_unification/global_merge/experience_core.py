@@ -6,13 +6,13 @@ authenticates the source or that this view was produced by a live organism.
 One immutable single-writer generation, no duplicated factual authority.
 """
 from __future__ import annotations
-from dataclasses import dataclass,asdict
+from dataclasses import dataclass,asdict,field
 from hashlib import sha256
 import json
 
 from ..hkb.body import KnowledgeBody, _receipt
-from ..hkb.contract import Observation, decode, encode, require, name
-from ..hkb.navigation_frame import _navigate_pinned
+from ..hkb.contract import Observation, decode, encode, require, name, MAX_READ_BYTES
+from ..hkb.navigation_frame import _navigate_pinned, candidate_tree
 from ..hkb.superposition import Memory
 from ..hkb.revision_refresh import RevisionMemory
 from ..hkb.content_search import Search, search as search_memory
@@ -104,13 +104,16 @@ class CandidateFrame:
     navigation: bytes
     status: str
     search: Search | None
-    execution_permitted: bool=False
+    execution_permitted: bool=field(default=False,init=False)
 
     def wire(self):
-        return encode(dict(version="ukc.experience-search.v1",generation=self.generation,
-                           atlas=self.atlas,navigation=decode(self.navigation),status=self.status,
+        require(self.search is None or (type(self.search) is Search and self.search.execution_permitted is False),"candidate search cannot grant execution authority")
+        raw=encode(dict(version="ukc.experience-search.v1",generation=self.generation,
+                           atlas=self.atlas,navigation=candidate_tree(decode(self.navigation, MAX_READ_BYTES)),status=self.status,
                            search=None if self.search is None else asdict(self.search),
                            authority="candidate_only",execution_permitted=False))
+        require(len(raw)<=MAX_READ_BYTES,"generated candidate frame budget")
+        return raw
 
 
 def _current_chart(catalog,body,bindings,row):
@@ -295,7 +298,7 @@ class ExperienceCore:
         key=(predicates,width,seed)
         memory=self._read_memory(body,key)
         nav=_navigate_pinned(body,packet,catalog,view64,atlas_pin,proposal=proposal)
-        route=decode(nav.route)["semantic_spaces"]
+        route=decode(nav.route,MAX_READ_BYTES)["semantic_spaces"]
         if decode(packet)["scope"]!=scope:
             f=UnifiedFrame(sha256(packet).hexdigest(),atlas_pin,memory.generation,program.digest,
                            "wrong_scope_navigation",nav.wire(),None)
@@ -311,6 +314,11 @@ class ExperienceCore:
         require(generation==self.digest(),"experience generation changed during read")
         return f
 
+
+    def read_alternatives(self,packet,view64,program,path,**options):
+        """Explicit correlated candidate read on the same immutable owner."""
+        from .joint_knowledge import read
+        return read(self,packet,view64,program,path,**options)
 
     def search(self,location,predicate,from_role,to_role,cue,view64,*,predicates=("sense",),
                width=256,seed=9413,proposal=None,sealed=False,geometry_bound=False,adaptive_bound=False,**bounds):
