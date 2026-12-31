@@ -1,0 +1,132 @@
+test_actual_native_single_tick_all_arms_and_stock_parity (test_live_credit.LiveTests.test_actual_native_single_tick_all_arms_and_stock_parity) ... ERROR
+test_atomic_enter_failure_and_unsupported_controls (test_live_credit.LiveTests.test_atomic_enter_failure_and_unsupported_controls) ... FAIL
+test_complete_prefix_and_exact_sidecar_parity_gates (test_live_credit.LiveTests.test_complete_prefix_and_exact_sidecar_parity_gates) ... ok
+test_direct_call_after_real_encoder_receipt_rejected (test_live_credit.LiveTests.test_direct_call_after_real_encoder_receipt_rejected) ... ERROR
+test_foreign_async_task_refuses_under_active_same_thread_teacher (test_live_credit.LiveTests.test_foreign_async_task_refuses_under_active_same_thread_teacher) ... ERROR
+test_foreign_thread_direct_and_stale_refuse_then_native_accepts (test_live_credit.LiveTests.test_foreign_thread_direct_and_stale_refuse_then_native_accepts) ... ERROR
+test_q_snapshot_and_gain_negative_before_native_write (test_live_credit.LiveTests.test_q_snapshot_and_gain_negative_before_native_write) ... ERROR
+test_sidecar_snapshot_rehash_actual_source_rows (test_live_credit.LiveTests.test_sidecar_snapshot_rehash_actual_source_rows) ... ok
+
+======================================================================
+ERROR: test_actual_native_single_tick_all_arms_and_stock_parity (test_live_credit.LiveTests.test_actual_native_single_tick_all_arms_and_stock_parity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/test_live_credit.py", line 36, in test_actual_native_single_tick_all_arms_and_stock_parity
+    with LiveScope(l,Q,arm,records.append) as s:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/live_credit.py", line 50, in __enter__
+    super().__enter__()
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 90, in __enter__
+    f,self.patched_sha=compile_writer(self)
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 43, in compile_writer
+    require(runtime_source_sha256()==RUNTIME,"exact current runtime")
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 11, in require
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: exact current runtime
+
+======================================================================
+ERROR: test_direct_call_after_real_encoder_receipt_rejected (test_live_credit.LiveTests.test_direct_call_after_real_encoder_receipt_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/test_live_credit.py", line 88, in test_direct_call_after_real_encoder_receipt_rejected
+    with Probe(l,Q,'protected',records.append) as s:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/live_credit.py", line 50, in __enter__
+    super().__enter__()
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 90, in __enter__
+    f,self.patched_sha=compile_writer(self)
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 43, in compile_writer
+    require(runtime_source_sha256()==RUNTIME,"exact current runtime")
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 11, in require
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: exact current runtime
+
+======================================================================
+ERROR: test_foreign_async_task_refuses_under_active_same_thread_teacher (test_live_credit.LiveTests.test_foreign_async_task_refuses_under_active_same_thread_teacher)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/test_live_credit.py", line 79, in test_foreign_async_task_refuses_under_active_same_thread_teacher
+    asyncio.run(scenario())
+  File "<python>/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "<python>/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/test_live_credit.py", line 71, in scenario
+    with s:
+         ^
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/live_credit.py", line 50, in __enter__
+    super().__enter__()
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 90, in __enter__
+    f,self.patched_sha=compile_writer(self)
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 43, in compile_writer
+    require(runtime_source_sha256()==RUNTIME,"exact current runtime")
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 11, in require
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: exact current runtime
+
+======================================================================
+ERROR: test_foreign_thread_direct_and_stale_refuse_then_native_accepts (test_live_credit.LiveTests.test_foreign_thread_direct_and_stale_refuse_then_native_accepts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/test_live_credit.py", line 51, in test_foreign_thread_direct_and_stale_refuse_then_native_accepts
+    with s:
+         ^
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/live_credit.py", line 50, in __enter__
+    super().__enter__()
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 90, in __enter__
+    f,self.patched_sha=compile_writer(self)
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 43, in compile_writer
+    require(runtime_source_sha256()==RUNTIME,"exact current runtime")
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 11, in require
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: exact current runtime
+
+======================================================================
+ERROR: test_q_snapshot_and_gain_negative_before_native_write (test_live_credit.LiveTests.test_q_snapshot_and_gain_negative_before_native_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/test_live_credit.py", line 106, in test_q_snapshot_and_gain_negative_before_native_write
+    with s:
+         ^
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/live_credit.py", line 50, in __enter__
+    super().__enter__()
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 90, in __enter__
+    f,self.patched_sha=compile_writer(self)
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 43, in compile_writer
+    require(runtime_source_sha256()==RUNTIME,"exact current runtime")
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 11, in require
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: exact current runtime
+
+======================================================================
+FAIL: test_atomic_enter_failure_and_unsupported_controls (test_live_credit.LiveTests.test_atomic_enter_failure_and_unsupported_controls)
+----------------------------------------------------------------------
+RuntimeError: exact current runtime
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/blue_native_credit/test_live_credit.py", line 97, in test_atomic_enter_failure_and_unsupported_controls
+    with self.assertRaisesRegex(RuntimeError,'injected'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "injected" does not match "exact current runtime"
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.155s
+
+FAILED (failures=1, errors=5)
