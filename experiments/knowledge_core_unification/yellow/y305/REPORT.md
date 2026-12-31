@@ -1,0 +1,13 @@
+# Y305 — HKB-qualified historical physical projection with nested-chart tolerance
+
+Connect Y294 source-owned dual-lane archive, current independent source-witness chart Y297, and Y304 nested numerical read. The gateway checks exact actual native encoder bytes, same HKB owner/epoch/generation, issued archive and chart plans, independently witnessed base observation hashes and current active innovation rows, matched antipodal source/cue/gain/clock metadata, and true zonal events on both physical sign records. Only then derive odd raw physical state and prepare bounded numerical projection. Requests for recurrent-only/silent ticks, mismatched signs or missing source fail. The ticket is issued for the exact archive/coordination generation; every read rechecks current plans. The result explicitly has **no new factual authority**, and there is no native writer or future prediction. Physical source pins remain externally audited receipts, not signatures. Numeric error is against FP64 direct projection at requested tolerance; independent comparison to recorded native projection reported separately.
+
+Two actual Y280 archives with original HKB 256/512D generations recreated. 32 independent intermediate/held source addresses, 64 signed physical trajectories, 128 matched target event rows, 32,768 projected coordinates at 2e−6 requested tolerance. 117 rows certified in nested coordinates, 11 direct fallback. Maximum discrepancy vs FP64 direct 5.26e−7, vs original recorded physical odd projection 7.79e−7.
+
+- Unrelated source withdrawal changes HKB epoch, but leaves both source authority roots and all 32,768 reconstructed coordinates bitwise unchanged after explicit fresh plans. Old tickets refuse.
+- Actual independent archived evaluation-source withdrawal removes precisely that source's pair requests, preserves 30,720 other coordinates to numerical tolerance.
+- Actual innovation-source witness withdrawal requires new chart and projector; 240 retained original base coefficient coordinates exactly bitwise preserved. Reprojected unaffected archive states still within the same requested tolerance (max 5.79e−7 vs direct).
+- Base source withdrawal invalidates chart authority; no new projection ticket or old read accepted. 16 stale/invalid pair/generation/plan cases refused across both owners.
+- Synthetic unit independently exercises forged base physical evidence, stale plan, wrong sign, non-zonal read and surviving source parity.
+
+This joins the actual source revision lifecycle with the numerical optimization without bypassing authority. No claim that HKB checks plus archive reads accelerate the whole organism; Y304 numerical benchmark excludes this source gate. [Actual lifecycle audit](results.json).
