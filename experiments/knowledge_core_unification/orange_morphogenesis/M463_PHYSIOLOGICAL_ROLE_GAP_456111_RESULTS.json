@@ -1,0 +1,5055 @@
+{
+  "acquired_single": 5,
+  "archive_sha": "edd022a9f7e9fd9530bc0e5e055d2248478612eff5cb673fc8a8d97f7b5ef6a7",
+  "eligible_joint_cases": 4,
+  "frozen": "a24bff48231a68af5884ab0ed229186981649d231c00a61abe38ad6b3924b757",
+  "joint": {
+    "assimilation_claimed": false,
+    "case_count": 18,
+    "cases_sha256": "451504b2e4439f0e55efa715c72a53a9301e9b5144828e07305b3ab5e2da617c",
+    "completed_correct": 0,
+    "content_exact": 0,
+    "empty": 0,
+    "immediate_eos": 0,
+    "learned_eos": 18,
+    "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+    "observed_rollout_receipts_verified": true,
+    "physical_ticks": 198,
+    "registered_vocab_count": 50257,
+    "release_permitted": false,
+    "rows": [
+      {
+        "case_id": "joint-0-0-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "609055c2ff24e23dc2b22f22f6c4018fea3a8e7e93eb0933961c894cb85fe3fa",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.571642875671387,
+              "eos_probability": 1.8822800484485924e-05,
+              "eos_rank": 44233,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.480722427368164,
+              "eos_probability": 0.9498299956321716,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-0-0-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "decdf0fade9088869a2ebb92bef5d61b79354be97289fc0676915beac7eaacba",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.61721134185791,
+              "eos_probability": 1.8822118363459595e-05,
+              "eos_rank": 43978,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.4791841506958,
+              "eos_probability": 0.9501511454582214,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-0-1-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "f61542005447e536c14325ba265c28e41b4820552684af9d7e3606e052bce4fa",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.525808811187744,
+              "eos_probability": 1.8725846530287527e-05,
+              "eos_rank": 46537,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.257728576660156,
+              "eos_probability": 0.9380791783332825,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-0-1-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "c1a2ab65de4453b1fe1c04f56ed81995f1df6afef5af90e1a32ab41442faa7ae",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.5731000900268555,
+              "eos_probability": 1.8703911337070167e-05,
+              "eos_rank": 46553,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.398787498474121,
+              "eos_probability": 0.9461480379104614,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-0-2-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "697d214814b9bea9a27c5d18c2b933dcce4efd76008bb1fb3ddac950c496b06f",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.538790225982666,
+              "eos_probability": 1.8759612430585548e-05,
+              "eos_rank": 45584,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.530513763427734,
+              "eos_probability": 0.9524165987968445,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-0-2-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "00fc9e4cad24c586b003d4584f8df83b300c11418f7569cc506c7edc96ac807a",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.575070381164551,
+              "eos_probability": 1.8739870938588865e-05,
+              "eos_rank": 45706,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.587102890014648,
+              "eos_probability": 0.9551973342895508,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-1-0-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "19f755877f2ff99fde24219bee2af31bee0f4f6ee3f95c7aada31bf89eb24791",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.528635501861572,
+              "eos_probability": 1.876387068477925e-05,
+              "eos_rank": 45272,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.438304901123047,
+              "eos_probability": 0.9480031728744507,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-1-0-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "6d01ba60b6129688456104fed629de38e8d2d1504508acedeb781eacc1314d3c",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.568383693695068,
+              "eos_probability": 1.8737511709332466e-05,
+              "eos_rank": 45459,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.852078437805176,
+              "eos_probability": 0.9651678800582886,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-1-1-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "cecd2dba99b6b3326e20b2d11fae13677703d78b2c70e465e6022cbaa5326b7a",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.454697132110596,
+              "eos_probability": 1.8766519133350812e-05,
+              "eos_rank": 45826,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.498802185058594,
+              "eos_probability": 0.9505863785743713,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-1-1-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "11c5f8f112996a6e8a8215fa26873a59cb0848a54d7e578fd2778c509b1da424",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.499406337738037,
+              "eos_probability": 1.8737278878688812e-05,
+              "eos_rank": 46051,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.470386505126953,
+              "eos_probability": 0.949569821357727,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-1-2-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "893ee8020b716456125648fb2b620ab6e8b13f5a65a1d4811171ba28e0375056",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.510410308837891,
+              "eos_probability": 1.8811135305440985e-05,
+              "eos_rank": 44884,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.550929069519043,
+              "eos_probability": 0.9533652067184448,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-1-2-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "202566ee15b0e8b9f7e8bab97bf56862415f790e713b559db99ecad5e6c433ed",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.529245853424072,
+              "eos_probability": 1.8790211470331997e-05,
+              "eos_rank": 45025,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.844204902648926,
+              "eos_probability": 0.9648882150650024,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-2-0-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "c00a855e351f687520ee089a39812e869d746040736e31e1e79ec1300b281d91",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.683709144592285,
+              "eos_probability": 1.8794602510752156e-05,
+              "eos_rank": 44523,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.374425888061523,
+              "eos_probability": 0.9443309307098389,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-2-0-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "39993157e73ab09890d15459da698bb582d45008fd5d5fef3377044d1d041673",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.724185943603516,
+              "eos_probability": 1.8788939996738918e-05,
+              "eos_rank": 44348,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.459525108337402,
+              "eos_probability": 0.9490861296653748,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-2-1-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "00527e5d6f630f0e7ca5aefb8e0611135ef4c7b562bf5ed295a4da833ff7c887",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.59769868850708,
+              "eos_probability": 1.870608866738621e-05,
+              "eos_rank": 46829,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.271045684814453,
+              "eos_probability": 0.9384543895721436,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-2-1-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "3740bad98c76ec41d1397a7d8c25e62a34ce0b35b80451d30e62f65efb271c79",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.653766632080078,
+              "eos_probability": 1.8681272194953635e-05,
+              "eos_rank": 46830,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.389305114746094,
+              "eos_probability": 0.9453124403953552,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-2-2-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "cb6cc22c892a7a41a98f3e87c2f5cecf817a913df4e48d85a6494091eea303e9",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.727573871612549,
+              "eos_probability": 1.8705999536905438e-05,
+              "eos_rank": 45801,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.453889846801758,
+              "eos_probability": 0.9485379457473755,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "joint-2-2-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "69f83cd0fe7aa8f53d478241ec0b54593be364be61d58af8387afe88b4b691eb",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.7647318840026855,
+              "eos_probability": 1.8682127119973302e-05,
+              "eos_rank": 45921,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.48046875,
+              "eos_probability": 0.9501569867134094,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      }
+    ],
+    "seconds": 26.220672824000303,
+    "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED"
+  },
+  "joint_design": [
+    {
+      "answer": "copper gold",
+      "key": "joint-0-0-AB",
+      "order": "AB",
+      "prompt": "Module indigo carries marker triangle in chamber south report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "roles": [
+        "train-0-0-0",
+        "train-1-0-0"
+      ]
+    },
+    {
+      "answer": "gold copper",
+      "key": "joint-0-0-BA",
+      "order": "BA",
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module indigo carries marker triangle in chamber south report first badge",
+      "roles": [
+        "train-1-0-0",
+        "train-0-0-0"
+      ]
+    },
+    {
+      "answer": "copper silver",
+      "key": "joint-0-1-AB",
+      "order": "AB",
+      "prompt": "Module indigo carries marker triangle in chamber south report first badge; Sensor gamma uses channel green in chamber north report second badge",
+      "roles": [
+        "train-0-0-0",
+        "train-1-1-0"
+      ]
+    },
+    {
+      "answer": "silver copper",
+      "key": "joint-0-1-BA",
+      "order": "BA",
+      "prompt": "Sensor gamma uses channel green in chamber north report second badge; Module indigo carries marker triangle in chamber south report first badge",
+      "roles": [
+        "train-1-1-0",
+        "train-0-0-0"
+      ]
+    },
+    {
+      "answer": "copper stone",
+      "key": "joint-0-2-AB",
+      "order": "AB",
+      "prompt": "Module indigo carries marker triangle in chamber south report first badge; Sensor gamma uses channel green in chamber east report second badge",
+      "roles": [
+        "train-0-0-0",
+        "train-1-2-0"
+      ]
+    },
+    {
+      "answer": "stone copper",
+      "key": "joint-0-2-BA",
+      "order": "BA",
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge; Module indigo carries marker triangle in chamber south report first badge",
+      "roles": [
+        "train-1-2-0",
+        "train-0-0-0"
+      ]
+    },
+    {
+      "answer": "velvet gold",
+      "key": "joint-1-0-AB",
+      "order": "AB",
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "roles": [
+        "train-0-1-0",
+        "train-1-0-0"
+      ]
+    },
+    {
+      "answer": "gold velvet",
+      "key": "joint-1-0-BA",
+      "order": "BA",
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "roles": [
+        "train-1-0-0",
+        "train-0-1-0"
+      ]
+    },
+    {
+      "answer": "velvet silver",
+      "key": "joint-1-1-AB",
+      "order": "AB",
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor gamma uses channel green in chamber north report second badge",
+      "roles": [
+        "train-0-1-0",
+        "train-1-1-0"
+      ]
+    },
+    {
+      "answer": "silver velvet",
+      "key": "joint-1-1-BA",
+      "order": "BA",
+      "prompt": "Sensor gamma uses channel green in chamber north report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "roles": [
+        "train-1-1-0",
+        "train-0-1-0"
+      ]
+    },
+    {
+      "answer": "velvet stone",
+      "key": "joint-1-2-AB",
+      "order": "AB",
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor gamma uses channel green in chamber east report second badge",
+      "roles": [
+        "train-0-1-0",
+        "train-1-2-0"
+      ]
+    },
+    {
+      "answer": "stone velvet",
+      "key": "joint-1-2-BA",
+      "order": "BA",
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "roles": [
+        "train-1-2-0",
+        "train-0-1-0"
+      ]
+    },
+    {
+      "answer": "marble gold",
+      "key": "joint-2-0-AB",
+      "order": "AB",
+      "prompt": "Module indigo carries marker square in chamber south report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "roles": [
+        "train-0-2-0",
+        "train-1-0-0"
+      ]
+    },
+    {
+      "answer": "gold marble",
+      "key": "joint-2-0-BA",
+      "order": "BA",
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module indigo carries marker square in chamber south report first badge",
+      "roles": [
+        "train-1-0-0",
+        "train-0-2-0"
+      ]
+    },
+    {
+      "answer": "marble silver",
+      "key": "joint-2-1-AB",
+      "order": "AB",
+      "prompt": "Module indigo carries marker square in chamber south report first badge; Sensor gamma uses channel green in chamber north report second badge",
+      "roles": [
+        "train-0-2-0",
+        "train-1-1-0"
+      ]
+    },
+    {
+      "answer": "silver marble",
+      "key": "joint-2-1-BA",
+      "order": "BA",
+      "prompt": "Sensor gamma uses channel green in chamber north report second badge; Module indigo carries marker square in chamber south report first badge",
+      "roles": [
+        "train-1-1-0",
+        "train-0-2-0"
+      ]
+    },
+    {
+      "answer": "marble stone",
+      "key": "joint-2-2-AB",
+      "order": "AB",
+      "prompt": "Module indigo carries marker square in chamber south report first badge; Sensor gamma uses channel green in chamber east report second badge",
+      "roles": [
+        "train-0-2-0",
+        "train-1-2-0"
+      ]
+    },
+    {
+      "answer": "stone marble",
+      "key": "joint-2-2-BA",
+      "order": "BA",
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge; Module indigo carries marker square in chamber south report first badge",
+      "roles": [
+        "train-1-2-0",
+        "train-0-2-0"
+      ]
+    }
+  ],
+  "joint_poleref": [
+    {
+      "pole_pins": [
+        "8af15cbece97d14e58b19e79d939e4bc9f0c3d303f0e8d856915b6d644614c76",
+        "0303c34ccc39526ecda04bc45f8a785b2b30818786123535bd788762912cc46b"
+      ],
+      "prompt": "Module indigo carries marker triangle in chamber south report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "selected_indices": [
+        9,
+        6
+      ]
+    },
+    {
+      "pole_pins": [
+        "0303c34ccc39526ecda04bc45f8a785b2b30818786123535bd788762912cc46b",
+        "8af15cbece97d14e58b19e79d939e4bc9f0c3d303f0e8d856915b6d644614c76"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module indigo carries marker triangle in chamber south report first badge",
+      "selected_indices": [
+        6,
+        9
+      ]
+    },
+    {
+      "pole_pins": [
+        "8af15cbece97d14e58b19e79d939e4bc9f0c3d303f0e8d856915b6d644614c76",
+        "e9eea25409e09045916a98a3884c0381c725e15e2238a8a514c06c408a30367c"
+      ],
+      "prompt": "Module indigo carries marker triangle in chamber south report first badge; Sensor gamma uses channel green in chamber north report second badge",
+      "selected_indices": [
+        9,
+        0
+      ]
+    },
+    {
+      "pole_pins": [
+        "e9eea25409e09045916a98a3884c0381c725e15e2238a8a514c06c408a30367c",
+        "8af15cbece97d14e58b19e79d939e4bc9f0c3d303f0e8d856915b6d644614c76"
+      ],
+      "prompt": "Sensor gamma uses channel green in chamber north report second badge; Module indigo carries marker triangle in chamber south report first badge",
+      "selected_indices": [
+        0,
+        9
+      ]
+    },
+    {
+      "pole_pins": [
+        "8af15cbece97d14e58b19e79d939e4bc9f0c3d303f0e8d856915b6d644614c76",
+        "c7c3250de3dcf96d58b03d3d221b91c7b68a13623d3153f16581da2326d17fa6"
+      ],
+      "prompt": "Module indigo carries marker triangle in chamber south report first badge; Sensor gamma uses channel green in chamber east report second badge",
+      "selected_indices": [
+        9,
+        10
+      ]
+    },
+    {
+      "pole_pins": [
+        "c7c3250de3dcf96d58b03d3d221b91c7b68a13623d3153f16581da2326d17fa6",
+        "8af15cbece97d14e58b19e79d939e4bc9f0c3d303f0e8d856915b6d644614c76"
+      ],
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge; Module indigo carries marker triangle in chamber south report first badge",
+      "selected_indices": [
+        10,
+        9
+      ]
+    },
+    {
+      "pole_pins": [
+        "e2ba36325378c2dc47df961de4f519116cf98ab8f7a0a9a85eb71d02f47c70b3",
+        "0303c34ccc39526ecda04bc45f8a785b2b30818786123535bd788762912cc46b"
+      ],
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "selected_indices": [
+        11,
+        6
+      ]
+    },
+    {
+      "pole_pins": [
+        "0303c34ccc39526ecda04bc45f8a785b2b30818786123535bd788762912cc46b",
+        "e2ba36325378c2dc47df961de4f519116cf98ab8f7a0a9a85eb71d02f47c70b3"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "selected_indices": [
+        6,
+        11
+      ]
+    },
+    {
+      "pole_pins": [
+        "e2ba36325378c2dc47df961de4f519116cf98ab8f7a0a9a85eb71d02f47c70b3",
+        "e9eea25409e09045916a98a3884c0381c725e15e2238a8a514c06c408a30367c"
+      ],
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor gamma uses channel green in chamber north report second badge",
+      "selected_indices": [
+        11,
+        0
+      ]
+    },
+    {
+      "pole_pins": [
+        "e9eea25409e09045916a98a3884c0381c725e15e2238a8a514c06c408a30367c",
+        "e2ba36325378c2dc47df961de4f519116cf98ab8f7a0a9a85eb71d02f47c70b3"
+      ],
+      "prompt": "Sensor gamma uses channel green in chamber north report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "selected_indices": [
+        0,
+        11
+      ]
+    },
+    {
+      "pole_pins": [
+        "e2ba36325378c2dc47df961de4f519116cf98ab8f7a0a9a85eb71d02f47c70b3",
+        "c7c3250de3dcf96d58b03d3d221b91c7b68a13623d3153f16581da2326d17fa6"
+      ],
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor gamma uses channel green in chamber east report second badge",
+      "selected_indices": [
+        11,
+        10
+      ]
+    },
+    {
+      "pole_pins": [
+        "c7c3250de3dcf96d58b03d3d221b91c7b68a13623d3153f16581da2326d17fa6",
+        "e2ba36325378c2dc47df961de4f519116cf98ab8f7a0a9a85eb71d02f47c70b3"
+      ],
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "selected_indices": [
+        10,
+        11
+      ]
+    },
+    {
+      "pole_pins": [
+        "49ec6f139093c45b601c54592894b6c3bab9066eb46caf62265babc416551c82",
+        "0303c34ccc39526ecda04bc45f8a785b2b30818786123535bd788762912cc46b"
+      ],
+      "prompt": "Module indigo carries marker square in chamber south report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "selected_indices": [
+        7,
+        6
+      ]
+    },
+    {
+      "pole_pins": [
+        "0303c34ccc39526ecda04bc45f8a785b2b30818786123535bd788762912cc46b",
+        "49ec6f139093c45b601c54592894b6c3bab9066eb46caf62265babc416551c82"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module indigo carries marker square in chamber south report first badge",
+      "selected_indices": [
+        6,
+        7
+      ]
+    },
+    {
+      "pole_pins": [
+        "49ec6f139093c45b601c54592894b6c3bab9066eb46caf62265babc416551c82",
+        "e9eea25409e09045916a98a3884c0381c725e15e2238a8a514c06c408a30367c"
+      ],
+      "prompt": "Module indigo carries marker square in chamber south report first badge; Sensor gamma uses channel green in chamber north report second badge",
+      "selected_indices": [
+        7,
+        0
+      ]
+    },
+    {
+      "pole_pins": [
+        "e9eea25409e09045916a98a3884c0381c725e15e2238a8a514c06c408a30367c",
+        "49ec6f139093c45b601c54592894b6c3bab9066eb46caf62265babc416551c82"
+      ],
+      "prompt": "Sensor gamma uses channel green in chamber north report second badge; Module indigo carries marker square in chamber south report first badge",
+      "selected_indices": [
+        0,
+        7
+      ]
+    },
+    {
+      "pole_pins": [
+        "49ec6f139093c45b601c54592894b6c3bab9066eb46caf62265babc416551c82",
+        "c7c3250de3dcf96d58b03d3d221b91c7b68a13623d3153f16581da2326d17fa6"
+      ],
+      "prompt": "Module indigo carries marker square in chamber south report first badge; Sensor gamma uses channel green in chamber east report second badge",
+      "selected_indices": [
+        7,
+        10
+      ]
+    },
+    {
+      "pole_pins": [
+        "c7c3250de3dcf96d58b03d3d221b91c7b68a13623d3153f16581da2326d17fa6",
+        "49ec6f139093c45b601c54592894b6c3bab9066eb46caf62265babc416551c82"
+      ],
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge; Module indigo carries marker square in chamber south report first badge",
+      "selected_indices": [
+        10,
+        7
+      ]
+    }
+  ],
+  "mode": "phase_split",
+  "native_joint_eligible_exact": 0,
+  "ordered_readbacks": [
+    {
+      "key": "joint-2-0-AB",
+      "outcomes": {
+        "before": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": {
+              "after": {
+                "cells": 256,
+                "refractory": 1,
+                "tick": 722
+              },
+              "before": {
+                "cells": 256,
+                "refractory": 2,
+                "tick": 720
+              },
+              "frames": [
+                {
+                  "mesh_delivered": 4,
+                  "spikes": 1,
+                  "tick": 721
+                },
+                {
+                  "mesh_delivered": 0,
+                  "spikes": 0,
+                  "tick": 722
+                }
+              ]
+            },
+            "physical_ticks": 22,
+            "placement": "before",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 732,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "3007a1505d463f5b408474d579f613a49c636ae9c33b8ecbcff69678bc48b56b",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.881288051605225,
+                      "eos_probability": 1.8511515008867718e-05,
+                      "eos_rank": 48081,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.737491607666016,
+                      "eos_probability": 0.898290753364563,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 722,
+                "surface_ids": [
+                  30623
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  3869,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 742,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "gold",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "0db02d3b60e0b65a6a7c0127142121d9be21260826156df5a23090b4728d6294",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 3869,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.5441436767578125,
+                      "eos_probability": 1.91363269550493e-05,
+                      "eos_rank": 38675,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 3869
+                    },
+                    "selected": 3869,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 13.042272567749023,
+                      "eos_probability": 0.9215442538261414,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 732,
+                "surface_ids": [
+                  3869
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        },
+        "between": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": {
+              "after": {
+                "cells": 256,
+                "refractory": 2,
+                "tick": 732
+              },
+              "before": {
+                "cells": 256,
+                "refractory": 3,
+                "tick": 730
+              },
+              "frames": [
+                {
+                  "mesh_delivered": 4,
+                  "spikes": 1,
+                  "tick": 731
+                },
+                {
+                  "mesh_delivered": 4,
+                  "spikes": 1,
+                  "tick": 732
+                }
+              ]
+            },
+            "physical_ticks": 22,
+            "placement": "between",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 730,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "858391a254bdae39dbd146b369f465e1951b32c3db3dbf02403ad30f99e0d516",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.923271179199219,
+                      "eos_probability": 1.8492157323635183e-05,
+                      "eos_rank": 48194,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.84224796295166,
+                      "eos_probability": 0.9085724949836731,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 720,
+                "surface_ids": [
+                  30623
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  3869,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 742,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "gold",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "ea3fc8ab179656aa6557fbc91fdd2bdf87b839756fc4e7635de98061418a762a",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 3869,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.547987937927246,
+                      "eos_probability": 1.91000071936287e-05,
+                      "eos_rank": 39429,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 3869
+                    },
+                    "selected": 3869,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.868033409118652,
+                      "eos_probability": 0.9080747365951538,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 732,
+                "surface_ids": [
+                  3869
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        },
+        "none": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": null,
+            "physical_ticks": 20,
+            "placement": "none",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 730,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "858391a254bdae39dbd146b369f465e1951b32c3db3dbf02403ad30f99e0d516",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.923271179199219,
+                      "eos_probability": 1.8492157323635183e-05,
+                      "eos_rank": 48194,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.84224796295166,
+                      "eos_probability": 0.9085724949836731,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 720,
+                "surface_ids": [
+                  30623
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  3869,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 740,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "gold",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "d51481e41d77a2e952f0f2494c0b257e6eea6a7cd0f77663302914d56492c434",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 3869,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -3.7827014923095703,
+                      "eos_probability": 1.9436864022281952e-05,
+                      "eos_rank": 33763,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 3869
+                    },
+                    "selected": 3869,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 13.132652282714844,
+                      "eos_probability": 0.9279625415802002,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 730,
+                "surface_ids": [
+                  3869
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        }
+      },
+      "roles": [
+        "train-0-2-0",
+        "train-1-0-0"
+      ]
+    },
+    {
+      "key": "joint-2-0-BA",
+      "outcomes": {
+        "before": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": {
+              "after": {
+                "cells": 256,
+                "refractory": 1,
+                "tick": 722
+              },
+              "before": {
+                "cells": 256,
+                "refractory": 2,
+                "tick": 720
+              },
+              "frames": [
+                {
+                  "mesh_delivered": 4,
+                  "spikes": 1,
+                  "tick": 721
+                },
+                {
+                  "mesh_delivered": 0,
+                  "spikes": 0,
+                  "tick": 722
+                }
+              ]
+            },
+            "physical_ticks": 22,
+            "placement": "before",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  3869,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 732,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "gold",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "ad116d631731a3c9d462ce7baa70505902f5ad135245597e435dc61525d65991",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 3869,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.404142379760742,
+                      "eos_probability": 1.912348307087086e-05,
+                      "eos_rank": 39265,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 3869
+                    },
+                    "selected": 3869,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 13.035900115966797,
+                      "eos_probability": 0.9217546582221985,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 722,
+                "surface_ids": [
+                  3869
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 742,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "bb56813fe3779646f1f8082ed43fc42c9c211c817428a54191cfb99ba69d37f3",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -5.034141540527344,
+                      "eos_probability": 1.849924956331961e-05,
+                      "eos_rank": 47775,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.818657875061035,
+                      "eos_probability": 0.906126856803894,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 732,
+                "surface_ids": [
+                  30623
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        },
+        "between": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": {
+              "after": {
+                "cells": 256,
+                "refractory": 4,
+                "tick": 732
+              },
+              "before": {
+                "cells": 256,
+                "refractory": 5,
+                "tick": 730
+              },
+              "frames": [
+                {
+                  "mesh_delivered": 8,
+                  "spikes": 2,
+                  "tick": 731
+                },
+                {
+                  "mesh_delivered": 7,
+                  "spikes": 2,
+                  "tick": 732
+                }
+              ]
+            },
+            "physical_ticks": 22,
+            "placement": "between",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  3869,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 730,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "gold",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "b0ad1d7bc1cfa01b93fa5728e2191ea55bab303f954ef1e4095d05be2be0c484",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 3869,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.471134185791016,
+                      "eos_probability": 1.911545950861182e-05,
+                      "eos_rank": 39153,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 3869
+                    },
+                    "selected": 3869,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.73946475982666,
+                      "eos_probability": 0.8968017101287842,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 720,
+                "surface_ids": [
+                  3869
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 742,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "72023778a511e150899a22eb709b14c31ae8ea6adc036cc411709cb19478df79",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -5.018949508666992,
+                      "eos_probability": 1.85310509550618e-05,
+                      "eos_rank": 47464,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.8612060546875,
+                      "eos_probability": 0.9094310998916626,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 732,
+                "surface_ids": [
+                  30623
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        },
+        "none": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": null,
+            "physical_ticks": 20,
+            "placement": "none",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  3869,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 730,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "gold",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "b0ad1d7bc1cfa01b93fa5728e2191ea55bab303f954ef1e4095d05be2be0c484",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 3869,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.471134185791016,
+                      "eos_probability": 1.911545950861182e-05,
+                      "eos_rank": 39153,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 3869
+                    },
+                    "selected": 3869,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.73946475982666,
+                      "eos_probability": 0.8968017101287842,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 720,
+                "surface_ids": [
+                  3869
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 740,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "af9288a18980127fd3440cc47e71b02d0febe4bf9e789e3f33b0a223ee27da37",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.220015048980713,
+                      "eos_probability": 1.8681272194953635e-05,
+                      "eos_rank": 47562,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.936627388000488,
+                      "eos_probability": 0.9151233434677124,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 730,
+                "surface_ids": [
+                  30623
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        }
+      },
+      "roles": [
+        "train-1-0-0",
+        "train-0-2-0"
+      ]
+    },
+    {
+      "key": "joint-2-1-AB",
+      "outcomes": {
+        "before": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": {
+              "after": {
+                "cells": 256,
+                "refractory": 1,
+                "tick": 722
+              },
+              "before": {
+                "cells": 256,
+                "refractory": 2,
+                "tick": 720
+              },
+              "frames": [
+                {
+                  "mesh_delivered": 4,
+                  "spikes": 1,
+                  "tick": 721
+                },
+                {
+                  "mesh_delivered": 0,
+                  "spikes": 0,
+                  "tick": 722
+                }
+              ]
+            },
+            "physical_ticks": 22,
+            "placement": "before",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 732,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "3007a1505d463f5b408474d579f613a49c636ae9c33b8ecbcff69678bc48b56b",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.881288051605225,
+                      "eos_probability": 1.8511515008867718e-05,
+                      "eos_rank": 48081,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.737491607666016,
+                      "eos_probability": 0.898290753364563,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 722,
+                "surface_ids": [
+                  30623
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  8465,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 742,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "silver",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "37b888c77c236e383f17c089ddf950341bcbb83d36301f5a829f370cc683cb31",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 8465,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.691498756408691,
+                      "eos_probability": 1.876320857263636e-05,
+                      "eos_rank": 45128,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 8465
+                    },
+                    "selected": 8465,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.588377952575684,
+                      "eos_probability": 0.8849979639053345,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 732,
+                "surface_ids": [
+                  8465
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        },
+        "between": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": {
+              "after": {
+                "cells": 256,
+                "refractory": 2,
+                "tick": 732
+              },
+              "before": {
+                "cells": 256,
+                "refractory": 3,
+                "tick": 730
+              },
+              "frames": [
+                {
+                  "mesh_delivered": 4,
+                  "spikes": 1,
+                  "tick": 731
+                },
+                {
+                  "mesh_delivered": 4,
+                  "spikes": 1,
+                  "tick": 732
+                }
+              ]
+            },
+            "physical_ticks": 22,
+            "placement": "between",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 730,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "858391a254bdae39dbd146b369f465e1951b32c3db3dbf02403ad30f99e0d516",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.923271179199219,
+                      "eos_probability": 1.8492157323635183e-05,
+                      "eos_rank": 48194,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.84224796295166,
+                      "eos_probability": 0.9085724949836731,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 720,
+                "surface_ids": [
+                  30623
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  8465,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 742,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "silver",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "b0ba803aa7e9402c56e1d156bf8b93c96e00786a1642e012bbc06be459894426",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 8465,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.699284076690674,
+                      "eos_probability": 1.8800661564455368e-05,
+                      "eos_rank": 44489,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 8465
+                    },
+                    "selected": 8465,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.31724739074707,
+                      "eos_probability": 0.8546128273010254,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 732,
+                "surface_ids": [
+                  8465
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        },
+        "none": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": null,
+            "physical_ticks": 20,
+            "placement": "none",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 730,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "858391a254bdae39dbd146b369f465e1951b32c3db3dbf02403ad30f99e0d516",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.923271179199219,
+                      "eos_probability": 1.8492157323635183e-05,
+                      "eos_rank": 48194,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.84224796295166,
+                      "eos_probability": 0.9085724949836731,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 720,
+                "surface_ids": [
+                  30623
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  8465,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 740,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "silver",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "387f96601402cdc2bf0424cdc08e3c7e10101640dda4f986533f36442186fe11",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 8465,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.066065788269043,
+                      "eos_probability": 1.9241477275500074e-05,
+                      "eos_rank": 37692,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 8465
+                    },
+                    "selected": 8465,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 13.257816314697266,
+                      "eos_probability": 0.9363804459571838,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 730,
+                "surface_ids": [
+                  8465
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        }
+      },
+      "roles": [
+        "train-0-2-0",
+        "train-1-1-0"
+      ]
+    },
+    {
+      "key": "joint-2-1-BA",
+      "outcomes": {
+        "before": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": {
+              "after": {
+                "cells": 256,
+                "refractory": 1,
+                "tick": 722
+              },
+              "before": {
+                "cells": 256,
+                "refractory": 2,
+                "tick": 720
+              },
+              "frames": [
+                {
+                  "mesh_delivered": 4,
+                  "spikes": 1,
+                  "tick": 721
+                },
+                {
+                  "mesh_delivered": 0,
+                  "spikes": 0,
+                  "tick": 722
+                }
+              ]
+            },
+            "physical_ticks": 22,
+            "placement": "before",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  8465,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 732,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "silver",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "0a93bbabb0b73238cb87d44597db35522dc803099fe89e9e4fd5925ff7d6d4c0",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 8465,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.569448471069336,
+                      "eos_probability": 1.8777725927066058e-05,
+                      "eos_rank": 45077,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 8465
+                    },
+                    "selected": 8465,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.698626518249512,
+                      "eos_probability": 0.8941755890846252,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 722,
+                "surface_ids": [
+                  8465
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 742,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "53f4a472f3fffde03bca3a32e99e1d87335d8fb6f829aa2464ae6b52fc03296b",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -5.026058197021484,
+                      "eos_probability": 1.8517623175284825e-05,
+                      "eos_rank": 47734,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 13.005539894104004,
+                      "eos_probability": 0.9210795760154724,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 732,
+                "surface_ids": [
+                  30623
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        },
+        "between": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": {
+              "after": {
+                "cells": 256,
+                "refractory": 4,
+                "tick": 732
+              },
+              "before": {
+                "cells": 256,
+                "refractory": 4,
+                "tick": 730
+              },
+              "frames": [
+                {
+                  "mesh_delivered": 4,
+                  "spikes": 1,
+                  "tick": 731
+                },
+                {
+                  "mesh_delivered": 11,
+                  "spikes": 3,
+                  "tick": 732
+                }
+              ]
+            },
+            "physical_ticks": 22,
+            "placement": "between",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  8465,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 730,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "silver",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "cbca1f8ec3c749ebb8deac383c58ac2dd07d770634ef500f1d73aab452c9a47a",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 8465,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.627031326293945,
+                      "eos_probability": 1.8771315808407962e-05,
+                      "eos_rank": 45098,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 8465
+                    },
+                    "selected": 8465,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.372485160827637,
+                      "eos_probability": 0.8616602420806885,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 720,
+                "surface_ids": [
+                  8465
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 742,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "62eb33775bf5f3854ff1ab55cec2537227c396cbaf51c962f1fc45a08556d4cb",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -5.011877059936523,
+                      "eos_probability": 1.853882713476196e-05,
+                      "eos_rank": 47517,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.894523620605469,
+                      "eos_probability": 0.9120343327522278,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 732,
+                "surface_ids": [
+                  30623
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        },
+        "none": {
+          "correct_original_pair": true,
+          "evidence": {
+            "all_parts_completed": true,
+            "gap": null,
+            "physical_ticks": 20,
+            "placement": "none",
+            "rollback_exact": true,
+            "rows": [
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  8465,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 730,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "silver",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "cbca1f8ec3c749ebb8deac383c58ac2dd07d770634ef500f1d73aab452c9a47a",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 8465,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.627031326293945,
+                      "eos_probability": 1.8771315808407962e-05,
+                      "eos_rank": 45098,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 8465
+                    },
+                    "selected": 8465,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.372485160827637,
+                      "eos_probability": 0.8616602420806885,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 720,
+                "surface_ids": [
+                  8465
+                ]
+              },
+              {
+                "case_id": "role-audit",
+                "decision_count": 2,
+                "decision_ids": [
+                  30623,
+                  50256
+                ],
+                "distinct_2": null,
+                "empty": false,
+                "end_tick": 740,
+                "eventless_decisions": 0,
+                "family_id": "role-audit",
+                "finish_reason": "learned_eos",
+                "immediate_eos": false,
+                "learned_eos": true,
+                "native_surface_verified": true,
+                "observed_between_distribution_ticks": 0,
+                "observed_distribution_ticks": 8,
+                "observed_output": "marble",
+                "observed_post_distribution_ticks": 0,
+                "observed_prefill_ticks": 2,
+                "observed_receipt_sha256": "12ac72506d3fa12bcf6baad9b49a733fc0181e800e1058e3b1ea4400ab6fce32",
+                "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+                "physical_ticks": 10,
+                "raw_decisions": [
+                  {
+                    "argmax": 30623,
+                    "eventful": true,
+                    "position": 0,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": -4.235990524291992,
+                      "eos_probability": 1.872618668130599e-05,
+                      "eos_rank": 47167,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 30623
+                    },
+                    "selected": 30623,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  },
+                  {
+                    "argmax": 50256,
+                    "eventful": true,
+                    "position": 1,
+                    "raw_eos": {
+                      "available": true,
+                      "eos_margin": 12.904340744018555,
+                      "eos_probability": 0.9124285578727722,
+                      "eos_rank": 1,
+                      "eos_token_id": 50256,
+                      "winner_token_id": 50256
+                    },
+                    "selected": 50256,
+                    "status": "selected_by_search",
+                    "vocabulary": 50257
+                  }
+                ],
+                "start_tick": 730,
+                "surface_ids": [
+                  30623
+                ]
+              }
+            ],
+            "used_decisions": 4
+          }
+        }
+      },
+      "roles": [
+        "train-1-1-0",
+        "train-0-2-0"
+      ]
+    }
+  ],
+  "phase_summary": {
+    "false": 126,
+    "true": 126
+  },
+  "rollback_exact": true,
+  "scope": "independent single-role lessons then untrained AB/BA; full vocabulary and natural EOS; stock or existing Blue phase feature projection, no target injection",
+  "seed": 456111,
+  "single": {
+    "assimilation_claimed": false,
+    "case_count": 12,
+    "cases_sha256": "cc085e40afac0f0d95d34b00f6d1b97718ec2ddb4cb13c7fc368af335c44d4e6",
+    "completed_correct": 5,
+    "content_exact": 5,
+    "empty": 0,
+    "immediate_eos": 0,
+    "learned_eos": 12,
+    "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+    "observed_rollout_receipts_verified": true,
+    "physical_ticks": 120,
+    "registered_vocab_count": 50257,
+    "release_permitted": false,
+    "rows": [
+      {
+        "case_id": "train-0-0-0",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "39018ad38e1efbc2ac352bdf7f708071ac1c683a1067b03c4f677aba7eab2e96",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.649234294891357,
+              "eos_probability": 1.8519849618314765e-05,
+              "eos_rank": 48184,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.985081672668457,
+              "eos_probability": 0.9199615716934204,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "train-0-0-1",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "08c70be597d2a3a6a017d72e651a7cbedabe6fef730d4cdc001f3a5b09b74b2b",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.705356597900391,
+              "eos_probability": 1.8336198991164565e-05,
+              "eos_rank": 49102,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.503772735595703,
+              "eos_probability": 0.8796751499176025,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "train-0-1-0",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "7871888c3c8cc460a3dfcde5f1ad37c727fef7b457e041a7a80c8c75397fa7af",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.255210876464844,
+              "eos_probability": 1.8488966816221364e-05,
+              "eos_rank": 48687,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.665857315063477,
+              "eos_probability": 0.9581125974655151,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "train-0-1-1",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "f287776bec42350eece5872e08e86c19ef89ca1a03f9fecdab6e9c8fa32e64c7",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.379745960235596,
+              "eos_probability": 1.8717008060775697e-05,
+              "eos_rank": 45946,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.308127403259277,
+              "eos_probability": 0.9408705234527588,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "train-0-2-0",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "858391a254bdae39dbd146b369f465e1951b32c3db3dbf02403ad30f99e0d516",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.923271179199219,
+              "eos_probability": 1.8492157323635183e-05,
+              "eos_rank": 48194,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.84224796295166,
+              "eos_probability": 0.9085724949836731,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "train-0-2-1",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "7fa2fb6f75815c0ec280190abade81ccfa86d28e80002dc621abf09cc90c9341",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.838112831115723,
+              "eos_probability": 1.836906812968664e-05,
+              "eos_rank": 49234,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.905900001525879,
+              "eos_probability": 0.9123249650001526,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "train-1-0-0",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          3869,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "gold",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "b0ad1d7bc1cfa01b93fa5728e2191ea55bab303f954ef1e4095d05be2be0c484",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 3869,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.471134185791016,
+              "eos_probability": 1.911545950861182e-05,
+              "eos_rank": 39153,
+              "eos_token_id": 50256,
+              "winner_token_id": 3869
+            },
+            "selected": 3869,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.73946475982666,
+              "eos_probability": 0.8968017101287842,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          3869
+        ]
+      },
+      {
+        "case_id": "train-1-0-1",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          3869,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "gold",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "b3e9485337a95a258f2b48463d9d76a14989a9f8fcec3d27ec25b13fbd6edb3e",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 3869,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.570467472076416,
+              "eos_probability": 1.913636333483737e-05,
+              "eos_rank": 37500,
+              "eos_token_id": 50256,
+              "winner_token_id": 3869
+            },
+            "selected": 3869,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.470205307006836,
+              "eos_probability": 0.8692330121994019,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          3869
+        ]
+      },
+      {
+        "case_id": "train-1-1-0",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "cbca1f8ec3c749ebb8deac383c58ac2dd07d770634ef500f1d73aab452c9a47a",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.627031326293945,
+              "eos_probability": 1.8771315808407962e-05,
+              "eos_rank": 45098,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.372485160827637,
+              "eos_probability": 0.8616602420806885,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "train-1-1-1",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          3869,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "gold",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "8bfabe1e4e4aa115af45a2b1baa18c1556271b9736f40c3a08b6c278009eeb6b",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 3869,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.627220153808594,
+              "eos_probability": 1.8760720195132308e-05,
+              "eos_rank": 45692,
+              "eos_token_id": 50256,
+              "winner_token_id": 3869
+            },
+            "selected": 3869,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.749979972839355,
+              "eos_probability": 0.9005612134933472,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          3869
+        ]
+      },
+      {
+        "case_id": "train-1-2-0",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "0166dff7984ea63475beab4b3407f5f42415c6743cc129506e88d9279996c9d6",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.172049045562744,
+              "eos_probability": 1.9311537471367046e-05,
+              "eos_rank": 36384,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.316923141479492,
+              "eos_probability": 0.8509069085121155,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "train-1-2-1",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "0f34a02c7928c724e14a23fea8a69a2caca688819a75f9f92b957ee0dae1b524",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -4.357746124267578,
+              "eos_probability": 1.8832010027836077e-05,
+              "eos_rank": 45428,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.702131271362305,
+              "eos_probability": 0.8947405815124512,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      }
+    ],
+    "seconds": 17.124818201999915,
+    "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED"
+  },
+  "single_poleref": [
+    {
+      "pole_pins": [
+        "8af15cbece97d14e58b19e79d939e4bc9f0c3d303f0e8d856915b6d644614c76"
+      ],
+      "prompt": "Module indigo carries marker triangle in chamber south report first badge",
+      "selected_indices": [
+        9
+      ]
+    },
+    {
+      "pole_pins": [
+        "1896331dae8e0c49fc0f88a9f91ad520de26dd0dd1cd0a6783b9f8c453cdb059"
+      ],
+      "prompt": "Module indigo carries marker circle in chamber east report first badge",
+      "selected_indices": [
+        8
+      ]
+    },
+    {
+      "pole_pins": [
+        "e2ba36325378c2dc47df961de4f519116cf98ab8f7a0a9a85eb71d02f47c70b3"
+      ],
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge",
+      "selected_indices": [
+        11
+      ]
+    },
+    {
+      "pole_pins": [
+        "f552efb5f617d4261a255af4273077d4174a92a6137d200bb03442d17dbbb698"
+      ],
+      "prompt": "Module amber carries marker triangle in chamber south report first badge",
+      "selected_indices": [
+        2
+      ]
+    },
+    {
+      "pole_pins": [
+        "49ec6f139093c45b601c54592894b6c3bab9066eb46caf62265babc416551c82"
+      ],
+      "prompt": "Module indigo carries marker square in chamber south report first badge",
+      "selected_indices": [
+        7
+      ]
+    },
+    {
+      "pole_pins": [
+        "14807ba3dce49b04db6e23622ea4fdca41e9aa3255fbd5e3d8ac5b7da181ecec"
+      ],
+      "prompt": "Module ivory carries marker square in chamber north report first badge",
+      "selected_indices": [
+        5
+      ]
+    },
+    {
+      "pole_pins": [
+        "0303c34ccc39526ecda04bc45f8a785b2b30818786123535bd788762912cc46b"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber east report second badge",
+      "selected_indices": [
+        6
+      ]
+    },
+    {
+      "pole_pins": [
+        "ce7288371a75192b821d2a592eecf0f8b5ad9b5b5bdea548549f54068ed4ada1"
+      ],
+      "prompt": "Sensor sigma uses channel red in chamber south report second badge",
+      "selected_indices": [
+        1
+      ]
+    },
+    {
+      "pole_pins": [
+        "e9eea25409e09045916a98a3884c0381c725e15e2238a8a514c06c408a30367c"
+      ],
+      "prompt": "Sensor gamma uses channel green in chamber north report second badge",
+      "selected_indices": [
+        0
+      ]
+    },
+    {
+      "pole_pins": [
+        "5036d842ac84d09617b1d5f35f2b22188ea138ee203895c2f7669d2bf3d5f603"
+      ],
+      "prompt": "Sensor gamma uses channel red in chamber south report second badge",
+      "selected_indices": [
+        4
+      ]
+    },
+    {
+      "pole_pins": [
+        "c7c3250de3dcf96d58b03d3d221b91c7b68a13623d3153f16581da2326d17fa6"
+      ],
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge",
+      "selected_indices": [
+        10
+      ]
+    },
+    {
+      "pole_pins": [
+        "a1a136fe3c41921c838c590f726312d4e6fd192d75e8646d417ed34461b295dd"
+      ],
+      "prompt": "Sensor gamma uses channel red in chamber north report second badge",
+      "selected_indices": [
+        3
+      ]
+    }
+  ],
+  "status": "complete",
+  "train": [
+    {
+      "answer": "copper",
+      "code": 0,
+      "context": 1,
+      "key": "train-0-0-0",
+      "prompt": "Module indigo carries marker triangle in chamber south report first badge",
+      "role": 0,
+      "source_case": "6-0"
+    },
+    {
+      "answer": "copper",
+      "code": 0,
+      "context": 2,
+      "key": "train-0-0-1",
+      "prompt": "Module indigo carries marker circle in chamber east report first badge",
+      "role": 0,
+      "source_case": "12-0"
+    },
+    {
+      "answer": "velvet",
+      "code": 1,
+      "context": 2,
+      "key": "train-0-1-0",
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge",
+      "role": 0,
+      "source_case": "14-0"
+    },
+    {
+      "answer": "velvet",
+      "code": 1,
+      "context": 1,
+      "key": "train-0-1-1",
+      "prompt": "Module amber carries marker triangle in chamber south report first badge",
+      "role": 0,
+      "source_case": "8-0"
+    },
+    {
+      "answer": "marble",
+      "code": 2,
+      "context": 1,
+      "key": "train-0-2-0",
+      "prompt": "Module indigo carries marker square in chamber south report first badge",
+      "role": 0,
+      "source_case": "11-0"
+    },
+    {
+      "answer": "marble",
+      "code": 2,
+      "context": 0,
+      "key": "train-0-2-1",
+      "prompt": "Module ivory carries marker square in chamber north report first badge",
+      "role": 0,
+      "source_case": "5-0"
+    },
+    {
+      "answer": "gold",
+      "code": 0,
+      "context": 2,
+      "key": "train-1-0-0",
+      "prompt": "Sensor delta uses channel green in chamber east report second badge",
+      "role": 1,
+      "source_case": "12-0"
+    },
+    {
+      "answer": "gold",
+      "code": 0,
+      "context": 1,
+      "key": "train-1-0-1",
+      "prompt": "Sensor sigma uses channel red in chamber south report second badge",
+      "role": 1,
+      "source_case": "10-0"
+    },
+    {
+      "answer": "silver",
+      "code": 1,
+      "context": 0,
+      "key": "train-1-1-0",
+      "prompt": "Sensor gamma uses channel green in chamber north report second badge",
+      "role": 1,
+      "source_case": "2-0"
+    },
+    {
+      "answer": "silver",
+      "code": 1,
+      "context": 1,
+      "key": "train-1-1-1",
+      "prompt": "Sensor gamma uses channel red in chamber south report second badge",
+      "role": 1,
+      "source_case": "7-0"
+    },
+    {
+      "answer": "stone",
+      "code": 2,
+      "context": 2,
+      "key": "train-1-2-0",
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge",
+      "role": 1,
+      "source_case": "17-0"
+    },
+    {
+      "answer": "stone",
+      "code": 2,
+      "context": 0,
+      "key": "train-1-2-1",
+      "prompt": "Sensor gamma uses channel red in chamber north report second badge",
+      "role": 1,
+      "source_case": "5-0"
+    }
+  ],
+  "train_ticks": 720,
+  "training": [
+    {
+      "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.245729,
+      "spiking_readout_applied_delta_norm_sum": 12.13381,
+      "spiking_temporal_encoder_applied_delta_norm_sum": 0.121778
+    },
+    {
+      "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.422917,
+      "spiking_readout_applied_delta_norm_sum": 11.610872,
+      "spiking_temporal_encoder_applied_delta_norm_sum": 0.261068
+    },
+    {
+      "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.248367,
+      "spiking_readout_applied_delta_norm_sum": 7.806486,
+      "spiking_temporal_encoder_applied_delta_norm_sum": 0.108459
+    }
+  ],
+  "wall_seconds": 149.05050071999995
+}
