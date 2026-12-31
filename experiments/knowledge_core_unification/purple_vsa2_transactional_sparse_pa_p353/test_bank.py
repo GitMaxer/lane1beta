@@ -49,4 +49,17 @@ class TestBank(unittest.TestCase):
         c=self.issue();p=self.b.prepare(c,expected=self.base.sha);self.b.abort(c)
         with self.assertRaises(ValueError):self.b.commit(p,expected=self.base.sha)
         self.assertEqual(self.b.snapshot(),self.base)
+    def test_preview_not_visible_and_recovery(self):
+        c=self.issue();p=self.b.prepare(c,expected=self.base.sha);want=self.b.preview(p)
+        self.assertEqual(self.b.snapshot(),self.base)
+        old=self.b.commit(p,expected=self.base.sha);self.assertEqual(want,old)
+        fresh=Bank(self.b.owner);self.assertEqual(fresh.restore(old,expected=fresh.snapshot().sha),old)
+    def test_corrupt_recovery_refused(self):
+        c=self.issue();p=self.b.prepare(c,expected=self.base.sha);old=self.b.commit(p,expected=self.base.sha)
+        fresh=Bank(self.b.owner)
+        with self.assertRaises(ValueError):fresh.restore(replace(old,norm2=999.),expected=fresh.snapshot().sha)
+        self.assertEqual(fresh.snapshot().generation,0)
+    def test_foreign_recovery_refused(self):
+        fresh=Bank(digest("other"))
+        with self.assertRaises(ValueError):fresh.restore(self.base,expected=fresh.snapshot().sha)
 if __name__=="__main__":unittest.main()

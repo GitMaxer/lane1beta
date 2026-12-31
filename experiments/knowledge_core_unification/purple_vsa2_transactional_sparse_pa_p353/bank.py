@@ -107,6 +107,34 @@ class Bank:
             p=Proposal(self.owner,s.generation,credit.source,tau,s.sha,next_sha,clipped,credit.serial)
             self._prepared=(p,candidate,norm2)
             return p
+    def preview(self,proposal):
+        """Read-only proposed sparse contents; not published or scoreable."""
+        with self._lock:
+            if self._prepared is None or self._prepared[0] is not proposal:
+                raise ValueError("unissued preview")
+            p,cols,norm2=self._prepared
+            return Snapshot(self.owner,p.generation+1,tuple(sorted(cols.items())),norm2,p.after)
+    def restore(self,snapshot,*,expected):
+        """Recover only a separately authenticated local checkpoint in an empty bank."""
+        with self._lock:
+            current=self.snapshot()
+            if type(snapshot)is not Snapshot or snapshot.owner!=self.owner or current.sha!=expected or current.generation!=0 or current.cols or self._issued is not None:
+                raise ValueError("invalid restore ownership or nonempty bank")
+            if type(snapshot.generation)is not int or snapshot.generation<0 or type(snapshot.cols)is not tuple:
+                raise ValueError("invalid restore generation")
+            last=-1
+            for i,raw in snapshot.cols:
+                if type(i)is not int or not last<i<VOCAB or type(raw)is not bytes or len(raw)!=self.width*4:
+                    raise ValueError("invalid restored column")
+                x=np.frombuffer(raw,dtype="<f4")
+                if not np.isfinite(x).all() or not np.any(x):raise ValueError("invalid restored values")
+                last=i
+            sha=digest([self.owner,snapshot.generation,[(i,b.hex())for i,b in snapshot.cols]])
+            norm2=math.fsum(col_norm(b)for _,b in snapshot.cols)
+            if snapshot.sha!=sha or not math.isfinite(snapshot.norm2) or not math.isclose(snapshot.norm2,norm2,abs_tol=1e-8,rel_tol=1e-9) or norm2>self.cap*self.cap*(1.+1e-6):
+                raise ValueError("restored content/norm mismatch")
+            self._cols=dict(snapshot.cols);self._generation=snapshot.generation;self._norm2=snapshot.norm2
+            return self.snapshot()
     def commit(self,proposal,*,expected):
         with self._lock:
             if self._prepared is None or self._prepared[0] is not proposal or expected!=self.snapshot().sha:
