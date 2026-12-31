@@ -1,0 +1,26 @@
+import unittest
+import numpy as np
+from experiments.knowledge_core_unification.hkb.superposition import Memory as HKB
+from ..y286.bridge import qualified
+from ..y295.native import pack
+from ..y350.relation import world,key,CONTEXT
+from ..y370.store import Store
+from ..y371.gateway import FactorComposition
+from ..y379.route import StrictRoute
+from .gateway import Gateway
+class Tests(unittest.TestCase):
+    def test_receipt_must_match_named_route(self):
+        body,_,_,names,_,_=world(24715);mem=HKB.acquire(body,('sense',),width=256,seed=24715)
+        source={};context={c:[] for c in CONTEXT};names=names[:2]
+        for j,s in enumerate(names):
+            for i,c in enumerate(CONTEXT):
+                forms=[[1,20,30+j,90,100+i,3],[2,20,30+j,90,100+i,4]]
+                context[c]+=forms
+                if c=='A':source[s]=forms
+        r=StrictRoute(mem,source,context);base=Store(mem,'owner');chart=FactorComposition(mem,base);g=Gateway(r,chart,24715)
+        k=key(names[0],'D');p,ps=qualified(mem,k);raw=np.zeros(128,dtype=np.float32);raw[0]=1;src=np.full(128,-1,dtype=np.int32);src[0]=0;basal=np.arange(256,dtype=np.float32).reshape(2,128)
+        row=dict(ids=[2,20,30,90,103,3],proof=p,pins=ps,first=0,rows=[dict(tick=1,raw=pack(raw),sources=pack(src,'<i4'),current_events=1,lanes={'basal':pack(basal)})])
+        got=g._prepare(row);self.assertEqual(got[:2],(names[0],'D'));self.assertAlmostEqual(float(np.linalg.norm(got[2])),1.)
+        with self.assertRaises(ValueError):g._prepare(dict(row,ids=[2,20,31,90,103,3]))
+        with self.assertRaises(ValueError):g._prepare(dict(row,first=None))
+if __name__=='__main__':unittest.main()
