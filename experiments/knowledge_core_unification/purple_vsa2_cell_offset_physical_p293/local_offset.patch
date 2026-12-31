@@ -1,0 +1,35 @@
+--- a/ziwago/core/neuron.py
++++ b/ziwago/core/neuron.py
+@@ -299,6 +299,7 @@
+              calcium_clearance_scale: float = 1.0,
+              capture_refractory_dwell: bool = False,
+              integration_factors: Optional[dict] = None,
++             experimental_local_vth_offset: Optional[torch.Tensor] = None,
+              ) -> NeuronOut:
+         """Один шаг интеграции (dt=1 мс), все три компартмента через exact-step."""
+         c = self.cfg
+@@ -365,6 +366,15 @@
+         if not math.isfinite(float(c.refractory)) or float(c.refractory) < 0.0:
+             raise ValueError("refractory interval must be finite and nonnegative")
+         expected_state_shape = tuple(g_ampa.shape)
++        # Research-only independently calibrated local excitability offset.
++        # Admit the complete finite bounded payload before any physical write.
++        if experimental_local_vth_offset is not None:
++            o = experimental_local_vth_offset
++            if (not isinstance(o, torch.Tensor) or tuple(o.shape) != expected_state_shape
++                    or o.layout != torch.strided or not o.is_floating_point()
++                    or o.device != g_ampa.device or o.dtype != g_ampa.dtype
++                    or not bool(torch.isfinite(o).all()) or bool((o.abs() > 0.25).any())):
++                raise ValueError("invalid bounded local threshold offset")
+         # Reject malformed inputs before the first dendritic write. Some
+         # callers use broadcast currents, but broadcasting must not introduce
+         # a new neuron or batch axis into the physical state.
+@@ -542,6 +552,8 @@
+         theta_eff = self.theta - vth_shift - 1.5 * ach - apical_plateau \
+             + c.ado_theta_gain * self.ado_i \
+             - c.hist_theta_gain * histamine   # H1: бодрость ↓Θ
++        if experimental_local_vth_offset is not None:
++            theta_eff = theta_eff - experimental_local_vth_offset
+         threshold_eff = theta_eff
+         ip_gain_for_step = self.ip_gain
+         refractory_dwell_raw_supra = None
