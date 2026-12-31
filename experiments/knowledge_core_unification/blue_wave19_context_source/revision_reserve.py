@@ -42,7 +42,10 @@ def compile(source,visible,guards,seed,*,bound=4.):
     return issue(RevisionReserve(initial,refs,source.model.source_pin,source.owner.digest(),source.axes,source.locations,source.model.topology,float(bound),(),(),None,g))
 
 def fields(source,L,key):
-    require(key in ALL,'bounded typed tuple');f=dict(zip(NAMES,features(source,key),strict=True));p=np.asarray(source.posterior(key));f['source_context_delta']=(p-np.asarray(dict(L.references)[key[:2]]))@SIMPLEX;return f
+    require(key in ALL,'bounded typed tuple');x,y,c=key;q,d,k=SIMPLEX[x],SIMPLEX[y],SIMPLEX[c]
+    p=np.asarray(source.posterior(key));require(p.shape==(3,)and np.isfinite(p).all()and np.all(p>=0)and abs(float(p.sum())-1)<1e-8,'finite current posterior')
+    rel=p@SIMPLEX;delta=(p-np.asarray(dict(L.references)[key[:2]]))@SIMPLEX
+    return dict(zip(NAMES,(q,d,k,rel,np.kron(q,d),np.kron(k,rel),delta),strict=True))
 
 def _base(L):return L.initial.base.frame
 

@@ -54,8 +54,12 @@ def compile(source,guard,seed):
     return issue(ReferenceLease(cal,refs,source.model.source_pin,source.owner.digest(),source.axes,source.locations,source.model.topology,None,g))
 
 def fields(source,lease,visible):
-    vals=dict(zip(NAMES,features(source,visible),strict=True));p=np.asarray(source.posterior(visible));refs=dict(lease.references);vals['source_context_delta']=(p-np.asarray(refs[visible[:2]]))@SIMPLEX
-    return vals
+    # Do not compute a live cross-context mean only to discard it. The fixed
+    # reference needs one current posterior, rather than five source reads.
+    require(visible in ALL,'observed categorical tuple');x,y,c=visible;q,d,k=SIMPLEX[x],SIMPLEX[y],SIMPLEX[c]
+    p=np.asarray(source.posterior(visible));require(p.shape==(3,)and np.isfinite(p).all()and np.all(p>=0)and abs(float(p.sum())-1)<1e-8,'finite current posterior')
+    rel=p@SIMPLEX;ref=np.asarray(dict(lease.references)[visible[:2]]);delta=(p-ref)@SIMPLEX
+    return dict(zip(NAMES,(q,d,k,rel,np.kron(q,d),np.kron(k,rel),delta),strict=True))
 
 def frame_arrays(initial,vals):
     out=np.zeros(64);k=len(initial.frame.blocks)

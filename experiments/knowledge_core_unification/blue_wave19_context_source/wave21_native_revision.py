@@ -61,11 +61,11 @@ def prepare(seed,assets):
         k=tuple(r['visible']);form=int(r['key'].rsplit('-',1)[1]);r=dict(r,split='train'if form==0 else 'newform',affected=k[2]==0,expected=[codebook[s['truth'][k]]for s in stages]);r['answer']=r['expected'][0];output.append(r)
     return output,stages,dict(seed=seed,owners=[s['source'].owner.digest()for s in stages],source_pins=[s['source'].model.source_pin for s in stages],leases=[s['lease'].digest()for s in stages],protected=18,affected=9,real_source_revisions=[n1,n2],independent_held_revisions=[h1,h2],lexical_compiler_fit=len(lexical),codebook=codebook,theta=a['theta_fixed']and b['theta_fixed'])
 
-def run(seed,assets,out,mode,*,repair=False):
+def run(seed,assets,out,mode,*,repair=False,repair_only=False):
     req(seed in SEEDS and mode in ('full','hard','lens','relation_only'),'predeclared bounded native revision');torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     for f,h in ASSETS.items():req(sha256((assets/'data/gpt2'/f).read_bytes()).hexdigest()==h,'exact BPE')
     rows,stages,prov=prepare(seed,assets);cfg,shape,modules=PROFILES['fullwindow_bank'];core=Flat(assets,workers=1,cpu_threads=1,seed=seed,integration_config=cfg,cortical_shape=shape,speech_representation='coincidence',collect_telemetry=False);started=time.monotonic()
-    result=dict(seed=seed,mode=mode,cases=rows,source=prov,arms={},candidate_only=True,scope='native_frozen_W_current_M_revision_and_restoration',repair_requested=repair)
+    result=dict(seed=seed,mode=mode,cases=rows,source=prov,arms={},candidate_only=True,scope='native_frozen_W_current_M_revision_and_restoration',repair_requested=repair,repair_only=repair_only)
     def save():
         tmp=out.with_suffix('.tmp');tmp.write_text(json.dumps(result,indent=2,allow_nan=False));tmp.replace(out)
     try:
@@ -87,6 +87,7 @@ def run(seed,assets,out,mode,*,repair=False):
                     result.update(status='training',train_ticks=int(core.chemistry.tick)-tick,weights=weights,train_records=records);save();print('wave',wave+1,result['train_ticks'],flush=True)
             frozen=data_sha256(core.export_runtime_state());result['frozen_pin']=frozen;save()
             for i,stage in enumerate(stages):
+                if repair_only and i==2:break # M2 rollback verified in prior exact owner run
                 rec=[];cases=[GenerationCase(r['key'],r['split'],r['prompt'],(r['expected'][i],))for r in rows]
                 with source_scope(core,stage[mode],'bound',None,rec):post=run_native_generation_probe(core,cases,max_tokens=3,max_physical_ticks=15000,max_seconds=600.,release_adaptation=False)
                 req(data_sha256(core.export_runtime_state())==frozen,'identical full learned owner, W and chemistry after generation')
@@ -108,7 +109,7 @@ def run(seed,assets,out,mode,*,repair=False):
     except BaseException as e:result.update(status='failed',error=type(e).__name__+': '+str(e));save();raise
     finally:core.close()
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=('full','hard','lens','relation_only'),default='full');p.add_argument('--preflight',action='store_true');p.add_argument('--repair',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=('full','hard','lens','relation_only'),default='full');p.add_argument('--preflight',action='store_true');p.add_argument('--repair',action='store_true');p.add_argument('--repair-only',action='store_true');a=p.parse_args()
     if a.preflight:
         r,s,p=prepare(a.seed,a.assets);a.out.write_text(json.dumps(dict(rows=r,source=p,native_ticks=0),indent=2))
-    else:run(a.seed,a.assets,a.out,a.mode,repair=a.repair)
+    else:run(a.seed,a.assets,a.out,a.mode,repair=a.repair or a.repair_only,repair_only=a.repair_only)
