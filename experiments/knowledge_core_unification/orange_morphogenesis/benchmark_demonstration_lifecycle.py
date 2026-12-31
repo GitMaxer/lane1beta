@@ -42,7 +42,7 @@ def prepare(assets):
     def lexical(q):
         z=lex(q);return z[0] if z is not None and qualify(gate,z[1],z[2]) else None
     return ids,rep,grammar,lexical,dict(wrapper=wrapper,wrapper_cal_support=counts,token_gate=gate)
-def run(seed,events,users,ids,rep,grammar,lexical):
+def run(seed,events,users,ids,rep,grammar,lexical,*,transcript=False):
     rng=np.random.default_rng(seed);u=list(rng.permutation(users));parts={'state_fit':u[:6],'state_cal':u[6:10],'transition_fit':u[10:16],'transition_cal':u[16:20],'demo':u[20:23],'held':u[23:]}
     rows=[];obs=[]
     for role in ('state_fit','state_cal'):
@@ -89,7 +89,9 @@ def run(seed,events,users,ids,rep,grammar,lexical):
     # demonstration acquisition. Repeat windows are externally supplied
     # observations, chosen by recorded posture role, not inferred labels.
     arms=('passive','one_fixed','two_fixed','adaptive1','adaptive2','repeat_passive','repeat_adaptive1','repeat_adaptive2')
-    result={}
+    result={};transcript_counts=dict(checked=0,admitted=0,correct=0,wrong=0,exact=0,refused=0,changed_request_rejected=0,changed_transcript_rejected=0,stale_rejected=0,affected_refused=0,unrelated_exact=0);transcript_receipts=[]
+    if transcript:
+        from .demonstration_transcript import admit as admit_transcript,resolve as resolve_transcript
     for arm in arms:
         by_kind={}
         for kind,index in [('seen',0),('anchor',5),('synonym',6),('same_state',6),('unsupported',0),('mispaired',6),('mixed',6),('wrong_current_repeat',6)]:
@@ -97,12 +99,12 @@ def run(seed,events,users,ids,rep,grammar,lexical):
             for p in parts['held']:
                 for a,(b,g) in STATES.items():
                     ev=events[p,a];src=ev['source'];cur,x=physical[src];repeat=arm.startswith('repeat_');mode=arm.removeprefix('repeat_')
-                    ask_current=0
+                    ask_current=0;repeat_src=None
                     if repeat and cur is not None:
                         # Two distinct before windows from the same participant.
                         b2=g if kind=='wrong_current_repeat' else b
                         a2=next(a0 for a0,(s,t) in STATES.items() if s==b2 and a0!=a)
-                        ask_current=1;other=physical[events[p,a2]['source']][0]
+                        ask_current=1;repeat_src=events[p,a2]['source'];other=physical[repeat_src][0]
                         if other!=cur:cur=None
                     if kind=='unsupported':cases=[(q,None) for q in HELD_BAD]
                     elif kind=='same_state':cases=[(GOALS[b][index],b)]
@@ -110,7 +112,7 @@ def run(seed,events,users,ids,rep,grammar,lexical):
                     else:cases=[(GOALS[g][index],g)]
                     for q,desired in cases:
                         k['total']+=1;k['current_queries']+=ask_current
-                        tok=lexical(q);goal=tok if cur is not None and grammar[q]=='positive' else None;count=0
+                        tok=lexical(q);goal=tok if cur is not None and grammar[q]=='positive' else None;count=0;trace=[]
                         if cur is not None and grammar[q]=='positive' and tok is None and mode!='passive' and desired is not None:
                             n=2 if mode.endswith('2') or mode=='two_fixed' else 1
                             qualified=[];conflict=False;limit=n if mode.endswith('_fixed') else len(parts['demo'])
@@ -118,7 +120,7 @@ def run(seed,events,users,ids,rep,grammar,lexical):
                                 s=next(s for s in GOALS if s not in (b,g)) if kind=='mixed' and i==1 else desired
                                 aa=[a0 for a0,(s0,t0) in STATES.items() if s0==s]
                                 for a0 in aa[:1 if mode.endswith('_fixed') else 2]:
-                                    count+=1;dd=physical[events[person,a0]['source']][0]
+                                    count+=1;ds=events[person,a0]['source'];trace.append(ds);dd=physical[ds][0]
                                     if dd is None:continue
                                     if qualified and dd!=qualified[0]:conflict=True
                                     qualified.append(dd);break
@@ -126,16 +128,41 @@ def run(seed,events,users,ids,rep,grammar,lexical):
                             if not conflict and len(qualified)>=n:goal=qualified[0]
                         k['demo_queries']+=count
                         chart=charts.get((cur,goal))
+                        if transcript and arm=='repeat_adaptive2' and tok is None and trace:
+                            transcript_counts['checked']+=1;tg=tuple(trace);cg=(src,repeat_src)
+                            tr=admit_transcript(au,ids[q],cg,tg,min_participants=2,**kw)
+                            if chart is None:
+                                assert tr is None;transcript_counts['refused']+=1
+                            else:
+                                assert tr is not None and tr.field==tuple(map(float,chart.predict(x)))
+                                pr=resolve_transcript(au,tr,ids[q],cg,tg,expected_receipt=tr.digest(),min_participants=2,**kw)
+                                assert pr is not None and not pr.execution_permitted and pr.vector==tr.field
+                                transcript_counts['admitted']+=1;transcript_counts['exact']+=1;good=(cur,goal)==(b,g) and kind not in ('same_state','unsupported')
+                                transcript_counts['correct']+=int(good);transcript_counts['wrong']+=int(not good)
+                                assert resolve_transcript(au,tr,ids[q]+(0,),cg,tg,expected_receipt=tr.digest(),min_participants=2,**kw) is None
+                                transcript_counts['changed_request_rejected']+=1
+                                assert resolve_transcript(au,tr,ids[q],cg,tg[:-1],expected_receipt=tr.digest(),min_participants=2,**kw) is None
+                                transcript_counts['changed_transcript_rejected']+=1;transcript_receipts.append((tr,q,cg,tg))
                         if chart is None:k['refused']+=1;continue
                         good=kind not in ('same_state','unsupported') and (cur,goal)==(b,g);k['correct']+=int(good);k['wrong']+=int(not good)
                         if kind not in ('same_state','unsupported'):
                             y=np.asarray(vector(ev['after'],ev['before'],256,'boundary_state'))-x;pred=chart.predict(x);err.append(float(relmse(pred,y)));oracle.append(float(relmse(charts[b,g].predict(x),y)));k['wrong_sign']+=int(pred@y<=0)
             k['relative_mse']=float(np.mean(err)) if err else None;k['oracle_same_coverage']=float(np.mean(oracle)) if oracle else None;by_kind[kind]=k
         result[arm]=by_kind
-    return dict(seed=seed,participants={r:len(p) for r,p in parts.items()},lifecycle=counters,repeated=result)
+    if transcript_receipts:
+        # Prefer retiring a qualification-refused observation if present.
+        target=next((g for _,_,_,t in transcript_receipts for g in t if physical[g][0] is None),transcript_receipts[0][3][0])
+        f=retire(frames,target,expected=kw['expected_frames']);nk=dict(kw,expected_frames=f.digest());new=DemonstrationAuthority(o,reg,rows,f,**nk)
+        for tr,q,cg,tg in transcript_receipts:
+            assert resolve_transcript(new,tr,ids[q],cg,tg,expected_receipt=tr.digest(),min_participants=2,**nk) is None
+            transcript_counts['stale_rejected']+=1;rr=admit_transcript(new,ids[q],cg,tg,min_participants=2,**nk)
+            if target in tg:assert rr is None;transcript_counts['affected_refused']+=1
+            else:assert rr is not None and rr.field==tr.field and rr.proof==tr.proof;transcript_counts['unrelated_exact']+=1
+        transcript_counts['retired_was_unqualified']=physical[target][0] is None
+    return dict(seed=seed,participants={r:len(p) for r,p in parts.items()},lifecycle=counters,repeated=result,transcript=transcript_counts)
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--transcript',action='store_true');a=p.parse_args()
     ids,rep,grammar,lexical,info=prepare(a.assets);events,users=load(a.assets/'hapt'/'hapt.zip');rows=[]
     for seed in (171101,171111,171121,171131,171141,171151):
-        z=run(seed,events,users,ids,rep,grammar,lexical);rows.append(z);print(seed,z['lifecycle'],z['repeated']['repeat_adaptive2']['synonym'],flush=True)
+        z=run(seed,events,users,ids,rep,grammar,lexical,transcript=a.transcript);rows.append(z);print(seed,z['lifecycle'],z['transcript'],flush=True)
     a.out.write_text(json.dumps(dict(scope='actual independent HAPT before-frame observation authority, lexical BPE request bound but not interpreted by authority; repeated context windows simulated; held future audit only',source='https://doi.org/10.24432/C54G7M',hapt_sha=HAPT_SHA,operator=info,panels=rows,complete=True),indent=2,sort_keys=True)+'\n')
