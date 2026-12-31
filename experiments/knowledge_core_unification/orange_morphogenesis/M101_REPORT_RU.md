@@ -33,3 +33,10 @@ Source-current chart определяет A (остальные цели) и B (
 Следующий шаг M102 bounded row-space trust region и M103
 source-context isometry — больше ёмкости для нового при строгом старом.
 Данные: `M101_BRANCH_GUARD_RESULTS.json`; [HAPT](https://doi.org/10.24432/C54G7M).
+
+Математическая связь: [Orthogonal Gradient Descent for Continual Learning,
+Farajtabar et al., AISTATS 2020](https://proceedings.mlr.press/v108/farajtabar20a.html)
+проецирует новые градиенты в подпространство сохранения прежнего
+выхода. Здесь проверяется специфическая native dendritic raw-drive
+форма с точным ограничением на локальный masked afferent, а не
+изобретение общего OGD.

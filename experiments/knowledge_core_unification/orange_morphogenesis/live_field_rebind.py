@@ -26,6 +26,15 @@ def rebind(lease,owner,registry,receipt,raw,cue,*,expected_owner,expected_regist
     f=resolve(owner,registry,receipt,raw,cue,expected_owner=expected_owner,expected_registry=expected_registry,expected_receipt=expected_receipt)
     if f is None or np.linalg.norm(f)<=1e-12 or not math.isfinite(gain) or not 0<gain<=2.:
         lease.close();return False
+    if not replace_field(lease,f,gain):return False
+    lease.receipt=receipt
+    return True
+
+def replace_field(lease,f,gain):
+    """Internal exact physical replacement after verified source admission."""
+    if not lease.active or not (len(lease.columns)==len(lease.original)==len(lease.active_owners)):raise ValueError("invalid active lease cardinality")
+    if f is None or np.linalg.norm(f)<=1e-12 or not math.isfinite(gain) or not 0<gain<=2.:
+        lease.close();return False
     staged=[]
     for c,d,w in zip(lease.columns,lease.original,lease.active_owners):
         if c.dendrite is not w or type(w)is not WidenedDendrite or not torch.equal(w.w_syn[:,:d.d],d.w_syn) or not torch.equal(w.mask[:d.d],d.mask) or any(not torch.equal(getattr(w,k),getattr(d,k)) for k in FIXED_FIELDS):
@@ -44,5 +53,5 @@ def rebind(lease,owner,registry,receipt,raw,cue,*,expected_owner,expected_regist
         staged.append(nxt)
     if len(staged)!=len(lease.columns):raise ValueError('lease cardinality')
     for c,nxt in zip(lease.columns,staged):c.dendrite=nxt
-    lease.active_owners=tuple(staged);lease.receipt=receipt
+    lease.active_owners=tuple(staged)
     return True
