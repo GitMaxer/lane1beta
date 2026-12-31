@@ -1,4 +1,4 @@
-import argparse,functools,json,random
+import argparse,functools,json,random,inspect
 from hashlib import sha256
 from pathlib import Path
 import numpy as np
@@ -28,15 +28,15 @@ def run(core,torch,checkpoint,reference,arm):
  def colstep(self,*args,**kw):
   zone=zone_map.get(id(self))
   if zone is None or active is None or not onset:return step0(self,*args,**kw)
-  assert 'x_ff' in kw and kw.get('learn') is False
-  x=kw['x_ff'];assert x.ndim==2 and x.shape[0]==1;xx=unit(x);scale=x.norm(dim=-1,keepdim=True);y=unit(x+r0.to(x)*scale);co=float((xx.reshape(-1)@y.reshape(-1)).clamp(-1,1));change=arm=='shared' or (arm in ('split0','sham0') and zone==0) or (arm=='split1' and zone==1)
+  bound=inspect.signature(step0).bind(self,*args,**kw);bound.apply_defaults();assert bound.arguments['learn'] is False
+  x=bound.arguments['x_ff'];assert x.ndim==2 and x.shape[0]==1;xx=unit(x);scale=x.norm(dim=-1,keepdim=True);y=unit(x+r0.to(x)*scale);co=float((xx.reshape(-1)@y.reshape(-1)).clamp(-1,1));change=arm=='shared' or (arm in ('split0','sham0') and zone==0) or (arm=='split1' and zone==1)
   if change and arm=='shared':
    half=1-(1-co)/2;orth=y-co*xx;direction=unit(orth);y=unit(half*xx+max(0.,1-half*half)**.5*direction) if float(orth.norm())>1e-8 else xx
   if change and arm=='sham0':
    rng=np.random.default_rng(int.from_bytes(sha256(active[1].encode()+b'P274-sham').digest()[:8],'little'));u=torch.tensor(rng.normal(size=xx.shape),dtype=xx.dtype,device=xx.device);u=unit(u-(u.reshape(-1)@xx.reshape(-1))*xx);y=unit(co*xx+max(0.,1-co*co)**.5*u)
   new=y*scale if change else x
-  kw['x_ff']=new;plans.append(dict(source=sha256(active[1].encode()).hexdigest(),tick=int(core.moe_cortex.global_clock_tick),zone=zone,base=h(vec(x)),sent=h(vec(new)),norm_before=float(x.norm()),norm_after=float(new.norm()),chord2=float((new-x).square().sum()),full_chord2=float((unit(x+r0.to(x)*scale)*scale-x).square().sum())))
-  return step0(self,*args,**kw)
+  bound.arguments['x_ff']=new;plans.append(dict(source=sha256(active[1].encode()).hexdigest(),tick=int(core.moe_cortex.global_clock_tick),zone=zone,base=h(vec(x)),sent=h(vec(new)),norm_before=float(x.norm()),norm_after=float(new.norm()),chord2=float((new-x).square().sum()),full_chord2=float((unit(x+r0.to(x)*scale)*scale-x).square().sum())))
+  return step0(*bound.args,**bound.kwargs)
  @functools.wraps(dist0)
  def dist(self,q,prefix,pos,*args,**kw):
   nonlocal onset,r0
