@@ -20,7 +20,7 @@ class PhaseSourceAfferent(FrozenSourceAfferent):
     def phase_input(self,x):
         if x.shape[-1]!=self.native_d or type(self.phase_cursor)is not int or not 0<=self.phase_cursor<4 or not 0<self.gain<=1.:raise ValueError('invalid phase receiver')
         group=self.phase_groups
-        if group.dtype!=torch.long or group.shape!=self.rich.shape or bool(((group<0)|(group>=4)).any()):raise ValueError('invalid phase partition')
+        if group.dtype!=torch.long or group.shape!=self.rich.shape or bool(((group<0)|(group>=4)).any()) or not bool((torch.bincount(group,minlength=4)==group.numel()//4).all()):raise ValueError('invalid phase partition')
         return self.rich.to(x)*(group.to(x.device)==self.phase_cursor).to(x)*torch.linalg.vector_norm(x,dim=-1,keepdim=True)*(2.*self.gain)
     def step(self,x_in,soma_spikes,apical_potential=None,dt=1.0,*,plateau_receipt=None):
         x=x_in.unsqueeze(0) if x_in.ndim==1 else x_in

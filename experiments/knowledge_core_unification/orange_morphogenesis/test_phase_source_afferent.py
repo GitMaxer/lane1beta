@@ -21,3 +21,8 @@ class PhaseSourceTests(unittest.TestCase):
         d=PhaseSourceAfferent(DendriticTree(128,64,7,seed=12),torch.ones(256),seed=23)
         with self.assertRaises(ValueError):d.step(torch.ones(1,63),torch.zeros(1,128))
         self.assertEqual(d.phase_cursor,0)
+    def test_bad_partition_refused_without_clock_update(self):
+        d=PhaseSourceAfferent(DendriticTree(128,64,7,seed=12),torch.ones(256),seed=23)
+        d.phase_groups.zero_()
+        with self.assertRaises(ValueError):d.step(torch.ones(1,64),torch.zeros(1,128))
+        self.assertEqual(d.phase_cursor,0)
