@@ -68,7 +68,7 @@ def audit(d):
             v=[q for s in groups[part] for q in out[s]];ty,py=zip(*v);result[part]=metrics(np.asarray(ty),np.asarray(py))
             result[part]['per_source']={s:float(np.mean([(np.asarray(y)-p)**2 for y,p in out[s]])) for s in groups[part]}
         return result
-    initial=score(c['initial']);stat={};max_delta=0.;update_checks=0;updates=0;gate_events=0
+    initial=score(c['initial']);stat={};max_delta=0.;update_checks=0;update_bitwise=0;updates=0;gate_events=0
     anatomy={k:unpack(m['anatomy'][k]) for k in ('zone','recurrent')};rate=m['anatomy']['learning_rate']
     for arm in ARMS:
         aw={k:unpack(v) for k,v in m['initial_weights'].items()};stat[arm]={}
@@ -89,7 +89,7 @@ def audit(d):
                     before=aw[name];assert pack(before)['sha256']==u['before'][name];after=unpack(u['after_weights'][name]);assert pack(after)['sha256']==u['after'][name]
                     expr=proposed(before,unpack(u[tr]),anatomy[name],credit,rate,frame['f_mod'],frame['da'],1. if name=='zone' else frame['nmda'])
                     err=float(np.max(abs(expr-after)));max_delta=max(max_delta,err);np.testing.assert_allclose(expr,after,rtol=1e-6,atol=2e-7)
-                    np.testing.assert_array_equal(after-before,unpack(u[declared]));assert np.array_equal(before>0,after>0);aw[name]=after;update_checks+=after.size
+                    np.testing.assert_array_equal(after-before,unpack(u[declared]));assert np.array_equal(before>0,after>0);aw[name]=after;update_checks+=after.size;update_bitwise+=int(np.sum(expr.view("<u4")==after.view("<u4")))
                 actual=float(np.sqrt(sum(float(np.sum(unpack(u[k])**2)) for k in ('zonal_delta','recurrent_delta'))));np.testing.assert_allclose(actual,u['delta'],rtol=1e-5,atol=2e-7)
                 local+=int(u['delta']>0);updates+=int(u['delta']>0)
             for k,v in q['weights'].items():np.testing.assert_array_equal(aw[k],unpack(v))
@@ -101,7 +101,7 @@ def audit(d):
     gates=dict(physical=missing_held==0,old=old<initial['old']['mse'] and all(old<e(a,'old','old') for a in ('shuffled','no_update')),
                new=new<initial['new']['mse'] and all(new<e(a,'new','new') for a in ('shuffled','no_update')),
                retention=ret<=old+1e-8 and all(ret<=e(a,'new','old') for a in ('shuffled','no_update')))
-    return dict(seed=seed,status='complete',ticks=ticks,qualified=all(gates.values()),gates=gates,initial=initial,arms=stat,prediction_coordinates=coords,update_coordinates=update_checks,max_update_delta=max_delta,physical_updates=updates,admitted_credit_events=gate_events,missing_held=missing_held,missing_all_events=event_refused)
+    return dict(seed=seed,status='complete',ticks=ticks,qualified=all(gates.values()),gates=gates,initial=initial,arms=stat,prediction_coordinates=coords,update_coordinates=update_checks,update_bitwise=update_bitwise,max_update_delta=max_delta,physical_updates=updates,admitted_credit_events=gate_events,missing_held=missing_held,missing_all_events=event_refused)
 def main():
     p=argparse.ArgumentParser();p.add_argument('paths',nargs='+',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
     res=[audit(json.loads(f.read_text())) for f in a.paths];print([(v['seed'],v['qualified'],v.get('gates')) for v in res]);a.out.write_text(json.dumps(res,indent=2,sort_keys=True,allow_nan=False)+'\n')
