@@ -48,10 +48,14 @@ def capture(core,seed,torch,checkpoint=None):
     enc=pack(W.numpy());w=world(seed+20000,36);body=w.body
     a=HMemory.acquire(body,('sense',),width=256,seed=seed);b=HMemory.acquire(body,('sense',),width=512,seed=seed)
     names=np.random.default_rng(seed+734).permutation(tuple(sorted(w.states,key=lambda v:int(v.split('-')[-1])))).tolist()
+    mesh=core.moe_cortex.synaptic_mesh
+    recurrent=dict(targets=mesh.recurrent_targets.detach().cpu().numpy().tolist(),weights=pack(mesh.recurrent_connection_weights.detach().float().cpu().numpy()),
+                   initial=pack(mesh.population_state.detach().float().cpu().numpy().reshape(128)),base_retention=float(mesh.base_retention))
+    recurrent_pin=sha256(json.dumps(recurrent,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
     base=core.export_runtime_state();pin=digest()
     rng=(torch.random.get_rng_state(),np.random.get_state(),random.getstate())
     start=(int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick));ticks=0;rows=[];checked=False
-    manifest=dict(seed=seed,owner=pin,encoder=enc['sha256'],clock=list(start),protocol='Y287-4+24-v1')
+    manifest=dict(seed=seed,owner=pin,encoder=enc['sha256'],recurrent=recurrent_pin,clock=list(start),protocol='Y287-4+24-v1')
     if checkpoint is not None and checkpoint.exists():
         saved=json.loads(checkpoint.read_text())
         if saved['manifest']!=manifest:raise RuntimeError('resume owner mismatch')
@@ -118,7 +122,7 @@ def capture(core,seed,torch,checkpoint=None):
         off+=count
     restore()
     return dict(seed=seed,physical_ticks=ticks,owner_pin=pin,clock=start,encoder=enc,native_projection_verified=checked,
-                memory256=a.generation,memory512=b.generation,rollback_exact=True,rows=rows,no_native_training=True)
+                memory256=a.generation,memory512=b.generation,rollback_exact=True,rows=rows,no_native_training=True,recurrent=recurrent,recurrent_pin=recurrent_pin)
 
 
 def main():

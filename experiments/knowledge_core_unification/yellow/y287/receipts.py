@@ -1,6 +1,7 @@
 """Independent audit of long phase-conditioned paired native receipts."""
 from __future__ import annotations
 import argparse,json
+from hashlib import sha256
 from pathlib import Path
 import numpy as np
 from ..y268.audit import decode
@@ -15,6 +16,11 @@ def paired(d):
     c=d['capture'];W=decode(c['encoder']);assert W.shape==(128,256)
     assert c['seed'] in SEEDS and c['physical_ticks']==4256 and c['rollback_exact'] and c['native_projection_verified'] and c['no_native_training']
     rows=c['rows'];assert len(rows)==152
+    rec=c['recurrent'];assert sha256(json.dumps(rec,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()==c['recurrent_pin']
+    targets=np.array(rec['targets']);weights=decode(rec['weights']);initial=decode(rec['initial'])
+    assert targets.shape==weights.shape and targets.shape[0]==128 and np.all((targets>=0)&(targets<128)) and initial.shape==(128,)
+    base=float(rec['base_retention']);assert np.isfinite(base)
+    recurrence_checks=0;recurrence_delta=0.;carrying_ticks=0
     sets=[[{key(r) for r in rows if r['split']==k} for k in SPLITS] for key in (lambda r:r['source'],lambda r:r['cue'])]
     assert list(map(len,sets[0]))==list(COUNTS) and list(map(len,sets[1]))==[2]*4
     pins=[{json.dumps(p,sort_keys=True) for r in rows if r['split']==k for p in r['pins']} for k in SPLITS]
@@ -38,6 +44,18 @@ def paired(d):
             if ch is not None:
                 assert ch['tick']==v['tick'] and np.asarray(ch['zone_state']).shape==(2,3) and np.isfinite(ch['zone_state']).all()
                 assert all(np.isfinite(q) for q in ch['global_state'].values())
+        prev=initial
+        for i,v in enumerate(phys):
+            ch=v['chemistry'];ach=.5 if ch is None else max(0.,min(2.,float(ch['global_state'].get('ach',.5))))
+            retention=np.float32(max(.35,min(.92,base*(.75+.5*ach))))
+            field=np.zeros(128,dtype=np.float32);np.add.at(field,targets.ravel(),(prev[:,None]*weights).ravel())
+            expected=np.clip(retention*(np.float32(.85)*prev+np.float32(.15)*field),0.,2.)
+            if w[i]==0:
+                err=float(np.max(abs(expected-a[i])));recurrence_delta=max(recurrence_delta,err);recurrence_checks+=128
+                np.testing.assert_allclose(expected,a[i],atol=2e-6,rtol=1e-6)
+                assert v['recurrent']==int(np.count_nonzero(a[i]>0.))
+                carrying_ticks+=int(np.any(a[i]>0))
+            prev=a[i]
         ticks+=28;silents+=int((w==0).sum());k=(r['split'],r['source'],g)
         pair=groups.setdefault(k,{});assert r['sign'] not in pair
         pair[r['sign']]=(r,b,w,u,cue)
@@ -62,5 +80,5 @@ def paired(d):
         result.append(dict(split=split,source=source,gain=g,z=odd[tar_m],ref=odd[refm[0]],input=inp,
                            event_ticks=(tar_m+1).tolist(),reference_tick=int(refm[0]+1),
                            odd_norm=np.linalg.norm(odd[tar_m],axis=1).tolist(),even_norm=np.linalg.norm(even[tar_m],axis=1).tolist()))
-    return result,dict(physical_ticks=ticks,zero_event_ticks=silents,projection_max_error=projerr,pairs=len(groups),admitted=len(result),refused=refused)
+    return result,dict(physical_ticks=ticks,zero_event_ticks=silents,projection_max_error=projerr,recurrence_coordinate_checks=recurrence_checks,recurrence_max_error=recurrence_delta,carrying_ticks=carrying_ticks,pairs=len(groups),admitted=len(result),refused=refused)
 
