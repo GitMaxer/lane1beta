@@ -44,15 +44,16 @@ class SenseHypotheses:
 class LexicalSenseAuthority:
     def __init__(self,base,composer,atlas,records,word_encoder):
         if type(base)is not ContextBank or type(composer)is not ContextComposer or composer.bank is not base or type(atlas)is not RelationAtlas or not callable(word_encoder):raise ValueError('trusted lexical context/atlas/encoder')
-        self.base=base;self.composer=composer;self.atlas=atlas;self._encoder=word_encoder;self._lock=RLock();self._records={};self._members={};self._retired=set();self._compiled={};self._decoded={};self._gloss={};self._generation=0
+        self.base=base;self.composer=composer;self.atlas=atlas;self._encoder=word_encoder;self._lock=RLock();self._records={};self._members={};self._retired=set();self._source_versions={};self._compiled={};self._decoded={};self._gloss={};self._generation=0
         for r in records:
             if type(r)is not SenseRecord or r!=SenseRecord.observe(r.synset,r.raw_pin,r.members,r.gloss_words) or r.synset in self._records or r.synset not in atlas.index or any(i>=base.n or f'lex:{i}' not in atlas.index for i in r.members):raise ValueError('source record integrity')
             self._records[r.synset]=r
             for i in r.members:self._members.setdefault(i,set()).add(r.synset)
         self._pin=self._make_pin()
-    def _make_pin(self):
-        lex=sha256(repr((self.atlas.pin,sorted((s,r.digest()) for s,r in self._records.items()),sorted(self._retired))).encode()).hexdigest()
-        return SensePin(self.base.pin(),lex,self._generation)
+    def _pin_for(self,records,retired,generation):
+        lex=sha256(repr((self.atlas.pin,sorted((s,r.digest()) for s,r in records.items()),sorted(retired))).encode()).hexdigest()
+        return SensePin(self.base.pin(),lex,generation)
+    def _make_pin(self):return self._pin_for(self._records,self._retired,self._generation)
     def pin(self):
         with self._lock:return self._pin
     def current(self,p):return p==self._pin and p.context==self.base.pin()
@@ -101,14 +102,52 @@ class LexicalSenseAuthority:
         if type(result)is not SenseHypotheses or result.pin!=expected_pin:return None
         q=self.query(word_cue,context_cues,expected_pin=expected_pin,widths=widths)
         return q if q==result else None
+    def _valid_record(self,r):
+        return type(r)is SenseRecord and r==SenseRecord.observe(r.synset,r.raw_pin,r.members,r.gloss_words) and r.synset in self.atlas.index and not any(i>=self.base.n or f'lex:{i}' not in self.atlas.index for i in r.members)
+    def _publish_record(self,source,old,new,retired,versions):
+        # Caller holds lexical and corpus owner locks. Stage all changed
+        # memberships and next complete source digest before publishing.
+        records=dict(self._records)
+        if new is None:del records[source]
+        else:records[source]=new
+        oldrows=set(() if old is None else old.members);newrows=set(() if new is None else new.members);affected=oldrows|newrows;stage={}
+        for i in affected:
+            x=set(self._members.get(i,()))
+            if i in oldrows:
+                if source not in x:raise ValueError('inconsistent current lexical membership')
+                x.remove(source)
+            if i in newrows:x.add(source)
+            stage[i]=x
+        next_pin=self._pin_for(records,retired,self._generation+1)
+        self._records=records;self._retired=retired;self._source_versions[source]=versions
+        for i,x in stage.items():
+            if x:self._members[i]=x
+            else:self._members.pop(i,None)
+            self._compiled.pop(i,None)
+        for k in tuple(self._decoded):
+            if k[0] in affected:del self._decoded[k]
+        self._gloss.pop(source,None);self._generation+=1;self._pin=next_pin;return next_pin
+    def admit_source(self,record,*,expected_pin):
+        """Add a newly observed lexical record, never inferred sense output."""
+        with self._lock,self.base._lock:
+            if not self.current(expected_pin) or not self._valid_record(record) or record.synset in self._records or record.synset in self._retired:raise ValueError('new current lexical source required')
+            return self._publish_record(record.synset,None,record,self._retired.copy(),{record.raw_pin})
+    def replace_source(self,record,*,expected_pin,expected_source):
+        """Replace an existing observed lexical source snapshot atomically.
+        Raw version replay protection is process-local, not external auth.
+        """
+        with self._lock,self.base._lock:
+            if not self.current(expected_pin) or not self._valid_record(record):raise ValueError('current lexical source required')
+            old=self._records.get(record.synset)
+            if old is None or old.digest()!=expected_source:raise ValueError('current lexical record required')
+            seen=self._source_versions.get(record.synset,set())|{old.raw_pin}
+            if record.raw_pin in seen:raise ValueError('fresh observed lexical version required')
+            return self._publish_record(record.synset,old,record,self._retired.copy(),seen|{record.raw_pin})
     def revoke(self,source,*,expected_pin,expected_source):
-        with self._lock:
+        with self._lock,self.base._lock:
             if not self.current(expected_pin) or source not in self._records or self._records[source].digest()!=expected_source:raise ValueError('current lexical source required')
-            r=self._records[source]
-            for i in r.members:
-                self._members[i].remove(source);self._compiled.pop(i,None)
-                for key in [k for k in self._decoded if k[0]==i]:del self._decoded[key]
-            self._gloss.pop(source,None);del self._records[source];self._retired.add(source);self._generation+=1;self._pin=self._make_pin();return self._pin
+            old=self._records[source]
+            return self._publish_record(source,old,None,self._retired|{source},self._source_versions.get(source,set())|{old.raw_pin})
     def refresh_context(self,*,expected_pin):
         with self._lock:
             if expected_pin!=self._pin or expected_pin.context==self.base.pin():raise ValueError('changed current corpus required')
