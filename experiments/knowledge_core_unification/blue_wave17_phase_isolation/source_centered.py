@@ -62,9 +62,11 @@ def scoped(seed,u,mode,receipt):
         @wraps(dec)
         def decode(self,vector):
             v=dec(self,vector)
-            if mode=='stock' or state.get(self) is not True:return v
+            if state.get(self) is not True:return v
             a=torch.as_tensor(u,dtype=v.dtype,device=v.device)
-            return v-(v@a).unsqueeze(-1)*a
+            z=v if mode=='stock' else v-(v@a).unsqueeze(-1)*a
+            receipt.append(dict(kind='actual_onset_decode',mode=mode,input_norm=float(v.detach().float().norm()),output_norm=float(z.detach().float().norm()),dot_before=float((v@a).detach().float().norm()),dot_after=float((z@a).detach().float().norm())))
+            return z
         SpikingLanguageLoop.predict=predict;SpikingLanguageLoop.decoder_input=decode
         try:yield
         finally:SpikingLanguageLoop.predict=pred;SpikingLanguageLoop.decoder_input=dec
@@ -81,6 +83,7 @@ def audit(path,seed):
         elif r['kind']=='teacher':
             g,phase=expected[i];i+=1;require(r['onset']==phase,'observed phase')
             if phase and r['eventful']:rows.append((g,r['read']))
+        elif r['kind']=='train_end':require(i==len(expected),'complete native teacher scope')
     G=sorted({g for g,_ in rows},key=lambda g:sha256(str(g).encode()).hexdigest());fit=set(G[:len(G)//2]);cal=set(G[len(G)//2:])
     return calibrate([r for _,r in rows],[g for g,_ in rows],fit,cal,typed_mask(seed+291),seed)
 if __name__=='__main__':

@@ -30,7 +30,9 @@ def dose_scope(seed,scale,receipt):
         @wraps(dec)
         def decode(self,vector):
             v=dec(self,vector)
-            return v*scale if state.get(self)is True else v
+            if state.get(self)is not True:return v
+            z=v*scale;receipt.append(dict(kind='actual_onset_decode',mode='scalar_dose',input_norm=float(v.detach().float().norm()),output_norm=float(z.detach().float().norm())))
+            return z
         SpikingLanguageLoop.predict=predict;SpikingLanguageLoop.decoder_input=decode
         try:yield
         finally:SpikingLanguageLoop.predict=pred;SpikingLanguageLoop.decoder_input=dec
@@ -57,7 +59,8 @@ def run(seed,assets,trace,outdir,proof=None):
         if proof is not None:assert x['pristine']==proof['pristine'],'same calibrated initial owner'
         result['pristine']=x['pristine']
         path=sum(float(w['spiking_readout_applied_delta_norm_sum'])for w in a['weights'])
-        result['arms'][mode]=dict(post=a['post']['completed_correct'],eos=a['post']['learned_eos'],train=sum(r['completed_correct']for r in a['post']['rows']if r['family_id']=='train'),newform=sum(r['completed_correct']for r in a['post']['rows']if r['family_id']=='newform'),newpair=sum(r['completed_correct']for r in a['post']['rows']if r['family_id']=='newpair'),actual_ticks=a['train_ticks']+a['pre']['physical_ticks']+a['post']['physical_ticks'],W_path=path,raw_sha256=sha256(raw.read_bytes()).hexdigest())
+        norms=[r for r in receipt if r.get('kind')=='actual_onset_decode']
+        result['arms'][mode]=dict(onset_decode_count=len(norms),onset_input_norm_sum=sum(r['input_norm']for r in norms),onset_output_norm_sum=sum(r['output_norm']for r in norms),post=a['post']['completed_correct'],eos=a['post']['learned_eos'],train=sum(r['completed_correct']for r in a['post']['rows']if r['family_id']=='train'),newform=sum(r['completed_correct']for r in a['post']['rows']if r['family_id']=='newform'),newpair=sum(r['completed_correct']for r in a['post']['rows']if r['family_id']=='newpair'),actual_ticks=a['train_ticks']+a['pre']['physical_ticks']+a['post']['physical_ticks'],W_path=path,raw_sha256=sha256(raw.read_bytes()).hexdigest())
         save()
     result['status']='complete';save()
 if __name__=='__main__':
