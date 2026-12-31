@@ -126,7 +126,7 @@ def _learn(x, energy, alignment, groups):
     return _Rule(_fit(x, energy, alignment), threshold, constant)
 
 
-def _calibration(memory, rows):
+def _tuning_panel(memory, rows):
     """Reconstruct calibration keys and base predictions from verified prefixes."""
     require(
         type(rows) is tuple and 12 <= len(rows) <= 128 and len(rows) % 2 == 0,
@@ -166,11 +166,16 @@ def _calibration(memory, rows):
             session.advance(MetabolicState(1.0, 0.0), expected_pin=session.pin)
         )
     keys, baseline = _pilot(reader, outputs)
-    x, step = _features(memory._state, keys, baseline)
     residual = np.stack([e[2] for e in examples]) - _delta(baseline)
+    evidence = _pin([s.receipt() for s, _, _ in examples])
+    return keys, baseline, residual, groups, evidence
+
+
+def _calibration(memory, rows):
+    keys, baseline, residual, groups, evidence = _tuning_panel(memory, rows)
+    x, step = _features(memory._state, keys, baseline)
     energy = np.sum(step * step, axis=(1, 2))
     alignment = np.sum(step * residual, axis=(1, 2))
-    evidence = _pin([s.receipt() for s, _, _ in examples])
     return x, energy, alignment, groups, evidence
 
 
