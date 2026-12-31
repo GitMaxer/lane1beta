@@ -33,3 +33,7 @@
 ## Воспроизведение
 
 `audit_wave22_experience_growth.py`, `audit_wave22_factor_local.py`, `wave22_bridge_balanced.py`, `wave22_resonator_hard_budget.py`, `wave22_guard_discriminative.py`. Source/freeze receipts и все отрицательные случаи рядом; unit tests 17/17. Только Blue. Native runtime не изменён.
+
+## Probabilistic locality — отрицательная сверка
+
+15 реальных panels на пяти seeds; предыдущая гипотеза о потере unaffected context из-за повторного guard оказалась неточной. Для seed11417 недоступная область уже была unqualified в M0; её нельзя считать утраченным ранее освоенным carrier. `wave22_probabilistic_locality.py` допускает наследование только при полном совпадении FIT/CAL/GUARD raw records и всех 9 posterior; unchanged current contexts наследованы 27 раз. Exact 240/240 ранее доступных непричастных carriers и 135/135 changed guard decisions unchanged; 30 неподдержанных в M0 не объявляются восстановленными. Фактического прироста против fresh lease в этих 15 panels нет. Не активировать наследование как лечение отсутствовавшего дефекта. 
