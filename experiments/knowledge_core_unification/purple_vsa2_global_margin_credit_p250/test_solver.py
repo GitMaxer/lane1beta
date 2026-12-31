@@ -1,8 +1,9 @@
 import numpy as np,torch
-from scipy.optimize import minimize,LinearConstraint
+import pytest
 from experiments.knowledge_core_unification.purple_vsa2_global_margin_credit_p250.solver import Solver
 
 def test_full_margin_and_dense_oracle():
+    opt=pytest.importorskip("scipy.optimize");minimize,LinearConstraint=opt.minimize,opt.LinearConstraint
     rng=np.random.default_rng(42)
     for _ in range(12):
         X=torch.tensor(rng.normal(size=(3,4)),dtype=torch.double);W=torch.tensor(rng.normal(size=(4,6)),dtype=torch.double);x=torch.tensor(rng.normal(size=4),dtype=torch.double);e=torch.tensor(rng.normal(size=6),dtype=torch.double)
