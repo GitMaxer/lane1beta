@@ -13,6 +13,7 @@ from .knowledge_bundle import BundleOwners,seal_bundle,restore_bundle
 from .corpus_context_bank import Packet,PackedPacket
 from .typed_semantic_microzone import RelationSource
 from .lexical_sense_authority import SenseRecord
+from .fast_knowledge_fork import fork_knowledge
 @dataclass(frozen=True)
 class ObservedMutation:
     action:str
@@ -33,8 +34,9 @@ def generation(owners,encoder_pin):
         if not owners.lexical.current(l) or p!=owners.typed._last:raise ValueError('out-of-band source publication')
         return sha256(repr((c,p,l,owners.composer.coordinate_pin,owners.lexical.atlas.pin,encoder_pin)).encode()).hexdigest()
 class KnowledgeGenerationStore:
-    def __init__(self,owners,keys,projection,context_weights,word_encoder,*,encoder_pin):
-        self._lock=RLock();self._owners=owners;self._keys=keys;self._projection=projection;self._weights=context_weights;self._encoder=word_encoder;self._encoder_pin=encoder_pin;self._pin=generation(owners,encoder_pin);self._pending=None
+    def __init__(self,owners,keys,projection,context_weights,word_encoder,*,encoder_pin,fast_fork=False):
+        if type(fast_fork)is not bool:raise ValueError('explicit fork policy')
+        self._fast_fork=fast_fork;self._lock=RLock();self._owners=owners;self._keys=keys;self._projection=projection;self._weights=context_weights;self._encoder=word_encoder;self._encoder_pin=encoder_pin;self._pin=generation(owners,encoder_pin);self._pending=None
     def pin(self):
         with self._lock:return self._pin
     def _current(self,p):
@@ -51,8 +53,10 @@ class KnowledgeGenerationStore:
         # operations run outside publication lock; current readers keep M.
         with self._lock:
             if not self._current(expected_pin) or self._pending is not None:raise ValueError('current unstaged knowledge generation required')
-            o=self._owners;blob,r=seal_bundle(o.corpus,o.typed,o.lexical,expected_corpus=o.corpus.pin(),expected_typed=o.typed.owner.pin(),expected_lexical=o.lexical.pin(),encoder_pin=self._encoder_pin);atlas=o.lexical.atlas
-        q=restore_bundle(blob,self._keys,self._projection,self._weights,atlas,self._encoder,expected=r,encoder_pin=self._encoder_pin)
+            o=self._owners;atlas=o.lexical.atlas
+            if self._fast_fork:q=fork_knowledge(o)
+            else:blob,r=seal_bundle(o.corpus,o.typed,o.lexical,expected_corpus=o.corpus.pin(),expected_typed=o.typed.owner.pin(),expected_lexical=o.lexical.pin(),encoder_pin=self._encoder_pin)
+        if not self._fast_fork:q=restore_bundle(blob,self._keys,self._projection,self._weights,atlas,self._encoder,expected=r,encoder_pin=self._encoder_pin)
         def sync():
             l=q.lexical.pin()
             if l.context!=q.corpus.pin():q.lexical.refresh_context(expected_pin=l)
