@@ -24,17 +24,17 @@ from .mesh_memory import MeshMemory, Witness
 CONTROLS = ("frozen", "mean", "nearest", "last_segment")
 
 
-def _panels(data, meta):
+def _panels(data, meta, *, tune=0, transfer=8):
     """The sole shared topics are support and its separate paraphrase panel."""
     split, sources, groups = {}, {}, {}
     seen_prefixes, seen_prompts = set(), set()
-    for part, count in (
-        ("fit", 16),
-        ("cal", 8),
-        ("support", 8),
-        ("revisit", 8),
-        ("transfer", 8),
-    ):
+    counts = {"fit": 16, "cal": 8, "support": 8, "revisit": 8, "transfer": transfer}
+    if tune:
+        counts["tune"] = tune
+    require(
+        len(data) == len(meta["witnesses"]) == 2 * sum(counts.values()), "panel count"
+    )
+    for part, count in counts.items():
         indices = [i for i, w in enumerate(meta["witnesses"]) if w["partition"] == part]
         require(len(indices) == count * 2, "wrong panel size")
         names = [meta["witnesses"][i] for i in indices[::2]]
@@ -51,7 +51,9 @@ def _panels(data, meta):
             seen_prompts.add(src)
         split[part] = panel
     independent = set()
-    for part in ("fit", "cal", "support", "transfer"):
+    for part in counts:
+        if part == "revisit":
+            continue
         topics = groups[part]
         require(
             topics[::2] == topics[1::2] and len(set(topics)) * 2 == len(topics),

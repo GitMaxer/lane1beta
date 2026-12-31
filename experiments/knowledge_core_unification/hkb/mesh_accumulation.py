@@ -253,7 +253,7 @@ class AccumulatingMemory:
         memory._state, memory._generation = state, expected
         return memory
 
-    def _measure(self, a, b):
+    def _measure(self, a, b, *, partition="support"):
         reader = self._reader
         for w, mode in zip((a, b), MODES, strict=True):
             require(
@@ -261,13 +261,13 @@ class AccumulatingMemory:
                 and w.owner == reader._owner
                 and type(w.cut) is int
                 and w.cut == reader._cut
-                and w.partition == "support"
+                and w.partition == partition
                 and w.context == mode
                 and type(w.shape) is tuple
                 and w.shape == (7, 256)
                 and type(w.values) is bytes
                 and len(w.values) == 7 * 256 * 8,
-                "physical support only",
+                f"physical {partition} only",
             )
             matrix(w.array(), 2)
         prefix = a.array()[:2]
