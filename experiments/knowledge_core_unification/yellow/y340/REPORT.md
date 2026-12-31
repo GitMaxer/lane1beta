@@ -9,3 +9,5 @@ First fresh owner23401: 2,704 actual native physical ticks; no missing true curr
 | no T | .28311 | .5391 |
 | A teacher upper bound +T | 0 |1.0 |
 Source-only physical composition improves error, but true positive presence recall only .4844, absence specificity1; strict gate fails. No native default activation; remaining two owners pending. The teacher upper bound is exact lookup, not actual M accuracy. [Audit](audit23401.json), [exact archived receipt](seed23401.manifest.json).
+
+Second fixed actual owner23403 same 2,704 real ticks, all actual current events, all8 T teacher pairs and exact transform in all arms. Factor held B .12786 vs full .11496/sham .23004; presence .72656, strict0/2. Continued failure is not only raw read confidence; contextual background geometry changes. [Audit](audit23403.json), [exact archived receipt](seed23403.manifest.json).

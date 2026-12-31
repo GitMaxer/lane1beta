@@ -12,3 +12,5 @@ On actual Y340 owner23401 recorded current-event features, bounded learned-span 
 | sham same gain/projection | .18293 | .5781 |
 
 All fixed discovery gates pass, MSE −86.3% relative raw, presence recall .9531, specificity1. Both remaining untouched Y340 owners still required. Zero new native ticks; this is actual archive diagnostic, not yet live native contextual read. [Audit](audit23401.json).
+
+First unopened owner23403: raw .12786→gain/projected .05028 (−60.7%), presence .72656→.84375, but gate requires .90 and fails. Thus shape projection robustly reduces error without fully recovering presence. Last fixed owner pending. [Audit](audit23403.json).
