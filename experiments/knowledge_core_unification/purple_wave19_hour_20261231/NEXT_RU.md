@@ -1,0 +1,7 @@
+# Next admission sequence
+1. Port the staged sparse owner local interface to latest HMT runtime as isolated candidate; reproduce default native bytes and actual seeded PA before interpreting new geometry.
+2. Maintain explicit source authority and separate monitored A vs sealed B; independent old-qualified owner denominator, negative semantics (not just adapter off) and actual physiology/prefix traces. A complete repair outcome (12143) is not spontaneous acquisition or baseline qualification.
+3. Guard physical source activation on actual owner-state source/evidence, not anticipated label; use the exact stock probe memo only on frozen authorized evaluation states. Investigate smaller physical perturbation and phase-specific stability, not forced EOS.
+4. For HMT use actual BPE SDR addresses, old weights remain in their existing dense geometry; compare legacy/HMT recalibrated receiver vs random/shuffled block controls, never silently replace learned old W/Θ.
+5. Analog certificate is a complementary physical evidence channel, can support scarce receiver access, but live P358 failed as spike-marker substitute. Explore true two-phase temporal presence or physical event stability only after independent tests.
+6. Extend local PA in staged sparse bank, with actual read-only receipt provenance and pre/post physiological margin assessment. P364 frozen pair reserve dormant across 196 real PA receipt rows; protect actual physiology, not merely W or fixed local dot products.
