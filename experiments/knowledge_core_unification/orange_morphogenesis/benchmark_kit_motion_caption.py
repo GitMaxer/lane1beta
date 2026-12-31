@@ -14,8 +14,12 @@ from .local_dendritic_intervention import unit
 from .numeric_leaf_support import threshold,qualify
 
 def sha(x):return sha256(x).hexdigest()
-def rows(assets):
+def rows(assets,limit=None):
     base=assets/'kit-motion';m=json.loads((base/'subset_manifest.json').read_text());root=base/'subset'
+    if limit is not None:
+        chosen=m['selected'][:limit]
+        if len(chosen)!=limit or any(i not in m['motions'] for i in chosen):raise ValueError('incomplete source prefix')
+        m=dict(m,selected=chosen,motions={i:m['motions'][i] for i in chosen},fail=[],complete=True)
     out=[];skips={}
     def skip(reason):skips[reason]=skips.get(reason,0)+1
     for mid in sorted(m['motions']):
