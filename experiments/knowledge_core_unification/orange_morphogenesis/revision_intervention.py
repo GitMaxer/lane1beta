@@ -4,7 +4,7 @@ unlabeled pre/post pairs; alias bindings have disjoint evidence. Revoking a
 geometry source conservatively retires its dependent axis and all aliases,
 without touching unrelated axes or numeric predictions. Owner pin is external.
 """
-from dataclasses import dataclass,replace
+from dataclasses import dataclass,replace,field
 import numpy as np
 from .intervention_geometry import _pin,_point,_key,_unit,_match,Observation,Prediction
 
@@ -42,13 +42,18 @@ class Owner:
     inventory:tuple=()
     retired:tuple=()
     epoch:int=0
+    _seal:str|None=field(default=None,init=False,repr=False,compare=False)
+    def __post_init__(self):
+        if type(self.width) is not int or self.width not in (256,512):raise ValueError('owner width')
+        if self.epoch==0 and not (self.axes or self.aliases or self.inventory or self.retired):object.__setattr__(self,'_seal',self.digest())
+    def current(self):return self._seal==self.digest()
     def digest(self):
         return _pin(('intervention-owner.v1',self.width,self.epoch,
                      tuple((a.direction,a.evidence) for a in self.axes),
                      tuple((a.key,a.axis,a.sign,a.magnitude,a.evidence) for a in self.aliases),
                      self.inventory,self.retired))
     def _verify(self,expected):
-        if expected!=self.digest():raise ValueError('stale or foreign owner')
+        if not self.current() or expected!=self.digest():raise ValueError('stale or foreign owner')
     def _append(self,rows,kind):
         if len(rows)>4096 or any(type(r) is not kind or len(r.before)!=self.width for r in rows):raise ValueError('bounded same-width evidence')
         groups={g for g,p in self.inventory};new=[(r.group,r.digest()) for r in rows]
@@ -89,7 +94,7 @@ class Owner:
             if any(abs(a@np.asarray(old.direction))>.75 for old in axes[len(self.axes):]):continue
             pins=tuple(sorted([fr[i].digest() for i in c]+cal_pins))
             axes.append(Axis(tuple(map(float,a)),pins))
-        return replace(self,axes=tuple(axes),inventory=inventory,epoch=self.epoch+1)
+        return _issue(replace(self,axes=tuple(axes),inventory=inventory,epoch=self.epoch+1))
     def bind(self,key,fit,cal,*,expected_digest,correction=False):
         self._verify(expected_digest);_key(key);fr,cr=tuple(fit),tuple(cal)
         if type(correction) is not bool or len(fr)<3 or len(cr)<3:raise ValueError('independent alias fit/cal')
@@ -108,13 +113,13 @@ class Owner:
             bias2=float(((mean-s*mag*directions[i])**2).sum())-noise_mean
             if max(bias2,0.)<=(.12*mag)**2 and all(abs(n-mag)<=.15*mag for u,n in actions[len(fr):]):
                 aliases.append(Alias(key,axes[i].identity,s,mag,tuple(sorted(r.digest() for r in fr+cr))))
-        return replace(self,aliases=tuple(sorted(aliases,key=lambda a:a.key)),inventory=inventory,epoch=self.epoch+1)
+        return _issue(replace(self,aliases=tuple(sorted(aliases,key=lambda a:a.key)),inventory=inventory,epoch=self.epoch+1))
     def revoke(self,group,*,expected_digest):
         self._verify(expected_digest);p=dict(self.inventory).get(group)
         if p is None or p in self.retired:raise ValueError('unknown/dead evidence group')
-        return replace(self,retired=tuple(sorted(self.retired+(p,))),epoch=self.epoch+1)
+        return _issue(replace(self,retired=tuple(sorted(self.retired+(p,))),epoch=self.epoch+1))
     def predict(self,keys,*,expected_digest):
-        if self.digest()!=expected_digest:return Prediction('foreign_generation',None)
+        if not self.current() or self.digest()!=expected_digest:return Prediction('foreign_generation',None)
         if type(keys) is not tuple or not 1<=len(keys)<=8:raise ValueError('composition budget')
         for k in keys:_key(k)
         aliases={a.key:a for a in self.active_aliases()};axes={a.identity:a for a in self.active_axes()}
@@ -123,3 +128,8 @@ class Owner:
         for k in keys:
             a=aliases[k];axis=axes[a.axis];value+=np.asarray(axis.direction)*a.sign*a.magnitude;pins.update(axis.evidence+a.evidence)
         return Prediction('candidate',tuple(map(float,value)),tuple(sorted(pins)))
+
+
+def _issue(owner):
+    """Derived owner issued only by validated transition, not public replace."""
+    object.__setattr__(owner,"_seal",owner.digest());return owner

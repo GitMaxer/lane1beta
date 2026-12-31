@@ -69,10 +69,11 @@ class Chart:
     """Immutable public value tuples; always compare trusted generation on read."""
     def __init__(self,width,axes,rows,source_pins):
         self.width=width;self.axes=tuple(tuple(map(float,a)) for a in axes)
-        self.rows=tuple(rows);self.source_pins=tuple(source_pins)
+        self.rows=tuple(rows);self.source_pins=tuple(source_pins);self._seal=None
+    def current(self):return self._seal==self.digest()
     def digest(self):return _pin(('intervention-geometry.v1',self.width,self.axes,self.rows,self.source_pins))
     def predict(self,keys,*,expected_digest):
-        if self.digest()!=expected_digest:return Prediction('foreign_generation',None)
+        if not self.current() or self.digest()!=expected_digest:return Prediction('foreign_generation',None)
         if type(keys) is not tuple or not 1<=len(keys)<=8:raise ValueError('bounded composition')
         for k in keys:_key(k)
         table={k:(i,s,m,pins) for k,i,s,m,pins in self.rows}
@@ -142,4 +143,5 @@ def fit(fit_rows,cal_rows,*,threshold=.93,margin=.10,min_fit=3,min_cal=2,cluster
             if max(bias2,0.)>(cal_bias_limit*mag)**2:continue
         rows.append((k,i,s,mag,tuple(sorted(p for _,_,p in data+checks))))
     # Keep axes even when no lexical alias qualified, for explicit diagnosis.
-    return Chart(width,axes,rows,tuple(sorted(r.digest() for r in allrows)))
+    chart=Chart(width,axes,rows,tuple(sorted(r.digest() for r in allrows)))
+    chart._seal=chart.digest();return chart
