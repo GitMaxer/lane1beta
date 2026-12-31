@@ -1,0 +1,17 @@
+# P43 — train/read timing compatibility on actual native owners
+Fixed A144 exposure, same common source, exact original teacher
+schedule, four physical ticks per language token and 240 per wave
+(24 actual lessons, 48 positions). P42 trained at 20 ms, read4
+only; test training cap4 on 2963/2971, stock and dose. Add a
+predeclared prospective seed3011 stock arm for train20 explicit
+and train4 (same relation source corpus, independent initialized
+owner, not unseen-domain generalization). Same held inputs, no
+held teaching, no extra dwell. Read20 and read4 at A3/A6 from
+the same fully restored owner, and matched negative probes at A6.
+Preserve existing teacher scope and fact capture, no post-Mesh
+logit changes. Only modify basal attack ceiling in actual language
+training/read windows; query preparation, fall time, amplitude,
+threshold and routing unchanged by experiment policy. Compare
+exact answers, event availability, learned EOS, paired context,
+real scored SLL and already acquired A3 answer preservation at
+A6 (same curriculum, not new-domain B retention). No default.

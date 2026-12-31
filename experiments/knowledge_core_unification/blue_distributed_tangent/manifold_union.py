@@ -11,7 +11,7 @@ from itertools import combinations
 import numpy as np
 from ..hkb.contract import encode,require
 from .memory import free
-from .manifold import Chart,evidence_panels,EPS
+from .manifold import Chart,evidence_panels,EPS,_issue_chart
 
 @dataclass(frozen=True)
 class UnionFit:
@@ -93,6 +93,6 @@ def fit_union(calibration,location,predicate,*,seed=9901,max_charts=2,trials_per
         chart=Chart(calibration,epoch,route,p.mask,rank,p.mean,p.axes,accepted,fe,ce,groups,proof,p.computed(),binding)
         receipts.append(dict(rank=rank,fit_support=int(members.sum()),cal_support=int(cal_in.sum()),
                              fit_error=fe,cal_error=ce,accepted=accepted))
-        if accepted:charts.append(chart)
+        if accepted:charts.append(_issue_chart(chart))
     require(all(c.current() for c in charts) and calibration._atlas.epoch==epoch,"concurrent calibration")
     return UnionFit(tuple(charts),tuple(receipts),bestcost,float(len(x)*dim),len(pool),trials)

@@ -1,0 +1,1823 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "panels": [
+    {
+      "seed": 9031,
+      "active": 24,
+      "generation": "01f8da9efde72be3ef61ab23a03f05f3862adb240f1e00f1b77a774a57da8ab9",
+      "build_ms": 150.9193519996188,
+      "cost": {
+        "width": 256,
+        "active_axes": 24,
+        "profiles": 444,
+        "outside_basis": 0,
+        "programs": 4,
+        "admitted": 4,
+        "kernel_bytes": 212,
+        "posting_bytes": 7992,
+        "catalog_bytes": 3941,
+        "digest_bytes": 192,
+        "receipt_count": 3936,
+        "receipt_export_bytes": 658453,
+        "journal_bytes": 1118006,
+        "reachable_body": 20621781,
+        "additional_reachable_space": 52170
+      },
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 28,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        },
+        "b": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 44,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        },
+        "c": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 43,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        },
+        "d": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 43,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        }
+      },
+      "controls": {
+        "cooccurrence_tv": [
+          0.6701388932625477,
+          0.6458333375598562,
+          0.6666666710564944,
+          0.6458333377797517
+        ],
+        "constant_prior_tv": [
+          0.8333333333333331,
+          0.8333333333333331,
+          0.8333333333333331,
+          0.8333333333333331
+        ],
+        "cooccurrence_admitted": 0
+      },
+      "test": {
+        "outcomes": {
+          "2hop/correct": 24,
+          "no_first_edge": 48,
+          "identity_baseline_correct": 0,
+          "reordered_correct": 0,
+          "reordered_wrong": 24,
+          "prefixes": 84,
+          "named_prefix": 0,
+          "accepted_prefix": 0,
+          "3hop/correct": 12,
+          "4hop/correct": 12
+        },
+        "paths": 48,
+        "discovery": {
+          "ab": {
+            "choice": "c",
+            "status": "inferred",
+            "ranking": [
+              [
+                "c",
+                0.0
+              ],
+              [
+                "d",
+                0.875
+              ]
+            ]
+          },
+          "ba": {
+            "choice": "d",
+            "status": "inferred",
+            "ranking": [
+              [
+                "d",
+                0.0
+              ],
+              [
+                "c",
+                0.875
+              ]
+            ]
+          }
+        },
+        "measured_states": 48,
+        "max_tv": 0.0,
+        "mean_tv": 0.0,
+        "us_median": 176.6774994393927,
+        "us_p95": 1281.6622496757188
+      }
+    },
+    {
+      "seed": 9031,
+      "active": 256,
+      "generation": "564af859dd0722de8936839e04435b35c51d84703c2601d67f880a6ca3bd6c06",
+      "build_ms": 97.26536700145516,
+      "cost": {
+        "width": 256,
+        "active_axes": 256,
+        "profiles": 78,
+        "outside_basis": 0,
+        "programs": 4,
+        "admitted": 4,
+        "kernel_bytes": 2068,
+        "posting_bytes": 3708,
+        "catalog_bytes": 4725,
+        "digest_bytes": 192,
+        "receipt_count": 2160,
+        "receipt_export_bytes": 360405,
+        "journal_bytes": 621678,
+        "reachable_body": 11527039,
+        "additional_reachable_space": 43766
+      },
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        },
+        "b": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        },
+        "c": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        },
+        "d": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        }
+      },
+      "controls": {
+        "cooccurrence_tv": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "constant_prior_tv": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "cooccurrence_admitted": 0
+      },
+      "test": {
+        "outcomes": {
+          "2hop/correct": 12,
+          "no_first_edge": 24,
+          "identity_baseline_correct": 0,
+          "reordered_correct": 0,
+          "reordered_wrong": 12,
+          "prefixes": 42,
+          "named_prefix": 0,
+          "accepted_prefix": 0,
+          "3hop/correct": 6,
+          "4hop/correct": 6
+        },
+        "paths": 24,
+        "discovery": {
+          "ab": {
+            "choice": "c",
+            "status": "inferred",
+            "ranking": [
+              [
+                "c",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          },
+          "ba": {
+            "choice": "d",
+            "status": "inferred",
+            "ranking": [
+              [
+                "d",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          }
+        },
+        "measured_states": 24,
+        "max_tv": 0.0,
+        "mean_tv": 0.0,
+        "us_median": 87.3614999363781,
+        "us_p95": 806.9085494753378
+      },
+      "change": {
+        "writes": 192,
+        "updates": [
+          {
+            "revision": 1,
+            "reused": [
+              "b",
+              "c",
+              "d"
+            ],
+            "correct": 0
+          },
+          {
+            "revision": 2,
+            "reused": [
+              "b",
+              "c",
+              "d"
+            ],
+            "correct": 24
+          }
+        ],
+        "cold_replay": 24,
+        "snapshot_bytes": 27881
+      }
+    },
+    {
+      "seed": 9031,
+      "active": 512,
+      "generation": "e801e6d2a6ea4b7029be8146ebda92c6dadc50f75a9d8f1a39ebc76c5b85098a",
+      "build_ms": 170.09849900023255,
+      "cost": {
+        "width": 512,
+        "active_axes": 512,
+        "profiles": 126,
+        "outside_basis": 0,
+        "programs": 4,
+        "admitted": 4,
+        "kernel_bytes": 4116,
+        "posting_bytes": 6876,
+        "catalog_bytes": 9205,
+        "digest_bytes": 192,
+        "receipt_count": 4080,
+        "receipt_export_bytes": 682709,
+        "journal_bytes": 1180270,
+        "reachable_body": 21690671,
+        "additional_reachable_space": 80186
+      },
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        },
+        "b": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        },
+        "c": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        },
+        "d": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        }
+      },
+      "controls": {
+        "cooccurrence_tv": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "constant_prior_tv": [
+          0.96875,
+          0.96875,
+          0.96875,
+          0.96875
+        ],
+        "cooccurrence_admitted": 0
+      },
+      "test": {
+        "outcomes": {
+          "2hop/correct": 12,
+          "no_first_edge": 24,
+          "identity_baseline_correct": 0,
+          "reordered_correct": 0,
+          "reordered_wrong": 12,
+          "prefixes": 42,
+          "named_prefix": 0,
+          "accepted_prefix": 0,
+          "3hop/correct": 6,
+          "4hop/correct": 6
+        },
+        "paths": 24,
+        "discovery": {
+          "ab": {
+            "choice": "c",
+            "status": "inferred",
+            "ranking": [
+              [
+                "c",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          },
+          "ba": {
+            "choice": "d",
+            "status": "inferred",
+            "ranking": [
+              [
+                "d",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          }
+        },
+        "measured_states": 24,
+        "max_tv": 0.0,
+        "mean_tv": 0.0,
+        "us_median": 110.86249924119329,
+        "us_p95": 289.2475491535151
+      }
+    },
+    {
+      "seed": 9041,
+      "active": 24,
+      "generation": "63b7b678223f53ca5f2287bce2408d781f516bcc8a59b867a1118984e0483e2b",
+      "build_ms": 101.019327999893,
+      "cost": {
+        "width": 256,
+        "active_axes": 24,
+        "profiles": 444,
+        "outside_basis": 0,
+        "programs": 4,
+        "admitted": 4,
+        "kernel_bytes": 212,
+        "posting_bytes": 7992,
+        "catalog_bytes": 3941,
+        "digest_bytes": 192,
+        "receipt_count": 3936,
+        "receipt_export_bytes": 658453,
+        "journal_bytes": 1118006,
+        "reachable_body": 20621069,
+        "additional_reachable_space": 50814
+      },
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 43,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        },
+        "b": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 43,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        },
+        "c": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 44,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        },
+        "d": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 43,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        }
+      },
+      "controls": {
+        "cooccurrence_tv": [
+          0.6579861156286723,
+          0.6493055606729788,
+          0.6666666706716768,
+          0.6215277823034232
+        ],
+        "constant_prior_tv": [
+          0.8333333333333331,
+          0.8333333333333331,
+          0.8333333333333331,
+          0.8333333333333331
+        ],
+        "cooccurrence_admitted": 0
+      },
+      "test": {
+        "outcomes": {
+          "2hop/correct": 24,
+          "no_first_edge": 48,
+          "identity_baseline_correct": 0,
+          "reordered_correct": 0,
+          "reordered_wrong": 24,
+          "prefixes": 84,
+          "named_prefix": 0,
+          "accepted_prefix": 0,
+          "3hop/correct": 12,
+          "4hop/correct": 12
+        },
+        "paths": 48,
+        "discovery": {
+          "ab": {
+            "choice": "c",
+            "status": "inferred",
+            "ranking": [
+              [
+                "c",
+                0.0
+              ],
+              [
+                "b",
+                0.9583333333333334
+              ]
+            ]
+          },
+          "ba": {
+            "choice": "d",
+            "status": "inferred",
+            "ranking": [
+              [
+                "d",
+                0.0
+              ],
+              [
+                "b",
+                0.9583333333333334
+              ]
+            ]
+          }
+        },
+        "measured_states": 48,
+        "max_tv": 0.0,
+        "mean_tv": 0.0,
+        "us_median": 235.21000002801884,
+        "us_p95": 765.0906002709235
+      }
+    },
+    {
+      "seed": 9041,
+      "active": 256,
+      "generation": "e0ba5eaf6d8af0b98d2149933e509ba31e22c1344ff59edc43130c96d92ad607",
+      "build_ms": 104.15487399950507,
+      "cost": {
+        "width": 256,
+        "active_axes": 256,
+        "profiles": 78,
+        "outside_basis": 0,
+        "programs": 4,
+        "admitted": 4,
+        "kernel_bytes": 2068,
+        "posting_bytes": 3708,
+        "catalog_bytes": 4725,
+        "digest_bytes": 192,
+        "receipt_count": 2160,
+        "receipt_export_bytes": 360405,
+        "journal_bytes": 621678,
+        "reachable_body": 11525671,
+        "additional_reachable_space": 42894
+      },
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        },
+        "b": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        },
+        "c": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        },
+        "d": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        }
+      },
+      "controls": {
+        "cooccurrence_tv": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "constant_prior_tv": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "cooccurrence_admitted": 0
+      },
+      "test": {
+        "outcomes": {
+          "2hop/correct": 12,
+          "no_first_edge": 24,
+          "identity_baseline_correct": 0,
+          "reordered_correct": 0,
+          "reordered_wrong": 12,
+          "prefixes": 42,
+          "named_prefix": 0,
+          "accepted_prefix": 0,
+          "3hop/correct": 6,
+          "4hop/correct": 6
+        },
+        "paths": 24,
+        "discovery": {
+          "ab": {
+            "choice": "c",
+            "status": "inferred",
+            "ranking": [
+              [
+                "c",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          },
+          "ba": {
+            "choice": "d",
+            "status": "inferred",
+            "ranking": [
+              [
+                "d",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          }
+        },
+        "measured_states": 24,
+        "max_tv": 0.0,
+        "mean_tv": 0.0,
+        "us_median": 76.59550010430394,
+        "us_p95": 410.2198498912905
+      }
+    },
+    {
+      "seed": 9041,
+      "active": 512,
+      "generation": "a52f16d75f6f92bb56c9cbeee7fea7b1023eb7672de6fb0cdda54ca61a014cd4",
+      "build_ms": 167.62814300091122,
+      "cost": {
+        "width": 512,
+        "active_axes": 512,
+        "profiles": 126,
+        "outside_basis": 0,
+        "programs": 4,
+        "admitted": 4,
+        "kernel_bytes": 4116,
+        "posting_bytes": 6876,
+        "catalog_bytes": 9205,
+        "digest_bytes": 192,
+        "receipt_count": 4080,
+        "receipt_export_bytes": 682709,
+        "journal_bytes": 1180270,
+        "reachable_body": 21690871,
+        "additional_reachable_space": 80186
+      },
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        },
+        "b": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        },
+        "c": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        },
+        "d": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        }
+      },
+      "controls": {
+        "cooccurrence_tv": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "constant_prior_tv": [
+          0.96875,
+          0.96875,
+          0.96875,
+          0.96875
+        ],
+        "cooccurrence_admitted": 0
+      },
+      "test": {
+        "outcomes": {
+          "2hop/correct": 12,
+          "no_first_edge": 24,
+          "identity_baseline_correct": 0,
+          "reordered_correct": 0,
+          "reordered_wrong": 12,
+          "prefixes": 42,
+          "named_prefix": 0,
+          "accepted_prefix": 0,
+          "3hop/correct": 6,
+          "4hop/correct": 6
+        },
+        "paths": 24,
+        "discovery": {
+          "ab": {
+            "choice": "c",
+            "status": "inferred",
+            "ranking": [
+              [
+                "c",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          },
+          "ba": {
+            "choice": "d",
+            "status": "inferred",
+            "ranking": [
+              [
+                "d",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          }
+        },
+        "measured_states": 24,
+        "max_tv": 0.0,
+        "mean_tv": 0.0,
+        "us_median": 125.13400088209892,
+        "us_p95": 1988.3424503859692
+      }
+    },
+    {
+      "seed": 9043,
+      "active": 24,
+      "generation": "1e305436dc62b27553d8182c8b286637b923c2209a100d453195c36a509ed713",
+      "build_ms": 398.43375599957653,
+      "cost": {
+        "width": 256,
+        "active_axes": 24,
+        "profiles": 444,
+        "outside_basis": 0,
+        "programs": 4,
+        "admitted": 4,
+        "kernel_bytes": 212,
+        "posting_bytes": 7992,
+        "catalog_bytes": 3941,
+        "digest_bytes": 192,
+        "receipt_count": 3936,
+        "receipt_export_bytes": 658453,
+        "journal_bytes": 1118006,
+        "reachable_body": 20620017,
+        "additional_reachable_space": 50790
+      },
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 43,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        },
+        "b": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 28,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        },
+        "c": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 28,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        },
+        "d": {
+          "status": "admitted",
+          "train": 36,
+          "validation": 12,
+          "iterations": 43,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 24
+        }
+      },
+      "controls": {
+        "cooccurrence_tv": [
+          0.6649305600812011,
+          0.6753472264277255,
+          0.6475694486256947,
+          0.6649305596769812
+        ],
+        "constant_prior_tv": [
+          0.8333333333333331,
+          0.8333333333333331,
+          0.8333333333333331,
+          0.8333333333333331
+        ],
+        "cooccurrence_admitted": 0
+      },
+      "test": {
+        "outcomes": {
+          "2hop/correct": 24,
+          "no_first_edge": 48,
+          "identity_baseline_correct": 0,
+          "reordered_correct": 0,
+          "reordered_wrong": 24,
+          "prefixes": 84,
+          "named_prefix": 0,
+          "accepted_prefix": 0,
+          "3hop/correct": 12,
+          "4hop/correct": 12
+        },
+        "paths": 48,
+        "discovery": {
+          "ab": {
+            "choice": "c",
+            "status": "inferred",
+            "ranking": [
+              [
+                "c",
+                0.0
+              ],
+              [
+                "d",
+                0.8333333333333334
+              ]
+            ]
+          },
+          "ba": {
+            "choice": "d",
+            "status": "inferred",
+            "ranking": [
+              [
+                "d",
+                0.0
+              ],
+              [
+                "c",
+                0.8333333333333334
+              ]
+            ]
+          }
+        },
+        "measured_states": 48,
+        "max_tv": 0.0,
+        "mean_tv": 0.0,
+        "us_median": 385.8085001411382,
+        "us_p95": 7602.654350193913
+      }
+    },
+    {
+      "seed": 9043,
+      "active": 256,
+      "generation": "ab3ff6ea1293ce0586d0952b2c7427200df5495334603017c67b73618c7315ac",
+      "build_ms": 100.65094399942609,
+      "cost": {
+        "width": 256,
+        "active_axes": 256,
+        "profiles": 78,
+        "outside_basis": 0,
+        "programs": 4,
+        "admitted": 4,
+        "kernel_bytes": 2068,
+        "posting_bytes": 3708,
+        "catalog_bytes": 4725,
+        "digest_bytes": 192,
+        "receipt_count": 2160,
+        "receipt_export_bytes": 360405,
+        "journal_bytes": 621678,
+        "reachable_body": 11525615,
+        "additional_reachable_space": 42878
+      },
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        },
+        "b": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        },
+        "c": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        },
+        "d": {
+          "status": "admitted",
+          "train": 32,
+          "validation": 16,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 256
+        }
+      },
+      "controls": {
+        "cooccurrence_tv": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "constant_prior_tv": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "cooccurrence_admitted": 0
+      },
+      "test": {
+        "outcomes": {
+          "2hop/correct": 12,
+          "no_first_edge": 24,
+          "identity_baseline_correct": 0,
+          "reordered_correct": 0,
+          "reordered_wrong": 12,
+          "prefixes": 42,
+          "named_prefix": 0,
+          "accepted_prefix": 0,
+          "3hop/correct": 6,
+          "4hop/correct": 6
+        },
+        "paths": 24,
+        "discovery": {
+          "ab": {
+            "choice": "c",
+            "status": "inferred",
+            "ranking": [
+              [
+                "c",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          },
+          "ba": {
+            "choice": "d",
+            "status": "inferred",
+            "ranking": [
+              [
+                "d",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          }
+        },
+        "measured_states": 24,
+        "max_tv": 0.0,
+        "mean_tv": 0.0,
+        "us_median": 78.10850001988001,
+        "us_p95": 572.7992991523929
+      }
+    },
+    {
+      "seed": 9043,
+      "active": 512,
+      "generation": "2f437d484bc1bc7ac9574b9299f9eac79dd3c47c906fda9ca6716117ebe992e1",
+      "build_ms": 205.1172419996874,
+      "cost": {
+        "width": 512,
+        "active_axes": 512,
+        "profiles": 126,
+        "outside_basis": 0,
+        "programs": 4,
+        "admitted": 4,
+        "kernel_bytes": 4116,
+        "posting_bytes": 6876,
+        "catalog_bytes": 9205,
+        "digest_bytes": 192,
+        "receipt_count": 4080,
+        "receipt_export_bytes": 682709,
+        "journal_bytes": 1180270,
+        "reachable_body": 21689487,
+        "additional_reachable_space": 80178
+      },
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        },
+        "b": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        },
+        "c": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        },
+        "d": {
+          "status": "admitted",
+          "train": 64,
+          "validation": 32,
+          "iterations": 32,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "nnz": 512
+        }
+      },
+      "controls": {
+        "cooccurrence_tv": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "constant_prior_tv": [
+          0.96875,
+          0.96875,
+          0.96875,
+          0.96875
+        ],
+        "cooccurrence_admitted": 0
+      },
+      "test": {
+        "outcomes": {
+          "2hop/correct": 12,
+          "no_first_edge": 24,
+          "identity_baseline_correct": 0,
+          "reordered_correct": 0,
+          "reordered_wrong": 12,
+          "prefixes": 42,
+          "named_prefix": 0,
+          "accepted_prefix": 0,
+          "3hop/correct": 6,
+          "4hop/correct": 6
+        },
+        "paths": 24,
+        "discovery": {
+          "ab": {
+            "choice": "c",
+            "status": "inferred",
+            "ranking": [
+              [
+                "c",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          },
+          "ba": {
+            "choice": "d",
+            "status": "inferred",
+            "ranking": [
+              [
+                "d",
+                0.0
+              ],
+              [
+                "a",
+                1.0
+              ]
+            ]
+          }
+        },
+        "measured_states": 24,
+        "max_tv": 0.0,
+        "mean_tv": 0.0,
+        "us_median": 122.38499948580284,
+        "us_p95": 327.75410063550225
+      }
+    }
+  ],
+  "distributed": [
+    {
+      "seed": 9031,
+      "width": 256,
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 5125,
+          "point_mass": false
+        },
+        "b": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 5125,
+          "point_mass": false
+        },
+        "c": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 8197,
+          "point_mass": false
+        },
+        "d": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 8197,
+          "point_mass": false
+        }
+      },
+      "ordered": {
+        "ab": {
+          "basis_states": 256,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 1.0,
+            "b": 0.9765625,
+            "c": 0.0,
+            "d": 1.0
+          },
+          "equal_at_1e_5": 256
+        },
+        "ba": {
+          "basis_states": 256,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 1.0,
+            "b": 0.9765625,
+            "c": 1.0,
+            "d": 0.0
+          },
+          "equal_at_1e_5": 256
+        }
+      }
+    },
+    {
+      "seed": 9031,
+      "width": 512,
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 10245,
+          "point_mass": false
+        },
+        "b": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 10245,
+          "point_mass": false
+        },
+        "c": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 16389,
+          "point_mass": false
+        },
+        "d": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 16389,
+          "point_mass": false
+        }
+      },
+      "ordered": {
+        "ab": {
+          "basis_states": 512,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 0.99609375,
+            "b": 0.99609375,
+            "c": 0.0,
+            "d": 0.9921875
+          },
+          "equal_at_1e_5": 512
+        },
+        "ba": {
+          "basis_states": 512,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 0.99609375,
+            "b": 0.99609375,
+            "c": 0.9921875,
+            "d": 0.0
+          },
+          "equal_at_1e_5": 512
+        }
+      }
+    },
+    {
+      "seed": 9041,
+      "width": 256,
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 5125,
+          "point_mass": false
+        },
+        "b": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 5125,
+          "point_mass": false
+        },
+        "c": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 8197,
+          "point_mass": false
+        },
+        "d": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 8197,
+          "point_mass": false
+        }
+      },
+      "ordered": {
+        "ab": {
+          "basis_states": 256,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 0.9921875,
+            "b": 1.0,
+            "c": 0.0,
+            "d": 1.0
+          },
+          "equal_at_1e_5": 256
+        },
+        "ba": {
+          "basis_states": 256,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 0.9921875,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.0
+          },
+          "equal_at_1e_5": 256
+        }
+      }
+    },
+    {
+      "seed": 9041,
+      "width": 512,
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 10245,
+          "point_mass": false
+        },
+        "b": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 10245,
+          "point_mass": false
+        },
+        "c": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 16389,
+          "point_mass": false
+        },
+        "d": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 16389,
+          "point_mass": false
+        }
+      },
+      "ordered": {
+        "ab": {
+          "basis_states": 512,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 0.9921875,
+            "b": 1.0,
+            "c": 0.0,
+            "d": 0.9765625
+          },
+          "equal_at_1e_5": 512
+        },
+        "ba": {
+          "basis_states": 512,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 0.9921875,
+            "b": 1.0,
+            "c": 0.9765625,
+            "d": 0.0
+          },
+          "equal_at_1e_5": 512
+        }
+      }
+    },
+    {
+      "seed": 9043,
+      "width": 256,
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 5125,
+          "point_mass": false
+        },
+        "b": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 5125,
+          "point_mass": false
+        },
+        "c": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 8197,
+          "point_mass": false
+        },
+        "d": {
+          "status": "admitted",
+          "train": 384,
+          "validation": 128,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 8197,
+          "point_mass": false
+        }
+      },
+      "ordered": {
+        "ab": {
+          "basis_states": 256,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 0.9921875,
+            "b": 1.0,
+            "c": 0.0,
+            "d": 1.0
+          },
+          "equal_at_1e_5": 256
+        },
+        "ba": {
+          "basis_states": 256,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 0.9921875,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.0
+          },
+          "equal_at_1e_5": 256
+        }
+      }
+    },
+    {
+      "seed": 9043,
+      "width": 512,
+      "operators": {
+        "a": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 10245,
+          "point_mass": false
+        },
+        "b": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 10245,
+          "point_mass": false
+        },
+        "c": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 16389,
+          "point_mass": false
+        },
+        "d": {
+          "status": "admitted",
+          "train": 768,
+          "validation": 256,
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "bytes": 16389,
+          "point_mass": false
+        }
+      },
+      "ordered": {
+        "ab": {
+          "basis_states": 512,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 1.0,
+            "b": 0.99609375,
+            "c": 0.0,
+            "d": 1.0
+          },
+          "equal_at_1e_5": 512
+        },
+        "ba": {
+          "basis_states": 512,
+          "max_tv": 0.0,
+          "mean_tv": 0.0,
+          "scores": {
+            "a": 1.0,
+            "b": 0.99609375,
+            "c": 1.0,
+            "d": 0.0
+          },
+          "equal_at_1e_5": 512
+        }
+      }
+    }
+  ],
+  "stress": [
+    {
+      "seed": 9031,
+      "width": 256,
+      "shuffled": {
+        "validation_error": 8
+      },
+      "corrupted_training": [
+        {
+          "rate": 0.0,
+          "status": "admitted",
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "top_correct": 256,
+          "intersection_correct": 256
+        },
+        {
+          "rate": 0.05,
+          "status": "admitted",
+          "mean_tv": 0.04990262089716517,
+          "worst_tv": 0.17472527525884027,
+          "top_correct": 256,
+          "intersection_correct": 187
+        },
+        {
+          "rate": 0.15,
+          "status": "validation_error",
+          "mean_tv": 0.1532206312509352,
+          "worst_tv": 0.35114059294263034,
+          "top_correct": null,
+          "intersection_correct": 93
+        },
+        {
+          "rate": 0.3,
+          "status": "validation_error",
+          "mean_tv": 0.303821128684891,
+          "worst_tv": 0.5474122415440307,
+          "top_correct": null,
+          "intersection_correct": 32
+        }
+      ]
+    },
+    {
+      "seed": 9031,
+      "width": 512,
+      "shuffled": {
+        "validation_error": 8
+      },
+      "corrupted_training": [
+        {
+          "rate": 0.0,
+          "status": "admitted",
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "top_correct": 512,
+          "intersection_correct": 512
+        },
+        {
+          "rate": 0.05,
+          "status": "validation_error",
+          "mean_tv": 0.05043926306722819,
+          "worst_tv": 0.21351264824609822,
+          "top_correct": null,
+          "intersection_correct": 379
+        },
+        {
+          "rate": 0.15,
+          "status": "validation_error",
+          "mean_tv": 0.14952348136844168,
+          "worst_tv": 0.39306366574183305,
+          "top_correct": null,
+          "intersection_correct": 207
+        },
+        {
+          "rate": 0.3,
+          "status": "validation_error",
+          "mean_tv": 0.30076626606911366,
+          "worst_tv": 0.6114563445359281,
+          "top_correct": null,
+          "intersection_correct": 59
+        }
+      ]
+    },
+    {
+      "seed": 9041,
+      "width": 256,
+      "shuffled": {
+        "validation_error": 8
+      },
+      "corrupted_training": [
+        {
+          "rate": 0.0,
+          "status": "admitted",
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "top_correct": 256,
+          "intersection_correct": 256
+        },
+        {
+          "rate": 0.05,
+          "status": "admitted",
+          "mean_tv": 0.04949958567340257,
+          "worst_tv": 0.19597382300084146,
+          "top_correct": 256,
+          "intersection_correct": 187
+        },
+        {
+          "rate": 0.15,
+          "status": "validation_error",
+          "mean_tv": 0.15196454770271683,
+          "worst_tv": 0.34677540426070097,
+          "top_correct": null,
+          "intersection_correct": 98
+        },
+        {
+          "rate": 0.3,
+          "status": "validation_error",
+          "mean_tv": 0.302977465603728,
+          "worst_tv": 0.6056198619012916,
+          "top_correct": null,
+          "intersection_correct": 35
+        }
+      ]
+    },
+    {
+      "seed": 9041,
+      "width": 512,
+      "shuffled": {
+        "validation_error": 8
+      },
+      "corrupted_training": [
+        {
+          "rate": 0.0,
+          "status": "admitted",
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "top_correct": 512,
+          "intersection_correct": 512
+        },
+        {
+          "rate": 0.05,
+          "status": "validation_error",
+          "mean_tv": 0.0494538320221974,
+          "worst_tv": 0.20467689199043534,
+          "top_correct": null,
+          "intersection_correct": 378
+        },
+        {
+          "rate": 0.15,
+          "status": "validation_error",
+          "mean_tv": 0.15036922339449668,
+          "worst_tv": 0.3818525276629803,
+          "top_correct": null,
+          "intersection_correct": 202
+        },
+        {
+          "rate": 0.3,
+          "status": "validation_error",
+          "mean_tv": 0.30347864677990377,
+          "worst_tv": 0.6315313889066606,
+          "top_correct": null,
+          "intersection_correct": 56
+        }
+      ]
+    },
+    {
+      "seed": 9043,
+      "width": 256,
+      "shuffled": {
+        "validation_error": 8
+      },
+      "corrupted_training": [
+        {
+          "rate": 0.0,
+          "status": "admitted",
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "top_correct": 256,
+          "intersection_correct": 256
+        },
+        {
+          "rate": 0.05,
+          "status": "admitted",
+          "mean_tv": 0.05132303434267533,
+          "worst_tv": 0.18215305671515397,
+          "top_correct": 256,
+          "intersection_correct": 189
+        },
+        {
+          "rate": 0.15,
+          "status": "validation_error",
+          "mean_tv": 0.1505677275968615,
+          "worst_tv": 0.4111187688528969,
+          "top_correct": null,
+          "intersection_correct": 92
+        },
+        {
+          "rate": 0.3,
+          "status": "validation_error",
+          "mean_tv": 0.30227972572049805,
+          "worst_tv": 0.5525987940882122,
+          "top_correct": null,
+          "intersection_correct": 26
+        }
+      ]
+    },
+    {
+      "seed": 9043,
+      "width": 512,
+      "shuffled": {
+        "validation_error": 8
+      },
+      "corrupted_training": [
+        {
+          "rate": 0.0,
+          "status": "admitted",
+          "mean_tv": 0.0,
+          "worst_tv": 0.0,
+          "top_correct": 512,
+          "intersection_correct": 512
+        },
+        {
+          "rate": 0.05,
+          "status": "validation_error",
+          "mean_tv": 0.049573576513312,
+          "worst_tv": 0.20739605964404922,
+          "top_correct": null,
+          "intersection_correct": 377
+        },
+        {
+          "rate": 0.15,
+          "status": "validation_error",
+          "mean_tv": 0.15005888359571848,
+          "worst_tv": 0.37180456942371704,
+          "top_correct": null,
+          "intersection_correct": 193
+        },
+        {
+          "rate": 0.3,
+          "status": "validation_error",
+          "mean_tv": 0.3009886895303125,
+          "worst_tv": 0.5412053296410348,
+          "top_correct": null,
+          "intersection_correct": 60
+        }
+      ]
+    }
+  ]
+}

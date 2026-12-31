@@ -11,6 +11,13 @@ class GramShamTests(unittest.TestCase):
             self.assertLess(p["isometric"]["norm_error"],1e-10)
             self.assertGreater(p["isometric"]["mean_direction_change"],.1)
             self.assertGreater(p["permutation"]["gram_error"],1e-4)
+    def test_unequal_norm_cue_directions_and_overflow(self):
+        cues=np.stack((np.eye(64)[0],1e-11*np.eye(64)[1]))
+        rot,rank,dim=compile_sham(cues,10341)
+        self.assertEqual((rank,dim),(2,62))
+        dirs=cues/np.linalg.norm(cues,axis=1,keepdims=True)
+        np.testing.assert_allclose(dirs@rot.T,dirs,atol=1e-10,rtol=0.)
+        with self.assertRaises(ValueError):compile_sham(np.full((1,64),1e308),1)
     def test_full_rank_panel_abstains(self):
         self.assertIsNone(compile_sham(np.eye(64),1))
 if __name__=="__main__":unittest.main()

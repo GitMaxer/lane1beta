@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y43/rehearsal.py", line 140, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y43/rehearsal.py", line 138, in main
+    with rb.scope()as pin:a.observer_pin=pin;run(a,emit)
+                                             ^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y43/rehearsal.py", line 97, in run
+    W=core.spiking_language_loop.w_projector;rr=fr.risk(W,core.spiking_language_loop.token_ids,sorted(qualified));req(len(rr)==want_rows,"actual scored training-only feature inventory")
+                                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y43/rehearsal.py", line 25, in req
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: actual scored training-only feature inventory

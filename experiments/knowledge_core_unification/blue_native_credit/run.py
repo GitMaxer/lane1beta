@@ -23,6 +23,13 @@ COLOR_IDS=(2042,2330,3869,7586)
 def req(v,m):
  if not v:raise RuntimeError(m)
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def sidecar_snapshot(writer):
+ # Ordered complete literal receipt identity, current authority and exact query bytes.
+ records=[]
+ for r in writer.rows:
+  x=r.receipt;q=r.query
+  records.append(dict(scope=x.scope,source_id=x.source_id,revision=x.revision,occurrence_id=x.occurrence_id,raw_sha=x.raw_sha,start=x.start,end=x.end,role=x.role,source_class=x.source_class,identity=x.identity,current=writer.registry.current(x),q_dtype=str(q.dtype),q_shape=list(q.shape),q_sha=hashlib.sha256(q.tobytes()).hexdigest(),q_bytes=q.tobytes().hex()))
+ return records,hashlib.sha256(json.dumps(records,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 def panel_source():
  events=[];truth={}
  for split,pairs,templates in [('train',((0,1),(2,3)),(0,1)),('heldout',((0,2),(1,3)),(2,))]:
@@ -92,7 +99,8 @@ def run(a,emit):
   if not all(r['exact'] for r in post.values()):
    emit(dict(stage='terminal',status='A_NOT_QUALIFIED',mode=a.mode,exacts=sum(r['exact']for r in post.values()),clock=int(core.chemistry.tick),B_started=False,release_permitted=False));return
   WA=core.spiking_language_loop.w_projector.detach().clone();WA_sha=nr.data_sha256(WA)
-  emit(dict(stage='A_qualified',owner=nr.digest(core),clock=int(core.chemistry.tick),rows=len(writer.rows),W=WA_sha))
+  sidecar_records,sidecar_sha=sidecar_snapshot(writer)
+  emit(dict(stage='A_qualified',owner=nr.digest(core),clock=int(core.chemistry.tick),rows=len(writer.rows),sidecar_sha=sidecar_sha,sidecar_records=sidecar_records,W=WA_sha))
   train_A=[r for r in post.values() if r['split']=='train']
   req(len(train_A)==16 and all(r['exact'] for r in train_A),'qualified old training cases')
   source=[(r['key'],phase,x) for r in train_A for phase,x in actual_reads(r)]
@@ -139,7 +147,7 @@ def run(a,emit):
     emit(dict(stage='teacher_prefix',key=x['key'],split=x['split'],reference=x['response'],expected=x['response_ids']+[50256] if type(x['response_ids'])is list else list(x['response_ids'])+[50256],actual=z,scoped=scoped,owner_after=before))
    except Exception as e:
     emit(dict(stage='teacher_prefix_failure',key=x['key'],error_type=type(e).__name__,error=str(e)))
-    break
+    raise
    finally:
     query.emit=emit
     req(nr.digest(core)==before and writer._digest_rows()==side and query.lease is None,'exact teacher diagnostic rollback')

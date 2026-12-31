@@ -1,0 +1,3 @@
+# Narrow source-fallback hardening (detached, not active hook)
+
+Original Orange 935f691b archived under `orange_context_v09a` unchanged. The new reference validates exact integer IDs, ordered original positions, bounded input, literal policy enum, exact current core/SourceScope and process execution owner. Source-only context does not consult the fact registry, while fact policy requires current qualifier. Same source does not establish a native trace or learned answer. The explicit `actual_core` argument must be supplied by a trusted future native call site; not a drop-in callback. Three focused tests pass with exact public GPT2 assets and actual shared SourceScope. No native run; original historical results unaffected.

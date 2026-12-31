@@ -33,4 +33,8 @@ class TransportTest(unittest.TestCase):
     def test_input_validation(self):
         with self.assertRaises(ValueError):self.m.propose(np.zeros((1,64)))
         with self.assertRaises(ValueError):self.ledger.apply(self.m,'epoch',[1,2],self.q,np.full_like(self.new,np.nan),enabled=True)
+    def test_nonfinite_norm_rejected(self):
+        from read_transport import unit
+        with self.assertRaises(ValueError):
+            unit(np.array([[1e308,1e308]],dtype=np.float64))
 if __name__=='__main__':unittest.main()

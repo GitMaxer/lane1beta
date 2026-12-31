@@ -1,0 +1,90 @@
+{
+  "status": "BOUNDED_PARTIAL_OBSERVATIONS",
+  "source_sidecar_rehashed": true,
+  "archive": {
+    "stage": "_archive_integrity",
+    "raw_sha256": "c45cbeb1c6285bb4a2a71a814944714b197485431fcc24be343d5a096ad2ffcd",
+    "raw_bytes": 120444409,
+    "raw_lines": 4187,
+    "partial_tail_bytes": 0
+  },
+  "arm_reports": {
+    "stock": {
+      "observation_complete": true,
+      "missing": [],
+      "panel": {
+        "final-A": {
+          "n": 24,
+          "exact": 21,
+          "eventful": 24,
+          "held": 7
+        },
+        "final-B": {
+          "n": 24,
+          "exact": 24,
+          "eventful": 24,
+          "held": 8
+        },
+        "negative": {
+          "n": 3,
+          "exact": 0,
+          "eventful": 3,
+          "held": 0
+        }
+      },
+      "waves": [
+        4,
+        5,
+        6
+      ],
+      "writers": 192,
+      "scored": 155,
+      "teacher_prefix": 8,
+      "terminal": true,
+      "restored": true
+    },
+    "slack_compensated": {
+      "observation_complete": false,
+      "missing": [
+        "incomplete/duplicate negative inventory",
+        "incomplete native eligible-row authority inventory",
+        "incomplete/duplicate held teacher prefix inventory",
+        "missing/invalid actual terminal W delta",
+        "missing/invalid arm terminal",
+        "missing/invalid exact acquired post-arm restore"
+      ],
+      "panel": {
+        "final-A": {
+          "n": 24,
+          "exact": 24,
+          "eventful": 24,
+          "held": 8
+        },
+        "final-B": {
+          "n": 24,
+          "exact": 21,
+          "eventful": 24,
+          "held": 7
+        },
+        "negative": {
+          "n": 1,
+          "exact": 0,
+          "eventful": 1,
+          "held": 0
+        }
+      },
+      "waves": [
+        4,
+        5,
+        6
+      ],
+      "writers": 192,
+      "scored": 154,
+      "teacher_prefix": 0,
+      "terminal": false,
+      "restored": false
+    }
+  },
+  "terminal": null,
+  "release_permitted": false
+}

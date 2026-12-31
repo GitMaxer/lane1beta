@@ -5,9 +5,13 @@ import numpy as np
 
 def unit(x):
     x=np.asarray(x,dtype=np.float64)
-    if not np.isfinite(x).all() or x.ndim!=2 or np.any(np.linalg.norm(x,axis=1)<1e-12):
+    if not np.isfinite(x).all() or x.ndim!=2:
         raise ValueError('finite nonzero row vectors required')
-    return x/np.linalg.norm(x,axis=1,keepdims=True)
+    with np.errstate(over='ignore',invalid='ignore'):
+        n=np.linalg.norm(x,axis=1,keepdims=True)
+    if not np.isfinite(n).all() or np.any(n<1e-12):
+        raise ValueError('finite nonzero row vectors required')
+    return x/n
 
 @dataclass(frozen=True)
 class Transport:

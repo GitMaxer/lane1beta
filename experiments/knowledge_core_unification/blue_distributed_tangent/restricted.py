@@ -10,7 +10,7 @@ from functools import lru_cache
 from hashlib import sha256
 import numpy as np
 from ..hkb.contract import encode,require
-from .manifold import Chart,EPS
+from .manifold import Chart,EPS,_issue_chart
 from .adaptive import _live
 
 @lru_cache(maxsize=64)
@@ -47,8 +47,8 @@ def restrict(chart,mask):
     p=Chart(chart.calibration,chart.epoch,chart.route,mask,rank,mean_bytes,
             basis_bytes,True,chart.fit_error,chart.cal_error,chart.groups,
             proof,"",chart._binding)
-    return Chart(chart.calibration,chart.epoch,chart.route,mask,rank,p.mean,p.axes,True,p.fit_error,p.cal_error,
-                 p.groups,proof,p.computed(),chart._binding)
+    return _issue_chart(Chart(chart.calibration,chart.epoch,chart.route,mask,rank,p.mean,p.axes,True,p.fit_error,p.cal_error,
+                 p.groups,proof,p.computed(),chart._binding))
 
 def discover_restrictions(body,predicates,parent_charts,*,max_masks=16):
     require(type(parent_charts)is tuple and all(type(c)is Chart and c.current() for c in parent_charts)

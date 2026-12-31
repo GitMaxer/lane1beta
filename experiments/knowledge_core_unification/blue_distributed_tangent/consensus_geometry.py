@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import numpy as np
 from ..hkb.contract import encode,require
-from .manifold import Chart,evidence_panels
+from .manifold import Chart,evidence_panels,_issue_chart
 from .memory import free
 from .coupled import _P,_R
 
@@ -107,5 +107,6 @@ def fit_consensus(calibration,location,predicate,*,max_outliers=1,pair_mode="coe
     accepted=fs>=.9*len(fit) and cs>=.9*len(cal)
     result=Chart(calibration,epoch,route,p.mask,rank,p.mean,p.axes,accepted,fe,ce,groups,proof,"",binding)
     result=Chart(calibration,epoch,route,p.mask,rank,p.mean,p.axes,accepted,fe,ce,groups,proof,result.computed(),binding)
+    _issue_chart(result)
     require(result.current(),"concurrent calibration")
     return Result(result if accepted else None,tuple(rules),rank,fs,cs,len(fit),len(cal))

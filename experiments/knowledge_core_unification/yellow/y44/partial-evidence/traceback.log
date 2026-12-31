@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y34/probe.py", line 100, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y34/probe.py", line 98, in main
+    with rb.scope()as pin:a.observer_pin=pin;run(a,emit)
+                                             ^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y34/probe.py", line 61, in run
+    p=panel([mapping[k]for k in acquired],tag);post[tag]=p
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y34/probe.py", line 34, in panel
+    before=writer.descriptor_digest();out=orig.panel(core,Flat,rows,ids,nr,observe,GenerationCase,score_raw,tag,mode,None if mode=="stock"else ctrl,emit,limit,max_tokens=2);req(writer.descriptor_digest()==before,"no descriptor mutation during read");return out
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/native_pilot/role_native_pilot.py", line 47, in panel
+    guard();before=int(core.chemistry.tick);want=list(x["response_ids"])+[ar.EOS]if x["response"]is not None else[];ref=GenerationCase(x["key"],x["key"],x["prompt"],(x["response"]or "diagnostic-only",));sham=[]
+    ^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y34/probe.py", line 24, in limit
+    def limit():req(time.monotonic()-start<3600 and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<=1887436 and orig.ar.available()>=1245184,"bounded fresh owner")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y34/probe.py", line 16, in req
+    if not x:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: bounded fresh owner

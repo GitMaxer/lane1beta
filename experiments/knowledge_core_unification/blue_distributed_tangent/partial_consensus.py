@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import numpy as np
 from ..hkb.contract import encode,require
-from .manifold import Chart,evidence_panels
+from .manifold import Chart,evidence_panels,_issue_chart
 from .coupled import _P,_R
 from .restricted import restrict
 from .memory import free
@@ -89,6 +89,9 @@ def fit_partial(calibration,location,predicate,*,max_outliers=1):
     binding=(calibration._owner,calibration._atlas,epoch)
     p=Chart(calibration,epoch,route,mask,rank,mean.astype("<f8").tobytes(),a.astype("<f8").tobytes(),True,0.,0.,groups,proof,"",binding)
     chart=Chart(calibration,epoch,route,mask,rank,p.mean,p.axes,True,0.,0.,groups,proof,p.computed(),binding)
+    # Private provisional chart for deterministic restrictions during FIT/CAL;
+    # never returned as a qualified result before the final coverage gate.
+    _issue_chart(chart)
     restrictions={}
     def coverage(fields):
         n=0;worst=0.
@@ -107,5 +110,6 @@ def fit_partial(calibration,location,predicate,*,max_outliers=1):
     accepted=fs>=.7*len(fit) and cs>=.7*len(cal)
     p=Chart(calibration,epoch,route,mask,rank,chart.mean,chart.axes,accepted,fe,ce,groups,proof,"",binding)
     r=Chart(calibration,epoch,route,mask,rank,p.mean,p.axes,accepted,fe,ce,groups,proof,p.computed(),binding)
+    _issue_chart(r)
     require(r.current(),"concurrent calibration")
     return Result(r if accepted else None,tuple(rules),rank,fs,cs,len(fit),len(cal))

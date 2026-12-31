@@ -1,0 +1,3 @@
+# P18 v2 isolated diagnostic hardening
+
+Original P18 `33f84bb4` remains unchanged, with original historical summary and checksums. The source subset hash of that report does not imply equality of whole-frame fields or owner state. V2 handles an absent optional native final source mask, requires both learning controls literally false, separates exact subset vs all declared ZoneEventFrame and MeshChemicalSnapshot fields (not whole organism), and stops the comparison on diverging input, history, mask coverage or token-window order. Fourteen focused component tests passed on exact 87de8 native source; no new native owner or learning run. Research diagnostic only; not a new default or recipe to reclassify P18 historical results.

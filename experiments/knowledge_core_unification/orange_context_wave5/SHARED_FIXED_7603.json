@@ -1,0 +1,1321 @@
+{
+  "status": "complete",
+  "seed": 7603,
+  "source_pins": {
+    "panel.py": "8641267dd15b7b846b5bd8e813f33a40bfcc3d39c49272d5281f36d8578c0988",
+    "proposal.py": "93b2a5d20a6b7cdb1ab20f32d176bec59403c6286def39618bb8555b52017848",
+    "edge_index.py": "3fc38ef4e0339efee13ca0cb77f7aa1da76130b07bdf2f863699c50fcce3b76b",
+    "trace_bank.py": "d53b5273e0f1f04387ae38b7ed6d999576f60d23055aab6f577f96c0bc426211",
+    "reader.py": "b2f583fca1f8ee7a9534fdef4378abbb04c83b6eb64e343ddd3c60b899b3ee40",
+    "role_source_panel.py": "500ceb76242312c5dfd5558abe04a7ac5323f3b7307b3a87f46948cdc90a4cdd"
+  },
+  "train": [
+    "train-0-0-giver-0",
+    "train-1-0-giver-0"
+  ],
+  "queries": [
+    "held-0-0-giver",
+    "held-1-0-giver"
+  ],
+  "lessons": [
+    {
+      "sid": "train-0-0-giver-0",
+      "ticks": 8,
+      "native_status": {
+        "pair_index": 0,
+        "source": "research:orange08_fixed",
+        "pair_id": "1bbf452e281988c56213",
+        "requested_modules": [
+          "dendritic",
+          "spiking"
+        ],
+        "module_updates": {
+          "dendritic": 2,
+          "spiking": 2
+        },
+        "completed_modules": [
+          "dendritic",
+          "spiking"
+        ],
+        "training_status": "fully_trained",
+        "dendritic_target_positions": 2,
+        "dendritic_bank_updates": 2,
+        "episode_trace_status": "unique",
+        "token_credit_receipts": [
+          {
+            "pair_id": "1bbf452e281988c56213",
+            "target_position": 0,
+            "target_token_id": 47395,
+            "prefix_ids": [],
+            "predicted_before_update": 45973,
+            "cue_source": "mesh_presented_input",
+            "mesh_event_available": true,
+            "loss_status": "scored",
+            "loss": 10.762933731079102
+          },
+          {
+            "pair_id": "1bbf452e281988c56213",
+            "target_position": 1,
+            "target_token_id": 50256,
+            "prefix_ids": [
+              47395
+            ],
+            "predicted_before_update": 47395,
+            "cue_source": "mesh_presented_input",
+            "mesh_event_available": true,
+            "loss_status": "scored",
+            "loss": 10.903017044067383
+          }
+        ],
+        "is_final": true,
+        "is_continuation": false
+      },
+      "preparation": [
+        {
+          "actual_source_ids": [
+            1629,
+            5093,
+            15424,
+            11,
+            508,
+            2722,
+            262,
+            288,
+            5459,
+            422,
+            32189,
+            30
+          ],
+          "raw_sha": "d4c3d561543a05c88ca99b939d769bd8bd9d71c0d71dca5f1f591b68861f2d36",
+          "anchor_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+          "residual_sha": "74bddee8744605432e68eace029cbb091b1954f85c96d4262b36c313095ed47b",
+          "initial_row": null,
+          "source_status": "CANDIDATE_ONLY",
+          "stable_key": [
+            "docket_transfer_relational_v1",
+            "giver",
+            "person",
+            "Mia"
+          ],
+          "selected_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+          "slot": [
+            [
+              "docket_transfer_relational_v1",
+              "giver",
+              "person",
+              "Mia"
+            ],
+            "north archive",
+            "partner"
+          ],
+          "slot_evidence": "a2490b0278c69f0a1d5606ec2784919b6a1c4d4239b6a4b9ecfc5845c7a1fa4a"
+        }
+      ],
+      "writes": [
+        {
+          "row": 0,
+          "status": "APPEND",
+          "actual_memory_query": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+          "source_bpe": [
+            1629,
+            5093,
+            15424,
+            11,
+            508,
+            2722,
+            262,
+            288,
+            5459,
+            422,
+            32189,
+            30
+          ],
+          "native_filtered_source": [
+            5093,
+            15424,
+            2722,
+            5459,
+            32189
+          ],
+          "native_response_content": [
+            47395
+          ],
+          "bank_before": "e143deb038fc6c51d337c14ee9e2f1404fcaf0f3bb6f52aa7afd11b9b56d8a66",
+          "bank_after": "52f8306150e4ed4b71f20ffec17a08c7a9fe9247d30ab01fe28aaec3227bb596",
+          "native_global_status": "unique",
+          "actual_teacher_trace": [
+            47395,
+            50256
+          ],
+          "global_trace": [
+            47395,
+            50256
+          ],
+          "fact_counts": {
+            "events": 1,
+            "facts": 1,
+            "cells": 2,
+            "epoch": 1,
+            "quarantined": false
+          },
+          "trace_event": "actual-trace:0"
+        }
+      ],
+      "reads": [
+        {
+          "pos": 0,
+          "prefix": [],
+          "syntax_sha": "9b4ab3a60493ed529c600326ca3cbacb2b279f18ad53ef6b0786c9fccb71474a",
+          "context": {
+            "pole_idx": null,
+            "resonance": 0.0,
+            "trace": [],
+            "trace_status": "no_authority",
+            "reason": "no_current_source_row"
+          },
+          "cue_sha": null
+        },
+        {
+          "pos": 1,
+          "prefix": [
+            47395
+          ],
+          "syntax_sha": "7a9d37aa02346757bc59b66de5c52013210b457ee4fa164746068888d19a4a65",
+          "context": {
+            "pole_idx": null,
+            "resonance": 0.0,
+            "trace": [],
+            "trace_status": "no_authority",
+            "reason": "no_current_source_row"
+          },
+          "cue_sha": null
+        }
+      ],
+      "mesh": [
+        {
+          "position": 0,
+          "physical_ticks": 3,
+          "frame_ticks": [
+            3,
+            4,
+            5
+          ],
+          "row": null,
+          "trace_status": "no_authority",
+          "cue_available": false,
+          "input_sha": "076688b60f797f43711498f03f863c1820e1fd558ca3832601fdd61fffaac117",
+          "feature_sha": "59c139c9f90d02eba8745c2b7ddaf46e6e961ca9ab35f68003f625549c8e6dbd",
+          "scores_sha": "e56fd6d206c56b6f9264c07da1ef467fc677da1837156a53d94ce7d2616910e0",
+          "vocab_count": 50257,
+          "eventful": true
+        },
+        {
+          "position": 1,
+          "physical_ticks": 3,
+          "frame_ticks": [
+            6,
+            7,
+            8
+          ],
+          "row": null,
+          "trace_status": "no_authority",
+          "cue_available": false,
+          "input_sha": "07066dca79413cf6a6c30fb9185ae065b284836625b53ad196eb798536c96b31",
+          "feature_sha": "ef99ab651ba1f8f2b9937ce8f2feb43e8de0e84d3f90f4e574de3aea04d44964",
+          "scores_sha": "49f9d33dd1d707c8c887296c4857df47f66454e853aeae4d1f1573099619431e",
+          "vocab_count": 50257,
+          "eventful": true
+        }
+      ],
+      "transport": [
+        {
+          "mode": "context",
+          "changed": true,
+          "raw": "c229ebec32971b501424af7c496dc87702619c4d44f2c55bebcb2cda9a70095a",
+          "transmitted": "0407be6f9073faa36d2aeede4d177bef626b9890114280057d801c7f28a70387",
+          "norm_before": 1.0,
+          "norm_after": 1.0,
+          "cosine": 0.9921977519989014
+        },
+        {
+          "mode": "context",
+          "changed": true,
+          "raw": "8a804fd9c5772bfbe8e1075c2f103618b9750f123687889bb79bec1e61a2bf25",
+          "transmitted": "f19b51a513c1ac745989890110d1a9663034fa8f4c023ce378806acdc807977c",
+          "norm_before": 1.0,
+          "norm_after": 1.0,
+          "cosine": 0.9921976327896118
+        }
+      ]
+    },
+    {
+      "sid": "train-1-0-giver-0",
+      "ticks": 8,
+      "native_status": {
+        "pair_index": 0,
+        "source": "research:orange08_fixed",
+        "pair_id": "126a0b48fdf9f7d2b4aa",
+        "requested_modules": [
+          "dendritic",
+          "spiking"
+        ],
+        "module_updates": {
+          "dendritic": 2,
+          "spiking": 2
+        },
+        "completed_modules": [
+          "dendritic",
+          "spiking"
+        ],
+        "training_status": "fully_trained",
+        "dendritic_target_positions": 2,
+        "dendritic_bank_updates": 2,
+        "episode_trace_status": "ambiguous",
+        "token_credit_receipts": [
+          {
+            "pair_id": "126a0b48fdf9f7d2b4aa",
+            "target_position": 0,
+            "target_token_id": 27386,
+            "prefix_ids": [],
+            "predicted_before_update": 47395,
+            "cue_source": "mesh_presented_input",
+            "mesh_event_available": true,
+            "loss_status": "scored",
+            "loss": 10.853816986083984
+          },
+          {
+            "pair_id": "126a0b48fdf9f7d2b4aa",
+            "target_position": 1,
+            "target_token_id": 50256,
+            "prefix_ids": [
+              27386
+            ],
+            "predicted_before_update": 27386,
+            "cue_source": "mesh_presented_input",
+            "mesh_event_available": true,
+            "loss_status": "scored",
+            "loss": 10.498546600341797
+          }
+        ],
+        "is_final": true,
+        "is_continuation": false
+      },
+      "preparation": [
+        {
+          "actual_source_ids": [
+            1629,
+            7627,
+            15424,
+            11,
+            508,
+            2722,
+            262,
+            288,
+            5459,
+            422,
+            32189,
+            30
+          ],
+          "raw_sha": "0c1f5fafe12028ec0676c4b27d3f544b1f34271f8dbfdfd938eb35c4aca4df5e",
+          "anchor_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+          "residual_sha": "d6e0df3b30bda494fb6f4e9f170c2b912cd9e07ad3f43fb0d15fb5b7381e9647",
+          "initial_row": 0,
+          "source_status": "CANDIDATE_ONLY",
+          "stable_key": [
+            "docket_transfer_relational_v1",
+            "giver",
+            "person",
+            "Mia"
+          ],
+          "selected_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+          "slot": [
+            [
+              "docket_transfer_relational_v1",
+              "giver",
+              "person",
+              "Mia"
+            ],
+            "east archive",
+            "partner"
+          ],
+          "slot_evidence": "0a752aa60c55be759787515dc2daa471397ef8a4ecb08352f5b2c5d90d472715"
+        }
+      ],
+      "writes": [
+        {
+          "row": 0,
+          "status": "MERGE",
+          "actual_memory_query": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+          "source_bpe": [
+            1629,
+            7627,
+            15424,
+            11,
+            508,
+            2722,
+            262,
+            288,
+            5459,
+            422,
+            32189,
+            30
+          ],
+          "native_filtered_source": [
+            7627,
+            15424,
+            2722,
+            5459,
+            32189
+          ],
+          "native_response_content": [
+            27386
+          ],
+          "bank_before": "52f8306150e4ed4b71f20ffec17a08c7a9fe9247d30ab01fe28aaec3227bb596",
+          "bank_after": "e65d2acb16ad4199dccfa1f7aaf33454957c57f0c715dfe7ae04bf710567d4d1",
+          "native_global_status": "ambiguous",
+          "actual_teacher_trace": [
+            27386,
+            50256
+          ],
+          "global_trace": [],
+          "fact_counts": {
+            "events": 2,
+            "facts": 2,
+            "cells": 4,
+            "epoch": 2,
+            "quarantined": false
+          },
+          "trace_event": "actual-trace:1"
+        }
+      ],
+      "reads": [
+        {
+          "pos": 0,
+          "prefix": [],
+          "syntax_sha": "0a823820eb90f8bff731fd2bb4492056b5b04e22190422284c8bd103a07a3ebe",
+          "context": {
+            "pole_idx": null,
+            "resonance": 0.0,
+            "trace": [],
+            "trace_status": "no_authority",
+            "reason": "no_current_qualified_fact",
+            "execution_permitted": false
+          },
+          "cue_sha": null
+        },
+        {
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "syntax_sha": "54393c96796ab0942a291387f05b42d19795342d37c660ad8468921861f6c6d5",
+          "context": {
+            "pole_idx": null,
+            "resonance": 0.0,
+            "trace": [],
+            "trace_status": "no_authority",
+            "reason": "no_current_qualified_fact",
+            "execution_permitted": false
+          },
+          "cue_sha": null
+        }
+      ],
+      "mesh": [
+        {
+          "position": 0,
+          "physical_ticks": 3,
+          "frame_ticks": [
+            11,
+            12,
+            13
+          ],
+          "row": null,
+          "trace_status": "no_authority",
+          "cue_available": false,
+          "input_sha": "e2c6e152453edd2f5515c9f1f4a2d7c6aea412f5f6d790f669b1ebc09793b553",
+          "feature_sha": "4c7df072df9acae0448b77d8f7b6403f8989d4651b74e00c1d33dd595b629608",
+          "scores_sha": "4dce3047d0da61a379b97f4fe9147f859389bc2ce67fd804093d2ed6c7af152b",
+          "vocab_count": 50257,
+          "eventful": true
+        },
+        {
+          "position": 1,
+          "physical_ticks": 3,
+          "frame_ticks": [
+            14,
+            15,
+            16
+          ],
+          "row": null,
+          "trace_status": "no_authority",
+          "cue_available": false,
+          "input_sha": "8b7e53ba9f0ff703a19c8f5d82e0ef0812e3848ee5aad36c9e54b1a120ea6286",
+          "feature_sha": "2838ef5f2053e8b900ae37ecb548d390d391f53d2896075d15a04e93f00c5c0a",
+          "scores_sha": "ecad66a80c62eca6ce402f7f61467723694d0a57a7491fd12d5136893c4f28b2",
+          "vocab_count": 50257,
+          "eventful": true
+        }
+      ],
+      "transport": [
+        {
+          "mode": "context",
+          "changed": true,
+          "raw": "065fb027fa08d2f3793c27cc3f21015a8a172d838cd51a4c43d49585e05cf893",
+          "transmitted": "a4a900c08d761ab464e839f3b4f3c351bf5169c645417d3f346f6a5532ff5b71",
+          "norm_before": 0.9999999403953552,
+          "norm_after": 0.9999999403953552,
+          "cosine": 0.9921977519989014
+        },
+        {
+          "mode": "context",
+          "changed": true,
+          "raw": "cfa674255345032f22603d1d9dd5a26bcbf6b31e2d751c445238c9142ecb8206",
+          "transmitted": "2a519dfcc1aeee8a6ea0308030756a0705f7dcf1e4f1e2ec8fac25ecbcc61616",
+          "norm_before": 0.9999998807907104,
+          "norm_after": 0.9999999403953552,
+          "cosine": 0.9921976923942566
+        }
+      ]
+    }
+  ],
+  "comparisons": {
+    "held-0-0-giver": [
+      {
+        "mode": "context",
+        "owner_sha": "dd49be9079c719049b225fb0b8fa65a905455256a3a5c88ca588f36e612fbdbb",
+        "ticks": 5,
+        "selected_token": 50256,
+        "output": "",
+        "finish": "learned_eos",
+        "preparation": [
+          {
+            "actual_source_ids": [
+              14384,
+              5093,
+              15424,
+              11,
+              262,
+              288,
+              5459,
+              373,
+              10158,
+              319,
+              416,
+              32189,
+              13,
+              11440,
+              1958,
+              262,
+              584,
+              1048,
+              13
+            ],
+            "raw_sha": "db486ef4a7570d562f8e500380ff3222d56ff200d7896580c1109403db13e5d5",
+            "anchor_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+            "residual_sha": "efeece19ba9b03c02746fe257433600a60c80e17a14c690556771fb0e5fa5ef4",
+            "initial_row": 0,
+            "source_status": "CANDIDATE_ONLY",
+            "stable_key": [
+              "docket_transfer_relational_v1",
+              "giver",
+              "person",
+              "Mia"
+            ],
+            "selected_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+            "slot": [
+              [
+                "docket_transfer_relational_v1",
+                "giver",
+                "person",
+                "Mia"
+              ],
+              "north archive",
+              "partner"
+            ],
+            "slot_evidence": "a2490b0278c69f0a1d5606ec2784919b6a1c4d4239b6a4b9ecfc5845c7a1fa4a"
+          }
+        ],
+        "writes": [],
+        "reads": [
+          {
+            "pos": 0,
+            "prefix": [],
+            "syntax_sha": "0a823820eb90f8bff731fd2bb4492056b5b04e22190422284c8bd103a07a3ebe",
+            "context": {
+              "pole_idx": 0,
+              "resonance": 1.0,
+              "trace": [
+                47395,
+                50256
+              ],
+              "trace_status": "unique",
+              "reason": "current_observed_fact_native_trace",
+              "execution_permitted": false
+            },
+            "cue_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2"
+          }
+        ],
+        "mesh": [
+          {
+            "position": 0,
+            "physical_ticks": 3,
+            "frame_ticks": [
+              19,
+              20,
+              21
+            ],
+            "row": 0,
+            "trace_status": "unique",
+            "cue_available": true,
+            "input_sha": "2b623d12e65fc9a703b79f38ebb285ac6d498445b591642ca5095a1b0633a858",
+            "feature_sha": "48da2ab9209da6c05fe7e42fe2fcfb3d02e3925b0e85051ce8ea0326b2945ed7",
+            "scores_sha": "c68ad8eca91031339b820561eb34184ec9e7f4defb16da2d69b55ffee5fd917b",
+            "vocab_count": 50257,
+            "eventful": true
+          }
+        ],
+        "transport": [
+          {
+            "mode": "context",
+            "changed": true,
+            "raw": "99240e5c5a522831c1b9ffd760b1472fca4a32e821307c648e8e2398d4dca954",
+            "transmitted": "5f572c3a991a9aae89300a6e5e1d7ddf06a7e89a3d4558208d5453e3afdb67e4",
+            "norm_before": 0.9999999403953552,
+            "norm_after": 0.9999999403953552,
+            "cosine": 0.9921977519989014
+          }
+        ]
+      },
+      {
+        "mode": "sham",
+        "owner_sha": "dd49be9079c719049b225fb0b8fa65a905455256a3a5c88ca588f36e612fbdbb",
+        "ticks": 5,
+        "selected_token": 50256,
+        "output": "",
+        "finish": "learned_eos",
+        "preparation": [
+          {
+            "actual_source_ids": [
+              14384,
+              5093,
+              15424,
+              11,
+              262,
+              288,
+              5459,
+              373,
+              10158,
+              319,
+              416,
+              32189,
+              13,
+              11440,
+              1958,
+              262,
+              584,
+              1048,
+              13
+            ],
+            "raw_sha": "db486ef4a7570d562f8e500380ff3222d56ff200d7896580c1109403db13e5d5",
+            "anchor_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+            "residual_sha": "efeece19ba9b03c02746fe257433600a60c80e17a14c690556771fb0e5fa5ef4",
+            "initial_row": 0,
+            "source_status": "CANDIDATE_ONLY",
+            "stable_key": [
+              "docket_transfer_relational_v1",
+              "giver",
+              "person",
+              "Mia"
+            ],
+            "selected_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+            "slot": [
+              [
+                "docket_transfer_relational_v1",
+                "giver",
+                "person",
+                "Mia"
+              ],
+              "north archive",
+              "partner"
+            ],
+            "slot_evidence": "a2490b0278c69f0a1d5606ec2784919b6a1c4d4239b6a4b9ecfc5845c7a1fa4a"
+          }
+        ],
+        "writes": [],
+        "reads": [
+          {
+            "pos": 0,
+            "prefix": [],
+            "syntax_sha": "0a823820eb90f8bff731fd2bb4492056b5b04e22190422284c8bd103a07a3ebe",
+            "context": {
+              "pole_idx": 0,
+              "resonance": 1.0,
+              "trace": [
+                47395,
+                50256
+              ],
+              "trace_status": "unique",
+              "reason": "current_observed_fact_native_trace",
+              "execution_permitted": false
+            },
+            "cue_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2"
+          }
+        ],
+        "mesh": [
+          {
+            "position": 0,
+            "physical_ticks": 3,
+            "frame_ticks": [
+              19,
+              20,
+              21
+            ],
+            "row": 0,
+            "trace_status": "unique",
+            "cue_available": true,
+            "input_sha": "6c6c6555bd061804992c189eb7c98a99b0d694fe219816eec13d656c9ed8cf7f",
+            "feature_sha": "9002ee6ee5156dd5bea34f100885cb8465d18c411b5fbe34caeed6853d66eaaf",
+            "scores_sha": "be389b44dd03ae6e889c7a47e78fdc00f2dbe3f224328ccbbda90e99c8e2a30c",
+            "vocab_count": 50257,
+            "eventful": true
+          }
+        ],
+        "transport": [
+          {
+            "mode": "sham",
+            "changed": true,
+            "raw": "99240e5c5a522831c1b9ffd760b1472fca4a32e821307c648e8e2398d4dca954",
+            "transmitted": "e547ce3ad138f4ce34f2cdab2bacdc18743eb33f13a07eca743519e7faf36e4b",
+            "norm_before": 0.9999999403953552,
+            "norm_after": 0.9999999403953552,
+            "cosine": 0.9921976923942566
+          }
+        ]
+      },
+      {
+        "mode": "context",
+        "owner_sha": "dd49be9079c719049b225fb0b8fa65a905455256a3a5c88ca588f36e612fbdbb",
+        "ticks": 5,
+        "selected_token": 50256,
+        "output": "",
+        "finish": "learned_eos",
+        "preparation": [
+          {
+            "actual_source_ids": [
+              14384,
+              5093,
+              15424,
+              11,
+              262,
+              288,
+              5459,
+              373,
+              10158,
+              319,
+              416,
+              32189,
+              13,
+              11440,
+              1958,
+              262,
+              584,
+              1048,
+              13
+            ],
+            "raw_sha": "db486ef4a7570d562f8e500380ff3222d56ff200d7896580c1109403db13e5d5",
+            "anchor_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+            "residual_sha": "efeece19ba9b03c02746fe257433600a60c80e17a14c690556771fb0e5fa5ef4",
+            "initial_row": 0,
+            "source_status": "CANDIDATE_ONLY",
+            "stable_key": [
+              "docket_transfer_relational_v1",
+              "giver",
+              "person",
+              "Mia"
+            ],
+            "selected_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+            "slot": [
+              [
+                "docket_transfer_relational_v1",
+                "giver",
+                "person",
+                "Mia"
+              ],
+              "north archive",
+              "partner"
+            ],
+            "slot_evidence": "a2490b0278c69f0a1d5606ec2784919b6a1c4d4239b6a4b9ecfc5845c7a1fa4a"
+          }
+        ],
+        "writes": [],
+        "reads": [
+          {
+            "pos": 0,
+            "prefix": [],
+            "syntax_sha": "0a823820eb90f8bff731fd2bb4492056b5b04e22190422284c8bd103a07a3ebe",
+            "context": {
+              "pole_idx": 0,
+              "resonance": 1.0,
+              "trace": [
+                47395,
+                50256
+              ],
+              "trace_status": "unique",
+              "reason": "current_observed_fact_native_trace",
+              "execution_permitted": false
+            },
+            "cue_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2"
+          }
+        ],
+        "mesh": [
+          {
+            "position": 0,
+            "physical_ticks": 3,
+            "frame_ticks": [
+              19,
+              20,
+              21
+            ],
+            "row": 0,
+            "trace_status": "unique",
+            "cue_available": true,
+            "input_sha": "2b623d12e65fc9a703b79f38ebb285ac6d498445b591642ca5095a1b0633a858",
+            "feature_sha": "48da2ab9209da6c05fe7e42fe2fcfb3d02e3925b0e85051ce8ea0326b2945ed7",
+            "scores_sha": "c68ad8eca91031339b820561eb34184ec9e7f4defb16da2d69b55ffee5fd917b",
+            "vocab_count": 50257,
+            "eventful": true
+          }
+        ],
+        "transport": [
+          {
+            "mode": "context",
+            "changed": true,
+            "raw": "99240e5c5a522831c1b9ffd760b1472fca4a32e821307c648e8e2398d4dca954",
+            "transmitted": "5f572c3a991a9aae89300a6e5e1d7ddf06a7e89a3d4558208d5453e3afdb67e4",
+            "norm_before": 0.9999999403953552,
+            "norm_after": 0.9999999403953552,
+            "cosine": 0.9921977519989014
+          }
+        ]
+      }
+    ],
+    "held-1-0-giver": [
+      {
+        "mode": "context",
+        "owner_sha": "dd49be9079c719049b225fb0b8fa65a905455256a3a5c88ca588f36e612fbdbb",
+        "ticks": 5,
+        "selected_token": 50256,
+        "output": "",
+        "finish": "learned_eos",
+        "preparation": [
+          {
+            "actual_source_ids": [
+              14384,
+              7627,
+              15424,
+              11,
+              262,
+              288,
+              5459,
+              373,
+              10158,
+              319,
+              416,
+              32189,
+              13,
+              11440,
+              1958,
+              262,
+              584,
+              1048,
+              13
+            ],
+            "raw_sha": "9a763b39743d1e1e780bc5cad8e270913036e83d1649ef03c346b50c43ac43a6",
+            "anchor_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+            "residual_sha": "78282b8d89636cbecae24fe870fc7317e4ca65b74de264537ce69930e7f405c5",
+            "initial_row": 0,
+            "source_status": "CANDIDATE_ONLY",
+            "stable_key": [
+              "docket_transfer_relational_v1",
+              "giver",
+              "person",
+              "Mia"
+            ],
+            "selected_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+            "slot": [
+              [
+                "docket_transfer_relational_v1",
+                "giver",
+                "person",
+                "Mia"
+              ],
+              "east archive",
+              "partner"
+            ],
+            "slot_evidence": "0a752aa60c55be759787515dc2daa471397ef8a4ecb08352f5b2c5d90d472715"
+          }
+        ],
+        "writes": [],
+        "reads": [
+          {
+            "pos": 0,
+            "prefix": [],
+            "syntax_sha": "0a823820eb90f8bff731fd2bb4492056b5b04e22190422284c8bd103a07a3ebe",
+            "context": {
+              "pole_idx": 0,
+              "resonance": 1.0,
+              "trace": [
+                27386,
+                50256
+              ],
+              "trace_status": "unique",
+              "reason": "current_observed_fact_native_trace",
+              "execution_permitted": false
+            },
+            "cue_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2"
+          }
+        ],
+        "mesh": [
+          {
+            "position": 0,
+            "physical_ticks": 3,
+            "frame_ticks": [
+              19,
+              20,
+              21
+            ],
+            "row": 0,
+            "trace_status": "unique",
+            "cue_available": true,
+            "input_sha": "bb18ec39ce44ca8acd2f2e5c8128bf9496230d9aec5c845e563525919030e035",
+            "feature_sha": "41062038aaa1432f68e141b52b9985c2f07503c9d21593ada6cd7f70d7220cdd",
+            "scores_sha": "3ab2dbed0d85888071cce97b0ab9c7bff0e890d75078e8123d293d618fbb9d6c",
+            "vocab_count": 50257,
+            "eventful": true
+          }
+        ],
+        "transport": [
+          {
+            "mode": "context",
+            "changed": true,
+            "raw": "99240e5c5a522831c1b9ffd760b1472fca4a32e821307c648e8e2398d4dca954",
+            "transmitted": "202a431ff9483f8bac88cac496ba4f5575d9757b853e534286ed779fd2a8bb01",
+            "norm_before": 0.9999999403953552,
+            "norm_after": 0.9999999403953552,
+            "cosine": 0.9921976923942566
+          }
+        ]
+      },
+      {
+        "mode": "sham",
+        "owner_sha": "dd49be9079c719049b225fb0b8fa65a905455256a3a5c88ca588f36e612fbdbb",
+        "ticks": 5,
+        "selected_token": 50256,
+        "output": "",
+        "finish": "learned_eos",
+        "preparation": [
+          {
+            "actual_source_ids": [
+              14384,
+              7627,
+              15424,
+              11,
+              262,
+              288,
+              5459,
+              373,
+              10158,
+              319,
+              416,
+              32189,
+              13,
+              11440,
+              1958,
+              262,
+              584,
+              1048,
+              13
+            ],
+            "raw_sha": "9a763b39743d1e1e780bc5cad8e270913036e83d1649ef03c346b50c43ac43a6",
+            "anchor_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+            "residual_sha": "78282b8d89636cbecae24fe870fc7317e4ca65b74de264537ce69930e7f405c5",
+            "initial_row": 0,
+            "source_status": "CANDIDATE_ONLY",
+            "stable_key": [
+              "docket_transfer_relational_v1",
+              "giver",
+              "person",
+              "Mia"
+            ],
+            "selected_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+            "slot": [
+              [
+                "docket_transfer_relational_v1",
+                "giver",
+                "person",
+                "Mia"
+              ],
+              "east archive",
+              "partner"
+            ],
+            "slot_evidence": "0a752aa60c55be759787515dc2daa471397ef8a4ecb08352f5b2c5d90d472715"
+          }
+        ],
+        "writes": [],
+        "reads": [
+          {
+            "pos": 0,
+            "prefix": [],
+            "syntax_sha": "0a823820eb90f8bff731fd2bb4492056b5b04e22190422284c8bd103a07a3ebe",
+            "context": {
+              "pole_idx": 0,
+              "resonance": 1.0,
+              "trace": [
+                27386,
+                50256
+              ],
+              "trace_status": "unique",
+              "reason": "current_observed_fact_native_trace",
+              "execution_permitted": false
+            },
+            "cue_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2"
+          }
+        ],
+        "mesh": [
+          {
+            "position": 0,
+            "physical_ticks": 3,
+            "frame_ticks": [
+              19,
+              20,
+              21
+            ],
+            "row": 0,
+            "trace_status": "unique",
+            "cue_available": true,
+            "input_sha": "6c6c6555bd061804992c189eb7c98a99b0d694fe219816eec13d656c9ed8cf7f",
+            "feature_sha": "9002ee6ee5156dd5bea34f100885cb8465d18c411b5fbe34caeed6853d66eaaf",
+            "scores_sha": "be389b44dd03ae6e889c7a47e78fdc00f2dbe3f224328ccbbda90e99c8e2a30c",
+            "vocab_count": 50257,
+            "eventful": true
+          }
+        ],
+        "transport": [
+          {
+            "mode": "sham",
+            "changed": true,
+            "raw": "99240e5c5a522831c1b9ffd760b1472fca4a32e821307c648e8e2398d4dca954",
+            "transmitted": "e547ce3ad138f4ce34f2cdab2bacdc18743eb33f13a07eca743519e7faf36e4b",
+            "norm_before": 0.9999999403953552,
+            "norm_after": 0.9999999403953552,
+            "cosine": 0.9921976923942566
+          }
+        ]
+      },
+      {
+        "mode": "context",
+        "owner_sha": "dd49be9079c719049b225fb0b8fa65a905455256a3a5c88ca588f36e612fbdbb",
+        "ticks": 5,
+        "selected_token": 50256,
+        "output": "",
+        "finish": "learned_eos",
+        "preparation": [
+          {
+            "actual_source_ids": [
+              14384,
+              7627,
+              15424,
+              11,
+              262,
+              288,
+              5459,
+              373,
+              10158,
+              319,
+              416,
+              32189,
+              13,
+              11440,
+              1958,
+              262,
+              584,
+              1048,
+              13
+            ],
+            "raw_sha": "9a763b39743d1e1e780bc5cad8e270913036e83d1649ef03c346b50c43ac43a6",
+            "anchor_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+            "residual_sha": "78282b8d89636cbecae24fe870fc7317e4ca65b74de264537ce69930e7f405c5",
+            "initial_row": 0,
+            "source_status": "CANDIDATE_ONLY",
+            "stable_key": [
+              "docket_transfer_relational_v1",
+              "giver",
+              "person",
+              "Mia"
+            ],
+            "selected_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+            "slot": [
+              [
+                "docket_transfer_relational_v1",
+                "giver",
+                "person",
+                "Mia"
+              ],
+              "east archive",
+              "partner"
+            ],
+            "slot_evidence": "0a752aa60c55be759787515dc2daa471397ef8a4ecb08352f5b2c5d90d472715"
+          }
+        ],
+        "writes": [],
+        "reads": [
+          {
+            "pos": 0,
+            "prefix": [],
+            "syntax_sha": "0a823820eb90f8bff731fd2bb4492056b5b04e22190422284c8bd103a07a3ebe",
+            "context": {
+              "pole_idx": 0,
+              "resonance": 1.0,
+              "trace": [
+                27386,
+                50256
+              ],
+              "trace_status": "unique",
+              "reason": "current_observed_fact_native_trace",
+              "execution_permitted": false
+            },
+            "cue_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2"
+          }
+        ],
+        "mesh": [
+          {
+            "position": 0,
+            "physical_ticks": 3,
+            "frame_ticks": [
+              19,
+              20,
+              21
+            ],
+            "row": 0,
+            "trace_status": "unique",
+            "cue_available": true,
+            "input_sha": "bb18ec39ce44ca8acd2f2e5c8128bf9496230d9aec5c845e563525919030e035",
+            "feature_sha": "41062038aaa1432f68e141b52b9985c2f07503c9d21593ada6cd7f70d7220cdd",
+            "scores_sha": "3ab2dbed0d85888071cce97b0ab9c7bff0e890d75078e8123d293d618fbb9d6c",
+            "vocab_count": 50257,
+            "eventful": true
+          }
+        ],
+        "transport": [
+          {
+            "mode": "context",
+            "changed": true,
+            "raw": "99240e5c5a522831c1b9ffd760b1472fca4a32e821307c648e8e2398d4dca954",
+            "transmitted": "202a431ff9483f8bac88cac496ba4f5575d9757b853e534286ed779fd2a8bb01",
+            "norm_before": 0.9999999403953552,
+            "norm_after": 0.9999999403953552,
+            "cosine": 0.9921976923942566
+          }
+        ]
+      }
+    ]
+  },
+  "revocation": {
+    "source_id": "fact-north archive-0-0",
+    "held-0-0-giver": {
+      "mode": "context",
+      "owner_sha": "dd49be9079c719049b225fb0b8fa65a905455256a3a5c88ca588f36e612fbdbb",
+      "ticks": 5,
+      "selected_token": 50256,
+      "output": "",
+      "finish": "learned_eos",
+      "preparation": [
+        {
+          "actual_source_ids": [
+            14384,
+            5093,
+            15424,
+            11,
+            262,
+            288,
+            5459,
+            373,
+            10158,
+            319,
+            416,
+            32189,
+            13,
+            11440,
+            1958,
+            262,
+            584,
+            1048,
+            13
+          ],
+          "raw_sha": "db486ef4a7570d562f8e500380ff3222d56ff200d7896580c1109403db13e5d5",
+          "anchor_sha": null,
+          "residual_sha": null,
+          "initial_row": null,
+          "source_status": "INSUFFICIENT",
+          "stable_key": [
+            "docket_transfer_relational_v1",
+            "giver",
+            "person",
+            "Mia"
+          ],
+          "selected_sha": "db486ef4a7570d562f8e500380ff3222d56ff200d7896580c1109403db13e5d5",
+          "slot": null,
+          "slot_evidence": null
+        }
+      ],
+      "writes": [],
+      "reads": [
+        {
+          "pos": 0,
+          "prefix": [],
+          "syntax_sha": "d7409ba68ee7c74b5afe1b24c8fb1dbd7614e454d4b0e641586d439d655bdd88",
+          "context": {
+            "pole_idx": null,
+            "resonance": 0.0,
+            "trace": [],
+            "trace_status": "no_authority",
+            "reason": "no_current_source_row"
+          },
+          "cue_sha": null
+        }
+      ],
+      "mesh": [
+        {
+          "position": 0,
+          "physical_ticks": 3,
+          "frame_ticks": [
+            19,
+            20,
+            21
+          ],
+          "row": null,
+          "trace_status": "no_authority",
+          "cue_available": false,
+          "input_sha": "3b550368bf8d83924ab9b13d36581462b6bb2340448fe0a1eebc208ba5c005d0",
+          "feature_sha": "f76722b83860a86dd7d5f74a5bde5c6ed4ebcc38d3154a71979c2b8ed98c708d",
+          "scores_sha": "467adbe643e2773d2255227b050bee0c6b60f980ad683489863787392845f4e0",
+          "vocab_count": 50257,
+          "eventful": true
+        }
+      ],
+      "transport": []
+    },
+    "held-1-0-giver": {
+      "mode": "context",
+      "owner_sha": "dd49be9079c719049b225fb0b8fa65a905455256a3a5c88ca588f36e612fbdbb",
+      "ticks": 5,
+      "selected_token": 50256,
+      "output": "",
+      "finish": "learned_eos",
+      "preparation": [
+        {
+          "actual_source_ids": [
+            14384,
+            7627,
+            15424,
+            11,
+            262,
+            288,
+            5459,
+            373,
+            10158,
+            319,
+            416,
+            32189,
+            13,
+            11440,
+            1958,
+            262,
+            584,
+            1048,
+            13
+          ],
+          "raw_sha": "9a763b39743d1e1e780bc5cad8e270913036e83d1649ef03c346b50c43ac43a6",
+          "anchor_sha": "27ed272fa9743dbb39104b1860909f257705f5160e151dc3cb7044eecde2c9e4",
+          "residual_sha": "78282b8d89636cbecae24fe870fc7317e4ca65b74de264537ce69930e7f405c5",
+          "initial_row": 0,
+          "source_status": "CANDIDATE_ONLY",
+          "stable_key": [
+            "docket_transfer_relational_v1",
+            "giver",
+            "person",
+            "Mia"
+          ],
+          "selected_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2",
+          "slot": [
+            [
+              "docket_transfer_relational_v1",
+              "giver",
+              "person",
+              "Mia"
+            ],
+            "east archive",
+            "partner"
+          ],
+          "slot_evidence": "0a752aa60c55be759787515dc2daa471397ef8a4ecb08352f5b2c5d90d472715"
+        }
+      ],
+      "writes": [],
+      "reads": [
+        {
+          "pos": 0,
+          "prefix": [],
+          "syntax_sha": "0a823820eb90f8bff731fd2bb4492056b5b04e22190422284c8bd103a07a3ebe",
+          "context": {
+            "pole_idx": 0,
+            "resonance": 1.0,
+            "trace": [
+              27386,
+              50256
+            ],
+            "trace_status": "unique",
+            "reason": "current_observed_fact_native_trace",
+            "execution_permitted": false
+          },
+          "cue_sha": "dbd7c425806497214e14beee6db20d1b8537bc5fbcf992d9a5167c715e82f1f2"
+        }
+      ],
+      "mesh": [
+        {
+          "position": 0,
+          "physical_ticks": 3,
+          "frame_ticks": [
+            19,
+            20,
+            21
+          ],
+          "row": 0,
+          "trace_status": "unique",
+          "cue_available": true,
+          "input_sha": "bb18ec39ce44ca8acd2f2e5c8128bf9496230d9aec5c845e563525919030e035",
+          "feature_sha": "41062038aaa1432f68e141b52b9985c2f07503c9d21593ada6cd7f70d7220cdd",
+          "scores_sha": "3ab2dbed0d85888071cce97b0ab9c7bff0e890d75078e8123d293d618fbb9d6c",
+          "vocab_count": 50257,
+          "eventful": true
+        }
+      ],
+      "transport": [
+        {
+          "mode": "context",
+          "changed": true,
+          "raw": "99240e5c5a522831c1b9ffd760b1472fca4a32e821307c648e8e2398d4dca954",
+          "transmitted": "202a431ff9483f8bac88cac496ba4f5575d9757b853e534286ed779fd2a8bb01",
+          "norm_before": 0.9999999403953552,
+          "norm_after": 0.9999999403953552,
+          "cosine": 0.9921976923942566
+        }
+      ]
+    }
+  },
+  "root_sha": "34e5875d054b9541b964501877372245fb9bb6e24e170ad3973a9f7d4a1811ea",
+  "acquired_sha": "dd49be9079c719049b225fb0b8fa65a905455256a3a5c88ca588f36e612fbdbb",
+  "bank_sha": "e65d2acb16ad4199dccfa1f7aaf33454957c57f0c715dfe7ae04bf710567d4d1",
+  "trace_sha": "0157e35c5e9763db529cb60090c0e5024ecd9d6bd3b1060327e2471f8a3c6428",
+  "root_restored": true,
+  "seconds": 132.34252817200104
+}

@@ -12,10 +12,14 @@ from ..hkb.contract import require
 def compile_sham(cues,seed,*,min_complement=8):
     cues=np.asarray(cues,dtype=float)
     require(cues.ndim==2 and cues.shape[1]==64 and 0<len(cues)<=4096
-            and np.isfinite(cues).all() and np.min(np.linalg.norm(cues,axis=1))>1e-12
+            and np.isfinite(cues).all()
             and type(seed)is int and 0<=seed<2**32 and type(min_complement)is int
             and 1<=min_complement<=63,"finite frozen 64D cue panel")
-    u,s,_=np.linalg.svd(cues.T,full_matrices=True)
+    with np.errstate(over='ignore',invalid='ignore'):
+        norms=np.linalg.norm(cues,axis=1)
+    require(np.isfinite(norms).all() and np.min(norms)>1e-12,"finite nonzero cue norms")
+    directions=cues/norms[:,None]
+    u,s,_=np.linalg.svd(directions.T,full_matrices=True)
     rank=int(np.count_nonzero(s>1e-10*s[0]));dim=64-rank
     if dim<min_complement:return None
     fixed=u[:,:rank];other=u[:,rank:]
@@ -23,7 +27,7 @@ def compile_sham(cues,seed,*,min_complement=8):
     q=q*np.where(np.diag(r)>=0,1.,-1.)
     rotation=fixed@fixed.T+other@q@other.T
     require(np.max(np.abs(rotation.T@rotation-np.eye(64)))<1e-10
-            and np.max(np.abs(cues@rotation.T-cues))<1e-9,"sham geometry")
+            and np.max(np.abs(directions@rotation.T-directions))<1e-9,"sham geometry")
     return rotation,rank,dim
 
 def unit(x):

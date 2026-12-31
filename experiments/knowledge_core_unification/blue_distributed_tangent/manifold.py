@@ -43,6 +43,7 @@ class Chart:
     proof:str
     digest:str
     _binding:tuple=field(repr=False,compare=False)
+    _seal:str|None=field(default=None,init=False,repr=False,compare=False)
     def metadata(self):
         return ["hkb.learned-manifold.v1",self.route,hex(self.mask),self.rank,self.accepted,
                 self.fit_error,self.cal_error,self.groups,self.proof]
@@ -53,7 +54,7 @@ class Chart:
             if (self.calibration._owner is not owner or self.calibration._atlas is not atlas
                 or type(self.epoch)is not int or self.epoch!=epoch or atlas.epoch!=epoch):return False
             atlas._check(owner)
-            return self.digest==self.computed()
+            return self._seal==self.digest and self.digest==self.computed()
         except (AttributeError,TypeError,ValueError):return False
     def arrays(self):
         n=3*self.mask.bit_count()
@@ -102,6 +103,12 @@ class Chart:
     def expand(self,coeff):
         mean,a=self.arrays();return mean+a@coeff
 
+def _issue_chart(chart):
+    """Private fit/restriction issuance; replace() never inherits the seal."""
+    require(type(chart)is Chart and chart.digest==chart.computed(),"derived chart digest")
+    object.__setattr__(chart,"_seal",chart.digest)
+    return chart
+
 def evidence_panels(calibration,location,predicate,*,same_mask=True):
     require(type(location)is tuple and len(location)==3,"location")
     location=(name(location[0]),name(location[1]),integer(location[2]))
@@ -143,6 +150,7 @@ def fit(calibration,location,predicate):
     first=Chart(calibration,epoch,route,train[0].mask,rank,mean.astype("<f8").tobytes(),
                 a.astype("<f8").tobytes(),accepted,fe,ce,tuple(sorted(groups)),proof,"",binding)
     result=Chart(calibration,epoch,route,first.mask,rank,first.mean,first.axes,accepted,fe,ce,first.groups,proof,first.computed(),binding)
+    _issue_chart(result)
     require(result.current(),"concurrent calibration")
     return result
 

@@ -1,7 +1,6 @@
 """Finite categorical algebra over a virtual 12-D coordinate chart."""
 import itertools,json,time,resource
 import numpy as np
-from sklearn.linear_model import LogisticRegression
 A=12;V=16;D=A*V;CARDS=(5,5,2,5,5,5,5)
 SEEDS=(8101,8111,8117,8123)
 def features(x):
@@ -111,6 +110,10 @@ def partial_sets(x,mode,rng):
  return s
 
 def run(seed):
+ try:
+  from sklearn.linear_model import LogisticRegression
+ except ImportError as exc:
+  raise RuntimeError("The dense direct-logistic baseline requires optional scikit-learn.") from exc
  t=time.perf_counter();w=World(seed);r=np.random.default_rng(seed+12311)
  x=r.integers(0,V,(4480,A));assert len(set(map(tuple,x)))==len(x)
  y=w.endpoint(x);fit=np.arange(256);val=np.arange(256,384);test=np.arange(384,4480)

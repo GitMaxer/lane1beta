@@ -9,7 +9,7 @@ from hashlib import sha256
 import numpy as np
 from ..hkb.contract import encode,require
 from .memory import free
-from .manifold import Chart,evidence_panels,EPS
+from .manifold import Chart,evidence_panels,EPS,_issue_chart
 
 def pcp(x,*,steps=500,group=True):
     """Augmented-Lagrangian nuclear + sparse penalty; last column fixed affine 1."""
@@ -118,5 +118,6 @@ def fit_robust(calibration,location,predicate,*,max_outliers=1,rank_grid=(4,8,12
     if cal_good<.9*len(cal):return RobustFit(None,tuple(trials),it,err,rank)
     p=Chart(calibration,epoch,route,chart.mask,rank,chart.mean,chart.axes,True,chart.fit_error,cal_error,groups,chart.proof,"",binding)
     chart=Chart(calibration,epoch,route,p.mask,rank,p.mean,p.axes,True,p.fit_error,cal_error,groups,p.proof,p.computed(),binding)
+    _issue_chart(chart)
     require(chart.current(),"concurrent robust calibration")
     return RobustFit(chart,tuple(trials),it,err,rank)

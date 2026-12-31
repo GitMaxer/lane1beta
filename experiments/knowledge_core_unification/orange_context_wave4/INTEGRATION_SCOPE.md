@@ -1,0 +1,3 @@
+# Wave4 versioned Orange experiment archive
+
+Exact source and latest experiment blobs from `a7dd7c7309dd8a9e508a4b1c054ce93a7cd1d69a`. This is a separate research namespace: retain `orange_context` and the qualified FP64 helper unchanged. Older source files are copied only where needed for the new runner/test dependencies; old historical raw archives remain in the pinned donor. The original reports and historical verifier are byte-preserved. The independent stricter `verify_receipt_links_v2.py` separately rejects manipulated expected IDs, prefixes, scores, positions and summaries, and explicitly admits no terminal balanced-training result. Still not a native activation or a proof of generalization.

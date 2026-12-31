@@ -94,7 +94,7 @@ def search(memory,location,predicate,from_role,to_role,cue,*,top_k=4,max_pages=6
     pin=sha256(encode([location,predicate,from_role,to_role,cue.rows])).hexdigest()
     def finish(status,**kw):return Search(status,memory.generation,pin,**kw)
     if not memory.current():return finish("stale")
-    if not memory.content_current():return finish("interference")
+    if not memory.content_current() or memory._validated_generation!=memory.generation:return finish("interference")
     if not cue.rows:return finish("unknown_cue")
     if index_plan is not None:
         require(type(index_plan)is IndexPlan and not reference and type(memory)is not OrthoMemory,"explicit coefficient index plan")
@@ -151,7 +151,7 @@ def search(memory,location,predicate,from_role,to_role,cue,*,top_k=4,max_pages=6
                     else:score,coverage,n=_score(coeff[offset:offset+sl.count],sl,charts,m,chart_metrics)
                     hits.append(Hit(sl.key,score,coverage,n,sl.slot.proof))
         except (ValueError,KeyError,FloatingPointError):return finish("interference")
-    if not memory.current() or not memory.content_current():return finish("stale")
+    if not memory.current() or not memory.content_current() or memory._validated_generation!=memory.generation:return finish("stale")
     # A numerical near-tie needs deterministic stable ordering with the
     # actual score. Exact rank parity is checked within tolerance in tests;
     # candidate-only policy abstains within min_margin.

@@ -6,11 +6,43 @@ import numpy as np
 from audit_fresh import verify,req
 def read(p):
  with (gzip.open(p,'rt')if p.suffix=='.gz'else p.open()) as f:return [json.loads(x)for x in f]
+def hex_sha(x):return type(x)is str and len(x)==64 and all(c in '0123456789abcdef' for c in x)
+
+def verify_sidecar_snapshot(cases,a):
+ if type(a)is not dict or type(a.get('rows')) is not int or not 1<=a['rows']<=4096 or not hex_sha(a.get('sidecar_sha')):return False
+ records=a.get('sidecar_records');sources={x['key']:x for x in cases if x['split']=='train' and not x['key'].startswith('B-')}
+ if type(records)is not list or len(records)!=a['rows'] or len(sources)!=16:return False
+ if hashlib.sha256(json.dumps(records,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()!=a['sidecar_sha']:return False
+ for r in records:
+  try:
+   x=sources[r['source_id']];raw=x['prompt'].encode('utf-8')
+   if type(r['q_bytes']) is not str or len(r['q_bytes'])!=512:return False
+   q=bytes.fromhex(r['q_bytes']);v=np.frombuffer(q,dtype='<f4')
+   if not (r['current'] is True and r['role']==x['source_role'] and r['source_class']=='person' and type(r['revision'])is int and r['revision']>=0 and type(r['start'])is int and type(r['end'])is int and 0<=r['start']<r['end']<=len(raw) and raw[r['start']:r['end']].decode('utf-8')==r['identity'] and hashlib.sha256(raw).hexdigest()==r['raw_sha'] and type(r['scope']) is str and r['scope'] and type(r['occurrence_id']) is str and r['occurrence_id'] and r['q_dtype']=='float32' and r['q_shape']==[64] and len(q)==256 and hashlib.sha256(q).hexdigest()==r['q_sha'] and np.isfinite(v).all() and float(np.linalg.norm(v.astype(np.float64)))>0.):return False
+  except (TypeError,KeyError,ValueError,UnicodeError):return False
+ return True
+
+def teacher_inventory(cases,teacher,failures):
+ expected={x['key'] for x in cases if x['split'] in ('train','heldout') and not x['key'].startswith('B-')}
+ return len(expected)==24 and len(teacher)==24 and {x['key'] for x in teacher}==expected and not failures
+
+def paired_snapshot(arms):
+ if set(arms)!= {'stock','protected','norm_sham'} or any(x.get('status')!='COMPLETE' for x in arms.values()):return False
+ snapshots=[]
+ for x in arms.values():
+  a=x.get('A') or {};q=x.get('basis') or {}
+  fields=(x.get('anchor'),a.get('owner'),a.get('W'),a.get('rows'),a.get('sidecar_sha'),q.get('basis_sha'))
+  if not all(v is not None for v in fields) or type(fields[3]) is not int or fields[3]<=0 or not hex_sha(fields[4]):return False
+  snapshots.append(fields)
+ return len(set(snapshots))==1
+
 def results(path):
- r=read(path);s=r[0];t=r[-1];req(s['stage']=='start'and s['seed']==3089 and s['mode']=='off','fixed actual cohort')
- req(t['stage']=='terminal','incomplete raw')
- arm=s['credit_arm'];alignment=next(x for x in r if x['stage']=='initial_anchor');a=next((x for x in r if x['stage']=='A_qualified'),None)
- if t['status']!='COMPLETE':return dict(status=t['status'],terminal=t,anchor=alignment['sha256'],A=a)
+ r=read(path);req(bool(r),'missing raw');s=r[0];t=r[-1];req(t['stage']=='terminal','incomplete raw')
+ if t['status']!='COMPLETE' and s['stage']!='start':return dict(status=t['status'],terminal=t,anchor=None,A=None)
+ req(s['stage']=='start'and s['seed']==3089 and s['mode']=='off','fixed actual cohort')
+ arm=s['credit_arm'];alignment=next((x for x in r if x['stage']=='initial_anchor'),{});a=next((x for x in r if x['stage']=='A_qualified'),None)
+ if t['status']!='COMPLETE':return dict(status=t['status'],terminal=t,anchor=alignment.get('sha256'),A=a)
+ req(verify_sidecar_snapshot(s['cases'],a),'qualified exact A sidecar receipt')
  q=next(x for x in r if x['stage']=='protection_span');delta=next(x for x in r if x['stage']=='actual_terminal_W_delta')
  req(len(q['source'])==32 and all(k.startswith('train-')for k,p in q['source']) and not q['heldout_fit'],'train-only fit')
  training=[x for x in r if x['stage']=='training'];native=[x for x in r if x['stage']=='native_pair_credit'];wr=[x for x in r if x['stage']=='writer']
@@ -39,8 +71,10 @@ def results(path):
   if phase=='negative':req(not sel and not aps,'negative authority')
   data.setdefault(phase,{}).setdefault(split,[]).append(dict(key=x['key'],exact=x['exact'],category=cat,eventful=first['eventful'],authority=len(sel)==1,trace=len(sel)==1 and bool(aps)and all(z['row']==sel[0]['row']and z['trace_status']=='unique'for z in aps),ticks=raw['physical_ticks']))
  teacher=[x for x in r if x['stage']=='teacher_prefix'];failures=[x for x in r if x['stage']=='teacher_prefix_failure']
+ req(teacher_inventory(s['cases'],teacher,failures),'complete unique native teacher-prefix STOP inventory')
  tf={}
  for x in teacher:
+  src=next(c for c in s['cases'] if c['key']==x['key']);req(x['split']==src['split'] and x['reference']==src['response'] and x['expected']==src['response_ids']+[50256],'teacher prefix exact source/target chronology')
   z=x['actual'];req(x['owner_after']==t['final_owner'] and z['token_count']==1 and z['termination']['position']==1,'teacher prefix genuine position')
   q0=z['token_rank_trace'][0];stop=z['termination'];req(q0['candidate_count']==50257 and stop['available'],'teacher actual full score inventory')
   tf.setdefault(x['split'],[]).append(dict(key=x['key'],first_correct=q0['correct_top1'],first_eventful=q0['mesh_event_available'],STOP_eventful=stop['decision_available'],STOP_exact=stop['correct'],category='STOP_eventless'if not stop['decision_available']else'computed_STOP_exact'if stop['correct']else'STOP_eventful_wrong',ticks=z['measured_physical_ticks']))
@@ -54,27 +88,11 @@ def main():
  p=argparse.ArgumentParser();p.add_argument('directory',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
  d={}
  for arm in ('stock','protected','norm_sham'):
-  path=next((p for p in (a.directory/(arm+'.jsonl.gz'),a.directory/(arm+'.jsonl'))if p.exists()))
-  d[arm]=results(path)
+  path=next((p for p in (a.directory/(arm+'.jsonl.gz'),a.directory/(arm+'.jsonl'))if p.exists()),None)
+  d[arm]=results(path) if path is not None else dict(status='MISSING_RAW')
  good=all(x['status']=='COMPLETE' for x in d.values())
- parity=good and len({(x['anchor'],x['A']['owner'],x['A']['W'],x['basis']['basis_sha'])for x in d.values()})==1
- pre={}
- for arm in d:
-  path=next(p for p in (a.directory/(arm+'.jsonl.gz'),a.directory/(arm+'.jsonl'))if p.exists())
-  v=[]
-  for row in read(path):
-   if row['stage']=='wave_begin'and row['wave']==4:break
-   v.append(row)
-  pre[arm]=v
- differences={}
- for arm in ('protected','norm_sham'):
-  left,right=pre['stock'],pre[arm];changes=Counter()
-  for x,y in zip(left,right):
-   if x['stage']!=y['stage']:changes['stage_mismatch']+=1;continue
-   for k in set(x)|set(y):
-    if x.get(k)!=y.get(k):changes[x['stage']+'.'+k]+=1
-  differences[arm]=dict(stock_rows=len(left),arm_rows=len(right),different_fields=dict(changes),observed_receipt_parity=len(left)==len(right) and set(changes)<={'start.credit_arm','panel.owner_after','A_qualified.owner'})
- a.out.write_text(json.dumps(dict(pre_B_exact_parity=parity,pre_B_comparison=differences,arms=d),indent=2,allow_nan=False))
- # Preserve strict whole-owner gate, even when all other observed receipts match.
+ parity=paired_snapshot(d)
+ with a.out.open('x') as out:json.dump(dict(pre_B_exact_parity=parity,arms=d),out,indent=2,allow_nan=False)
+ req(good and parity,'incomplete arm or unpaired owner/sidecar/span')
  for k,x in d.items():print(k,x['status'],{p:{s:z['exact']for s,z in y.items()}for p,y in x.get('panel',{}).items()if p.startswith('final-')},x.get('budget',{}).get('ALL'),x.get('delta'),{s:z['categories']for s,z in x.get('teacher_prefix',{}).items()},x.get('teacher_failure'))
 if __name__=='__main__':main()

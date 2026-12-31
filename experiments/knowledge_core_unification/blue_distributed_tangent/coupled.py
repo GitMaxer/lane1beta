@@ -106,6 +106,7 @@ class CoupledProgram:
     proof:str
     digest:str
     _binding:tuple=field(repr=False,compare=False)
+    _seal:str|None=field(default=None,init=False,repr=False,compare=False)
     def current(self):
         try:
             owner,atlas,epoch=self._binding
@@ -117,7 +118,7 @@ class CoupledProgram:
     def packed(self):
         return encode(["hkb.tangent-coupling.v1",self.location,[asdict(o) for o in self.operators],
                        self.groups,self.proof])
-    def content_current(self):return self.digest==sha256(self.packed()).hexdigest()
+    def content_current(self):return self._seal==self.digest and self.digest==sha256(self.packed()).hexdigest()
 
 def freeze(calibration,location,operators,*,max_terms=2,shuffle_seed=None):
     """Actual Atlas corroboration; labels supervised only on FIT/CAL witnesses."""
@@ -158,6 +159,7 @@ def freeze(calibration,location,operators,*,max_terms=2,shuffle_seed=None):
     binding=(calibration._owner,calibration._atlas,epoch)
     p=CoupledProgram(calibration,epoch,location,tuple(learned),tuple(sorted(group_owner)),proof,"",binding)
     q=CoupledProgram(calibration,epoch,location,p.operators,p.groups,proof,sha256(p.packed()).hexdigest(),binding)
+    object.__setattr__(q,"_seal",q.digest)
     require(q.current(),"stale calibration");return q
 
 def apply(z,mask,op,width):
