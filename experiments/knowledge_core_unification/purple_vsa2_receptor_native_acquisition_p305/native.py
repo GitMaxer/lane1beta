@@ -34,7 +34,7 @@ def run(core,torch,checkpoint,sourceplan,calibration,arm,journal_path,runtime,pr
  def coordinate(text):
   v=arr(torch.nn.functional.normalize(torch.stack([core.get_vec64(i)for i in core.encode_text(text)]).sum(0),dim=0));return np.clip((v-mu)@theta,-1.,1.)
  def dg():return data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))
- cls=type(core);prep0=cls._prepare_language_query;comp0=cls._language_token_components;colcls=type(core.moe_cortex.columns[0]);col0=colcls.step;ns0=USNeuronPool.step;csig=inspect.signature(col0);nsig=inspect.signature(ns0);active=None;onset=False;r0=None;drive=None;zone_map={};poolmap={};records=[];phase='initial';waveid=0
+ cls=type(core);prep0=cls._prepare_language_query;comp0=cls._language_token_components;colcls=type(core.moe_cortex.columns[0]);col0=colcls.step;ns0=USNeuronPool.step;csig=inspect.signature(col0);nsig=inspect.signature(ns0);active=None;onset=False;r0=None;drive=None;zone_map={};poolmap={};records=[];evaluation_audits=[];phase='initial';waveid=0
  @functools.wraps(prep0)
  def prep(self,prompt,*args,**kw):
   nonlocal active,zone_map,poolmap
@@ -68,7 +68,34 @@ def run(core,torch,checkpoint,sourceplan,calibration,arm,journal_path,runtime,pr
    return ret
   finally:onset=False;r0=None;drive=None
  cls._prepare_language_query=prep;cls._language_token_components=comp;colcls.step=col;USNeuronPool.step=neuron
- def evaluate(rows):return test_rows(core,rows,torch)
+ def evaluate(rows):
+  # P257 cached evaluator rejected exact state before first new read (precondition).
+  # Use an independently verified full local snapshot per evaluation cohort,
+  # explicitly restore between every teacher/free read; no evaluation write
+  # survives. Record any transient state difference instead of bypassing guard.
+  snapshot=core.export_runtime_state();pin0=dg();pin_saved=data_sha256(snapshot);assert pin_saved==pin0,(pin_saved,pin0)
+  tr0=torch.random.get_rng_state();nr0=np.random.get_state();rr0=random.getstate()
+  def rngpin():
+   n=np.random.get_state();return sha256(torch.random.get_rng_state().numpy().tobytes()+n[1].tobytes()+repr((n[0],n[2:],random.getstate())).encode()).hexdigest()
+  rp=rngpin()
+  def restore_eval():
+   core.load_runtime_state(snapshot,remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(tr0);np.random.set_state(nr0);random.setstate(rr0);assert dg()==pin0 and rngpin()==rp
+  def audit(which,source):
+   current=core.export_runtime_state(reuse_tensors=True,versions={});d=data_sha256(current);rn=rngpin();changed=[]
+   if d!=pin0:
+    changed=[k for k in sorted(set(snapshot)|set(current))if k not in snapshot or k not in current or data_sha256(snapshot[k])!=data_sha256(current[k])]
+   evaluation_audits.append(dict(wave=waveid,phase=phase,source=source,mode=which,transient_state_equal=d==pin0,transient_rng_equal=rn==rp,changed_keys=changed))
+   del current
+  out=[]
+  for prompt,target in rows:
+   restore_eval();source=sha256(prompt.encode()).hexdigest();teacher=core.teacher_forced_likelihood(prompt,target,native_trace_diagnostics=True)
+   if teacher.get('available'):
+    t=teacher['token_rank_trace'][0];term=teacher.get('termination',{});teach=dict(event=t['mesh_event_available'],target_rank=t['target_rank_in_evaluated_distribution'],candidate_count=t['candidate_count'],top1=t['correct_top1'],eos=term.get('correct'),physical_ticks=teacher.get('measured_physical_ticks',0))
+   else:teach=dict(available=False,reason=teacher.get('reason'),physical_ticks=0)
+   audit('teacher',source);restore_eval();start=int(core.chemistry.tick)
+   with core.evaluation_context():resp=core.pure_neural_generate_response(prompt,max_tokens=2,use_ngrams=False,beam_width=1,branch_factor=1,release_adaptation=False);nt=int(core.chemistry.tick)-start
+   audit('free',source);restore_eval();exp=core.encode_text(target);actual=resp.get('selected_surface_token_ids',[]);eos=bool(resp.get('stopped_by_learned_eos'));out.append(dict(source=source,target=exp,teacher=teach,free_ids=actual,free_eos=eos,free_correct=actual==exp and eos,finish=resp.get('generation_finish_reason'),free_physical_ticks=nt))
+  restore_eval();return out
  def ev_ticks(g):return sum(r['teacher']['physical_ticks']+r['free_physical_ticks']for vs in g.values()for r in vs)
  def scores(g):return {k:sum(r['free_correct']for r in vs)for k,vs in g.items()}
  identity=dict(base=basepin,runtime=list(runtime),arm=arm,source=sha256(sourceplan.read_bytes()).hexdigest(),cal=sha256(calibration.read_bytes()).hexdigest(),script=sha256(Path(__file__).read_bytes()).hexdigest())
@@ -76,7 +103,7 @@ def run(core,torch,checkpoint,sourceplan,calibration,arm,journal_path,runtime,pr
  try:
   resume=j.load(torch) if j else None
   if resume:
-   completed,payload=resume;core.load_runtime_state(payload['state'],remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(payload['torch']);np.random.set_state(payload['numpy']);random.setstate(payload['random']);assert dg()==payload['pin'];waves=payload['waves'];evaluations=payload['evaluations'];records=payload['records'];baseline=payload['baseline'];del payload;print('verified resumed wave',completed,flush=True)
+   completed,payload=resume;core.load_runtime_state(payload['state'],remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(payload['torch']);np.random.set_state(payload['numpy']);random.setstate(payload['random']);assert dg()==payload['pin'];waves=payload['waves'];evaluations=payload['evaluations'];records=payload['records'];evaluation_audits=payload['evaluation_audits'];baseline=payload['baseline'];del payload;print('verified resumed wave',completed,flush=True)
   else:
    completed=0;waves=[];evaluations=[];baseline=dict(old=evaluate(OLD),oldheld=evaluate(OLD_HELD),new=evaluate(train),held=evaluate(held));assert scores(baseline)['old']==4 and scores(baseline)['oldheld']==2;assert len(records)>=16;print(arm,'initial',scores(baseline),len(records),flush=True)
   if probe:return dict(arm=arm,initial=scores(baseline),records=records,physical_ticks=ev_ticks(baseline))
@@ -85,9 +112,9 @@ def run(core,torch,checkpoint,sourceplan,calibration,arm,journal_path,runtime,pr
    waves.append(dict(wave=i,ticks=ticks,updates=r.get('spiking_token_updates'),eventless=r.get('spiking_eventless_tokens')));print(arm,waves[-1],flush=True)
    if i in (2,4,8):
     phase='eval';g=dict(old=evaluate(OLD),oldheld=evaluate(OLD_HELD),new=evaluate(train),held=evaluate(held));evaluations.append(dict(wave=i,groups=g,scores=scores(g)));print(arm,i,evaluations[-1]['scores'],flush=True)
-   payload=dict(state=core.export_runtime_state(),pin=dg(),torch=torch.random.get_rng_state(),numpy=np.random.get_state(),random=random.getstate(),waves=waves,evaluations=evaluations,records=records,baseline=baseline);j.save(i,payload,torch);del payload
+   payload=dict(state=core.export_runtime_state(),pin=dg(),torch=torch.random.get_rng_state(),numpy=np.random.get_state(),random=random.getstate(),waves=waves,evaluations=evaluations,records=records,evaluation_audits=evaluation_audits,baseline=baseline);j.save(i,payload,torch);del payload
   final=evaluations[-1]['scores'];gate=final['old']==4 and final['oldheld']==2 and final['new']>=6 and final['held']>=6
-  return dict(arm=arm,base=basepin,baseline=baseline,waves=waves,evaluations=evaluations,records=records,gate=gate,physical_ticks=sum(w['ticks']for w in waves)+ev_ticks(baseline)+sum(ev_ticks(e['groups'])for e in evaluations),final_pin=dg())
+  return dict(arm=arm,base=basepin,baseline=baseline,waves=waves,evaluations=evaluations,records=records,evaluation_audits=evaluation_audits,gate=gate,physical_ticks=sum(w['ticks']for w in waves)+ev_ticks(baseline)+sum(ev_ticks(e['groups'])for e in evaluations),final_pin=dg())
  finally:cls._prepare_language_query=prep0;cls._language_token_components=comp0;colcls.step=col0;USNeuronPool.step=ns0
 def main():
  import torch,ziwago
