@@ -18,9 +18,10 @@ def build(core,r):return DerivedExperienceField(core,r,expected_generation=core.
 
 class DerivedFieldTest(unittest.TestCase):
  def test_derived_current_and_revoke(self):
-    core,r,packet=fixture();x=np.arange(47)/50;f=build(core,r);z=f.predict(core,x,expected_generation=core.digest());g=build(core,r[::-1]);assert f.model_pin==g.model_pin;np.testing.assert_array_equal(g.predict(core,x,expected_generation=core.digest()),z)
+    core,r,packet=fixture();x=np.arange(47)/50;f=build(core,r);z=f.predict(core,x,expected_generation=core.digest());g=build(core,r[::-1]);assert f.model_pin==g.model_pin;np.testing.assert_array_equal(g.predict(core,x,expected_generation=core.digest()),z);assert f.calibrated_pin==g.calibrated_pin;np.testing.assert_array_equal(g.predict_calibrated(core,x,expected_generation=core.digest()),f.predict_calibrated(core,x,expected_generation=core.digest()));assert f.calibrated_loss<=f.cal_loss+1e-14
     core.revise((packet(8),),expected_digest=core.digest())
     with self.assertRaises(ValueError):f.predict(core,x,expected_generation=core.digest())
+    with self.assertRaises(ValueError):f.predict_calibrated(core,x,expected_generation=core.digest())
     h=build(core,r);assert h.model_pin==f.model_pin;np.testing.assert_array_equal(h.predict(core,x,expected_generation=core.digest()),z)
     core.revise(revocations=(r[0],),expected_digest=core.digest())
     with self.assertRaises(ValueError):build(core,r)

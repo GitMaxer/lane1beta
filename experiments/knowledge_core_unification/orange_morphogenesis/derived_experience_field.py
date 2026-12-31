@@ -53,11 +53,21 @@ class DerivedExperienceField:
                 loss=float(np.mean((np.clip(C+B@w,-1,1)-T)**2));options.append((loss,k,lam,w))
         loss,k,lam,W=min(options,key=lambda o:(o[0],o[1],o[2]));require(core.snapshot() is snapshot and core.digest()==expected_generation,'publication during derivation')
         self._core=core;self._snapshot=snapshot;self._generation=expected_generation;self._W=frozen(W)
+        self._receipts=tuple(sorted(receipts));self._scope=(scope,context,predicate)
         self.rank=k;self.ridge=lam;self.cal_loss=loss;self.fit_count=len(X);self.cal_count=len(C)
         self.model_pin=sha256(encode(['source-derived-signed47-v1',scope,context,predicate,sorted(receipts),k,lam])+np.asarray(W,dtype='<f8').tobytes()).hexdigest()
+        # Independent actor CAL-only scalar gate on the physical correction.
+        # Keep the original model and its identity unchanged; calibrated use
+        # is a separate optional inferred view, never a factual admission.
+        delta=B@W;options=[(float(np.mean((np.clip(C+a*delta,-1,1)-T)**2)),a) for a in (0.,.25,.5,.75,1.)]
+        self.calibrated_loss,self.calibrated_gain=min(options,key=lambda z:(z[0],z[1]));self.calibrated_pin=sha256(encode(['source-derived-signed47-gain-v1',self.model_pin,self.calibrated_gain])).hexdigest()
     def predict(self,core,x,*,expected_generation):
         require(self._core is not None and core is self._core and expected_generation==self._generation and core.snapshot() is self._snapshot,'stale or foreign derived field')
         A=design(x);y=np.clip(np.asarray(x,dtype=np.float64)+A@self._W,-1,1)
+        require(core.snapshot() is self._snapshot,'owner publication during prediction');return y
+    def predict_calibrated(self,core,x,*,expected_generation):
+        require(self._core is not None and core is self._core and expected_generation==self._generation and core.snapshot() is self._snapshot,'stale or foreign derived field')
+        A=design(x);y=np.clip(np.asarray(x,dtype=np.float64)+self.calibrated_gain*(A@self._W),-1,1)
         require(core.snapshot() is self._snapshot,'owner publication during prediction');return y
     def close(self):
         self._core=None;self._snapshot=None;self._W=None
