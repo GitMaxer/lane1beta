@@ -37,3 +37,14 @@ def refresh_direct(index,enc,*,expected_source):
     B=index.table.bins.copy();C=index.table.coordinates.copy();newtail=tails[index.inverse];changed_rows=np.any(newtail!=B[index.rows,5:,:],axis=(1,2));actual=index.rows[changed_rows];B[actual,5:,:]=newtail[changed_rows];C[actual]=h.encode(B[actual],dtype=C.dtype)
     if generation(enc)!=newsource or static_pin(enc)!=index.static or not torch.equal(rng,torch.random.get_rng_state()):raise ValueError('source changed during direct refresh')
     return h.NativeMicrozoneTable(index.table.token_ids,_freeze(B),_freeze(C)),DirectTailReceipt(len(row),len(tied),len(fallback),len(actual),index.source,newsource)
+
+def refresh_auto(index,enc,*,expected_source):
+    """Use canonical native-tail path for strongly quantized/tied source.
+    Heuristic chooses computational method, never answer content.
+    Both paths have exact source validation and canonical tie handling.
+    """
+    if type(index)is not TailRefreshIndex or expected_source!=index.source or static_pin(enc)!=index.static:raise ValueError('exact static source required')
+    a=enc.hashed_sdr.micro_weights[5:].detach().cpu().contiguous().numpy();ratio=float(len(np.unique(a)))/a.size
+    if ratio<.125:
+        table,receipt=index.refresh(enc,expected_source=expected_source);return table,dict(mode='canonical_native_dense_tail',unique_ratio=ratio,changed_address_rows=receipt.changed_address_rows)
+    table,receipt=refresh_direct(index,enc,expected_source=expected_source);return table,dict(mode='direct_module_wta',unique_ratio=ratio,changed_address_rows=receipt.actual_changed_address_rows)
