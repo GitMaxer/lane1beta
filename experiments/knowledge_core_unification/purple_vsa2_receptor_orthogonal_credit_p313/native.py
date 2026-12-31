@@ -87,7 +87,11 @@ def run(core,torch,checkpoint,sourceplan,calibration,arm,journal_path,runtime,ba
   # Use an independently verified full local snapshot per evaluation cohort,
   # explicitly restore between every teacher/free read; no evaluation write
   # survives. Record any transient state difference instead of bypassing guard.
-  before_pin=dg();expected_ids=[core.encode_text(target)for _,target in rows];assert dg()==before_pin;snapshot=core.export_runtime_state();pin0=dg();pin_saved=data_sha256(snapshot);assert pin_saved==pin0==before_pin,(pin_saved,pin0,before_pin)
+  from ziwago.app import tokenizer
+  # Evaluation-only reference BPE uses a private scratch cache, not the
+  # process-local native cache included in the live checkpoint digest.
+  before_pin=dg();vocab,merges,_=tokenizer._worker_bpe_state();scratch={}
+  expected_ids=[[i for piece in tokenizer._GPT2_PAT.findall(" "+target.strip()) for i in tokenizer._bpe_encode_piece(piece,vocab,merges,scratch)]if target.strip()else [] for _,target in rows];assert dg()==before_pin;snapshot=core.export_runtime_state();pin0=dg();pin_saved=data_sha256(snapshot);assert pin_saved==pin0==before_pin,(pin_saved,pin0,before_pin)
   tr0=torch.random.get_rng_state();nr0=np.random.get_state();rr0=random.getstate()
   def rngpin():
    n=np.random.get_state();return sha256(torch.random.get_rng_state().numpy().tobytes()+n[1].tobytes()+repr((n[0],n[2:],random.getstate())).encode()).hexdigest()
