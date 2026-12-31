@@ -42,7 +42,10 @@ class ConditionalObserverGeometry:
     def __setattr__(self,key,value):
         if getattr(self,'_sealed',False):raise AttributeError('immutable calibrated geometry')
         object.__setattr__(self,key,value)
-    def __init__(self,fit,*,shrinkage):
+    def __delattr__(self,key):
+        if getattr(self,'_sealed',False):raise AttributeError('immutable calibrated geometry')
+        object.__delattr__(self,key)
+    def __init__(self,fit,*,shrinkage,structural_prior=None):
         if type(shrinkage)is not float or not 0<=shrinkage<=1:raise ValueError('bounded shrinkage')
         g={};sources={};contents=set()
         for p in fit:
@@ -52,10 +55,21 @@ class ConditionalObserverGeometry:
             g[p.group][p.action]=p;sources[p.source]=p.pin();contents.add(p.content)
         if len(g)<3 or any(set(x)!=set(ACTIONS)for x in g.values()):raise ValueError('complete independent FIT profiles')
         X=np.asarray([[v for a in ACTIONS for v in group[a].values]for _,group in sorted(g.items())]);self._mu=frozen(X.mean(0));self._scale=frozen(np.maximum(X.std(0,ddof=1),.01));z=(X-self._mu)/self._scale
-        K=z.T@z/(len(X)-1);diag=np.maximum(np.diag(K),.25);C=(1-shrinkage)*K+shrinkage*np.diag(diag)+.05*np.diag(diag)+(1-shrinkage)*np.diag(diag-np.diag(K))
+        K=z.T@z/(len(X)-1);diag=np.maximum(np.diag(K),.25)
+        if structural_prior is None:
+            # historical M393 arithmetic/pin retained exactly.
+            C=(1-shrinkage)*K+shrinkage*np.diag(diag)+.05*np.diag(diag)+(1-shrinkage)*np.diag(diag-np.diag(K));prior_pin=None
+        else:
+            R=np.asarray(structural_prior)
+            if R.dtype!=np.float64 or R.shape!=(36,36) or not np.isfinite(R).all() or not np.array_equal(R,R.T) or not np.array_equal(np.diag(R),np.ones(36)) or np.linalg.eigvalsh(R)[0]<-1e-12:raise ValueError('explicit PSD correlation prior with unit diagonal')
+            R=frozen(R);prior_pin=digest_array(R);scale=np.sqrt(diag);structured=scale[:,None]*R*scale[None,:]
+            np.fill_diagonal(structured,diag)
+            C=(1-shrinkage)*K+shrinkage*structured+.05*np.diag(diag)+(1-shrinkage)*np.diag(diag-np.diag(K))
+            if np.linalg.eigvalsh(C)[0]<=0:raise ValueError('strictly positive conditional geometry')
         # Equal diagonals at every shrinkage. Exact prior independent of context.
         self._cov=frozen(C);self._sources=MappingProxyType(sources);self._contents=frozenset(contents);self._groups=frozenset(g);self._lock=RLock();self._retired=False;self.shrinkage=shrinkage
-        self._pin=_pin(('continuous-observer-geometry-v1',shrinkage,tuple(sorted(sources.items())),digest_array(self._mu),digest_array(self._scale),digest_array(C)));self._sealed=True
+        payload=('continuous-observer-geometry-v1',shrinkage,tuple(sorted(sources.items())),digest_array(self._mu),digest_array(self._scale),digest_array(C))
+        self._pin=_pin(payload if prior_pin is None else ('continuous-observer-structural-v1',prior_pin,payload));self._sealed=True
     def pin(self):return self._pin
     def _check(self,p):
         if self._retired or p!=self._pin:raise ValueError('current geometry required')

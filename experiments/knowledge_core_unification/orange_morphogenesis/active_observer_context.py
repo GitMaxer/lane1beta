@@ -46,6 +46,9 @@ class ActiveObserverContext:
     def __setattr__(self,name,value):
         if getattr(self,"_sealed",False):raise AttributeError("immutable FIT context model")
         object.__setattr__(self,name,value)
+    def __delattr__(self,key):
+        if getattr(self,"_sealed",False):raise AttributeError("immutable FIT context model")
+        object.__delattr__(self,key)
     def __init__(self,fit,*,noise=.25):
         if type(noise)is not float or not .0<noise<1.:raise ValueError('finite fixed mixture noise')
         self._lock=RLock();self._retired=False;groups={};source={};contents=set()

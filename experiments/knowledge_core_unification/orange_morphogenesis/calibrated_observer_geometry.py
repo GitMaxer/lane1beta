@@ -35,7 +35,10 @@ class CalibratedObserverGeometry:
     def __setattr__(self,key,value):
         if getattr(self,'_sealed',False):raise AttributeError('immutable CAL policy')
         object.__setattr__(self,key,value)
-    def __init__(self,fit,cal,query,target):
+    def __delattr__(self,key):
+        if getattr(self,'_sealed',False):raise AttributeError('immutable CAL policy')
+        object.__delattr__(self,key)
+    def __init__(self,fit,cal,query,target,*,structural_prior=None):
         f,c=tuple(fit),tuple(cal);query,target=tuple(query),tuple(target)
         if len(query)<2 or not target or len(set(query+target))!=len(query+target)or any(type(a)is not int or a not in ACTIONS for a in query+target):raise ValueError('fixed disjoint CAL protocol')
         if any(type(p)is not MeasuredDelta for p in f+c):raise ValueError('explicit FIT/CAL observation')
@@ -45,7 +48,7 @@ class CalibratedObserverGeometry:
             if p.group in fg or p.source in fs or p.content in fc or p.source in source or p.content in contents or p.action in groups.setdefault(p.group,{}):raise ValueError('independent CAL source/group/content')
             groups[p.group][p.action]=p;source[p.source]=p.pin();contents.add(p.content)
         if len(groups)<3 or any(set(g)!=set(ACTIONS)for g in groups.values()):raise ValueError('complete independent CAL profiles')
-        grid=(.0,.25,.5,.75,1.);models={a:ConditionalObserverGeometry(f,shrinkage=a)for a in grid};losses={}
+        grid=(.0,.25,.5,.75,1.);models={a:ConditionalObserverGeometry(f,shrinkage=a,structural_prior=structural_prior)for a in grid};losses={}
         for shrink,m in models.items():
             accum={w:0. for w in grid}
             for g,rows in sorted(groups.items()):
@@ -88,11 +91,11 @@ class CalibratedObserverGeometry:
             p0=self._model.predict(start,expected_session=start.pin());p=self._model.predict(s.base,expected_session=s.base.pin());out=frozen(p0+self.weight*(p-p0))
             return ContextForecast(s.lease,expected_session,out,digest_array(out))
     def verify(self,s,receipt,*,expected_session):
-        if type(receipt)is not ContextForecast or receipt.execution_permitted or receipt.kind!='inferred-observer-context' or receipt.lease!=self._pin or receipt.session!=expected_session:return False
+        if type(receipt)is not ContextForecast or receipt.execution_permitted is not False or receipt.kind!='inferred-observer-context' or receipt.lease!=self._pin or receipt.session!=expected_session:return False
         with self._lock,self._model._lock:
             try:current=self.predict(s,expected_session=expected_session)
             except ValueError:return False
-            return type(receipt.probabilities)is np.ndarray and digest_array(receipt.probabilities)==receipt.payload_pin==current.payload_pin and np.array_equal(receipt.probabilities,current.probabilities)
+            return type(receipt.probabilities)is np.ndarray and receipt.probabilities.dtype==np.float64 and receipt.probabilities.shape==current.probabilities.shape and np.isfinite(receipt.probabilities).all() and digest_array(receipt.probabilities)==receipt.payload_pin==current.payload_pin and np.array_equal(receipt.probabilities,current.probabilities)
     def withdraw_cal(self,source,*,expected_lease,expected_source):
         with self._lock,self._model._lock:
             self._check(expected_lease)
