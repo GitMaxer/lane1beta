@@ -14,14 +14,19 @@ from .branch_local_credit import train_branch
 from .chart_span_guard import span_inputs
 
 class CompactChartGuard:
-    def __init__(self,tree,old_inputs,*,source_pin):
+    def __init__(self,tree,old_inputs,*,source_pin,protected_prefix=64,basis_inputs=None):
         if type(source_pin)is not str or not source_pin:raise ValueError('current source pin required')
         if not old_inputs or any(x.shape!=(1,tree.d) or not bool(torch.isfinite(x).all()) for x in old_inputs):raise ValueError('old finite source inputs')
-        self.source_pin=source_pin;self.mask=tree.mask.clone();self.parts=[]
+        if type(protected_prefix)is not int or not 64<=protected_prefix<tree.d:raise ValueError('bounded immutable afferent prefix')
+        self.source_pin=source_pin;self.mask=tree.mask.clone();self.parts=[];self.protected_prefix=protected_prefix
         x=torch.cat(old_inputs).double()
+        if basis_inputs is not None:
+            if not basis_inputs or any(z.shape!=(1,tree.d) or not bool(torch.isfinite(z).all()) for z in basis_inputs):raise ValueError("qualified analytic basis rows")
+            projection_rows=torch.cat(basis_inputs).double()
+        else:projection_rows=x
         for k in range(tree.k):
-            ix=torch.where((self.mask==k)&(torch.arange(tree.d,device=self.mask.device)>=64))[0]
-            m=x[:,ix];_,s,vh=torch.linalg.svd(m,full_matrices=False)
+            ix=torch.where((self.mask==k)&(torch.arange(tree.d,device=self.mask.device)>=self.protected_prefix))[0]
+            m=x[:,ix];span=projection_rows[:,ix];_,s,vh=torch.linalg.svd(span,full_matrices=False)
             rank=int((s>max(1e-10,float(s.max())*1e-8)).sum()) if s.numel() else 0
             q=vh[:rank].clone().contiguous()
             residual=m-(m@q.T)@q
@@ -62,3 +67,11 @@ class CompactChartGuard:
 
 def compact_chart_guard(tree,old_inputs,charts,encode,*,source_pin,amplitude=12.):
     return CompactChartGuard(tree,list(old_inputs)+span_inputs(charts,tree.d-64,encode,dtype=tree.w_syn.dtype,amplitude=amplitude),source_pin=source_pin)
+
+def structural_chart_guard(tree,old_inputs,charts,encode,*,source_pin,amplitude=12.):
+    """Compile analytical chart rows at FP64, while bounding actual rounded
+    afferents as residuals. Avoid treating FP32 quantization as new domains.
+    No truncation of real old physical rows from the certificate.
+    """
+    exact=span_inputs(charts,tree.d-64,encode,dtype=torch.float64,amplitude=amplitude)
+    return CompactChartGuard(tree,list(old_inputs)+exact,source_pin=source_pin,basis_inputs=exact)
