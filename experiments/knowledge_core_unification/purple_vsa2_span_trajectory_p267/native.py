@@ -32,7 +32,7 @@ def evaluate(f,examples,unknowns,reversals):
  for name,text in unknowns:
   q=f(text);novelty.append(max(score(q,v) for vs in by[name].values() for v in vs))
  reverse=[score(f(a),f(b)) for _,a,b in reversals]
- return dict(correct=good,total=len(held),margin_min=float(min(margins)),margin_median=float(np.median(margins)),unknown_max=float(max(novelty)),unknown_median=float(np.median(novelty)),reverse_cos=reverse,reverse_exact=sum(x>=1-1e-7 for x in reverse))
+ return dict(correct=good,total=len(held),margin_min=float(min(margins)),margin_median=float(np.median(margins)),unknown_max=float(max(novelty)),unknown_median=float(np.median(novelty)),reverse_cos=reverse,reverse_exact=int(sum(x>=1-1e-7 for x in reverse)))
 def run(core,torch,checkpoint,root):
  obj=torch.load(checkpoint,map_location='cpu',weights_only=False);base=obj['state'];pin=obj['pin'];tr=obj['torch'];nr=obj['numpy'];rr=obj['random'];del obj
  def restore():
