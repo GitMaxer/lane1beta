@@ -1,0 +1,9 @@
+# P332 — LIVE native online local acquisition gate passes on owner11867
+689 actual CPU ticks, 144 neutral cloned local computations (not physical), 63 actual native local SGD updates. All global W bytes unchanged (50f47e1d...), fixed source Theta. Gain12 chosen solely from P331 early under-utilized local norm before its wave2 semantic evaluation; local norm24 cap. Genuine sequential spiking training with actual native CE/reward receipt, no reset between training waves, no forced spikes, no logit masking, no supplied answer outside teacher learning. Eight new training sources and eight held paraphrases of four semantic labels; independently attested experimental source registry is not an autonomous parser.
+| Wave | Old retained | New fit | Held free semantic | Unqualified adapter |
+|---|---:|---:|---:|---:|
+|0|6/6|0/8|0/8|0|
+|2|6/6|0/8|0/8|0|
+|4|6/6|8/8|8/8|0|
+|8|6/6|8/8|8/8|0|
+Both final negative prompts spontaneously end with learned EOS, no token emitted and no residual activation. Final native full-vocab results correct with natural EOS; actual training onset marker39/64. P331 native gain1 structured final old/new/held0; same original physiological baseline provides old6. Crucial independent diagnostic: replay final P332 local A on exact original pre-training physiology yields old6, new0/held0, whereas live post-training physical organism yields all correct. Thus local A alone does not explain success, and physiology/readout co-adaptation is necessary in this matched diagnostic. It does NOT prove which physiological pathway mediates the effect, nor independent autonomous knowledge acquisition or generalized open-domain learning. P332 matched adaptive dense control remains in progress; P334 fresh unseen corpus and P335 independent owner are preregistered. Scientific gate true for this one qualified owner and fixture, no production activation.
