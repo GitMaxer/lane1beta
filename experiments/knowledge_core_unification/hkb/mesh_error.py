@@ -118,6 +118,21 @@ def _sample(prefix, route):
     return _Sample(list(route), tuple(map(tuple, _pack(prefix)[list(route)])))
 
 
+def _pilot(reader, outputs):
+    """Use only the first eight blocks for addressing, even on an extension."""
+    model = reader._model
+    indices = list(model.routes[0])
+    center = model.policy.center[indices]
+    scale = np.maximum(model.policy.x[:, indices].std(0), 1e-6)
+    keys, forecasts = [], []
+    for out in outputs:
+        idx, values = zip(*out.measured, strict=True)
+        require(list(idx[:8]) == indices, "pilot mismatch")
+        keys.append(((np.asarray(values[:8]) - center) / scale).ravel())
+        forecasts.append(model.decode(_Sample(list(idx), values))[0])
+    return _frozen(np.stack(keys)), _frozen(np.stack(forecasts))
+
+
 def _examples(fit, groups):
     """Fit-only counterfactual supervision, excluding the subject's entire group.
 

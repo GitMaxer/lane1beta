@@ -16,7 +16,7 @@ from .contract import encode, require
 from .mesh_attention import _delta, _frozen, _pin
 from .mesh_benchmark import _rows, _scores, _split
 from .mesh_capture import CUT, MODES, digest
-from .mesh_error import ErrorAttention, _Sample
+from .mesh_error import ErrorAttention, _pilot
 from .mesh_error_benchmark import _live
 from .mesh_error_capture import SEEDS, load
 from .mesh_memory import MeshMemory, Witness
@@ -31,21 +31,6 @@ def _project(keys, query):
     if energy <= 1e-12:
         return np.full(len(query), 0.5)
     return np.clip((query - keys[0]) @ direction / energy, 0.0, 1.0)
-
-
-def _pilot(reader, outputs):
-    """Use only the first eight blocks for addressing, even on an extension."""
-    model = reader._model
-    indices = list(model.routes[0])
-    center = model.policy.center[indices]
-    scale = np.maximum(model.policy.x[:, indices].std(0), 1e-6)
-    keys, forecasts = [], []
-    for out in outputs:
-        idx, values = zip(*out.measured, strict=True)
-        require(list(idx[:8]) == indices, "pilot mismatch")
-        keys.append(((np.asarray(values[:8]) - center) / scale).ravel())
-        forecasts.append(model.decode(_Sample(list(idx), values))[0])
-    return _frozen(np.stack(keys)), _frozen(np.stack(forecasts))
 
 
 class _EffectMemory:
