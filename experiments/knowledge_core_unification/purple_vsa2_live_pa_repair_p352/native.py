@@ -146,7 +146,7 @@ def run(core,torch,checkpoint,arm,journal_path,runtime):
    raw=float((before-A).norm())
   with torch.no_grad():A.mul_(min(1.,24./max(float(A.norm()),1e-12)))
   actual=float((A-before).norm())
-  credit.append(dict(wave=waveid,source=rec['source'],pos=current_pos,gain=float(gain),local_gain=12.*float(gain),target=t,rival=rival,pre_margin=margin,tau=tau,raw=raw,applied=actual))
+  credit.append(dict(wave=waveid,source=rec['source'],pos=current_pos,gain=float(gain),local_gain=12.*float(gain),target=t,rival=rival,pre_margin=margin,tau=tau,raw=raw,applied=actual,feature=arr(rec['phi']).tolist(),norm_before=float(before.norm()),norm_after=float(A.norm()),bank_sha=h(arr(A))))
   return raw,actual
  cls._prepare_language_query=prep;cls._language_token_components=comp;colcls.step=col;USNeuronPool.step=neuron;binding=sl.bind_experimental_local_readout(loop,score_hook,stamp,update)
  def evaluate(which='full'):
