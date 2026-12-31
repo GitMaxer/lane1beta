@@ -39,8 +39,8 @@ def source_data(assets):
                 for i in members:membership[i].add(sid)
     return vocab,fit,support,weights,ids,graph,sources,records,membership
 
-def prepare(core,seed,data,*,transactional_index=False):
-    if type(transactional_index)is not bool:raise ValueError('explicit transaction policy')
+def prepare(core,seed,data,*,transactional_index=False,advanced_paths=False):
+    if type(transactional_index)is not bool or type(advanced_paths)is not bool:raise ValueError('explicit transaction policy')
     vocab,fit,support,weights,ids,graph,sources,records,membership=data;fixed=input_weights(core);clock=int(core.chemistry.tick)
     if transactional_index:
         from ziwago.organism.trainer_handoff import data_sha256
@@ -51,4 +51,4 @@ def prepare(core,seed,data,*,transactional_index=False):
         if transactional_index:
             core.load_runtime_state(snapshot,remove_missing_attributes=True,_transactional=False);assert data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))==rootpin
     assert keys.shape==(len(vocab),64) and np.isfinite(keys).all() and np.min(np.linalg.norm(keys,axis=1))>0;assert input_weights(core)==fixed and int(core.chemistry.tick)==clock
-    bank=ContextBank(keys,codes(len(vocab),256,147256),fit,support,radius=3,exponent=.75,shift=1.,min_sources=2,min_cos=.9999,min_margin=1e-5);comp=ContextComposer(bank,weights);atlas=RelationAtlas(ids+tuple(f'lex:{i}' for i in range(len(vocab))),REL+('has_sense',),seed,1024);lex=LexicalSenseAuthority(bank,comp,atlas,records,key);paths=TypedRelationComposition(atlas,sources,split_fallback=True);return LexicalPathAuthority(lex,paths),key,keys,fixed
+    bank=ContextBank(keys,codes(len(vocab),256,147256),fit,support,radius=3,exponent=.75,shift=1.,min_sources=2,min_cos=.9999,min_margin=1e-5);comp=ContextComposer(bank,weights);atlas=RelationAtlas(ids+tuple(f'lex:{i}' for i in range(len(vocab))),REL+('has_sense',),seed,1024);lex=LexicalSenseAuthority(bank,comp,atlas,records,key);paths=TypedRelationComposition(atlas,sources,split_fallback=True,prepared_prefix=advanced_paths,shard_fallback=advanced_paths);return LexicalPathAuthority(lex,paths),key,keys,fixed
