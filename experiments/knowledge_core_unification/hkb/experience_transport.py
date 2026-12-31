@@ -46,3 +46,45 @@ class ExperienceTransport:
                 "generation changed during read")
         return UnifiedFrame(sha256(packet).hexdigest(), atlas, prior.generation,
                             prior.theta, status, nav.wire(), trajectory)
+
+    def read_concordant(self, packet, path, reader, observation, state, *,
+                        expected_pin, expected_packet_sha, inverse=False):
+        """Require two independent inputs before the ordinary HKB-06 read.
+
+        The caller supplies a pre-existing, source-bound v2 orientation packet.
+        No address or cue is filled in from a search result. Both fingerprints
+        must come from the observer, independently of the received objects.
+        """
+        from .attention import Observation, Reader
+        from .contract import Query
+        from .superposition import address
+
+        require(type(reader) is Reader and reader.core is self._core
+                and type(observation) is Observation and type(packet) is bytes,
+                "same observer and shared owner")
+        require(sha256(packet).hexdigest()==expected_packet_sha, "changed external packet")
+        query = Query.parse(packet)
+        require(query.provenance==observation.source_sha and query.levels is not None
+                and len(query.orientations)==1 and not query.uncertain,
+                "independently observed single v2 orientation required")
+        location, _, (predicates,width,seed) = self._config
+        require(reader.location==location and reader.predicate in predicates and reader.seed==seed,
+                "shared context and binding")
+        decision = reader.read(observation,state,expected_pin=expected_pin)
+        if decision.status!="candidate_only":
+            return decision,None
+        if decision.candidate!=address(query) or decision.width!=width:
+            return decision,None
+        require(type(observation.point) is tuple, "immutable observed point")
+        if query.micro:
+            # Queries may constrain already measured channels, never supply
+            # extra measurements via the factual packet.
+            observed = {i:reader.sensor.measure(observation.point,j)[1:]
+                        for j,(i,_) in enumerate(reader.sensor.axes) if i in decision.measured}
+            levels = dict(query.levels)
+            if any(observed.get(i)!=(levels[i],p) for i,p in query.micro):
+                return decision,None
+        require(self._core.digest()==decision.generation, "stale attention")
+        frame = self.read(packet, observation.point, path, inverse=inverse)
+        require(self._core.digest()==decision.generation, "publication during transport")
+        return decision,frame

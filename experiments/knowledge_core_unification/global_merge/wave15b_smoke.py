@@ -11,7 +11,7 @@ SUITES=(
     "hmce.vsa2_projector.test_invariant_atlas", "hmce.vsa2_projector.test_scoped_orientation_bank",
     "hmce.vsa2_projector.test_scoped_orientation_codec",
     "hmce.vsa2_projector.test_scope_microfield", "hmce.vsa2_residual.test_scoped_role_bridge",
-    "hkb.test_adaptive", "hkb.test_content_scalar", "hkb.test_affine_capacity",
+    "hkb.test_attention", "hkb.test_adaptive", "hkb.test_content_scalar", "hkb.test_affine_capacity",
     "global_merge.test_experience_search", "global_merge.test_experience_refresh",
 )
 
