@@ -17,8 +17,7 @@ SEEDS=(22801,22803,22807)
 ARMS=('off','address','sham','swap')
 MODES=('shifted',)
 
-def selected(key,zone,salt):
-    return sorted(range(128),key=lambda j:sha256(b'Y327-basal-key-v1\0'+canonical([tuple(key),zone,j,salt])).digest())[:8]
+from .sparse import selected
 
 def native(core,seed,torch,checkpoint=None):
     core.learning_enabled=False;core.life.learning_enabled=False;core.spiking_language_loop.learning_enabled=False
