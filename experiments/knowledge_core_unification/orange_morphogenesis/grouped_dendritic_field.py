@@ -42,8 +42,12 @@ class GroupedDendrites:
         self._ca_fraction_last=(self.plateau>0).float().mean()
     @torch.no_grad()
     def step(self,x,s,apical_potential=None,dt=1.,*,plateau_receipt=None):
+        return self.step_split(self.split(x),s,apical_potential,dt=dt,plateau_receipt=plateau_receipt)
+    @torch.no_grad()
+    def step_split(self,inputs,s,apical_potential=None,dt=1.,*,plateau_receipt=None):
+        if len(inputs)!=len(self.groups) or any(x.shape[-1]!=d.d for x,d in zip(inputs,self.groups)):raise ValueError("one correctly sized input per group")
         out=[];receipt=[]
-        for d,xi,ns in zip(self.groups,self.split(x),self.slices):
+        for d,xi,ns in zip(self.groups,inputs,self.slices):
             ap=None if apical_potential is None else apical_potential[...,ns];r=[] if plateau_receipt is not None else None
             out.append(d.step(xi,s[...,ns],ap,dt=dt,plateau_receipt=r))
             if r is not None:receipt.extend(r)

@@ -18,7 +18,7 @@ from .grouped_dendritic_field import GroupedDendrites
 from .grouped_widened_dendrite import GroupedWidenedDendrite
 from ziwago.organism.trainer_handoff import data_sha256
 GAIN=2.
-def native(core,seed,width,train,held,perm,sign):
+def native(core,seed,width,train,held,perm,sign,*,compare_prepared=False):
     core.learning_enabled=False;core.life.learning_enabled=False;core.spiking_language_loop.learning_enabled=False;core.online_learning_enabled=False;core.dialogue_writes_enabled=False;core.external_online_learning_allowed=False
     # Fixed predeclared source phrase history, same for all physical arms.
     # Actual native stimulus/temporal encoder and full one-tick route, no
@@ -73,16 +73,19 @@ def native(core,seed,width,train,held,perm,sign):
             states[mode].append((torch.cat([t.mask[64:] for t in tree.groups]),torch.cat([t.w_syn[:,64:] for t in tree.groups],dim=1)))
     assert digest()==root
     a=np.stack([raw_input(r['cue'],r['bound']).numpy().ravel().astype(float) for r in train+pairs]);b=np.stack([raw_input(r['cue'],r['sham']).numpy().ravel().astype(float) for r in train+pairs]);gram=float(np.max(abs(a@a.T-b@b.T)));assert gram<1e-5
-    ticks=16;total=0
+    ticks=16;total=0;timings=[]
     def dendrite_pins(d):
         fields=('mask','w_syn','alpha','w_branch_cascade','w_apical_gate');trees=(d,)+tuple(d.microfields.groups) if hasattr(d,'microfields') else (d,)
         return tuple(pin(getattr(t,k)) for t in trees for k in fields)
-    def run(row,mode,centered=False,opponent_mode=False):
+    def run(row,mode,centered=False,opponent_mode=False,prepared=False):
         nonlocal total
         restore();theta=[];field='bound' if mode=='bound0' else mode
         if mode!='stock':
             for i,c in enumerate(columns):
                 cls=GroupedWidenedDendrite
+                if prepared:
+                    from .prepared_grouped_dendrite import PreparedGroupedDendrite
+                    cls=PreparedGroupedDendrite
                 if opponent_mode:
                     from .opponent_dendrite import OpponentDendrite
                     cls=OpponentDendrite
@@ -90,12 +93,14 @@ def native(core,seed,width,train,held,perm,sign):
                 if centered:c.dendrite.center_basal_drive=True
                 theta.append(dendrite_pins(c.dendrite))
         s=[];m=[];router=[];bv=[];ba=[];sv=[];x=torch.as_tensor(row['cue'],dtype=core.moe_cortex.w_router.dtype,device=core.moe_cortex.w_router.device)
+        from time import perf_counter
+        elapsed=0.
         for _ in range(ticks):
-            out=core._single_tick_cortical_step(x,hippocampal_learning_override=False);f=out.zone_event_frames[-1];s.append(out.zone_spikes.detach().float().cpu().contiguous().numpy().reshape(-1).copy());m.append(out.mesh_activity.detach().float().cpu().contiguous().numpy().reshape(-1).copy());router.append(f.router_input.detach().float().cpu().contiguous().numpy().reshape(-1).copy())
+            t0=perf_counter();out=core._single_tick_cortical_step(x,hippocampal_learning_override=False);elapsed+=perf_counter()-t0;f=out.zone_event_frames[-1];s.append(out.zone_spikes.detach().float().cpu().contiguous().numpy().reshape(-1).copy());m.append(out.mesh_activity.detach().float().cpu().contiguous().numpy().reshape(-1).copy());router.append(f.router_input.detach().float().cpu().contiguous().numpy().reshape(-1).copy())
             if diagnostic:
                 bv.append(np.concatenate([c.dendrite.branch_v.detach().float().cpu().numpy().ravel().copy() for c in columns]));ba.append(np.concatenate([c.dendrite._last_branch_act.detach().float().cpu().numpy().ravel().copy() for c in columns]));sv.append(np.concatenate([c.pyr.v_s.detach().float().cpu().numpy().ravel().copy() for c in columns]))
         if mode!='stock':assert theta==[dendrite_pins(c.dendrite) for c in columns]
-        assert (int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick))==(start[0]+ticks,start[1]+ticks);total+=ticks;result=(np.stack(s),np.stack(m),np.stack(router));return result+(np.stack(bv),np.stack(ba),np.stack(sv)) if diagnostic else result
+        assert (int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick))==(start[0]+ticks,start[1]+ticks);total+=ticks;timings.append(elapsed);result=(np.stack(s),np.stack(m),np.stack(router));return result+(np.stack(bv),np.stack(ba),np.stack(sv)) if diagnostic else result
     try:
         def evaluate(centered,opponent_mode=False):
             truth=[run(r,'teacher',centered,opponent_mode) for r in pairs];ts=np.stack([r[0] for r in truth]);tm=np.stack([r[1] for r in truth]);dt=ts[::2]-ts[1::2];dm=tm[::2]-tm[1::2];result={}
@@ -109,6 +114,16 @@ def native(core,seed,width,train,held,perm,sign):
             return result
         result=evaluate(False);centered_result=None;opponent_result=None
         a=run(pairs[0],'stock');b=run(pairs[0],'stock');assert all(np.array_equal(x,y) for x,y in zip(a,b));out=dict(qualified=True,width=width,groups=groups,rich_slots=width*stock[0].k,warm_ticks=warm_ticks,warm_spikes=warm_spikes,warm_eventful_ticks=warm_nonzero,train=len(train),held=len(held),available_pairs=len(available),evaluated_pairs=len(selected),scale=scale,physical_ticks=total,local_branch_ticks=branches,whole_gram_delta_float32=gram,rollback_exact=True,withdraw_candidate_stock_bypass_exact=True,arms=result)
+        if compare_prepared:
+            exact=0;baseline=[];prepared=[]
+            for i,r in enumerate(pairs):
+                for mode in ('teacher','bound'):
+                    runs={}
+                    for fast in ((False,True) if i%2 else (True,False)):
+                        runs[fast]=run(r,mode,prepared=fast);(prepared if fast else baseline).append(timings[-1])
+                    assert all(np.array_equal(x,y) for x,y in zip(runs[False],runs[True]));exact+=1
+            out['prepared_comparison']=dict(exact=exact,total=len(baseline),baseline_s=baseline,prepared_s=prepared,median_ratio=float(np.median(np.asarray(baseline)/np.asarray(prepared))),physical_ticks=2*exact*ticks)
+            out['physical_ticks']=total
         if centered_result is not None:out['centered_arms']=centered_result
         if opponent:out['opponent_arms']=opponent_result
         return out
@@ -116,13 +131,13 @@ def native(core,seed,width,train,held,perm,sign):
 
 if __name__=='__main__':
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();torch.set_num_threads(1);out={}
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--compare-prepared',action='store_true');a=p.parse_args();torch.set_num_threads(1);out={}
     events,users=load(a.assets/'hapt'/'hapt.zip')
     for seed,width in ((77101,256),(77111,512)):
         random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);n=Native(a.assets,seed)
         tr,te,info=patterns(seed,width,'standard',events,users,n);assert tr and te
         core=Flat(a.assets,workers=1,cpu_threads=1,seed=seed,cortical_shape=(2,128),speech_representation='coincidence',collect_telemetry=False)
         try:
-            r=native(core,seed,width,tr,te,info['perm'],info['sign']);r.update(train_route=info['train'],held_route=info['held']);out[str(seed)]=r;print(seed,r,flush=True)
+            r=native(core,seed,width,tr,te,info['perm'],info['sign'],compare_prepared=a.compare_prepared);r.update(train_route=info['train'],held_route=info['held']);out[str(seed)]=r;print(seed,r,flush=True)
         finally:core.close()
     a.out.write_text(json.dumps(dict(scope='actual warm native Flat grouped microfields, same M85 source data and rich slot budget, unchanged cue, actual native physical path',source='https://doi.org/10.24432/C54G7M',archive_sha=HAPT_SHA,assets=ASSETS,seeds=out),indent=2,sort_keys=True)+'\n')
