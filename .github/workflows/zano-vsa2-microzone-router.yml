@@ -42,6 +42,9 @@ jobs:
           python -m unittest -v "${MOD}.test_intrinsic" 2>&1 | tee vsa2-intrinsic-contract.log
           python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_intrinsic.py -v 2>&1 | tee vsa2-intrinsic-discovery.log
           python -m "${MOD}.intrinsic_benchmark" --seeds 2081 2082 2083 --out vsa2-intrinsic-held.json | tee vsa2-intrinsic-held.log
+          python -m unittest -v "${MOD}.test_composition" 2>&1 | tee vsa2-composition-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_composition.py -v 2>&1 | tee vsa2-composition-discovery.log
+          python -m "${MOD}.composition_benchmark" --seeds 2094 2095 2096 --out vsa2-composition-held.json | tee vsa2-composition-held.log
       - uses: actions/checkout@v4
         with:
           ref: 858850f8f3d4930beabe4bb1ee9ba8b88809bc75
@@ -97,6 +100,10 @@ jobs:
             vsa2-intrinsic-discovery.log
             vsa2-intrinsic-held.json
             vsa2-intrinsic-held.log
+            vsa2-composition-contract.log
+            vsa2-composition-discovery.log
+            vsa2-composition-held.json
+            vsa2-composition-held.log
   native-input:
     needs: contracts
     runs-on: ubuntu-latest
@@ -135,6 +142,11 @@ jobs:
         run: |
           set -o pipefail
           python -m "${MOD}.native_intrinsic_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native-intrinsic.json --seeds 8311 8317 2>&1 | tee vsa2-native-intrinsic.log
+      - name: Actual factorial input composition and bounded repeated-drive physical probe
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          python -m "${MOD}.native_composition_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native-composition.json --seeds 8311 8317 2>&1 | tee vsa2-native-composition.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -149,3 +161,5 @@ jobs:
             vsa2-native-resonance.log
             vsa2-native-intrinsic.json
             vsa2-native-intrinsic.log
+            vsa2-native-composition.json
+            vsa2-native-composition.log

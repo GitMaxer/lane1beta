@@ -206,3 +206,12 @@ local rank and metric selection, group-risk qualification, refusal on
 distribution shift, anonymous paired direction candidates, measured-unit
 path-cost selection and actual disposable Flat SWR apical readout probe.
 The candidate sidecar never grants HKB/native memory write authority.
+
+## Stage 6 — Causal Semantic Composition & Self-Organizing Metric Topology
+
+See [CAUSAL_COMPOSITION.md](CAUSAL_COMPOSITION.md). Qualified ordered
+factorial operators, conditional inverse, immutable directed hyperedge
+topology, independently calibrated two-hop paths, budgeted navigation,
+snapshot retention and Stage4 acquired coordinate readback bridge.
+Native input/physical diagnostic runs in disposable Flat; no HKB/native
+write authority and no claim native semantic qualification.
