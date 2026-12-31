@@ -70,6 +70,11 @@ def chemistry(core, owner, torch):
 
 def load(path):
     data, meta = read(path, seeds=PRIMARY, replication=REPEAT)
+    verify_probe(meta)
+    return data, meta
+
+
+def verify_probe(meta):
     p = meta["probe"]
     require(
         p["restored"] == meta["owner"] and p["clock"] == meta["start"], "probe rollback"
@@ -86,7 +91,6 @@ def load(path):
             and state.ceiling() == arm["ceiling"] == ceiling,
             "chemistry probe mismatch",
         )
-    return data, meta
 
 
 if __name__ == "__main__":
