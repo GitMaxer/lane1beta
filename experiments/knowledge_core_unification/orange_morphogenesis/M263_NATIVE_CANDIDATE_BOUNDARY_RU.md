@@ -23,3 +23,5 @@ Local verification: materializer on approved base 1/1; full isolated research su
 Follow-up on pushed `4b67b6e`: GitHub CI [run52924977759](https://github.com/GitMaxer/lane1beta/actions/runs/52924977759) successfully passed explicit Wave42 source qualification, compilation and test collection; full CPU contract job was still in progress at 07:43 UTC. Python syntax run52924977588 completed successfully. Base component runner 167/167, isolated candidate full suite173/173 at this phase. No extrapolation to full CI green until job finishes.
 
 Verified follow-up at 07:49 UTC: Tests run52924977759 on 4b67b6e completed success; Tests run52925789554 on 13baa7a also completed success. Both Python syntax runs passed.
+
+Latest local reviewed-base component runner after M275: 169/169 tests, three candidate-native modules explicitly excluded as documented.

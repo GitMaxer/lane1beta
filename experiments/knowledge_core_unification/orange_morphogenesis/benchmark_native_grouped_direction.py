@@ -18,6 +18,7 @@ from .grouped_derived_field import GroupedDerivedField
 from .derived_experience_field import signed
 from .local_dendritic_intervention import pin
 from .physical_branch_chart import PhysicalBranchChart
+from .observable_feature_probe import fit_observable
 from ziwago.cortex.source_qualified_afferent import FrozenSourceAfferent
 from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.app.data import TokenizedDialogPair
@@ -66,7 +67,8 @@ def physical_models(seed,rs,X,Y,B,G,C,chart_mode='dense'):
     n=np.asarray(norm);_,rev,count=np.unique(g,return_inverse=True,return_counts=True);w=1./count[rev];ix=np.argsort(n,kind='stable');c=np.cumsum(w[ix]);bound=max(float(n[ix[min(int(np.searchsorted(c,.9*c[-1],side='left')),len(n)-1)]]),1e-8)
     assert owner.digest()==qual['expected_generation'];return dict(owner=owner,prior=prior,train=train,test=test,corrections=corrections,models=models,full=full,pins=model_pins,bound=bound,groups=len(groups),source_receipts=len(all_receipts),held_groups=len(set(G[test])),full_rank=full.rank,U=U,V=V)
 
-def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mode="dense"):
+def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mode="dense",diagnostic_only=False,source_dwell=0):
+    if type(source_dwell)is not int or not 0<=source_dwell<=32:raise ValueError("bounded source dwell")
     if chart_mode not in ("dense","segregated","mixed","yaw"):raise ValueError("chart mode")
     if window_mode not in ("baseline","full","recover"):raise ValueError("native window mode")
     recovery=2 if window_mode=="recover" else 0
@@ -97,11 +99,17 @@ def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mod
     for q in ('standing','turn slowly','turn around','move forward','stay still','walking','step to the side','stand upright'):
         x=core.compute_stimulus_vec64(core.encode_text(q))
         for _ in range(8):warm+=float(core._single_tick_cortical_step(x,hippocampal_learning_override=False).zone_spikes.detach().float().sum())
+    def integrate_source(query):
+        if source_dwell:
+            cue=core.compute_stimulus_vec64(core.encode_text(query))
+            for _ in range(source_dwell):core._single_tick_cortical_step(cue,hippocampal_learning_override=False)
     learning(True);training=[]
     for wave,final in enumerate((False,False,False,True,True),1):
         up=events=0;t0=int(core.chemistry.tick)
         for i in rng.permutation(train):
-            rich(actual(i));sign=1 if Y[i,-1]>0 else -1;r=core.train_wave_with_neuromodulator_reward([TokenizedDialogPair('KIT-grouped-prospective-physical-rotation',list(sids),list(targets[sign]),quality_reward_hint=2.8,is_final=final)],wave_idx=wave,training_modules=('spiking',),mesh_recovery_extra_windows=recovery);up+=int(r.get('spiking_token_updates',0));events+=int(r.get('spiking_mesh_winner_tokens',0))
+            rich(actual(i))
+            if source_dwell:learning(False);integrate_source(prompt);learning(True)
+            sign=1 if Y[i,-1]>0 else -1;r=core.train_wave_with_neuromodulator_reward([TokenizedDialogPair('KIT-grouped-prospective-physical-rotation',list(sids),list(targets[sign]),quality_reward_hint=2.8,is_final=final)],wave_idx=wave,training_modules=('spiking',),mesh_recovery_extra_windows=recovery);up+=int(r.get('spiking_token_updates',0));events+=int(r.get('spiking_mesh_winner_tokens',0))
         assert fixed==[pin(c.dendrite.w_syn) for c in columns]
         training.append(dict(wave=wave,final=final,updates=up,mesh_events=events,physical_ticks=int(core.chemistry.tick)-t0));print(seed,'training',training[-1],flush=True)
     learning(False);assert len(core.spiking_language_loop.token_ids)==50257
@@ -110,12 +118,13 @@ def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mod
     def restore():
         for c,d in zip(columns,owners):c.dendrite=d
         core.load_runtime_state(base,remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(rt);np.random.set_state(rn);random.setstate(rr);assert root==digest()
-    def first_decision(query,v,scale):
-        restore();rich(v,scale);cue=core.compute_stimulus_vec64(core.encode_text(query));q,poles,_=core._prepare_language_query(query,cue,use_ngrams=False,fast=True);q=core._decoder_query(q,poles);tokens,logits,out,l5=core._language_token_distribution(q,[],0,mesh_recovery_extra_windows=recovery)
+    def first_decision(query,v,scale,capture_numeric=False):
+        restore();rich(v,scale);integrate_source(query);cue=core.compute_stimulus_vec64(core.encode_text(query));q,poles,_=core._prepare_language_query(query,cue,use_ngrams=False,fast=True);q=core._decoder_query(q,poles);tokens,logits,out,l5=core._language_token_distribution(q,[],0,mesh_recovery_extra_windows=recovery)
         event=bool(((getattr(core,'last_token_evidence_trace',[]) or [{}])[-1]).get('mesh_event_available',False) and logits.numel() and len(tokens)==logits.numel());ranks={}
         for k,t in [(str(s),v[0]) for s,v in targets.items()]:
             col=tokens.index(t) if event and t in tokens else None;ranks[k]=dict(rank=int(1+(logits>logits[col]).sum()+(logits[:col]==logits[col]).sum()) if col is not None else None,score=float(logits[col]) if col is not None else None)
-        feat=core.spiking_language_loop.last_features.detach().float().cpu().numpy();return dict(event=event,ranks=ranks,feature_norm=float(np.linalg.norm(feat)),feature_sha=__import__('hashlib').sha256(feat.tobytes()).hexdigest())
+        feat=core.spiking_language_loop.last_features.detach().float().cpu().numpy().reshape(-1).copy();meta=dict(event=event,ranks=ranks,feature_norm=float(np.linalg.norm(feat)),feature_sha=__import__('hashlib').sha256(feat.tobytes()).hexdigest())
+        return (meta,feat) if capture_numeric else meta
     def wrong_index(i):
         # Same partition, deterministic independent actor; no future label.
         ids=train if i in train else test
@@ -124,6 +133,39 @@ def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mod
             k=ids[(j+offset)%len(ids)]
             if G[k]!=G[i]:return k
         raise ValueError('no independent actor control')
+    if diagnostic_only:
+        # Actual event-bearing native feature comparison, not a new output
+        # head. FIT actor cross-validation and detached held probes only.
+        ids=np.r_[train,test];n=len(train);T=np.sign(Y[ids,-1]);group=G[train];F={k:[] for k in ('actual','prior_only','wrong_residual','zero_m')};E={k:[] for k in F};ranks={k:[] for k in F}
+        try:
+            for i in ids:
+                q=prior[i];d=correction(i);v=vector(q,d);scale=fit_scale(v);w=correction(wrong_index(i));norm=lambda z:np.linalg.norm(z if chart_mode=='dense' else z@m['V']);w=w*norm(d)/max(norm(w),1e-12)
+                fields={'actual':v,'prior_only':vector(q,np.zeros(47)),'wrong_residual':vector(q,w),'zero_m':np.zeros(256)}
+                for name,field in fields.items():
+                    meta,feature=first_decision(prompt,field,scale,True);F[name].append(feature);E[name].append(meta['event']);ranks[name].append(meta['ranks'])
+                print(seed,'feature audit',len(F['actual']),flush=True)
+            F={k:np.stack(z) for k,z in F.items()};E={k:np.asarray(z,dtype=bool) for k,z in E.items()}
+            F['actual_minus_prior']=F['actual']-F['prior_only'];E['actual_minus_prior']=E['actual']&E['prior_only'];F['wrong_minus_prior']=F['wrong_residual']-F['prior_only'];E['wrong_minus_prior']=E['wrong_residual']&E['prior_only']
+            reports={}
+            def audit(A,events):
+                keep=events[:n];hit=covered=0
+                for g in sorted(set(group)):
+                    tr=(group!=g)&keep;te=(group==g)&keep
+                    if not tr.any() or not te.any():continue
+                    probe=fit_observable(A[:n][tr],T[:n][tr]);y,_,ok=probe.predict(A[:n][te]);hit+=int(((y==T[:n][te])&ok).sum());covered+=int(ok.sum())
+                if not keep.any():return None,dict(rank=0,fit_cv_correct=0,fit_cv_coverage=0,held_correct=0,held_coverage=0)
+                probe=fit_observable(A[:n][keep],T[:n][keep]);y,_,ok=probe.predict(A[n:]);ok=ok&events[n:];return probe,dict(rank=probe.basis.shape[1],fit_cv_correct=hit,fit_cv_coverage=covered,held_correct=int(((y==T[n:])&ok).sum()),held_coverage=int(ok.sum()))
+            probes={}
+            for name,A in F.items():
+                p,r=audit(A,E[name]);probes[name]=p;r.update(fit_events=int(E[name][:n].sum()),held_events=int(E[name][n:].sum()));reports[name]=r
+            cross={}
+            for a,b in [('actual','prior_only'),('actual','wrong_residual'),('actual_minus_prior','wrong_minus_prior')]:
+                p=probes[a]
+                if p is None:cross[a+'__'+b]=dict(correct=0,coverage=0);continue
+                y,_,ok=p.predict(F[b][n:]);ok=ok&E[b][n:];cross[a+'__'+b]=dict(correct=int(((y==T[n:])&ok).sum()),coverage=int(ok.sum()))
+            distance={k:float(np.mean(np.linalg.norm(F['actual']-F[k],axis=1))) for k in ('prior_only','wrong_residual','zero_m')}
+            return dict(seed=seed,qualified=True,diagnostic_only=True,source_dwell=source_dwell,window_mode=window_mode,chart_mode=chart_mode,source_receipts=m['source_receipts'],train=len(train),held=len(test),fit_training_groups=m['groups'],held_groups=m['held_groups'],training=training,full_vocab=len(core.spiking_language_loop.token_ids),warm_spikes=warm,first_feature_reports=reports,cross=cross,mean_feature_distance=distance,full_ranks=ranks,rollback_exact=True)
+        finally:restore()
     trials=[]
     try:
         sample=list(test)+[next(i for i in train if Y[i,-1]<0),next(i for i in train if Y[i,-1]>0)]
@@ -134,19 +176,19 @@ def run(core,seed,rs,X,Y,B,G,C,window_mode="baseline",novel_audit=True,chart_mod
             f={'actual':v,'prior_only':vector(q,np.zeros(47)),'zero_m':np.zeros(256),'wrong_residual':vector(q,w),'opposite_residual':vector(q,opd)}
             row=dict(split='held' if i in test else 'fit',expected=texts[sign],predicted_numeric_sign_correct=bool(np.sign((q+d)[-1])==sign),prior_sign_correct=bool(np.sign(q[-1])==sign),responses={})
             for name,field in f.items():
-                decision=first_decision(prompt,field,scale);restore();gain=rich(field,scale);r=core.pure_neural_generate_response(prompt,max_tokens=5,use_ngrams=False,enable_multi_hop=False,release_adaptation=False,mesh_recovery_extra_windows=recovery);ans=r.get('pure_weight_generated_response','').strip().lower();row['responses'][name]=dict(text=ans,exact=ans==texts[sign],opposite_exact=ans==texts[-sign],finish=r.get('generation_finish_reason'),eos=bool(r.get('eos_selected',False)),gain=gain,first_decision=decision);assert fixed==[pin(c.dendrite.w_syn) for c in columns]
+                decision=first_decision(prompt,field,scale);restore();gain=rich(field,scale);integrate_source(prompt);r=core.pure_neural_generate_response(prompt,max_tokens=5,use_ngrams=False,enable_multi_hop=False,release_adaptation=False,mesh_recovery_extra_windows=recovery);ans=r.get('pure_weight_generated_response','').strip().lower();row['responses'][name]=dict(text=ans,exact=ans==texts[sign],opposite_exact=ans==texts[-sign],finish=r.get('generation_finish_reason'),eos=bool(r.get('eos_selected',False)),gain=gain,first_decision=decision);assert fixed==[pin(c.dendrite.w_syn) for c in columns]
             # Novel formulation audit is explicitly separate from primary
             # identical-cue controlled test. No train on this formulation.
             if i in test and novel_audit:
-                novel='Which direction will the rotation take?';restore();rich(v,scale);r=core.pure_neural_generate_response(novel,max_tokens=5,use_ngrams=False,enable_multi_hop=False,release_adaptation=False,mesh_recovery_extra_windows=recovery);ans=r.get('pure_weight_generated_response','').strip().lower();row['novel_actual']=dict(text=ans,exact=ans==texts[sign],finish=r.get('generation_finish_reason'))
+                novel='Which direction will the rotation take?';restore();rich(v,scale);integrate_source(novel);r=core.pure_neural_generate_response(novel,max_tokens=5,use_ngrams=False,enable_multi_hop=False,release_adaptation=False,mesh_recovery_extra_windows=recovery);ans=r.get('pure_weight_generated_response','').strip().lower();row['novel_actual']=dict(text=ans,exact=ans==texts[sign],finish=r.get('generation_finish_reason'))
             trials.append(row);print(seed,'audit',len(trials),row['split'],row['expected'],{k:v['text'] for k,v in row['responses'].items()},flush=True)
-        return dict(seed=seed,window_mode=window_mode,chart_mode=chart_mode,recovery_extra_windows=recovery,qualified=True,train=len(train),held=len(test),fit_training_groups=m['groups'],held_groups=m['held_groups'],source_receipts=m['source_receipts'],full_rank=m['full_rank'],magnitude_bound=m['bound'],training=training,full_vocab=len(core.spiking_language_loop.token_ids),warm_spikes=warm,results=trials,rollback_exact=True,all_fields_current=owner.digest()==generation)
+        return dict(seed=seed,window_mode=window_mode,chart_mode=chart_mode,source_dwell=source_dwell,recovery_extra_windows=recovery,qualified=True,train=len(train),held=len(test),fit_training_groups=m['groups'],held_groups=m['held_groups'],source_receipts=m['source_receipts'],full_rank=m['full_rank'],magnitude_bound=m['bound'],training=training,full_vocab=len(core.spiking_language_loop.token_ids),warm_spikes=warm,results=trials,rollback_exact=True,all_fields_current=owner.digest()==generation)
     finally:restore()
 
 if __name__=='__main__':
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--limit',type=int);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,default=269101);p.add_argument('--window-mode',choices=('baseline','full','recover'),default='baseline');p.add_argument('--no-novel-audit',action='store_true');p.add_argument('--chart-mode',choices=('dense','segregated','mixed','yaw'),default='dense');a=p.parse_args();torch.set_num_threads(1)
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--limit',type=int);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,default=269101);p.add_argument('--window-mode',choices=('baseline','full','recover'),default='baseline');p.add_argument('--no-novel-audit',action='store_true');p.add_argument('--chart-mode',choices=('dense','segregated','mixed','yaw'),default='dense');p.add_argument('--diagnostic-only',action='store_true');p.add_argument('--source-dwell',type=int,default=0);a=p.parse_args();torch.set_num_threads(1)
     rs,manifest=rows(a.assets,a.limit);X,Y,B,G,C=records(rs);seed=a.seed;random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);core=Flat(a.assets,workers=1,cpu_threads=1,seed=seed,cortical_shape=(2,128),speech_representation='coincidence',collect_telemetry=False)
-    try:r=run(core,seed,rs,X,Y,B,G,C,a.window_mode,not a.no_novel_audit,a.chart_mode)
+    try:r=run(core,seed,rs,X,Y,B,G,C,a.window_mode,not a.no_novel_audit,a.chart_mode,a.diagnostic_only,a.source_dwell)
     finally:core.close()
     a.out.write_text(json.dumps(dict(scope='native free prospective direction generation from grouped current HKB packets, cross-fitted actors, isometric physical prior and correction, identical BPE query held controls and separate novel formulation, no decoder manipulation',source='https://doi.org/10.1089/big.2016.0028',manifest=manifest,window_mode=a.window_mode,chart_mode=a.chart_mode,result=r,complete=True),indent=2,sort_keys=True)+'\n')
