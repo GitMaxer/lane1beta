@@ -340,14 +340,19 @@ class ErrorRead:
 class ErrorAttention:
     """Single-writer HKB-09 reader compiled from a pinned, paired MeshMemory."""
 
-    def __init__(self, memory, owner, cut, *, expected, conditional_sign=False):
+    def __init__(
+        self, memory, owner, cut, *, expected, conditional_sign=False, policy_only=False
+    ):
         require(type(memory) is MeshMemory and type(conditional_sign) is bool,
                 "physical memory and explicit experimental sign guard")
         fit, cal = _paired(memory, owner, cut, expected)
         rows = memory.snapshot(owner, MODES[0], cut, expected=expected)
         groups = [w.group for w in rows if w.partition == "fit"]
         cal_groups = [w.group for w in rows if w.partition == "cal"]
+        require(type(policy_only) is bool and (not policy_only or conditional_sign),
+                "policy radius requires explicit sign guard")
         self._sign_guard = conditional_sign
+        self._policy_only = policy_only
         self._memory = memory
         self._generation = expected
         self._owner, self._cut = name(owner), cut
@@ -371,7 +376,8 @@ class ErrorAttention:
             z = np.asarray(a)
             return [z.shape, z.dtype.str, sha256(z.tobytes(order="C")).hexdigest()]
         m, p = self._model, self._model.policy
-        return _pin([VERSION, self._generation, self._owner, self._cut,
+        version = VERSION + ".policy-radius" if self._policy_only else VERSION
+        return _pin([version, self._generation, self._owner, self._cut,
                      self._sign_guard, sorted(self._status.items()),
                      m.routes, m.motion_energy, m.effect_energy,
                      array(p.center), array(p.x), array(p.response), p.ridge,
@@ -399,7 +405,16 @@ class ErrorAttention:
         return self._signs[action]
 
     def observed_radius(self, action):
+        if self._policy_only:
+            return self._signs["policy"].radius
         return max(self._signs[action].radius, self._signs["policy"].radius)
+
+    def permits_direction(self, effect, action):
+        radius = self.observed_radius(action)
+        if self._policy_only:
+            # Exact preregistered rule. Wave19 keeps its additional numerical pad.
+            return conditional_lower(effect, radius) > 1e-10
+        return conditional_positive(effect, radius)
 
     def capture(self, owner, cut, prefix, source, *, expected):
         require(expected == self._generation and self.current(), "stale controller")
@@ -431,7 +446,7 @@ class ErrorAttention:
                 elif mode == "sustain" and not (withdrawal_ok and allowed("effect")):
                     status = "paired_calibration_refusal"
                 elif (mode == "sustain" and self._sign_guard
-                        and not conditional_positive(pair[0]-pair[1], self.observed_radius(decision.action))):
+                        and not self.permits_direction(pair[0]-pair[1], decision.action)):
                     status = "conditional_direction_refusal"
                 else:
                     status = "inferred"

@@ -7,39 +7,50 @@ FAMILIES={'old_train':15,'old_form':15,'cal_train':4,'cal_form':4,'held_context'
 def require(ok,message):
     if not ok:raise ValueError(message)
 
+def _validate_post(post,cases,transport):
+    n=len(cases);rows=post['rows']
+    require(len(rows)==n and {x['case_id'] for x in rows}==set(cases) and post['case_count']==n,'full unique readout inventory')
+    prompts={x['prompt'] for x in transport}
+    require(len(prompts)==len(transport)==n and prompts=={c['prompt'] for c in cases.values()},'complete unique transport inventory')
+    require(post['observed_rollout_receipts_verified'] is True and post['registered_vocab_count']==50257,'verified full-vocabulary receipts')
+    for row in rows:
+        c=cases[row['case_id']]
+        require(row['family_id']==c['split'] and row['native_surface_verified'] is True,'exact family and native surface')
+        content=row['observed_output'].strip()==c['answer'];eos=row['finish_reason']=='learned_eos'
+        require(eos==(row['decision_ids'][-1:]==[50256]) and 50256 not in row['decision_ids'][:-1],'natural EOS decision parity')
+        trace=row['raw_decisions'];require(bool(trace) and len(trace)==row['decision_count'] and all(type(d['eventful']) is bool for d in trace),'physical decision ledger')
+        eventless=sum(not d['eventful'] for d in trace)
+        require(eventless==row['eventless_decisions'] and all(d['vocabulary']==50257 and d['selected']==d['argmax'] for d in trace if d['eventful'] and d['selected'] is not None),'raw event/argmax parity')
+        require([d['selected'] for d in trace if d['eventful'] and d['selected'] is not None]==row['decision_ids'] and row['surface_ids']==[t for t in row['decision_ids'] if t!=50256],'raw committed decisions/surface')
+        require(row['content_exact'] is content and row['learned_eos'] is eos and row['completed_correct'] is (content and eos and not eventless),'raw content/natural EOS receipt disagreement')
+        require(type(row['physical_ticks']) is int and row['physical_ticks']>=0,'physical row ticks')
+    require(sum(x['physical_ticks'] for x in rows)==post['physical_ticks'] and sum(x['completed_correct'] for x in rows)==post['completed_correct'],'native aggregate parity')
+    return post['physical_ticks']
+
 def validate(r):
     require(r.get('candidate_only') is True,'candidate-only experiment ledger')
-    require(set(r['arms'])==set(ARMS),'all four native arms mandatory')
     cases={c['key']:c for c in r['cases']}
     require(len(cases)==len(r['cases'])==54 and len({c['prompt'] for c in cases.values()})==54 and collections.Counter(c['split'] for c in cases.values())==FAMILIES,'fixed unique native case inventory')
     total=r['train_ticks']+r['pre']['physical_ticks']
-    for mode in ARMS:
-        a=r['arms'][mode];post=a['post'];rows=post['rows']
-        require(len(rows)==54 and {x['case_id'] for x in rows}==set(cases) and post['case_count']==54,'full unique readout inventory')
-        prompts={x['prompt'] for x in a['transport']}
-        require(len(prompts)==len(a['transport'])==54 and prompts=={c['prompt'] for c in cases.values()},'complete unique transport inventory')
-        require(post['observed_rollout_receipts_verified'] is True and post['registered_vocab_count']==50257,'verified full-vocabulary receipts')
-        for row in rows:
-            c=cases[row['case_id']]
-            require(row['family_id']==c['split'] and row['native_surface_verified'] is True,'exact family and native surface')
-            content=row['observed_output'].strip()==c['answer']
-            eos=row['finish_reason']=='learned_eos'
-            require(eos==(row['decision_ids'][-1:]==[50256]) and 50256 not in row['decision_ids'][:-1],'natural EOS decision parity')
-            trace=row['raw_decisions'];require(bool(trace) and len(trace)==row['decision_count'] and all(type(d['eventful']) is bool for d in trace),'physical decision ledger')
-            eventless=sum(not d['eventful'] for d in trace)
-            require(eventless==row['eventless_decisions'] and all(d['vocabulary']==50257 and d['selected']==d['argmax'] for d in trace if d['eventful'] and d['selected'] is not None),'raw event/argmax parity')
-            require([d['selected'] for d in trace if d['eventful'] and d['selected'] is not None]==row['decision_ids'] and row['surface_ids']==[t for t in row['decision_ids'] if t!=50256],'raw committed decisions/surface')
-            require(row['content_exact'] is content and row['learned_eos'] is eos and row['completed_correct'] is (content and eos and not eventless),'raw content/natural EOS receipt disagreement')
-            require(type(row['physical_ticks']) is int and row['physical_ticks']>=0,'physical row ticks')
-        require(sum(x['physical_ticks'] for x in rows)==post['physical_ticks'] and sum(x['completed_correct'] for x in rows)==post['completed_correct'],'native aggregate parity')
-        total+=post['physical_ticks']
+    if 'gate' in r:
+        gate=r['gate'];gp=gate['post'];wanted={k:c for k,c in cases.items()if c['split']in ('old_train','cal_train')}
+        total+=_validate_post(gp,wanted,gate['transport'])
+        require(gate['qualified'] is all(q['completed_correct']for q in gp['rows'] if q['family_id']=='cal_train'),'CAL gate qualification')
+    # A separately completed CAL-only refusal is valid evidence, not a held pass.
+    if not r['arms'] and 'gate' in r:
+        require(r['gate']['qualified'] is False or r.get('gate_only') is True,'missing frozen arms for qualified gate')
+    else:
+        require(set(r['arms'])==set(ARMS),'all four native arms mandatory')
+        for mode in ARMS:
+            a=r['arms'][mode];total+=_validate_post(a['post'],cases,a['transport'])
     require(total==r['total_actual_ticks'],'actual total physical ticks')
     return cases
-from pathlib import Path
 
 def summarize(r):
     if r.get('status')!='complete':return dict(seed=r['seed'],status=r.get('status'),error=r.get('error'),completed_arms=list(r.get('arms',{})),training_ticks=r.get('train_ticks'))
-    cases=validate(r);out={};reference=None;reference_rows=None
+    cases=validate(r);out={};reference=None;reference_rows=None;reference_transport=None
+    if not r['arms']:
+        return dict(seed=r['seed'],status='gate_only_complete',total_actual_ticks=r['total_actual_ticks'],training_ticks=r['train_ticks'],trained_pin=r['trained_pin'],all_cal_content_eos=r['gate']['qualified'],strong_native_gate=False,arms={})
     # The exact arm is always the reference, irrespective of JSON insertion order.
     for mode in ARMS:
         a=r['arms'][mode]
@@ -49,7 +60,7 @@ def summarize(r):
             reference=rows
             # Use final selected CA3 row on exact TRAIN only as a diagnostic,
             # not a teacher or selection rule for evaluation.
-            by_prompt={x['prompt']:x for x in a['transport']}
+            by_prompt={x['prompt']:x for x in a['transport']};reference_transport=by_prompt
             reference_rows=collections.defaultdict(list)
             for k,c in cases.items():
                 if c['split'] in ('old_train','cal_train') and c['prompt'] in by_prompt:
@@ -70,6 +81,9 @@ def summarize(r):
             local[f]['n']+=1;local[f]['unique_train_row']+=int(len(labels)==1);local[f]['matching_train_label']+=int(c['answer'] in labels);local[f]['completed_correct']+=int(rw['completed_correct'])
         x['ca3_row_diagnostic']={k:dict(v)for k,v in local.items()}
         if mode!='exact':
+            if 'gate' in r:
+                pairs=[(reference_transport[cases[k]['prompt']],selected[cases[k]['prompt']]) for k in held]
+                x.update(held_presented_changed=sum(a['presented_sha']!=b['presented_sha']for a,b in pairs),held_ca3_changed=sum(a['selected_sha']!=b['selected_sha']for a,b in pairs))
             x.update(held_corrected=sum(rows[k]['completed_correct']and not reference[k]['completed_correct']for k in held),held_lost=sum(reference[k]['completed_correct']and not rows[k]['completed_correct']for k in held),held_surface_changed=sum(rows[k]['surface_ids']!=reference[k]['surface_ids']for k in held))
         out[mode]=x
     # The four CAL-train cues must all be content+EOS; otherwise transfer has

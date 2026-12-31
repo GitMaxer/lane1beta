@@ -1,0 +1,38 @@
+test_detached_native_stage_exact_current_scores_and_state_neutral_rejection (test_interval_credit.Tests.test_detached_native_stage_exact_current_scores_and_state_neutral_rejection) ... ERROR
+test_exact_random_interval_oracle_and_nearest_convex_projection (test_interval_credit.Tests.test_exact_random_interval_oracle_and_nearest_convex_projection) ... ok
+test_exact_two_sided_interval_all_rivals (test_interval_credit.Tests.test_exact_two_sided_interval_all_rivals) ... ok
+test_nonpositive_rows_unprotected_fail_closed_and_input_immutable (test_interval_credit.Tests.test_nonpositive_rows_unprotected_fail_closed_and_input_immutable) ... ok
+test_real_native_physical_component_reads_and_rounded_writer (test_interval_credit.Tests.test_real_native_physical_component_reads_and_rounded_writer) ... ok
+test_rounded_native_writer_full_vocab_non_eos_rival_and_null_recovery (test_interval_credit.Tests.test_rounded_native_writer_full_vocab_non_eos_rival_and_null_recovery) ... FAIL
+
+======================================================================
+ERROR: test_detached_native_stage_exact_current_scores_and_state_neutral_rejection (test_interval_credit.Tests.test_detached_native_stage_exact_current_scores_and_state_neutral_rejection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/source_margin_credit/test_interval_credit.py", line 80, in test_detached_native_stage_exact_current_scores_and_state_neutral_rejection
+    staged,record=stage_native(W,X,S,T,a,x,e,.2,X);self.assertIsNotNone(staged);self.assertEqual(record['status'],'DETACHED_ROUNDED_REFERENCE_ONLY');self.assertFalse(record['execution_permitted']);self.assertFalse(record['source_authority']);self.assertEqual(data_sha256(W),before);self.assertNotEqual(data_sha256(staged),before)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/source_margin_credit/native_stage.py", line 22, in stage_native
+    require(runtime_source_sha256()==RUNTIME and hashlib.sha256(inspect.getsource(_update_projector).encode()).hexdigest()==WRITER,'exact native runtime/writer')
+  File "<checkout>/experiments/knowledge_core_unification/source_margin_credit/interval_credit.py", line 13, in require
+    if not ok:raise ValueError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: exact native runtime/writer
+
+======================================================================
+FAIL: test_rounded_native_writer_full_vocab_non_eos_rival_and_null_recovery (test_interval_credit.Tests.test_rounded_native_writer_full_vocab_non_eos_rival_and_null_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/source_margin_credit/test_interval_credit.py", line 45, in test_rounded_native_writer_full_vocab_non_eos_rival_and_null_recovery
+    self.assertEqual(runtime_source_sha256(),RUNTIME)
+AssertionError: 'c1e83049bd8bb8ff829faabb6f62a18740c5a48074648e86148f0d41c6f72f37' != '87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71'
+- c1e83049bd8bb8ff829faabb6f62a18740c5a48074648e86148f0d41c6f72f37
++ 87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.172s
+
+FAILED (failures=1, errors=1)
+independent SLSQP nearest projection checks 22 radial fallback 2
+four fresh state-matched real MoE reads; actual W clone rounded comparison {'stock': (2, 0.09367786347866058), 'radial_margin': (0, 0.0), 'uniform_slack_compensated': (0, 0.08899201452732086), 'slab_null_compensated': (0, 0.09367787092924118), 'slab_norm_sham': (2, 0.09367786347866058)}

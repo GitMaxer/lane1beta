@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<historical-checkout>/experiments/knowledge_core_unification/purple_hmt_native_qualification_p367/current_source_candidate.py", line 59, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<historical-checkout>/experiments/knowledge_core_unification/purple_hmt_native_qualification_p367/current_source_candidate.py", line 36, in main
+    for path,digest in manifest[family].items():payload[path]=read(q.consumers/path,digest)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<historical-checkout>/experiments/knowledge_core_unification/purple_hmt_native_qualification_p367/current_source_candidate.py", line 16, in read
+    if sha(b)!=expected:raise ValueError(f'changed reviewed input: {path.name}')
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: changed reviewed input: position_writer_guard.py

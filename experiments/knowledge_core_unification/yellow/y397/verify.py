@@ -34,7 +34,70 @@ def full_row(r,start,local_required):
         nlocal+=len(rec)
     need(r['first']==first and (first is None or type(r['first']) is int),'first current observation')
     return mass,nlocal
-def verify(d,stage,sha):
+def _count(v):
+    return type(v) is int and 0<=v<=128
+
+def strict_local(z,zone,stage,expected=None):
+    """Independent per-cell replay, separate from the historical keys-only check.
+
+    Compare real emitted identities, not merely equal count. A refusal remains a
+    refusal; this function never performs a local clone, native step or write.
+    """
+    rec=z['local_receipts'][str(zone)]
+    need(type(rec) is dict and type(rec.get('admitted')) is bool,'typed local admission')
+    tonic32=typed(z['lanes']['tonic'],'<f4',(2,128))[zone];tonic=tonic32.astype(float)
+    observed=typed(z['lanes']['spikes'],'<f4',(2,128))[zone]>0
+    if stage in ('y391','y395'):
+        need(_count(expected) and _count(rec.get('target')) and rec['target']==expected,'independently derived target count')
+    if not rec['admitted']:
+        need(type(rec.get('reason')) is str and bool(rec['reason']) and np.all(tonic==1.5),'uniform refused fallback')
+        return False
+    gap32=typed(rec['gap'],'<f4',(128,));slope32=typed(rec['slope'],'<f4',(128,));gap=gap32.astype(float);slope=slope32.astype(float)
+    e=typed(rec['eligible'],'<i4',(128,));sp=typed(rec['baseline_spikes'],'<i4',(128,))
+    need(np.all(slope>0) and np.isin(e,(0,1)).all() and np.isin(sp,(0,1)).all(),'typed exact comparator support')
+    e=e.astype(bool);sp=sp.astype(bool)
+    need(np.array_equal(sp,e&(gap>0)) and _count(rec.get('base_count')) and rec['base_count']==int(sp.sum()),'same-state baseline mask')
+    pred=gap+slope*(tonic-1.5);mask=e&(pred>0)
+    # Reproduce the actual FP32 local instrumentation arithmetic, rather
+    # than widening the declared margin bound to cover FP64 subtraction.
+    actual32=typed(z['lanes']['voltage'],'<f4',(2,128))[zone]-typed(z['lanes']['threshold'],'<f4',(2,128))[zone]
+    pred32=gap32+slope32*(tonic32-np.float32(1.5))
+    recorded=rec.get('max_margin_error');err=float(np.max(abs(actual32-pred32)))
+    need(type(recorded) in (float,int) and np.isfinite(recorded) and 0<=recorded<=2e-5 and abs(err-recorded)<=1e-8 and err<=2e-5,'finite local margin replay')
+    need(_count(rec.get('predicted_count')) and rec['predicted_count']==int(mask.sum()) and _count(rec.get('actual_count')) and rec['actual_count']==int(observed.sum()),'complete local counts')
+    # Crucial: same count does not establish a correct event identity.
+    need(np.array_equal(mask,observed),'local predicted and emitted spike masks differ')
+    if stage=='y387':
+        need(int(mask.sum())==int(sp.sum()),'same-state exact count')
+    else:
+        need(type(rec.get('admitted_mask')) is bool,'typed reference admission')
+        if rec['admitted_mask']:
+            need(int(mask.sum())==expected and np.all(abs(pred[e])>2e-4-1e-8),'guarded reference count')
+        else:need(np.all(tonic==1.5),'uniform unqualified fallback')
+    return True
+
+def _spike_schedule(r):
+    return np.array([[int(typed(z['lanes']['spikes'],'<f4',(2,128))[i].sum()) for i in range(2)] for z in r['rows']],dtype=int)
+
+def strict_table(table,stage,prefix,subjects,archive):
+    """Re-derive target schedules; Y395 uses only the other three prototypes."""
+    if stage=='y384':return dict(checked=0,admitted=0,refused=0,source_disjoint_schedules=0)
+    budgets={}
+    if stage=='y395':
+        from ..y395.profile import conservative
+        prototypes={s:_spike_schedule(table['prototype',s,'A','keyed']) for s in subjects}
+        budgets={s:conservative(np.stack([v for k,v in prototypes.items() if k!=s])) for s in subjects}
+        need(archive['budgets']=={k:v.tolist() for k,v in budgets.items()},'fit-only source-disjoint calibrated schedule differs')
+    checked=admitted=0
+    for (kind,s,ctx,mode),r in table.items():
+        if not mode.startswith(prefix):continue
+        target=budgets[s] if stage=='y395' else _spike_schedule(table[kind,s,ctx,'keyed']) if stage=='y391' else None
+        for ti,z in enumerate(r['rows']):
+            for i in z['active']:
+                admitted+=int(strict_local(z,i,stage,None if target is None else int(target[ti,i])));checked+=1
+    return dict(checked=checked,admitted=admitted,refused=checked-admitted,source_disjoint_schedules=len(budgets))
+
+def verify(d,stage,sha,*,replay_local=False):
     seeds,ticks,ctxs,prefix=STAGES[stage];c=d['capture'];m=c['manifest'];ar=c['arms']['factor'];G=m['groups'];subjects=m['subjects'];anchors=m['anchors'];clock=m['clock']
     need(type(clock) is list and len(clock)==2 and all(type(v) is int and v>=0 for v in clock),'start clock');start=clock[1]
     need(c['physical_ticks']==ticks and c['rollback_exact'] is True and c['no_native_training'] is True,'tick count and declared scope')
@@ -72,11 +135,13 @@ def verify(d,stage,sha):
                 group=[table[kind,s,ctx,mode] for mode in modes];first=group[0]
                 need(all(v['cue']==first['cue'] and v['ids']==first['ids'] and v['resolved']==first['resolved'] and v['cue_input']['sha256']==first['cue_input']['sha256'] for v in group),'matched cue/route/physical input witness')
     need(784+8*attempts==ticks,'exact physical tick denominator')
-    return dict(stage=stage,seed=m['seed'],sha256=sha,physical_ticks=ticks,matched_attempts=attempts,full_physical_frames=attempts*8,tonic_mass=mass,local_receipts=local)
+    result=dict(stage=stage,seed=m['seed'],sha256=sha,physical_ticks=ticks,matched_attempts=attempts,full_physical_frames=attempts*8,tonic_mass=mass,local_receipts=local)
+    if replay_local:result['strict_local_replay']=strict_table(table,stage,prefix,ar['probe_subjects'],ar)
+    return result
 def main():
-    p=argparse.ArgumentParser();p.add_argument('stage',choices=STAGES);p.add_argument('manifest',type=Path);p.add_argument('paths',nargs='+',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('stage',choices=STAGES);p.add_argument('manifest',type=Path);p.add_argument('paths',nargs='+',type=Path);p.add_argument('--out',type=Path,required=True);p.add_argument('--replay-local',action='store_true');a=p.parse_args()
     man=json.loads(a.manifest.read_text());result=[]
     for f in a.paths:
-        d,sha=pinned(f,man,a.stage);result.append(verify(d,a.stage,sha))
+        d,sha=pinned(f,man,a.stage);result.append(verify(d,a.stage,sha,replay_local=a.replay_local))
     a.out.write_text(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+'\n');print(result)
 if __name__=='__main__':main()

@@ -1,0 +1,1338 @@
+{
+  "actions": [
+    "stop",
+    "global",
+    "variance"
+  ],
+  "conditional_sign": false,
+  "development": false,
+  "passed_owners": 1,
+  "records": [
+    {
+      "capture": {
+        "mesh_sha": "8f7c146adde7175fb23a567575c871bbf5b0e78142efa178f928c772d3f9e6f3",
+        "numpy": "2.3.5",
+        "rollback_exact": true,
+        "seed": 12901,
+        "ticks": 640,
+        "torch": "2.14.1+cpu"
+      },
+      "controls": {
+        "global": {
+          "by_mode": [
+            0.00384242249427339,
+            0.0027930913584404437
+          ],
+          "correct": 16,
+          "effect_error": 0.28755945948814926,
+          "last": 0.0024766472792864588,
+          "refused": 0,
+          "roll": 0.003359503298414113,
+          "wrong": 0
+        },
+        "hkb08_local_8": {
+          "by_mode": [
+            0.005295794986083952,
+            0.0030619833364814797
+          ],
+          "correct": 16,
+          "effect_error": 0.47170706131694806,
+          "last": 0.0040043549350734856,
+          "refused": 0,
+          "roll": 0.004326651983399812,
+          "wrong": 0
+        },
+        "same_stops_global": {
+          "by_mode": [
+            0.0038482692097397335,
+            0.0027965162523498396
+          ],
+          "correct": 16,
+          "effect_error": 0.2881007693529679,
+          "last": 0.0024811202467527383,
+          "refused": 0,
+          "roll": 0.0033642725599417707,
+          "wrong": 0
+        },
+        "same_stops_variance": {
+          "by_mode": [
+            0.003928313338061892,
+            0.002851155877192871
+          ],
+          "correct": 16,
+          "effect_error": 0.2945506868955799,
+          "last": 0.002538059581660192,
+          "refused": 0,
+          "roll": 0.003432785290102587,
+          "wrong": 0
+        },
+        "standard_direct": {
+          "by_mode": [
+            0.005168606842388807,
+            0.004408502599472209
+          ],
+          "correct": 16,
+          "effect_error": 0.29455068689558006,
+          "last": 0.0025379267185645675,
+          "refused": 0,
+          "roll": 0.004803991210992953,
+          "wrong": 0
+        },
+        "stop": {
+          "by_mode": [
+            0.005295794986083952,
+            0.0030619833364814797
+          ],
+          "correct": 16,
+          "effect_error": 0.47170706131694806,
+          "last": 0.004004354935073486,
+          "refused": 0,
+          "roll": 0.004326651983399813,
+          "wrong": 0
+        },
+        "variance": {
+          "by_mode": [
+            0.003925444578628501,
+            0.002848791708151958
+          ],
+          "correct": 16,
+          "effect_error": 0.294364052787963,
+          "last": 0.0025367858535925414,
+          "refused": 0,
+          "roll": 0.003430161400695904,
+          "wrong": 0
+        }
+      },
+      "fixed_depth": {
+        "global": {
+          "curve": {
+            "12": 0.0036607704074533703,
+            "16": 0.003359503298414113,
+            "8": 0.004326651983399813
+          },
+          "matched": 0.0036607704074533703
+        },
+        "variance": {
+          "curve": {
+            "12": 0.00373545475059732,
+            "16": 0.003430161400695904,
+            "8": 0.004326651983399813
+          },
+          "matched": 0.00373545475059732
+        }
+      },
+      "gate": {
+        "both": 16,
+        "cal": {
+          "global": {
+            "effect": {
+              "control": 0.8972454722676307,
+              "mean": 1.7461903968480124,
+              "model": 0.2933128915970109
+            },
+            "sustain": {
+              "control": 0.00685243950890968,
+              "mean": 0.012475326901909034,
+              "model": 0.003614890067516484
+            },
+            "withdraw": {
+              "control": 0.00425857367868857,
+              "mean": 0.005445058352741183,
+              "model": 0.00308089461424201
+            }
+          },
+          "policy": {
+            "effect": {
+              "control": 0.9359123879564332,
+              "mean": 1.7461903968480124,
+              "model": 0.29229110494097615
+            },
+            "sustain": {
+              "control": 0.0071051232601225586,
+              "mean": 0.012475326901909034,
+              "model": 0.003836998370865266
+            },
+            "withdraw": {
+              "control": 0.004259515661525835,
+              "mean": 0.005445058352741183,
+              "model": 0.003343353507339376
+            }
+          },
+          "stop": {
+            "effect": {
+              "control": 0.9785496167237427,
+              "mean": 1.7461903968480124,
+              "model": 0.42015839038654645
+            },
+            "sustain": {
+              "control": 0.007432375964113807,
+              "mean": 0.012475326901909034,
+              "model": 0.004320781990341817
+            },
+            "withdraw": {
+              "control": 0.004260450717499776,
+              "mean": 0.005445058352741183,
+              "model": 0.003368479887662922
+            }
+          },
+          "variance": {
+            "effect": {
+              "control": 0.9151018924691094,
+              "mean": 1.7461903968480124,
+              "model": 0.295351578107456
+            },
+            "sustain": {
+              "control": 0.0070593199423472685,
+              "mean": 0.012475326901909034,
+              "model": 0.0038122870444925088
+            },
+            "withdraw": {
+              "control": 0.004260678141521547,
+              "mean": 0.005445058352741183,
+              "model": 0.0033040845313348447
+            }
+          }
+        },
+        "calibration_radii": {
+          "global": 0.0733745280424066,
+          "policy": 0.07298056718272865,
+          "stop": 0.10129011006983532,
+          "variance": 0.07298056718272865
+        },
+        "direction_diagnostics": {
+          "conditional_positive_all": 8,
+          "conditional_positive_among_issued": {
+            "correct": 8,
+            "neutral": 0,
+            "total": 8,
+            "wrong": 0
+          },
+          "coverage_established": false,
+          "held_group_radius_misses": 1,
+          "held_groups": 8,
+          "held_phrases": 16,
+          "held_radius_misses": 1,
+          "held_templates_exchangeable": false,
+          "issued_pair_radius_misses": 1,
+          "issued_pair_sign": {
+            "correct": 16,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 0
+          },
+          "sign_guard_applied": false,
+          "whole_panel_sign": {
+            "correct": 16,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 0
+          },
+          "withdraw_only": 0
+        },
+        "error": 0.003432785290102587,
+        "individual": 32,
+        "pair_scores": {
+          "by_mode": [
+            0.003928313338061892,
+            0.002851155877192871
+          ],
+          "correct": 16,
+          "effect_error": 0.2945506868955799,
+          "last": 0.002538059581660192,
+          "refused": 0,
+          "roll": 0.003432785290102587,
+          "wrong": 0
+        },
+        "status": {
+          "sustain.inferred": 16,
+          "withdraw.inferred": 16
+        }
+      },
+      "guard": {
+        "additional_refusals": 8,
+        "both": 8,
+        "calibration_radii": {
+          "global": 0.0733745280424066,
+          "policy": 0.07298056718272865,
+          "stop": 0.10129011006983532,
+          "variance": 0.07298056718272865
+        },
+        "direction_diagnostics": {
+          "conditional_positive_all": 8,
+          "conditional_positive_among_issued": {
+            "correct": 8,
+            "neutral": 0,
+            "total": 8,
+            "wrong": 0
+          },
+          "coverage_established": false,
+          "held_group_radius_misses": 1,
+          "held_groups": 8,
+          "held_phrases": 16,
+          "held_radius_misses": 1,
+          "held_templates_exchangeable": false,
+          "issued_pair_radius_misses": 1,
+          "issued_pair_sign": {
+            "correct": 8,
+            "neutral": 0,
+            "total": 8,
+            "wrong": 0
+          },
+          "sign_guard_applied": true,
+          "whole_panel_sign": {
+            "correct": 16,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 0
+          },
+          "withdraw_only": 8
+        },
+        "error": 0.0038310918278500515,
+        "individual": 24,
+        "inside_retained": 7,
+        "outside_all": 1,
+        "outside_eligible": 1,
+        "outside_retained": 1,
+        "pair_scores": {
+          "by_mode": [
+            0.005265212121833442,
+            0.003826710879839233
+          ],
+          "correct": 8,
+          "effect_error": 0.28034277241524685,
+          "last": 0.0033831621060860773,
+          "refused": 0,
+          "roll": 0.004603874044980713,
+          "wrong": 0
+        },
+        "policy_only": true,
+        "status": {
+          "sustain.conditional_direction_refusal": 8,
+          "sustain.inferred": 8,
+          "withdraw.inferred": 16
+        }
+      },
+      "physiology": {
+        "empty_deferred": 16,
+        "equal_atp_ado": 16,
+        "low_pending": 8,
+        "matched_resume": 16
+      },
+      "pre_gate": {
+        "by_mode": [
+          0.003928313338061892,
+          0.002851155877192871
+        ],
+        "correct": 16,
+        "effect_error": 0.2945506868955799,
+        "last": 0.002538059581660192,
+        "refused": 0,
+        "roll": 0.003432785290102587,
+        "wrong": 0
+      },
+      "primary": {
+        "count": {
+          "global": 0,
+          "stop": 8,
+          "variance": 8
+        },
+        "error": 0.003432785290102587,
+        "extra_reads": 8,
+        "form_only_assignment_degenerate": true,
+        "form_preserving_reduction": 0.0,
+        "form_slot_action_counts": [
+          {
+            "variance": 8
+          },
+          {
+            "stop": 8
+          }
+        ],
+        "group_at_least_as_good": 40320,
+        "group_matched": 0.003432785290102587,
+        "group_permutations": 40320,
+        "improved_actual_extensions": 8,
+        "improved_if_extended": 16,
+        "matched": 0.003904223650118011,
+        "mean_blocks": 12.0,
+        "oracle_same_depth_counts": 0.003364272559941771,
+        "pass": true,
+        "posthoc_minimum_changes_to_form_only": 0,
+        "reduction": 0.1207508591371742
+      },
+      "revision": {
+        "different_action": 0,
+        "different_first_eight": 16,
+        "different_status": 16,
+        "guarded_stale": 32,
+        "restored": 16,
+        "revoked": 4,
+        "sham_unchanged": true,
+        "stale": 16
+      },
+      "silent_mesh": 80,
+      "silent_ticks": 400,
+      "splits": {
+        "cal": {
+          "distinct": 16,
+          "distinct_prefixes": 8,
+          "identical_branches": 0,
+          "repeated_prefixes": 0,
+          "rows": 16,
+          "seen_in_previous": 0
+        },
+        "fit": {
+          "distinct": 32,
+          "distinct_prefixes": 16,
+          "identical_branches": 0,
+          "repeated_prefixes": 0,
+          "rows": 32,
+          "seen_in_previous": 0
+        },
+        "test": {
+          "distinct": 32,
+          "distinct_prefixes": 16,
+          "identical_branches": 0,
+          "repeated_prefixes": 0,
+          "rows": 32,
+          "seen_in_previous": 0
+        }
+      },
+      "wave19": {
+        "additional_refusals": 8,
+        "both": 8,
+        "calibration_radii": {
+          "global": 0.0733745280424066,
+          "policy": 0.07298056718272865,
+          "stop": 0.10129011006983532,
+          "variance": 0.07298056718272865
+        },
+        "direction_diagnostics": {
+          "conditional_positive_all": 8,
+          "conditional_positive_among_issued": {
+            "correct": 8,
+            "neutral": 0,
+            "total": 8,
+            "wrong": 0
+          },
+          "coverage_established": false,
+          "held_group_radius_misses": 1,
+          "held_groups": 8,
+          "held_phrases": 16,
+          "held_radius_misses": 1,
+          "held_templates_exchangeable": false,
+          "issued_pair_radius_misses": 1,
+          "issued_pair_sign": {
+            "correct": 8,
+            "neutral": 0,
+            "total": 8,
+            "wrong": 0
+          },
+          "sign_guard_applied": true,
+          "whole_panel_sign": {
+            "correct": 16,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 0
+          },
+          "withdraw_only": 8
+        },
+        "error": 0.0038310918278500515,
+        "individual": 24,
+        "inside_retained": 7,
+        "outside_all": 1,
+        "outside_eligible": 1,
+        "outside_retained": 1,
+        "pair_scores": {
+          "by_mode": [
+            0.005265212121833442,
+            0.003826710879839233
+          ],
+          "correct": 8,
+          "effect_error": 0.28034277241524685,
+          "last": 0.0033831621060860773,
+          "refused": 0,
+          "roll": 0.004603874044980713,
+          "wrong": 0
+        },
+        "policy_only": false,
+        "status": {
+          "sustain.conditional_direction_refusal": 8,
+          "sustain.inferred": 8,
+          "withdraw.inferred": 16
+        }
+      }
+    },
+    {
+      "capture": {
+        "mesh_sha": "4a81f202e1a47a3eb47e2bf3682f8aa126c0d0bb0ce77a0e8c90d695026d6d7f",
+        "numpy": "2.3.5",
+        "rollback_exact": true,
+        "seed": 12917,
+        "ticks": 640,
+        "torch": "2.14.1+cpu"
+      },
+      "controls": {
+        "global": {
+          "by_mode": [
+            0.013501098579115228,
+            0.004774523990978173
+          ],
+          "correct": 5,
+          "effect_error": 1.5548800791979511,
+          "last": 0.011543962904526344,
+          "refused": 0,
+          "roll": 0.010129288940802285,
+          "wrong": 11
+        },
+        "hkb08_local_8": {
+          "by_mode": [
+            0.013327820944240383,
+            0.004903567721052833
+          ],
+          "correct": 5,
+          "effect_error": 1.5259490234237427,
+          "last": 0.011314937119453828,
+          "refused": 0,
+          "roll": 0.010044905540753558,
+          "wrong": 11
+        },
+        "same_stops_global": {
+          "by_mode": [
+            0.013512493411078682,
+            0.004794870167885696
+          ],
+          "correct": 5,
+          "effect_error": 1.555442461846885,
+          "last": 0.011547774972338106,
+          "refused": 0,
+          "roll": 0.01014168616378678,
+          "wrong": 11
+        },
+        "same_stops_variance": {
+          "by_mode": [
+            0.01363709502983103,
+            0.004186002928026026
+          ],
+          "correct": 5,
+          "effect_error": 1.5981311322145701,
+          "last": 0.011849053199047908,
+          "refused": 0,
+          "roll": 0.010090329347847675,
+          "wrong": 11
+        },
+        "standard_direct": {
+          "by_mode": [
+            0.013882023870518196,
+            0.0049333595044308625
+          ],
+          "correct": 5,
+          "effect_error": 1.5981311322145704,
+          "last": 0.011845689145657347,
+          "refused": 0,
+          "roll": 0.010420774278751101,
+          "wrong": 11
+        },
+        "stop": {
+          "by_mode": [
+            0.013327820944240383,
+            0.004903567721052833
+          ],
+          "correct": 5,
+          "effect_error": 1.5259490234237427,
+          "last": 0.011314937119453828,
+          "refused": 0,
+          "roll": 0.010044905540753558,
+          "wrong": 11
+        },
+        "variance": {
+          "by_mode": [
+            0.013612475178920905,
+            0.0040329407879813135
+          ],
+          "correct": 5,
+          "effect_error": 1.6009078969944135,
+          "last": 0.011868418665359478,
+          "refused": 0,
+          "roll": 0.01004243693133544,
+          "wrong": 11
+        }
+      },
+      "fixed_depth": {
+        "global": {
+          "curve": {
+            "12": 0.010177636171985766,
+            "14": 0.010067482959159234,
+            "15": 0.010124733817281694,
+            "16": 0.010129288940802285,
+            "8": 0.010044905540753558
+          },
+          "matched": 0.010096148968883362
+        },
+        "variance": {
+          "curve": {
+            "12": 0.0100355328632077,
+            "14": 0.010099579798128,
+            "15": 0.010092378995899156,
+            "16": 0.01004243693133544,
+            "8": 0.010044905540753558
+          },
+          "matched": 0.010095980038996255
+        }
+      },
+      "gate": {
+        "both": 13,
+        "cal": {
+          "global": {
+            "effect": {
+              "control": 1.1768574880384093,
+              "mean": 1.4307826664314007,
+              "model": 0.7532596595556216
+            },
+            "sustain": {
+              "control": 0.011867148643323586,
+              "mean": 0.015000122457274834,
+              "model": 0.008534993063998103
+            },
+            "withdraw": {
+              "control": 0.005264382652861958,
+              "mean": 0.007382813190365271,
+              "model": 0.005058777210924444
+            }
+          },
+          "policy": {
+            "effect": {
+              "control": 1.2101308013338392,
+              "mean": 1.4307826664314007,
+              "model": 0.7863822204082618
+            },
+            "sustain": {
+              "control": 0.012416978672392977,
+              "mean": 0.015000122457274834,
+              "model": 0.008673290360514634
+            },
+            "withdraw": {
+              "control": 0.005308221303331155,
+              "mean": 0.007382813190365271,
+              "model": 0.0048701412450318044
+            }
+          },
+          "stop": {
+            "effect": {
+              "control": 1.2271881437618883,
+              "mean": 1.4307826664314007,
+              "model": 0.7495735491782813
+            },
+            "sustain": {
+              "control": 0.01218143974976033,
+              "mean": 0.015000122457274834,
+              "model": 0.008525037349902212
+            },
+            "withdraw": {
+              "control": 0.005263431254897434,
+              "mean": 0.007382813190365271,
+              "model": 0.0050879405318353344
+            }
+          },
+          "variance": {
+            "effect": {
+              "control": 1.1995763704675204,
+              "mean": 1.4307826664314007,
+              "model": 0.7931517195877814
+            },
+            "sustain": {
+              "control": 0.012372362566758367,
+              "mean": 0.015000122457274834,
+              "model": 0.008594808893785699
+            },
+            "withdraw": {
+              "control": 0.005305566398649754,
+              "mean": 0.007382813190365271,
+              "model": 0.004633235259807291
+            }
+          }
+        },
+        "calibration_radii": {
+          "global": 0.22946084239134623,
+          "policy": 0.23731286695113152,
+          "stop": 0.2267799932794735,
+          "variance": 0.23731286695113152
+        },
+        "direction_diagnostics": {
+          "conditional_positive_all": 0,
+          "conditional_positive_among_issued": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "coverage_established": false,
+          "held_group_radius_misses": 8,
+          "held_groups": 8,
+          "held_phrases": 16,
+          "held_radius_misses": 8,
+          "held_templates_exchangeable": false,
+          "issued_pair_radius_misses": 8,
+          "issued_pair_sign": {
+            "correct": 2,
+            "neutral": 0,
+            "total": 13,
+            "wrong": 11
+          },
+          "sign_guard_applied": false,
+          "whole_panel_sign": {
+            "correct": 5,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 11
+          },
+          "withdraw_only": 0
+        },
+        "error": 0.010784887641470405,
+        "individual": 26,
+        "pair_scores": {
+          "by_mode": [
+            0.014792851108036197,
+            0.0036875728562532845
+          ],
+          "correct": 2,
+          "effect_error": 1.597808773539821,
+          "last": 0.01307848005311439,
+          "refused": 0,
+          "roll": 0.010784887641470405,
+          "wrong": 11
+        },
+        "status": {
+          "sustain.inferred": 13,
+          "sustain.paired_calibration_refusal": 3,
+          "withdraw.inferred": 13,
+          "withdraw.partial_calibration_refusal": 3
+        }
+      },
+      "guard": {
+        "additional_refusals": 13,
+        "both": 0,
+        "calibration_radii": {
+          "global": 0.22946084239134623,
+          "policy": 0.23731286695113152,
+          "stop": 0.2267799932794735,
+          "variance": 0.23731286695113152
+        },
+        "direction_diagnostics": {
+          "conditional_positive_all": 0,
+          "conditional_positive_among_issued": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "coverage_established": false,
+          "held_group_radius_misses": 8,
+          "held_groups": 8,
+          "held_phrases": 16,
+          "held_radius_misses": 8,
+          "held_templates_exchangeable": false,
+          "issued_pair_radius_misses": 0,
+          "issued_pair_sign": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "sign_guard_applied": true,
+          "whole_panel_sign": {
+            "correct": 5,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 11
+          },
+          "withdraw_only": 13
+        },
+        "error": 0.0036875728562532845,
+        "individual": 13,
+        "inside_retained": 0,
+        "outside_all": 8,
+        "outside_eligible": 8,
+        "outside_retained": 0,
+        "pair_scores": null,
+        "policy_only": true,
+        "status": {
+          "sustain.conditional_direction_refusal": 13,
+          "sustain.paired_calibration_refusal": 3,
+          "withdraw.inferred": 13,
+          "withdraw.partial_calibration_refusal": 3
+        }
+      },
+      "physiology": {
+        "empty_deferred": 16,
+        "equal_atp_ado": 16,
+        "low_pending": 13,
+        "matched_resume": 16
+      },
+      "pre_gate": {
+        "by_mode": [
+          0.01363709502983103,
+          0.004186002928026026
+        ],
+        "correct": 5,
+        "effect_error": 1.5981311322145701,
+        "last": 0.011849053199047908,
+        "refused": 0,
+        "roll": 0.010090329347847675,
+        "wrong": 11
+      },
+      "primary": {
+        "count": {
+          "global": 0,
+          "stop": 3,
+          "variance": 13
+        },
+        "error": 0.010090329347847673,
+        "extra_reads": 13,
+        "form_only_assignment_degenerate": false,
+        "form_preserving_reduction": 0.001263715915003183,
+        "form_slot_action_counts": [
+          {
+            "variance": 8
+          },
+          {
+            "stop": 3,
+            "variance": 5
+          }
+        ],
+        "group_at_least_as_good": 22320,
+        "group_matched": 0.01010309679205461,
+        "group_permutations": 40320,
+        "improved_actual_extensions": 5,
+        "improved_if_extended": 8,
+        "matched": 0.010042899841822436,
+        "mean_blocks": 14.5,
+        "oracle_same_depth_counts": 0.009950497219195602,
+        "pass": false,
+        "posthoc_minimum_changes_to_form_only": 3,
+        "reduction": -0.004722690335686064
+      },
+      "revision": {
+        "different_action": 0,
+        "different_first_eight": 16,
+        "different_status": 0,
+        "guarded_stale": 32,
+        "restored": 16,
+        "revoked": 4,
+        "sham_unchanged": true,
+        "stale": 16
+      },
+      "silent_mesh": 80,
+      "silent_ticks": 400,
+      "splits": {
+        "cal": {
+          "distinct": 16,
+          "distinct_prefixes": 8,
+          "identical_branches": 0,
+          "repeated_prefixes": 0,
+          "rows": 16,
+          "seen_in_previous": 0
+        },
+        "fit": {
+          "distinct": 32,
+          "distinct_prefixes": 16,
+          "identical_branches": 0,
+          "repeated_prefixes": 0,
+          "rows": 32,
+          "seen_in_previous": 0
+        },
+        "test": {
+          "distinct": 32,
+          "distinct_prefixes": 16,
+          "identical_branches": 0,
+          "repeated_prefixes": 0,
+          "rows": 32,
+          "seen_in_previous": 0
+        }
+      },
+      "wave19": {
+        "additional_refusals": 13,
+        "both": 0,
+        "calibration_radii": {
+          "global": 0.22946084239134623,
+          "policy": 0.23731286695113152,
+          "stop": 0.2267799932794735,
+          "variance": 0.23731286695113152
+        },
+        "direction_diagnostics": {
+          "conditional_positive_all": 0,
+          "conditional_positive_among_issued": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "coverage_established": false,
+          "held_group_radius_misses": 8,
+          "held_groups": 8,
+          "held_phrases": 16,
+          "held_radius_misses": 8,
+          "held_templates_exchangeable": false,
+          "issued_pair_radius_misses": 0,
+          "issued_pair_sign": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "sign_guard_applied": true,
+          "whole_panel_sign": {
+            "correct": 5,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 11
+          },
+          "withdraw_only": 13
+        },
+        "error": 0.0036875728562532845,
+        "individual": 13,
+        "inside_retained": 0,
+        "outside_all": 8,
+        "outside_eligible": 8,
+        "outside_retained": 0,
+        "pair_scores": null,
+        "policy_only": false,
+        "status": {
+          "sustain.conditional_direction_refusal": 13,
+          "sustain.paired_calibration_refusal": 3,
+          "withdraw.inferred": 13,
+          "withdraw.partial_calibration_refusal": 3
+        }
+      }
+    },
+    {
+      "capture": {
+        "mesh_sha": "ca48312cad51e49565d99d6a42303f586b9677725f87a3c689a3d38352a91b65",
+        "numpy": "2.3.5",
+        "rollback_exact": true,
+        "seed": 12929,
+        "ticks": 640,
+        "torch": "2.14.1+cpu"
+      },
+      "controls": {
+        "global": {
+          "by_mode": [
+            0.0017341001061192483,
+            0.001457185602938502
+          ],
+          "correct": 16,
+          "effect_error": 0.14911218996870532,
+          "last": 0.0010091718831856094,
+          "refused": 0,
+          "roll": 0.0016017380238435614,
+          "wrong": 0
+        },
+        "hkb08_local_8": {
+          "by_mode": [
+            0.0018354558655843828,
+            0.0015134479954204444
+          ],
+          "correct": 16,
+          "effect_error": 0.16465861914911126,
+          "last": 0.0011031060615528576,
+          "refused": 0,
+          "roll": 0.0016822900422735173,
+          "wrong": 0
+        },
+        "same_stops_global": {
+          "by_mode": [
+            0.001735152911895133,
+            0.0014575988146379537
+          ],
+          "correct": 16,
+          "effect_error": 0.14931766848189443,
+          "last": 0.0010106940146593407,
+          "refused": 0,
+          "roll": 0.0016024961824352099,
+          "wrong": 0
+        },
+        "same_stops_variance": {
+          "by_mode": [
+            0.0017787927525740664,
+            0.0014920755498356386
+          ],
+          "correct": 16,
+          "effect_error": 0.1536406406238618,
+          "last": 0.0010349291876907468,
+          "refused": 0,
+          "roll": 0.0016418082095694957,
+          "wrong": 0
+        },
+        "standard_direct": {
+          "by_mode": [
+            0.0017017693730295063,
+            0.0013996782605934773
+          ],
+          "correct": 16,
+          "effect_error": 0.15364064062386168,
+          "last": 0.0010340748486683505,
+          "refused": 0,
+          "roll": 0.001558170863398768,
+          "wrong": 0
+        },
+        "stop": {
+          "by_mode": [
+            0.0018354558655843828,
+            0.0015134479954204444
+          ],
+          "correct": 16,
+          "effect_error": 0.1646586191491113,
+          "last": 0.001103106061552858,
+          "refused": 0,
+          "roll": 0.0016822900422735173,
+          "wrong": 0
+        },
+        "variance": {
+          "by_mode": [
+            0.001777363342414101,
+            0.0014910271657672999
+          ],
+          "correct": 16,
+          "effect_error": 0.15348024626562318,
+          "last": 0.0010337284113169406,
+          "refused": 0,
+          "roll": 0.0016405572746352845,
+          "wrong": 0
+        }
+      },
+      "fixed_depth": {
+        "global": {
+          "curve": {
+            "12": 0.0016391322701355933,
+            "15": 0.0016075010247522555,
+            "16": 0.0016017380238435614,
+            "8": 0.0016822900422735173
+          },
+          "matched": 0.001604622111527482
+        },
+        "variance": {
+          "curve": {
+            "12": 0.0016633155360040563,
+            "15": 0.001648228831867081,
+            "16": 0.0016405572746352845,
+            "8": 0.0016822900422735173
+          },
+          "matched": 0.0016443975269922835
+        }
+      },
+      "gate": {
+        "both": 0,
+        "cal": {
+          "global": {
+            "effect": {
+              "control": 0.5574971087857945,
+              "mean": 0.6841025869085611,
+              "model": 0.14975786848483363
+            },
+            "sustain": {
+              "control": 0.003849503769661623,
+              "mean": 0.00571160646024325,
+              "model": 0.001965553959893125
+            },
+            "withdraw": {
+              "control": 0.0017671393876935724,
+              "mean": 0.0038017605523463366,
+              "model": 0.0017321066840009411
+            }
+          },
+          "policy": {
+            "effect": {
+              "control": 0.5995255924529033,
+              "mean": 0.6841025869085611,
+              "model": 0.14744999797628094
+            },
+            "sustain": {
+              "control": 0.004148102842134937,
+              "mean": 0.00571160646024325,
+              "model": 0.00195454934167591
+            },
+            "withdraw": {
+              "control": 0.0017686724681596926,
+              "mean": 0.0038017605523463366,
+              "model": 0.0017275618289602764
+            }
+          },
+          "stop": {
+            "effect": {
+              "control": 0.5960445748157478,
+              "mean": 0.6841025869085611,
+              "model": 0.14756966443987887
+            },
+            "sustain": {
+              "control": 0.0039715412327549085,
+              "mean": 0.00571160646024325,
+              "model": 0.00198824998844498
+            },
+            "withdraw": {
+              "control": 0.0017835404194252139,
+              "mean": 0.0038017605523463366,
+              "model": 0.0017652662639419902
+            }
+          },
+          "variance": {
+            "effect": {
+              "control": 0.5977855721082651,
+              "mean": 0.6841025869085611,
+              "model": 0.15137780857015987
+            },
+            "sustain": {
+              "control": 0.004304134514238184,
+              "mean": 0.00571160646024325,
+              "model": 0.0019579051608367253
+            },
+            "withdraw": {
+              "control": 0.00176428912008572,
+              "mean": 0.0038017605523463366,
+              "model": 0.0017183470652581475
+            }
+          }
+        },
+        "calibration_radii": {
+          "global": 0.03395887006608427,
+          "policy": 0.03353977750317583,
+          "stop": 0.03353977750317583,
+          "variance": 0.033733598569455944
+        },
+        "direction_diagnostics": {
+          "conditional_positive_all": 15,
+          "conditional_positive_among_issued": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "coverage_established": false,
+          "held_group_radius_misses": 0,
+          "held_groups": 8,
+          "held_phrases": 16,
+          "held_radius_misses": 0,
+          "held_templates_exchangeable": false,
+          "issued_pair_radius_misses": 0,
+          "issued_pair_sign": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "sign_guard_applied": false,
+          "whole_panel_sign": {
+            "correct": 16,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 0
+          },
+          "withdraw_only": 0
+        },
+        "error": null,
+        "individual": 0,
+        "pair_scores": null,
+        "status": {
+          "sustain.paired_calibration_refusal": 16,
+          "withdraw.partial_calibration_refusal": 16
+        }
+      },
+      "guard": {
+        "additional_refusals": 0,
+        "both": 0,
+        "calibration_radii": {
+          "global": 0.03395887006608427,
+          "policy": 0.03353977750317583,
+          "stop": 0.03353977750317583,
+          "variance": 0.033733598569455944
+        },
+        "direction_diagnostics": {
+          "conditional_positive_all": 15,
+          "conditional_positive_among_issued": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "coverage_established": false,
+          "held_group_radius_misses": 0,
+          "held_groups": 8,
+          "held_phrases": 16,
+          "held_radius_misses": 0,
+          "held_templates_exchangeable": false,
+          "issued_pair_radius_misses": 0,
+          "issued_pair_sign": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "sign_guard_applied": true,
+          "whole_panel_sign": {
+            "correct": 16,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 0
+          },
+          "withdraw_only": 0
+        },
+        "error": null,
+        "individual": 0,
+        "inside_retained": 0,
+        "outside_all": 0,
+        "outside_eligible": 0,
+        "outside_retained": 0,
+        "pair_scores": null,
+        "policy_only": true,
+        "status": {
+          "sustain.paired_calibration_refusal": 16,
+          "withdraw.partial_calibration_refusal": 16
+        }
+      },
+      "physiology": {
+        "empty_deferred": 16,
+        "equal_atp_ado": 16,
+        "low_pending": 15,
+        "matched_resume": 16
+      },
+      "pre_gate": {
+        "by_mode": [
+          0.0017787927525740664,
+          0.0014920755498356386
+        ],
+        "correct": 16,
+        "effect_error": 0.1536406406238618,
+        "last": 0.0010349291876907468,
+        "refused": 0,
+        "roll": 0.0016418082095694957,
+        "wrong": 0
+      },
+      "primary": {
+        "count": {
+          "global": 0,
+          "stop": 1,
+          "variance": 15
+        },
+        "error": 0.001641808209569496,
+        "extra_reads": 15,
+        "form_only_assignment_degenerate": false,
+        "form_preserving_reduction": 0.00082999679387874,
+        "form_slot_action_counts": [
+          {
+            "stop": 1,
+            "variance": 7
+          },
+          {
+            "variance": 8
+          }
+        ],
+        "group_at_least_as_good": 10080,
+        "group_matched": 0.0016431720370920736,
+        "group_permutations": 40320,
+        "improved_actual_extensions": 15,
+        "improved_if_extended": 16,
+        "matched": 0.0016431966246601838,
+        "mean_blocks": 15.5,
+        "oracle_same_depth_counts": 0.0016024961824352107,
+        "pass": false,
+        "posthoc_minimum_changes_to_form_only": 1,
+        "reduction": 0.0008449476282091917
+      },
+      "revision": {
+        "different_action": 15,
+        "different_first_eight": 16,
+        "different_status": 0,
+        "guarded_stale": 32,
+        "restored": 16,
+        "revoked": 4,
+        "sham_unchanged": true,
+        "stale": 16
+      },
+      "silent_mesh": 80,
+      "silent_ticks": 400,
+      "splits": {
+        "cal": {
+          "distinct": 16,
+          "distinct_prefixes": 8,
+          "identical_branches": 0,
+          "repeated_prefixes": 0,
+          "rows": 16,
+          "seen_in_previous": 0
+        },
+        "fit": {
+          "distinct": 32,
+          "distinct_prefixes": 16,
+          "identical_branches": 0,
+          "repeated_prefixes": 0,
+          "rows": 32,
+          "seen_in_previous": 0
+        },
+        "test": {
+          "distinct": 32,
+          "distinct_prefixes": 16,
+          "identical_branches": 0,
+          "repeated_prefixes": 0,
+          "rows": 32,
+          "seen_in_previous": 0
+        }
+      },
+      "wave19": {
+        "additional_refusals": 0,
+        "both": 0,
+        "calibration_radii": {
+          "global": 0.03395887006608427,
+          "policy": 0.03353977750317583,
+          "stop": 0.03353977750317583,
+          "variance": 0.033733598569455944
+        },
+        "direction_diagnostics": {
+          "conditional_positive_all": 15,
+          "conditional_positive_among_issued": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "coverage_established": false,
+          "held_group_radius_misses": 0,
+          "held_groups": 8,
+          "held_phrases": 16,
+          "held_radius_misses": 0,
+          "held_templates_exchangeable": false,
+          "issued_pair_radius_misses": 0,
+          "issued_pair_sign": {
+            "correct": 0,
+            "neutral": 0,
+            "total": 0,
+            "wrong": 0
+          },
+          "sign_guard_applied": true,
+          "whole_panel_sign": {
+            "correct": 16,
+            "neutral": 0,
+            "total": 16,
+            "wrong": 0
+          },
+          "withdraw_only": 0
+        },
+        "error": null,
+        "individual": 0,
+        "inside_retained": 0,
+        "outside_all": 0,
+        "outside_eligible": 0,
+        "outside_retained": 0,
+        "pair_scores": null,
+        "policy_only": false,
+        "status": {
+          "sustain.paired_calibration_refusal": 16,
+          "withdraw.partial_calibration_refusal": 16
+        }
+      }
+    }
+  ],
+  "seeds": [
+    12901,
+    12917,
+    12929
+  ],
+  "version": "hkb.mesh.error.v1"
+}

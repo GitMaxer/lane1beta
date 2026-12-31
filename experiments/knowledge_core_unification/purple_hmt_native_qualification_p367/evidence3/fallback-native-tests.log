@@ -1,0 +1,328 @@
+.......................EEEEEEEEE.....................................................                                  [100%]
+==================================== ERRORS ====================================
+____ ERROR at setup of V19TokenizerTests.test_active_worker_encoding_parity ____
+
+cls = <class 'test_v19_spiking_language.V19TokenizerTests'>
+
+    @classmethod
+    def setUpClass(cls):
+        worker_patch = patch.multiple(gpt2_tokenizer, _WORKER_VOCAB=None,
+                                      _WORKER_MERGES=None, _WORKER_CACHE={})
+        worker_patch.start()
+        cls.addClassCleanup(worker_patch.stop)
+        # Same local assets used by the v14 constructor, without building the organism.
+>       gpt2_tokenizer._init_bpe_worker(str(ROOT / "data" / "gpt2" / "vocab.json"),
+                                      str(ROOT / "data" / "gpt2" / "merges.txt"))
+
+<checkout>/tests/test_v19_spiking_language.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vocab_path = '<checkout>/data/gpt2/vocab.json'
+merges_path = '<checkout>/data/gpt2/merges.txt'
+
+    def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
+        """Загрузить GPT-2 assets в process-local worker.
+    
+        Merge ranks начинаются с нуля после служебных строк заголовка, как в
+        стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+        Вызывать до запуска кодирования в worker; concurrent reinitialization
+        процесса не поддерживается.
+        """
+        global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+>       with open(vocab_path, "r", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/data/gpt2/vocab.json'
+
+<checkout>/ziwago/app/tokenizer.py:56: FileNotFoundError
+_ ERROR at setup of V19TokenizerTests.test_empty_input_has_no_fabricated_tokens _
+
+cls = <class 'test_v19_spiking_language.V19TokenizerTests'>
+
+    @classmethod
+    def setUpClass(cls):
+        worker_patch = patch.multiple(gpt2_tokenizer, _WORKER_VOCAB=None,
+                                      _WORKER_MERGES=None, _WORKER_CACHE={})
+        worker_patch.start()
+        cls.addClassCleanup(worker_patch.stop)
+        # Same local assets used by the v14 constructor, without building the organism.
+>       gpt2_tokenizer._init_bpe_worker(str(ROOT / "data" / "gpt2" / "vocab.json"),
+                                      str(ROOT / "data" / "gpt2" / "merges.txt"))
+
+<checkout>/tests/test_v19_spiking_language.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vocab_path = '<checkout>/data/gpt2/vocab.json'
+merges_path = '<checkout>/data/gpt2/merges.txt'
+
+    def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
+        """Загрузить GPT-2 assets в process-local worker.
+    
+        Merge ranks начинаются с нуля после служебных строк заголовка, как в
+        стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+        Вызывать до запуска кодирования в worker; concurrent reinitialization
+        процесса не поддерживается.
+        """
+        global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+>       with open(vocab_path, "r", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/data/gpt2/vocab.json'
+
+<checkout>/ziwago/app/tokenizer.py:56: FileNotFoundError
+__ ERROR at setup of V19TokenizerTests.test_gpt2_byte_alphabet_is_reversible ___
+
+cls = <class 'test_v19_spiking_language.V19TokenizerTests'>
+
+    @classmethod
+    def setUpClass(cls):
+        worker_patch = patch.multiple(gpt2_tokenizer, _WORKER_VOCAB=None,
+                                      _WORKER_MERGES=None, _WORKER_CACHE={})
+        worker_patch.start()
+        cls.addClassCleanup(worker_patch.stop)
+        # Same local assets used by the v14 constructor, without building the organism.
+>       gpt2_tokenizer._init_bpe_worker(str(ROOT / "data" / "gpt2" / "vocab.json"),
+                                      str(ROOT / "data" / "gpt2" / "merges.txt"))
+
+<checkout>/tests/test_v19_spiking_language.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vocab_path = '<checkout>/data/gpt2/vocab.json'
+merges_path = '<checkout>/data/gpt2/merges.txt'
+
+    def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
+        """Загрузить GPT-2 assets в process-local worker.
+    
+        Merge ranks начинаются с нуля после служебных строк заголовка, как в
+        стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+        Вызывать до запуска кодирования в worker; concurrent reinitialization
+        процесса не поддерживается.
+        """
+        global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+>       with open(vocab_path, "r", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/data/gpt2/vocab.json'
+
+<checkout>/ziwago/app/tokenizer.py:56: FileNotFoundError
+_ ERROR at setup of V19TokenizerTests.test_known_gpt2_ascii_ids_are_unchanged __
+
+cls = <class 'test_v19_spiking_language.V19TokenizerTests'>
+
+    @classmethod
+    def setUpClass(cls):
+        worker_patch = patch.multiple(gpt2_tokenizer, _WORKER_VOCAB=None,
+                                      _WORKER_MERGES=None, _WORKER_CACHE={})
+        worker_patch.start()
+        cls.addClassCleanup(worker_patch.stop)
+        # Same local assets used by the v14 constructor, without building the organism.
+>       gpt2_tokenizer._init_bpe_worker(str(ROOT / "data" / "gpt2" / "vocab.json"),
+                                      str(ROOT / "data" / "gpt2" / "merges.txt"))
+
+<checkout>/tests/test_v19_spiking_language.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vocab_path = '<checkout>/data/gpt2/vocab.json'
+merges_path = '<checkout>/data/gpt2/merges.txt'
+
+    def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
+        """Загрузить GPT-2 assets в process-local worker.
+    
+        Merge ranks начинаются с нуля после служебных строк заголовка, как в
+        стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+        Вызывать до запуска кодирования в worker; concurrent reinitialization
+        процесса не поддерживается.
+        """
+        global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+>       with open(vocab_path, "r", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/data/gpt2/vocab.json'
+
+<checkout>/ziwago/app/tokenizer.py:56: FileNotFoundError
+_ ERROR at setup of V19TokenizerTests.test_missing_symbols_raise_instead_of_inventing_id_zero _
+
+cls = <class 'test_v19_spiking_language.V19TokenizerTests'>
+
+    @classmethod
+    def setUpClass(cls):
+        worker_patch = patch.multiple(gpt2_tokenizer, _WORKER_VOCAB=None,
+                                      _WORKER_MERGES=None, _WORKER_CACHE={})
+        worker_patch.start()
+        cls.addClassCleanup(worker_patch.stop)
+        # Same local assets used by the v14 constructor, without building the organism.
+>       gpt2_tokenizer._init_bpe_worker(str(ROOT / "data" / "gpt2" / "vocab.json"),
+                                      str(ROOT / "data" / "gpt2" / "merges.txt"))
+
+<checkout>/tests/test_v19_spiking_language.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vocab_path = '<checkout>/data/gpt2/vocab.json'
+merges_path = '<checkout>/data/gpt2/merges.txt'
+
+    def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
+        """Загрузить GPT-2 assets в process-local worker.
+    
+        Merge ranks начинаются с нуля после служебных строк заголовка, как в
+        стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+        Вызывать до запуска кодирования в worker; concurrent reinitialization
+        процесса не поддерживается.
+        """
+        global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+>       with open(vocab_path, "r", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/data/gpt2/vocab.json'
+
+<checkout>/ziwago/app/tokenizer.py:56: FileNotFoundError
+_ ERROR at setup of V19TokenizerTests.test_plain_ascii_and_raw_space_vocabularies _
+
+cls = <class 'test_v19_spiking_language.V19TokenizerTests'>
+
+    @classmethod
+    def setUpClass(cls):
+        worker_patch = patch.multiple(gpt2_tokenizer, _WORKER_VOCAB=None,
+                                      _WORKER_MERGES=None, _WORKER_CACHE={})
+        worker_patch.start()
+        cls.addClassCleanup(worker_patch.stop)
+        # Same local assets used by the v14 constructor, without building the organism.
+>       gpt2_tokenizer._init_bpe_worker(str(ROOT / "data" / "gpt2" / "vocab.json"),
+                                      str(ROOT / "data" / "gpt2" / "merges.txt"))
+
+<checkout>/tests/test_v19_spiking_language.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vocab_path = '<checkout>/data/gpt2/vocab.json'
+merges_path = '<checkout>/data/gpt2/merges.txt'
+
+    def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
+        """Загрузить GPT-2 assets в process-local worker.
+    
+        Merge ranks начинаются с нуля после служебных строк заголовка, как в
+        стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+        Вызывать до запуска кодирования в worker; concurrent reinitialization
+        процесса не поддерживается.
+        """
+        global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+>       with open(vocab_path, "r", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/data/gpt2/vocab.json'
+
+<checkout>/ziwago/app/tokenizer.py:56: FileNotFoundError
+_ ERROR at setup of V19TokenizerTests.test_sequence_decode_joins_split_utf8_tokens _
+
+cls = <class 'test_v19_spiking_language.V19TokenizerTests'>
+
+    @classmethod
+    def setUpClass(cls):
+        worker_patch = patch.multiple(gpt2_tokenizer, _WORKER_VOCAB=None,
+                                      _WORKER_MERGES=None, _WORKER_CACHE={})
+        worker_patch.start()
+        cls.addClassCleanup(worker_patch.stop)
+        # Same local assets used by the v14 constructor, without building the organism.
+>       gpt2_tokenizer._init_bpe_worker(str(ROOT / "data" / "gpt2" / "vocab.json"),
+                                      str(ROOT / "data" / "gpt2" / "merges.txt"))
+
+<checkout>/tests/test_v19_spiking_language.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vocab_path = '<checkout>/data/gpt2/vocab.json'
+merges_path = '<checkout>/data/gpt2/merges.txt'
+
+    def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
+        """Загрузить GPT-2 assets в process-local worker.
+    
+        Merge ranks начинаются с нуля после служебных строк заголовка, как в
+        стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+        Вызывать до запуска кодирования в worker; concurrent reinitialization
+        процесса не поддерживается.
+        """
+        global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+>       with open(vocab_path, "r", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/data/gpt2/vocab.json'
+
+<checkout>/ziwago/app/tokenizer.py:56: FileNotFoundError
+_ ERROR at setup of V19TokenizerTests.test_training_ledger_decodes_whole_token_sequences _
+
+cls = <class 'test_v19_spiking_language.V19TokenizerTests'>
+
+    @classmethod
+    def setUpClass(cls):
+        worker_patch = patch.multiple(gpt2_tokenizer, _WORKER_VOCAB=None,
+                                      _WORKER_MERGES=None, _WORKER_CACHE={})
+        worker_patch.start()
+        cls.addClassCleanup(worker_patch.stop)
+        # Same local assets used by the v14 constructor, without building the organism.
+>       gpt2_tokenizer._init_bpe_worker(str(ROOT / "data" / "gpt2" / "vocab.json"),
+                                      str(ROOT / "data" / "gpt2" / "merges.txt"))
+
+<checkout>/tests/test_v19_spiking_language.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vocab_path = '<checkout>/data/gpt2/vocab.json'
+merges_path = '<checkout>/data/gpt2/merges.txt'
+
+    def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
+        """Загрузить GPT-2 assets в process-local worker.
+    
+        Merge ranks начинаются с нуля после служебных строк заголовка, как в
+        стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+        Вызывать до запуска кодирования в worker; concurrent reinitialization
+        процесса не поддерживается.
+        """
+        global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+>       with open(vocab_path, "r", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/data/gpt2/vocab.json'
+
+<checkout>/ziwago/app/tokenizer.py:56: FileNotFoundError
+_ ERROR at setup of V19TokenizerTests.test_unicode_punctuation_and_whitespace_roundtrip _
+
+cls = <class 'test_v19_spiking_language.V19TokenizerTests'>
+
+    @classmethod
+    def setUpClass(cls):
+        worker_patch = patch.multiple(gpt2_tokenizer, _WORKER_VOCAB=None,
+                                      _WORKER_MERGES=None, _WORKER_CACHE={})
+        worker_patch.start()
+        cls.addClassCleanup(worker_patch.stop)
+        # Same local assets used by the v14 constructor, without building the organism.
+>       gpt2_tokenizer._init_bpe_worker(str(ROOT / "data" / "gpt2" / "vocab.json"),
+                                      str(ROOT / "data" / "gpt2" / "merges.txt"))
+
+<checkout>/tests/test_v19_spiking_language.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+vocab_path = '<checkout>/data/gpt2/vocab.json'
+merges_path = '<checkout>/data/gpt2/merges.txt'
+
+    def _init_bpe_worker(vocab_path: str, merges_path: str) -> None:
+        """Загрузить GPT-2 assets в process-local worker.
+    
+        Merge ranks начинаются с нуля после служебных строк заголовка, как в
+        стандартном GPT-2 формате. Для самого BPE важен относительный порядок.
+        Вызывать до запуска кодирования в worker; concurrent reinitialization
+        процесса не поддерживается.
+        """
+        global _WORKER_VOCAB, _WORKER_MERGES, _WORKER_CACHE
+>       with open(vocab_path, "r", encoding="utf-8") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/data/gpt2/vocab.json'
+
+<checkout>/ziwago/app/tokenizer.py:56: FileNotFoundError
+=============================== warnings summary ===============================
+../../..<python>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  <python>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR ../../..<checkout>/tests/test_v19_spiking_language.py::V19TokenizerTests::test_active_worker_encoding_parity
+ERROR ../../..<checkout>/tests/test_v19_spiking_language.py::V19TokenizerTests::test_empty_input_has_no_fabricated_tokens
+ERROR ../../..<checkout>/tests/test_v19_spiking_language.py::V19TokenizerTests::test_gpt2_byte_alphabet_is_reversible
+ERROR ../../..<checkout>/tests/test_v19_spiking_language.py::V19TokenizerTests::test_known_gpt2_ascii_ids_are_unchanged
+ERROR ../../..<checkout>/tests/test_v19_spiking_language.py::V19TokenizerTests::test_missing_symbols_raise_instead_of_inventing_id_zero
+ERROR ../../..<checkout>/tests/test_v19_spiking_language.py::V19TokenizerTests::test_plain_ascii_and_raw_space_vocabularies
+ERROR ../../..<checkout>/tests/test_v19_spiking_language.py::V19TokenizerTests::test_sequence_decode_joins_split_utf8_tokens
+ERROR ../../..<checkout>/tests/test_v19_spiking_language.py::V19TokenizerTests::test_training_ledger_decodes_whole_token_sequences
+ERROR ../../..<checkout>/tests/test_v19_spiking_language.py::V19TokenizerTests::test_unicode_punctuation_and_whitespace_roundtrip
+76 passed, 1 warning, 9 errors, 26 subtests passed in 11.81s
