@@ -41,15 +41,16 @@ class Receiver:
     def theta(self):
         return tuple(pin(getattr(t,k)) for t in self.trees for k in ('mask','w_syn','alpha','w_branch_cascade','w_apical_gate'))+tuple(pin(getattr(self.mesh,k)) for k in ('zone_targets','zone_connection_weights','recurrent_targets','recurrent_connection_weights'))
     @torch.no_grad()
-    def episode(self,cue,field,*,teacher_trace=None,eta=.005,ticks=16,amplitude=12.,credit="fep"):
+    def episode(self,cue,field,*,teacher_trace=None,eta=.005,ticks=16,amplitude=12.,credit="fep",capture=False):
         self.reset();before=self.theta();x=[torch.from_numpy((amplitude*v).astype(np.float32))[None,:] for v in (unit(cue),interaction(cue,field))]
         if credit not in ("fep","event_trace"):raise ValueError("local credit mode")
-        ss=[];ms=[];ds=[];energy=[];learn=[]
+        ss=[];ms=[];ds=[];energy=[];learn=[];evidence=[]
         trace=torch.zeros_like(self.zero)
         if teacher_trace is not None and np.asarray(teacher_trace).shape!=(ticks,self.n):raise ValueError('teacher physical event receipt')
         for t in range(ticks):
             gates=[tree.step(v,s) for tree,v,s in zip(self.trees,x,self.spikes)];self.spikes=[pool.step(.8*g,self.zero,self.zero).s for pool,g in zip(self.pools,gates)]
             result=self.mesh.integrate(torch.stack(self.spikes),torch.tensor([.5,.5]),None,t)
+            if capture:evidence.append((self.trees[1]._last_branch_act.clone(),self.trees[1]._last_on.clone()))
             if teacher_trace is not None:
                 target=torch.as_tensor(teacher_trace[t],dtype=torch.float32)[None,:]
                 if credit=="fep":error=target-self.trees[1].somatic_prediction()
@@ -64,4 +65,6 @@ class Receiver:
         if teacher_trace is None:assert before==after
         else:assert before[:5]==after[:5] and before[5]==after[5] and before[8:]==after[8:]
         assert self.mesh.total_updates==0 and self.mesh.total_steps==ticks
-        return dict(spikes=np.stack(ss),mesh=np.stack(ms),dendrite=np.stack(ds),atp=np.stack(energy),learn=float(sum(learn)),weight_changed=before!=after)
+        result=dict(spikes=np.stack(ss),mesh=np.stack(ms),dendrite=np.stack(ds),atp=np.stack(energy),learn=float(sum(learn)),weight_changed=before!=after)
+        if capture:result.update(evidence=tuple(evidence),input=x[1].clone(),theta=before)
+        return result
