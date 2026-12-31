@@ -42,8 +42,8 @@ def selective(d):
             correct=[i for i in k if rs[i]['completed_correct']]
             st={tuple(by[i]['visible'])for i in k}
             complete=sum(all(i in correct for i in k if tuple(by[i]['visible'])==s)for s in st)
-            groups[g]=dict(n=len(k),correct=len(correct),tuples=len(st),both_forms_correct=complete,unknown=sum(rs[i]['observed_output'].strip()=='unknown' and rs[i]['learned_eos']for i in k),eos=sum(rs[i]['learned_eos']for i in k),physical_exact_vs_M0=sum(i in base and physical_equal(rs[i],base[i])for i in k),physical_exact_vs_M1=sum(i in ref and physical_equal(rs[i],ref[i])for i in k))
-        out['arms'][mode]=dict(n=p['case_count'],exact=p['completed_correct'],eos=p['learned_eos'],ticks=p['physical_ticks'],groups=groups,
+            groups[g]=dict(n=len(k),correct=len(correct),content_exact=sum(rs[i]['content_exact']for i in k),first_eventful=sum(bool(rs[i]['raw_decisions']and rs[i]['raw_decisions'][0]['eventful'])for i in k),second_eventful=sum(len(rs[i]['raw_decisions'])>1 and rs[i]['raw_decisions'][1]['eventful']for i in k),tuples=len(st),both_forms_correct=complete,unknown=sum(rs[i]['observed_output'].strip()=='unknown' and rs[i]['learned_eos']for i in k),eos=sum(rs[i]['learned_eos']for i in k),physical_exact_vs_M0=sum(i in base and physical_equal(rs[i],base[i])for i in k),physical_exact_vs_M1=sum(i in ref and physical_equal(rs[i],ref[i])for i in k))
+        out['arms'][mode]=dict(n=p['case_count'],exact=p['completed_correct'],content_exact=p['content_exact'],eos=p['learned_eos'],ticks=p['physical_ticks'],groups=groups,
                                route_status=Counter(x.get('status','absent')for x in a.get('transport',[])))
     out['verified_ticks']=out['train_ticks']+sum(x['ticks']for x in out['arms'].values())
     if base:
