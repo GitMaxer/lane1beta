@@ -25,7 +25,7 @@ def export(out,record_out):
 
 Research-only source/test closure. No production native runtime, model state, corpus data, protected assets or experimental source-afferent payload. Existing repository license applies. The package is a candidate for selective review, not an installed system.
 
-Dependencies: Python 3.11+, NumPy and SciPy. NumPy >=1.26 has exact lookup fallback for packed scoring; speed measurements use NumPy 2.x native popcount where available. No torch or sklearn required by this isolated closure.
+Dependencies: Python 3.11+, NumPy and SciPy. NumPy >=1.26 has exact lookup fallback for packed scoring; speed measurements use NumPy 2.x native popcount where available. No torch or sklearn required by the cold restore/read lifecycle and isolated tests. Optional fresh FIT training via ObservedProjectionBasis requires sklearn; its train/test-corpus pipeline is not included. Independent charts explicitly refuse full reads if one FIT region is revoked; partial reads are separately marked. The fixture is small synthetic previously FIT-trained geometry, not an actual corpus benchmark.
 
 Run from the extracted directory:
 python -m experiments.knowledge_core_unification.orange_morphogenesis.verify_detached_typed_core --lexical --out focused_verify.json

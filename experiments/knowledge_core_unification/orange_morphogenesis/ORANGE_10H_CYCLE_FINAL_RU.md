@@ -43,6 +43,8 @@
 
 - M381: independently restored FIT basis сохраняет 15 331 584 коэффициента точно, 768 текущих query-сравнений (712 qualified), 768 зависимых попыток чтения заблокированы после FIT withdrawal. Три архива 788–794 KB (с FIT source history), cold restore .0278–.0508 s без retraining (свежий FIT 4.85–5.80 s); девять corrupt/wrong history/stale отказов, blocked archive восстанавливается именно blocked. Внешние trusted digest и source identities обязательны; сырые документы не архивируются.
 
+- M382: две независимые chart 128+128D, тот же FIT/support и 256D совокупного представления. Global256 rho=0.19351, charts256=0.17132, каждая отдельная chart=0.17692/0.15678. Выигрыш жизненного цикла, а не абсолютной семантики: 2694/2694 соседних чтения точны после отзыва, 5388 stale/global отказов, полный joint запрещён при отсутствии любого региона. Соседняя область не исчезает вслед за отозванной. Идея согласуется со структурным разделением [TP-HDC](https://arxiv.org/abs/2004.14252) и изолированным обучением [SISA](https://arxiv.org/abs/1912.03817), но Orange проверяет свои source receipts и не претендует на формальную приватность или всеобщую machine-unlearning гарантию.
+
 ## 4. Жизненный цикл и эффективность памяти
 
 | Механизм | Проверенная величина |
@@ -65,13 +67,26 @@
 
 ## 6. Предложение к интеграции (review-first, не merge)
 
-**A. Первый пакет — независимый разработанный owner M.** Типизированная relation microzone, источник/текущая версия, closure композиций, конфликт и независимое доказательство, atomic revoke/revision, archive/bundle, generation, manifest. Проверить совместимость API с текущим HKB/ExperienceCore, версионирование, независимый receiver, отказы/rollback, orphan/recovery. Не переносить внешнюю логику выбора ответа.
+**A. Первый пакет — проверенные семантические контракты для общего owner M, не второй действующий owner.** Типизированная relation microzone, источник/текущая версия, closure композиций, конфликт и независимое доказательство, atomic revoke/revision, archive/bundle, generation, manifest. Orange-реализации являются независимым эталоном. По Wave16 текущие ExperienceCore/RevisionMemory уже владеют атомарной публикацией и COW; не заменять их, а адаптировать строго измеренные контракты, версионирование, независимый receiver, отказы/rollback, orphan/recovery. Не переносить внешнюю логику выбора ответа.
 
 **B. Опциональный пакет масштабирования.** Exact packed dot/atlas, Merkle sparse pin, incremental degree, fast fork, width 1024D/4096D, active completion. Включать только при целевой квалификации latency/RSS, одинаковом результате, текущем source pin и отсутствии заражения между owners. Не смешивать данные разных форматов и не менять размерность автоматически без измеренного выигрыша.
 
 **C. Исследовательский пакет новой геометрии.** Source-qualified observed spectral bipolar FIT M376/M379 (обучение sklearn вне минимального core). Дать ширине и геометрии меняться по реальным наблюдениям. Следующий контроль — независимый корпус, перенос между языком/перефразировками, отзыв FIT и управляемое локальное переобучение без разрушения независимых областей. Это отдельный proof, не production admission.
 
 **D. Отложить native activation.** Изолированные candidate-файлы не заменяют текущий reviewed runtime; необходима независимая квалификация source gate. Следующая ключевая фаза — **спайковая причинная семантическая композиция**, не очередная микрооптимизация. Сравнить разные новые факты с identical 64D cue/Θ, одинаковой мощностью/дозой и topology budget, обучать по наблюдаемым локальным напряжениям и группам независимых источников, оценивать на неизвестных сочетаниях/формулировках. Не допускать oracle/readout/подмены токенов.
+
+### Карта к реальному Wave16
+
+Источник: `global_merge/WAVE16_REPORT_RU.md`, `global_merge/experience_core.py`, `global_merge/unified_read.py`, `core/knowledge_core.py` на закреплённой Wave16. В M01–M19 уже перенесены role/polarity и source-qualified spans; они не новый предмет повторной интеграции.
+
+| Общая точка Wave16 | Ровно чем Orange может дополнить, не подменить |
+|---|---|
+| `KnowledgeCore.observe/observed_path` | `independent_evidence_owner.py`: независимая группа, конфликт, measured-sign и отказ, отдельная квитанция на доказательство; проверка, что observed и inferred статусы не сливаются |
+| `ExperienceCore.acquire/revise`, текущий `_commit` и `RevisionMemory` | `typed_semantic_microzone.py`, `typed_source_journal.py`, `typed_journal_segments.py`, `typed_segment_manifest.py`: контракт полного атомарного source lifecycle и replay; эталон `knowledge_generation_store.py`/ `fast_knowledge_fork.py` для сравнения с уже существующим shared validated generation. Не добавлять конкурирующую authority |
+| `ExperienceCore.read/read_alternatives/search`, `UnifiedFrame` | `typed_relation_composition.py`, `dependent_path_lease.py`, `dependent_hierarchy_lease.py`, `lexical_path_authority.py`: полный current witness по путям и degree, bounded sharded fallback, отказ stale/ambiguity; навигация остаётся штатной, никаких output IDs |
+| Входное chart acquisition и current chart lease | `observed_projection_basis.py`, `projection_basis_archive.py`, `independent_projection_charts.py`: дополнительный реально обученный распределительный chart, раздельные FIT/source histories, packed storage, blocked/partial explicit. Соединять через shared acquisition только после отдельного qualified source admission |
+| `KnowledgeBody` memory representation/current layout | `packed_relation_dot.py`, `packed_context_projection.py`, `lexical_merkle_index.py` как opt-in exact representation, контроль полного owner snapshot/receiver и end-to-end бюджет |
+| Native `wave16_gram_native` и MESH | Сохранить Wave16 controls; использовать Orange M342/M378 как тест причинности M и M369 как отрицательный контроль. Никакой автозамены native afferent |
 
 **Решающий тест:** одинаковый запрос, веса, исходный физический state и бюджет. Изменить только M реальным наблюдением; получить правильный новый вывод в живом спайковом контуре относительно stale/permuted/endpoint/zero, сохранить несвязанные факты. После отзыва новый вывод должен исчезнуть либо стать неопределённым. Это критерий, которого ещё не достигли.
 
@@ -81,4 +96,4 @@
 
 Ключевые первичные исследовательские направления: [HDC/VSA survey](https://arxiv.org/abs/2111.06077), [Kanerva 2009](https://doi.org/10.1007/s12559-009-9009-8), [Resnik 1995](https://arxiv.org/abs/cmp-lg/9511007), [WikiText](https://arxiv.org/abs/1609.07843), [SimLex-999](https://aclanthology.org/J15-4004/), [HAPT](https://archive.ics.uci.edu/dataset/341/smartphone+based+recognition+of+human+activities+and+postural+transitions), [Mongillo et al.](https://doi.org/10.1126/science.1150769), [Wolff et al.](https://doi.org/10.1038/nn.4546). Каждая конкретная экспериментальная гипотеза проверена отдельно, а не выводится из ссылки на публикацию.
 
-Пакет минимального review: [ORANGE_10H_REVIEW_PACKET_RESULTS.json](ORANGE_10H_REVIEW_PACKET_RESULTS.json); 36 модулей исходников, 39 тестовых модулей, 50/50 проверок в свежем распакованном пространстве, 122589 B, SHA-256 `4cd08472bb35386a38c785c8a37c80b8e60c4907d23f61b5a6a8c0217d46dacf`, импортов native/benchmark: 0. ZIP воспроизводится без помещения бинарного файла в репозиторий. Холодное восстановление learned geometry и независимые charts включены; свежий FIT требует sklearn и сознательно не выполняется в тестах minimal runtime.
+Пакет минимального review: [ORANGE_10H_REVIEW_PACKET_RESULTS.json](ORANGE_10H_REVIEW_PACKET_RESULTS.json); 37 модулей исходников, 39 тестовых модулей, 50/50 проверок в свежем распакованном пространстве, 124764 B, SHA-256 `474a4a285dc88733f8928fc4221c6318d93ce1e711d37c03ccd4a62cb2043bbf`, импортов native/benchmark: 0. ZIP воспроизводится без помещения бинарного файла в репозиторий. Холодное восстановление learned geometry, независимые charts и staging локального ремонта включены; свежий FIT требует sklearn и сознательно не выполняется в тестах minimal runtime.
