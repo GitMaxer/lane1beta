@@ -6,17 +6,15 @@ from experiments.knowledge_core_unification.hkb.superposition import Memory,_pro
 from experiments.knowledge_core_unification.hkb.joint import factual
 from ..y286.bridge import qualified
 from ..y276.bank import canonical
-from ..y295.native import unpack
+from .receipts import unpack,address,interact,pinned_document,validate_experiment,attenuation_summary
 from ..y350.relation import world,key,centered,fit,transform,compose,CONTEXT,drive
 from ..y379.route import StrictRoute
-from ..y250.readout import metrics,target
+from ..y338.gateway import target
 from ..y332.geometry import old_span
 from ..y334.secant import step
 from ..y360.monotone import update
 from ..y343.normalize import normalize
 from ..y344.project import project
-from ..y313.native import address
-from experiments.knowledge_core_unification.global_merge.native_memory_response import interact
 
 MODES=('stock','keyed','shuffled','zero')
 STATES=('initial_unshifted','trained_calibrated')
@@ -41,8 +39,9 @@ def validate_rows(r):
     assert r['first']==first
     return None if first is None else rows[first]
 
-def evaluate(doc):
-    c=doc['capture'];m=c['manifest'];seed=m['seed'];body,_,anchors,subjects,_,_=world(seed);mem=Memory.acquire(body,('sense',),width=256,seed=seed);large=Memory.acquire(body,('sense',),width=512,seed=seed)
+def evaluate(doc,*,include_attenuation=False):
+    if not __debug__:raise RuntimeError("Y382 historical verifier requires assertions enabled")
+    c=doc['capture'];strict_table=validate_experiment(c);m=c['manifest'];seed=m['seed'];body,_,anchors,subjects,_,_=world(seed);mem=Memory.acquire(body,('sense',),width=256,seed=seed);large=Memory.acquire(body,('sense',),width=512,seed=seed)
     assert mem.generation==m['memory256'] and large.generation==m['memory512'] and c['physical_ticks']==1552 and c['rollback_exact'] and c['no_native_training']
     ac=c['arms']['factor'];G=m['groups'];assert ac['probe_subjects']==G['held'][:4]
     xs=[];ys=[];M=np.zeros((256,32));N=M.copy();A={};pairs={k:{} for k in ('B','C')};geo={k:{} for k in CONTEXT};protos={s:{k:[] for k in ('basal','mesh','spikes')} for s in subjects};source={s:[] for s in subjects};context={k:[] for k in CONTEXT}
@@ -131,8 +130,10 @@ def evaluate(doc):
                     if a is not None and b is not None:ds.append(float(np.linalg.norm(a-b)))
             specificity[kind]={'paired':len(ds),'mean_distance':None if not ds else float(np.mean(ds))}
         out[ss]['paired_keyed_shuffled']=specificity
-    return dict(seed=seed,physical_ticks=1552,matched_attempts=96,route_controls=len(ac['route_controls']),source_updates=len(xs),exact_operator_coordinates=M.size+N.size,all_attempts=out,qualified_diagnostic=True)
+    result=dict(seed=seed,physical_ticks=1552,matched_attempts=96,route_controls=len(ac['route_controls']),source_updates=len(xs),exact_operator_coordinates=M.size+N.size,all_attempts=out,qualified_diagnostic=True)
+    if include_attenuation:result['attenuation']=attenuation_summary(strict_table,ac['probe_subjects'])
+    return result
 def main():
-    p=argparse.ArgumentParser();p.add_argument('paths',nargs='+',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
-    res=[evaluate(json.loads(x.read_text())) for x in a.paths];a.out.write_text(json.dumps(res,indent=2,sort_keys=True,allow_nan=False)+'\n');print(json.dumps(res,indent=2))
+    p=argparse.ArgumentParser();p.add_argument('paths',nargs='+',type=Path);p.add_argument('--out',type=Path,required=True);p.add_argument('--attenuation',action='store_true');a=p.parse_args()
+    checks=json.loads(Path(__file__).with_name('raw_checksums.json').read_text());res=[evaluate(pinned_document(x,checks),include_attenuation=a.attenuation) for x in a.paths];a.out.write_text(json.dumps(res,indent=2,sort_keys=True,allow_nan=False)+'\n');print(json.dumps(res,indent=2))
 if __name__=='__main__':main()

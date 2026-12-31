@@ -5,7 +5,7 @@ BASE=1.5
 CAP=6.
 def allocate(basal):
     x=np.asarray(basal,dtype=np.float64)
-    if x.shape!=(128,) or np.any(x<0) or not np.isfinite(x).all():raise ValueError('finite nonnegative 128-cell basal')
+    if x.shape!=(128,) or np.any(x<0) or not np.isfinite(x).all() or np.any(x>np.finfo('<f4').max):raise ValueError('finite nonnegative 128-cell native basal')
     z=x-x.mean();std=float(np.sqrt(np.mean(z*z)))
     if std<=1e-12:return np.full(128,BASE,dtype='<f4')
     v=BASE+2.*z/std
@@ -24,7 +24,9 @@ def allocate(basal):
     if remaining or n.sum()!=128*BASE*Q or np.any(n<0) or np.any(n>CAP*Q):raise ValueError('exact allocation')
     return (n/Q).astype('<f4')
 def rotate(x,zone):
-    if zone not in (0,1):raise ValueError('zone')
-    a=np.asarray(x,dtype='<f4')
-    if a.shape!=(128,):raise ValueError('current')
+    if type(zone) is not int or zone not in (0,1):raise ValueError('zone')
+    v=np.asarray(x,dtype=float)
+    if (v.shape!=(128,) or not np.isfinite(v).all() or np.any(v<0) or np.any(v>CAP) or
+            not np.array_equal(v*Q,np.rint(v*Q)) or float(v.sum())!=128*BASE):raise ValueError('exact bounded current')
+    a=v.astype('<f4')
     return np.roll(a,47+14*zone)

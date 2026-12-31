@@ -2,8 +2,7 @@
 import argparse,json,hashlib
 from pathlib import Path
 import numpy as np
-from ..y295.native import unpack
-from ..y382.audit import validate_rows
+from ..y382.receipts import unpack,validate_rows,validate_experiment
 MODES=('stock','keyed','shuffled','zero')
 STATES=('initial_unshifted','trained_calibrated')
 def unit(x):
@@ -22,9 +21,9 @@ def lanes(z):
     x['ideal']=x['supra']&x['eligible'];x['mesh']=unpack(z['raw'])*(unpack(z['sources'])>=0)
     return x
 def evaluate(raw,sha):
-    assert hashlib.sha256(raw).hexdigest()==sha
-    d=json.loads(raw);c=d['capture'];m=c['manifest'];ar=c['arms']['factor'];read=ar['read'];assert len(read)==96
-    groups={(r['snapshot'],r['source'],r['context'],r['mode']):r for r in read}
+    if not __debug__:raise RuntimeError('Y383 archive assertions required')
+    if type(raw) is not bytes or hashlib.sha256(raw).hexdigest()!=sha:raise ValueError('external Y382 raw pin mismatch')
+    d=json.loads(raw);c=d['capture'];m=c['manifest'];ar=c['arms']['factor'];groups=validate_experiment(c)
     out={}
     for ss in STATES:
         vals={k:[] for k in ('basal','voltage','margin','spike','mesh','threshold','eligible','basal_delta_rms','voltage_delta_rms','margin_delta_rms','margin_abs','drive_margin_rank')};counts={k:0 for k in ('paired_ticks','common_active_cells','common_eligible_cells','common_supra_eligible','common_sub_eligible','opposite_sign_eligible','spike_diff_common_eligible','refractory_only_difference','comparator_latch_mismatch','selected_cells','selected_eligible','selected_both_supra','selected_opposite_sign','budget_locked_cells','zero_current_event_ticks')}
@@ -32,7 +31,7 @@ def evaluate(raw,sha):
         for s in ar['probe_subjects']:
             for ctx in ('A','D','E'):
                 rr={k:groups[ss,s,ctx,k] for k in MODES}
-                for r in rr.values():validate_rows(r)
+                for r in rr.values():validate_rows(r,full=True)
                 dk=rr['keyed']['drive'];ds=rr['shuffled']['drive'];aidx=rr['keyed']['first'];bidx=rr['shuffled']['first']
                 assert len(rr['keyed']['rows'])==len(rr['shuffled']['rows'])==8
                 for i,(az,bz,zz) in enumerate(zip(rr['keyed']['rows'],rr['shuffled']['rows'],rr['zero']['rows'],strict=True)):
@@ -67,7 +66,14 @@ def evaluate(raw,sha):
     return dict(seed=m['seed'],raw_sha256=sha,paired_queries=24,paired_ticks=192,source='Y382 exact archived native',new_physical_ticks=0,states=out)
 def main():
     p=argparse.ArgumentParser();p.add_argument('paths',nargs='+',type=Path);p.add_argument('--manifest',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
-    man={x['seed']:x['local_raw_sha256'] for x in json.loads(a.manifest.read_text())}
-    result=[evaluate(f.read_bytes(),man[int(f.stem[4:])]) for f in a.paths]
+    rows=json.loads(a.manifest.read_text());man={x['seed']:x for x in rows}
+    if len(man)!=len(rows):raise ValueError('duplicate archived owner')
+    result=[]
+    for f in a.paths:
+        seed=int(f.stem[4:]);m=man[seed]
+        if f.stat().st_size!=m['local_raw_bytes']:raise ValueError('external Y382 raw size mismatch')
+        v=evaluate(f.read_bytes(),m['local_raw_sha256'])
+        if v['seed']!=seed:raise ValueError('archived owner mismatch')
+        result.append(v)
     a.out.write_text(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+'\n');print(json.dumps(result,indent=2))
 if __name__=='__main__':main()

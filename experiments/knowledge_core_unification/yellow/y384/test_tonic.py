@@ -10,6 +10,12 @@ class Test(unittest.TestCase):
    self.assertGreater(float(np.corrcoef(a,x)[0,1]),.5)
  def test_uniform_and_bad(self):
   np.testing.assert_array_equal(allocate(np.ones(128)),np.full(128,1.5,dtype='f4'))
-  for x in (np.ones(127),np.full(128,-1.),np.full(128,np.nan)):
+  for x in (np.ones(127),np.full(128,-1.),np.full(128,np.nan),np.full(128,1e308)):
    with self.assertRaises(ValueError):allocate(x)
+ def test_sham_and_float32_range(self):
+  a=allocate(np.linspace(0,float(np.finfo('f4').max),128,dtype=float));self.assertEqual(float(a.astype(float).sum()),192.)
+  for bad in (np.full(128,np.nan),np.full(128,-1.),np.full(128,1.),np.full(128,1.5001)):
+   with self.assertRaises(ValueError):rotate(bad,0)
+  for zone in (True,False,0.,2):
+   with self.assertRaises(ValueError):rotate(a,zone)
 if __name__=='__main__':unittest.main()
