@@ -27,13 +27,33 @@ class Bank:
     In-memory copy-on-write transaction; not a distributed/secure deletion protocol.
     The caller must independently verify current owner and source receipts.
     """
-    def __init__(self,owner,encoder):
+    def __init__(self,owner,encoder,*,commitment='flat-v1'):
         if not isinstance(owner,str) or not owner or not isinstance(encoder,str) or not encoder:raise ValueError('owner and encoder')
-        self.owner=owner;self.encoder=encoder;self._sources={};self._blocks={};self._refs=Counter();self._lock=RLock()
+        if commitment not in ('flat-v1','patricia-v1'):raise ValueError('commitment version')
+        self.owner=owner;self.encoder=encoder;self.commitment=commitment;self._sources={};self._blocks={};self._refs=Counter();self._lock=RLock();self._tree=None
         self._root=self._seal(self._sources)
     @property
     def root(self):return self._root
-    def _seal(self,sources):return digest(canonical(dict(owner=self.owner,encoder=self.encoder,sources=sources)))
+    def _seal(self,sources):
+        if self.commitment=='patricia-v1':
+            from ..y277.trie import independent_root
+            return independent_root(sources,self.owner,self.encoder)
+        return digest(canonical(dict(owner=self.owner,encoder=self.encoder,sources=sources)))
+    def _publish(self,sources,blocks,refs,source):
+        if self.commitment=='patricia-v1':
+            from ..y277.trie import put,tree_root
+            tree,_=put(self._tree,source,sources[source]);root=tree_root(tree,self.owner,self.encoder)
+        else:
+            tree=None;root=self._seal(sources)
+        # Caller holds the transaction lock; no assignment before hashes succeed.
+        self._sources,self._blocks,self._refs,self._root,self._tree=sources,blocks,refs,root,tree
+        return root
+    def source_proof(self,source,*,expected_root):
+        with self._lock:
+            self._require(expected_root)
+            if self.commitment!='patricia-v1':raise ValueError('source proofs require Patricia commitment')
+            from ..y277.trie import proof
+            return proof(self._tree,source)
     def _require(self,root):
         if root!=self._root:raise ValueError('stale bank root')
     def replace(self,source,revision,meta,records,*,expected_root):
@@ -63,9 +83,7 @@ class Bank:
                         refs[h]-=1
                         if refs[h]==0:del refs[h];del blocks[h]
             sources=self._sources.copy();sources[source]=dict(revision=revision,active=True,meta=sm,records=new)
-            root=self._seal(sources)
-            self._sources,self._blocks,self._refs,self._root=sources,blocks,refs,root
-            return root
+            return self._publish(sources,blocks,refs,source)
     def revoke(self,source,revision,*,expected_root):
         with self._lock:
             self._require(expected_root)
@@ -78,8 +96,7 @@ class Bank:
                     if refs[h]==0:del refs[h];del blocks[h]
             sources=self._sources.copy()
             sources[source]=dict(revision=revision,active=False,meta_digest=digest(canonical(old['meta'])),records={})
-            root=self._seal(sources);self._sources,self._blocks,self._refs,self._root=sources,blocks,refs,root
-            return root
+            return self._publish(sources,blocks,refs,source)
     def read(self,source,revision,record_meta,*,expected_root,expected_meta):
         with self._lock:
             self._require(expected_root);s=self._sources.get(source)
@@ -112,7 +129,9 @@ class Bank:
             sources=json.loads(canonical(self._sources))
             for s in sources.values():
                 for t in s['records'].values():t['links']=[idx[h] for h in t['links']]
-            manifest=canonical(dict(owner=self.owner,encoder=self.encoder,root=self._root,sources=sources))
+            md=dict(owner=self.owner,encoder=self.encoder,root=self._root,sources=sources)
+            if self.commitment!='flat-v1':md['commitment']=self.commitment
+            manifest=canonical(md)
             if len(manifest)>MAX_MANIFEST:raise ValueError('manifest envelope')
             b=(MAGIC if version==1 else MAGIC2)+struct.pack('<II',len(manifest),len(keys))+manifest+b''.join((bytes.fromhex(h) if version==1 else b'')+self._blocks[h] for h in keys)
             return b+sha256(b).digest()
@@ -124,7 +143,7 @@ class Bank:
         if m>MAX_MANIFEST or len(blob)!=pos+m+(1056 if version==1 else 1024)*n+32:raise ValueError('snapshot length')
         manifest=json.loads(blob[pos:pos+m]);pos+=m
         if (manifest['owner'],manifest['encoder'],manifest['root'])!=(expected_owner,expected_encoder,expected_root):raise ValueError('stale snapshot')
-        bank=cls(expected_owner,expected_encoder);keys=[]
+        bank=cls(expected_owner,expected_encoder,commitment=manifest.get('commitment','flat-v1'));keys=[]
         for i in range(n):
             if version==1:
                 h=blob[pos:pos+32].hex();raw=blob[pos+32:pos+1056];pos+=1056
@@ -150,4 +169,8 @@ class Bank:
             first=list(dict.fromkeys(h for source,s in sorted(sources.items()) for t in sorted(s['records'].values(),key=lambda x:canonical(x['meta'])) for h in t['links']))
             if first!=keys:raise ValueError('invalid first-use order')
         bank._sources=sources;bank._refs=refs;bank._root=expected_root
+        if bank.commitment=='patricia-v1':
+            from ..y277.trie import put,tree_root
+            for source,s in sources.items():bank._tree,_=put(bank._tree,source,s)
+            if tree_root(bank._tree,expected_owner,expected_encoder)!=expected_root:raise ValueError('invalid reconstructed Patricia root')
         return bank
