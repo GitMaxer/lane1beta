@@ -12,13 +12,13 @@ from experiments.knowledge_core_unification.blue_distributed_tangent.gram_sham i
 from ziwago.organism.trainer_handoff import data_sha256
 from ..y250.readout import prepare,fit_ridge,metrics
 from ..y257.aligned import basis
-from ..y268.capture import pack
+from ..y268.capture import pack,unpack
 from .stable import compile_maps
 
 SEEDS=(21811,21813,21817)
 ARMS=('fixed','amplitude','stable','reverse','sham')
 
-def native(core,seed,torch):
+def native(core,seed,torch,checkpoint=None):
     def digest():return data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))
     core.learning_enabled=False;core.life.learning_enabled=False;core.spiking_language_loop.learning_enabled=False
     core.online_learning_enabled=False;core.dialogue_writes_enabled=False;core.external_online_learning_allowed=False
@@ -29,6 +29,26 @@ def native(core,seed,torch):
     rng=(torch.random.get_rng_state(),np.random.get_state(),random.getstate())
     start=(int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick));ticks=0
     W=core.spiking_language_loop.mesh_vector_encoder.detach().float().cpu().contiguous().clone()
+    # Each saved pair starts from the same exact native initial state. Resume
+    # only already committed physical receipts, never a partial live trajectory.
+    manifest=dict(seed=seed,owner=pin,cues=sha256(cues.astype('<f8').tobytes()).hexdigest(),
+                  codes=sha256(codes.astype('<f8').tobytes()).hexdigest(),
+                  basis=sha256(np.c_[F,C].astype('<f8').tobytes()).hexdigest(),
+                  encoder=pack(W.numpy())['sha256'],protocol='y274-pairs-v1')
+    state=dict(manifest=manifest,calibration=[],stock=[],arms={})
+    if checkpoint is not None and checkpoint.exists():
+        state=json.loads(checkpoint.read_text())
+        if state['manifest']!=manifest:raise RuntimeError('resume owner/protocol mismatch')
+    ticks=8*len(state['calibration'])+4*len(state['stock'])+8*sum(len(v) for v in state['arms'].values())
+    def save():
+        if checkpoint is not None:
+            tmp=checkpoint.with_suffix(checkpoint.suffix+'.tmp')
+            tmp.write_text(json.dumps(state,separators=(',',':'),allow_nan=False))
+            tmp.replace(checkpoint)
+    def pair_value(rec):
+        a,b=rec['minus'],rec['plus']
+        if a['first'] is None or b['first'] is None or a['first']!=b['first']:return None
+        return (unpack(b['vectors'])[b['first']]-unpack(a['vectors'])[a['first']])/2
     def restore():
         core.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)
         torch.random.set_rng_state(rng[0]);np.random.set_state(rng[1]);random.setstate(rng[2])
@@ -51,35 +71,45 @@ def native(core,seed,torch):
         record=dict(inputs=pack(inputs),minus=rec0,plus=rec1)
         if a is None or b is None or rec0['first']!=rec1['first']:return record,None
         return record,(b-a)/2
-    J=[];records=[];cal_refused=0
+    J=[];records=state['calibration'];cal_refused=0;idx=0
     for ci in (0,1):
         for gain in (.15,.35):
             local=[]
             for di,direction in enumerate(C.T):
-                row,z=pair(cues[ci],direction,gain);records.append(dict(cue_index=ci,gain=gain,direction=di,**row))
+                if idx<len(records):
+                    row=records[idx];assert (row['cue_index'],row['gain'],row['direction'])==(ci,gain,di);z=pair_value(row)
+                else:
+                    row,z=pair(cues[ci],direction,gain);records.append(dict(cue_index=ci,gain=gain,direction=di,**row))
+                    if len(records)%8==0:save()
+                idx+=1
                 if z is None:cal_refused+=1;local.append(np.zeros(256))
                 else:local.append(z/gain)
-            J.append(np.stack(local));print(seed,'cal',ci,gain,ticks,flush=True)
-    totalcal=ticks
+            J.append(np.stack(local));save();print(seed,'cal',ci,gain,ticks,flush=True)
+    totalcal=8*len(records)
     result=dict(seed=seed,physical_ticks=ticks,owner_pin=pin,clock=start,encoder=pack(W.numpy()),cue_basis=F.tolist(),complement=C.tolist(),
                 cues=cues.tolist(),codes=codes.tolist(),calibration=records,calibration_ticks=totalcal,calibration_refused=cal_refused,rows=rows,no_native_training=True)
     if cal_refused:
         restore();result.update(status='calibration_refused',rollback_exact=True);return result
     maps,objectives=compile_maps(F,C,np.stack(J),codes[fit]);sham=compile_sham(cues,seed+14633);assert sham is not None
     maps['sham']=sham[0];result['maps']={k:v.tolist() for k,v in maps.items()};result['objectives']=objectives
+    maps_pin=sha256(b''.join(maps[k].astype('<f8').tobytes() for k in sorted(maps))).hexdigest()
+    if 'maps_pin' in state and state['maps_pin']!=maps_pin:raise RuntimeError('resume rotation mismatch')
+    state['maps_pin']=maps_pin;save()
     stim={mode:np.stack([interact(x,sign*(R@z),.35) for x,z in zip(cues,codes,strict=True) for sign in (-1,1)]) for mode,R in maps.items()}
     ref=stim['fixed'];gram={}
     for mode,arm in stim.items():
         d=float(np.max(abs(ref@ref.T-arm@arm.T)));fp=ref.astype('f4').astype(float);fa=arm.astype('f4').astype(float);df=float(np.max(abs(fp@fp.T-fa@fa.T)))
         scale=max(1.,float(np.max(abs(ref@ref.T))));assert d<=1e-9*scale and df<=1e-6*scale
         gram[mode]=dict(fp64=d,fp32=df)
-    result['gram']=gram;arms={};stock=[]
+    result['gram']=gram;arms={};stock=state['stock']
     for i,x in enumerate(cues):
+        if i<len(stock):continue
         rec,z=run(x);stock.append(rec)
+        if len(stock)%8==0:save()
+    save()
     result['stock']=stock
     # Stock and paired odd fields use identical target labels and splits; silent stock refuses.
     stockv=[]
-    from ..y268.capture import unpack
     for rec in stock:
         if rec['first'] is None:break
         stockv.append(unpack(rec['vectors'])[rec['first']])
@@ -88,13 +118,17 @@ def native(core,seed,torch):
         return dict(lambda_chosen=lam,cal_mse=ce,held=metrics(targets[held],z),held_predictions=z.tolist())
     result['stock_score']=score(stockv) if len(stockv)==len(rows) else None
     for mode in ARMS:
-        R=maps[mode];feat=[];inputs=[];rec=[];refused=0
-        for x,z in zip(cues,codes,strict=True):
-            r,v=pair(x,R@z,.35);rec.append(r);u=unpack(r['inputs']);inputs.append((u[1]-u[0])/2)
+        R=maps[mode];feat=[];inputs=[];rec=state['arms'].setdefault(mode,[]);refused=0
+        for i,(x,z) in enumerate(zip(cues,codes,strict=True)):
+            if i<len(rec):r=rec[i];v=pair_value(r)
+            else:
+                r,v=pair(x,R@z,.35);rec.append(r)
+                if len(rec)%8==0:save()
+            u=unpack(r['inputs']);inputs.append((u[1]-u[0])/2)
             if v is None:refused+=1
             else:feat.append(v)
         arms[mode]=dict(records=rec,refused=refused,input=score(inputs),mesh=None if refused else score(feat),odd_norm=None if refused else float(np.mean(np.linalg.norm(feat,axis=1))))
-        print(seed,mode,ticks, None if refused else arms[mode]['mesh']['held']['mse'],flush=True)
+        save();print(seed,mode,ticks, None if refused else arms[mode]['mesh']['held']['mse'],flush=True)
     source=rows[0]['source'];w.body.revoke(w.receipts[source][0]);key=(*HOME,'sense','agent',source,'patient')
     assert m.recover(key)[0]=='stale';fresh=m.refresh();assert fresh.recover(key)[0]=='missing'
     denied,_=run(cues[0]);assert denied==stock[0];restore()
@@ -109,7 +143,9 @@ def main():
     for f,h in ASSETS.items():assert sha256((a.assets/'data/gpt2'/f).read_bytes()).hexdigest()==h
     torch.set_num_threads(1);seed=a.seed;random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     core=Flat(a.assets,workers=1,cpu_threads=1,seed=seed,cortical_shape=(2,128),speech_representation='coincidence',collect_telemetry=False)
-    try:out=native(core,seed,torch)
+    checkpoint=a.out.with_suffix('.partial.json')
+    try:out=native(core,seed,torch,checkpoint)
     finally:core.close()
-    a.out.write_text(json.dumps(dict(scope='frozen native event-phase multi-context sensitivity; synthetic factual source targets',assets=ASSETS,torch=torch.__version__,result=out),indent=2,sort_keys=True,allow_nan=False)+'\n')
+    tmp=a.out.with_suffix('.tmp');tmp.write_text(json.dumps(dict(scope='frozen native event-phase multi-context sensitivity; synthetic factual source targets',assets=ASSETS,torch=torch.__version__,result=out),indent=2,sort_keys=True,allow_nan=False)+'\n');tmp.replace(a.out)
+    if checkpoint.exists():checkpoint.unlink()
 if __name__=='__main__':main()
