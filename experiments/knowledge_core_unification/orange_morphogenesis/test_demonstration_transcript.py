@@ -1,11 +1,11 @@
 import unittest,numpy as np
-from .test_active_demonstration_authority import ActiveDemonstrationTests
+from . import test_active_demonstration_authority as fixtures
 from .active_demonstration_authority import observe,register,retire,DemonstrationAuthority
 from .demonstration_transcript import admit,resolve
 
 class TranscriptTests(unittest.TestCase):
     def setUp(self):
-        z=ActiveDemonstrationTests();z.setUp();self.z=z
+        z=fixtures.ActiveDemonstrationTests();z.setUp();self.z=z
         def f(i):
             x=np.zeros((64,6));x[:,i]=1.;return x
         rows=z.frames.rows+(observe('repeat','held','current',f(0)),observe('wrong_repeat','held','current',f(1)),observe('b1_repeat','demo1','demonstration',f(1)),observe('current_other','separate','current',f(0)),observe('unknown_demo','demo4','demonstration',f(4)))
