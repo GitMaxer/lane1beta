@@ -89,6 +89,18 @@ class TypedRelationComposition:
             return PathResult(self._pin,subject,roles,tuple(front),tuple(sorted(witness.items())),tuple(unresolved),'unresolved' if unresolved else 'complete-observed-inventory')
     def verify(self,result,*,expected_pin,frontier_limit=64):
         return type(result)is PathResult and result.owner_pin==expected_pin and expected_pin==self._pin and self.query(result.subject,result.roles,expected_pin=expected_pin,frontier_limit=frontier_limit)==result
+    def admit_source(self,source,*,expected_pin):
+        """Publish a newly observed subject row into the existing atlas.
+
+        Source records are caller-observed inputs (not inferred path output).
+        All targets must already have an atlas identity; no decoder changes.
+        An existing subject cannot be overwritten by this operation.
+        """
+        with self._lock:
+            if expected_pin!=self._pin or type(source)is not RelationSource or source!=RelationSource.observe(source.subject,source.raw_pin,source.edges) or source.subject in self._sources or source.subject not in self.atlas.index or any(r not in self.atlas._roles or t not in self.atlas.index for r,t in source.edges):raise ValueError('new current observed source required')
+            self._sources[source.subject]=source
+            self._pin=sha256(repr((self._pin,'admit-source-v1',source.subject,source.digest())).encode()).hexdigest()
+            return self._pin
     def revoke(self,subject,role,target,*,expected_pin,expected_source):
         with self._lock:
             s=self._sources.get(subject);edge=(role,target)
