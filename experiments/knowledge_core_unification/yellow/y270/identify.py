@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse,json
 from pathlib import Path
 import numpy as np
+from .observability import bounds
 ANCHORS=np.array([.35,.55,.75])
 LAMBDAS=(.01,.1,1.,10.)
 MODES=('candidate','shared','sham','nearest','mean','identity')
@@ -101,7 +102,8 @@ def evaluate(c,width):
     heldbetter=all(results['candidate']['held_first_diagnostic']['mse']<results[m]['held_first_diagnostic']['mse'] for m in controls)
     return dict(width=width,fit_rank=int(np.linalg.matrix_rank(x-x.mean(axis=0))),fit_unique=len({v.tobytes() for v in x}),
                 validation_unique=len({v.tobytes() for v in xv}),fit_response_norm_range=[float(np.min(np.linalg.norm(y-x[None],axis=-1))),float(np.max(np.linalg.norm(y-x[None],axis=-1)))],
-                results=results,intermediate_gate=gate,held_gate=gate and heldbetter,rollout_qualified=False)
+                results=results,observability={split:[dict(gain=float(g),**bounds(xx,yy[i])) for i,g in enumerate(ANCHORS)] for split,xx,yy in (('fit',x,y),('val',xv,yv))},
+                intermediate_gate=gate,held_gate=gate and heldbetter,rollout_qualified=False)
 
 
 def main():
