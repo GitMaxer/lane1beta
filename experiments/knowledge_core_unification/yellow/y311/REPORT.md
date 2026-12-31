@@ -12,3 +12,6 @@ Actual full-organism Y287 seed22001:
 - Encode .745 s vs raw-only .481 s; decode .265 s vs .052 s across 152 rows (physics replay slower, ~5.1×). Use optional for archival storage rather than hot read; previously acquired exact/compact numerical read remains separate. These are local storage/timing measurements, not whole checkpoint or organism acceleration.
 
 Before fresh Y287 seeds22003 and22007, fix same exact codec, raw-only baseline and comparison. No gate change or extra organism tick. If they cannot be reconstituted bitwise, preserve exact raw fallback and report stored bytes. [Implementation](archive.py) · [Measured first physical receipt](seed22001.json).
+
+## Complete three-owner fixed replication
+All 456 observed records choose envelope mode; all 1,634,304 raw FP32 coords bitwise, plus source maps and FP64 ACh; 456 stale and 456 corrupt records refused. 12,768 actual physics ticks, no added native ticks. Strong compressed raw-only control 5,207,050 B → **1,217,015 B** complete physical archive including all three shared graph receipts, **76.63% smaller**. Independent owners: 22001 407,924/1,733,888 B; 22003 408,085/1,752,293 B; 22007 401,006/1,720,869 B. All source/graph metadata included. Batch decoder Y317 mitigates scalar archive replay cost without changing these bytes. [22003](seed22003.json) · [22007](seed22007.json).
