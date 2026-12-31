@@ -1,0 +1,29 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <limits.h>
+/* All masks are disjoint. Signed query polarity is encoded by Q. */
+int packed_top2(const uint64_t *a, const uint64_t *b, size_t na, size_t nb,
+                size_t nw, const uint64_t *q, const uint64_t *one,
+                const uint64_t *two, int base, int weighted,
+                size_t *winner, int *top, int *second) {
+    if (!na || !nb || !nw || nw>1024 || na>SIZE_MAX/nb || na*nb<2) return -1;
+    int hi=INT_MIN, lo=INT_MIN; size_t best=0;
+    for (size_t i=0;i<na;i++) {
+        uint64_t aq[1024];
+        for (size_t k=0;k<nw;k++) aq[k]=a[i*nw+k]^q[k];
+        for (size_t j=0;j<nb;j++) {
+            int m=0;
+            const uint64_t *r=b+j*nw;
+            if (weighted==1) {
+                for (size_t k=0;k<nw;k++) m+=__builtin_popcountll((aq[k]^r[k])&one[k]);
+            } else if (weighted==2) {
+                for (size_t k=0;k<nw;k++) m+=2*__builtin_popcountll((aq[k]^r[k])&two[k]);
+            } else {
+                for (size_t k=0;k<nw;k++) {uint64_t x=aq[k]^r[k];m+=__builtin_popcountll(x&one[k])+2*__builtin_popcountll(x&two[k]);}
+            }
+            int s=base-2*m;
+            if (s>hi) {lo=hi;hi=s;best=i*nb+j;} else if (s>lo) {lo=s;}
+        }
+    }
+    *winner=best;*top=hi;*second=lo;return 0;
+}

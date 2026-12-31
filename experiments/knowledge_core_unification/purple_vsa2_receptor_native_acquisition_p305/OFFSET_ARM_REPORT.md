@@ -1,0 +1,2 @@
+# P305 offset control sealed
+878 actual CPU ticks, eight native training waves, full-vocabulary old/new held evaluations; all four groups zero correct at waves 2, 4 and 8. Old qualification 6 before training. All 176 evaluation audits verified exact state/RNG rollback under pure scratch BPE expected-label encoding, after rejecting the earlier cache-mutating evaluator attempt (not counted). Genuine native credit persists but semantic gate fails. No default activation.

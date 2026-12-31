@@ -1,0 +1,5 @@
+# M349 selective hierarchy renewal including degree-only dependency
+
+Owner-scoped field lease pins all visited source subjects and every degree actually used for specific hierarchy weights. An unrelated source's hypernym count change can invalidate specific geometry even when all typed paths are unchanged. Multi geometry unaffected by degree-only updates. Reissue nested path receipts under current owner pin only on exact dependency match; no stale source or unverified proof is accepted. No hostile in-process modification guarantee.
+
+Three actual OEWN panels, 48 fields each (multi/specific), 12 mutations per panel. 1,670/1,728 current fields with complete nested witnesses renewed exactly vs fresh warmed current field; 46 path-affected and 12 degree-only affected leases refused and re-created, 58/58 affected geometry changed. All 1,728 old owner pins refused. Total warmed fresh reads .0917s, renewal .0506s + affected rebuild .0230s (~1.25× incl rebuild, excludes initial opening). This is a conservative owner-scoped optional detached optimization, not universal runtime benefit.

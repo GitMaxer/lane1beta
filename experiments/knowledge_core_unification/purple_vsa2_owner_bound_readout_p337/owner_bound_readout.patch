@@ -1,0 +1,73 @@
+--- a/ziwago/cortex/spiking_language.py
++++ b/ziwago/cortex/spiking_language.py
+@@ -42,6 +42,37 @@
+         _NO_PREDICTION_CREDIT.reset(token)
+ 
+ 
++# Experimental owner-specific callbacks are transient, never checkpoint state.
++# Bind/unbind only when the native owner has no outstanding credit receipt.
++_LOCAL_READOUTS = weakref.WeakKeyDictionary()
++
++
++@dataclass(frozen=True, eq=False)
++class _LocalReadoutBinding:
++    predict: object
++    stamp: object
++
++
++def bind_experimental_local_readout(loop, predict, stamp):
++    """Research-only owner-local binding; no process-global score callback."""
++    require_quiescent_prediction_credit(loop, "binding local readout")
++    if loop in _LOCAL_READOUTS:
++        raise RuntimeError("Local readout already bound to this owner")
++    if not callable(predict) or not callable(stamp):
++        raise TypeError("Local readout requires callable predictor and stamp")
++    binding = _LocalReadoutBinding(predict, stamp)
++    _LOCAL_READOUTS[loop] = binding
++    return binding
++
++
++def unbind_experimental_local_readout(loop, binding):
++    """Precisely one owner, one binding; reject stale or foreign handles."""
++    require_quiescent_prediction_credit(loop, "unbinding local readout")
++    if binding is None or _LOCAL_READOUTS.get(loop) is not binding:
++        raise ValueError("Stale or foreign local readout binding")
++    del _LOCAL_READOUTS[loop]
++
++
+ def _update_projector(weights, features, error, gain, *,
+                       optimizer: str = "sgd",
+                       weight_decay: float = 0.0,
+@@ -166,7 +197,7 @@
+         _owner_credit_stamp(loop, output_ids, None),
+         _receipt_version(getattr(out, "mesh_activity", None)),
+     ))
+-    return (tuple(_stamp(t) for t in (loop.last_features, loop.w_projector,
++    stamp = (tuple(_stamp(t) for t in (loop.last_features, loop.w_projector,
+                                       loop.mesh_vector_encoder, loop.temporal_encoder, scores,
+                                       loop.last_mesh_vector_bins, loop.last_mesh_population_bins,
+                                       loop.last_mesh_population_ticks)),
+@@ -177,6 +208,8 @@
+             getattr(out, "language_onset", None),
+             output_ids, _receipt_version(getattr(out, "gating_weights", None)),
+             tuple(_frame_credit_stamp(loop, f, output_ids) for f in frames), legacy)
++    binding = _LOCAL_READOUTS.get(loop)
++    return stamp if binding is None else (*stamp, binding, binding.stamp(loop))
+ 
+ 
+ @dataclass(frozen=True)
+@@ -587,6 +620,14 @@
+         # projector for each token. Keep the sparse/reordered contract below.
+         if full_ordered:
+             scores = (read.to(self.w_projector) @ self.w_projector).to(features)
++            binding = _LOCAL_READOUTS.get(self)
++            if binding is not None:
++                candidate = binding.predict(self, cortical_out, features, scores)
++                if (not torch.is_tensor(candidate) or candidate.shape != scores.shape
++                        or candidate.dtype != scores.dtype or candidate.device != scores.device
++                        or not bool(torch.isfinite(candidate).all())):
++                    raise ValueError("Invalid experimental receiver local projection")
++                scores = candidate
+             if issue_credit:
+                 stamp = _credit_stamp(self, cortical_out, scores)
+                 cortical_out._scored_for_credit = True

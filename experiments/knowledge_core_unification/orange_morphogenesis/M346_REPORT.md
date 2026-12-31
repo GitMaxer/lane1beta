@@ -1,0 +1,3 @@
+# M346 multiple-frontier acquisition and bounded lookahead
+
+Three prospective mixed workloads of 48 multi and 48 single missing-subject queries selected from initial observed graph only. Same 16 actual held OEWN source observations per arm. Completion-aware greedy yields 30/29/30 exact complete queries vs frequency 24/20/21 and random 8/8/12 (total 89 vs65 vs28); nonempty 88/64/25. Frequency provides more partial paths (253 vs188), so objective tradeoff explicit. Three-step bounded lookahead exactly ties completion (89,188 paths, same selections in aggregate) and costs more (7.76s vs5.15s combined detached run). No reason to deploy extra lookahead by default. All current oracle checks exact, stale plans refused. Advisory only; no automatic facts.

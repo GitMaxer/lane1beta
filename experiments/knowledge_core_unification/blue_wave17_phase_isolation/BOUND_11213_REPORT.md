@@ -1,0 +1,13 @@
+# Wave18C combined actual source geometry + physical phase isolation: trained/paraphrase acquisition, novel pair fails
+
+Same exposed native seed11213, actual fullwindow_bank, same 36 balanced native teacher lessons, phase-split symmetric projection. HKB source posterior independent from teacher word mapping; actual pre-CA3 whole-triad source geometry. No output mask or target input; 50257 registered candidates. 360 train +432 free ticks=**792 actual ticks**, exact pristine rollback. Native source-bound phase split produces **12/18 content+natural EOS**, stock phase-split6/18 (constant marble), source-bound without phase split0/18. This is a new actual native expression result, not a held causal/model-family superiority claim at one exposed seed: source-sham and dense under the same phase split running separately; source W17.3229 vs stock phase W18.3050 (~5.37% difference, outside 5% matching). All 18 responses nonempty, natural EOS, now three actual outputs (marble7, velvet6, copper5), no constant winner.
+
+| split | content+natural EOS |
+|---|---:|
+| trained |6/6|
+| unseen paraphrases of trained pairs |6/6|
+| unseen combinations of familiar input elements |**0/6**|
+
+**Key localization:** each of the 6 novel combinations has its own observed pre-cleanup input hash, but the actual final cleanup selects one of six acquired CA3 poles. Retrospective association of trained case's selected row to teacher answer (analysis only) explains **6/6 wrong novel outputs**: selected-pole's trained answer equals emitted wrong token. All12 known/paraphrased cases select a row whose observed teacher answer matches required content. Actual selected pole hashes and selected row identities captured per source; source posterior already predicts all 9 combinations externally. Thus phase split enables actual acquired lexical content and EOS, but **native CA3 route overwrites distinguishable source evidence for novel combinations** in this fixture. This is not a causal proof that changing route restores knowledge; test next with same trained owner and post-CA3 source-residual/control or conflict-qualified bypass. Candidate must verify bank source provenance without target/answer IDs, preserve known12 cases, compare matched sham, independent fresh seed. A→B gate remains unsatisfied by genuine novel acquisition; old retention not tested.
+
+Exact compressed native receipt, projection observations and per-case CA3 diagnostic table with hashes. `phase_split11213_bound.summary.json` is derived from actual observed post and cleanup receipts; no reconstructed full score arrays. All research-only.

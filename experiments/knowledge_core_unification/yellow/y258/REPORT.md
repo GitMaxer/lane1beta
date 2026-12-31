@@ -1,0 +1,10 @@
+# Y258 · Source-local proof for retaining independent learned cohorts after real revisions
+
+Y254 cohort statistic is bound to an immutable current HKB Memory generation. A different source revision correctly invalidates the old generation, but needlessly recalculating unaffected learned relationships consumes time. Y258 explicitly reissues the same learned cohort only when current typed address, page slot layout and signal SHA, owner configuration and *all* current Atlas event variants/receipt inventories at every cohort address remain unchanged. No caller-supplied changed-key list, no second owner, no stale read. New conflicting source at an address changes the full inventory even if earlier witnesses remain current. If any proof changes, run original full stock cohort qualification; if invalid, refuse. Whole new M content checked; same actual owner/width/seed/predicates only.
+
+18 fresh actual HKB owners ×3 real revisions in context A, two contexts A/B, 108 comparisons against freshly compiled Y254; all exact counts/joint/statistics/qualification. 54/54 corrected A full revalidations, 54/54 independent B source-local reuses; old plans stale/refused. Source entities total 16,704 full comparisons. Actual source changes, added conflict, rehashed altered page and altered proof test all fail closed; two named tests.
+- At n=32/96/192 fit entities (48 validation), protected B refresh median 18.85×/16.05×/12.63× faster than strong fresh stock compile (paired CPU component timing during native job; not organism gain).
+- Changed A full fallback median speed ratio .921/.915/.886, modest overhead from proof. Additional serialized snapshot 52,234/94,090/157,610 bytes: Y259 addresses duplicate proof storage.
+- No universal unaffected cohort reusability: source/page changes deny proof. SHA-256 integrity assumptions and actual Atlas current-receipt validation, not source authenticity.
+
+Reproduce: `OPENBLAS_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.yellow.y258.test_refresh`; `python -m experiments.knowledge_core_unification.yellow.y258.benchmark /tmp/y258.json`. [Raw data](results.json).

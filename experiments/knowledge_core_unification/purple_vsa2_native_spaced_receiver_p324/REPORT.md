@@ -1,0 +1,2 @@
+# P324 — actual silent recovery spacing no semantic gain
+840 actual physical CPU ticks: native130, spaced8 258, equal-tick block8 258, spaced4 194. Two actual new plastic waves, source factor correct bits total native15/32, spaced8 and block8 both17/32, spaced4 18/32; matched spacing vs block identical physical bit count, both only one selected-cell spike across two waves. All old/new/held free correct0. Silence is actual zero-input tick, not biological rest nor state reset. No gate, no default.

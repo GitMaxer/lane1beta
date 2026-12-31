@@ -1,0 +1,6 @@
+# P268 — Real short-content salience changes which physiological factor is encoded
+Matched actual qualified owner11867, P262 isolated baseline vs additional fallback-only length3 ACh salience, no ordinary input or decoder change. 247 actual native CPU physical ticks, full 50,257 vocab, exact checkpoint/RNG. Native distinct source queries 16/16 both. Held SLL ridge 6/10→10/10; query7/10→10/10. Moisture cross-condition on source/feature4/8→8/8; actual Mesh and spikes moisture **0/8→6/8**, while temperature physical cross-condition **4/8→0/8**. Both have zero six-class held actual Mesh/spike ridge accuracy. Old free retention drops from 4/4+2/2 to **3/4+2/2**, new labels untrained/free0. 
+
+**NO-GO** preregistered old retention gate. This is a causal positive control for input-selective drive: real physical raster becomes sensitive to the previously silent factor, but the system trades away another factor and one previously acquired response. Do not amplify all short cues indiscriminately. Need factor-preserving, condition-sensitive salience/orthogonal routing, independent source authority and stronger native paired comparator. No active runtime/default.
+
+Exact ordered discrete source/raster fingerprints now differ in 4/8 dry/wet onset pairs (P262 0/8).

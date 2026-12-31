@@ -1,0 +1,4 @@
+# P310 first independently qualifying native owner12047
+437 measured actual CPU ticks, native control with no motor gain; old4/4 and independent held2/2 free/natural EOS at wave16, prior wave2 old0/0, wave4 old1/0, wave8 old0/0. Exact final pin86d3400c9643eacf02483837b7ce679a5475e894c6424bbf4099bac5175b0460. Selected for P316 strictly by old qualification before new source exposure. Raw generated checkpoint local only. Seven other preregistered arms in progress; no conclusion about comparative qualification rate yet.
+Paired first two seeds completed:12041 native final2/4+0/2 (432 ticks) and motor0/6 (426);12047 native qualified6/6 (437) and motor0/6 (424). Motor early availability does not establish acquisition; all four remaining arms still pending. No selection on new property sources.
+Additional native12043 final0/6 (432 actual ticks); native12049 final3/4+2/2 (435 ticks), not qualified. Only two remaining motor controls, report full panel when both finish.

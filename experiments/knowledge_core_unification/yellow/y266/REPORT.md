@@ -1,0 +1,12 @@
+# Y266 · Context-qualified continuous gain transform in actual mutable residual M
+
+HKB-07-related direction: an operational amplitude may vary while learned context relationships remain independently mutable. Given externally observed anchor gains and corresponding *actual current stock residual Memory* certified role operators, interpolate adjacent maps R(g)=(1−t)R_i+tR_j in fixed Θ. Exact anchors return the original stock read bitwise. No extrapolation; interior cue must be supported independently by BOTH current endpoint certificates. Require an independently observed intermediate source cohort in every interval, ≥8 distinct rows across ≥2 intermediate gains, disjoint from Θ, fit and validation source/group/cue identities. Calibration uses original relative/worst loss thresholds and no support refusals; any failed bracket withholds the whole candidate. All anchors remain current; changing unrelated role/context leaves the plan valid, actual affected source revocation invalidates it. This is detached inferred candidate on explicitly measured gain, not native chemical gain or execution authority.
+
+24 actual stock residual Memory panels (3 seeds ×256/512D ×4 curvature regimes). Synthetic true dynamic law R(g)=A+gB+sin(2πg)C. 18/18 lower-curvature cases qualified, 0/6 strong curvature .8 qualified. 1536 independently held 8-hop physical-coordinate sequences (384 per curve), equal source data for nearest-anchor control. Original support gates retained.
+- Linear curve: 140/384 candidate completed, nearest anchor157/384; 138 jointly admitted mean L2 1.77e−9 vs .06458 nearest.
+- Curvature .025: 140/384 candidate, 157 nearest; 138 paired .02792 vs .07284 (−61.7%).
+- Curvature .075: 140/384 candidate, 157 nearest; 138 paired .08386 vs .11121 (−24.6%).
+- Strong curvature .8: candidate refuses all after independent intermediate calibration, ungated interpolation on supported paths mean error .98661. Do not equate admitted interval with universal trajectory validity. Many full paths refuse conservative support; no coverage claim.
+Two named tests cover exact stock endpoints, independent actual source acquisition, unrelated role, stale revocation, altered plan and calibration leakage. No automatic gain tuning or native activation.
+
+Reproduce: `OPENBLAS_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.yellow.y266.test_gain`; `python -m experiments.knowledge_core_unification.yellow.y266.benchmark /tmp/y266.json`. [Raw data](results.json).

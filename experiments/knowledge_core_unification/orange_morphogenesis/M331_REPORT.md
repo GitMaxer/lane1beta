@@ -1,0 +1,3 @@
+# M331 causal pulse timing on native sensitivity
+
+Three independent warmed Flat panels, 8,928 physical ticks + 192 warm, 54 exact replays. Use previous tick's actual threshold/refractory sensitivity and source-free CAL quantile to select exactly four gain2 pulses across 16 ticks; compare fixed same-quota pulses and continuous gain1 (equal nominal squared dose; realized ~1.516/1.530/1.528). Sham runs yoked to actual source schedule. Adaptive mean selected sensitivity .1654 vs fixed .0238/continuous .0461, native composed threshold-margin geometry 7/9 vs 6/9, wrong adaptive 0/9. All source and wrong-arm spike top1 0/9. Adaptive Mesh 0/9 vs 1/9 for fixed and continuous. No causal semantic spike advantage despite selecting more sensitive physiological windows; no default.

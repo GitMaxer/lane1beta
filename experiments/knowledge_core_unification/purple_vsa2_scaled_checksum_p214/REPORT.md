@@ -1,0 +1,6 @@
+# P214 — Robust packed open-set gate at 4,718,592 hypotheses
+Fresh actual BPE source seeds11257/11261, 256 identities (16 authored+240 synthetic catalogue names); all256 actor/256 patient blocks unique both raw and projected on each width. 4×6×3 right factors, exactly4,718,592 Cartesian hypotheses at D256/512. Same packed standalone search/width/thresholds, compared pure analog vs P213 fine checksum (3:1 geometry/checksum). 
+
+- Fine checksum 96/96 clean,96/96 bit-flip 10%,96/96 pre-encoding synthetic σ.001 correct; σ.003 87/96 correct, all remaining refusals, no wrong. All96 intentional mixtures refused.
+- Pure analog exact search falsely accepts 4/768 known-unknown stress probes (2 unperturbed,2 perturbed). Fine checksum **0/768 false admissions**, all unknowns refused. Same width and storage, not a capacity increase by adding dimensions.
+- Packed standalone arrays 18,688 B D256, 37,376 B D512. Median fine query 13.53–18.49 ms, pure 13.97–24.47 ms on shared CPU; no universal speedup claim, timing not isolated benchmark. No full score matrix, factual/execute authority, or physical ticks. Confirmed checksum gate at scale, not proof of arbitrary source drift or semantic understanding; further test genuine learned source lifecycle and independently held corpus.

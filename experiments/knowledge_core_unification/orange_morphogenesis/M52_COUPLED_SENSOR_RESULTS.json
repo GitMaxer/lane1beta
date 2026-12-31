@@ -1,0 +1,1359 @@
+{
+  "archive_sha": "4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09",
+  "assets": {
+    "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+  },
+  "panels": [
+    {
+      "binding_correct": 4,
+      "charts": 4,
+      "coupled_guard": {
+        "base_cross": 19,
+        "coupled_cross": 3,
+        "cross_total": 60,
+        "good": 18,
+        "matched_vector": 18,
+        "refused": 12,
+        "stale_rejected": 30,
+        "state_cross": 3,
+        "state_good": 17,
+        "wrong": 0
+      },
+      "coupled_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "cross_before_accept": 35,
+      "cross_before_total": 60,
+      "cue": {
+        "0.25": {
+          "good": 20,
+          "held_shape": {
+            "cosine": 0.968661372396727,
+            "count": 20,
+            "good_shape": 20,
+            "relative_error": 0.24801582663617977
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 15,
+          "refused": 10,
+          "revoked_missing": 5,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 16,
+          "held_shape": {
+            "cosine": 0.9687075781177353,
+            "count": 16,
+            "good_shape": 16,
+            "relative_error": 0.24552185749281277
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 13,
+          "refused": 14,
+          "revoked_missing": 3,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": false,
+          "cal_error": null,
+          "chart_mode": null,
+          "physically_novel": null,
+          "witness_status": "lexical_cal_rejected"
+        },
+        "8": {
+          "acquired": false,
+          "cal_error": null,
+          "chart_mode": null,
+          "physically_novel": null,
+          "witness_status": "lexical_cal_rejected"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.36620635533564294,
+          "chart_mode": "nearest",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.189420365376427,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.32874566481385276,
+          "chart_mode": "ridge:0.1",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "12": {
+          "acquired": true,
+          "cal_error": 0.433129814046081,
+          "chart_mode": "rbf",
+          "physically_novel": false,
+          "witness_status": "source_witnessed"
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "mode": "boundary_state",
+      "protected_exact": 13,
+      "revoked_missing": 5,
+      "seed": 52101,
+      "split_subjects": {
+        "gc": [
+          10,
+          12,
+          4,
+          11,
+          15,
+          30,
+          22,
+          1
+        ],
+        "gf": [
+          3,
+          2,
+          8,
+          20,
+          19,
+          17,
+          23,
+          16
+        ],
+        "held": [
+          18,
+          21,
+          25,
+          27,
+          26
+        ],
+        "lc": [
+          24,
+          5,
+          13,
+          7
+        ],
+        "lf": [
+          29,
+          6,
+          14,
+          9
+        ]
+      },
+      "state_gate_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "state_guard": {
+        "before_known": 20,
+        "cross_after": 3,
+        "cross_before": 19,
+        "cross_total": 60,
+        "known_good": 17,
+        "refused": 13,
+        "wrong": 0
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.968661372396727,
+          "count": 20,
+          "good_shape": 20,
+          "oracle_chart_same_gate": {
+            "cosine": 0.968661372396727,
+            "count": 20,
+            "good_shape": 20,
+            "relative_error": 0.24801582663617977
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.9385830127104313,
+            "count": 20,
+            "good_shape": 19,
+            "relative_error": 0.3422344928308876
+          },
+          "relative_error": 0.24801582663617977
+        },
+        "conditional_unguarded": {
+          "cosine": 0.968661372396727,
+          "count": 20,
+          "good_shape": 20,
+          "oracle_chart_same_gate": {
+            "cosine": 0.968661372396727,
+            "count": 20,
+            "good_shape": 20,
+            "relative_error": 0.24801582663617977
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.9385830127104313,
+            "count": 20,
+            "good_shape": 19,
+            "relative_error": 0.3422344928308876
+          },
+          "relative_error": 0.24801582663617977
+        },
+        "direct_label_chart": {
+          "cosine": 0.9329690570159767,
+          "count": 30,
+          "good_shape": 25,
+          "relative_error": 0.33756624408998687
+        },
+        "lex_mean": {
+          "cosine": 0.8903293408757178,
+          "count": 30,
+          "good_shape": 18,
+          "relative_error": 0.47682376474194055
+        },
+        "raw_mean": {
+          "cosine": 0.9073271664281923,
+          "count": 30,
+          "good_shape": 23,
+          "relative_error": 0.4401390335480361
+        }
+      },
+      "width": 256
+    },
+    {
+      "binding_correct": 6,
+      "charts": 6,
+      "coupled_guard": {
+        "base_cross": 50,
+        "coupled_cross": 2,
+        "cross_total": 60,
+        "good": 25,
+        "matched_vector": 25,
+        "refused": 5,
+        "stale_rejected": 30,
+        "state_cross": 0,
+        "state_good": 8,
+        "wrong": 0
+      },
+      "coupled_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "cross_before_accept": 89,
+      "cross_before_total": 60,
+      "cue": {
+        "0.25": {
+          "good": 29,
+          "held_shape": {
+            "cosine": 0.8895427820752813,
+            "count": 29,
+            "good_shape": 22,
+            "relative_error": 0.46531896645351206
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 24,
+          "refused": 1,
+          "revoked_missing": 5,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 20,
+          "held_shape": {
+            "cosine": 0.8899546468723363,
+            "count": 20,
+            "good_shape": 16,
+            "relative_error": 0.4555610178257707
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 18,
+          "refused": 10,
+          "revoked_missing": 2,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": true,
+          "cal_error": 0.6263106818945798,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "8": {
+          "acquired": true,
+          "cal_error": 0.4254283270999162,
+          "chart_mode": "rbf",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.4610793338648713,
+          "chart_mode": "mean",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.37493436745469433,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.5193165305011876,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "12": {
+          "acquired": true,
+          "cal_error": 0.375315853958074,
+          "chart_mode": "mean",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "mode": "relative_motion",
+      "protected_exact": 18,
+      "revoked_missing": 5,
+      "seed": 52101,
+      "split_subjects": {
+        "gc": [
+          10,
+          12,
+          4,
+          11,
+          15,
+          30,
+          22,
+          1
+        ],
+        "gf": [
+          3,
+          2,
+          8,
+          20,
+          19,
+          17,
+          23,
+          16
+        ],
+        "held": [
+          18,
+          21,
+          25,
+          27,
+          26
+        ],
+        "lc": [
+          24,
+          5,
+          13,
+          7
+        ],
+        "lf": [
+          29,
+          6,
+          14,
+          9
+        ]
+      },
+      "state_gate_models": [
+        "4",
+        "5"
+      ],
+      "state_guard": {
+        "before_known": 29,
+        "cross_after": 0,
+        "cross_before": 50,
+        "cross_total": 60,
+        "known_good": 8,
+        "refused": 22,
+        "wrong": 0
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.8895427820752813,
+          "count": 29,
+          "good_shape": 22,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8895427820752813,
+            "count": 29,
+            "good_shape": 22,
+            "relative_error": 0.46531896645351206
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8767714943984692,
+            "count": 29,
+            "good_shape": 19,
+            "relative_error": 0.4829761976125
+          },
+          "relative_error": 0.46531896645351206
+        },
+        "conditional_unguarded": {
+          "cosine": 0.8902280241986772,
+          "count": 30,
+          "good_shape": 22,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8902280241986772,
+            "count": 30,
+            "good_shape": 22,
+            "relative_error": 0.47721678563060255
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8790556731925857,
+            "count": 30,
+            "good_shape": 20,
+            "relative_error": 0.4802814408297217
+          },
+          "relative_error": 0.47721678563060255
+        },
+        "direct_label_chart": {
+          "cosine": 0.8902280241986772,
+          "count": 30,
+          "good_shape": 22,
+          "relative_error": 0.47721678563060255
+        },
+        "lex_mean": {
+          "cosine": 0.8454523369358734,
+          "count": 30,
+          "good_shape": 13,
+          "relative_error": 0.5343084379400017
+        },
+        "raw_mean": {
+          "cosine": 0.8790556731925857,
+          "count": 30,
+          "good_shape": 20,
+          "relative_error": 0.4802814408297217
+        }
+      },
+      "width": 256
+    },
+    {
+      "binding_correct": 4,
+      "charts": 4,
+      "coupled_guard": {
+        "base_cross": 4,
+        "coupled_cross": 1,
+        "cross_total": 60,
+        "good": 13,
+        "matched_vector": 13,
+        "refused": 17,
+        "stale_rejected": 30,
+        "state_cross": 1,
+        "state_good": 13,
+        "wrong": 0
+      },
+      "coupled_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "cross_before_accept": 9,
+      "cross_before_total": 60,
+      "cue": {
+        "0.25": {
+          "good": 14,
+          "held_shape": {
+            "cosine": 0.9005602327260124,
+            "count": 14,
+            "good_shape": 12,
+            "relative_error": 0.37356513498325994
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 12,
+          "refused": 16,
+          "revoked_missing": 2,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 9,
+          "held_shape": {
+            "cosine": 0.9447936767570513,
+            "count": 9,
+            "good_shape": 8,
+            "relative_error": 0.35235405909212036
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 7,
+          "refused": 21,
+          "revoked_missing": 2,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": false,
+          "cal_error": null,
+          "chart_mode": null,
+          "physically_novel": null,
+          "witness_status": "lexical_cal_rejected"
+        },
+        "8": {
+          "acquired": false,
+          "cal_error": null,
+          "chart_mode": null,
+          "physically_novel": null,
+          "witness_status": "lexical_cal_rejected"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.22643555131133591,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.19951249473230792,
+          "chart_mode": "ridge:0.1",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.22399832350260798,
+          "chart_mode": "ridge:0.01",
+          "physically_novel": false,
+          "witness_status": "source_witnessed"
+        },
+        "12": {
+          "acquired": true,
+          "cal_error": 0.3528681433724217,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": false,
+          "witness_status": "source_witnessed"
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "mode": "boundary_state",
+      "protected_exact": 7,
+      "revoked_missing": 2,
+      "seed": 52111,
+      "split_subjects": {
+        "gc": [
+          2,
+          8,
+          3,
+          22,
+          6,
+          27,
+          14,
+          4
+        ],
+        "gf": [
+          5,
+          30,
+          25,
+          19,
+          20,
+          13,
+          17,
+          26
+        ],
+        "held": [
+          12,
+          10,
+          11,
+          1,
+          7
+        ],
+        "lc": [
+          29,
+          16,
+          9,
+          24
+        ],
+        "lf": [
+          15,
+          23,
+          21,
+          18
+        ]
+      },
+      "state_gate_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "state_guard": {
+        "before_known": 14,
+        "cross_after": 1,
+        "cross_before": 4,
+        "cross_total": 60,
+        "known_good": 13,
+        "refused": 17,
+        "wrong": 0
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.9005602327260124,
+          "count": 14,
+          "good_shape": 12,
+          "oracle_chart_same_gate": {
+            "cosine": 0.9005602327260124,
+            "count": 14,
+            "good_shape": 12,
+            "relative_error": 0.37356513498325994
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8680441299807976,
+            "count": 14,
+            "good_shape": 9,
+            "relative_error": 0.4653615446594131
+          },
+          "relative_error": 0.37356513498325994
+        },
+        "conditional_unguarded": {
+          "cosine": 0.8820816344160747,
+          "count": 20,
+          "good_shape": 16,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8820816344160747,
+            "count": 20,
+            "good_shape": 16,
+            "relative_error": 0.4138937775711189
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8411841505221271,
+            "count": 20,
+            "good_shape": 11,
+            "relative_error": 0.5033526620623872
+          },
+          "relative_error": 0.4138937775711189
+        },
+        "direct_label_chart": {
+          "cosine": 0.885504113594876,
+          "count": 30,
+          "good_shape": 24,
+          "relative_error": 0.44048052606069543
+        },
+        "lex_mean": {
+          "cosine": 0.8174754310909703,
+          "count": 30,
+          "good_shape": 16,
+          "relative_error": 0.5756794080159751
+        },
+        "raw_mean": {
+          "cosine": 0.8472839801581882,
+          "count": 30,
+          "good_shape": 18,
+          "relative_error": 0.5495569007725383
+        }
+      },
+      "width": 512
+    },
+    {
+      "binding_correct": 6,
+      "charts": 6,
+      "coupled_guard": {
+        "base_cross": 52,
+        "coupled_cross": 0,
+        "cross_total": 60,
+        "good": 19,
+        "matched_vector": 19,
+        "refused": 11,
+        "stale_rejected": 30,
+        "state_cross": 0,
+        "state_good": 8,
+        "wrong": 0
+      },
+      "coupled_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "cross_before_accept": 87,
+      "cross_before_total": 60,
+      "cue": {
+        "0.25": {
+          "good": 28,
+          "held_shape": {
+            "cosine": 0.885469397719117,
+            "count": 28,
+            "good_shape": 17,
+            "relative_error": 0.4644366583966423
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 24,
+          "refused": 2,
+          "revoked_missing": 4,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 16,
+          "held_shape": {
+            "cosine": 0.8623559287910795,
+            "count": 16,
+            "good_shape": 9,
+            "relative_error": 0.5084081891127836
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 13,
+          "refused": 14,
+          "revoked_missing": 3,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": true,
+          "cal_error": 0.6883936512833079,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "8": {
+          "acquired": true,
+          "cal_error": 0.44570409454125914,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": false,
+          "witness_status": "source_witnessed"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.39421174429257877,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.4287974073318317,
+          "chart_mode": "mean",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.46458179696141455,
+          "chart_mode": "ridge:0.1",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "12": {
+          "acquired": true,
+          "cal_error": 0.3555957378758884,
+          "chart_mode": "rbf",
+          "physically_novel": false,
+          "witness_status": "source_witnessed"
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "mode": "relative_motion",
+      "protected_exact": 13,
+      "revoked_missing": 4,
+      "seed": 52111,
+      "split_subjects": {
+        "gc": [
+          2,
+          8,
+          3,
+          22,
+          6,
+          27,
+          14,
+          4
+        ],
+        "gf": [
+          5,
+          30,
+          25,
+          19,
+          20,
+          13,
+          17,
+          26
+        ],
+        "held": [
+          12,
+          10,
+          11,
+          1,
+          7
+        ],
+        "lc": [
+          29,
+          16,
+          9,
+          24
+        ],
+        "lf": [
+          15,
+          23,
+          21,
+          18
+        ]
+      },
+      "state_gate_models": [
+        "5"
+      ],
+      "state_guard": {
+        "before_known": 28,
+        "cross_after": 0,
+        "cross_before": 52,
+        "cross_total": 60,
+        "known_good": 8,
+        "refused": 22,
+        "wrong": 0
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.885469397719117,
+          "count": 28,
+          "good_shape": 17,
+          "oracle_chart_same_gate": {
+            "cosine": 0.885469397719117,
+            "count": 28,
+            "good_shape": 17,
+            "relative_error": 0.4644366583966423
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8799597261928128,
+            "count": 28,
+            "good_shape": 15,
+            "relative_error": 0.4760435773127235
+          },
+          "relative_error": 0.4644366583966423
+        },
+        "conditional_unguarded": {
+          "cosine": 0.8823467880163738,
+          "count": 30,
+          "good_shape": 17,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8823467880163738,
+            "count": 30,
+            "good_shape": 17,
+            "relative_error": 0.4837426283493149
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8753884793812723,
+            "count": 30,
+            "good_shape": 15,
+            "relative_error": 0.49214833765891086
+          },
+          "relative_error": 0.4837426283493149
+        },
+        "direct_label_chart": {
+          "cosine": 0.8823467880163738,
+          "count": 30,
+          "good_shape": 17,
+          "relative_error": 0.4837426283493149
+        },
+        "lex_mean": {
+          "cosine": 0.8496344268303909,
+          "count": 30,
+          "good_shape": 17,
+          "relative_error": 0.5241486298286481
+        },
+        "raw_mean": {
+          "cosine": 0.8753884793812723,
+          "count": 30,
+          "good_shape": 15,
+          "relative_error": 0.49214833765891086
+        }
+      },
+      "width": 512
+    },
+    {
+      "binding_correct": 5,
+      "charts": 5,
+      "coupled_guard": {
+        "base_cross": 11,
+        "coupled_cross": 6,
+        "cross_total": 60,
+        "good": 23,
+        "matched_vector": 23,
+        "refused": 7,
+        "stale_rejected": 30,
+        "state_cross": 2,
+        "state_good": 23,
+        "wrong": 0
+      },
+      "coupled_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "cross_before_accept": 18,
+      "cross_before_total": 60,
+      "cue": {
+        "0.25": {
+          "good": 23,
+          "held_shape": {
+            "cosine": 0.9710317430478826,
+            "count": 23,
+            "good_shape": 23,
+            "relative_error": 0.24052270445430715
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 18,
+          "refused": 7,
+          "revoked_missing": 5,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 5,
+          "held_shape": {
+            "cosine": 0.954828366745599,
+            "count": 5,
+            "good_shape": 5,
+            "relative_error": 0.2938917730298644
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 5,
+          "refused": 25,
+          "revoked_missing": 0,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": false,
+          "cal_error": null,
+          "chart_mode": null,
+          "physically_novel": null,
+          "witness_status": "geometry_rejected"
+        },
+        "8": {
+          "acquired": true,
+          "cal_error": 0.7795969826179543,
+          "chart_mode": "ridge:0.1",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.332439396611823,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.22910673981332005,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.3612922818300088,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "12": {
+          "acquired": true,
+          "cal_error": 0.34931523390871877,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": false,
+          "witness_status": "source_witnessed"
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "mode": "boundary_state",
+      "protected_exact": 5,
+      "revoked_missing": 5,
+      "seed": 52121,
+      "split_subjects": {
+        "gc": [
+          9,
+          7,
+          27,
+          18,
+          6,
+          22,
+          15,
+          21
+        ],
+        "gf": [
+          16,
+          2,
+          11,
+          4,
+          23,
+          30,
+          19,
+          12
+        ],
+        "held": [
+          13,
+          26,
+          20,
+          10,
+          3
+        ],
+        "lc": [
+          25,
+          5,
+          17,
+          1
+        ],
+        "lf": [
+          29,
+          24,
+          8,
+          14
+        ]
+      },
+      "state_gate_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "state_guard": {
+        "before_known": 23,
+        "cross_after": 2,
+        "cross_before": 11,
+        "cross_total": 60,
+        "known_good": 23,
+        "refused": 7,
+        "wrong": 0
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.9710317430478826,
+          "count": 23,
+          "good_shape": 23,
+          "oracle_chart_same_gate": {
+            "cosine": 0.9710317430478826,
+            "count": 23,
+            "good_shape": 23,
+            "relative_error": 0.24052270445430715
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.9454632077394317,
+            "count": 23,
+            "good_shape": 22,
+            "relative_error": 0.33067699558023217
+          },
+          "relative_error": 0.24052270445430715
+        },
+        "conditional_unguarded": {
+          "cosine": 0.920829549405286,
+          "count": 25,
+          "good_shape": 23,
+          "oracle_chart_same_gate": {
+            "cosine": 0.920829549405286,
+            "count": 25,
+            "good_shape": 23,
+            "relative_error": 0.30397216470223054
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8900614908007508,
+            "count": 25,
+            "good_shape": 22,
+            "relative_error": 0.39255162446309827
+          },
+          "relative_error": 0.30397216470223054
+        },
+        "direct_label_chart": {
+          "cosine": 0.920829549405286,
+          "count": 25,
+          "good_shape": 23,
+          "relative_error": 0.30397216470223054
+        },
+        "lex_mean": {
+          "cosine": 0.8683571525186473,
+          "count": 30,
+          "good_shape": 20,
+          "relative_error": 0.44987166758085545
+        },
+        "raw_mean": {
+          "cosine": 0.883794346347121,
+          "count": 30,
+          "good_shape": 22,
+          "relative_error": 0.4223113150407958
+        }
+      },
+      "width": 256
+    },
+    {
+      "binding_correct": 6,
+      "charts": 6,
+      "coupled_guard": {
+        "base_cross": 47,
+        "coupled_cross": 0,
+        "cross_total": 60,
+        "good": 27,
+        "matched_vector": 27,
+        "refused": 3,
+        "stale_rejected": 30,
+        "state_cross": 2,
+        "state_good": 19,
+        "wrong": 0
+      },
+      "coupled_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "cross_before_accept": 84,
+      "cross_before_total": 60,
+      "cue": {
+        "0.25": {
+          "good": 30,
+          "held_shape": {
+            "cosine": 0.8817539141881862,
+            "count": 30,
+            "good_shape": 22,
+            "relative_error": 0.47403377092052545
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 25,
+          "refused": 0,
+          "revoked_missing": 5,
+          "theta_exact": true,
+          "wrong": 0
+        },
+        "0.7": {
+          "good": 17,
+          "held_shape": {
+            "cosine": 0.8759382545774054,
+            "count": 17,
+            "good_shape": 12,
+            "relative_error": 0.48040168902972125
+          },
+          "ood": 15,
+          "ood_accept": 0,
+          "protected_exact": 15,
+          "refused": 13,
+          "revoked_missing": 2,
+          "theta_exact": true,
+          "wrong": 0
+        }
+      },
+      "geometry": {
+        "7": {
+          "acquired": true,
+          "cal_error": 0.6843602437583701,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "8": {
+          "acquired": true,
+          "cal_error": 0.5349169330584218,
+          "chart_mode": "rbf",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "9": {
+          "acquired": true,
+          "cal_error": 0.48746572381655284,
+          "chart_mode": "mean",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "10": {
+          "acquired": true,
+          "cal_error": 0.35458428776707385,
+          "chart_mode": "rbf",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "11": {
+          "acquired": true,
+          "cal_error": 0.5073351293733235,
+          "chart_mode": "ridge:1.0",
+          "physically_novel": true,
+          "witness_status": "source_witnessed"
+        },
+        "12": {
+          "acquired": true,
+          "cal_error": 0.3435205694991167,
+          "chart_mode": "rbf",
+          "physically_novel": false,
+          "witness_status": "source_witnessed"
+        }
+      },
+      "held_count": 30,
+      "known_actions": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "mode": "relative_motion",
+      "protected_exact": 15,
+      "revoked_missing": 5,
+      "seed": 52121,
+      "split_subjects": {
+        "gc": [
+          9,
+          7,
+          27,
+          18,
+          6,
+          22,
+          15,
+          21
+        ],
+        "gf": [
+          16,
+          2,
+          11,
+          4,
+          23,
+          30,
+          19,
+          12
+        ],
+        "held": [
+          13,
+          26,
+          20,
+          10,
+          3
+        ],
+        "lc": [
+          25,
+          5,
+          17,
+          1
+        ],
+        "lf": [
+          29,
+          24,
+          8,
+          14
+        ]
+      },
+      "state_gate_models": [
+        "4",
+        "5",
+        "6"
+      ],
+      "state_guard": {
+        "before_known": 30,
+        "cross_after": 2,
+        "cross_before": 47,
+        "cross_total": 60,
+        "known_good": 19,
+        "refused": 11,
+        "wrong": 0
+      },
+      "stats": {
+        "conditional": {
+          "cosine": 0.8817539141881862,
+          "count": 30,
+          "good_shape": 22,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8817539141881862,
+            "count": 30,
+            "good_shape": 22,
+            "relative_error": 0.47403377092052545
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8533873338280527,
+            "count": 30,
+            "good_shape": 19,
+            "relative_error": 0.5071886322012144
+          },
+          "relative_error": 0.47403377092052545
+        },
+        "conditional_unguarded": {
+          "cosine": 0.8817539141881862,
+          "count": 30,
+          "good_shape": 22,
+          "oracle_chart_same_gate": {
+            "cosine": 0.8817539141881862,
+            "count": 30,
+            "good_shape": 22,
+            "relative_error": 0.47403377092052545
+          },
+          "raw_mean_same_gate": {
+            "cosine": 0.8533873338280527,
+            "count": 30,
+            "good_shape": 19,
+            "relative_error": 0.5071886322012144
+          },
+          "relative_error": 0.47403377092052545
+        },
+        "direct_label_chart": {
+          "cosine": 0.8817539141881862,
+          "count": 30,
+          "good_shape": 22,
+          "relative_error": 0.47403377092052545
+        },
+        "lex_mean": {
+          "cosine": 0.8485166476637864,
+          "count": 30,
+          "good_shape": 17,
+          "relative_error": 0.5233068667579481
+        },
+        "raw_mean": {
+          "cosine": 0.8533873338280527,
+          "count": 30,
+          "good_shape": 19,
+          "relative_error": 0.5071886322012144
+        }
+      },
+      "width": 256
+    }
+  ],
+  "scope": "actual HAPT physically coupled measured context and effect projection, witnessed typed chart, identical cross queries",
+  "source": "https://doi.org/10.24432/C54G7M"
+}

@@ -1,0 +1,12 @@
+# Y298 — fixed-budget acquisition by observed geometric novelty is not uniformly better
+
+Y297 shows a new chart can represent already observed physical phase, yet gaincal fails on one owner. Test whether storing two extra genuinely observed source groups helps. Fixed initial base2 and orthogonal innovation4; source-disjoint first four validation sources form a candidate pool, other four validation sources, gaincal and held are untouched evaluation. All four arms have exactly the same four observed candidate probes and store exactly two source groups (six true fourth-event rows) at equal representation rank. Candidate greedily selects maximum fraction of observed unexplained energy, sequentially recompiling; controls fixed order, seeded random order, minimum residual. All current HKB source witnesses verified. Old coordinates retained bitwise during every update. No extra physical ticks and no future prediction or new facts; this is a retrospective source-acquisition feasibility diagnostic.
+
+| Seed | Rank4 pre-acquisition val / gaincal / held error fraction | Novelty post val / gaincal / held | Best relevant control |
+|---|---|---|---|
+| 21911 | 0.000726 / 0.001546 / 0.001504 | .000695 / .001611 / .001434 | low residual improves gaincal to .000547 |
+| 21913 | 0.287300 / 0.324072 / 0.000152 | .276090 / .147979 / .001411 | fixed identical; low/random slightly better held .001365 |
+
+In both cases novelty selected the same two sources as fixed order; strict criterion against every control on all disjoint splits **0/2**. Seed21913 gaincal error falls substantially from .324072 to .147979 after acquiring two physical source groups, but held error rises from .000152 to .001411 and independent val remains poor. More observed sources and a stronger acquisition score need not improve all independent contexts. This matches the maintainer's earlier caution against unstable automatic acquisition/stop choices. Preserve fixed bounded source acquisition and require independent validation plus exact fallback, rather than promote novelty alone.
+
+Independent covariance eigensolver matches all selected charts and original base coordinate bytes remain unchanged across all arms. Verified 3,584 base-coordinate comparisons. Exact split-matched pre/post values and source selection order in [receipt](exploratory.json). Before fresh Y280 seed21917 arrives, fix this identical diagnostic without selection changes.

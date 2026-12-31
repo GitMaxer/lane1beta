@@ -1,0 +1,5 @@
+# M373 adaptive provisional semantic width against 4096D reference
+
+Explicit hierarchy widths 2048/4096 added, existing default unchanged. Actual 107,519-ID packed 4096D atlas (55,049,728 key bytes). Source-qualified hierarchy fields, 3 independent 64-query panels, actual same-parent + random candidate groups. CAL half-block consistency/margin policy, held query roots disjoint. Full 4096D winner is numerical reference, not semantic truth or ground-truth relation.
+
+96 held queries: fixed width256 26/96,512 32/96,1024 44/96,2048 44/96 reference winner match; full4096 reference96/96. Adaptive94/96, selected widths 512×3,2048×14,4096×79; mean final width3,685 (~10% narrower), mean cumulative requested width7,115 (~74% more than one 4096 read). Empirical calibration does not certify exact ranking, two held errors, no computational gain without reuse. No default. Wider representation demonstrably matters for this difficult numerical ranking; M375 exact progressive comparison will test conservative pruning.

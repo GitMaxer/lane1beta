@@ -1,0 +1,5 @@
+# M354 atomic observed lexical membership growth/revision
+
+Lexical source authority had withdrawal but no admission or known-record revision. Now adds only a newly observed record, or replaces an existing current snapshot with explicit old source/current owner pin and fresh raw version. Stage local affected member sets and full next digest before publish; both lexical and corpus owner locks held. Invalidates affected decoded/gloss caches only; unrelated source proofs remain exact. Raw version replay protection process-local; revoked IDs not silently re-admitted. No external authentication or inferred sense admission.
+
+Three stock Flat64 actual source panels, 25,082 lexical records, six controlled actual OEWN membership snapshots per panel. 18 admissions/revisions, 36 exact membership sets compared with fresh full actual source inventory, 18 current hierarchy fields exact (16 changed) and unrelated witness exact, 18 late fault aborts unchanged, 54 stale/replay rejections. Snapshot subsets of actual observed membership, not new independent semantic knowledge. Exact native 64D weights/clock preserved. Isolated 21-module closure now 36/36 tests.

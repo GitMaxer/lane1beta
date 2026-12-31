@@ -1,0 +1,5 @@
+# M370 exact in-memory coherent knowledge fork
+
+Optional known-schema detached owner fork shares only pinned read-only geometry/immutable source records, copies mutable source maps/counts/fields/proof sets/Merkle/journal history, discards derived query caches. Original owner schema required, no hostile in-process modification guarantee. Existing archive reconstruction remains default; fast fork is not a durable snapshot or native runtime clone.
+
+Three actual stock Flat64 panels, paired identical actual corpus+typed+lexical observation plan, injected late invalid record. Both archive and fast stage preserve all original current proofs on failure, all 72 held queries exact versus independently applied source plan after publication, full coherent bundle bytes and trusted generation exactly identical across stage methods. Old owner objects unchanged, stale generation refused. Successful archive stage9.20/8.77/9.17 s vs in-memory .993/.746/.809 s (~9.3/11.8/11.3×); stage timing includes copy/validation, not durability. New owner pointer publication retains M366 scope. No whole organism claim.
