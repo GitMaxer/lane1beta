@@ -16,7 +16,7 @@ from test_adaptive_harmonic_morphogenesis import chemistry
 
 
 def make_sweep(receiver,action,*,threshold=.125,effect=.05,kind="onset",
-               target=10,policy=t.ThresholdPolicy(),chem=None):
+               target=10,policy=t.ThresholdPolicy(),chem=None,anchor_override=None):
     """Explicit synthetic fixture; known hard event transfer and score law."""
     z=action.zone
     other=(z+1)%(max(receiver.zones)+1)
@@ -24,7 +24,7 @@ def make_sweep(receiver,action,*,threshold=.125,effect=.05,kind="onset",
     chem=chem or chemistry(action.source_tick,float(action.source_tick),
                            owner_id=receiver.owner,zone_ids=receiver.zones)
     plan=t.plan_amplitudes(receiver,action,chem,cue_norm=float(np.linalg.norm(cue)),policy=policy)
-    anchor="anchor-"+action.source_id
+    anchor=anchor_override or "anchor-"+action.source_id
     vocabulary=(10,11,12)
     def sample(f):
         q=t.scaled_action(receiver,action,f)
