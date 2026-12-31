@@ -11,3 +11,4 @@ Same actual HAPT grouped raw teacher, 4 M93 source panels, equal K×D rich slots
 |shuffled_overlap_matched|0.287220|0.007011|0.0002167|0.011926|45.5305|
 
 Matched total physical input square is not measured energy; compare matched layouts only for representational effect. Independent teacher remains exactly same across layout arms. JSON M95_ENERGY_MATCHED_LAYOUT_RESULTS.json.
+**Negative specific routing claim:** learned matched does beat contiguous modestly (spike .00844 vs .00925), but shuffled overlap matched is stronger on all five mean physical metrics (.00701 Hamming, .0002167 Mesh, .01193 contrast spike). Thus the source-calibrated coordinate identity is not proven beneficial; redundancy/layout itself is promising. Do not select learned overlap for native default.
