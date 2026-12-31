@@ -98,20 +98,41 @@ class TypedRelationComposition:
         """
         with self._lock:
             if expected_pin!=self._pin or type(source)is not RelationSource or source!=RelationSource.observe(source.subject,source.raw_pin,source.edges) or source.subject in self._sources or source.subject not in self.atlas.index or any(r not in self.atlas._roles or t not in self.atlas.index for r,t in source.edges):raise ValueError('new current observed source required')
-            self._sources[source.subject]=source
-            self._pin=sha256(repr((self._pin,'admit-source-v1',source.subject,source.digest())).encode()).hexdigest()
+            next_pin=sha256(repr((self._pin,'admit-source-v1',source.subject,source.digest())).encode()).hexdigest()
+            self._sources[source.subject]=source;self._pin=next_pin
             return self._pin
     def revoke(self,subject,role,target,*,expected_pin,expected_source):
+        """Atomically stage only affected source-local derived zones.
+
+        A failure in a later shard cannot leave an earlier joint zone
+        modified under the original owner generation. Rebuild from the
+        same observed source and retired edges; exact integer arithmetic.
+        """
         with self._lock:
             s=self._sources.get(subject);edge=(role,target)
             if expected_pin!=self._pin or s is None or s.digest()!=expected_source or edge not in s.edges or edge in self._retired.get(subject,set()):raise ValueError('current observed edge required')
-            for (p,l),z in self._zones.items():
-                if p==subject:z.revoke(role,target,expected_pin=z.pin(),expected_source=s.digest())
-            for (p,r,b),sh in self._shards.items():
-                if p==subject and r==role:sh.revoke(target,expected_pin=sh.pin(),expected_source=s.digest())
-            self._retired.setdefault(subject,set()).add(edge)
-            # Joint superposition means all roles of subject change. Remove
-            # all subject cache entries, leave unrelated local receipts exact.
+            previous=self._retired.get(subject,set());retired=previous|{edge};staged_zones={};staged_shards={}
+            # Never mutate a currently published derived zone until every
+            # affected candidate has reconstructed and withdrawn the edge.
+            for k,old in self._zones.items():
+                p,l=k
+                if p!=subject:continue
+                z=RelationMicrozone(self.atlas,s,layout=l)
+                for rr,t in sorted(previous):z.revoke(rr,t,expected_pin=z.pin(),expected_source=expected_source)
+                if z.pin()!=old.pin() or z.diagnostic()!=old.diagnostic():raise ValueError('inconsistent current role zone')
+                z.revoke(role,target,expected_pin=z.pin(),expected_source=expected_source);staged_zones[k]=z
+            for k,old in self._shards.items():
+                p,r,b=k
+                if p!=subject or r!=role:continue
+                sh=ShardedRelationRole(self.atlas,s,role,buckets=b)
+                for rr,t in sorted(previous):
+                    if rr==role:sh.revoke(t,expected_pin=sh.pin(),expected_source=expected_source)
+                if sh.pin()!=old.pin():raise ValueError('inconsistent current shard zone')
+                sh.revoke(target,expected_pin=sh.pin(),expected_source=expected_source);staged_shards[k]=sh
+            next_pin=sha256(repr((self._pin,subject,edge,expected_source)).encode()).hexdigest()
+            # Publish both representations and the current source generation
+            # under the same owner lock. Unrelated zone objects remain exact.
+            self._zones.update(staged_zones);self._shards.update(staged_shards);self._retired[subject]=retired
             for k in tuple(self._cache):
                 if k[0]==subject:del self._cache[k]
-            self._pin=sha256(repr((self._pin,subject,edge,expected_source)).encode()).hexdigest();return self._pin
+            self._pin=next_pin;return next_pin
