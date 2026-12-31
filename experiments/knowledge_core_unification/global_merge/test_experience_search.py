@@ -20,6 +20,8 @@ class ExperienceSearch(unittest.TestCase):
             result=c.search(HOME,"sense","agent","patient",cue,view)
             accelerated=c.search(HOME,"sense","agent","patient",cue,view,sealed=True)
             self.assertEqual(replace(accelerated,search=replace(accelerated.search,decoded_pages=result.search.decoded_pages)),result)
+            scalar=c.search(HOME,"sense","agent","patient",cue,view,sealed=True,geometry_bound=True)
+            self.assertEqual(replace(scalar,search=replace(scalar.search,decoded_pages=result.search.decoded_pages)),result)
             return result
         r=search(core)
         self.assertEqual(r.status,"candidate_only");self.assertEqual(r.search.candidate,key)

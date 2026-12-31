@@ -8,7 +8,6 @@ from ..global_merge.experience_core import ExperienceCore, _current_chart
 from ..hkb.alternatives import VERSION
 from ..hkb.contract import decode, encode, require
 from ..hkb.navigation_frame import _navigate_pinned
-from ..hkb.superposition import Memory
 from ..hkb.trajectory import Program
 from ..purple_vsa2_joint_trajectory_p101.joint_trajectory import JointTrajectory,finish_pinned
 
@@ -35,9 +34,9 @@ def read(core,packet,view64,program,path,*,predicates=("sense",),width=256,seed=
     generation=core.digest()
     catalog,body,bindings,scope,atlas_pin=core._active()
     key=(predicates,width,seed)
-    if key not in core._memory:
-        core._memory[key]=Memory.acquire(body,predicates,width=width,seed=seed)
-    memory=core._memory[key]
+    # Wave15B uses copy-on-write staged RevisionMemory and exact receipt
+    # tracking. Consume that same private read path; no parallel cache.
+    memory=core._read_memory(body,key)
     # Cached M must belong to the same restored owner, not a stale copy.
     require(memory.owner is body and memory.predicates==tuple(sorted(predicates))
             and memory.width==width and memory.seed==seed,"incompatible cached generation")

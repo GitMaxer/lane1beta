@@ -18,8 +18,8 @@ from ..purple_vsa2_joint_trajectory_p101.test_joint_trajectory import alt,P,Q,MI
 from .experience_joint import read,current
 
 
-def setup(seed):
-    w=world(seed,4,reserved=("chart-source","new-subject"))
+def setup(seed,n=4):
+    w=world(seed,n,reserved=("chart-source","new-subject"))
     for g in ("red","blue"):
         w.body.write(report("obs-held-0",g,"held-0",{k:MIX for k in AXES},1),expected_prior=0)
     core=ExperienceCore(w.body,"purple-shared",scope=HOME[0])
@@ -139,5 +139,29 @@ class ExperienceJointTests(unittest.TestCase):
         with patch.object(joint_trajectory,"_batch",side_effect=intervened):
             with self.assertRaisesRegex(ValueError,"experience generation changed"):
                 read(c,raw,v,p,PATHS[0])
+
+    def test_wave15b_shared_copy_on_write_page_reuse(self):
+        w,c,s,v,p,maps,cohort=setup(9847,24)
+        acquire(c,s,cohort)
+        q=w.queries["held-0"];raw=alt(q,[(P,P),(Q,Q)])
+        kw=dict(width=256,seed=9847)
+        before=read(c,raw,v,p,PATHS[0],**kw)
+        self.assertEqual(before.frame.status,"inferred_alternatives")
+        key=(("sense",),256,9847);old=c._memory[key]
+        addr=address(Query.parse(q))
+        protected=next(x for x in old.pages if any(slot.key==addr for slot in x.slots))
+        other=next(x for x in old.pages if x is not protected).slots[0].key[-2]
+        c.revise((report("obs-"+other,"red",other,w.states[other],1),),expected_digest=c.digest())
+        self.assertIn(key,c._trackers)
+        after=read(c,raw,v,p,PATHS[0],**kw)
+        self.assertNotIn(key,c._trackers)
+        fresh=c._memory[key]
+        self.assertTrue(old.current())
+        self.assertTrue(fresh.current())
+        self.assertIsNot(old.owner,fresh.owner)
+        self.assertTrue(any(x is protected for x in fresh.pages))
+        self.assertEqual(before.frame.branches,after.frame.branches)
+        self.assertEqual(before.frame.theta,after.frame.theta)
+        self.assertNotEqual(before.generation,after.generation)
 
 if __name__=="__main__":unittest.main()

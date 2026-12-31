@@ -5,23 +5,30 @@ qualified at sealing. Decoded pages retain original SVD and metric.
 """
 from __future__ import annotations
 from dataclasses import dataclass
+from bisect import bisect_left,bisect_right
 from hashlib import sha256
-from heapq import nsmallest
+from heapq import nsmallest,heapify,heappop,heappush
 import numpy as np
 from .content_search import Hit,Search,distance
 from .contract import encode,name,integer,require
 from .lattice import Field
 from .sealed_read import SealedMemory
+from .content_scalar import SearchGeometry,scalar_bound
 
 @dataclass(frozen=True)
 class BoundedSearch:
     result: Search
     considered_pages: int
     pruned_pages: int
+    dual_pages: int=0
+    dual_pruned: int=0
+    dual_error_max: float=0.
 
 def bounded_search(seal,location,predicate,from_role,to_role,cue,*,top_k=4,max_pages=64,
-                   min_coverage=.5,min_margin=.01,max_score=.4,level_weight=.5):
+                   min_coverage=.5,min_margin=.01,max_score=.4,level_weight=.5,geometry=None):
     require(type(seal) is SealedMemory and type(cue) is Field,"typed sealed memory/cue")
+    require(geometry is None or (type(geometry) is SearchGeometry and geometry.seal is seal),
+            "geometry must qualify exact seal")
     memory=seal.memory
     scope,context,time=location
     location=(name(scope),name(context),integer(time))
@@ -32,10 +39,12 @@ def bounded_search(seal,location,predicate,from_role,to_role,cue,*,top_k=4,max_p
                 for v in (min_coverage,min_margin,max_score,level_weight)),"bounded metric policy")
     cue=Field(tuple((i,level,tuple(p)) for i,level,p in cue.rows))
     pin=sha256(encode([location,predicate,from_role,to_role,cue.rows])).hexdigest()
-    considered=decoded=0
+    considered=decoded=dual_pages=dual_pruned=0
+    dual_error_max=0.
     def finish(status,**kw):
         return BoundedSearch(Search(status,memory.generation,pin,**kw),considered,
-                             considered-decoded if status in ("unknown","distance_abstain","ambiguous","candidate_only") else 0)
+                             considered-decoded if status in ("unknown","distance_abstain","ambiguous","candidate_only") else 0,
+                             dual_pages,dual_pruned,dual_error_max)
     if not memory.current():return finish("stale")
     if (memory.pages is not seal._pages or memory.epoch!=seal._epoch
             or memory.generation!=seal._generation
@@ -48,9 +57,17 @@ def bounded_search(seal,location,predicate,from_role,to_role,cue,*,top_k=4,max_p
         return finish("unknown_schema")
     prefix=(*location,predicate,from_role)
     pages=[];eligible=0;ncue=len(cue.rows);mask=cue.mask
-    for ordinal,page in enumerate(memory.pages):
+    # Sealing proves lexicographically ordered slots and page starts. All
+    # matching prefix pages are contiguous, including a possible spanning
+    # predecessor. No separate content index or target payload.
+    first=max(0,bisect_left(seal._starts,prefix,key=lambda k:k[:5])-1)
+    end=bisect_right(seal._starts,prefix,key=lambda k:k[:5])
+    for ordinal in range(first,end):
+        page=memory.pages[ordinal]
         slots=[];overlap=False;bound=1.
-        for slot in page.slots:
+        lo=bisect_left(page.slots,prefix,key=lambda slot:slot.key[:5])
+        hi=bisect_right(page.slots,prefix,key=lambda slot:slot.key[:5])
+        for slot in page.slots[lo:hi]:
             if slot.key[:5]!=prefix or slot.key[6]!=to_role:continue
             n=(slot.mask&mask).bit_count()
             if not n:continue
@@ -65,11 +82,25 @@ def bounded_search(seal,location,predicate,from_role,to_role,cue,*,top_k=4,max_p
     hits=[];margin=max(min_margin,1e-8)
     key=lambda h:(h.distance,-h.coverage,h.address)
     # Strict lower-bound cutoff preserves ties, including address sort order.
-    for lower,_,page,slots in sorted(pages,key=lambda row:(row[0],row[1])):
+    # Lazy best-first refinement: metadata bound first, then optional
+    # scalar geometry bound. Exact SVD is used for all retained hits.
+    heap=[(lower,ordinal,geometry is None,page,slots) for lower,ordinal,page,slots in pages]
+    heapify(heap);refined=set()
+    while heap:
+        lower,ordinal,ready,page,slots=heappop(heap)
         if len(hits)>=top_k:
             best=nsmallest(top_k,hits,key=key)
             cutoff=max(best[-1].distance,best[0].distance+margin)
-            if lower>cutoff+1e-12:break
+            if lower>cutoff+1e-12:
+                dual_pruned+=int(ordinal in refined)+sum(int(row[1] in refined) for row in heap)
+                break
+        if not ready:
+            cert=(scalar_bound(page,slots,cue,level_weight,memory.seed,geometry._bounds[ordinal])
+                  if geometry._layouts[ordinal]==seal._proofs[ordinal][1] else None)
+            if cert is not None:
+                dual_pages+=1;dual_error_max=max(dual_error_max,cert[1]);refined.add(ordinal)
+                heappush(heap,(max(lower,cert[0]),ordinal,True,page,slots))
+                continue
         recovered=page.unbind(memory.seed)
         if recovered is None:return finish("interference")
         decoded+=1
