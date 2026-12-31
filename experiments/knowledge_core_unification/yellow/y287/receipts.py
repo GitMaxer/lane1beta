@@ -38,6 +38,9 @@ def paired(d):
         phys=r['physiology'];assert len(phys)==28
         for i,v in enumerate(phys):
             assert v['zonal']==int(w[i]) and v['zonal']+v['recurrent']+v['silent']==128
+            fmap=np.asarray(v['source_map']);assert fmap.shape==(128,) and fmap.dtype.kind in 'iu' and np.all((fmap>=-2)&(fmap<=1))
+            assert int(np.count_nonzero(fmap>=0))==v['zonal'] and int(np.count_nonzero(fmap==-2))==v['recurrent'] and int(np.count_nonzero(fmap==-1))==v['silent']
+            assert np.array_equal(fmap==-1,a[i]==0.)
             assert len(v['zone_spike_counts'])==2 and all(np.isfinite(v['zone_spike_counts'])) and all(x>=0 for x in v['zone_spike_counts'])
             if i:assert v['tick']==phys[i-1]['tick']+1
             ch=v['chemistry']

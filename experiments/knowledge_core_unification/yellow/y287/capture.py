@@ -55,7 +55,7 @@ def capture(core,seed,torch,checkpoint=None):
     base=core.export_runtime_state();pin=digest()
     rng=(torch.random.get_rng_state(),np.random.get_state(),random.getstate())
     start=(int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick));ticks=0;rows=[];checked=False
-    manifest=dict(seed=seed,owner=pin,encoder=enc['sha256'],recurrent=recurrent_pin,clock=list(start),protocol='Y287-4+24-v1')
+    manifest=dict(seed=seed,owner=pin,encoder=enc['sha256'],recurrent=recurrent_pin,clock=list(start),protocol='Y287-4+24-v2-source-map')
     if checkpoint is not None and checkpoint.exists():
         saved=json.loads(checkpoint.read_text())
         if saved['manifest']!=manifest:raise RuntimeError('resume owner mismatch')
@@ -99,7 +99,7 @@ def capture(core,seed,torch,checkpoint=None):
                         hit=int(torch.count_nonzero(f.mesh_final_source>=0).item());v=q if hit else torch.zeros_like(q)
                         raw.append(q.numpy().copy());project.append((v@W).numpy().copy());winners.append(hit)
                         fs=f.mesh_final_source;chem=f.chemistry
-                        phys.append(dict(tick=int(f.tick_id),zonal=hit,recurrent=int(torch.count_nonzero(fs==-2).item()),silent=int(torch.count_nonzero(fs==-1).item()),
+                        phys.append(dict(tick=int(f.tick_id),source_map=fs.detach().cpu().reshape(128).tolist(),zonal=hit,recurrent=int(torch.count_nonzero(fs==-2).item()),silent=int(torch.count_nonzero(fs==-1).item()),
                             zone_spike_counts=(f.spikes_by_zone.detach().float().cpu().sum(dim=(1,2))).tolist(),
                             active_zones=list(map(int,f.active_zone_ids)),chemistry=None if chem is None else dict(tick=int(chem.tick_id),phase=chem.phase,
                               global_state={k:float(v) for k,v in chem.global_state.items()},zone_state=chem.zone_state.detach().double().cpu().numpy().tolist())))
