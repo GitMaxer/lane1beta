@@ -60,7 +60,7 @@ def native(core,seed,torch,checkpoint=None):
         base,pin,rng,_=state;core.load_runtime_state(base,remove_missing_attributes=True,_transactional=False)
         torch.random.set_rng_state(rng[0]);np.random.set_state(rng[1]);random.setstate(rng[2])
         if digest()!=pin:raise RuntimeError('exact runtime rollback failure')
-    base=snapshot();manifest=dict(seed=seed,owner=base[1],frozen=frozen_pin,initial_weights=initial_weights,anatomy=dict(zone=pack(mesh.zone_targets.detach().cpu().numpy(),'<i8'),recurrent=pack(mesh.recurrent_targets.detach().cpu().numpy(),'<i8'),learning_rate=float(mesh.learning_rate)),groups=groups,memory256=m.generation,memory512=large.generation,truth=truth,protocol='Y295-v1')
+    base=snapshot();manifest=dict(seed=seed,owner=base[1],frozen=frozen_pin,initial_weights=initial_weights,anatomy=dict(zone=pack(mesh.zone_targets.detach().cpu().numpy(),'<i8'),recurrent=pack(mesh.recurrent_targets.detach().cpu().numpy(),'<i8'),learning_rate=float(mesh.learning_rate)),groups=groups,memory256=m.generation,memory512=large.generation,truth=truth,protocol='Y295-v2-trace-observation')
     # JSON-normalize tuple/list metadata only; numerical arrays use explicit native bytes.
     manifest=json.loads(json.dumps(manifest,sort_keys=True,allow_nan=False))
     result=dict(manifest=manifest,calibration=[],initial=[],arms={})
@@ -74,6 +74,7 @@ def native(core,seed,torch,checkpoint=None):
     def run(s,template,bound=False,teacher=None,arm=None):
         text,ids,x=stimulus(s,template,bound);a=torch.as_tensor(x,dtype=core.moe_cortex.w_router.dtype,device=core.moe_cortex.w_router.device)
         begin=(int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick));raw=[];counts=[];frames=[];update=None;first=None;why='no_zonal_event'
+        trace_start=None if arm is None else dict(zone=pack(arr(mesh.eligibility)),recurrent=pack(arr(mesh.recurrent_eligibility)))
         for i in range(4):
             out=core._single_tick_cortical_step(a,hippocampal_learning_override=False);f=out.zone_event_frames[-1]
             assert int(f.tick_id)==int(mesh.last_tick_id)
@@ -81,6 +82,7 @@ def native(core,seed,torch,checkpoint=None):
             ch=f.chemistry;mod=0. if ch is None else float(ch.global_state.get('f_mod',0.))
             frames.append(dict(tick=int(f.tick_id),phase=None if ch is None else ch.phase,f_mod=mod,zonal=n,
                 da=None if ch is None else ch.plasticity_at(int(f.tick_id)).da_phasic,nmda=None if ch is None else ch.plasticity_at(int(f.tick_id)).nmda_gain))
+            if arm is not None:frames[-1]['current_trace']=dict(zone=pack(arr(mesh.eligibility)),recurrent=pack(arr(mesh.recurrent_eligibility)))
             if n and first is None:
                 first=i
                 if arm is not None:
@@ -103,7 +105,7 @@ def native(core,seed,torch,checkpoint=None):
                     update=dict(tick=int(f.tick_id),teacher=teacher,credit=pack(credit),raw_credit_norm=norm,zonal_trace=pack(arr(z)),recurrent_trace=pack(arr(rv)),before={k:v['sha256'] for k,v in prior.items()},after={k:v['sha256'] for k,v in after.items()},after_weights=after,delta=float(delta),zonal_delta=pack(dz),recurrent_delta=pack(dr))
                     why='local_update' if delta>0 else 'zero_native_delta'
         end=(int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick));assert end==(begin[0]+4,begin[1]+4) and frozen()==frozen_pin
-        return dict(source=s,cue=text,ids=ids,bound=bound,input=pack(x),pins=truth[s]['pins'],raw=pack(np.stack(raw)),winners=counts,frames=frames,first=first,update=update,status=why)
+        return dict(source=s,cue=text,ids=ids,bound=bound,input=pack(x),pins=truth[s]['pins'],raw=pack(np.stack(raw)),winners=counts,frames=frames,first=first,update=update,status=why,trace_start=trace_start)
     def feature(r):
         return np.zeros(128,float) if r['first'] is None else unpack(r['raw'])[r['first']].astype(float)
     if not result['calibration']:
