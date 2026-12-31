@@ -12,7 +12,7 @@ from .local_dendritic_intervention import pin
 class GroupedDendrites:
     def __init__(self,source,groups,*,preserve_state=False):
         if type(source)is not DendriticTree or source.d<=64 or source.n%groups or (source.d-64)%groups or groups<1:raise ValueError('equal nonempty physical groups')
-        self.n=source.n;self.d=source.d;self.k=source.k;self.groups=[];self.shards=[];self.slices=[]
+        self.n=source.n;self.d=source.d;self.k=source.k;self.groups=[];self.shards=[];self.slices=[];self.match_energy=False
         nw=(source.d-64)//groups;nn=source.n//groups
         for g in range(groups):
             idx=torch.arange(64+g*nw,64+(g+1)*nw);ns=slice(g*nn,(g+1)*nn);d=deepcopy(source)
@@ -25,7 +25,13 @@ class GroupedDendrites:
             assert torch.equal(d.w_syn[:,:64],source.w_syn[:,:64]);self.groups.append(d);self.shards.append(idx);self.slices.append(ns)
         self._sync() if preserve_state else self.reset_state(1)
     def split(self,x):
-        return [torch.cat((x[...,:64],x[...,idx.to(x.device)]),dim=-1) for idx in self.shards]
+        rich=[x[...,idx.to(x.device)] if d.d>64 else x[...,64:64] for idx,d in zip(self.shards,self.groups)]
+        if self.match_energy:
+            if any(d.d==64 for d in self.groups):raise ValueError('do not redistribute omitted group energy')
+            old=(x[...,64:]**2).sum(-1,keepdim=True);new=sum((v*v).sum(-1,keepdim=True) for v in rich)
+            gain=torch.sqrt(old/new.clamp_min(1e-20));gain=torch.where(new>1e-20,gain,torch.zeros_like(gain))
+            rich=[v*gain for v in rich]
+        return [torch.cat((x[...,:64],v),dim=-1) for v in rich]
     def reset_state(self,batch,device=None,dtype=torch.float32):
         for d in self.groups:d.reset_state(batch,device=device,dtype=dtype)
         self._sync()
