@@ -20,10 +20,14 @@ def native(core,seed):
     def state():
         snap=core.export_runtime_state(reuse_tensors=True,versions={});full=data_sha256(snap);cache=data_sha256(snap.pop('bpe_cache'));phys=data_sha256(snap)
         return dict(full=full,bpe_cache=cache,physics=phys,tick=int(core.chemistry.tick),cortical=int(core.moe_cortex.global_clock_tick))
+    # Adjacent pure calls share exact predecessor because every post-call
+    # full state hash must equal the initial cold owner. Native reference
+    # encodings are checked separately, without redundant full-state exports.
+    baseline=state()
     def compare(text):
-        before=state();ids=encode(text);pure=state();native=core.encode_text(text);after=state()
-        assert before==pure and ids==native and before['physics']==after['physics'] and before['tick']==after['tick'] and before['cortical']==after['cortical']
-        return dict(text=text,ids=ids,before=before,pure=pure,native=after)
+        ids=encode(text);pure=state()
+        assert baseline==pure
+        return dict(text=text,ids=ids,before=baseline,pure=pure)
     rows=[];training={k:[] for k in keys.values()}
     for s in names:
         for t in TRAIN:
@@ -40,7 +44,15 @@ def native(core,seed):
         row=compare(text);assert r.route(row['ids']) is None;rows.append(dict(kind=kind,**row))
     for text in ('  café — мир?  ','你好，世界！','  hello\n world  ','a\t b','', '  ', 'A🙂B'):
         rows.append(dict(kind='encoding',**compare(text)))
-    return dict(seed=seed,rows=rows,exact_sequences=len(rows),token_coordinates=sum(len(v['ids']) for v in rows),pure_state_changes=0,native_cache_changes=sum(v['before']['bpe_cache']!=v['native']['bpe_cache'] for v in rows),native_physics_changes=0,physical_ticks=0,qualified=True)
+    from ziwago.app.tokenizer import _worker_bpe_state
+    from ziwago.cortex.moe_cortex import export_runtime_tree
+    previous=baseline['bpe_cache'];changes=0
+    for v in rows:
+        native=core.encode_text(v['text']);assert native==v['ids']
+        cache=data_sha256(export_runtime_tree(_worker_bpe_state()[2]))
+        changes+=int(cache!=previous);v['native_cache_before']=previous;v['native_cache_after']=cache;previous=cache
+    final=state();assert baseline['physics']==final['physics'] and baseline['tick']==final['tick'] and baseline['cortical']==final['cortical'] and final['bpe_cache']==previous
+    return dict(seed=seed,rows=rows,exact_sequences=len(rows),token_coordinates=sum(len(v['ids']) for v in rows),pure_state_changes=0,native_cache_changes=changes,native_physics_changes=0,physical_ticks=0,baseline=baseline,ordinary_native_final=final,qualified=True)
 def main():
     import torch
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
