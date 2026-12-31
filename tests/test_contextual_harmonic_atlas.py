@@ -24,7 +24,7 @@ class Fixture:
         self.b2=after.terms[-1].bins.copy()
         self.law=role_law(np.random.default_rng(seed+1),np.full(8,3))
 
-    def case(self,tick,context=0,threshold=.125,kind="onset",target=10,*,policy=t.ThresholdPolicy()):
+    def case(self,tick,context=0,threshold=.125,kind="onset",target=10,*,policy=t.ThresholdPolicy(),action_index=1):
         r=self.r
         b1,b2=self.b1.copy(),self.b2.copy()
         # Independent subspace transformation, leave action module 2 exactly
@@ -39,7 +39,7 @@ class Fixture:
           np.full(8,a.ACTIVE),b1,r.owner),c0)
         after,receipt=a.advance_resonance(state,a.ResonanceEvent(f"case-{tick}",tick,float(tick),
           np.full(8,a.ACTIVE),b2,r.owner),c1,law=self.law,modules=(2,))
-        q=h.transport_actions(r,state,after,receipt,max_native_norm=1.)[1]
+        q=h.transport_actions(r,state,after,receipt,max_native_norm=1.)[action_index]
         s=make_sweep(r,q,threshold=threshold,kind=kind,target=target,policy=policy)
         z=q.zone;other=z+1
         counts=np.zeros(8,dtype=int);counts[z]=1;counts[other]=2
@@ -50,9 +50,9 @@ class Fixture:
                               anchor_sha=s.anchor_sha,origin="synthetic")
         return x.ContextCase(ctx,t.LearningCase(s,target))
 
-    def panel(self,start=2,context=0,threshold=.125,protect=(0,0),*,held_context=None):
+    def panel(self,start=2,context=0,threshold=.125,protect=(0,0),*,held_context=None,action_index=1):
         def case(i,c=context,mode="onset"):
-            return self.case(start+2*i,c,threshold,mode)
+            return self.case(start+2*i,c,threshold,mode,action_index=action_index)
         return ([case(0),case(1)],[case(2,context if held_context is None else held_context),
                                    case(3,context if held_context is None else held_context)],
                 [case(4,protect[0],"protected"),case(5,protect[1],"protected")],
