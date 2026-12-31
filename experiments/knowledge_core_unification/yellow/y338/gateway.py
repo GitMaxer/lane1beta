@@ -8,9 +8,15 @@ from experiments.knowledge_core_unification.hkb.superposition import Memory as H
 from experiments.knowledge_core_unification.hkb.joint import factual
 from ..y286.bridge import qualified
 from ..y276.bank import canonical,digest
-from ..y250.readout import target
+from experiments.knowledge_core_unification.hkb.bound_world import FACETS
 from ..y332.geometry import old_span
 from ..y334.secant import step
+
+def target(field):
+    """Pure factual facet coordinate layout, independent of native Flat runtime."""
+    x=np.zeros((len(FACETS),4))
+    for facet,_,p in field.rows:x[FACETS.index(facet)]=[1.,*p]
+    return x.ravel()
 
 def array_pin(a):return sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
 def freeze(a):
