@@ -41,7 +41,7 @@ class HierarchicalSourceField:
         return self._degree
     def read(self,sid,*,expected_pin,width=256,mode='multi'):
         o=self.owner
-        if type(width)is not int or width not in (256,512,1024) or width>o.atlas.width or mode not in ('multi','specific'):raise ValueError('bounded hierarchy')
+        if type(width)is not int or width not in (256,512,1024,2048,4096) or width>o.atlas.width or mode not in ('multi','specific'):raise ValueError('bounded hierarchy')
         with o._lock:
             if expected_pin!=o.pin() or sid not in o._sources:return None
             degree=self._degrees(expected_pin) if mode=='specific' else {};v={sid:1.};e=[];un=[];levels=[];seen={sid}
