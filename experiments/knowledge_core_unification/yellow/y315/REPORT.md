@@ -1,0 +1,11 @@
+# Y315 — onset innovation: first fixed owner
+
+Y295 owner22101, source-only held template transfer. Native initial winner counts at first actual event: 128 for all 24 reads. Phase B: 4 or 8. This is a physiological regime difference, not proven causal relation. Neither fixed observable temporal difference nor first-tick-referenced difference improves identity.
+
+| Phase B, each of aligned/shuffled/no-write | Initial reference matches (16 held) | Within-phase reference matches (16 held) |
+|---|---:|---:|
+| Raw first current-event | 2 | 2 |
+| First current-event minus predecessor | 2 | 2 |
+| First current-event minus local tick zero | 2 | 2 |
+
+No target fields or factual decoder in geometry, zero new ticks, all actual current events observed. Both strict gates fail. Subtracting simple background does not address identity transport. Do not equate observed differences with electrochemical recurrence cancellation; no source-specific new credit or live hook. Next prioritize Y313 source identity independent of fact value, as fixed before this result. Two remaining fixed Y295 owners will replicate this diagnostic. [Receipt](seed22101.json) / [protocol and primary literature](PROTOCOL.md).
