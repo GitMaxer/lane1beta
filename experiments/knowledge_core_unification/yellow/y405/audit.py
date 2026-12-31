@@ -229,8 +229,8 @@ def evaluate(doc):
         for prefix in ('cal_','broad_'):
             pk=prefix+'keyed';gate={k:d[pk]['identity'][k]>max(d['keyed']['identity'][k],d[prefix+'sham']['identity'][k],d[prefix+'wrong']['identity'][k],d[prefix+'zero']['identity'][k]) for k in ('temporal_mesh','temporal_spikes')}
             gate['same_reference']=all(v['matched_reference_zones']==v['reference_zones'] and not v['refused'] for m,v in local[ctx].items() if m.startswith(prefix))
-            target=budgets if prefix=='cal_' else broad
-            gate['held_total_budget']=all(sum(target[r['source']][i][j] for i in range(8) for j in range(2))<=sum(int(unpack(z['lanes']['spikes']).sum()) for z in r['rows']) for r in ac['read'] if r['mode']=='keyed')
+            target_budgets=budgets if prefix=='cal_' else broad
+            gate['held_total_budget']=all(sum(target_budgets[r['source']][i][j] for i in range(8) for j in range(2))<=sum(int(unpack(z['lanes']['spikes']).sum()) for z in r['rows']) for r in ac['read'] if r['mode']=='keyed')
             primary[prefix[:-1]]=gate
         primary['broad_vs_narrow_noninferior']=all(d['broad_keyed']['identity'][k]>=d['cal_keyed']['identity'][k] for k in ('temporal_mesh','temporal_spikes'))
 
