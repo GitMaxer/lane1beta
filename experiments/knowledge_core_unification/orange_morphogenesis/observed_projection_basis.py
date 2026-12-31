@@ -26,7 +26,7 @@ class ObservedProjectionBasis:
         if not self._sources or not counts.nnz:raise ValueError('observed projection FIT required')
         z=local_ppmi(counts,p,shift);
         if not z.nnz or not np.any(z.data!=0):raise ValueError('nonzero observed FIT PPMI required')
-        svd=TruncatedSVD(n_components=width,n_iter=3,random_state=seed);svd.fit(z);spectral=svd.components_.T.copy();self._matrix=frozen(np.where(spectral>=np.median(spectral,axis=0,keepdims=True),1.,-1.));self._prior_pin=digest_array(p);self.policy=('FIT-bipolar-spectral-v1',width,radius,float(shift),seed);self._geometry=sha256(repr((self.policy,self._prior_pin,digest_array(self._matrix),tuple(sorted(self._sources.items())))).encode()).hexdigest();self._pin=self._make_pin()
+        svd=TruncatedSVD(n_components=width,n_iter=3,random_state=seed);svd.fit(z);spectral=svd.components_.T.copy();self._singular_values=frozen(svd.singular_values_.astype(np.float64));self._matrix=frozen(np.where(spectral>=np.median(spectral,axis=0,keepdims=True),1.,-1.));self._prior_pin=digest_array(p);self.policy=('FIT-bipolar-spectral-v1',width,radius,float(shift),seed);self._geometry=sha256(repr((self.policy,self._prior_pin,digest_array(self._matrix),tuple(sorted(self._sources.items())))).encode()).hexdigest();self._pin=self._make_pin()
     def _make_pin(self):return sha256(repr((self._geometry,self._generation,tuple(sorted(self._retired)),self._blocked)).encode()).hexdigest()
     def pin(self):
         with self._lock:return self._pin
