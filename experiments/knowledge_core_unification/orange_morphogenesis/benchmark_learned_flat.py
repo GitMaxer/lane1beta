@@ -66,7 +66,7 @@ def raw_input(cue,z):return torch.from_numpy(np.concatenate((cue,GAIN*unit(z)*np
 def expanded(stock,width,seed):
     z=torch.ones(width);proto=WidenedDendrite(stock,z,seed=seed,gain=GAIN);out=deepcopy(stock);out.mask=proto.mask.clone();out.w_syn=proto.w_syn.clone();out.d=64+width;out._branch_mask_cache=None;out._branch_mask_key=None;return out
 
-def native(core,seed,width,train,held,perm,sign,diagnostic=False):
+def native(core,seed,width,train,held,perm,sign,diagnostic=False,opponent=False):
     core.learning_enabled=False;core.life.learning_enabled=False;core.spiking_language_loop.learning_enabled=False;core.online_learning_enabled=False;core.dialogue_writes_enabled=False;core.external_online_learning_allowed=False
     def digest():return data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))
     base=core.export_runtime_state();root=digest();rt=torch.random.get_rng_state();rn=np.random.get_state();rr=random.getstate();columns=core.moe_cortex.columns;stock=[c.dendrite for c in columns]
@@ -91,35 +91,43 @@ def native(core,seed,width,train,held,perm,sign,diagnostic=False):
     assert digest()==root
     a=np.stack([raw_input(r['cue'],r['bound']).numpy().ravel().astype(float) for r in train+pairs]);b=np.stack([raw_input(r['cue'],r['sham']).numpy().ravel().astype(float) for r in train+pairs]);gram=float(np.max(abs(a@a.T-b@b.T)));assert gram<1e-5
     ticks=16;total=0
-    def run(row,mode,centered=False):
+    def dendrite_pins(d):
+        fields=('mask','w_syn','alpha','w_branch_cascade','w_apical_gate');trees=(d,d.plus,d.minus) if hasattr(d,'plus') else (d,)
+        return tuple(pin(getattr(t,k)) for t in trees for k in fields)
+    def run(row,mode,centered=False,opponent_mode=False):
         nonlocal total
         restore();theta=[];field='bound' if mode=='bound0' else mode
         if mode!='stock':
             for i,c in enumerate(columns):
-                c.dendrite=WidenedDendrite(c.dendrite,torch.as_tensor(row[field],dtype=c.dendrite.w_syn.dtype),seed=seed+35031+i,gain=GAIN,pretrained=states[mode][i]);
+                cls=WidenedDendrite
+                if opponent_mode:
+                    from .opponent_dendrite import OpponentDendrite
+                    cls=OpponentDendrite
+                c.dendrite=cls(c.dendrite,torch.as_tensor(row[field],dtype=c.dendrite.w_syn.dtype),seed=seed+35031+i,gain=GAIN,pretrained=states[mode][i])
                 if centered:c.dendrite.center_basal_drive=True
-                theta.append(tuple(pin(getattr(c.dendrite,k)) for k in ('mask','w_syn','alpha','w_branch_cascade','w_apical_gate')))
+                theta.append(dendrite_pins(c.dendrite))
         s=[];m=[];router=[];bv=[];ba=[];sv=[];x=torch.as_tensor(row['cue'],dtype=core.moe_cortex.w_router.dtype,device=core.moe_cortex.w_router.device)
         for _ in range(ticks):
             out=core._single_tick_cortical_step(x,hippocampal_learning_override=False);f=out.zone_event_frames[-1];s.append(out.zone_spikes.detach().float().cpu().contiguous().numpy().reshape(-1).copy());m.append(out.mesh_activity.detach().float().cpu().contiguous().numpy().reshape(-1).copy());router.append(f.router_input.detach().float().cpu().contiguous().numpy().reshape(-1).copy())
             if diagnostic:
                 bv.append(np.concatenate([c.dendrite.branch_v.detach().float().cpu().numpy().ravel().copy() for c in columns]));ba.append(np.concatenate([c.dendrite._last_branch_act.detach().float().cpu().numpy().ravel().copy() for c in columns]));sv.append(np.concatenate([c.pyr.v_s.detach().float().cpu().numpy().ravel().copy() for c in columns]))
-        if mode!='stock':assert theta==[tuple(pin(getattr(c.dendrite,k)) for k in ('mask','w_syn','alpha','w_branch_cascade','w_apical_gate')) for c in columns]
+        if mode!='stock':assert theta==[dendrite_pins(c.dendrite) for c in columns]
         assert (int(core.chemistry.tick),int(core.moe_cortex.global_clock_tick))==(start[0]+ticks,start[1]+ticks);total+=ticks;result=(np.stack(s),np.stack(m),np.stack(router));return result+(np.stack(bv),np.stack(ba),np.stack(sv)) if diagnostic else result
     try:
-        def evaluate(centered):
-            truth=[run(r,'teacher',centered) for r in pairs];ts=np.stack([r[0] for r in truth]);tm=np.stack([r[1] for r in truth]);dt=ts[::2]-ts[1::2];dm=tm[::2]-tm[1::2];result={}
+        def evaluate(centered,opponent_mode=False):
+            truth=[run(r,'teacher',centered,opponent_mode) for r in pairs];ts=np.stack([r[0] for r in truth]);tm=np.stack([r[1] for r in truth]);dt=ts[::2]-ts[1::2];dm=tm[::2]-tm[1::2];result={}
             for mode in ('bound0','bound','flat','sham','aligned','stock'):
-                rows=[run(r,mode,centered) for r in pairs];s=np.stack([r[0] for r in rows]);m=np.stack([r[1] for r in rows]);d=s[::2]-s[1::2];q=m[::2]-m[1::2]
+                rows=[run(r,mode,centered,opponent_mode) for r in pairs];s=np.stack([r[0] for r in rows]);m=np.stack([r[1] for r in rows]);d=s[::2]-s[1::2];q=m[::2]-m[1::2]
                 result[mode]=dict(spike_hamming=float(np.mean(s!=ts)),mesh_mse=float(np.mean((m-tm)**2)),contrast_spike_mse=float(np.mean((d-dt)**2)),contrast_mesh_mse=float(np.mean((q-dm)**2)),first_router_equal=sum(int(np.array_equal(a[2][0],b[2][0])) for a,b in zip(rows,truth)),student_distinct=sum(int(bool(np.any(a))) for a in d),teacher_distinct=sum(int(bool(np.any(a))) for a in dt),local_voltage_mse=float(np.mean(voltage[mode])) if mode in voltage else None)
                 if diagnostic:
                     for i,k in ((3,'branch_v'),(4,'branch_act'),(5,'soma_v')):
                         x=np.stack([r[i] for r in rows]);y=np.stack([r[i] for r in truth]);xd=x[::2]-x[1::2];yd=y[::2]-y[1::2]
                         result[mode][k]=dict(teacher_contrast_rms=float(np.sqrt(np.mean(yd*yd))),student_contrast_rms=float(np.sqrt(np.mean(xd*xd))),contrast_error=float(np.mean((xd-yd)**2)))
             return result
-        result=evaluate(False);centered_result=evaluate(True) if diagnostic else None
+        result=evaluate(False);centered_result=evaluate(True) if diagnostic else None;opponent_result=evaluate(False,True) if opponent else None
         a=run(pairs[0],'stock');b=run(pairs[0],'stock');assert all(np.array_equal(x,y) for x,y in zip(a,b));out=dict(width=width,train=len(train),held=len(held),physical_ticks=total,local_branch_ticks=branches,whole_gram_delta_float32=gram,rollback_exact=True,revocation_exact_stock=True,arms=result)
         if diagnostic:out['centered_arms']=centered_result
+        if opponent:out['opponent_arms']=opponent_result
         return out
     finally:restore()
 
