@@ -101,7 +101,7 @@ class ContextBank:
         if self.n<2 or self._keys.shape!=(self.n,64) or self._projection.ndim!=2 or self._projection.shape[0]!=self.n or not np.isfinite(self._keys).all() or not np.isfinite(self._projection).all() or np.any(np.linalg.norm(self._keys,axis=1)<1e-12):raise ValueError('finite cue and context projection')
         self._keys/=np.linalg.norm(self._keys,axis=1,keepdims=True)
         if not 1<=radius<=8 or not 0<exponent<=1 or not 0<=shift<=16 or not -1<=min_cos<=1 or not 0<min_margin<=2 or min_sources<1:raise ValueError('bounded geometry policy')
-        self._radius=radius;self._shift=shift;self._cos=min_cos;self._margin=min_margin;self._min_sources=min_sources
+        self._radius=radius;self._exponent=exponent;self._shift=shift;self._cos=min_cos;self._margin=min_margin;self._min_sources=min_sources
         self._fit={};self._support={};self._proof=[set() for _ in range(self.n)];self._retired=set();self._blocked=False;self._generation=0;self._issued={}
         ref=sparse.csr_matrix((self.n,self.n),dtype=np.int64);current=ref.copy()
         pending=ref.copy()
