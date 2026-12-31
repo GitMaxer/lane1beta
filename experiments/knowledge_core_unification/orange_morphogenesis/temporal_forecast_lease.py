@@ -38,13 +38,23 @@ class TemporalForecastLease:
         self._core=core;self._model=model;self._snapshot=core.snapshot();self._generation=expected_generation
     @staticmethod
     def _sha(x):return sha256(np.asarray(x,dtype='<f8').tobytes()).hexdigest()
-    def read(self,core,prior,*,expected_generation,horizon):
-        require(core is self._core and core.snapshot() is self._snapshot and expected_generation==self._generation,'stale or foreign temporal lease');require(type(horizon)is int and 1<=horizon<=8,'bounded temporal horizon')
-        q=np.asarray(prior,dtype=np.float64);require(q.ndim==1,'one bounded physical prior');design(q)
+    def _read_current(self,core,q,horizon):
+        # Per-step model predict retains exact owner/snapshot checks and uses
+        # the same single-vector arithmetic path as scalar read.
         origin=self._sha(q);chain=sha256(encode(['inferred-temporal-v1',self._generation,self._model.model_pin,origin])).hexdigest();steps=[]
         for j in range(1,horizon+1):
-            v=self._model.predict(core,q,expected_generation=expected_generation);a,b=self._sha(q),self._sha(v);chain=sha256(encode([chain,j,a,b])).hexdigest();steps.append(InferredStep(j,frozen(v),a,b,chain));q=v
-        require(core.snapshot() is self._snapshot and core.digest()==expected_generation,'publication during forecast');return ForecastFrame(expected_generation,self._model.model_pin,origin,tuple(steps))
+            v=self._model.predict(core,q,expected_generation=self._generation);a,b=self._sha(q),self._sha(v);chain=sha256(encode([chain,j,a,b])).hexdigest();steps.append(InferredStep(j,frozen(v),a,b,chain));q=v
+        return ForecastFrame(self._generation,self._model.model_pin,origin,tuple(steps))
+    def _admit(self,core,expected_generation,horizon,check_digest=False):
+        require(core is self._core and core.snapshot() is self._snapshot and expected_generation==self._generation and (not check_digest or core.digest()==expected_generation),'stale or foreign temporal lease');require(type(horizon)is int and 1<=horizon<=8,'bounded temporal horizon')
+    def read(self,core,prior,*,expected_generation,horizon):
+        self._admit(core,expected_generation,horizon);q=np.asarray(prior,dtype=np.float64);require(q.ndim==1,'one bounded physical prior');design(q)
+        f=self._read_current(core,q,horizon);require(core.snapshot() is self._snapshot and core.digest()==expected_generation,'publication during forecast');return f
+    def read_many(self,core,priors,*,expected_generation,horizon):
+        # One owner digest at each edge, every row/step still checks immutable
+        # snapshot identity. No GEMM reordering/FP behavior change per row.
+        self._admit(core,expected_generation,horizon,True);q=np.asarray(priors,dtype=np.float64);require(q.ndim==2 and 1<=len(q)<=8192 and len(q)*horizon<=16384,'bounded forecast batch');design(q)
+        out=tuple(self._read_current(core,row,horizon) for row in q);require(core.snapshot() is self._snapshot and core.digest()==expected_generation,'publication during forecast batch');return out
     def verify(self,core,prior,frame,*,expected_generation):
         require(type(frame)is ForecastFrame and frame.execution_permitted is False and frame.evidence_kind=='inferred','inferred forecast frame required')
         fresh=self.read(core,prior,expected_generation=expected_generation,horizon=len(frame.steps));require((frame.generation,frame.model_pin,frame.query_sha256)==(fresh.generation,fresh.model_pin,fresh.query_sha256),'forecast frame provenance mismatch')
