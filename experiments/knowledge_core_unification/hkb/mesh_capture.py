@@ -74,8 +74,17 @@ def capture(core, seed, torch, *, replication=REPLICATION, prompts=corpus, selec
 
     if select_cues is not None:
         # Keep the original initialization, including every encoding before the pin.
-        cues = select_cues(pin, cues, array)
-        restore()
+        original = {(part,topic,text,length):(vec.dtype,tuple(vec.shape)) for part,topic,text,length,vec in cues}
+        try:
+            cues = tuple(select_cues(pin, cues, array))
+            require(0 < len(cues) <= 128 and all(
+                type(row) in (tuple,list) and len(row)==5 and tuple(row[:-1]) in original
+                and type(row[-1]) is torch.Tensor and row[-1].device.type=="cpu"
+                and (row[-1].dtype,tuple(row[-1].shape))==original[tuple(row[:-1])]
+                and row[-1].numel()==64 and bool(torch.isfinite(row[-1]).all())
+                for row in cues), "invalid experimental cue selection")
+        finally:
+            restore()
 
     traces, witnesses = [], []
     began = perf_counter()

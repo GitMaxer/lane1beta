@@ -363,7 +363,26 @@ def _verdict(scores):
     }
 
 
-def evaluate(data, meta):
+def _alignment(frozen, proposed, target):
+    """Post-trial error decomposition. Never feed these terms into the reader."""
+    actual = _delta(target)
+    residual = actual - _delta(frozen)
+    step = _delta(proposed) - _delta(frozen)
+    dot = np.sum(residual * step, axis=(1, 2))
+    cost = np.sum(step * step, axis=(1, 2))
+    energy = float(np.sum(actual * actual))
+    return {
+        "count": len(cost),
+        "zero_step": int(np.count_nonzero(cost == 0)),
+        "nonpositive": int(np.count_nonzero((cost > 0) & (dot <= 0))),
+        "overshoot_or_tie": int(np.count_nonzero((dot > 0) & (2 * dot <= cost))),
+        "improved": int(np.count_nonzero(2 * dot > cost)),
+        "squared_cost": float(cost.sum() / energy) if energy > 1e-24 else None,
+        "twice_alignment": float(2 * dot.sum() / energy) if energy > 1e-24 else None,
+    }
+
+
+def _trial(data, meta):
     split, sources, groups = _panels(data, meta)
     owner = meta["owner"]
     base = MeshMemory(owner, 256, CUT, 5, rms=True)
@@ -417,7 +436,7 @@ def evaluate(data, meta):
         base.generation == gen and reader.current() and reader._evidence == frozen_pin,
         "changed reader",
     )
-    return {
+    report = {
         "seed": meta["seed"],
         "ticks": meta["ticks"],
         "mesh_sha": meta["mesh_sha"],
@@ -448,25 +467,50 @@ def evaluate(data, meta):
         "influence": influence,
         **verdict,
     }
+    diagnostics = {
+        "seed": meta["seed"],
+        "transfer": _alignment(inputs["transfer"][1], final, target),
+        "revisit": _alignment(
+            inputs["revisit"][1], forward[-1]["revisit"], split["revisit"][:, :, 2:]
+        ),
+    }
+    return report, diagnostics
+
+
+def evaluate(data, meta):
+    """Keep the original public report independent of post-trial analyses."""
+    return _trial(data, meta)[0]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--traces", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument(
+        "--alignment", type=Path, help="separate post-trial diagnostics"
+    )
     args = parser.parse_args()
-    reports, owners = [], set()
+    if args.alignment and args.alignment.resolve() == args.out.resolve():
+        parser.error("use separate report and alignment files")
+    reports, diagnostics, owners = [], [], set()
     for seed in SEEDS:
         data, meta = load(args.traces / f"mesh-{seed}.npz")
         require(meta["seed"] == seed and meta["owner"] not in owners, "owner mismatch")
         owners.add(meta["owner"])
-        reports.append(evaluate(data, meta))
+        report, diagnostic = _trial(data, meta)
+        reports.append(report)
+        diagnostics.append(diagnostic)
         print(seed, reports[-1]["gain"], reports[-1]["pass"], flush=True)
     result = {"records": reports, "pass": all(r["pass"] for r in reports)}
     args.out.write_text(
         json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
+    if args.alignment:
+        args.alignment.write_text(
+            json.dumps(diagnostics, indent=2, sort_keys=True, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
 
 
 if __name__ == "__main__":

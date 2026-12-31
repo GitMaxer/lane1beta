@@ -120,14 +120,26 @@ def _sample(prefix, route):
 
 def _pilot(reader, outputs):
     """Use only the first eight blocks for addressing, even on an extension."""
+    require(type(reader) is ErrorAttention and reader.current(), "current frozen reader")
     model = reader._model
     indices = list(model.routes[0])
     center = model.policy.center[indices]
     scale = np.maximum(model.policy.x[:, indices].std(0), 1e-6)
     keys, forecasts = [], []
     for out in outputs:
+        require(
+            type(out) is ErrorRead
+            and out.status == "evaluated"
+            and type(out.decision) is Decision
+            and out.decision.action in ACTIONS,
+            "incomplete pilot",
+        )
         idx, values = zip(*out.measured, strict=True)
-        require(list(idx[:8]) == indices, "pilot mismatch")
+        require(
+            list(idx[:8]) == indices
+            and idx == model.routes[ACTIONS.index(out.decision.action)],
+            "pilot mismatch",
+        )
         keys.append(((np.asarray(values[:8]) - center) / scale).ravel())
         forecasts.append(model.decode(_Sample(list(idx), values))[0])
     return _frozen(np.stack(keys)), _frozen(np.stack(forecasts))

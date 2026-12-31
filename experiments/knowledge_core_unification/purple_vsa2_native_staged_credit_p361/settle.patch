@@ -1,0 +1,45 @@
+--- a/ziwago/cortex/spiking_language.py
++++ b/ziwago/cortex/spiking_language.py
+@@ -53,9 +53,10 @@
+     predict: object
+     stamp: object
+     update: object = None
++    settle: object = None
+ 
+ 
+-def bind_experimental_local_readout(loop, predict, stamp, update=None):
++def bind_experimental_local_readout(loop, predict, stamp, update=None, settle=None):
+     """Research-only owner-local binding; no process-global score callback."""
+     require_quiescent_prediction_credit(loop, "binding local readout")
+     if loop in _LOCAL_READOUTS:
+@@ -64,7 +65,9 @@
+         raise TypeError("Local readout requires callable predictor and stamp")
+     if update is not None and not callable(update):
+         raise TypeError("Local readout update must be callable")
+-    binding = _LocalReadoutBinding(predict, stamp, update)
++    if settle is not None and (update is None or not callable(settle)):
++        raise TypeError("Local readout settlement requires callable update and settle")
++    binding = _LocalReadoutBinding(predict, stamp, update, settle)
+     _LOCAL_READOUTS[loop] = binding
+     return binding
+ 
+@@ -794,8 +797,17 @@
+                                          task_modulation, modulators, **kwargs)
+             local_token = _LOCAL_UPDATE_CREDIT.set((self, binding))
+             try:
+-                return self._learn_token(cortical_out, target_token, self.token_ids,
+-                                         task_modulation, modulators, **kwargs)
++                if binding.settle is None:
++                    return self._learn_token(cortical_out, target_token, self.token_ids,
++                                             task_modulation, modulators, **kwargs)
++                try:
++                    result = self._learn_token(cortical_out, target_token, self.token_ids,
++                                               task_modulation, modulators, **kwargs)
++                except BaseException:
++                    binding.settle(self, False)
++                    raise
++                binding.settle(self, bool(result.get("updated", False)))
++                return result
+             finally:
+                 _LOCAL_UPDATE_CREDIT.reset(local_token)
+         if self.requires_prediction_credit:

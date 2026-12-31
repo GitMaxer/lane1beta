@@ -12,8 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .contract import encode, require
-from .mesh_attention import _delta, _frozen, _pin
+from .contract import encode, require, name
+from .mesh_attention import _delta, _frozen, _pin, MetabolicState
 from .mesh_benchmark import _rows, _scores, _split
 from .mesh_capture import CUT, MODES, digest
 from .mesh_error import ErrorAttention, _pilot
@@ -26,34 +26,70 @@ CONTROLS = ("unchanged", "mean", "nearest")
 
 def _project(keys, query):
     """Least-squares projection onto a closed segment, including collapsed keys."""
+    require(type(keys) is np.ndarray and type(query) is np.ndarray
+            and keys.shape == (2,64) and query.ndim == 2 and query.shape[1] == 64
+            and 1 <= len(query) <= 128 and keys.dtype.kind in "fiu" and query.dtype.kind in "fiu"
+            and np.isfinite(keys).all() and np.isfinite(query).all(), "bounded finite projection")
+    keys, query = keys.astype(float,copy=False), query.astype(float,copy=False)
     direction = keys[1] - keys[0]
     energy = float(direction @ direction)
+    require(np.isfinite(energy), "finite segment energy")
     if energy <= 1e-12:
         return np.full(len(query), 0.5)
-    return np.clip((query - keys[0]) @ direction / energy, 0.0, 1.0)
+    t = (query - keys[0]) @ direction / energy
+    require(np.isfinite(t).all(), "finite segment position")
+    return np.clip(t, 0.0, 1.0)
 
 
 class _EffectMemory:
     """One bounded shadow update. No handles to test responses or reader weights."""
 
-    def __init__(self, owner, generation):
-        self._scope = owner, generation
+    def __init__(self, owner, generation, *, reader=None):
+        self._scope = name(owner), name(generation)
         self._epoch = 0
         self._entry = None
+        self._issued = None
+        # Arithmetic-only fixture mode keeps the original private benchmark
+        # helper available. Actual evaluate always binds the current reader.
+        require(reader is None or (type(reader) is ErrorAttention and reader.current()
+                and (reader._owner,reader._generation) == self._scope and reader._cut == CUT),
+                "exact current physical reader")
+        self._reader = reader
+        self._reader_pin = None if reader is None else reader._evidence
+
+    def _current(self):
+        r=self._reader
+        require(r is None or (r.current() and r._evidence == self._reader_pin
+                and (r._owner,r._generation)==self._scope), "stale frozen reader")
+
+    def _entry_pin(self,keys,errors,pins):
+        return _pin([self._scope,self._epoch,self._reader_pin,list(pins),
+                     keys.shape,keys.dtype.str,digest(keys),errors.shape,errors.dtype.str,digest(errors)])
+
+    def _checked_entry(self):
+        require(self._entry is not None, "revoked update")
+        receipt,keys,errors,pins=self._entry
+        require(receipt==self._issued==self._entry_pin(keys,errors,pins), "corrupt effect update")
+        return self._entry
 
     def acquire(self, scope, keys, baseline, observations):
-        require(scope == self._scope and self._entry is None, "scope or conflict")
+        self._current()
+        require(scope == self._scope and self._entry is None and self._issued is None, "scope or conflict")
         require(
-            keys.shape == (2, 64) and baseline.shape == (2, 2, 5, 256)
+            type(keys) is np.ndarray and type(baseline) is np.ndarray
+            and keys.shape == (2, 64) and baseline.shape == (2, 2, 5, 256)
+            and keys.dtype.kind in "fiu" and baseline.dtype == np.dtype("<f8")
             and len(observations) == 4 and np.isfinite(keys).all()
             and np.isfinite(baseline).all(),
             "two support pairs",
         )
         for j, w in enumerate(observations):
             require(
-                type(w) is Witness and w.owner == scope[0] and w.cut == CUT
+                type(w) is Witness and w.owner == scope[0] and type(w.cut) is int and w.cut == CUT
                 and w.context == MODES[j % 2] and w.partition == "support"
-                and w.shape == (7, 256) and np.isfinite(w.array()).all(),
+                and type(w.shape) is tuple and w.shape == (7, 256)
+                and type(w.values) is bytes and len(w.values)==7*256*8
+                and np.isfinite(w.array()).all() and np.max(np.abs(w.array()))<=1e6,
                 "external paired support",
             )
         a, b, c, d = observations
@@ -64,27 +100,54 @@ class _EffectMemory:
             and np.array_equal(c.array()[:2], d.array()[:2]),
             "unpaired support",
         )
+        for w in observations:
+            name(w.source);name(w.group)
+        if self._reader is not None:
+            r=self._reader
+            known=tuple(w for mode in MODES for w in r._memory.snapshot(r._owner,mode,r._cut,expected=r._generation))
+            known_sources={w.source for w in known};known_groups={w.group for w in known}
+            prior_prefixes={np.where(w.array()[:2]==0.,0.,w.array()[:2]).tobytes() for w in known}
+            support_prefixes={np.where(w.array()[:2]==0.,0.,w.array()[:2]).tobytes() for w in (a,c)}
+            require(not ({w.source for w in observations}&known_sources)
+                    and not ({w.group for w in observations}&known_groups)
+                    and len(support_prefixes)==2 and not support_prefixes.intersection(prior_prefixes),
+                    "support overlaps frozen fit/cal observations")
+            # Reconstruct the two support addresses and baseline predictions
+            # from their own observed prefixes using the frozen policy, not
+            # caller-selected residual keys or an artificial support target.
+            outputs=[]
+            for w in (a,c):
+                session=self._reader.capture(w.owner,w.cut,w.array()[:2],w.source,
+                                             expected=self._scope[1])
+                outputs.append(session.advance(MetabolicState(1.,0.),expected_pin=session.pin))
+            k,p=_pilot(self._reader,outputs)
+            require(np.array_equal(k,keys) and np.array_equal(p,baseline),"support key/baseline mismatch")
         measured = np.stack([w.array()[2:] for w in observations]).reshape(baseline.shape)
         errors = _frozen(_delta(measured) - _delta(baseline))
-        receipt = _pin([
-            scope, self._epoch, [w.receipt() for w in observations],
-            digest(keys), digest(errors),
-        ])
-        self._entry = receipt, _frozen(keys), errors
+        keys = _frozen(keys)
+        require(np.isfinite(errors).all(), "finite effect correction")
+        pins=tuple(w.receipt() for w in observations)
+        receipt=self._entry_pin(keys,errors,pins)
+        self._current()
+        self._entry = receipt, keys, errors, pins
+        self._issued = receipt
         return receipt
 
     def read(self, scope, query, baseline, *, expected, mode="segment"):
-        require(scope == self._scope, "foreign update")
+        self._current()
+        require(scope == self._scope and mode in ("segment","mean","nearest","swapped"), "foreign update or mode")
         require(
-            query.shape == (len(query), 64) and baseline.shape == (len(query), 2, 5, 256)
-            and np.isfinite(query).all() and np.isfinite(baseline).all(),
+            type(query) is np.ndarray and type(baseline) is np.ndarray
+            and query.ndim==2 and 1<=len(query)<=128 and query.shape == (len(query), 64)
+            and baseline.shape == (len(query), 2, 5, 256) and query.dtype.kind in "fiu"
+            and baseline.dtype == np.dtype("<f8") and np.isfinite(query).all() and np.isfinite(baseline).all(),
             "invalid paired query",
         )
         if self._entry is None:
-            require(expected is None, "revoked update")
+            require(expected is None and self._issued is None, "revoked update")
             return baseline.copy()
-        receipt, keys, errors = self._entry
-        require(receipt == expected, "stale update")
+        receipt, keys, errors, _ = self._checked_entry()
+        require(type(expected) is str and receipt == expected, "stale update")
         alpha = _project(keys, query)
         if mode == "mean":
             alpha.fill(0.5)
@@ -96,24 +159,32 @@ class _EffectMemory:
             require(mode == "segment", "unknown projection")
         pair = baseline.copy()
         pair[:, 0] += errors[0] + alpha[:, None, None] * (errors[1] - errors[0])
+        require(np.isfinite(pair).all(), "nonfinite effect result")
+        self._current()
         return pair
 
     def allocation(self):
         """Canonical state size, excluding the existing reader and object headers."""
         if self._entry is None:
             return 0, len(encode([self._scope, self._epoch, None]))
-        receipt, keys, errors = self._entry
-        return keys.nbytes + errors.nbytes, len(encode([self._scope, self._epoch, receipt]))
+        receipt, keys, errors, pins = self._checked_entry()
+        return keys.nbytes + errors.nbytes, len(encode([self._scope, self._epoch, receipt,self._reader_pin,pins,self._issued]))
 
     def revoke(self, receipt):
-        require(self._entry is not None and receipt == self._entry[0], "stale update")
+        self._current()
+        require(type(receipt) is str and receipt == self._checked_entry()[0], "stale update")
         self._entry = None
+        self._issued = None
         self._epoch += 1
 
 
-def _folds(scope, keys, forecasts, topics, observed):
+def _folds(scope, keys, forecasts, topics, observed, *, reader=None):
     """Form labels are available only to the privileged offline comparator."""
-    memory = _EffectMemory(*scope)
+    require(len(keys)==len(forecasts)==len(topics)==len(observed)
+            and 4<=len(keys)<=128 and len(keys)%2==0
+            and np.array_equal(topics[::2],topics[1::2])
+            and len(set(topics))==len(topics)//2,"complete topic pairs")
+    memory = _EffectMemory(*scope,reader=reader)
     results = {k: [] for k in (*CONTROLS, "segment", "swapped", "known_form")}
     targets, interior, restored = [], 0, 0
     sizes = []
@@ -209,7 +280,7 @@ def evaluate(data, meta):
         Witness.measured(owner, w["mode"], w["prompt_sha"], w["topic"], "support", CUT, v)
         for w, v in zip(held, panel.reshape(-1, 7, 256), strict=True)
     ], dtype=object).reshape(-1, 2)
-    result = _folds((owner, gen), keys, forecasts, topics, observations)
+    result = _folds((owner, gen), keys, forecasts, topics, observations,reader=reader)
     require(reader.current() and gen == base.generation, "frozen reader drift")
     return {"seed": meta["seed"], "mesh_sha": meta["mesh_sha"], **result}
 

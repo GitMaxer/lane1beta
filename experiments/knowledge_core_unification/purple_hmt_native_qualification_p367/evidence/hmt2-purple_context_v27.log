@@ -1,0 +1,111 @@
+test_actual_single_physical_tick_exact_stock (test_bound.Tests.test_actual_single_physical_tick_exact_stock) ... ERROR
+test_atomic_install_failure (test_bound.Tests.test_atomic_install_failure) ... FAIL
+test_direct_after_actual_encoder_receipt (test_bound.Tests.test_direct_after_actual_encoder_receipt) ... ERROR
+test_direct_and_foreign_thread (test_bound.Tests.test_direct_and_foreign_thread) ... ERROR
+test_foreign_task (test_bound.Tests.test_foreign_task) ... ERROR
+test_unsupported_optimizer (test_bound.Tests.test_unsupported_optimizer) ... ok
+
+======================================================================
+ERROR: test_actual_single_physical_tick_exact_stock (test_bound.Tests.test_actual_single_physical_tick_exact_stock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/test_bound.py", line 32, in test_actual_single_physical_tick_exact_stock
+    with BoundScope(l,c)as s:
+         ^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/bound.py", line 33, in __enter__
+    super().__enter__()
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 90, in __enter__
+    f,self.patched_sha=compile_writer(self)
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 43, in compile_writer
+    require(runtime_source_sha256()==RUNTIME,"exact current runtime")
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 11, in require
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: exact current runtime
+
+======================================================================
+ERROR: test_direct_after_actual_encoder_receipt (test_bound.Tests.test_direct_after_actual_encoder_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/test_bound.py", line 66, in test_direct_after_actual_encoder_receipt
+    with Probe(l,c)as s:
+         ^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/bound.py", line 33, in __enter__
+    super().__enter__()
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 90, in __enter__
+    f,self.patched_sha=compile_writer(self)
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 43, in compile_writer
+    require(runtime_source_sha256()==RUNTIME,"exact current runtime")
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 11, in require
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: exact current runtime
+
+======================================================================
+ERROR: test_direct_and_foreign_thread (test_bound.Tests.test_direct_and_foreign_thread)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/test_bound.py", line 42, in test_direct_and_foreign_thread
+    with s:
+         ^
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/bound.py", line 33, in __enter__
+    super().__enter__()
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 90, in __enter__
+    f,self.patched_sha=compile_writer(self)
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 43, in compile_writer
+    require(runtime_source_sha256()==RUNTIME,"exact current runtime")
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 11, in require
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: exact current runtime
+
+======================================================================
+ERROR: test_foreign_task (test_bound.Tests.test_foreign_task)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/test_bound.py", line 80, in test_foreign_task
+    asyncio.run(work())
+  File "<python>/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "<python>/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/test_bound.py", line 73, in work
+    with BoundScope(l,c)as s:
+         ^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/bound.py", line 33, in __enter__
+    super().__enter__()
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 90, in __enter__
+    f,self.patched_sha=compile_writer(self)
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 43, in compile_writer
+    require(runtime_source_sha256()==RUNTIME,"exact current runtime")
+  File "<checkout>/experiments/knowledge_core_unification/next_native/position_writer_guard.py", line 11, in require
+    if not v:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: exact current runtime
+
+======================================================================
+FAIL: test_atomic_install_failure (test_bound.Tests.test_atomic_install_failure)
+----------------------------------------------------------------------
+RuntimeError: exact current runtime
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<checkout>/experiments/knowledge_core_unification/purple_context_v27/test_bound.py", line 85, in test_atomic_install_failure
+    with self.assertRaisesRegex(RuntimeError,"injected"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "injected" does not match "exact current runtime"
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.089s
+
+FAILED (failures=1, errors=4)

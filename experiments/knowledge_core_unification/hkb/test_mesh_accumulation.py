@@ -73,6 +73,22 @@ class Geometry(unittest.TestCase):
             cap = np.linalg.norm(errors, axis=1).max()
             self.assertLessEqual(np.linalg.norm(w @ errors, axis=1).max(), cap + 1e-12)
 
+    def test_alignment_separates_direction_from_gain(self):
+        base = np.zeros((5, 2, 1, 1))
+        actual, proposed = base.copy(), base.copy()
+        actual[:, 0, 0, 0] = 1.0
+        proposed[:, 0, 0, 0] = [1.0, 3.0, -0.5, 0.0, 2.0]
+        audit = b._alignment(base, proposed, actual)
+        self.assertEqual(audit["improved"], 1)
+        self.assertEqual(audit["overshoot_or_tie"], 2)
+        self.assertEqual(audit["nonpositive"], 1)
+        self.assertEqual(audit["zero_step"], 1)
+        self.assertAlmostEqual(
+            1 + audit["squared_cost"] - audit["twice_alignment"],
+            np.linalg.norm(actual - proposed) ** 2 / np.linalg.norm(actual) ** 2,
+        )
+        self.assertIsNone(b._alignment(base, proposed, base)["squared_cost"])
+
     def test_simplex_projection(self):
         projected = m._simplex(np.array([[0.7, 0.5, -0.2], [4.1, -2.0, -1.1]]))
         np.testing.assert_allclose(projected, [[0.6, 0.4, 0.0], [1.0, 0.0, 0.0]])
@@ -122,6 +138,25 @@ class Accumulation(unittest.TestCase):
         self.assertEqual(self.m.allocation()["effects"], 4 * 5 * 256 * 8)
         with self.assertRaises(ValueError):
             self.m._state.keys[0, 0] = 123
+
+    def test_shared_pilot_requires_complete_frozen_route(self):
+        session = self.capture()
+        base = session.advance(HIGH, expected_pin=session.pin).base
+        self.assertEqual(base.status, "evaluated")
+        for changed in (
+            replace(base, status="pending"),
+            replace(base, decision=None),
+            replace(base, decision=replace(base.decision, action="unknown")),
+            replace(base, measured=base.measured[:-1]),
+            replace(base, measured=base.measured + base.measured[-1:]),
+        ):
+            with self.assertRaisesRegex(ValueError, "pilot"):
+                m._pilot(self.reader, [changed])
+        with (
+            patch.object(self.reader, "current", return_value=False),
+            self.assertRaisesRegex(ValueError, "current frozen reader"),
+        ):
+            m._pilot(self.reader, [base])
 
     def test_atomic_conflict_and_reversible_correction(self):
         start = self.add(self.rows)
@@ -416,9 +451,15 @@ class Trial(unittest.TestCase):
         root = Path(os.environ["HKB_ACCUMULATION_TRACES"])
         report = Path(__file__).with_name("mesh_evidence") / "accumulation.json"
         records = json.loads(report.read_text(encoding="utf-8"))["records"]
-        for seed, ref in zip(c.SEEDS, records, strict=True):
+        alignment = report.with_name("accumulation_alignment.json")
+        diagnostics = json.loads(alignment.read_text(encoding="utf-8"))
+        for seed, ref, expected in zip(c.SEEDS, records, diagnostics, strict=True):
             data, meta = c.load(root / f"mesh-{seed}.npz")
-            result = b.evaluate(data, meta)
+            result, audit = b._trial(data, meta)
+            self.assertEqual(audit["seed"], seed)
+            for part in ("transfer", "revisit"):
+                for key, value in expected[part].items():
+                    self.assertAlmostEqual(audit[part][key], value)
             self.assertEqual(result["seed"], seed)
             self.assertEqual(result["mesh_sha"], ref["mesh_sha"])
             self.assertEqual(result["pass"], ref["pass"])

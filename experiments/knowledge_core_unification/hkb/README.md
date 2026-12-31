@@ -8,7 +8,7 @@
 На перефразировках старых тем ошибка выросла на обоих. Базовый читатель
 допустил обе ветви в 0/16 случаев. Обратная связь с Flat выключена.
 [Код](mesh_accumulation.py) · [Измерения](mesh_evidence/accumulation.json) ·
-[Сравнение](mesh_accumulation_benchmark.py) · [Проверки](test_mesh_accumulation.py)
+[Разбор ошибок](mesh_evidence/accumulation_alignment.json) · [Проверки](test_mesh_accumulation.py)
 
 **[HKB-09 · Выбор глубины чтения и обновление памяти Mesh](MESH_ERROR.md)**
 
@@ -17,7 +17,7 @@
 эффекта на всех трёх. На последнем экземпляре выигрыш против ближайшего
 ключа составил 4,04% при пороге 5%. Автоматическая запись прогнозов отключена.
 [Код](mesh_error.py) · [Результаты](mesh_evidence/error.json) ·
-[Перенос](mesh_evidence/transfer.json) · [Аудит Wave19](WAVE19_HKB09_AUDIT.md)
+[Перенос](mesh_evidence/transfer.json) · [Аудит Wave19](WAVE19_HKB09_AUDIT.md) · [Проверка итогового пакета Wave20](WAVE20_HKB09_CLOSEOUT.md)
 
 **[HKB-08 · Обучаемое внимание и прогноз разности ветвей Mesh](MESH_ATTENTION.md)**
 
