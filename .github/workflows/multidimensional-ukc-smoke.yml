@@ -92,6 +92,26 @@ jobs:
         run: python -m pip install scikit-learn==1.8.0
       - name: Wave18 detached Colors qualification
         run: python experiments/knowledge_core_unification/global_merge/wave18_smoke.py --group ${{ matrix.group }}
+  research-wave19:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [blue, orange, purple, yellow, hmce, hkb]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e '.[dev]'
+      - if: matrix.group == 'orange'
+        run: python -m pip install scikit-learn==1.8.0
+      - name: Wave19 detached research qualification
+        run: python experiments/knowledge_core_unification/global_merge/wave19_smoke.py --group ${{ matrix.group }}
   native-components-cpu:
     runs-on: ubuntu-latest
     timeout-minutes: 15
