@@ -10,6 +10,7 @@ from hashlib import sha256
 from threading import RLock
 from .typed_semantic_microzone import RelationSource,RelationAtlas,RelationMicrozone
 from .prepared_relation_prefix import admit_prefix
+from .sharded_relation_role import ShardedRelationRole,as_path_witness
 
 @dataclass(frozen=True)
 class PathResult:
@@ -24,14 +25,15 @@ class PathResult:
     execution_permitted:bool=False
 
 class TypedRelationComposition:
-    def __init__(self,atlas,sources,*,widths=(256,512,1024),split_fallback=False,prepared_prefix=False):
-        if type(atlas)is not RelationAtlas or type(widths)is not tuple or tuple(sorted(set(widths)))!=widths or not widths or any(type(w)is not int or not 1<=w<=atlas.width for w in widths) or type(split_fallback)is not bool or type(prepared_prefix)is not bool:raise ValueError('bounded atlas config')
-        self.atlas=atlas;self.widths=widths;self.split_fallback=split_fallback;self.prepared_prefix=prepared_prefix;self._sources={};self._retired={};self._zones={};self._cache={};self._lock=RLock()
+    def __init__(self,atlas,sources,*,widths=(256,512,1024),split_fallback=False,prepared_prefix=False,shard_fallback=False):
+        if type(atlas)is not RelationAtlas or type(widths)is not tuple or tuple(sorted(set(widths)))!=widths or not widths or any(type(w)is not int or not 1<=w<=atlas.width for w in widths) or type(split_fallback)is not bool or type(prepared_prefix)is not bool or type(shard_fallback)is not bool:raise ValueError('bounded atlas config')
+        self.atlas=atlas;self.widths=widths;self.split_fallback=split_fallback;self.prepared_prefix=prepared_prefix;self.shard_fallback=shard_fallback;self._shards={};self._sources={};self._retired={};self._zones={};self._cache={};self._lock=RLock()
         for s in sources:
             if type(s)is not RelationSource or s!=RelationSource.observe(s.subject,s.raw_pin,s.edges) or s.subject in self._sources or s.subject not in atlas.index or any(r not in atlas._roles or t not in atlas.index for r,t in s.edges):raise ValueError('source inventory')
             self._sources[s.subject]=s
         self._pin=sha256(repr((atlas.pin,widths,split_fallback,tuple(sorted((k,s.digest()) for k,s in self._sources.items())))).encode()).hexdigest()
         if prepared_prefix:self._pin=sha256((self._pin+":prepared-prefix-v1").encode()).hexdigest()
+        if shard_fallback:self._pin=sha256((self._pin+":role-shard-fallback-v1").encode()).hexdigest()
     def pin(self):return self._pin
     def _zone(self,subject,layout):
         key=(subject,layout)
@@ -57,11 +59,22 @@ class TypedRelationComposition:
                 q=z.hypotheses(role,width,expected_pin=z.pin());r=z.qualify(q,expected_pin=z.pin()) if q is not None else None
                 if r is not None:
                     result=(r,'qualified');self._cache[key]=result;return result
+        if self.shard_fallback:
+            for buckets in (2,4,8):
+                sk=(subject,role,buckets)
+                if sk not in self._shards:
+                    src=self._sources[subject];sh=ShardedRelationRole(self.atlas,src,role,buckets=buckets)
+                    for rr,t in sorted(self._retired.get(subject,set())):
+                        if rr==role:sh.revoke(t,expected_pin=sh.pin(),expected_source=src.digest())
+                    self._shards[sk]=sh
+                sh=self._shards[sk];x=sh.read(self.widths,expected_pin=sh.pin())
+                if x is not None and x.targets:
+                    result=(as_path_witness(x,role),'qualified');self._cache[key]=result;return result
         result=(None,'uncertain');self._cache[key]=result;return result
     def query(self,subject,roles,*,expected_pin,frontier_limit=64):
         with self._lock:
             if expected_pin!=self._pin:return None
-            if subject not in self.atlas.index or type(roles)is not tuple or not 1<=len(roles)<=3 or any(r not in self.atlas._roles for r in roles) or type(frontier_limit)is not int or not 1<=frontier_limit<=64:raise ValueError('bounded typed path query')
+            if subject not in self.atlas.index or type(roles)is not tuple or not 1<=len(roles)<=3 or any(r not in self.atlas._roles for r in roles) or type(frontier_limit)is not int or not 1<=frontier_limit<=(256 if len(roles)==1 else 64):raise ValueError('bounded typed path query')
             front=[(subject,)];witness={};unresolved=[]
             for depth,role in enumerate(roles):
                 nxt=[]
@@ -82,6 +95,8 @@ class TypedRelationComposition:
             if expected_pin!=self._pin or s is None or s.digest()!=expected_source or edge not in s.edges or edge in self._retired.get(subject,set()):raise ValueError('current observed edge required')
             for (p,l),z in self._zones.items():
                 if p==subject:z.revoke(role,target,expected_pin=z.pin(),expected_source=s.digest())
+            for (p,r,b),sh in self._shards.items():
+                if p==subject and r==role:sh.revoke(target,expected_pin=sh.pin(),expected_source=s.digest())
             self._retired.setdefault(subject,set()).add(edge)
             # Joint superposition means all roles of subject change. Remove
             # all subject cache entries, leave unrelated local receipts exact.

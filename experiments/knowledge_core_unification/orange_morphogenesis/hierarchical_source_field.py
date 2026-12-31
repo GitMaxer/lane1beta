@@ -19,6 +19,7 @@ class HierarchyReceipt:
     root:str
     width:int
     mode:str
+    one_hop_limit:int
     evidence:tuple
     unresolved:tuple
     field:np.ndarray
@@ -27,9 +28,9 @@ class HierarchyReceipt:
     execution_permitted:bool=False
 
 class HierarchicalSourceField:
-    def __init__(self,owner):
-        if type(owner)is not TypedRelationComposition or any(k not in owner.atlas._roles for k in RELW):raise ValueError('typed current graph required')
-        self.owner=owner;self._degree_pin=None;self._degree=None
+    def __init__(self,owner,*,one_hop_limit=64):
+        if type(owner)is not TypedRelationComposition or any(k not in owner.atlas._roles for k in RELW) or type(one_hop_limit)is not int or not 1<=one_hop_limit<=256:raise ValueError('typed current graph required')
+        self.owner=owner;self.one_hop_limit=one_hop_limit;self._degree_pin=None;self._degree=None
     def _degrees(self,g):
         if self._degree_pin!=g:
             # Authoritative current source inventory provides only degrees.
@@ -44,7 +45,7 @@ class HierarchicalSourceField:
             if expected_pin!=o.pin() or sid not in o._sources:return None
             degree=self._degrees(expected_pin) if mode=='specific' else {};v={sid:1.};e=[];un=[];levels=[];seen={sid}
             for role,w in RELW.items():
-                x=o.query(sid,(role,),expected_pin=expected_pin);assert x is not None;e.append(x);un.extend(x.unresolved);ts={p[-1] for p in x.paths}
+                x=o.query(sid,(role,),expected_pin=expected_pin,frontier_limit=self.one_hop_limit);assert x is not None;e.append(x);un.extend(x.unresolved);ts={p[-1] for p in x.paths}
                 for t in ts:v[t]=v.get(t,0.)+w/math.sqrt(len(ts))
                 if role=='hypernym':levels.append(ts-{sid});seen|=ts
             for depth in (2,3):
@@ -56,7 +57,7 @@ class HierarchicalSourceField:
             # Keep deterministic ordering independent of hash seed.
             ts=sorted(v);h=np.asarray([v[t] for t in ts],dtype=np.float64)@o.atlas._keys[[o.atlas.index[t] for t in ts],:width].astype(np.float64);n=float(np.linalg.norm(h));h=frozen(h/n if n>0 else h);fp=sha256(np.asarray(h,dtype='<f8').tobytes()).hexdigest()
             if expected_pin!=o.pin():return None
-            return HierarchyReceipt(expected_pin,sid,width,mode,tuple(e),tuple(un),h,fp)
+            return HierarchyReceipt(expected_pin,sid,width,mode,self.one_hop_limit,tuple(e),tuple(un),h,fp)
     def verify(self,receipt,*,expected_pin):
-        if type(receipt)is not HierarchyReceipt or receipt.owner_pin!=expected_pin or not receipt.inferred or receipt.execution_permitted:return False
+        if type(receipt)is not HierarchyReceipt or receipt.owner_pin!=expected_pin or receipt.one_hop_limit!=self.one_hop_limit or not receipt.inferred or receipt.execution_permitted:return False
         x=self.read(receipt.root,expected_pin=expected_pin,width=receipt.width,mode=receipt.mode);return x is not None and x.evidence==receipt.evidence and x.unresolved==receipt.unresolved and x.field_pin==receipt.field_pin and np.array_equal(x.field,receipt.field)
