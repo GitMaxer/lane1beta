@@ -69,7 +69,7 @@ def run():
                             d=choose_balanced(m,'ctx',cand,q,prot) if mode=='balanced' else choose(m,'ctx',cand,q,16,mode,seed=seed+stage)
                         except ValueError:
                             # If a design trajectory itself is unqualified, no directed learning claim.
-                            fallback=True;d=choose(m,'ctx',cand,tuple((x,('A',)) for x in held[:0]+[z[0] for z in q]),16,'D_equal',seed=seed+stage)
+                            fallback=True;d=choose(m,'ctx',cand,tuple((z[0],('A',)) for z in q),16,'D_equal',seed=seed+stage)
                         for k,i in d.selected:assert m.acquire(pp[k][i])
                         for k,n in d.allocation:
                             if n:m.certify('ctx',k,vv[k])
