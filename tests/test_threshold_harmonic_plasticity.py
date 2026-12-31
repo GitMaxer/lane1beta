@@ -294,11 +294,19 @@ class NativeHMT4Tests(unittest.TestCase):
             r=n.capture_receiver(core,a.HarmonicGeometry.fixed(),owner_id="small-flat",
                                  module_to_zone=(0,1)*4)
             cue=core.vsa_encoder.project_token_to_cortex(1).float()
-            pair=np.array([.02,-.04])
+            # A representable physical probe, not the previously too-small
+            # FP32 increment. Below we independently require rejection of
+            # deliberately sub-resolution increments before physical work.
+            pair=np.array([.2,-.4])
             q=h.PlaneAction(r.identity,r.owner,"fixture-hmt4",core.chemistry.tick,0,0,0,
                              pair,r.maps[0,0]@pair,1.)
             policy=t.ThresholdPolicy(levels=(1/32,1/16,1/8))
             anchor=capture_native_checkpoint(core)
+            tiny=replace(q,harmonic_delta=q.harmonic_delta*1e-5,
+                         native_delta=q.native_delta*1e-5)
+            with self.assertRaisesRegex(ValueError,"device precision"):
+                nt.collect_sweep(core,r,tiny,cue,disposable=True,policy=policy,max_work_ticks=12)
+            self.assertEqual(anchor,capture_native_checkpoint(core))
             with self.assertRaises(ValueError):
                 nt.collect_sweep(core,r,q,cue,disposable=True,policy=policy,max_work_ticks=11)
             sweep=nt.collect_sweep(core,r,q,cue,disposable=True,policy=policy,

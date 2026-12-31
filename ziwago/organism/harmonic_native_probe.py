@@ -67,6 +67,47 @@ def _rollback_anchor(core):
     return c.tick,c.state["runtime_sha256"]
 
 
+def realize_inputs(cue,action,relative):
+    """Own and preflight all four actual FP32 cue arms; no organism writes."""
+    base=cue.detach().clone()
+    base_array=_numpy(base)
+    if np.linalg.norm(action.native_delta)>relative*np.linalg.norm(base_array.astype(np.float64)):
+        raise ValueError("intervention exceeds relative cue norm budget")
+    delta=torch.from_numpy(action.native_delta.copy()).to(base)
+    inputs=(base,base.clone(),base+delta,base-delta)
+    # Reject erased/nonrepresentable perturbations before entering the core.
+    tolerance=max(h.EPS,1e-4*float(np.linalg.norm(action.native_delta)))
+    for i,sign in ((2,1.),(3,-1.)):
+        if np.linalg.norm(_numpy(inputs[i]).astype(np.float64)-base_array
+                          -sign*action.native_delta)>tolerance:
+            raise ValueError("device precision cannot realize the proposed intervention")
+    return inputs
+
+
+def physical_decision(core,loop,life,sent,vocab,tick,duration,language_onset):
+    """One real fixed-dwell no-credit decision from the current owner boundary."""
+    def cortical_step(x):
+        # Full configured window, no target/dwell signal, no retries,
+        # no route override or first-event early exit.
+        out=life.present(core,x,plastic_override=False,
+            hippocampal_learning_override=False,dwell_refractory_continuation=False,
+            capture_refractory_dwell=False,stop_on_zonal_event=False,
+            token_event_at_start=True)
+        if getattr(loop,"requires_language_onset",False):
+            out.language_onset=language_onset
+        return out
+    with without_prediction_credit(loop):
+        scores,out=loop.step(sent.clone(),vocab,learn=False,cortical_step=cortical_step)
+    if (core.chemistry.tick!=tick+duration or tuple(loop.token_ids)!=vocab
+            or len(out.zone_event_frames)!=duration):
+        raise RuntimeError("native horizon/vocabulary diverged")
+    frames=tuple(capture_frame(f) for f in out.zone_event_frames)
+    if tuple(f.tick for f in frames)!=tuple(range(tick+1,tick+duration+1)):
+        raise RuntimeError("native physical receipts are not consecutive")
+    score_array=_numpy(scores)
+    return score_array,frames
+
+
 def run_probe(core, receiver, action, cue, *, disposable=False,
               max_ticks=16, max_relative_norm=.1, language_onset=False):
     """Four actual fixed-duration native decisions from an exact state anchor.
@@ -107,18 +148,7 @@ def run_probe(core, receiver, action, cue, *, disposable=False,
             or cue.dtype!=torch.float32 or tuple(cue.shape)!=(h.DIM,)
             or cue.device!=core.moe_cortex.w_router.device):
         raise ValueError("expected actual float32 native 64D input on cortex device")
-    base=cue.detach().clone()
-    base_array=_numpy(base)
-    if np.linalg.norm(action.native_delta)>relative*np.linalg.norm(base_array.astype(np.float64)):
-        raise ValueError("intervention exceeds relative cue norm budget")
-    delta=torch.from_numpy(action.native_delta.copy()).to(base)
-    inputs=(base,base.clone(),base+delta,base-delta)
-    # Reject erased/nonrepresentable perturbations before entering the core.
-    tolerance=max(h.EPS,1e-4*float(np.linalg.norm(action.native_delta)))
-    for i,sign in ((2,1.),(3,-1.)):
-        if np.linalg.norm(_numpy(inputs[i]).astype(np.float64)-base_array
-                          -sign*action.native_delta)>tolerance:
-            raise ValueError("device precision cannot realize the proposed intervention")
+    inputs=realize_inputs(cue,action,relative)
     tick,anchor=_rollback_anchor(core)
     if tick!=action.source_tick:
         raise ValueError("action must belong to current physical boundary")
@@ -130,25 +160,7 @@ def run_probe(core, receiver, action, cue, *, disposable=False,
             # The public handoff adapter forbids evaluation depth. Use its
             # canonical digest primitive only inside our exclusive transaction.
             start,_,_=_runtime_digests(core)
-            def cortical_step(x):
-                # Full configured window, no target/dwell signal, no retries,
-                # no route override or first-event early exit.
-                out=life.present(core,x,plastic_override=False,
-                    hippocampal_learning_override=False,dwell_refractory_continuation=False,
-                    capture_refractory_dwell=False,stop_on_zonal_event=False,
-                    token_event_at_start=True)
-                if getattr(loop,"requires_language_onset",False):
-                    out.language_onset=language_onset
-                return out
-            with without_prediction_credit(loop):
-                scores,out=loop.step(sent.clone(),vocab,learn=False,cortical_step=cortical_step)
-            if (core.chemistry.tick!=tick+duration or tuple(loop.token_ids)!=vocab
-                    or len(out.zone_event_frames)!=duration):
-                raise RuntimeError("native horizon/vocabulary diverged")
-            frames=tuple(capture_frame(f) for f in out.zone_event_frames)
-            if tuple(f.tick for f in frames)!=tuple(range(tick+1,tick+duration+1)):
-                raise RuntimeError("native physical receipts are not consecutive")
-            score_array=_numpy(scores)
+            score_array,frames=physical_decision(core,loop,life,sent,vocab,tick,duration,language_onset)
             end,_,_=_runtime_digests(core)
         # Reacquire references after rollback. Never assume stale tensor owners.
         restored_tick,restored=_rollback_anchor(core)

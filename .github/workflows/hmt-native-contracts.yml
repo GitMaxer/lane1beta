@@ -7,11 +7,13 @@ on:
       - 'ziwago/core/adaptive_harmonic_morphogenesis.py'
       - 'ziwago/core/native_causal_resonance.py'
       - 'ziwago/core/threshold_harmonic_plasticity.py'
+      - 'ziwago/core/contextual_harmonic_atlas.py'
       - 'ziwago/organism/harmonic_*probe.py'
       - 'tests/test_harmonic_microzones.py'
       - 'tests/test_adaptive_harmonic_morphogenesis.py'
       - 'tests/test_native_causal_resonance.py'
       - 'tests/test_threshold_harmonic_plasticity.py'
+      - 'tests/test_contextual_harmonic_atlas.py'
       - 'experiments/multidimensional_knowledge/hmt*/**'
       - '.github/workflows/hmt-native-contracts.yml'
   workflow_dispatch:
@@ -38,7 +40,7 @@ jobs:
           python -c "import torch; print(torch.__version__)"
       - name: Execute harmonic contracts including actual small native Flat
         run: |
-          python -m pytest -q -rs tests/test_harmonic_microzones.py tests/test_adaptive_harmonic_morphogenesis.py tests/test_native_causal_resonance.py tests/test_threshold_harmonic_plasticity.py
+          python -m pytest -q -rs tests/test_harmonic_microzones.py tests/test_adaptive_harmonic_morphogenesis.py tests/test_native_causal_resonance.py tests/test_threshold_harmonic_plasticity.py tests/test_contextual_harmonic_atlas.py
       - name: Recompute synthetic audit (separate from native)
         run: |
           python experiments/multidimensional_knowledge/hmt4_threshold_plasticity/audit.py > hmt4-synthetic-receipt.json
@@ -47,4 +49,14 @@ jobs:
         with:
           name: hmt4-synthetic-receipt
           path: hmt4-synthetic-receipt.json
+          if-no-files-found: error
+
+      - name: Recompute contextual atlas synthetic audit
+        run: |
+          python experiments/multidimensional_knowledge/hmt5_contextual_atlas/audit.py > hmt5-synthetic-receipt.json
+          cat hmt5-synthetic-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt5-synthetic-receipt
+          path: hmt5-synthetic-receipt.json
           if-no-files-found: error

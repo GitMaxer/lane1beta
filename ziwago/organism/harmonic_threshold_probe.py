@@ -74,6 +74,10 @@ def collect_sweep(core,receiver,action,cue,*,disposable=False,
     plan=t.plan_amplitudes(receiver,action,chemistry,cue_norm=norm,policy=policy)
     _work_budget(core,len(plan.levels),max_ticks_per_arm=max_ticks_per_arm,
                  max_work_ticks=max_work_ticks)
+    # All admitted amplitudes must be realizable on the actual device before
+    # the first physical arm; never return a partially executed ladder.
+    for level in plan.levels:
+        native.realize_inputs(cue,t.scaled_action(receiver,action,level),policy.max_relative_norm)
     samples=[]
     for level in plan.levels:
         _check_anchor(core,receiver,chemistry,anchor)
