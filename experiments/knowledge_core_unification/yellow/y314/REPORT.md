@@ -1,0 +1,16 @@
+# Y314 — target-free disjoint anchor drift correction (first owner)
+
+Native primary Y295 owner22101, exact archived trajectory, no new physical ticks. Fit a single translation from four opposite-group sources at training template0. Evaluate two paraphrases of four entirely disjoint sources. No fact values or decoder fitted coefficients in the transform. Both aligned and shuffled learning, and no-write, have nearly identical outcome.
+
+| No-write phase B | old held | new held |
+|---|---:|---:|
+| Uncorrected geometric drift energy | 50.66924 | 50.67008 |
+| Residual geometric drift energy | .0710308 | .0710238 |
+| Fraction removed | 99.8598% | 99.8598% |
+| Natural factual MSE | .755419 | 1.075305 |
+| Disjoint anchor factual MSE | .147870 | .169636 |
+| Initial factual MSE | .165009 | .152257 |
+| Reverse translation MSE | 2.542390 | 3.160271 |
+| Stale phase-A correction MSE | .142908 | .175979 |
+
+Physical common drift dominates this owner's feature shift. Target-free anchor subtraction recovers most output stability without resetting physical time, but the new group's error remains above initial +.01: strict gate fails in all three actual arms. Stale correction is somewhat better for old yet worse for new: cannot select by held scores. The result is a detached transformation of physically observed rows, **not** a native runtime mechanism, source recall, learning, or proof of generalized nuisance invariance. Need the two fixed independent owners and a prospective physical protocol before any live hook. [Full receipt](seed22101.json), [fixed protocol](PROTOCOL.md).
