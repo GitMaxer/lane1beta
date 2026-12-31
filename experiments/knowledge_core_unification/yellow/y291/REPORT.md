@@ -1,0 +1,14 @@
+# Y291 — HKB source-qualified dual-lane historical read
+
+Connect the dual-lane exact Y290 archive to live HKB witness lifecycle without turning raw recurrent activity into a new factual event. Each source revision requires a current intact HKB generation, exact factual/recovered field and witness proof, matching native owner/encoder/source pins and an externally audited physical receipt pin. The archive commits complete source revisions atomically, issues generation/epoch/root-bound read plans, and groups multi-tick reads by trajectory, decompressing each only once per batch. Old plans fail after a source generation change. No raw or gated read grants new factual authority; the historical read has explicit zonal observation, recurrent-only or raw-silence kind. Both returned arrays are independent read-only copies. Scope is a detached, single-writer local component; the external capture pin is not a digital signature, and source revocation is not secure erasure of already returned bytes.
+
+Actual audit: independently recreate the three Y272 HKB owners, check exact 256/512D source generation and witness pins, admit 35 sources per owner (one deliberately untracked for the unrelated-revision control), **105 sources, 450 actual recorded trajectories, 3,600 previous native ticks**. No new ticks or native learning.
+
+- Initial qualified reads: 1,382,400 exact FP32 raw+gated coordinates, including 1,800 recurrent-only observations. None grants new facts.
+- Unrelated witness withdrawal leaves all 105 sources, archive roots and 1,382,400 coordinates unchanged; previous generation plans nevertheless refuse.
+- Actual independent witness removal from one admitted source per owner withdraws exactly these three sources, preserves all 102 others and 1,327,104 coordinates.
+- Same-value/new-witness-revision for another admitted source per owner invalidates the corresponding historical receipts, even though semantic values remain; preserves remaining 99 sources and 1,271,808 exact coordinates, including 1,656 recurrent-only frames.
+- All 24 stale-plan, removed-read or stale-admission attempts refuse. Source signatures localize 148 factual rechecks across nine refreshes vs 312 full active-source checks (three same owner worlds). Signature reuse may be conservative when shared pages change.
+- Two unit tests cover mixed observation kinds, no factual authority, copied/forged plan denial, bad tick and duplicate revision atomic failure, stale revision refusal and new externally qualified synthetic revision.
+
+This is a pathway to keeping recurrence available to an independently qualified dynamic inference lane while preserving native HKB factual authority. No automatic live read/write installed, and no new predictive efficacy asserted. [Implementation](qualified_archive.py) · [Measured audit](results.json).
