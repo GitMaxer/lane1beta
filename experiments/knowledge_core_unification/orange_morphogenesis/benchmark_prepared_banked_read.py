@@ -18,7 +18,7 @@ from .benchmark_bpe_geometry_acquisition import feature
 from .local_dendritic_intervention import unit
 
 
-def run(seed,width,count,kind,n):
+def run(seed,width,count,kind,n,compact_mode=False):
     rng=np.random.default_rng(seed+width+count);basis=np.linalg.qr(rng.normal(size=(width,6)))[0].T;basis[3]=.97*basis[0]+np.sqrt(1-.97**2)*basis[3];counter=0
     def generate(d,key=None):
         nonlocal counter
@@ -61,7 +61,16 @@ def run(seed,width,count,kind,n):
     rev=owner.revoke(revoke_group,expected_digest=op);stale=p.read_many(queries,expected_owner=rev.digest(),expected_cue=sp,expected_plan=pp);assert all(x.status=='foreign_generation' for x in stale)
     refreshed=stack.refresh(owner,rev,expected_old=op,expected_new=rev.digest(),expected_digest=sp);rp=prepare(rev,refreshed,expected_owner=rev.digest(),expected_cue=refreshed.digest());subset=queries[:12];assert rp.read_many(subset,expected_owner=rev.digest(),expected_cue=refreshed.digest(),expected_plan=rp.digest())==tuple(refreshed.read(rev,q,expected_owner=rev.digest(),expected_digest=refreshed.digest()) for q in subset)
     med=statistics.median(times);payload=len(json.dumps([p.banks,p.vetoes,p.atoms,p.aliases],separators=(',',':'),allow_nan=False).encode());assert n.initial==n.pins()
-    return dict(seed=seed,width=width,count=count,kind=kind,banks=len(stack.banks),aliases=len(owner.active_aliases()),queries=len(queries),exact=len(queries)*5,admitted=sum(x.vector is not None for x in reference),direct_s=direct,compile_s=compile_time,batch_median_s=med,speedup=direct/med,including_compile_speedup=direct/(compile_time+med),snapshot_json_bytes=payload,stale_refused=len(stale),refreshed_exact=len(subset),vetoes=len(stack.vetoes))
+    result=dict(seed=seed,width=width,count=count,kind=kind,banks=len(stack.banks),aliases=len(owner.active_aliases()),queries=len(queries),exact=len(queries)*5,admitted=sum(x.vector is not None for x in reference),direct_s=direct,compile_s=compile_time,batch_median_s=med,speedup=direct/med,including_compile_speedup=direct/(compile_time+med),snapshot_json_bytes=payload,stale_refused=len(stale),refreshed_exact=len(subset),vetoes=len(stack.vetoes))
+    if compact_mode:
+        from .compact_prepared_read import compact
+        t=time.perf_counter();cp=compact(p,expected_plan=pp,expected_owner=op,expected_cue=sp);cpin=cp.digest();extra=time.perf_counter()-t;c_times=[]
+        for _ in range(5):
+            t=time.perf_counter();actual=cp.read_many(queries,expected_owner=op,expected_cue=sp,expected_plan=cpin);c_times.append(time.perf_counter()-t);assert actual==reference
+        cmed=statistics.median(c_times);cbytes=len(json.dumps([cp.pins,cp.banks,cp.vetoes,cp.atoms,cp.aliases],separators=(',',':'),allow_nan=False).encode());assert all(x.status=='foreign_generation' for x in cp.read_many(queries,expected_owner=rev.digest(),expected_cue=sp,expected_plan=cpin))
+        cr=compact(rp,expected_plan=rp.digest(),expected_owner=rev.digest(),expected_cue=refreshed.digest());assert cr.read_many(subset,expected_owner=rev.digest(),expected_cue=refreshed.digest(),expected_plan=cr.digest())==rp.read_many(subset,expected_owner=rev.digest(),expected_cue=refreshed.digest(),expected_plan=rp.digest())
+        result.update(compact_exact=len(queries)*5,compact_unique_receipts=len(cp.pins),compact_json_bytes=cbytes,compact_compile_s=extra,compact_batch_median_s=cmed,compact_speedup_vs_prepared=med/cmed,compact_speedup_vs_direct=direct/cmed,compact_total_speedup=direct/(compile_time+extra+cmed),compact_stale_refused=len(queries),compact_refresh_exact=len(subset))
+    return result
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();rows=[]
