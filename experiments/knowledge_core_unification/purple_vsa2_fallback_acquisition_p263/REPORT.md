@@ -8,3 +8,5 @@ Same exact qualified owner11867 checkpoint, P262 isolated candidate with only fa
 |12|0/4,0/2|0/4,0/2|0/8,0/8|1/8,1/8|
 
 **NO-GO** preregistered gate. This is the first actual native new and held successes on this fresh qualified owner under the corrected stock route; small and not durable enough, old responses still zero. Final teacher old ranks all2; new and held ranks1–5, genuine learned EOS and no enforced output. Need preserve real old access through ongoing source+physiology changes rather than merely frozen weight panel. P275 tests source correction × global margin credit on exact same owner against both stock controls. No runtime/default.
+
+Receipt-level clarification: waves3/6 all22 free queries eventless. Wave12 all22 reach learned EOS, but 18 return no content (all six old included). All four nonempty responses emit token7872; both correct new/held cases share that exact target identity, and two target4077 queries emit7872 incorrectly. Thus event availability partially returns and only one content identity dominates, not distinct learned knowledge. Distinct correct target coverage =1; no stronger semantic claim.
