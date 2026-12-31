@@ -117,7 +117,7 @@ def run(seed,assets,source,out,mode):
             print('joint',seed,test['completed_correct'],result['native_joint_eligible_exact'],flush=True)
         finally:C.compute_clause_attractor_poles=original
     except BaseException as e:
-        result.update(status='failed',error=type(e).__name__+': '+str(e),wall_seconds=time.monotonic()-began);save();raise
+        result.update(status='failed',error=type(e).__name__+': '+str(e),wall_seconds=time.monotonic()-begun);save();raise
     finally:core.close()
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--mode',choices=('stock','phase_split','shared_half'),default='stock');a=p.parse_args()
