@@ -4,7 +4,7 @@ from copy import deepcopy
 import math
 import numpy as np
 from .cue_domain_ledger import CandidateSet,check,refresh,attach,_cue,_seal
-from .physical_domain_inventory import revoke
+from .physical_domain_inventory import revoke,_point
 from .intervention_geometry import _pin
 @dataclass(frozen=True)
 class Pin:
@@ -48,6 +48,33 @@ class CueAuthority:
         if expected_pin!=p or self.__blocked or type(candidate)is not CandidateSet or candidate._seal!=candidate.digest() or candidate.digest()!=expected_candidate or candidate.geometry_pin!=p.geometry or candidate.inventory_pin!=p.inventory or candidate.ledger_pin!=p.ledger:return None
         q=self.query(cue,expected_pin=p,min_support=min_support,temp=temp,max_candidates=max_candidates)
         return candidate.candidates if candidate==q else None
+    def observe_batch(self,observations,*,expected_pin):
+        """Atomically acquire externally witnessed cue/physical cooccurrences.
+
+        Caller supplies paired current source frames, not a domain label or
+        candidate. Exact equality with the source record is required.
+        The observation boundary is trusted: this cannot determine whether
+        an externally supplied cue truthfully describes those frames.
+        No physical inventory or geometry changes; old candidate seals stale.
+        """
+        p=self.__pin
+        if expected_pin!=p or self.__blocked:raise ValueError('stale or blocked cue authority')
+        if type(observations) not in (tuple,list) or not 1<=len(observations)<=256:raise ValueError('bounded witnessed cooccurrence batch')
+        current={z.source:z for z in self.__owner.observations};l=self.__ledger
+        for row in observations:
+            if type(row) not in (tuple,list) or len(row)!=4:raise ValueError('source, paired raw frames and observed cue required')
+            source,x,y,cue=row
+            v=current.get(source)
+            if v is None or v.before!=_point(x,len(self.__geometry.center)) or v.after!=_point(y,len(self.__geometry.center)):
+                raise ValueError('source observation frames do not match')
+            l=attach(self.__geometry,self.__owner,l,source,cue,expected_geometry=p.geometry,expected_owner=p.inventory,expected_ledger=l.digest())
+        # Stage a fully validated, privately owned prepared snapshot before
+        # publishing any part of the batch.
+        staged=CueAuthority(self.__geometry,self.__owner,l,expected_geometry=p.geometry,expected_owner=p.inventory,expected_ledger=l.digest())
+        if self.__pin!=p:raise ValueError('cue generation changed during staging')
+        self.__ledger=staged.__ledger;self.__matrix=staged.__matrix;self.__domains=staged.__domains;self.__proofs=staged.__proofs
+        self.__pin=Pin(p.geometry,p.inventory,l.digest(),p.generation+1)
+        return self.__pin
     def revoke(self,source,*,expected_pin):
         p=self.__pin
         if expected_pin!=p or self.__blocked:raise ValueError('stale or blocked cue authority')
