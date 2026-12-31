@@ -97,6 +97,62 @@ class Bank:
             sources=self._sources.copy()
             sources[source]=dict(revision=revision,active=False,meta_digest=digest(canonical(old['meta'])),records={})
             return self._publish(sources,blocks,refs,source)
+    def transact(self,operations,*,expected_root):
+        """Atomic distinct-source replacement/revocation batch.
+
+        Operations are tuples:
+        ('replace', source, next_revision, source_meta, records)
+        ('revoke', source, current_revision)
+        One operation per source, one copy of indexes, publish only after all
+        staging and commitment succeed. Not a durable journal.
+        """
+        with self._lock:
+            self._require(expected_root)
+            if not isinstance(operations,(list,tuple)) or not 1<=len(operations)<=4096:raise ValueError('bounded batch')
+            seen=set();sources=self._sources.copy();blocks=self._blocks.copy();refs=self._refs.copy()
+            for op in operations:
+                if not isinstance(op,tuple) or len(op) not in (3,5) or op[0] not in ('replace','revoke'):raise ValueError('operation format')
+                kind,source,revision=op[:3]
+                if not isinstance(source,str) or not source or source in seen or type(revision) is not int or revision<0:raise ValueError('distinct source revision')
+                seen.add(source);old=sources.get(source)
+                if kind=='revoke':
+                    if len(op)!=3 or old is None or not old['active'] or old['revision']!=revision:raise ValueError('stale or absent source')
+                    next_source=dict(revision=revision,active=False,meta_digest=digest(canonical(old['meta'])),records={})
+                else:
+                    if len(op)!=5:raise ValueError('replace format')
+                    meta,records=op[3:]
+                    expected=0 if old is None else old['revision']+1
+                    if revision!=expected or not isinstance(meta,dict) or not meta.get('pins'):raise ValueError('source evidence/revision')
+                    sm=json.loads(canonical(meta));new={}
+                    for rm,v,w in records:
+                        a,w=validate_frames(v,w);rm=json.loads(canonical(rm));k=digest(canonical(rm))
+                        if k in new:raise ValueError('duplicate trajectory')
+                        links=[]
+                        for i,count in enumerate(w):
+                            if not count:continue
+                            raw=a[i].tobytes();h=digest(raw)
+                            if h in blocks and blocks[h]!=raw:raise ValueError('digest collision')
+                            blocks[h]=raw;refs[h]+=1;links.append(h)
+                        new[k]=dict(meta=rm,winners=w.tolist(),links=links,dense=digest(a.tobytes()))
+                    if not new:raise ValueError('empty source revision')
+                    next_source=dict(revision=revision,active=True,meta=sm,records=new)
+                if old and old['active']:
+                    for t in old['records'].values():
+                        for h in t['links']:
+                            refs[h]-=1
+                            if refs[h]==0:del refs[h];del blocks[h]
+                sources[source]=next_source
+            if self.commitment=='patricia-v1':
+                from ..y277.trie import put,tree_root
+                from ..y278.multi import update_existing
+                existing={s:sources[s] for s in seen if s in self._sources}
+                tree,_=update_existing(self._tree,existing)
+                for s in sorted(seen-self._sources.keys()):tree,_=put(tree,s,sources[s])
+                root=tree_root(tree,self.owner,self.encoder)
+            else:
+                tree=None;root=self._seal(sources)
+            self._sources,self._blocks,self._refs,self._root,self._tree=sources,blocks,refs,root,tree
+            return root
     def read(self,source,revision,record_meta,*,expected_root,expected_meta):
         with self._lock:
             self._require(expected_root);s=self._sources.get(source)
