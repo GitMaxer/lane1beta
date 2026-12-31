@@ -11,6 +11,13 @@ class Interleaver:
     layout:str
     permutation:tuple
 
+    def __post_init__(self):
+        require(type(self.layout) is str and len(self.layout)==64
+                and all(c in '0123456789abcdef' for c in self.layout), 'transport layout digest')
+        require(type(self.permutation) is tuple and len(self.permutation) in (256,512)
+                and all(type(i) is int for i in self.permutation)
+                and set(self.permutation)==set(range(len(self.permutation))), 'exact transport permutation')
+
     @classmethod
     def compile(cls,namespace,seed,block):
         require(type(block) is AffineBlock and type(seed) is int and type(namespace) is str,'explicit affine layout')

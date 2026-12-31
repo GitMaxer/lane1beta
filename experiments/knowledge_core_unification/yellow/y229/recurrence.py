@@ -1,7 +1,7 @@
 """Detached ordered coefficient recurrence for Wave15A mutable residual operators."""
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 import numpy as np
-from experiments.knowledge_core_unification.hmce.vsa2_residual.residual_operator import Memory,vector,name,freeze
+from experiments.knowledge_core_unification.hmce.vsa2_residual.residual_operator import Memory,vector,name,freeze,hashparts
 
 MAX_PATH=64
 
@@ -32,6 +32,11 @@ class Program:
     K:np.ndarray
     norms:tuple
     theta_pin:str
+    _seal:str=field(default='',init=False,repr=False)
+
+    def fingerprint(self):
+        return hashparts('yellow.recurrence.v1',self.context,self.roles,self.pins,
+                         self.theta_pin,self.norms,self.K.shape,self.K.dtype.str,self.K)
 
     @classmethod
     def compile(cls,memory,context,roles):
@@ -48,9 +53,13 @@ class Program:
                 cache[role]=(pin,cert,(norm,float(np.linalg.norm(cert.matrix,2)),float(np.linalg.norm(cert.inv_gram,2))))
             pin,cert,n=cache[role];pins.append(pin);certs.append(cert);norms.append(n)
         out=cls(memory,context,roles,tuple(pins),tuple(certs),freeze(K),tuple(norms),memory._theta_pin)
+        object.__setattr__(out,'_seal',out.fingerprint())
         return out if out.current() else None
 
     def current(self):
+        try:
+            if not self._seal or self._seal!=self.fingerprint():return False
+        except (TypeError,ValueError,AttributeError,OverflowError):return False
         m=self.owner
         return m._theta_pin==self.theta_pin and all(m.memory_pin(self.context,r)==p and m._cert.get((self.context,r)) is c for r,p,c in zip(self.roles,self.pins,self.certs,strict=True))
 

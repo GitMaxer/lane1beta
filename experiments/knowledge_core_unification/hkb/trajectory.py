@@ -69,6 +69,11 @@ class Program:
         except (AttributeError,TypeError,ValueError):
             return False
 
+    def content_current(self):
+        """Digest compatibility check; current() additionally validates owner/epoch."""
+        try: return sha256(self.packed()).hexdigest() == self.digest
+        except (AttributeError,TypeError,ValueError): return False
+
     def packed(self):
         return encode(
             [

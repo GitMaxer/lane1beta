@@ -93,7 +93,7 @@ def search(seal,plans,location,predicate,from_role,to_role,cue,*,top_k=4,max_pag
         if _page_digest(page)!=digest:return finish('interference')
         plan=plans[ordinal];fields=None;e=0.;visited+=1
         if (type(plan) is GramPlan and plan.layout==layout and plan.keys==tuple(s.key for s in page.slots) and
-            plan.digest==plan.fingerprint() and plan.condition<32):
+            plan.content_current() and plan.condition<32):
             try:fields=plan._decode(m,page)
             except (ValueError,np.linalg.LinAlgError,FloatingPointError,RuntimeError,zlib.error):fields=None
             if fields is not None:e=E;planned+=1;approx_pages[ordinal]=(page,slots)

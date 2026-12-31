@@ -1,5 +1,5 @@
 """First-order correlated parameter uncertainty of actual mutable residual relations."""
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 import numpy as np
 from experiments.knowledge_core_unification.hmce.vsa2_residual.residual_operator import Memory,freeze,vector,name,canonical,hashparts
 
@@ -65,6 +65,14 @@ class UncertaintyPlan:
     K:np.ndarray
     Ki:np.ndarray
     theta_pin:str
+    _seal:str=field(default='',init=False,repr=False)
+
+    def fingerprint(self):
+        parts=['yellow.uncertainty.v1',self.context,self.roles,self.pins,
+               self.scales,self.calibration_pins,self.theta_pin]
+        for a in (self.K,self.Ki,*[a for pair in self.covs for a in pair]):
+            parts.extend((a.shape,a.dtype.str,a))
+        return hashparts(*parts)
 
     @classmethod
     def compile(cls,memory,context,roles,calibration):
@@ -86,9 +94,13 @@ class UncertaintyPlan:
                 ratios.append(float(err@Ki@err)/max(var+obs,1e-15))
             scales.append(max(1.,float(np.quantile(ratios,.9))));pins.append(c.memory_pin);certs.append(c);covs.append((P,S))
         p=cls(memory,context,roles,tuple(pins),tuple(certs),tuple(covs),tuple(scales),tuple(calpins),freeze(K),freeze(Ki),memory._theta_pin)
+        object.__setattr__(p,'_seal',p.fingerprint())
         return p if p.current() else None
 
     def current(self):
+        try:
+            if not self._seal or self._seal!=self.fingerprint():return False
+        except (TypeError,ValueError,AttributeError,OverflowError):return False
         m=self.owner
         return m._theta_pin==self.theta_pin and all(m.memory_pin(self.context,k)==p and m._cert.get((self.context,k)) is c for k,p,c in zip(dict.fromkeys(self.roles),self.pins,self.certs,strict=True))
 

@@ -1,7 +1,7 @@
 """Compiled small-coordinate prefix products, with all original per-hop gates."""
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 import numpy as np
-from experiments.knowledge_core_unification.hmce.vsa2_residual.residual_operator import vector,freeze
+from experiments.knowledge_core_unification.hmce.vsa2_residual.residual_operator import vector,freeze,hashparts
 from .recurrence import Program,Step,Path
 
 @dataclass(frozen=True,eq=False)
@@ -13,6 +13,14 @@ class PrefixProgram:
     scales:np.ndarray
     known_steps:tuple
     unique:tuple
+    _seal:str=field(default='',init=False,repr=False)
+
+    def fingerprint(self):
+        parts=['yellow.prefix.v1',self.original._seal,self.known_steps,
+               tuple((r,p,c.memory_pin,c.theta_pin) for r,p,c in self.unique)]
+        for a in (self.prefixes,self.grams,self.radii,self.scales):
+            parts.extend((a.shape,a.dtype.str,a))
+        return hashparts(*parts)
 
     @classmethod
     def compile(cls,memory,context,roles):
@@ -32,10 +40,15 @@ class PrefixProgram:
         seen=set();unique=[]
         for role,pin,c in zip(p.roles,p.pins,p.certs,strict=True):
             if role not in seen:seen.add(role);unique.append((role,pin,c))
-        return cls(p,freeze(np.stack(prefix)),freeze(np.stack([c.inv_gram for c in p.certs])),
-                   freeze(radii),freeze(scales),known,tuple(unique))
+        out=cls(p,freeze(np.stack(prefix)),freeze(np.stack([c.inv_gram for c in p.certs])),
+                freeze(radii),freeze(scales),known,tuple(unique))
+        object.__setattr__(out,'_seal',out.fingerprint())
+        return out if out.current() else None
 
     def current(self):
+        try:
+            if not self._seal or self._seal!=self.fingerprint() or not self.original.current():return False
+        except (TypeError,ValueError,AttributeError,OverflowError):return False
         m=self.original.owner
         return m._theta_pin==self.original.theta_pin and all(m.memory_pin(self.original.context,r)==p and m._cert.get((self.original.context,r)) is c for r,p,c in self.unique)
 

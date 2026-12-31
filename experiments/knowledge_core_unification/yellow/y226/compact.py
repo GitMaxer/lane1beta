@@ -1,5 +1,5 @@
 """Detached memory-efficient HKB solver: quantized factor or matrix-free CG."""
-from dataclasses import dataclass,replace
+from dataclasses import dataclass,replace,field
 from hashlib import sha256
 import numpy as np
 from scipy.linalg import solve_triangular
@@ -20,10 +20,14 @@ class CompactPlan:
     mode:str
     factor:bytes
     condition:float
-    digest:str
+    digest:str=field(default='',init=False,repr=False)
 
     def fingerprint(self):
         d=sha256(encode([self.layout,self.keys,self.mode,self.condition]));d.update(self.factor);return d.hexdigest()
+
+    def content_current(self):
+        try:return type(self.digest) is str and bool(self.digest) and self.digest==self.fingerprint()
+        except (TypeError,ValueError,OverflowError):return False
 
     @classmethod
     def compile(cls,memory,page,mode):
@@ -36,8 +40,9 @@ class CompactPlan:
         if mode in PREC:
             L=np.linalg.cholesky(G);f=L[np.tril_indices(len(ix))].astype(PREC[mode]);packed=f.tobytes()
             if not np.all(np.isfinite(f)):return None
-        p=cls(_layout(memory,page),tuple(s.key for s in page.slots),mode,packed,float(np.sqrt(eig[-1]/eig[0])),'')
-        return replace(p,digest=p.fingerprint())
+        p=cls(_layout(memory,page),tuple(s.key for s in page.slots),mode,packed,float(np.sqrt(eig[-1]/eig[0])))
+        object.__setattr__(p,'digest',p.fingerprint())
+        return p
 
     def nbytes(self):return len(encode([self.layout,self.keys,self.mode,self.condition]))+len(self.factor)+len(self.digest)
 
@@ -79,7 +84,7 @@ class CompactPlan:
 
     def recover_page(self,memory):
         if not memory.current():return 'stale',None,'none',0,None
-        if not memory.content_current() or self.digest!=self.fingerprint():return 'interference',None,'none',0,None
+        if not memory.content_current() or not self.content_current():return 'interference',None,'none',0,None
         for page in memory.pages:
             if tuple(s.key for s in page.slots)!=self.keys:continue
             if _layout(memory,page)!=self.layout:return 'stale_layout',None,'none',0,None

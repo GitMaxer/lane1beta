@@ -1,5 +1,5 @@
 """Detached layout-only HKB Gram operator, exact integer cross-binding spectra."""
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 from hashlib import shake_256, sha256
 import numpy as np
 from scipy.linalg import solve_triangular
@@ -73,12 +73,16 @@ class WalshPlan:
     indices: bytes
     factor: bytes
     condition: float
-    digest: str
+    digest:str=field(default='',init=False,repr=False)
 
     def fingerprint(self):
         d=sha256(encode([self.layout,self.keys,self.width,self.offset,self.condition]))
         for blob in (self.signs,self.indices,self.factor): d.update(blob)
         return d.hexdigest()
+
+    def content_current(self):
+        try:return type(self.digest) is str and bool(self.digest) and self.digest==self.fingerprint()
+        except (TypeError,ValueError,OverflowError):return False
 
     @classmethod
     def compile(cls,memory,page):
@@ -94,8 +98,9 @@ class WalshPlan:
         packed=L[np.tril_indices(len(idx))].astype('<f8').tobytes()
         from dataclasses import replace
         plan=cls(_layout(memory,page),tuple(slot.key for slot in page.slots),memory.width,offset,
-                   s.astype(np.int8).tobytes(),idx.astype('<u2').tobytes(),packed,float(np.sqrt(eig[-1]/eig[0])),'')
-        return replace(plan,digest=plan.fingerprint())
+                   s.astype(np.int8).tobytes(),idx.astype('<u2').tobytes(),packed,float(np.sqrt(eig[-1]/eig[0])))
+        object.__setattr__(plan,'digest',plan.fingerprint())
+        return plan
 
     def _decode(self,page):
         s=np.frombuffer(self.signs,np.int8).reshape(-1,self.width)
@@ -118,10 +123,15 @@ class WalshPlan:
     def recover_page(self,memory):
         # Reuse layout only. Never reuse data, never accept a stale or altered M.
         if not memory.current():return 'stale',None,'none'
-        if not memory.content_current() or self.digest!=self.fingerprint():return 'interference',None,'none'
+        if not memory.content_current() or not self.content_current():return 'interference',None,'none'
         for page in memory.pages:
             if tuple(s.key for s in page.slots)!=self.keys:continue
             if _layout(memory,page)!=self.layout:return 'stale_layout',None,'none'
+            signs,indices,offset=layout_arrays(page,memory.seed)
+            if (self.width!=memory.width or self.offset!=offset or
+                    self.signs!=signs.astype(np.int8).tobytes() or
+                    self.indices!=indices.astype('<u2').tobytes()):
+                return 'interference',None,'none'
             try:
                 rows,method=self._decode(page)
             except (ValueError,np.linalg.LinAlgError,FloatingPointError):

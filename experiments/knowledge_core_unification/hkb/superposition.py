@@ -202,6 +202,14 @@ class Memory:
         return digest.hexdigest() == self.generation
 
     def refresh(self):
+        # A stale-but-intact generation may reuse its unchanged pages. An
+        # altered page must never be blessed by hashing it into a new epoch.
+        # The only unsigned state is the private empty acquire() bootstrap.
+        require(
+            (self.epoch == -1 and not self.pages and self.generation == "")
+            or (self.epoch >= 0 and self.content_current()),
+            "corrupt prior memory generation",
+        )
         if self.current():
             return self
         body = self.owner

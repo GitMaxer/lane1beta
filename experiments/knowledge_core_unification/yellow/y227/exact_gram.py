@@ -1,5 +1,5 @@
 """Lossless dyadic layout-only Gram: shared HKB state remains the sole value source."""
-from dataclasses import dataclass,replace
+from dataclasses import dataclass,replace,field
 from hashlib import sha256
 import zlib
 import numpy as np
@@ -51,10 +51,14 @@ class GramPlan:
     payload:bytes
     raw_bytes:int
     condition:float
-    digest:str
+    digest:str=field(default='',init=False,repr=False)
 
     def fingerprint(self):
         d=sha256(encode([self.layout,self.keys,self.mode,self.dtype,self.codec,self.raw_bytes,self.condition]));d.update(self.payload);return d.hexdigest()
+
+    def content_current(self):
+        try:return type(self.digest) is str and bool(self.digest) and self.digest==self.fingerprint()
+        except (TypeError,ValueError,OverflowError):return False
 
     @classmethod
     def compile(cls,memory,page,mode):
@@ -68,8 +72,9 @@ class GramPlan:
             parts=[counts[a:b,c:d].ravel()[first] for a,b,c,d,first,_ in xor_blocks(idx,off)]
             v=np.concatenate(parts) if parts else np.empty(0,np.int16)
         dtype,codec,payload,nbytes=_pack(v)
-        p=cls(_layout(memory,page),tuple(s.key for s in page.slots),mode,dtype,codec,payload,nbytes,float(np.sqrt(eig[-1]/eig[0])),'')
-        return replace(p,digest=p.fingerprint())
+        p=cls(_layout(memory,page),tuple(s.key for s in page.slots),mode,dtype,codec,payload,nbytes,float(np.sqrt(eig[-1]/eig[0])))
+        object.__setattr__(p,'digest',p.fingerprint())
+        return p
 
     def reconstruct(self,idx,off,width):
         v=_unpack(self.payload,self.dtype,self.codec,self.raw_bytes);n=len(idx);G=np.eye(n)
@@ -101,7 +106,7 @@ class GramPlan:
 
     def recover_page(self,memory):
         if not memory.current():return 'stale',None,'none'
-        if not memory.content_current() or self.digest!=self.fingerprint():return 'interference',None,'none'
+        if not memory.content_current() or not self.content_current():return 'interference',None,'none'
         for page in memory.pages:
             if tuple(s.key for s in page.slots)!=self.keys:continue
             if _layout(memory,page)!=self.layout:return 'stale_layout',None,'none'

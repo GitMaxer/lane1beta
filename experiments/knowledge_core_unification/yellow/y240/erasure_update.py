@@ -30,7 +30,7 @@ def recover(memory,block,plan,damaged):
     require(type(memory) is AffineMemory and type(block) is AffineBlock and type(plan) is AffinePlan,'explicit affine layout')
     require(type(damaged) is np.ndarray and damaged.shape==(memory.width,) and damaged.dtype.kind=='f' and not np.isinf(damaged).any(),'known coordinate erasure vector')
     if not memory.current() or not memory.content_current() or not any(p is block for p in memory.blocks):return Recovery(None,'stale_or_interference',0)
-    if plan.layout!=layout(memory,block) or plan.digest!=plan.fingerprint():return Recovery(None,'invalid_layout',0)
+    if plan.layout!=layout(memory,block) or not plan.content_current():return Recovery(None,'invalid_layout',0)
     missing=np.flatnonzero(np.isnan(damaged));live=~np.isnan(damaged)
     def fallback(reason):
         rows=restore(block.slots,memory.seed,damaged,simplex=True)

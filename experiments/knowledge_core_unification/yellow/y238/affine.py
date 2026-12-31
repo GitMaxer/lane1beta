@@ -1,5 +1,5 @@
 """Detached affine inverse, preserving Wave15B independent factual validation."""
-from dataclasses import dataclass,replace
+from dataclasses import dataclass,replace,field
 from hashlib import sha256
 import numpy as np
 import zlib
@@ -30,10 +30,14 @@ class AffinePlan:
     payload:bytes
     raw_bytes:int
     condition:float
-    digest:str
+    digest:str=field(default='',init=False,repr=False)
 
     def fingerprint(self):
         d=sha256(encode([self.layout,self.keys,self.dtype,self.codec,self.raw_bytes,self.condition]));d.update(self.payload);return d.hexdigest()
+
+    def content_current(self):
+        try:return type(self.digest) is str and bool(self.digest) and self.digest==self.fingerprint()
+        except (TypeError,ValueError,OverflowError):return False
 
     @classmethod
     def compile(cls,memory,block):
@@ -42,8 +46,9 @@ class AffinePlan:
         s,ix,off=layout_arrays(block,memory.seed);G=gram(s,ix,off);H=tangent_gram(G);eig=np.linalg.eigvalsh(H)
         if not (len(eig) and eig[0]>0 and eig[-1]/eig[0]<LIMIT**2*(1-1e-8)):return None
         counts=gram_counts(G,memory.width);dtype,codec,payload,nbytes=_pack(counts[np.tril_indices(len(ix),-1)])
-        p=cls(layout(memory,block),tuple(s.key for s in block.slots),dtype,codec,payload,nbytes,float(np.sqrt(eig[-1]/eig[0])),'')
-        return replace(p,digest=p.fingerprint())
+        p=cls(layout(memory,block),tuple(s.key for s in block.slots),dtype,codec,payload,nbytes,float(np.sqrt(eig[-1]/eig[0])))
+        object.__setattr__(p,'digest',p.fingerprint())
+        return p
 
     def nbytes(self):return len(encode([self.layout,self.keys,self.dtype,self.codec,self.raw_bytes,self.condition]))+len(self.digest)+len(self.payload)
 
@@ -53,7 +58,7 @@ class AffinePlan:
 
     def decode(self,memory,block):
         """Geometric candidate only; batch() below separately checks factual witness."""
-        if self.layout!=layout(memory,block) or self.digest!=self.fingerprint() or self.keys!=tuple(s.key for s in block.slots):return None
+        if self.layout!=layout(memory,block) or not self.content_current() or self.keys!=tuple(s.key for s in block.slots):return None
         if not np.isfinite(block.vector).all():return None
         s,ix,off=layout_arrays(block,memory.seed);G=self.reconstruct(ix,memory.width);H=tangent_gram(G);L=np.linalg.cholesky(H)
         raw=rhs_and_synthesis(s,ix,off,block.vector);c=np.tile(CENTER,len(ix)//4);rhs=((raw-G@c).reshape(-1,4)@TANGENT).ravel()
