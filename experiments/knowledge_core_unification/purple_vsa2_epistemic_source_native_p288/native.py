@@ -180,6 +180,6 @@ def main():
     import ziwago
     assert Path(ziwago.__file__).resolve().parents[1]==a.candidate_root.resolve();runtime=runtime_package_sha256(a.candidate_root);assert runtime==('9b7c355e6dd7eecf17926c0991f0cb772e1e8e9815698c9daed3cf1aea39d280',233)
     torch.set_num_threads(1);random.seed(a.seed);np.random.seed(a.seed);torch.manual_seed(a.seed);core=Flat(a.assets,workers=1,cpu_threads=1,seed=a.seed,cortical_shape=(2,128),speech_representation='coincidence',collect_telemetry=False)
-    try:r=run(core,a.seed,a.arm,torch,a.preflight);a.out.write_text(json.dumps(dict(scope='P288_epistemic_source_native',runtime=runtime,assets=ASSETS,seeds={str(a.seed):r}),indent=2,sort_keys=True,allow_nan=False)+'\n')
+    try:r=run(core,a.seed,a.arm,torch,a.preflight,a.local_checkpoint);a.out.write_text(json.dumps(dict(scope='P288_epistemic_source_native',runtime=runtime,assets=ASSETS,seeds={str(a.seed):r}),indent=2,sort_keys=True,allow_nan=False)+'\n')
     finally:core.close()
 if __name__=='__main__':main()
