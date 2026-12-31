@@ -4,7 +4,7 @@ from pathlib import Path
 
 def summarize(r):
     if r.get('status')!='complete':return dict(seed=r['seed'],status=r.get('status'),error=r.get('error'),completed_arms=list(r.get('arms',{})),training_ticks=r.get('train_ticks'))
-    cases={x['key']:x for x in r['cases']};out={};reference=None;reference_rows=None
+    cases={x['key']:x for x in r['cases']};out={};reference=None;reference_rows=None;reference_transport=None
     for mode,a in r['arms'].items():
         rows={x['case_id']:x for x in a['post']['rows']}
         if set(rows)!=set(cases):raise ValueError('full native readout inventory')
@@ -12,7 +12,7 @@ def summarize(r):
             reference=rows
             # Use final selected CA3 row on exact TRAIN only as a diagnostic,
             # not a teacher or selection rule for evaluation.
-            by_prompt={x['prompt']:x for x in a['transport']}
+            by_prompt={x['prompt']:x for x in a['transport']};reference_transport=by_prompt
             reference_rows=collections.defaultdict(list)
             for k,c in cases.items():
                 if c['split'] in ('old_train','cal_train') and c['prompt'] in by_prompt:
@@ -33,6 +33,8 @@ def summarize(r):
             local[f]['n']+=1;local[f]['unique_train_row']+=int(len(labels)==1);local[f]['matching_train_label']+=int(c['answer'] in labels);local[f]['completed_correct']+=int(rw['completed_correct'])
         x['ca3_row_diagnostic']={k:dict(v)for k,v in local.items()}
         if mode!='exact':
+            pairs=[(reference_transport[cases[k]['prompt']],selected[cases[k]['prompt']]) for k in held]
+            x.update(held_presented_changed=sum(a['presented_sha']!=b['presented_sha']for a,b in pairs),held_ca3_changed=sum(a['selected_sha']!=b['selected_sha']for a,b in pairs))
             x.update(held_corrected=sum(rows[k]['completed_correct']and not reference[k]['completed_correct']for k in held),held_lost=sum(reference[k]['completed_correct']and not rows[k]['completed_correct']for k in held),held_surface_changed=sum(rows[k]['surface_ids']!=reference[k]['surface_ids']for k in held))
         out[mode]=x
     # The four CAL-train cues must all be content+EOS; otherwise transfer has
