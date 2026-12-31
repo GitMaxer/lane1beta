@@ -30,10 +30,10 @@ class FrozenSourceAfferent(DendriticTree):
         else:
             if float(n)<=1e-12:raise ValueError('nonzero qualified field required')
             self.rich=(z/n).clone()
-    def step(self,x_in,soma_spikes,*args,**kwargs):
+    def step(self,x_in,soma_spikes,apical_potential=None,dt=1.0,*,plateau_receipt=None):
         if x_in.shape[-1]!=self.native_d:raise ValueError('stock cue width mismatch')
         x=x_in.unsqueeze(0) if x_in.ndim==1 else x_in
         rich=self.rich.to(x)*torch.linalg.vector_norm(x,dim=-1,keepdim=True)*self.gain
-        return super().step(torch.cat((x,rich.expand(x.shape[0],-1)),dim=-1),soma_spikes,*args,**kwargs)
+        return super().step(torch.cat((x,rich.expand(x.shape[0],-1)),dim=-1),soma_spikes,apical_potential=apical_potential,dt=dt,plateau_receipt=plateau_receipt)
     def learn(self,*args,**kwargs):return 0.
     def learn_apical_gate(self,*args,**kwargs):return 0.
