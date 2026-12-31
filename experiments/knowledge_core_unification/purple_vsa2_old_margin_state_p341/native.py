@@ -39,8 +39,9 @@ def run(core,torch,args,runtime):
     restore();ids=[]
     for piece in tokenizer._GPT2_PAT.findall(' '+label):ids.extend(tokenizer._bpe_encode_piece(piece,v,m,scratch))
     assert len(ids)==1;target=ids[0];events.clear();clock=int(core.chemistry.tick)
-    with core.evaluation_context():r=core.pure_neural_generate_response(text,max_tokens=2,use_ngrams=False,beam_width=1,branch_factor=1,release_adaptation=False)
-    ticks+=int(core.chemistry.tick)-clock;actual=r.get('selected_surface_token_ids',[]);eos=bool(r.get('stopped_by_learned_eos'));rows.append(dict(group=group,source=sha256(text.encode()).hexdigest(),target=ids,actual=actual,eos=eos,correct=ids==actual and eos,events=events.copy(),finish=r.get('generation_finish_reason')));target=None
+    with core.evaluation_context():
+     r=core.pure_neural_generate_response(text,max_tokens=2,use_ngrams=False,beam_width=1,branch_factor=1,release_adaptation=False);ticks+=int(core.chemistry.tick)-clock
+    actual=r.get('selected_surface_token_ids',[]);eos=bool(r.get('stopped_by_learned_eos'));rows.append(dict(group=group,source=sha256(text.encode()).hexdigest(),target=ids,actual=actual,eos=eos,correct=ids==actual and eos,events=events.copy(),finish=r.get('generation_finish_reason')));target=None
   restore();assert data_sha256(loop.w_projector)==w0
   print(tag,{g:sum(x['correct']for x in rows if x['group']==g)for g in ('old','oldfresh')},flush=True);return dict(rows=rows,physical_ticks=ticks,state=pin)
  try:
