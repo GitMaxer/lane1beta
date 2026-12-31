@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse,json
 from pathlib import Path
 import numpy as np
-from ..y295.native import unpack
+from ..y381.receipt import unpack
 
 LANES=('mesh_current','mesh_recurrent','mesh_all','afferent','spikes','source_tags')
 MODES=('stock','keyed','shuffled','zero','cal_keyed','cal_sham','cal_wrong','cal_zero')
