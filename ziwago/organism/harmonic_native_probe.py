@@ -109,7 +109,7 @@ def run_probe(core, receiver, action, cue, *, disposable=False,
         raise ValueError("expected actual float32 native 64D input on cortex device")
     base=cue.detach().clone()
     base_array=_numpy(base)
-    if np.linalg.norm(action.native_delta)>relative*np.linalg.norm(base_array):
+    if np.linalg.norm(action.native_delta)>relative*np.linalg.norm(base_array.astype(np.float64)):
         raise ValueError("intervention exceeds relative cue norm budget")
     delta=torch.from_numpy(action.native_delta.copy()).to(base)
     inputs=(base,base.clone(),base+delta,base-delta)
