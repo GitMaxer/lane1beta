@@ -7,3 +7,5 @@ Generated fixed independent rows (median3, one BLAS thread) comparison:
 | 512/256 |1.913 s|.6414 s|.02899 s|66.0×|22.1×|
 | 1024/256 |3.236 s|1.279 s|.04219 s|76.7×|30.3×|
 Generated projectors max absolute error<=1e−15; adversarial near-dependency uses permanent original SVD fallback, duplicates/full rank safe. Source original rows retained; no whole-organism acceleration estimate, not bitwise equivalence. [Actual and scale](results.json), [first doubled native receipt side calculation](seed23101.json).
+
+Second doubled-source actual owner23103, rank32 across all3 arms, no fallback, max dense M coordinate difference3.98e−14, span-only3.35–3.78× vs repeated SVD. [Actual side calculation](seed23103.json).
