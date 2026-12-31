@@ -1,0 +1,4 @@
+# P314 first calibrated owner
+216 physical CPU ticks; baseline0 yields2 usable cells, +.25 gain4, +.50 gain5; fixed per-cell minimal local plan five cells92/73 at baseline0, cells74/96 at +.25, cell84 at +.50; common scalar best1/2/2. Uniform diagnostic spikes0 at baseline,1 per source at +.25/+ .50. Real independent comparator sensitivity, not actual five-axis learned source spikes; 2 independent P207 trained owners in queue. No active runtime.
+Independent old-unqualified10949 additional216 physical ticks: zero robust cells even with +.50 bounded baseline recruitment; no universal gain. Third owner10957 pending.
+Third independent trained but old-unqualified10957 additional216 physical ticks: baseline0 three, +.25 four, +.50 four; local cell88 newly robust at +.25 baseline and offset .218580. Entire capacity census648 actual ticks, 11867 five,10949 zero,10957 four; no universal gain. Actual source-driven transfer separately P320.

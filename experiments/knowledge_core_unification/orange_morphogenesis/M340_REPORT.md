@@ -1,0 +1,3 @@
+# M340 local source-equivalence pair contrast
+
+Three independent warmed Flat panels, 6,912 actual ticks + 192 warm, 72 exact replays. Learn local generalized between/within scatter on actual observed same-endpoint source-pair geometry; FIT/CAL/HELD endpoints disjoint, fixed active mask, exact stock64 and same rich row norm. Compare shuffled source pairing, unpaired PCA and unchanged. Actual branch nearest endpoint 9/9 all; wrong source 0/9. Correct native tree conductance 9/9 contrast vs 7/7/8 shuffled/unchanged/unpaired. Soma voltage 4/9 vs 4/5/3. All actual and wrong spike top1 0/9, contrast Mesh 0/9. Matched realized input dose. Local learned geometry survives through tree conductance but no event benefit; do not activate.

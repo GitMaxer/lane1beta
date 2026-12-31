@@ -210,12 +210,77 @@ class Gate:
 
     @property
     def passed(self):
-        return self.model is not None and self.model < 0.95 * min(
-            self.mean, self.control
-        )
+        return (all(x is not None and np.isfinite(x) and x >= 0
+                    for x in (self.model, self.mean, self.control))
+                and self.model < 0.95 * min(self.mean, self.control))
 
 
-def _qualify(model, reg, threshold, fit, cal, sustain):
+@dataclass(frozen=True)
+class SignEnvelope:
+    """Observed grouped maximum residual, NOT a calibrated coverage guarantee.
+
+    A new true residual is not known to be contained. The geometric lower
+    bound is valid only IF it is. Group rank n/(n+1) further requires
+    exchangeability and does not qualify selective issued-only risk.
+    """
+    group_maxima: tuple
+    samples: int
+
+    @classmethod
+    def observed(cls, predicted, truth, groups):
+        require(predicted.shape == truth.shape and predicted.ndim == 3
+                and len(predicted) == len(groups) and len(predicted) > 0
+                and np.isfinite(predicted).all() and np.isfinite(truth).all(),
+                "independent calibration pair residuals")
+        norms = np.linalg.norm((predicted - truth).reshape(len(predicted), -1), axis=1)
+        maxima = {}
+        for g, n in zip(groups, norms, strict=True):
+            g = name(g)
+            maxima[g] = max(maxima.get(g, 0.), float(n))
+        require(len(maxima) >= 2 and np.isfinite(norms).all(), "calibration group scope")
+        return cls(tuple(sorted(maxima.items())), len(groups))
+
+    @property
+    def radius(self):
+        return max(n for _, n in self.group_maxima)
+
+    @property
+    def groups(self):
+        return len(self.group_maxima)
+
+    def metadata(self):
+        return dict(observed_radius=self.radius, group_maxima=self.group_maxima,
+                    samples=self.samples, groups=self.groups,
+                    exchangeable_marginal_rank_if_continuous=self.groups/(self.groups+1),
+                    exchangeability_established=False, coverage_established=False)
+
+
+def conditional_lower(predicted_effect, radius):
+    """For ||true-predicted|| <= R, d·true >= ||d|| (||d||-R).
+
+    Numerical floor matches mesh_benchmark._contrast. Conservative positive
+    slack is applied by the caller; no inference that R contains a future.
+    """
+    v = np.asarray(predicted_effect)
+    require(v.dtype.kind in "fiu" and v.size > 0 and np.isfinite(v).all()
+            and type(radius) in (float, int) and radius >= 0 and np.isfinite(radius),
+            "finite effect and observed residual radius")
+    n = float(np.linalg.norm(v.astype(float, copy=False)))
+    lower = n * (n - radius)
+    require(np.isfinite(lower), "finite conditional lower bound")
+    return lower
+
+
+def conditional_positive(predicted_effect, radius):
+    # Conservative numerical padding relative to the dot-product magnitude;
+    # deliberately never admit equality or the existing sign floor.
+    lower = conditional_lower(predicted_effect, radius)
+    n = float(np.linalg.norm(np.asarray(predicted_effect, dtype=float)))
+    pad = 16 * max(np.asarray(predicted_effect).size, 1) * np.finfo(float).eps * max(n*n, n*radius, 1.)
+    return bool(lower > 1e-10 + pad)
+
+
+def _qualify(model, reg, threshold, fit, cal, sustain, groups):
     """Check all fixed actions and the actual mixture, irrespective of test coverage."""
     outputs = []
     decisions = []
@@ -237,7 +302,7 @@ def _qualify(model, reg, threshold, fit, cal, sustain):
             baseline = sustain.predict(p[None])[0] - pair[1]
             row.append((pair, _direct(targets, weights), baseline))
         outputs.append(row)
-    result = {}
+    result, signs = {}, {}
     for j, key in enumerate((*ACTIONS, "policy")):
         selected = [
             row[d if key == "policy" else j]
@@ -257,7 +322,8 @@ def _qualify(model, reg, threshold, fit, cal, sustain):
             relative(model.effect.mean(0), d),
             relative(baseline, d),
         )
-    return result
+        signs[key] = SignEnvelope.observed(_delta(pairs), d, groups)
+    return result, signs
 
 
 @dataclass(frozen=True)
@@ -274,11 +340,14 @@ class ErrorRead:
 class ErrorAttention:
     """Single-writer HKB-09 reader compiled from a pinned, paired MeshMemory."""
 
-    def __init__(self, memory, owner, cut, *, expected):
-        require(type(memory) is MeshMemory, "physical memory")
+    def __init__(self, memory, owner, cut, *, expected, conditional_sign=False):
+        require(type(memory) is MeshMemory and type(conditional_sign) is bool,
+                "physical memory and explicit experimental sign guard")
         fit, cal = _paired(memory, owner, cut, expected)
         rows = memory.snapshot(owner, MODES[0], cut, expected=expected)
         groups = [w.group for w in rows if w.partition == "fit"]
+        cal_groups = [w.group for w in rows if w.partition == "cal"]
+        self._sign_guard = conditional_sign
         self._memory = memory
         self._generation = expected
         self._owner, self._cut = name(owner), cut
@@ -287,40 +356,50 @@ class ErrorAttention:
         self._reg, self._threshold = _fit_controller(
             fit, groups, self._model, cal[:, 0, :2]
         )
-        self._gates = _qualify(
-            self._model,
-            self._reg,
-            self._threshold,
-            fit,
-            cal,
-            memory.channel("sustain").path,
+        self._gates, self._signs = _qualify(
+            self._model, self._reg, self._threshold, fit, cal,
+            memory.channel("sustain").path, cal_groups,
         )
-        self._evidence = _pin(
-            [
-                VERSION,
-                expected,
-                self._model.routes,
-                self._threshold,
-                self._reg.center,
-                self._reg.scale,
-                self._reg.intercept,
-                self._reg.slopes,
-            ]
-        )
+        self._evidence = self._derived_digest()
         require(self.current(), "concurrent revision")
+
+    def _derived_digest(self):
+        # Bind fitted arrays and the actual calibration admission policy, not
+        # merely the source generation and routing-regressor parameters.
+        from hashlib import sha256
+        def array(a):
+            z = np.asarray(a)
+            return [z.shape, z.dtype.str, sha256(z.tobytes(order="C")).hexdigest()]
+        m, p = self._model, self._model.policy
+        return _pin([VERSION, self._generation, self._owner, self._cut,
+                     self._sign_guard, sorted(self._status.items()),
+                     m.routes, m.motion_energy, m.effect_energy,
+                     array(p.center), array(p.x), array(p.response), p.ridge,
+                     array(m.effect), m.withdrawal.digest,
+                     self._threshold, vars(self._reg),
+                     [(k, vars(v)) for k,v in sorted(self._gates.items())],
+                     [(k, vars(v)) for k,v in sorted(self._signs.items())]])
 
     def current(self):
         try:
+            if self._memory.generation != self._generation or self._derived_digest() != self._evidence:
+                return False
             for mode in MODES:
                 self._memory.snapshot(
                     self._owner, mode, self._cut, expected=self._generation
                 )
             return self._generation == self._memory.generation
-        except (ValueError, AttributeError, TypeError):
+        except (ValueError, AttributeError, TypeError, KeyError):
             return False
 
     def calibration(self, action, mode):
         return self._gates[action, mode]
+
+    def sign_envelope(self, action):
+        return self._signs[action]
+
+    def observed_radius(self, action):
+        return max(self._signs[action].radius, self._signs["policy"].radius)
 
     def capture(self, owner, cut, prefix, source, *, expected):
         require(expected == self._generation and self.current(), "stale controller")
@@ -351,6 +430,9 @@ class ErrorAttention:
                     status = "partial_calibration_refusal"
                 elif mode == "sustain" and not (withdrawal_ok and allowed("effect")):
                     status = "paired_calibration_refusal"
+                elif (mode == "sustain" and self._sign_guard
+                        and not conditional_positive(pair[0]-pair[1], self.observed_radius(decision.action))):
+                    status = "conditional_direction_refusal"
                 else:
                     status = "inferred"
             frames = (

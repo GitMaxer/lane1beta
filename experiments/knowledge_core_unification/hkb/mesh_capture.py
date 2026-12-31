@@ -103,20 +103,32 @@ def capture(core, seed, torch, *, replication=REPLICATION, prompts=corpus):
                       ticks=len(data)*TICKS, mesh_sha=digest(data), witnesses=witnesses)
 
 
+def digest_string(x):
+    return type(x) is str and len(x) == 64 and all(c in "0123456789abcdef" for c in x)
+
+
 def verify(data, meta, *, seeds=SEEDS, replication=REPLICATION, prompts=corpus):
+    require(type(meta) is dict and type(meta.get("seed")) is int
+            and meta["seed"] in seeds + replication, "capture seed")
     expected = [(s, k, sha256(t.encode()).hexdigest(), m)
                 for s, k, t in prompts(meta["seed"], replication=replication) for m in MODES]
-    require(type(meta["owner"]) is str and len(meta["owner"]) == 64
-            and len(meta["start"]) == 2 and meta["start"][0] == meta["start"][1]
+    require(0 < len(expected) <= 256 and len(set(expected)) == len(expected),
+            "bounded distinct expected witness rows")
+    require(digest_string(meta["owner"])
+            and type(meta["start"]) in (list, tuple) and len(meta["start"]) == 2
+            and all(type(t) is int and t >= 0 for t in meta["start"])
+            and meta["start"][0] == meta["start"][1]
             and len(meta["witnesses"]) == len(expected), "invalid owner or clock")
-    require(meta["assets"] == ASSETS and meta["seed"] in seeds + replication
-            and meta["rollback_exact"] is True
-            and meta["learning"] is False and meta["ticks"] == len(data)*TICKS
+    require(meta["assets"] == ASSETS and meta["rollback_exact"] is True
+            and meta["learning"] is False and type(meta["ticks"]) is int
+            and meta["ticks"] == len(data)*TICKS
+            and type(data) is np.ndarray and data.dtype.kind in "fiu"
             and data.shape == (len(expected), TICKS, 256) and np.isfinite(data).all()
             and meta["mesh_sha"] == digest(data), "capture mismatch")
     for i, (record, spec) in enumerate(zip(meta["witnesses"], expected, strict=True)):
         require(tuple(record[k] for k in ("partition", "topic", "prompt_sha", "mode")) == spec
-                and record["mesh_sha"] == digest(data[i]), "witness mismatch")
+                and record["mesh_sha"] == digest(data[i]) and digest_string(record["cue_sha"])
+                and type(record["bpe"]) is int and 0 < record["bpe"] <= 512, "witness mismatch")
         require(len(record["spikes"]) == TICKS and all(type(n) is int and n >= 0
                 for n in record["spikes"]), "spike counts")
         if i % 2:

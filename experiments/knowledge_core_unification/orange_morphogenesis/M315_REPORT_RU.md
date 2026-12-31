@@ -1,0 +1,5 @@
+# M315 — транзакционная компиляция lexical sensory index
+
+Три свежих Flat, обычный compute_stimulus_vec64 для 19 963 слов на каждый. Detached index сохраняется, а полная штатная snapshot transaction восстанавливает прежний native cache и telemetry/RNG/clock побитово; baseline сохраняет bulk memoization. Не меняет native serializer и не выбрасывает физиологическое состояние. 3/3 точный pre-index runtime digest; 48/48 повторных cue exact,24/24 subsequent 8tick physical trajectories (spikes/Mesh/branch) exact,384 реальных тика. Native input weights unchanged.
+
+Cache entries 17 029→2 048 (−88%). Среднее из per-seed median full export .40073→.33335s (1.20×), restore .73369→.56072s (1.31×), выигрыш частично зависит от seed. One-time transaction restore ~2.009s; окупается при ~12 subsequent restores (без учёта export). Применим для repeated detached experimental snapshots, но не ускорение активного whole-organism или бесплатная операция в production. [WikiText](https://blog.salesforceairesearch.com/the-wikitext-long-term-dependency-language-modeling-dataset/).

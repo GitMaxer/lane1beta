@@ -25,7 +25,7 @@ from .mesh_attention import (
 from .mesh_benchmark import _rows, _scores, _split
 from .mesh_capture import CUT, digest
 from .mesh_dynamics import relative
-from .mesh_error import ACTIONS, VERSION, ErrorAttention, _paired, _sample
+from .mesh_error import ACTIONS, VERSION, ErrorAttention, _paired, _sample, conditional_positive
 from .mesh_error_capture import SEEDS, load
 from .mesh_memory import MeshMemory
 
@@ -38,7 +38,10 @@ def _loss_table(pred, truth):
 def _allocation(loss, actions, energy):
     """Exact random-assignment risk and hindsight bounds, never a deployment rule."""
     n = len(actions)
-    require(loss.shape == (n, 3) and energy > 0 and n in (8, 16), "held panel")
+    require(loss.shape == (n, 3) and np.isfinite(loss).all() and (loss >= 0).all()
+            and np.isfinite(energy) and energy > 0 and n in (8, 16)
+            and actions.shape == (n,) and actions.dtype.kind in "iu"
+            and np.isin(actions, range(3)).all(), "held panel")
     index = np.arange(n)
     spent = int(np.count_nonzero(actions))
     selected = float(loss[index, actions].sum())
@@ -52,6 +55,8 @@ def _allocation(loss, actions, energy):
     layout = np.array(list(permutations(range(n // 2))))
     labels = actions.reshape(-1, 2)[layout].reshape(len(layout), n)
     totals = loss[index, labels].sum(1)
+    slots = [Counter(ACTIONS[int(x)] for x in actions.reshape(-1, 2)[:, j]) for j in (0, 1)]
+    within_form = sum(n//2 - max(c.values()) for c in slots)
     return {
         "actions": [ACTIONS[i] for i in actions],
         "count": {k: int((actions == i).sum()) for i, k in enumerate(ACTIONS)},
@@ -65,6 +70,10 @@ def _allocation(loss, actions, energy):
         "group_permutations": len(layout),
         "group_matched": float(np.sqrt(totals.mean() / energy)),
         "group_at_least_as_good": int(np.count_nonzero(totals <= selected + 1e-12)),
+        "form_slot_action_counts": [dict(sorted(c.items())) for c in slots],
+        "posthoc_minimum_changes_to_form_only": int(within_form),
+        "form_only_assignment_degenerate": within_form == 0,
+        "form_preserving_reduction": None if totals.mean() == 0 else float(1 - np.sqrt(selected / totals.mean())),
         "improved_if_extended": int(np.sum(savings > 0)),
         "improved_actual_extensions": int(np.sum(loss[index, actions] < loss[:, 0])),
     }
@@ -151,7 +160,7 @@ def _depth_curve(model, prefix, truth, mean):
     return result
 
 
-def _audit(outputs, reader, predicted, truth):
+def _audit(outputs, reader, predicted, truth, topics):
     statuses = Counter()
     both, issued = [], []
     for j, out in enumerate(outputs):
@@ -179,12 +188,14 @@ def _audit(outputs, reader, predicted, truth):
         if all(f.status == "inferred" for f in out.forecasts):
             both.append(j)
     ix = tuple(zip(*issued, strict=True))
+    direction = _direction_audit(reader, outputs, predicted, truth, topics, both)
     return {
         "status": dict(statuses),
         "individual": len(issued),
         "both": len(both),
         "error": relative(predicted[ix], truth[ix]) if issued else None,
         "pair_scores": _scores(predicted[both], truth[both]) if both else None,
+        "direction_diagnostics": direction,
         "cal": {
             k: {
                 mode: asdict(reader.calibration(k, mode)) for mode in (*MODES, "effect")
@@ -192,6 +203,45 @@ def _audit(outputs, reader, predicted, truth):
             for k in (*ACTIONS, "policy")
         },
     }
+
+
+def _direction_audit(reader, outputs, predicted, truth, topics, both):
+    """Held residual containment and issuance are separate descriptive outcomes.
+
+    This is called after all live decisions; no held future enters calibration
+    or scheduling. The same topic's two phrasings form one dependent group.
+    """
+    require(len(outputs)==len(predicted)==len(truth)==len(topics), "paired held audit")
+    actual = truth[:,0]-truth[:,1]
+    effect = predicted[:,0]-predicted[:,1]
+    dots = np.sum(actual*effect, axis=(1,2))
+    residuals = np.linalg.norm((actual-effect).reshape(len(outputs), -1), axis=1)
+    radii = [reader.observed_radius(out.decision.action) for out in outputs]
+    misses = [bool(r > radius) for r,radius in zip(residuals,radii,strict=True)]
+    positive = [conditional_positive(v,r) for v,r in zip(effect,radii,strict=True)]
+    passed = set(both)
+    hypothetical = [i for i in both if positive[i]]
+    def signs(ix):
+        z = dots[list(ix)]
+        return dict(total=len(z), correct=int((z>1e-10).sum()), wrong=int((z<-1e-10).sum()),
+                    neutral=int((abs(z)<=1e-10).sum()))
+    groups = sorted(set(topics))
+    miss_groups = [g for g in groups if any(m for m,t in zip(misses,topics,strict=True) if t==g)]
+    return dict(observed_calibration={k:reader.sign_envelope(k).metadata() for k in (*ACTIONS,"policy")},
+                held_templates_exchangeable=False, coverage_established=False,
+                sign_guard_applied=reader._sign_guard,
+                held_phrases=len(outputs), held_groups=len(groups),
+                held_radius_misses=sum(misses), held_group_radius_misses=len(miss_groups),
+                whole_panel_sign=signs(range(len(outputs))), issued_pair_sign=signs(both),
+                issued_pair_radius_misses=sum(misses[i] for i in both),
+                conditional_positive_all=sum(positive),
+                conditional_positive_among_issued=signs(hypothetical),
+                withdraw_only=sum(out.forecasts[1].status=="inferred" and i not in passed
+                                  for i,out in enumerate(outputs)),
+                actual_direction_rows=[dict(topic=t,action=o.decision.action, residual=float(r),
+                    observed_radius=rad, radius_miss=m, conditional_positive=p,
+                    direction_dot=float(dot), paired_issued=i in passed)
+                    for i,(t,o,r,rad,m,p,dot) in enumerate(zip(topics,outputs,residuals,radii,misses,positive,dots,strict=True))])
 
 
 def _revise(memory, rows, reader, sessions, results, prefix, sources):
@@ -206,7 +256,7 @@ def _revise(memory, rows, reader, sessions, results, prefix, sources):
         "old receipt after revocation",
     )
     owner = rows[0].owner
-    changed = ErrorAttention(memory, owner, CUT, expected=after)
+    changed = ErrorAttention(memory, owner, CUT, expected=after, conditional_sign=reader._sign_guard)
     difference = Counter()
     for z, src, prior in zip(prefix, sources, results, strict=True):
         session = changed.capture(owner, CUT, z, src, expected=after)
@@ -221,7 +271,7 @@ def _revise(memory, rows, reader, sessions, results, prefix, sources):
             [f.status for f in prior.forecasts] != [f.status for f in out.forecasts]
         )
     restored = memory.revise(remove, expected=after)
-    fresh = ErrorAttention(memory, owner, CUT, expected=restored)
+    fresh = ErrorAttention(memory, owner, CUT, expected=restored, conditional_sign=reader._sign_guard)
     require(
         not reader.current() and not changed.current() and fresh.current(),
         "generation reuse",
@@ -246,7 +296,7 @@ def _revise(memory, rows, reader, sessions, results, prefix, sources):
     }
 
 
-def evaluate(data, meta):
+def evaluate(data, meta, *, conditional_sign=False):
     parts, overlaps = _split(data, meta)
     require(
         all(
@@ -270,7 +320,7 @@ def evaluate(data, meta):
     memory = MeshMemory(meta["owner"], 256, CUT, 5, rms=True)
     rows = _rows(data, meta)
     gen = memory.revise(rows, expected=memory.generation)
-    reader = ErrorAttention(memory, meta["owner"], CUT, expected=gen)
+    reader = ErrorAttention(memory, meta["owner"], CUT, expected=gen, conditional_sign=conditional_sign)
     fit, _ = _paired(memory, meta["owner"], CUT, gen)
     results, paused = _live(reader, meta["owner"], gen, prefix, sources, meta["probe"])
     actions = np.array([ACTIONS.index(out.decision.action) for out in results])
@@ -283,7 +333,7 @@ def evaluate(data, meta):
     ix = np.arange(len(actions)), actions
     selected = estimates[ix]
     controls = _depth_curve(reader._model, prefix, truth, allocation["mean_blocks"])
-    gates = _audit(results, reader, selected, truth)
+    gates = _audit(results, reader, selected, truth, topics)
     decisions = [asdict(out.decision) for out in results]
     enforced = [int(a != 0) for a in actions]
     compare = {k: _scores(estimates[:, j], truth) for j, k in enumerate(ACTIONS)}
@@ -321,14 +371,14 @@ def evaluate(data, meta):
     }
 
 
-def run(folder, development=False):
+def run(folder, development=False, *, conditional_sign=False):
     loader = old.load if development else load
     seeds = old.PRIMARY + old.REPEAT if development else SEEDS
     records = []
     for seed in seeds:
         data, meta = loader(folder / f"mesh-{seed}.npz")
         require(meta["seed"] == seed, "seed mismatch")
-        record = evaluate(data, meta)
+        record = evaluate(data, meta, conditional_sign=conditional_sign)
         records.append(record)
         score = record["primary"]
         print(
@@ -344,6 +394,7 @@ def run(folder, development=False):
     return {
         "version": VERSION,
         "development": development,
+        "conditional_sign": conditional_sign,
         "seeds": seeds,
         "actions": ACTIONS,
         "records": records,
@@ -355,8 +406,9 @@ def main():
     parser.add_argument("--traces", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--development", action="store_true")
+    parser.add_argument("--conditional-sign", action="store_true", help="experimental observed-radius refusal, not calibrated coverage")
     args = parser.parse_args()
-    result = run(args.traces, args.development)
+    result = run(args.traces, args.development, conditional_sign=args.conditional_sign)
     args.out.write_text(
         json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",

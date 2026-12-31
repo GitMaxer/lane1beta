@@ -1,0 +1,5620 @@
+{
+  "assets": {
+    "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+  },
+  "runtime": [
+    "87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71",
+    233
+  ],
+  "scope": "P149_native_phase_residual",
+  "seeds": {
+    "10591-opposite": {
+      "arm": "opposite",
+      "column_norms": {
+        "EOS": 3.4842517375946045,
+        "black": 1.2354142665863037,
+        "blue": 1.4667811393737793,
+        "green": 0.999996542930603,
+        "red": 1.386183261871338,
+        "white": 1.0492957830429077,
+        "yellow": 1.6164686679840088
+      },
+      "config": {
+        "learning_rate": 0.1,
+        "mesh_updates": false,
+        "optimizer": "sgd",
+        "projector_updates": true,
+        "representation_updates": false,
+        "rms_decay": 0.99,
+        "rms_eps": 0.0001
+      },
+      "credit": {
+        "content": {
+          "calls": 32,
+          "eventless": 15,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 5.5336030423641205,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 17
+        },
+        "eos": {
+          "calls": 32,
+          "eventless": 10,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 7.1961226761341095,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 22
+        }
+      },
+      "evaluation_ticks": 212,
+      "gate": false,
+      "groups": {
+        "new_held": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              4171
+            ],
+            "free_physical_ticks": 4,
+            "source": "dd15b4edc07c72e650f9097f31bb9f97b1ce6a40cdce83245d0303c24986f914",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              4171
+            ],
+            "free_physical_ticks": 4,
+            "source": "cd547d78e5cee79a1520c2f57955524bd87dac94db29363e0f01165b11728492",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2a930b0cbac22ef2bb775783b1fb571fb2a0ade586d8e7b87e20614fa2b1f135",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 46022,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              7872
+            ],
+            "free_physical_ticks": 4,
+            "source": "dac3c8400b3924577782265a5a434ae8255bf710aa17125d93584a9cb648b18c",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "16a62a5b80306d5b2179de51d22a9deea6f9b6d5a6d0d785520c51ea407cf1f0",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              7872
+            ],
+            "free_physical_ticks": 4,
+            "source": "5346a6cd5714d31eb9a6cb4067fddd05125f9f514541c83e60f8fe62e8bd3fc3",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2209703976dd96ed0cc47bb1f6837f02ad1eba98c2b767ab252abe523952bc36",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 35451,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              7872
+            ],
+            "free_physical_ticks": 4,
+            "source": "0a388670614e68cd3dfa2273cfb331222317b73a357fa15e477fff8d5c79121f",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "new_train": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              7872
+            ],
+            "free_physical_ticks": 4,
+            "source": "c79866123648e37576d3c2eef4026f5da52b4f61052b9b855f2c3e969dd719c9",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "718817731edec855a7fe71c9a2029c785a44a776819dc539f862b33456f92d0a",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              7872
+            ],
+            "free_physical_ticks": 4,
+            "source": "86ee48cd92e1d851736f7ae0f1d2201b101ae11c9e424488d4d8b6d9db53302d",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "466f720d95d0dedd37c6ab0e59089ef5430e9b9e4b9da50afa06fa1e04113c59",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              7872
+            ],
+            "free_physical_ticks": 4,
+            "source": "583201006c25001b033e169aaeaa149e8b83fb0875fc4b82b11d2be59356153d",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 36137,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "55e44ffa4ffeb9db9ef1cd024c5282b0bfe139006e0c21ad944cf67d501e5f6c",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 47810,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              7872
+            ],
+            "free_physical_ticks": 4,
+            "source": "47571382f13106c77f2e5b8214f10905f7f5c596886220b6808de742d8fac61d",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              7872
+            ],
+            "free_physical_ticks": 4,
+            "source": "3f0d9138c82598b83c83784648f92e0d70e000d70d400adde2b35098ecc550b3",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "old_after": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2434,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "old_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ],
+        "old_held_after": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 18,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "old_held_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ]
+      },
+      "old_gate": false,
+      "residual": {
+        "applied": 36,
+        "applied_sum": 12.72972571849823,
+        "bound_sum": 12.729805679044775,
+        "counts": {
+          "content": 17,
+          "eos": 22
+        },
+        "raw_sum": 12.729725356582032,
+        "records": [
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "eos",
+            "previous": 0,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000003576278687,
+            "phase": "content",
+            "previous": 1,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 1,
+            "ratio": 1.0
+          },
+          {
+            "applied": true,
+            "cos": 0.49130842089653015,
+            "phase": "content",
+            "previous": 2,
+            "ratio": 0.4913084097352763
+          },
+          {
+            "applied": true,
+            "cos": 0.6859865188598633,
+            "phase": "eos",
+            "previous": 2,
+            "ratio": 0.6859863785459657
+          },
+          {
+            "applied": true,
+            "cos": 0.8062214255332947,
+            "phase": "content",
+            "previous": 3,
+            "ratio": 0.8062213214378501
+          },
+          {
+            "applied": true,
+            "cos": 0.6356179714202881,
+            "phase": "eos",
+            "previous": 3,
+            "ratio": 0.6356179741059003
+          },
+          {
+            "applied": true,
+            "cos": 0.5814071297645569,
+            "phase": "content",
+            "previous": 4,
+            "ratio": 0.5814071388155178
+          },
+          {
+            "applied": true,
+            "cos": 0.6401198506355286,
+            "phase": "eos",
+            "previous": 4,
+            "ratio": 0.6401199670026387
+          },
+          {
+            "applied": true,
+            "cos": 0.8942806124687195,
+            "phase": "eos",
+            "previous": 4,
+            "ratio": 0.8942807035426239
+          },
+          {
+            "applied": true,
+            "cos": 0.682250440120697,
+            "phase": "content",
+            "previous": 6,
+            "ratio": 0.6822503798808305
+          },
+          {
+            "applied": true,
+            "cos": 0.7726415991783142,
+            "phase": "eos",
+            "previous": 5,
+            "ratio": 0.7726414192001145
+          },
+          {
+            "applied": true,
+            "cos": 0.862470269203186,
+            "phase": "content",
+            "previous": 7,
+            "ratio": 0.8624703312380189
+          },
+          {
+            "applied": true,
+            "cos": 0.7652155756950378,
+            "phase": "eos",
+            "previous": 6,
+            "ratio": 0.7652154441724106
+          },
+          {
+            "applied": true,
+            "cos": 0.6434510350227356,
+            "phase": "content",
+            "previous": 8,
+            "ratio": 0.6434512288047829
+          },
+          {
+            "applied": true,
+            "cos": 0.7258346676826477,
+            "phase": "eos",
+            "previous": 7,
+            "ratio": 0.725834610235572
+          },
+          {
+            "applied": true,
+            "cos": 0.605843186378479,
+            "phase": "eos",
+            "previous": 7,
+            "ratio": 0.6058431885131065
+          },
+          {
+            "applied": true,
+            "cos": 0.8405814170837402,
+            "phase": "content",
+            "previous": 10,
+            "ratio": 0.8405814818143738
+          },
+          {
+            "applied": true,
+            "cos": 0.8191803693771362,
+            "phase": "eos",
+            "previous": 8,
+            "ratio": 0.8191802393432187
+          },
+          {
+            "applied": true,
+            "cos": 0.6801486015319824,
+            "phase": "content",
+            "previous": 11,
+            "ratio": 0.6801485917895455
+          },
+          {
+            "applied": true,
+            "cos": 0.753409743309021,
+            "phase": "eos",
+            "previous": 9,
+            "ratio": 0.7534099717975887
+          },
+          {
+            "applied": true,
+            "cos": 0.800938606262207,
+            "phase": "content",
+            "previous": 12,
+            "ratio": 0.8009384390155878
+          },
+          {
+            "applied": true,
+            "cos": 0.790262758731842,
+            "phase": "eos",
+            "previous": 10,
+            "ratio": 0.790262906819654
+          },
+          {
+            "applied": true,
+            "cos": 0.6410611867904663,
+            "phase": "content",
+            "previous": 13,
+            "ratio": 0.6410611185661421
+          },
+          {
+            "applied": true,
+            "cos": 0.7531012892723083,
+            "phase": "eos",
+            "previous": 11,
+            "ratio": 0.7531012955172557
+          },
+          {
+            "applied": true,
+            "cos": 0.8366795182228088,
+            "phase": "content",
+            "previous": 14,
+            "ratio": 0.8366795616700138
+          },
+          {
+            "applied": true,
+            "cos": 0.6270833611488342,
+            "phase": "eos",
+            "previous": 12,
+            "ratio": 0.6270833462464723
+          },
+          {
+            "applied": true,
+            "cos": 0.670186460018158,
+            "phase": "eos",
+            "previous": 12,
+            "ratio": 0.6701865547855304
+          },
+          {
+            "applied": true,
+            "cos": 0.7939990162849426,
+            "phase": "content",
+            "previous": 16,
+            "ratio": 0.7939989404797071
+          },
+          {
+            "applied": true,
+            "cos": 0.7779964208602905,
+            "phase": "eos",
+            "previous": 13,
+            "ratio": 0.7779964921721174
+          },
+          {
+            "applied": true,
+            "cos": 0.7746042013168335,
+            "phase": "content",
+            "previous": 17,
+            "ratio": 0.7746040612515931
+          },
+          {
+            "applied": true,
+            "cos": 0.7084218263626099,
+            "phase": "eos",
+            "previous": 14,
+            "ratio": 0.708421936551892
+          },
+          {
+            "applied": true,
+            "cos": 0.5556784868240356,
+            "phase": "eos",
+            "previous": 14,
+            "ratio": 0.555678547378834
+          },
+          {
+            "applied": true,
+            "cos": 0.5427584648132324,
+            "phase": "content",
+            "previous": 19,
+            "ratio": 0.542758339915175
+          },
+          {
+            "applied": true,
+            "cos": 0.6767680048942566,
+            "phase": "eos",
+            "previous": 15,
+            "ratio": 0.6767678079066423
+          },
+          {
+            "applied": true,
+            "cos": 0.7655008435249329,
+            "phase": "content",
+            "previous": 20,
+            "ratio": 0.7655008634137597
+          },
+          {
+            "applied": true,
+            "cos": 0.7405852675437927,
+            "phase": "eos",
+            "previous": 16,
+            "ratio": 0.7405853635976134
+          },
+          {
+            "applied": true,
+            "cos": 0.573664665222168,
+            "phase": "content",
+            "previous": 21,
+            "ratio": 0.573664588943365
+          },
+          {
+            "applied": true,
+            "cos": 0.7480624318122864,
+            "phase": "eos",
+            "previous": 17,
+            "ratio": 0.7480622645404961
+          }
+        ]
+      },
+      "scores": {
+        "new_held": 3,
+        "new_train": 2,
+        "old_after": 2,
+        "old_before": 0,
+        "old_held_after": 0,
+        "old_held_before": 0
+      },
+      "seed": 10591,
+      "training_ticks": 128,
+      "waves": [
+        {
+          "hippocampal_episodes_trained": 4,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 256,
+          "spiking_mesh_winner_tokens": 2,
+          "spiking_readout_applied_delta_norm_sum": 0.588759,
+          "spiking_readout_update_norm_sum": 0.588759,
+          "spiking_token_updates": 2,
+          "spiking_zonal_spike_count": 512,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 1
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 1,
+          "spiking_mesh_winner_count": 376,
+          "spiking_mesh_winner_tokens": 7,
+          "spiking_readout_applied_delta_norm_sum": 2.122674,
+          "spiking_readout_update_norm_sum": 2.122674,
+          "spiking_token_updates": 7,
+          "spiking_zonal_spike_count": 263,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 2
+        },
+        {
+          "hippocampal_episodes_trained": 8,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 4,
+          "spiking_mesh_winner_count": 365,
+          "spiking_mesh_winner_tokens": 12,
+          "spiking_readout_applied_delta_norm_sum": 3.849541,
+          "spiking_readout_update_norm_sum": 3.849541,
+          "spiking_token_updates": 12,
+          "spiking_zonal_spike_count": 207,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 3
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 7,
+          "spiking_mesh_winner_count": 132,
+          "spiking_mesh_winner_tokens": 9,
+          "spiking_readout_applied_delta_norm_sum": 3.029881,
+          "spiking_readout_update_norm_sum": 3.029881,
+          "spiking_token_updates": 9,
+          "spiking_zonal_spike_count": 36,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 4
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 7,
+          "spiking_mesh_winner_count": 423,
+          "spiking_mesh_winner_tokens": 9,
+          "spiking_readout_applied_delta_norm_sum": 3.13887,
+          "spiking_readout_update_norm_sum": 3.13887,
+          "spiking_token_updates": 9,
+          "spiking_zonal_spike_count": 206,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 5
+        }
+      ]
+    },
+    "10591-pooled": {
+      "arm": "pooled",
+      "column_norms": {
+        "EOS": 2.4769067764282227,
+        "black": 1.1700639724731445,
+        "blue": 1.271833896636963,
+        "green": 0.9999993443489075,
+        "red": 1.3184432983398438,
+        "white": 1.042299509048462,
+        "yellow": 1.3422938585281372
+      },
+      "config": {
+        "learning_rate": 0.1,
+        "mesh_updates": false,
+        "optimizer": "sgd",
+        "projector_updates": true,
+        "representation_updates": false,
+        "rms_decay": 0.99,
+        "rms_eps": 0.0001
+      },
+      "credit": {
+        "content": {
+          "calls": 32,
+          "eventless": 18,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 4.506445020437241,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 14
+        },
+        "eos": {
+          "calls": 32,
+          "eventless": 14,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 5.816464900970459,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 18
+        }
+      },
+      "evaluation_ticks": 204,
+      "gate": false,
+      "groups": {
+        "new_held": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "dd15b4edc07c72e650f9097f31bb9f97b1ce6a40cdce83245d0303c24986f914",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              4171
+            ],
+            "free_physical_ticks": 4,
+            "source": "cd547d78e5cee79a1520c2f57955524bd87dac94db29363e0f01165b11728492",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2a930b0cbac22ef2bb775783b1fb571fb2a0ade586d8e7b87e20614fa2b1f135",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 46594,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              7872
+            ],
+            "free_physical_ticks": 4,
+            "source": "dac3c8400b3924577782265a5a434ae8255bf710aa17125d93584a9cb648b18c",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "16a62a5b80306d5b2179de51d22a9deea6f9b6d5a6d0d785520c51ea407cf1f0",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 5,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5346a6cd5714d31eb9a6cb4067fddd05125f9f514541c83e60f8fe62e8bd3fc3",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2209703976dd96ed0cc47bb1f6837f02ad1eba98c2b767ab252abe523952bc36",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 36149,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "0a388670614e68cd3dfa2273cfb331222317b73a357fa15e477fff8d5c79121f",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          }
+        ],
+        "new_train": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "c79866123648e37576d3c2eef4026f5da52b4f61052b9b855f2c3e969dd719c9",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 5,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "718817731edec855a7fe71c9a2029c785a44a776819dc539f862b33456f92d0a",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "86ee48cd92e1d851736f7ae0f1d2201b101ae11c9e424488d4d8b6d9db53302d",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "466f720d95d0dedd37c6ab0e59089ef5430e9b9e4b9da50afa06fa1e04113c59",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "583201006c25001b033e169aaeaa149e8b83fb0875fc4b82b11d2be59356153d",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 37202,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "55e44ffa4ffeb9db9ef1cd024c5282b0bfe139006e0c21ad944cf67d501e5f6c",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 47972,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "47571382f13106c77f2e5b8214f10905f7f5c596886220b6808de742d8fac61d",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "3f0d9138c82598b83c83784648f92e0d70e000d70d400adde2b35098ecc550b3",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          }
+        ],
+        "old_after": [
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 34590,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 12,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "old_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ],
+        "old_held_after": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 146,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "old_held_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ]
+      },
+      "old_gate": false,
+      "residual": {
+        "applied": 30,
+        "applied_sum": 10.3229099214077,
+        "bound_sum": 10.322975169741085,
+        "counts": {
+          "content": 14,
+          "eos": 18
+        },
+        "raw_sum": 10.322909795321584,
+        "records": [
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "eos",
+            "previous": 0,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000003576278687,
+            "phase": "content",
+            "previous": 1,
+            "ratio": 1.0
+          },
+          {
+            "applied": true,
+            "cos": 0.5480394959449768,
+            "phase": "eos",
+            "previous": 2,
+            "ratio": 0.5480395863748435
+          },
+          {
+            "applied": true,
+            "cos": 0.5111156105995178,
+            "phase": "content",
+            "previous": 3,
+            "ratio": 0.5111157550593607
+          },
+          {
+            "applied": true,
+            "cos": 0.6309900879859924,
+            "phase": "eos",
+            "previous": 4,
+            "ratio": 0.6309900884309361
+          },
+          {
+            "applied": true,
+            "cos": 0.682476818561554,
+            "phase": "content",
+            "previous": 5,
+            "ratio": 0.6824768137342676
+          },
+          {
+            "applied": true,
+            "cos": 0.7018281817436218,
+            "phase": "eos",
+            "previous": 6,
+            "ratio": 0.7018282107248905
+          },
+          {
+            "applied": true,
+            "cos": 0.516370415687561,
+            "phase": "content",
+            "previous": 7,
+            "ratio": 0.5163704561030266
+          },
+          {
+            "applied": true,
+            "cos": 0.6108498573303223,
+            "phase": "eos",
+            "previous": 8,
+            "ratio": 0.6108499442377011
+          },
+          {
+            "applied": true,
+            "cos": 0.8934469223022461,
+            "phase": "eos",
+            "previous": 9,
+            "ratio": 0.8934469887672667
+          },
+          {
+            "applied": true,
+            "cos": 0.7139051556587219,
+            "phase": "content",
+            "previous": 10,
+            "ratio": 0.7139049535603347
+          },
+          {
+            "applied": true,
+            "cos": 0.7277708053588867,
+            "phase": "eos",
+            "previous": 11,
+            "ratio": 0.7277708314945237
+          },
+          {
+            "applied": true,
+            "cos": 0.8515203595161438,
+            "phase": "content",
+            "previous": 12,
+            "ratio": 0.8515201395016307
+          },
+          {
+            "applied": true,
+            "cos": 0.7672914266586304,
+            "phase": "eos",
+            "previous": 13,
+            "ratio": 0.7672912551854811
+          },
+          {
+            "applied": true,
+            "cos": 0.6253066062927246,
+            "phase": "content",
+            "previous": 14,
+            "ratio": 0.6253066853716738
+          },
+          {
+            "applied": true,
+            "cos": 0.6679499745368958,
+            "phase": "eos",
+            "previous": 15,
+            "ratio": 0.6679500075612146
+          },
+          {
+            "applied": true,
+            "cos": 0.7961825132369995,
+            "phase": "eos",
+            "previous": 16,
+            "ratio": 0.7961825124871226
+          },
+          {
+            "applied": true,
+            "cos": 0.599623441696167,
+            "phase": "eos",
+            "previous": 17,
+            "ratio": 0.5996233521432776
+          },
+          {
+            "applied": true,
+            "cos": 0.7742086052894592,
+            "phase": "content",
+            "previous": 18,
+            "ratio": 0.7742085396044026
+          },
+          {
+            "applied": true,
+            "cos": 0.5823169350624084,
+            "phase": "content",
+            "previous": 19,
+            "ratio": 0.5823167878964074
+          },
+          {
+            "applied": true,
+            "cos": 0.7311252951622009,
+            "phase": "eos",
+            "previous": 20,
+            "ratio": 0.7311252938976327
+          },
+          {
+            "applied": true,
+            "cos": 0.6004915237426758,
+            "phase": "content",
+            "previous": 21,
+            "ratio": 0.6004916065488419
+          },
+          {
+            "applied": true,
+            "cos": 0.6900749802589417,
+            "phase": "eos",
+            "previous": 22,
+            "ratio": 0.6900751414041509
+          },
+          {
+            "applied": true,
+            "cos": 0.7341552972793579,
+            "phase": "content",
+            "previous": 23,
+            "ratio": 0.7341553148389084
+          },
+          {
+            "applied": true,
+            "cos": 0.6858155727386475,
+            "phase": "eos",
+            "previous": 24,
+            "ratio": 0.6858155020712386
+          },
+          {
+            "applied": true,
+            "cos": 0.716693639755249,
+            "phase": "content",
+            "previous": 25,
+            "ratio": 0.7166935490976862
+          },
+          {
+            "applied": true,
+            "cos": 0.6724634766578674,
+            "phase": "eos",
+            "previous": 26,
+            "ratio": 0.6724634179398087
+          },
+          {
+            "applied": true,
+            "cos": 0.6144121289253235,
+            "phase": "content",
+            "previous": 27,
+            "ratio": 0.6144121085082882
+          },
+          {
+            "applied": true,
+            "cos": 0.6731040477752686,
+            "phase": "eos",
+            "previous": 28,
+            "ratio": 0.6731039448056205
+          },
+          {
+            "applied": true,
+            "cos": 0.8011755347251892,
+            "phase": "eos",
+            "previous": 29,
+            "ratio": 0.8011756556245255
+          },
+          {
+            "applied": true,
+            "cos": 0.6329458951950073,
+            "phase": "content",
+            "previous": 30,
+            "ratio": 0.6329460095967469
+          },
+          {
+            "applied": true,
+            "cos": 0.7272216081619263,
+            "phase": "eos",
+            "previous": 31,
+            "ratio": 0.7272215708171369
+          }
+        ]
+      },
+      "scores": {
+        "new_held": 2,
+        "new_train": 0,
+        "old_after": 1,
+        "old_before": 0,
+        "old_held_after": 0,
+        "old_held_before": 0
+      },
+      "seed": 10591,
+      "training_ticks": 128,
+      "waves": [
+        {
+          "hippocampal_episodes_trained": 4,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 256,
+          "spiking_mesh_winner_tokens": 2,
+          "spiking_readout_applied_delta_norm_sum": 0.588759,
+          "spiking_readout_update_norm_sum": 0.588759,
+          "spiking_token_updates": 2,
+          "spiking_zonal_spike_count": 512,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 1
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 1,
+          "spiking_mesh_winner_count": 376,
+          "spiking_mesh_winner_tokens": 7,
+          "spiking_readout_applied_delta_norm_sum": 2.122688,
+          "spiking_readout_update_norm_sum": 2.122688,
+          "spiking_token_updates": 7,
+          "spiking_zonal_spike_count": 263,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 2
+        },
+        {
+          "hippocampal_episodes_trained": 8,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 5,
+          "spiking_mesh_winner_count": 509,
+          "spiking_mesh_winner_tokens": 11,
+          "spiking_readout_applied_delta_norm_sum": 3.514937,
+          "spiking_readout_update_norm_sum": 3.514937,
+          "spiking_token_updates": 11,
+          "spiking_zonal_spike_count": 265,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 3
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 9,
+          "spiking_mesh_winner_count": 194,
+          "spiking_mesh_winner_tokens": 7,
+          "spiking_readout_applied_delta_norm_sum": 2.352927,
+          "spiking_readout_update_norm_sum": 2.352927,
+          "spiking_token_updates": 7,
+          "spiking_zonal_spike_count": 77,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 4
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 11,
+          "spiking_mesh_winner_count": 65,
+          "spiking_mesh_winner_tokens": 5,
+          "spiking_readout_applied_delta_norm_sum": 1.743599,
+          "spiking_readout_update_norm_sum": 1.743599,
+          "spiking_token_updates": 5,
+          "spiking_zonal_spike_count": 19,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 5
+        }
+      ]
+    },
+    "10591-stock": {
+      "arm": "stock",
+      "column_norms": {
+        "EOS": 5.987407684326172,
+        "black": 1.3566573858261108,
+        "blue": 1.4337563514709473,
+        "green": 1.4407875537872314,
+        "red": 1.6201719045639038,
+        "white": 1.0676718950271606,
+        "yellow": 2.1449217796325684
+      },
+      "config": {
+        "learning_rate": 0.1,
+        "mesh_updates": false,
+        "optimizer": "sgd",
+        "projector_updates": true,
+        "representation_updates": false,
+        "rms_decay": 0.99,
+        "rms_eps": 0.0001
+      },
+      "credit": {
+        "content": {
+          "calls": 32,
+          "eventless": 12,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 6.5617837607860565,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 20
+        },
+        "eos": {
+          "calls": 32,
+          "eventless": 8,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 7.790184855461121,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 24
+        }
+      },
+      "evaluation_ticks": 196,
+      "gate": false,
+      "groups": {
+        "new_held": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "dd15b4edc07c72e650f9097f31bb9f97b1ce6a40cdce83245d0303c24986f914",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "cd547d78e5cee79a1520c2f57955524bd87dac94db29363e0f01165b11728492",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2a930b0cbac22ef2bb775783b1fb571fb2a0ade586d8e7b87e20614fa2b1f135",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "dac3c8400b3924577782265a5a434ae8255bf710aa17125d93584a9cb648b18c",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "16a62a5b80306d5b2179de51d22a9deea6f9b6d5a6d0d785520c51ea407cf1f0",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5346a6cd5714d31eb9a6cb4067fddd05125f9f514541c83e60f8fe62e8bd3fc3",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 5,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2209703976dd96ed0cc47bb1f6837f02ad1eba98c2b767ab252abe523952bc36",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "0a388670614e68cd3dfa2273cfb331222317b73a357fa15e477fff8d5c79121f",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          }
+        ],
+        "new_train": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "c79866123648e37576d3c2eef4026f5da52b4f61052b9b855f2c3e969dd719c9",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "718817731edec855a7fe71c9a2029c785a44a776819dc539f862b33456f92d0a",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "86ee48cd92e1d851736f7ae0f1d2201b101ae11c9e424488d4d8b6d9db53302d",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 5,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "466f720d95d0dedd37c6ab0e59089ef5430e9b9e4b9da50afa06fa1e04113c59",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "583201006c25001b033e169aaeaa149e8b83fb0875fc4b82b11d2be59356153d",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "55e44ffa4ffeb9db9ef1cd024c5282b0bfe139006e0c21ad944cf67d501e5f6c",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "47571382f13106c77f2e5b8214f10905f7f5c596886220b6808de742d8fac61d",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "3f0d9138c82598b83c83784648f92e0d70e000d70d400adde2b35098ecc550b3",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          }
+        ],
+        "old_after": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 7,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 7,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          }
+        ],
+        "old_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ],
+        "old_held_after": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 7,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          }
+        ],
+        "old_held_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ]
+      },
+      "old_gate": false,
+      "residual": {
+        "applied": 0,
+        "applied_sum": 14.351968616247177,
+        "bound_sum": 14.352054815622326,
+        "counts": {
+          "content": 20,
+          "eos": 24
+        },
+        "raw_sum": 14.351968626151216,
+        "records": [
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "eos",
+            "previous": 0,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000003576278687,
+            "phase": "content",
+            "previous": 1,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 2,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "content",
+            "previous": 3,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 4,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "content",
+            "previous": 5,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999996423721313,
+            "phase": "eos",
+            "previous": 6,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "content",
+            "previous": 7,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "eos",
+            "previous": 8,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "eos",
+            "previous": 9,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000003576278687,
+            "phase": "content",
+            "previous": 10,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000003576278687,
+            "phase": "eos",
+            "previous": 11,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999997615814209,
+            "phase": "content",
+            "previous": 12,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "eos",
+            "previous": 13,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "content",
+            "previous": 14,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "eos",
+            "previous": 15,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000004768371582,
+            "phase": "eos",
+            "previous": 16,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "content",
+            "previous": 17,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "eos",
+            "previous": 18,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 19,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 20,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 21,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "eos",
+            "previous": 22,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 23,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999997615814209,
+            "phase": "eos",
+            "previous": 24,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 25,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 26,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 27,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "content",
+            "previous": 28,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "eos",
+            "previous": 29,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 30,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "eos",
+            "previous": 31,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999997615814209,
+            "phase": "content",
+            "previous": 32,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 33,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 34,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "content",
+            "previous": 35,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "eos",
+            "previous": 36,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999997615814209,
+            "phase": "eos",
+            "previous": 37,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "content",
+            "previous": 38,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "eos",
+            "previous": 39,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "content",
+            "previous": 40,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000003576278687,
+            "phase": "eos",
+            "previous": 41,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 42,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "eos",
+            "previous": 43,
+            "ratio": 1.0
+          }
+        ]
+      },
+      "scores": {
+        "new_held": 0,
+        "new_train": 0,
+        "old_after": 0,
+        "old_before": 0,
+        "old_held_after": 0,
+        "old_held_before": 0
+      },
+      "seed": 10591,
+      "training_ticks": 128,
+      "waves": [
+        {
+          "hippocampal_episodes_trained": 4,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 256,
+          "spiking_mesh_winner_tokens": 2,
+          "spiking_readout_applied_delta_norm_sum": 0.588759,
+          "spiking_readout_update_norm_sum": 0.588759,
+          "spiking_token_updates": 2,
+          "spiking_zonal_spike_count": 512,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 1
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 1,
+          "spiking_mesh_winner_count": 376,
+          "spiking_mesh_winner_tokens": 7,
+          "spiking_readout_applied_delta_norm_sum": 2.122656,
+          "spiking_readout_update_norm_sum": 2.122656,
+          "spiking_token_updates": 7,
+          "spiking_zonal_spike_count": 263,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 2
+        },
+        {
+          "hippocampal_episodes_trained": 8,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 4,
+          "spiking_mesh_winner_count": 417,
+          "spiking_mesh_winner_tokens": 12,
+          "spiking_readout_applied_delta_norm_sum": 3.848912,
+          "spiking_readout_update_norm_sum": 3.848912,
+          "spiking_token_updates": 12,
+          "spiking_zonal_spike_count": 225,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 3
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 3,
+          "spiking_mesh_winner_count": 379,
+          "spiking_mesh_winner_tokens": 13,
+          "spiking_readout_applied_delta_norm_sum": 4.373112,
+          "spiking_readout_update_norm_sum": 4.373112,
+          "spiking_token_updates": 13,
+          "spiking_zonal_spike_count": 136,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 4
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 234,
+          "spiking_mesh_winner_tokens": 10,
+          "spiking_readout_applied_delta_norm_sum": 3.418528,
+          "spiking_readout_update_norm_sum": 3.418528,
+          "spiking_token_updates": 10,
+          "spiking_zonal_spike_count": 82,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 5
+        }
+      ]
+    },
+    "10601-opposite": {
+      "arm": "opposite",
+      "column_norms": {
+        "EOS": 2.6449320316314697,
+        "black": 1.1726118326187134,
+        "blue": 1.2668890953063965,
+        "green": 1.1687425374984741,
+        "red": 1.2764390707015991,
+        "white": 1.0450338125228882,
+        "yellow": 1.060581922531128
+      },
+      "config": {
+        "learning_rate": 0.1,
+        "mesh_updates": false,
+        "optimizer": "sgd",
+        "projector_updates": true,
+        "representation_updates": false,
+        "rms_decay": 0.99,
+        "rms_eps": 0.0001
+      },
+      "credit": {
+        "content": {
+          "calls": 32,
+          "eventless": 20,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 3.8715052902698517,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 12
+        },
+        "eos": {
+          "calls": 32,
+          "eventless": 16,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 5.2694094479084015,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 16
+        }
+      },
+      "evaluation_ticks": 203,
+      "gate": false,
+      "groups": {
+        "new_held": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "dd15b4edc07c72e650f9097f31bb9f97b1ce6a40cdce83245d0303c24986f914",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              4171
+            ],
+            "free_physical_ticks": 4,
+            "source": "cd547d78e5cee79a1520c2f57955524bd87dac94db29363e0f01165b11728492",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2a930b0cbac22ef2bb775783b1fb571fb2a0ade586d8e7b87e20614fa2b1f135",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "dac3c8400b3924577782265a5a434ae8255bf710aa17125d93584a9cb648b18c",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 74,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "16a62a5b80306d5b2179de51d22a9deea6f9b6d5a6d0d785520c51ea407cf1f0",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5346a6cd5714d31eb9a6cb4067fddd05125f9f514541c83e60f8fe62e8bd3fc3",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2209703976dd96ed0cc47bb1f6837f02ad1eba98c2b767ab252abe523952bc36",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "0a388670614e68cd3dfa2273cfb331222317b73a357fa15e477fff8d5c79121f",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 74,
+              "top1": false
+            }
+          }
+        ],
+        "new_train": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "c79866123648e37576d3c2eef4026f5da52b4f61052b9b855f2c3e969dd719c9",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "718817731edec855a7fe71c9a2029c785a44a776819dc539f862b33456f92d0a",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "86ee48cd92e1d851736f7ae0f1d2201b101ae11c9e424488d4d8b6d9db53302d",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "466f720d95d0dedd37c6ab0e59089ef5430e9b9e4b9da50afa06fa1e04113c59",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "583201006c25001b033e169aaeaa149e8b83fb0875fc4b82b11d2be59356153d",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "55e44ffa4ffeb9db9ef1cd024c5282b0bfe139006e0c21ad944cf67d501e5f6c",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "47571382f13106c77f2e5b8214f10905f7f5c596886220b6808de742d8fac61d",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 616,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "3f0d9138c82598b83c83784648f92e0d70e000d70d400adde2b35098ecc550b3",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 6,
+              "top1": false
+            }
+          }
+        ],
+        "old_after": [
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 392,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "old_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ],
+        "old_held_after": [
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 378,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "old_held_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ]
+      },
+      "old_gate": false,
+      "residual": {
+        "applied": 25,
+        "applied_sum": 9.140914738178253,
+        "bound_sum": 9.14096930288052,
+        "counts": {
+          "content": 12,
+          "eos": 16
+        },
+        "raw_sum": 9.140914782597287,
+        "records": [
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 0,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "content",
+            "previous": 1,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999996423721313,
+            "phase": "eos",
+            "previous": 1,
+            "ratio": 1.0
+          },
+          {
+            "applied": true,
+            "cos": 0.5190168619155884,
+            "phase": "content",
+            "previous": 2,
+            "ratio": 0.5190169822902221
+          },
+          {
+            "applied": true,
+            "cos": 0.65824955701828,
+            "phase": "eos",
+            "previous": 2,
+            "ratio": 0.6582495318420652
+          },
+          {
+            "applied": true,
+            "cos": 0.712787389755249,
+            "phase": "content",
+            "previous": 3,
+            "ratio": 0.712787400045707
+          },
+          {
+            "applied": true,
+            "cos": 0.7611280083656311,
+            "phase": "content",
+            "previous": 3,
+            "ratio": 0.7611278256292976
+          },
+          {
+            "applied": true,
+            "cos": 0.7994788885116577,
+            "phase": "eos",
+            "previous": 4,
+            "ratio": 0.7994788300007566
+          },
+          {
+            "applied": true,
+            "cos": 0.820102334022522,
+            "phase": "content",
+            "previous": 4,
+            "ratio": 0.8201024386463833
+          },
+          {
+            "applied": true,
+            "cos": 0.7871090173721313,
+            "phase": "content",
+            "previous": 4,
+            "ratio": 0.7871088516784889
+          },
+          {
+            "applied": true,
+            "cos": 0.7836071848869324,
+            "phase": "eos",
+            "previous": 6,
+            "ratio": 0.7836071696407493
+          },
+          {
+            "applied": true,
+            "cos": 0.7700551748275757,
+            "phase": "eos",
+            "previous": 6,
+            "ratio": 0.7700552199113454
+          },
+          {
+            "applied": true,
+            "cos": 0.7483078241348267,
+            "phase": "content",
+            "previous": 6,
+            "ratio": 0.748307747800841
+          },
+          {
+            "applied": true,
+            "cos": 0.7678400278091431,
+            "phase": "eos",
+            "previous": 7,
+            "ratio": 0.7678399137733527
+          },
+          {
+            "applied": true,
+            "cos": 0.6425198912620544,
+            "phase": "content",
+            "previous": 7,
+            "ratio": 0.642519952627739
+          },
+          {
+            "applied": true,
+            "cos": 0.7800824642181396,
+            "phase": "eos",
+            "previous": 8,
+            "ratio": 0.7800825649848571
+          },
+          {
+            "applied": true,
+            "cos": 0.7619248032569885,
+            "phase": "content",
+            "previous": 8,
+            "ratio": 0.7619248329232454
+          },
+          {
+            "applied": true,
+            "cos": 0.8103386759757996,
+            "phase": "eos",
+            "previous": 9,
+            "ratio": 0.8103387093351998
+          },
+          {
+            "applied": true,
+            "cos": 0.7816742062568665,
+            "phase": "eos",
+            "previous": 9,
+            "ratio": 0.7816742391604701
+          },
+          {
+            "applied": true,
+            "cos": 0.862863302230835,
+            "phase": "content",
+            "previous": 10,
+            "ratio": 0.8628631083793875
+          },
+          {
+            "applied": true,
+            "cos": 0.7878828644752502,
+            "phase": "eos",
+            "previous": 10,
+            "ratio": 0.7878826888812285
+          },
+          {
+            "applied": true,
+            "cos": 0.7984837889671326,
+            "phase": "eos",
+            "previous": 10,
+            "ratio": 0.7984838417194937
+          },
+          {
+            "applied": true,
+            "cos": 0.7379337549209595,
+            "phase": "eos",
+            "previous": 10,
+            "ratio": 0.7379337586222754
+          },
+          {
+            "applied": true,
+            "cos": 0.604668140411377,
+            "phase": "content",
+            "previous": 13,
+            "ratio": 0.6046681761700557
+          },
+          {
+            "applied": true,
+            "cos": 0.6857103705406189,
+            "phase": "eos",
+            "previous": 11,
+            "ratio": 0.685710367993505
+          },
+          {
+            "applied": true,
+            "cos": 0.7294405102729797,
+            "phase": "eos",
+            "previous": 11,
+            "ratio": 0.729440605465069
+          },
+          {
+            "applied": true,
+            "cos": 0.628786563873291,
+            "phase": "content",
+            "previous": 15,
+            "ratio": 0.6287864609471949
+          },
+          {
+            "applied": true,
+            "cos": 0.795955240726471,
+            "phase": "eos",
+            "previous": 12,
+            "ratio": 0.7959552665991958
+          }
+        ]
+      },
+      "scores": {
+        "new_held": 1,
+        "new_train": 0,
+        "old_after": 0,
+        "old_before": 0,
+        "old_held_after": 0,
+        "old_held_before": 0
+      },
+      "seed": 10601,
+      "training_ticks": 128,
+      "waves": [
+        {
+          "hippocampal_episodes_trained": 4,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 256,
+          "spiking_mesh_winner_tokens": 2,
+          "spiking_readout_applied_delta_norm_sum": 0.588856,
+          "spiking_readout_update_norm_sum": 0.588856,
+          "spiking_token_updates": 2,
+          "spiking_zonal_spike_count": 512,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 1
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 4,
+          "spiking_mesh_winner_count": 358,
+          "spiking_mesh_winner_tokens": 4,
+          "spiking_readout_applied_delta_norm_sum": 1.203542,
+          "spiking_readout_update_norm_sum": 1.203542,
+          "spiking_token_updates": 4,
+          "spiking_zonal_spike_count": 334,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 2
+        },
+        {
+          "hippocampal_episodes_trained": 8,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 10,
+          "spiking_mesh_winner_count": 221,
+          "spiking_mesh_winner_tokens": 6,
+          "spiking_readout_applied_delta_norm_sum": 1.911534,
+          "spiking_readout_update_norm_sum": 1.911534,
+          "spiking_token_updates": 6,
+          "spiking_zonal_spike_count": 101,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 3
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 191,
+          "spiking_mesh_winner_tokens": 10,
+          "spiking_readout_applied_delta_norm_sum": 3.344428,
+          "spiking_readout_update_norm_sum": 3.344428,
+          "spiking_token_updates": 10,
+          "spiking_zonal_spike_count": 65,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 4
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 10,
+          "spiking_mesh_winner_count": 183,
+          "spiking_mesh_winner_tokens": 6,
+          "spiking_readout_applied_delta_norm_sum": 2.092554,
+          "spiking_readout_update_norm_sum": 2.092554,
+          "spiking_token_updates": 6,
+          "spiking_zonal_spike_count": 66,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 5
+        }
+      ]
+    },
+    "10601-pooled": {
+      "arm": "pooled",
+      "column_norms": {
+        "EOS": 2.2943670749664307,
+        "black": 1.1581217050552368,
+        "blue": 1.222579836845398,
+        "green": 1.145250916481018,
+        "red": 1.3929909467697144,
+        "white": 1.0403820276260376,
+        "yellow": 1.0528923273086548
+      },
+      "config": {
+        "learning_rate": 0.1,
+        "mesh_updates": false,
+        "optimizer": "sgd",
+        "projector_updates": true,
+        "representation_updates": false,
+        "rms_decay": 0.99,
+        "rms_eps": 0.0001
+      },
+      "credit": {
+        "content": {
+          "calls": 32,
+          "eventless": 19,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 4.216015040874481,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 13
+        },
+        "eos": {
+          "calls": 32,
+          "eventless": 18,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 4.573261767625809,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 14
+        }
+      },
+      "evaluation_ticks": 209,
+      "gate": false,
+      "groups": {
+        "new_held": [
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              2266
+            ],
+            "free_physical_ticks": 4,
+            "source": "dd15b4edc07c72e650f9097f31bb9f97b1ce6a40cdce83245d0303c24986f914",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              2266
+            ],
+            "free_physical_ticks": 4,
+            "source": "cd547d78e5cee79a1520c2f57955524bd87dac94db29363e0f01165b11728492",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2a930b0cbac22ef2bb775783b1fb571fb2a0ade586d8e7b87e20614fa2b1f135",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "dac3c8400b3924577782265a5a434ae8255bf710aa17125d93584a9cb648b18c",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1223,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              2266
+            ],
+            "free_physical_ticks": 4,
+            "source": "16a62a5b80306d5b2179de51d22a9deea6f9b6d5a6d0d785520c51ea407cf1f0",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5346a6cd5714d31eb9a6cb4067fddd05125f9f514541c83e60f8fe62e8bd3fc3",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2209703976dd96ed0cc47bb1f6837f02ad1eba98c2b767ab252abe523952bc36",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "0a388670614e68cd3dfa2273cfb331222317b73a357fa15e477fff8d5c79121f",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1887,
+              "top1": false
+            }
+          }
+        ],
+        "new_train": [
+          {
+            "finish": "learned_eos",
+            "free_correct": true,
+            "free_eos": true,
+            "free_ids": [
+              2266
+            ],
+            "free_physical_ticks": 4,
+            "source": "c79866123648e37576d3c2eef4026f5da52b4f61052b9b855f2c3e969dd719c9",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "718817731edec855a7fe71c9a2029c785a44a776819dc539f862b33456f92d0a",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              2266
+            ],
+            "free_physical_ticks": 4,
+            "source": "86ee48cd92e1d851736f7ae0f1d2201b101ae11c9e424488d4d8b6d9db53302d",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "466f720d95d0dedd37c6ab0e59089ef5430e9b9e4b9da50afa06fa1e04113c59",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              2266
+            ],
+            "free_physical_ticks": 4,
+            "source": "583201006c25001b033e169aaeaa149e8b83fb0875fc4b82b11d2be59356153d",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "55e44ffa4ffeb9db9ef1cd024c5282b0bfe139006e0c21ad944cf67d501e5f6c",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [
+              2266
+            ],
+            "free_physical_ticks": 4,
+            "source": "47571382f13106c77f2e5b8214f10905f7f5c596886220b6808de742d8fac61d",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2143,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "3f0d9138c82598b83c83784648f92e0d70e000d70d400adde2b35098ecc550b3",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 8,
+              "top1": false
+            }
+          }
+        ],
+        "old_after": [
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1742,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "old_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ],
+        "old_held_after": [
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 410,
+              "top1": false
+            }
+          },
+          {
+            "finish": "token_budget",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [
+              2042,
+              2042
+            ],
+            "free_physical_ticks": 4,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": false,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 1,
+              "top1": true
+            }
+          }
+        ],
+        "old_held_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ]
+      },
+      "old_gate": false,
+      "residual": {
+        "applied": 25,
+        "applied_sum": 8.78927680850029,
+        "bound_sum": 8.789330017429812,
+        "counts": {
+          "content": 13,
+          "eos": 14
+        },
+        "raw_sum": 8.789276673660439,
+        "records": [
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 0,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "content",
+            "previous": 1,
+            "ratio": 1.0
+          },
+          {
+            "applied": true,
+            "cos": 0.41981732845306396,
+            "phase": "eos",
+            "previous": 2,
+            "ratio": 0.41981709871594436
+          },
+          {
+            "applied": true,
+            "cos": 0.5621835589408875,
+            "phase": "content",
+            "previous": 3,
+            "ratio": 0.5621834128288975
+          },
+          {
+            "applied": true,
+            "cos": 0.6462652683258057,
+            "phase": "eos",
+            "previous": 4,
+            "ratio": 0.6462650937084171
+          },
+          {
+            "applied": true,
+            "cos": 0.6102481484413147,
+            "phase": "content",
+            "previous": 5,
+            "ratio": 0.6102484290019229
+          },
+          {
+            "applied": true,
+            "cos": 0.7550817728042603,
+            "phase": "content",
+            "previous": 6,
+            "ratio": 0.7550819260939379
+          },
+          {
+            "applied": true,
+            "cos": 0.8050697445869446,
+            "phase": "eos",
+            "previous": 7,
+            "ratio": 0.8050698497674454
+          },
+          {
+            "applied": true,
+            "cos": 0.7709264755249023,
+            "phase": "content",
+            "previous": 8,
+            "ratio": 0.7709265199297554
+          },
+          {
+            "applied": true,
+            "cos": 0.7385125756263733,
+            "phase": "content",
+            "previous": 9,
+            "ratio": 0.7385124780622878
+          },
+          {
+            "applied": true,
+            "cos": 0.7795361280441284,
+            "phase": "eos",
+            "previous": 10,
+            "ratio": 0.7795362402156417
+          },
+          {
+            "applied": true,
+            "cos": 0.7913908362388611,
+            "phase": "eos",
+            "previous": 11,
+            "ratio": 0.7913910090519658
+          },
+          {
+            "applied": true,
+            "cos": 0.6776242256164551,
+            "phase": "content",
+            "previous": 12,
+            "ratio": 0.6776242203835758
+          },
+          {
+            "applied": true,
+            "cos": 0.7509769201278687,
+            "phase": "eos",
+            "previous": 13,
+            "ratio": 0.7509769811045465
+          },
+          {
+            "applied": true,
+            "cos": 0.6133288741111755,
+            "phase": "content",
+            "previous": 14,
+            "ratio": 0.6133290667686003
+          },
+          {
+            "applied": true,
+            "cos": 0.699173629283905,
+            "phase": "eos",
+            "previous": 15,
+            "ratio": 0.6991737173150991
+          },
+          {
+            "applied": true,
+            "cos": 0.6575393676757812,
+            "phase": "content",
+            "previous": 16,
+            "ratio": 0.6575392839782304
+          },
+          {
+            "applied": true,
+            "cos": 0.7885479927062988,
+            "phase": "eos",
+            "previous": 17,
+            "ratio": 0.7885480099204187
+          },
+          {
+            "applied": true,
+            "cos": 0.773760199546814,
+            "phase": "eos",
+            "previous": 18,
+            "ratio": 0.7737602712210311
+          },
+          {
+            "applied": true,
+            "cos": 0.7983614802360535,
+            "phase": "content",
+            "previous": 19,
+            "ratio": 0.7983613651237559
+          },
+          {
+            "applied": true,
+            "cos": 0.8147204518318176,
+            "phase": "eos",
+            "previous": 20,
+            "ratio": 0.8147205232387089
+          },
+          {
+            "applied": true,
+            "cos": 0.7440484762191772,
+            "phase": "eos",
+            "previous": 21,
+            "ratio": 0.7440483496808475
+          },
+          {
+            "applied": true,
+            "cos": 0.542654275894165,
+            "phase": "content",
+            "previous": 22,
+            "ratio": 0.5426542794043081
+          },
+          {
+            "applied": true,
+            "cos": 0.6677519679069519,
+            "phase": "eos",
+            "previous": 23,
+            "ratio": 0.6677517239179147
+          },
+          {
+            "applied": true,
+            "cos": 0.5805199146270752,
+            "phase": "content",
+            "previous": 24,
+            "ratio": 0.5805198542392112
+          },
+          {
+            "applied": true,
+            "cos": 0.6487411856651306,
+            "phase": "content",
+            "previous": 25,
+            "ratio": 0.6487410278625606
+          },
+          {
+            "applied": true,
+            "cos": 0.711428701877594,
+            "phase": "eos",
+            "previous": 26,
+            "ratio": 0.7114287025552416
+          }
+        ]
+      },
+      "scores": {
+        "new_held": 2,
+        "new_train": 1,
+        "old_after": 0,
+        "old_before": 0,
+        "old_held_after": 0,
+        "old_held_before": 0
+      },
+      "seed": 10601,
+      "training_ticks": 128,
+      "waves": [
+        {
+          "hippocampal_episodes_trained": 4,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 256,
+          "spiking_mesh_winner_tokens": 2,
+          "spiking_readout_applied_delta_norm_sum": 0.588856,
+          "spiking_readout_update_norm_sum": 0.588856,
+          "spiking_token_updates": 2,
+          "spiking_zonal_spike_count": 512,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 1
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 4,
+          "spiking_mesh_winner_count": 358,
+          "spiking_mesh_winner_tokens": 4,
+          "spiking_readout_applied_delta_norm_sum": 1.203546,
+          "spiking_readout_update_norm_sum": 1.203546,
+          "spiking_token_updates": 4,
+          "spiking_zonal_spike_count": 334,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 2
+        },
+        {
+          "hippocampal_episodes_trained": 8,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 10,
+          "spiking_mesh_winner_count": 221,
+          "spiking_mesh_winner_tokens": 6,
+          "spiking_readout_applied_delta_norm_sum": 1.911525,
+          "spiking_readout_update_norm_sum": 1.911525,
+          "spiking_token_updates": 6,
+          "spiking_zonal_spike_count": 101,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 3
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 222,
+          "spiking_mesh_winner_tokens": 10,
+          "spiking_readout_applied_delta_norm_sum": 3.347556,
+          "spiking_readout_update_norm_sum": 3.347556,
+          "spiking_token_updates": 10,
+          "spiking_zonal_spike_count": 78,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 4
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 11,
+          "spiking_mesh_winner_count": 191,
+          "spiking_mesh_winner_tokens": 5,
+          "spiking_readout_applied_delta_norm_sum": 1.737794,
+          "spiking_readout_update_norm_sum": 1.737794,
+          "spiking_token_updates": 5,
+          "spiking_zonal_spike_count": 103,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 5
+        }
+      ]
+    },
+    "10601-stock": {
+      "arm": "stock",
+      "column_norms": {
+        "EOS": 3.4376189708709717,
+        "black": 1.2185161113739014,
+        "blue": 1.5872169733047485,
+        "green": 1.2328113317489624,
+        "red": 1.4102885723114014,
+        "white": 1.079910397529602,
+        "yellow": 1.458665132522583
+      },
+      "config": {
+        "learning_rate": 0.1,
+        "mesh_updates": false,
+        "optimizer": "sgd",
+        "projector_updates": true,
+        "representation_updates": false,
+        "rms_decay": 0.99,
+        "rms_eps": 0.0001
+      },
+      "credit": {
+        "content": {
+          "calls": 32,
+          "eventless": 17,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 4.895074307918549,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 15
+        },
+        "eos": {
+          "calls": 32,
+          "eventless": 19,
+          "mesh_update_norm": 0.0,
+          "mesh_vector_delta": 0.0,
+          "readout_applied_delta_norm": 4.240431994199753,
+          "temporal_delta": 0.0,
+          "ticks": 32,
+          "updates": 13
+        }
+      },
+      "evaluation_ticks": 196,
+      "gate": false,
+      "groups": {
+        "new_held": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "dd15b4edc07c72e650f9097f31bb9f97b1ce6a40cdce83245d0303c24986f914",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "cd547d78e5cee79a1520c2f57955524bd87dac94db29363e0f01165b11728492",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2a930b0cbac22ef2bb775783b1fb571fb2a0ade586d8e7b87e20614fa2b1f135",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 5,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "dac3c8400b3924577782265a5a434ae8255bf710aa17125d93584a9cb648b18c",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "16a62a5b80306d5b2179de51d22a9deea6f9b6d5a6d0d785520c51ea407cf1f0",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5346a6cd5714d31eb9a6cb4067fddd05125f9f514541c83e60f8fe62e8bd3fc3",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "2209703976dd96ed0cc47bb1f6837f02ad1eba98c2b767ab252abe523952bc36",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 5,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "0a388670614e68cd3dfa2273cfb331222317b73a357fa15e477fff8d5c79121f",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          }
+        ],
+        "new_train": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "c79866123648e37576d3c2eef4026f5da52b4f61052b9b855f2c3e969dd719c9",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "718817731edec855a7fe71c9a2029c785a44a776819dc539f862b33456f92d0a",
+            "target": [
+              2266
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 4,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "86ee48cd92e1d851736f7ae0f1d2201b101ae11c9e424488d4d8b6d9db53302d",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "466f720d95d0dedd37c6ab0e59089ef5430e9b9e4b9da50afa06fa1e04113c59",
+            "target": [
+              4171
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "583201006c25001b033e169aaeaa149e8b83fb0875fc4b82b11d2be59356153d",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 5,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "55e44ffa4ffeb9db9ef1cd024c5282b0bfe139006e0c21ad944cf67d501e5f6c",
+            "target": [
+              4077
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 5,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "47571382f13106c77f2e5b8214f10905f7f5c596886220b6808de742d8fac61d",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "3f0d9138c82598b83c83784648f92e0d70e000d70d400adde2b35098ecc550b3",
+            "target": [
+              7872
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 3,
+              "top1": false
+            }
+          }
+        ],
+        "old_after": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 7,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 6,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 5,
+              "top1": false
+            }
+          }
+        ],
+        "old_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ],
+        "old_held_after": [
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 7,
+              "top1": false
+            }
+          },
+          {
+            "finish": "learned_eos",
+            "free_correct": false,
+            "free_eos": true,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": true,
+              "event": true,
+              "physical_ticks": 4,
+              "target_rank": 2,
+              "top1": false
+            }
+          }
+        ],
+        "old_held_before": [
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+            "target": [
+              2330
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          },
+          {
+            "finish": "no_mesh_event",
+            "free_correct": false,
+            "free_eos": false,
+            "free_ids": [],
+            "free_physical_ticks": 3,
+            "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+            "target": [
+              2042
+            ],
+            "teacher": {
+              "candidate_count": 50257,
+              "eos": null,
+              "event": false,
+              "physical_ticks": 4,
+              "target_rank": null,
+              "top1": null
+            }
+          }
+        ]
+      },
+      "old_gate": false,
+      "residual": {
+        "applied": 0,
+        "applied_sum": 9.135506302118301,
+        "bound_sum": 9.13555822723296,
+        "counts": {
+          "content": 15,
+          "eos": 13
+        },
+        "raw_sum": 9.135506242235389,
+        "records": [
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 0,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "content",
+            "previous": 1,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999996423721313,
+            "phase": "eos",
+            "previous": 2,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999996423721313,
+            "phase": "content",
+            "previous": 3,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "eos",
+            "previous": 4,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "content",
+            "previous": 5,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "content",
+            "previous": 6,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "eos",
+            "previous": 7,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 8,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "content",
+            "previous": 9,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "eos",
+            "previous": 10,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "eos",
+            "previous": 11,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "content",
+            "previous": 12,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "eos",
+            "previous": 13,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 14,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "eos",
+            "previous": 15,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999997615814209,
+            "phase": "content",
+            "previous": 16,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000004768371582,
+            "phase": "eos",
+            "previous": 17,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 18,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "eos",
+            "previous": 19,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "content",
+            "previous": 20,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "content",
+            "previous": 21,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 0.9999998807907104,
+            "phase": "eos",
+            "previous": 22,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "content",
+            "previous": 23,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0000001192092896,
+            "phase": "content",
+            "previous": 24,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "eos",
+            "previous": 25,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.0,
+            "phase": "content",
+            "previous": 26,
+            "ratio": 1.0
+          },
+          {
+            "applied": false,
+            "cos": 1.000000238418579,
+            "phase": "eos",
+            "previous": 27,
+            "ratio": 1.0
+          }
+        ]
+      },
+      "scores": {
+        "new_held": 0,
+        "new_train": 0,
+        "old_after": 0,
+        "old_before": 0,
+        "old_held_after": 0,
+        "old_held_before": 0
+      },
+      "seed": 10601,
+      "training_ticks": 128,
+      "waves": [
+        {
+          "hippocampal_episodes_trained": 4,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 256,
+          "spiking_mesh_winner_tokens": 2,
+          "spiking_readout_applied_delta_norm_sum": 0.588856,
+          "spiking_readout_update_norm_sum": 0.588856,
+          "spiking_token_updates": 2,
+          "spiking_zonal_spike_count": 512,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 1
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 4,
+          "spiking_mesh_winner_count": 358,
+          "spiking_mesh_winner_tokens": 4,
+          "spiking_readout_applied_delta_norm_sum": 1.203542,
+          "spiking_readout_update_norm_sum": 1.203542,
+          "spiking_token_updates": 4,
+          "spiking_zonal_spike_count": 334,
+          "stage": "old",
+          "ticks": 16,
+          "wave": 2
+        },
+        {
+          "hippocampal_episodes_trained": 8,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 10,
+          "spiking_mesh_winner_count": 221,
+          "spiking_mesh_winner_tokens": 6,
+          "spiking_readout_applied_delta_norm_sum": 1.911516,
+          "spiking_readout_update_norm_sum": 1.911516,
+          "spiking_token_updates": 6,
+          "spiking_zonal_spike_count": 101,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 3
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 6,
+          "spiking_mesh_winner_count": 142,
+          "spiking_mesh_winner_tokens": 10,
+          "spiking_readout_applied_delta_norm_sum": 3.340173,
+          "spiking_readout_update_norm_sum": 3.340173,
+          "spiking_token_updates": 10,
+          "spiking_zonal_spike_count": 45,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 4
+        },
+        {
+          "hippocampal_episodes_trained": 0,
+          "physiology_blocked_pairs": 0,
+          "spiking_eventless_tokens": 10,
+          "spiking_mesh_winner_count": 173,
+          "spiking_mesh_winner_tokens": 6,
+          "spiking_readout_applied_delta_norm_sum": 2.091419,
+          "spiking_readout_update_norm_sum": 2.091419,
+          "spiking_token_updates": 6,
+          "spiking_zonal_spike_count": 62,
+          "stage": "new",
+          "ticks": 32,
+          "wave": 5
+        }
+      ]
+    }
+  }
+}

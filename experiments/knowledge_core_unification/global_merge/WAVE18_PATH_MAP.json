@@ -1,0 +1,786 @@
+{
+  "base": "71b25377522fa0ae8b27dd7034582876d52f50f7",
+  "donor_delta_summary": {
+    "blue": {
+      "counts": {
+        "already_exact": 6277,
+        "held": 20,
+        "novel_integrated": 326
+      },
+      "head": "3b61d9f52562c53e572e732608842dbde1d809ed",
+      "merge_base": "635879821aae99caf09a74582ff2cbde66fcccaf",
+      "previous": "e6b592aa8cbd8b0f0c02e3a5a53b0909ae53fef9"
+    },
+    "orange": {
+      "counts": {
+        "already_exact": 316,
+        "held": 5,
+        "novel_integrated": 1399
+      },
+      "head": "ea912a5328254bdfcd8be1ab18c6870b32ccd784",
+      "merge_base": "635879821aae99caf09a74582ff2cbde66fcccaf",
+      "previous": "65f8df423ead21a3607a4c578d1af3034cfdb88e"
+    },
+    "purple": {
+      "counts": {
+        "already_exact": 297,
+        "held": 6,
+        "novel_integrated": 2024
+      },
+      "head": "80a16c25d24a5901621531d70a8978aaf9b47413",
+      "merge_base": "635879821aae99caf09a74582ff2cbde66fcccaf",
+      "previous": "aa8fcd3c0f9d4bd4d15d0f889ae72a41576a95a6"
+    },
+    "yellow": {
+      "counts": {
+        "already_exact": 271,
+        "held": 7,
+        "novel_integrated": 1335
+      },
+      "head": "a7c0a241686ed058baf20b564450a30f2da1a565",
+      "merge_base": "635879821aae99caf09a74582ff2cbde66fcccaf",
+      "previous": "271f1d941f390f3c3b035d06648fd5d3ab5fa1d0"
+    }
+  },
+  "held_changed_paths": [
+    {
+      "donor": "blue",
+      "path": ".github/workflows/multidimensional-ukc-smoke.yml",
+      "reason": "Consolidated CI replaces duplicate workflow",
+      "source": "41ccc2a002c988c4df568f66f6d0437f463cd985",
+      "target": "81f554a8f2277b3ea0f7e1e09b817d785b03e4b5"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/global_merge/experience_core.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "ff7705157b8196b927581fda312c683d0805f4b4",
+      "target": "717292fd776b8a21983da55123bc00b57a352d98"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/global_merge/test_experience_search.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "bea8531b3946c5896a85c0b9f51ff76647d8d915",
+      "target": "ea07dbe2d55634534861c62a90259a37795bb125"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/global_merge/unified_read.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "da00f14bbeca43e2f64553b4afcf91fbd2c725dd",
+      "target": "7c4d1ea6ae136f83815adb7e0d2a0c22ab11fc04"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/global_merge/wave15b_smoke.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "c787bd40ec3ed8040042b2551b5884e1b99e39b2",
+      "target": "9a19986d5f6603d74fb53465f5f698b238ad072e"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/global_merge/wave16_gram_native.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "8f62f509ae91334fcfe8ee5ebd215a207f59c29d",
+      "target": "01624ae150c9682d50b67894ea3e8a8eb20c9a90"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/README.md",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "4998594c108db7a994e13c3746bd0353f1523254",
+      "target": "818c98543a5e5ad0359b458cb44cdc4d578cdd52"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/body.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "8c548c2fa32064e4a046cdfd9d26d797fb0a1a67",
+      "target": "cc22fffdb686f02f3648382c43d9c5b23513f975"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/content_bound.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "3ceb847bdda35ccded15633f216bf1a3dfb47194",
+      "target": "c17093daf2a083cd969646ddf07c3f1ec2384b9d"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/content_search.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "5cecb2ac75729e598047ac3e90fd2785927aeedf",
+      "target": "ac3d73de0d7a2d1f7d635b465b0bae146ecd8cb1"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/joint.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "0f31b77941b7d566b3616e378e971bf97b51abb4",
+      "target": "61c3c941f86465550a1c529ea6fd1336ee4c7753"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/navigation_frame.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "cfa4c4636476b96e82458dbac3ed17ff8fdaffd0",
+      "target": "c5ac41d4a5935f941a56ae9e32f7b1a4a4a6b612"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/relation_flow.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "839aeb0a00361201ad15c604de63a9aae20a2d62",
+      "target": "15aaaf244a611a5eaf2622c899e27a7e862dfe51"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/relation_learning.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "b17ceda54b020afb8ac8099c557f233de01fdec1",
+      "target": "2ac4a69d614ad82dc3be13e7995d239c4865fc0c"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/relations.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "c05447873cfa99e579c91737e2df05bb53ed42d9",
+      "target": "74bf45d31181a3002c3ad1896e65b9e4ad13df0c"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/test_relations.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "30904a1fe66b12ac3f3f5f8913adf0f13e4a7d4e",
+      "target": "3a2d22a39e8d61a14f062697891d14e3775b312d"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hkb/trajectory.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "308831cb76216e77a961c295c463dbff362c79cd",
+      "target": "6b81eab2a402fcb90bae901ba8bf5b8c1e9e5225"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hmce/README.md",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "ee44593d71a7f93606c9dcfa0e8bfedd5927c683",
+      "target": "948ecf1c5b36980ae1d1965ebc3d3ef58d68cb9c"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hmce/vsa2_projector/README.md",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "5c1f4a972aa2d9e59dc9200462597dd51c858184",
+      "target": "67f3673e6fbc3d234de2c96423776f55194d930f"
+    },
+    {
+      "donor": "blue",
+      "path": "experiments/knowledge_core_unification/hmce/vsa2_projector/bridge.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "4ba836917a8e7021dd9a6ecc3fa75c5881bed3ff",
+      "target": "b7128b03fd9dd637544cd34df100a9f19f85991e"
+    },
+    {
+      "donor": "orange",
+      "path": ".github/workflows/multidimensional-ukc-smoke.yml",
+      "reason": "Consolidated CI replaces duplicate workflow",
+      "source": "41ccc2a002c988c4df568f66f6d0437f463cd985",
+      "target": "81f554a8f2277b3ea0f7e1e09b817d785b03e4b5"
+    },
+    {
+      "donor": "orange",
+      "path": "experiments/knowledge_core_unification/global_merge/experience_core.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "ff7705157b8196b927581fda312c683d0805f4b4",
+      "target": "717292fd776b8a21983da55123bc00b57a352d98"
+    },
+    {
+      "donor": "orange",
+      "path": "experiments/knowledge_core_unification/global_merge/unified_read.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "da00f14bbeca43e2f64553b4afcf91fbd2c725dd",
+      "target": "7c4d1ea6ae136f83815adb7e0d2a0c22ab11fc04"
+    },
+    {
+      "donor": "orange",
+      "path": "experiments/knowledge_core_unification/global_merge/wave16_gram_native.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "8f62f509ae91334fcfe8ee5ebd215a207f59c29d",
+      "target": "01624ae150c9682d50b67894ea3e8a8eb20c9a90"
+    },
+    {
+      "donor": "orange",
+      "path": "experiments/knowledge_core_unification/hkb/navigation_frame.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "cfa4c4636476b96e82458dbac3ed17ff8fdaffd0",
+      "target": "c5ac41d4a5935f941a56ae9e32f7b1a4a4a6b612"
+    },
+    {
+      "donor": "purple",
+      "path": ".github/workflows/multidimensional-ukc-smoke.yml",
+      "reason": "Consolidated CI replaces duplicate workflow",
+      "source": "41ccc2a002c988c4df568f66f6d0437f463cd985",
+      "target": "81f554a8f2277b3ea0f7e1e09b817d785b03e4b5"
+    },
+    {
+      "donor": "purple",
+      "path": "experiments/knowledge_core_unification/global_merge/experience_core.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "ff7705157b8196b927581fda312c683d0805f4b4",
+      "target": "717292fd776b8a21983da55123bc00b57a352d98"
+    },
+    {
+      "donor": "purple",
+      "path": "experiments/knowledge_core_unification/global_merge/unified_read.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "da00f14bbeca43e2f64553b4afcf91fbd2c725dd",
+      "target": "7c4d1ea6ae136f83815adb7e0d2a0c22ab11fc04"
+    },
+    {
+      "donor": "purple",
+      "path": "experiments/knowledge_core_unification/global_merge/wave16_gram_native.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "8f62f509ae91334fcfe8ee5ebd215a207f59c29d",
+      "target": "01624ae150c9682d50b67894ea3e8a8eb20c9a90"
+    },
+    {
+      "donor": "purple",
+      "path": "experiments/knowledge_core_unification/hkb/navigation_frame.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "cfa4c4636476b96e82458dbac3ed17ff8fdaffd0",
+      "target": "c5ac41d4a5935f941a56ae9e32f7b1a4a4a6b612"
+    },
+    {
+      "donor": "purple",
+      "path": "experiments/knowledge_core_unification/hkb/trajectory.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "308831cb76216e77a961c295c463dbff362c79cd",
+      "target": "6b81eab2a402fcb90bae901ba8bf5b8c1e9e5225"
+    },
+    {
+      "donor": "yellow",
+      "path": ".github/workflows/multidimensional-ukc-smoke.yml",
+      "reason": "Consolidated CI replaces duplicate workflow",
+      "source": "41ccc2a002c988c4df568f66f6d0437f463cd985",
+      "target": "81f554a8f2277b3ea0f7e1e09b817d785b03e4b5"
+    },
+    {
+      "donor": "yellow",
+      "path": ".github/workflows/yellow-hkb-inverse.yml",
+      "reason": "Consolidated CI replaces duplicate workflow",
+      "source": "cd45627c329e6f501e8ba9aa21b67e6f9e1c98a5",
+      "target": null
+    },
+    {
+      "donor": "yellow",
+      "path": "experiments/knowledge_core_unification/global_merge/experience_core.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "ff7705157b8196b927581fda312c683d0805f4b4",
+      "target": "717292fd776b8a21983da55123bc00b57a352d98"
+    },
+    {
+      "donor": "yellow",
+      "path": "experiments/knowledge_core_unification/global_merge/unified_read.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "da00f14bbeca43e2f64553b4afcf91fbd2c725dd",
+      "target": "7c4d1ea6ae136f83815adb7e0d2a0c22ab11fc04"
+    },
+    {
+      "donor": "yellow",
+      "path": "experiments/knowledge_core_unification/global_merge/wave16_gram_native.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "8f62f509ae91334fcfe8ee5ebd215a207f59c29d",
+      "target": "01624ae150c9682d50b67894ea3e8a8eb20c9a90"
+    },
+    {
+      "donor": "yellow",
+      "path": "experiments/knowledge_core_unification/hkb/navigation_frame.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "cfa4c4636476b96e82458dbac3ed17ff8fdaffd0",
+      "target": "c5ac41d4a5935f941a56ae9e32f7b1a4a4a6b612"
+    },
+    {
+      "donor": "yellow",
+      "path": "experiments/knowledge_core_unification/hkb/trajectory.py",
+      "reason": "Preserve newer Wave17 shared authorization, ownership and compatibility controls",
+      "source": "308831cb76216e77a961c295c463dbff362c79cd",
+      "target": "6b81eab2a402fcb90bae901ba8bf5b8c1e9e5225"
+    }
+  ],
+  "index_tables": [
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_01.tsv",
+      "rows": 300,
+      "sha256": "42b1c5a66555d3c6cb4a9b348412537e61aa76cbe51f64a0bee618d9bc791484"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_02.tsv",
+      "rows": 300,
+      "sha256": "afa8d26518db7e0b71fb0ef55ab54a8bcfa2481154d0e8820e6b8f658c15e8e5"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_03.tsv",
+      "rows": 300,
+      "sha256": "d5b580d65fea9b363659503d69682fcc75b6409af01d2295abf6d05d338a46f9"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_04.tsv",
+      "rows": 300,
+      "sha256": "6e440c997d320cd1c7715422d4af6055e71f860dcd6815da90df3eb9c762dc32"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_05.tsv",
+      "rows": 300,
+      "sha256": "b567337dbe4b0ce683726a07d1245caad6fd8c12f4b3fab4048afe5943f21c74"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_06.tsv",
+      "rows": 300,
+      "sha256": "5e69614482b3a6eae079fbd7092a6f741b66865fe5eda99f7c6a1295b1411233"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_07.tsv",
+      "rows": 300,
+      "sha256": "a46aa87ea654fc34685443a9eb7b19eff6eb0075c4746f0876a44e9cf3aa4430"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_08.tsv",
+      "rows": 300,
+      "sha256": "356d3f228f43dd64bb6d13f621e22dfe32b24da933a1cec470eaf2ffa9c3f3c3"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_09.tsv",
+      "rows": 300,
+      "sha256": "af8f965565f59ec5e3597b977c8130fc9af8ffb003faed4059a1a3720e75273a"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_10.tsv",
+      "rows": 300,
+      "sha256": "ec2f5f261be867d48ca0b2bcc8afb6767a6e415da95b25d38025c7917b4cc27c"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_11.tsv",
+      "rows": 300,
+      "sha256": "3599f3550560c6445b0a741af87d5420c7a83fb230b8cc2e3db4a8a91fd40a43"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_12.tsv",
+      "rows": 300,
+      "sha256": "e98105d357aefdc265bbf0983e45464a3ce8255b5a4765f580a0dc0927f2923f"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_13.tsv",
+      "rows": 300,
+      "sha256": "b4505bcf320c302c92e9d49ba889c3dc4058068d83f698b6d5bf6084071a84cb"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_14.tsv",
+      "rows": 300,
+      "sha256": "0c1204875310358a5b822c68fbe72b69c43eaad004241a479e644c9cc76f5c68"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_15.tsv",
+      "rows": 300,
+      "sha256": "367e385fd30c5c4441efab1f9228a98c333430b28dfaf50b50d924caf9623aa3"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_16.tsv",
+      "rows": 300,
+      "sha256": "f16fab28298e149989fba959bb5f3fa9b953c88b99a8e446ada871e032347319"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_17.tsv",
+      "rows": 300,
+      "sha256": "6b2d867f1887f4fc337ced9ae4870c27e52adc0318110418552901a69b3b8014"
+    },
+    {
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_file_index/part_18.tsv",
+      "rows": 20,
+      "sha256": "1a9db926327e27c4480cebfa84f0ed624184e18cf2a528fea8311c42e576fe0c"
+    }
+  ],
+  "local_new_hardened_paths": [
+    {
+      "blob": "0b06023a431e63804a4ee3b6a027582c8d53ec2d",
+      "owner": "SYNARCH",
+      "path": ".github/workflows/multidimensional-ukc-smoke.yml",
+      "previous": "81f554a8f2277b3ea0f7e1e09b817d785b03e4b5"
+    },
+    {
+      "blob": "40d02dbcf9f25507df7641f26b319ec5d2766de9",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/BLUE_WAVE18_INTEGRATION_RECEIPTS.json",
+      "previous": null
+    },
+    {
+      "blob": "2947cc9fb169df94b9c93697dbafd1997abb3c9c",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/BLUE_WAVE18_INTEGRATION_RU.md",
+      "previous": null
+    },
+    {
+      "blob": "538f43382c0033ad3e10c6bbfe8441d080d3f468",
+      "owner": "blue-audit",
+      "path": "experiments/knowledge_core_unification/blue_event_rows/WAVE18_BLUE3191_AUDIT_RU.md",
+      "previous": null
+    },
+    {
+      "blob": "d485dcd68e29d938bad3a28a87d6522216786bfb",
+      "owner": "blue-audit",
+      "path": "experiments/knowledge_core_unification/blue_event_rows/WAVE18_BLUE3191_REAUDIT.json",
+      "previous": null
+    },
+    {
+      "blob": "d53a39351dc95d6e14a1b719462d042836ae5fff",
+      "owner": "blue-audit",
+      "path": "experiments/knowledge_core_unification/blue_event_rows/audit.py",
+      "previous": "56231234f5a3671af9b4b34754a7cf65c43981de"
+    },
+    {
+      "blob": "f63ca4401b3fc4a7c600f58e9ae8414959d2a468",
+      "owner": "blue-audit",
+      "path": "experiments/knowledge_core_unification/blue_event_rows/chronology.py",
+      "previous": "deb6e19a6f8fe2899d5fef88f845498553942e5f"
+    },
+    {
+      "blob": "5f66c1357ebd0ffde3d091d34fc71eddd540e8a7",
+      "owner": "blue-audit",
+      "path": "experiments/knowledge_core_unification/blue_event_rows/reaudit3191.py",
+      "previous": null
+    },
+    {
+      "blob": "1ec62813c4d2cf2cd0df2250c65f3ff89d708ddd",
+      "owner": "blue-audit",
+      "path": "experiments/knowledge_core_unification/blue_event_rows/test_audit_geometry.py",
+      "previous": null
+    },
+    {
+      "blob": "8c7ba665fa4eb8b803e2d28469648bab54c765bd",
+      "owner": "blue-audit",
+      "path": "experiments/knowledge_core_unification/blue_event_rows/test_geometry_assignment.py",
+      "previous": "26d1e3c7eb2aa51ce9f92163420689a37369b543"
+    },
+    {
+      "blob": "b577f96e4cbc4636ac6e1db5e74861973c133c9e",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/blue_wave18_ca3_source_gate/source_compiler.py",
+      "previous": null
+    },
+    {
+      "blob": "8eda141de07b07940110c9ee56390fc1c398f0ae",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/blue_wave18_ca3_source_gate/test_source_compiler.py",
+      "previous": null
+    },
+    {
+      "blob": "30617c2b27451f33f5f6a9794489a495df4bb79d",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/blue_wave19_context_source/compiler.py",
+      "previous": null
+    },
+    {
+      "blob": "46acf67c0942c3b8425df0a58401f5f0ac0e6b64",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/blue_wave19_context_source/learned_lexicon.py",
+      "previous": null
+    },
+    {
+      "blob": "60005a4790323256528974e7813c08d02777d06e",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/blue_wave19_context_source/reserved_frame.py",
+      "previous": null
+    },
+    {
+      "blob": "568e594ed21cf9cec66aebae83e23e3759668265",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/blue_wave19_context_source/test_compiler.py",
+      "previous": null
+    },
+    {
+      "blob": "4bd4b8981869a8f414c073de1ec44ae60a3f0ece",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/blue_wave19_context_source/test_learned_lexicon.py",
+      "previous": null
+    },
+    {
+      "blob": "74e47bc1f3197de1c072dcf294daf0c54064fb57",
+      "owner": "blue",
+      "path": "experiments/knowledge_core_unification/blue_wave19_context_source/test_reserved_frame.py",
+      "previous": null
+    },
+    {
+      "blob": "db5fcea219984085817aa9cd78dc3f8097fd1637",
+      "owner": "unify",
+      "path": "experiments/knowledge_core_unification/global_merge/WAVE18_LEXICAL_LEASE.md",
+      "previous": null
+    },
+    {
+      "blob": "e7754019dee95d92bef6ff7d221d9a0cda523a94",
+      "owner": "SYNARCH",
+      "path": "experiments/knowledge_core_unification/global_merge/WAVE18_REPORT_RU.md",
+      "previous": null
+    },
+    {
+      "blob": "9cecb7fac6c3c31f3a2a78e81c210cb349b36dc7",
+      "owner": "SYNARCH",
+      "path": "experiments/knowledge_core_unification/global_merge/WAVE18_STATIC_AUDIT.json",
+      "previous": null
+    },
+    {
+      "blob": "e59502e790a94ec341207b5c37ec598f83f5fdf9",
+      "owner": "SYNARCH",
+      "path": "experiments/knowledge_core_unification/global_merge/WAVE18_TESTS.json",
+      "previous": null
+    },
+    {
+      "blob": "f910b6c21f01de63a526956bbceb6bf32f70046a",
+      "owner": "unify",
+      "path": "experiments/knowledge_core_unification/global_merge/lexical_lease.py",
+      "previous": null
+    },
+    {
+      "blob": "ae11479c12c748d9c6a5a9b5f5589cc0e0a68073",
+      "owner": "unify",
+      "path": "experiments/knowledge_core_unification/global_merge/test_lexical_lease.py",
+      "previous": null
+    },
+    {
+      "blob": "134a5c645fa0e9d8c54d6e69822bb395e4f3489d",
+      "owner": "SYNARCH",
+      "path": "experiments/knowledge_core_unification/global_merge/test_wave18_hard_class_control.py",
+      "previous": null
+    },
+    {
+      "blob": "c42bbd99e50711b5a6023a015c64ffefe560334d",
+      "owner": "SYNARCH",
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_hard_class_control.py",
+      "previous": null
+    },
+    {
+      "blob": "86567cbdbc01029b8e7e8a4186177e02d343d801",
+      "owner": "SYNARCH",
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_hard_class_results.json",
+      "previous": null
+    },
+    {
+      "blob": "64dd3cc29d7af7102279c63e86b6fda62ff21d7b",
+      "owner": "unify",
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_lexical_lease.py",
+      "previous": null
+    },
+    {
+      "blob": "49651d9ae2c46af7767e0cad77e28873273ab9f4",
+      "owner": "unify",
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_lexical_lease_results.json",
+      "previous": null
+    },
+    {
+      "blob": "2d51c390ca1bebf78ed6557a882cc139daebf905",
+      "owner": "SYNARCH",
+      "path": "experiments/knowledge_core_unification/global_merge/wave18_smoke.py",
+      "previous": null
+    },
+    {
+      "blob": "00dc90909e767c5381c79ce34344fbf6b546ec19",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/WAVE18_ORANGE_EVIDENCE_CHECK.json",
+      "previous": null
+    },
+    {
+      "blob": "221aec84364ca9d73c5678a91ce1c0f3297d2649",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/WAVE18_ORANGE_REVIEW_RU.md",
+      "previous": null
+    },
+    {
+      "blob": "655c34e6e7dc82cecba9fd3bce9f223ae7f6b066",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/corpus_context_bank.py",
+      "previous": null
+    },
+    {
+      "blob": "ea1eac9b855bed1ed8b35291c7b6edfbad19a8e5",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/fast_knowledge_fork.py",
+      "previous": null
+    },
+    {
+      "blob": "ee5d4fe6c8f5be64480474b7dc2725bbe0b51577",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/independent_evidence_owner.py",
+      "previous": null
+    },
+    {
+      "blob": "fe84e3713cdc84ade19a106860c24d75f507516a",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/independent_projection_charts.py",
+      "previous": null
+    },
+    {
+      "blob": "75634d8b7f53791135193c193c270418ff47423b",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/observed_projection_basis.py",
+      "previous": null
+    },
+    {
+      "blob": "f4a11441c3f0e1a43d8ead33b8cf3f7d52bef87c",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/packed_context_projection.py",
+      "previous": null
+    },
+    {
+      "blob": "0a5ccf90f482f7d1adee6f98c5610330b5c2d2db",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/projection_basis_archive.py",
+      "previous": null
+    },
+    {
+      "blob": "a7766a3a79d45d032eeae06aa616e97f05f6d306",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/source_calibrated_spectral_scale.py",
+      "previous": null
+    },
+    {
+      "blob": "14d3012337eaa7def547050e394fed96f8152d9b",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/test_wave18_orange_guards.py",
+      "previous": null
+    },
+    {
+      "blob": "b6bf81aeaf44f049a74c7a93e19c2ede62f1a1b1",
+      "owner": "orange",
+      "path": "experiments/knowledge_core_unification/orange_morphogenesis/typed_semantic_microzone.py",
+      "previous": null
+    },
+    {
+      "blob": "582813b76bb085149a05528795012c1e06ee52cd",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_alias_evidence_lifecycle_p318/memory.py",
+      "previous": null
+    },
+    {
+      "blob": "1bc48a5dc50f6c67a394677205e10d79b847cd69",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_alias_evidence_lifecycle_p318/test_memory.py",
+      "previous": null
+    },
+    {
+      "blob": "ab6ba6903fd51088ea11815754514cc247848b3a",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_cycle_20261231/WAVE18_INTEGRATION_RU.md",
+      "previous": null
+    },
+    {
+      "blob": "57ee4f0bcd78df2a302ca505754e6ab4903dc630",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_cycle_20261231/test_wave18_evidence.py",
+      "previous": null
+    },
+    {
+      "blob": "9d9674741f5256b871d298ae5c85aef12d335e23",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_merkle_alias_index_p322/test_treap.py",
+      "previous": null
+    },
+    {
+      "blob": "4bfb01d1da22a632cd898ec3d5d0e616a97be134",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_merkle_alias_index_p322/treap.py",
+      "previous": null
+    },
+    {
+      "blob": "42e2c1ed17732a9614dee4ad62374cd636d00401",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_merkle_alias_index_p322/wave18_hardened_results.json",
+      "previous": null
+    },
+    {
+      "blob": "0c7a27079fbc24f831fb2902b1608153023470b3",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_population_patch_p194/WAVE18_REVIEW.md",
+      "previous": null
+    },
+    {
+      "blob": "a2d0eb3d8ac62e4e448babeeca077ca12140982b",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_population_patch_p194/wave18_adjoint_audit.py",
+      "previous": null
+    },
+    {
+      "blob": "0a72ee20d3885ecf36c13f85784808a496ac97d7",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_population_patch_p194/wave18_adjoint_results.json",
+      "previous": null
+    },
+    {
+      "blob": "087500ca3cd453a61f337a89b54b8ee88b4da7bd",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_typed_span_access_p344/access.py",
+      "previous": null
+    },
+    {
+      "blob": "382a669384835522704fed2f5031b7e4cc6904e5",
+      "owner": "purple",
+      "path": "experiments/knowledge_core_unification/purple_vsa2_typed_span_access_p344/test_wave18_access.py",
+      "previous": null
+    },
+    {
+      "blob": "ef752179890099b4a7a01a60c4d5ac98408475eb",
+      "owner": "yellow",
+      "path": "experiments/knowledge_core_unification/yellow/WAVE18_ARCHIVE_AUDIT.json",
+      "previous": null
+    },
+    {
+      "blob": "51dd57ba72551cd2225fb1ba1ea64f2eee8a0457",
+      "owner": "yellow",
+      "path": "experiments/knowledge_core_unification/yellow/WAVE18_REVIEW_RU.md",
+      "previous": null
+    },
+    {
+      "blob": "12c53675e38d2195b0b7f8eb6a40084499eeeda2",
+      "owner": "yellow",
+      "path": "experiments/knowledge_core_unification/yellow/y380/index.py",
+      "previous": null
+    },
+    {
+      "blob": "e19e934ffe43ba16d1a5530b362d381ab036a51a",
+      "owner": "yellow",
+      "path": "experiments/knowledge_core_unification/yellow/y380/test_index.py",
+      "previous": null
+    },
+    {
+      "blob": "3a346f863d83e1641be861be9d04095441798fd9",
+      "owner": "yellow",
+      "path": "experiments/knowledge_core_unification/yellow/y381/WAVE18_REVALIDATED.json",
+      "previous": null
+    },
+    {
+      "blob": "693fbfbb0eb8c85eed2bb4f9295d980b0f0e2215",
+      "owner": "yellow",
+      "path": "experiments/knowledge_core_unification/yellow/y381/gateway.py",
+      "previous": null
+    },
+    {
+      "blob": "2cedf1b67d13cb017bb9134f132278bede55dd7b",
+      "owner": "yellow",
+      "path": "experiments/knowledge_core_unification/yellow/y381/measure.py",
+      "previous": null
+    },
+    {
+      "blob": "8eeaf74da7396b26210e406f688036d778912be8",
+      "owner": "yellow",
+      "path": "experiments/knowledge_core_unification/yellow/y381/test_gateway.py",
+      "previous": null
+    }
+  ],
+  "notes": "Index enumerates every selected path and Git blob except index tables/map themselves. All selected donor novel paths except duplicate Yellow workflow. Historical Purple held paths are outside night delta. No runtime, default or main change. Original donor receipt files are historical pins.",
+  "path_count_before_index": 5120,
+  "previously_held_purple_paths_count": 477,
+  "provenance_counts": {
+    "EXACT": 5058,
+    "LOCAL": 62
+  }
+}

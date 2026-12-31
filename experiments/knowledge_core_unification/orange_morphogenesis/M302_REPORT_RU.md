@@ -1,0 +1,5 @@
+# M302 — локальный transport operator из одного измерения
+
+Три независимых source панели KIT, 36 отсутствовавших в FIT актёров, одна реальная зарегистрированная s0→s1. От исходного measured residual r и исходной predicted velocity d0 строится bounded rank-one transport `r * clip((d0·d_query)/(||d0||²+.05),−1.5,1.5)` с локальным Gaussian gate. Сравнение additive, scalar velocity, no update; CAL выбирает gain/width под ≤1% collateral criterion (без HELD). Только observed s1 at query; s2/s3 offline audit. Actor identity не используется.
+
+CAL выбрал rank-one gain .25/.125/.25, additive и scalar 0. HELD average .042491→.042056 (−1.02%, 23/36, 2/3 независимых панелей). Независимые актёры .042491→.042499 (+0.0174%); средний field delta .02318. По панелям own .053174→.052215, .035016→.034509, .039283→.039444; на третьей ухудшение. В отличие от M298 калибровка допускает локальный transport, но эффект мал и не устойчив на всех seed, exact unrelated сохранение не доказано. Не default. [KIT](https://doi.org/10.1089/big.2016.0028).

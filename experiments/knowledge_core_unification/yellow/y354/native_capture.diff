@@ -1,0 +1,86 @@
+--- a/ziwago/cortex/column.py
++++ b/ziwago/cortex/column.py
+@@ -395,6 +395,7 @@
+     refractory_dwell_summary: Optional[dict] = None
+     cell_contacts: Optional[tuple[torch.Tensor, torch.Tensor]] = None
+     voltage_rows: Optional[tuple] = None
++    basal_compartment: Optional[torch.Tensor] = None
+ 
+ 
+ class CorticalColumn:
+@@ -723,7 +724,8 @@
+              capture_refractory_dwell: bool = False,
+              capture_cell_contacts: bool = False,
+              integration_trace: Optional[tuple] = None,
+-             role_vsa_basal_drive: Optional[torch.Tensor] = None) -> ColumnOut:
++             role_vsa_basal_drive: Optional[torch.Tensor] = None,
++             capture_basal_compartment: bool = False) -> ColumnOut:
+         """x_ff [B,n_in] → basal AMPA; x_fb [B,n_fb] → apical NMDA.
+         hipp_drive — CA1→L5 через NMDA+Mg²⁺-гейт (прайминг, не спайк).
+         The column's shared NO field is postsynaptic by construction; only a
+@@ -1061,6 +1063,8 @@
+             # Keep pathology and the hierarchy's afferent activity in sync
+             # with the current reaching the soma, without adding recurrence.
+             g_ampa = g_ampa + ff_delta
++        # Optional transient physical witness: exact argument before integrator.
++        basal_compartment = basal.detach().clone() if capture_basal_compartment else None
+         factors = {} if integration_trace is not None else None
+         out = self.pyr.step(basal, g_nmda, g_gaba_pv, i_ext,
+                             ach=ach_val,
+@@ -1400,7 +1404,8 @@
+                          local_sigma_gain=local_plasticity_gain,
+                          formal_l5_drive=out.s[:, self.layer_slices["L5"]],
+                          refractory_dwell_summary=out.refractory_dwell_summary,
+-                         cell_contacts=cell_contacts, voltage_rows=voltage_rows)
++                         cell_contacts=cell_contacts, voltage_rows=voltage_rows,
++                         basal_compartment=basal_compartment)
+ 
+     @torch.no_grad()
+     def advance_idle(self, dt_ms: float) -> None:
+--- a/ziwago/cortex/moe_cortex.py
++++ b/ziwago/cortex/moe_cortex.py
+@@ -1906,6 +1906,8 @@
+     # Router credit is applied after the dwell, so it must not read a mutable
+     # column input that later ticks have already overwritten.
+     router_input: Optional[torch.Tensor] = None  # [batch, n_in]
++    # Opt-in exact native pyramidal basal argument, active zones only.
++    basal_compartment_by_zone: Optional[Dict[int, torch.Tensor]] = None
+ 
+ 
+ @dataclass
+@@ -3470,6 +3472,7 @@
+         zone_afferents = (x_in.new_zeros(self.n_columns, *x_in.shape)
+                           if getattr(self, "capture_zone_afferents", False) else None)
+         cell_contacts = {} if getattr(self, "capture_cell_contacts", False) else None
++        basal_compartment_by_zone = ({} if getattr(self, "capture_zone_basal_compartment", False) else None)
+         integration = getattr(self, "_query_integration", None)
+         voltage_rows = {} if integration is not None else None
+         zone_prediction_error = torch.zeros(
+@@ -3544,6 +3547,7 @@
+                 learn=learn,
+                 capture_refractory_dwell=capture_refractory_dwell,
+                 **({"capture_cell_contacts": True} if cell_contacts is not None else {}),
++                **({"capture_basal_compartment": True} if basal_compartment_by_zone is not None else {}),
+                 **({"integration_trace": (integration.setdefault(cid, {}), int(self.global_clock_tick))}
+                    if integration is not None else {}),
+             )
+@@ -3552,6 +3556,11 @@
+             if cell_contacts is not None:
+                 cell_contacts[cid] = col_out.cell_contacts
+             zone_spikes[cid] = col_out.s.detach()
++            if basal_compartment_by_zone is not None:
++                witness = getattr(col_out, "basal_compartment", None)
++                if not isinstance(witness, torch.Tensor):
++                    raise RuntimeError("active column missing actual basal compartment witness")
++                basal_compartment_by_zone[int(cid)] = witness
+             if zone_afferents is not None:
+                 zone_afferents[cid].copy_(col._last_x_ff.detach())
+             if capture_refractory_dwell:
+@@ -3833,6 +3842,7 @@
+                 refractory_dwell_by_zone if capture_refractory_dwell else None),
+             recurrent_telemetry=recurrent_telemetry,
+             router_input=x_in.detach().clone(),
++            basal_compartment_by_zone=basal_compartment_by_zone,
+         )
+ 
+         return MoECortexOut(

@@ -1,0 +1,4 @@
+# M84 — текущий физический field receipt для допустимой передачи в native contour
+Strict source-qualified M81 state-goal candidate. Receipt binds current owner and registry generation, raw measured frame digest, numeric64D goal, exact candidate field, complete source proof; installation rechecks current source owner and recomputes candidate/proof. No arbitrary caller field, no stale/foreign source or changed raw/goal; no actuation or permission to write output score. This component is a source handoff proof, not actual Flat integration.
+
+3 actual source panels: 70 strict admitted receipts out of144 held; 70/70 exact field install resolution. Changed measured pre-frame 70/70 refused; changed numeric cue 70/70 refused; source generation revoked 70/70 refused. Initially refused 74. Next attach receipt-qualified M to actual native physical path with stock bypass under revoke. JSON M84_GOAL_FIELD_RECEIPT.json.

@@ -1,0 +1,5 @@
+# M342 live revision of an existing source subject
+
+Three independent warmed Flat organisms, 9 controlled revisions under identical native 64D cue and frozen neural weights, uninterrupted physiology at publication. Each distinct old/new parent edge was actually observed in same OEWN archive; packet subsets deliberately emulate revision, not independently discovered new facts. 1,872 physical ticks + 192 warm, nine exact replay, nine stale source receipts rejected, independent reference fields and full reference native traces exact after revision.
+
+Actual new source branch-reference MSE .03961 vs stale .59076 (−93.3%), wrong .86671 (−95.4%), zero .36527 (−89.2%); actual beats all in 9/9 cases. Matched actual/stale/wrong realized dose 1.52637482/1.52637469/1.52637464. 6/9 soma spike traces differ from stale, proving causal physical impact of M revision. But actual source spike-reference MSE .002252 is not better than wrong .002089/zero .001845; actual beats stale/wrong/zero in 3/1/0 cases, Mesh similarly fails robust superiority. Current knowledge changes native dynamics and analog branch geometry, not yet proven semantic event transfer or free speech.

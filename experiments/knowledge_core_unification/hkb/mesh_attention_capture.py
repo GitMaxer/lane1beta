@@ -6,7 +6,7 @@ import numpy as np
 
 from ..hmce.vsa2_projector.resonant_binding import metabolism_from_arrays
 from .contract import require
-from .mesh_capture import digest, read, run_capture
+from .mesh_capture import digest, digest_string, read, run_capture
 
 PRIMARY = (12301, 12323, 12347)
 REPEAT = (12401, 12409)
@@ -77,12 +77,21 @@ def load(path):
 def verify_probe(meta):
     p = meta["probe"]
     require(
-        p["restored"] == meta["owner"] and p["clock"] == meta["start"], "probe rollback"
+        p["restored"] == meta["owner"] and p["clock"] == meta["start"]
+        and len(p["encoder"]) == 3 and all(digest_string(x) for x in p["encoder"]),
+        "probe rollback"
     )
     rows = p["arms"]
+    require(type(rows) is dict and set(rows) == {"normal", "atp", "ado", "empty"}, "probe arms")
     baseline = rows["normal"]["means"]
     for key, ceiling in (("normal", 512), ("atp", 256), ("ado", 256), ("empty", 0)):
         arm = rows[key]
+        require(type(arm["ceiling"]) is int and len(arm["means"]) == 2
+                and all(type(v) in (float,int) and np.isfinite(v) for v in arm["means"])
+                and len(arm["signals"]) == 2 and all(digest_string(x) for x in arm["signals"])
+                and type(arm["state"]) is dict and set(arm["state"]) == {"atp_reserve","ado_burden"}
+                and all(type(v) in (float,int) and np.isfinite(v) and 0 <= v <= 1
+                        for v in arm["state"].values()), "typed probe receipt")
         state = metabolism_from_arrays(
             *[np.array([v]) for v in arm["means"] + baseline]
         )
