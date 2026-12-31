@@ -9,3 +9,5 @@ Generated fixed independent rows (median3, one BLAS thread) comparison:
 Generated projectors max absolute error<=1e−15; adversarial near-dependency uses permanent original SVD fallback, duplicates/full rank safe. Source original rows retained; no whole-organism acceleration estimate, not bitwise equivalence. [Actual and scale](results.json), [first doubled native receipt side calculation](seed23101.json).
 
 Second doubled-source actual owner23103, rank32 across all3 arms, no fallback, max dense M coordinate difference3.98e−14, span-only3.35–3.78× vs repeated SVD. [Actual side calculation](seed23103.json).
+
+Third doubled-source actual owner23107 rank32, no fallback, max dense M coordinate difference8.40e−14, component span-only3.50–4.01×. Three doubled fresh owner side checks complete. [Actual side calculation](seed23107.json).

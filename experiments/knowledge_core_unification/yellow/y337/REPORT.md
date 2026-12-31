@@ -4,3 +4,5 @@ All-seen protected rank-one M updates admit append-only representation M=Q C. On
 Generated batch32 benchmark confirms rank-dependent tradeoff: width256/fields32 rank8 raw factor ~2.1× faster; rank32/64 slower; width512/fields128 rank32 ~2.9× faster, rank128 slower. Dense materialization as read cache only where useful. No whole-organism memory/speed conclusion. [Actual and generated](results.json), [doubled source actual owner](seed23101.json).
 
 Second doubled-source actual owner23103, rank32 all3 arms, C8,192 instead of M65,536 bytes, max M difference6.22e−14, raw factor read slower than dense as expected at rank32. [Actual side calculation](seed23103.json).
+
+Third doubled-source actual owner23107 rank32, C8,192 vs M65,536 bytes, max M difference1.15e−13, raw factor read slower than dense. All three doubled actual owners pass numerical tolerance. [Actual side calculation](seed23107.json).
