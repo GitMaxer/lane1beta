@@ -34,6 +34,14 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install numpy==2.3.5 pytest==9.2.0
       - run: python experiments/knowledge_core_unification/global_merge/smoke.py --group pure --out ukc-pure.json
+      - name: Wave14 detached unified core qualification
+        run: python experiments/knowledge_core_unification/global_merge/wave14_smoke.py
+      - name: Wave15 recurrent experience and operator qualification
+        run: python experiments/knowledge_core_unification/global_merge/wave15_smoke.py
+      - name: Wave15B scoped role acquisition and recurrent memory
+        run: python experiments/knowledge_core_unification/global_merge/wave15b_smoke.py
+      - name: Wave15C typed frame concordance and source boundaries
+        run: python experiments/knowledge_core_unification/global_merge/wave15c_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -62,6 +70,8 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e '.[dev]'
       - run: python experiments/knowledge_core_unification/global_merge/smoke.py --group native --out ukc-native.json
+      - name: Wave13 detached research regression
+        run: python experiments/knowledge_core_unification/global_merge/wave13_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

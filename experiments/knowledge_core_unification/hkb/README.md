@@ -1,5 +1,12 @@
 # Stream B · Hyperdimensional Knowledge Body
 
+**[HKB-05 · Поиск по содержанию и выбор следующего измерения](ADAPTIVE.md)**
+
+В общем `ExperienceCore` можно включить отсев страниц по микрозонам.
+При неоднозначности отдельный вызов предлагает номер категории для нового
+измерения. Ответы по-прежнему вычисляются из распределённого сигнала.
+[Сравнение методов](adaptive_results.json) · [Общий вход A/B](adaptive_joint_results.json) · [Контроль подмены](adaptive_probe_results.json)
+
 **[HKB-04 · Распределённая память и чтение при неизменных параметрах](BOUND.md)**
 
 [Совместный кадр](joint.py) · [Суперпозиция](superposition.py) · [Траектория](trajectory.py) · [Опыты](bound_results.json) · [Стык со Stream A](router_results.json)

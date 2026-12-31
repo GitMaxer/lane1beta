@@ -1,0 +1,1521 @@
+{
+  "cases": {
+    "changed": {
+      "checks": {
+        "effect_mismatch": 6,
+        "supported": 6
+      },
+      "gates": {
+        "subspace": 6
+      },
+      "initial_failures": 0,
+      "localized": 6,
+      "pooled": {
+        "no_fit": 6
+      },
+      "rejected_unchanged": 0,
+      "routes": {
+        "new": {
+          "1": 144
+        },
+        "old": {
+          "0": 144
+        }
+      },
+      "scores": {
+        "context/new/factual": {
+          "forecast": 144,
+          "mse_all": 2.2047e-05,
+          "mse_issued": 2.2047e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/new/omit": {
+          "forecast": 288,
+          "mse_all": 4.1694e-05,
+          "mse_issued": 4.1694e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "context/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.796088153,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "outside_domain": 144
+          }
+        },
+        "context/old/factual": {
+          "forecast": 144,
+          "mse_all": 5.3814e-05,
+          "mse_issued": 5.3814e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/old/omit": {
+          "forecast": 288,
+          "mse_all": 3.6121e-05,
+          "mse_issued": 3.6121e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "context/old/swap": {
+          "forecast": 0,
+          "mse_all": 1.581830268,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "outside_domain": 144
+          }
+        },
+        "frozen/new/factual": {
+          "forecast": 0,
+          "mse_all": 1.8340936,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "outside_domain": 144
+          }
+        },
+        "frozen/new/omit": {
+          "forecast": 0,
+          "mse_all": 2.106767389,
+          "mse_issued": null,
+          "n": 288,
+          "refusals": {
+            "outside_domain": 288
+          }
+        },
+        "frozen/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.796088153,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "outside_domain": 144
+          }
+        },
+        "frozen/old/factual": {
+          "forecast": 144,
+          "mse_all": 5.3814e-05,
+          "mse_issued": 5.3814e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/old/omit": {
+          "forecast": 288,
+          "mse_all": 3.6121e-05,
+          "mse_issued": 3.6121e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "frozen/old/swap": {
+          "forecast": 0,
+          "mse_all": 1.581830268,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "outside_domain": 144
+          }
+        },
+        "pooled/new/factual": {
+          "forecast": 0,
+          "mse_all": 1.8340936,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        },
+        "pooled/new/omit": {
+          "forecast": 0,
+          "mse_all": 2.106767389,
+          "mse_issued": null,
+          "n": 288,
+          "refusals": {
+            "no_fit": 288
+          }
+        },
+        "pooled/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.796088153,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        },
+        "pooled/old/factual": {
+          "forecast": 0,
+          "mse_all": 1.532460839,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        },
+        "pooled/old/omit": {
+          "forecast": 0,
+          "mse_all": 2.684969247,
+          "mse_issued": null,
+          "n": 288,
+          "refusals": {
+            "no_fit": 288
+          }
+        },
+        "pooled/old/swap": {
+          "forecast": 0,
+          "mse_all": 1.581830268,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        }
+      },
+      "statuses": {
+        "split": 6
+      },
+      "tasks": 6
+    },
+    "equivalent": {
+      "ablation": {
+        "effect_mismatch": 6
+      },
+      "checks": {
+        "fit_mismatch": 6,
+        "supported": 6
+      },
+      "gates": {
+        "axis": 6
+      },
+      "initial_failures": 0,
+      "pooled": {
+        "refuted": 6
+      },
+      "rejected_unchanged": 0,
+      "routes": {
+        "new": {
+          "1": 144
+        },
+        "old": {
+          "0": 144
+        }
+      },
+      "scores": {
+        "context/new/factual": {
+          "forecast": 144,
+          "mse_all": 5.8058e-05,
+          "mse_issued": 5.8058e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/new/omit": {
+          "forecast": 288,
+          "mse_all": 4.2833e-05,
+          "mse_issued": 4.2833e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "context/new/swap": {
+          "forecast": 144,
+          "mse_all": 6.0424e-05,
+          "mse_issued": 6.0424e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/old/factual": {
+          "forecast": 144,
+          "mse_all": 6.6742e-05,
+          "mse_issued": 6.6742e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/old/omit": {
+          "forecast": 288,
+          "mse_all": 5.3045e-05,
+          "mse_issued": 5.3045e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "context/old/swap": {
+          "forecast": 144,
+          "mse_all": 7.6584e-05,
+          "mse_issued": 7.6584e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "endpoints/new/factual": {
+          "forecast": 144,
+          "mse_all": 7.6689e-05,
+          "mse_issued": 7.6689e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "endpoints/new/omit": {
+          "forecast": 288,
+          "mse_all": 1.804047418,
+          "mse_issued": 1.804047418,
+          "n": 288,
+          "refusals": {}
+        },
+        "endpoints/new/swap": {
+          "forecast": 144,
+          "mse_all": 2.092398325,
+          "mse_issued": 2.092398325,
+          "n": 144,
+          "refusals": {}
+        },
+        "endpoints/old/factual": {
+          "forecast": 144,
+          "mse_all": 6.6742e-05,
+          "mse_issued": 6.6742e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "endpoints/old/omit": {
+          "forecast": 288,
+          "mse_all": 5.3045e-05,
+          "mse_issued": 5.3045e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "endpoints/old/swap": {
+          "forecast": 144,
+          "mse_all": 7.6584e-05,
+          "mse_issued": 7.6584e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/new/factual": {
+          "forecast": 144,
+          "mse_all": 7.6689e-05,
+          "mse_issued": 7.6689e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/new/omit": {
+          "forecast": 288,
+          "mse_all": 1.804047418,
+          "mse_issued": 1.804047418,
+          "n": 288,
+          "refusals": {}
+        },
+        "frozen/new/swap": {
+          "forecast": 144,
+          "mse_all": 2.092398325,
+          "mse_issued": 2.092398325,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/old/factual": {
+          "forecast": 144,
+          "mse_all": 6.6742e-05,
+          "mse_issued": 6.6742e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/old/omit": {
+          "forecast": 288,
+          "mse_all": 5.3045e-05,
+          "mse_issued": 5.3045e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "frozen/old/swap": {
+          "forecast": 144,
+          "mse_all": 7.6584e-05,
+          "mse_issued": 7.6584e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "pooled/new/factual": {
+          "forecast": 0,
+          "mse_all": 1.494576959,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "refuted": 144
+          }
+        },
+        "pooled/new/omit": {
+          "forecast": 0,
+          "mse_all": 2.683781997,
+          "mse_issued": null,
+          "n": 288,
+          "refusals": {
+            "refuted": 288
+          }
+        },
+        "pooled/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.375472439,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "refuted": 144
+          }
+        },
+        "pooled/old/factual": {
+          "forecast": 0,
+          "mse_all": 1.497616503,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "refuted": 144
+          }
+        },
+        "pooled/old/omit": {
+          "forecast": 0,
+          "mse_all": 2.692454971,
+          "mse_issued": null,
+          "n": 288,
+          "refusals": {
+            "refuted": 288
+          }
+        },
+        "pooled/old/swap": {
+          "forecast": 0,
+          "mse_all": 1.740029852,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "refuted": 144
+          }
+        }
+      },
+      "statuses": {
+        "split": 6
+      },
+      "tasks": 6
+    },
+    "inseparable": {
+      "checks": {},
+      "gates": {},
+      "initial_failures": 0,
+      "pooled": {
+        "no_fit": 6
+      },
+      "rejected_unchanged": 6,
+      "routes": {
+        "new": {
+          "0": 144
+        },
+        "old": {
+          "0": 144
+        }
+      },
+      "scores": {
+        "context/new/factual": {
+          "forecast": 144,
+          "mse_all": 1.631261933,
+          "mse_issued": 1.631261933,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/new/omit": {
+          "forecast": 576,
+          "mse_all": 1.223629693,
+          "mse_issued": 1.223629693,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/new/swap": {
+          "forecast": 432,
+          "mse_all": 1.614272064,
+          "mse_issued": 1.614272064,
+          "n": 432,
+          "refusals": {}
+        },
+        "context/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "frozen/new/factual": {
+          "forecast": 144,
+          "mse_all": 1.631261933,
+          "mse_issued": 1.631261933,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/new/omit": {
+          "forecast": 576,
+          "mse_all": 1.223629693,
+          "mse_issued": 1.223629693,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/new/swap": {
+          "forecast": 432,
+          "mse_all": 1.614272064,
+          "mse_issued": 1.614272064,
+          "n": 432,
+          "refusals": {}
+        },
+        "frozen/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "guarded/new/factual": {
+          "forecast": 0,
+          "mse_all": 2.495553447,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "unresolved": 144
+          }
+        },
+        "guarded/new/omit": {
+          "forecast": 0,
+          "mse_all": 1.810569465,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "unresolved": 576
+          }
+        },
+        "guarded/new/swap": {
+          "forecast": 0,
+          "mse_all": 2.002642425,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "unresolved": 432
+          }
+        },
+        "guarded/old/factual": {
+          "forecast": 0,
+          "mse_all": 2.450882027,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "unresolved": 144
+          }
+        },
+        "guarded/old/omit": {
+          "forecast": 0,
+          "mse_all": 1.708144697,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "unresolved": 576
+          }
+        },
+        "guarded/old/swap": {
+          "forecast": 0,
+          "mse_all": 2.080093078,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "unresolved": 432
+          }
+        },
+        "pooled/new/factual": {
+          "forecast": 0,
+          "mse_all": 2.495553447,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        },
+        "pooled/new/omit": {
+          "forecast": 0,
+          "mse_all": 1.810569465,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "no_fit": 576
+          }
+        },
+        "pooled/new/swap": {
+          "forecast": 0,
+          "mse_all": 2.002642425,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "no_fit": 432
+          }
+        },
+        "pooled/old/factual": {
+          "forecast": 0,
+          "mse_all": 2.450882027,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        },
+        "pooled/old/omit": {
+          "forecast": 0,
+          "mse_all": 1.708144697,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "no_fit": 576
+          }
+        },
+        "pooled/old/swap": {
+          "forecast": 0,
+          "mse_all": 2.080093078,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "no_fit": 432
+          }
+        }
+      },
+      "statuses": {
+        "inseparable": 6
+      },
+      "tasks": 6
+    },
+    "normal": {
+      "checks": {},
+      "gates": {},
+      "initial_failures": 0,
+      "pooled": {
+        "verified": 6
+      },
+      "rejected_unchanged": 0,
+      "routes": {
+        "new": {
+          "0": 144
+        },
+        "old": {
+          "0": 144
+        }
+      },
+      "scores": {
+        "context/new/factual": {
+          "forecast": 144,
+          "mse_all": 5.4938e-05,
+          "mse_issued": 5.4938e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/new/omit": {
+          "forecast": 288,
+          "mse_all": 4.0101e-05,
+          "mse_issued": 4.0101e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "context/new/swap": {
+          "forecast": 144,
+          "mse_all": 5.2625e-05,
+          "mse_issued": 5.2625e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/old/factual": {
+          "forecast": 144,
+          "mse_all": 5.3814e-05,
+          "mse_issued": 5.3814e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/old/omit": {
+          "forecast": 288,
+          "mse_all": 3.6121e-05,
+          "mse_issued": 3.6121e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "context/old/swap": {
+          "forecast": 144,
+          "mse_all": 5.5283e-05,
+          "mse_issued": 5.5283e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/new/factual": {
+          "forecast": 0,
+          "mse_all": 2.1659064,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "outside_domain": 144
+          }
+        },
+        "frozen/new/omit": {
+          "forecast": 0,
+          "mse_all": 2.058409891,
+          "mse_issued": null,
+          "n": 288,
+          "refusals": {
+            "outside_domain": 288
+          }
+        },
+        "frozen/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.818363879,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "outside_domain": 144
+          }
+        },
+        "frozen/old/factual": {
+          "forecast": 144,
+          "mse_all": 5.3814e-05,
+          "mse_issued": 5.3814e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/old/omit": {
+          "forecast": 288,
+          "mse_all": 3.6121e-05,
+          "mse_issued": 3.6121e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "frozen/old/swap": {
+          "forecast": 0,
+          "mse_all": 1.804282503,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "outside_domain": 144
+          }
+        },
+        "pooled/new/factual": {
+          "forecast": 144,
+          "mse_all": 5.4938e-05,
+          "mse_issued": 5.4938e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "pooled/new/omit": {
+          "forecast": 288,
+          "mse_all": 4.0101e-05,
+          "mse_issued": 4.0101e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "pooled/new/swap": {
+          "forecast": 144,
+          "mse_all": 5.2625e-05,
+          "mse_issued": 5.2625e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "pooled/old/factual": {
+          "forecast": 144,
+          "mse_all": 5.3814e-05,
+          "mse_issued": 5.3814e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "pooled/old/omit": {
+          "forecast": 288,
+          "mse_all": 3.6121e-05,
+          "mse_issued": 3.6121e-05,
+          "n": 288,
+          "refusals": {}
+        },
+        "pooled/old/swap": {
+          "forecast": 144,
+          "mse_all": 5.5283e-05,
+          "mse_issued": 5.5283e-05,
+          "n": 144,
+          "refusals": {}
+        }
+      },
+      "statuses": {
+        "extended": 6
+      },
+      "tasks": 6
+    },
+    "position": {
+      "checks": {
+        "effect_mismatch": 72,
+        "supported": 24
+      },
+      "gates": {
+        "axis": 24
+      },
+      "initial_failures": 0,
+      "localized": 24,
+      "pooled": {
+        "no_fit": 24
+      },
+      "rejected_unchanged": 0,
+      "routes": {
+        "new": {
+          "1": 576
+        },
+        "old": {
+          "0": 576
+        }
+      },
+      "scores": {
+        "context/new/factual": {
+          "forecast": 576,
+          "mse_all": 2.5004e-05,
+          "mse_issued": 2.5004e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/new/omit": {
+          "forecast": 2304,
+          "mse_all": 8.9303e-05,
+          "mse_issued": 8.9303e-05,
+          "n": 2304,
+          "refusals": {}
+        },
+        "context/new/swap": {
+          "forecast": 1728,
+          "mse_all": 0.00012873,
+          "mse_issued": 0.00012873,
+          "n": 1728,
+          "refusals": {}
+        },
+        "context/old/factual": {
+          "forecast": 576,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/old/omit": {
+          "forecast": 2304,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 2304,
+          "refusals": {}
+        },
+        "context/old/swap": {
+          "forecast": 1728,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 1728,
+          "refusals": {}
+        },
+        "frozen/new/factual": {
+          "forecast": 576,
+          "mse_all": 1.99526747,
+          "mse_issued": 1.99526747,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/new/omit": {
+          "forecast": 2304,
+          "mse_all": 1.482197404,
+          "mse_issued": 1.482197404,
+          "n": 2304,
+          "refusals": {}
+        },
+        "frozen/new/swap": {
+          "forecast": 1728,
+          "mse_all": 2.055917028,
+          "mse_issued": 2.055917028,
+          "n": 1728,
+          "refusals": {}
+        },
+        "frozen/old/factual": {
+          "forecast": 576,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/old/omit": {
+          "forecast": 2304,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 2304,
+          "refusals": {}
+        },
+        "frozen/old/swap": {
+          "forecast": 1728,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 1728,
+          "refusals": {}
+        },
+        "pooled/new/factual": {
+          "forecast": 0,
+          "mse_all": 1.922298225,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "no_fit": 576
+          }
+        },
+        "pooled/new/omit": {
+          "forecast": 0,
+          "mse_all": 2.078009602,
+          "mse_issued": null,
+          "n": 2304,
+          "refusals": {
+            "no_fit": 2304
+          }
+        },
+        "pooled/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.953598894,
+          "mse_issued": null,
+          "n": 1728,
+          "refusals": {
+            "no_fit": 1728
+          }
+        },
+        "pooled/old/factual": {
+          "forecast": 0,
+          "mse_all": 2.450882027,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "no_fit": 576
+          }
+        },
+        "pooled/old/omit": {
+          "forecast": 0,
+          "mse_all": 1.708144697,
+          "mse_issued": null,
+          "n": 2304,
+          "refusals": {
+            "no_fit": 2304
+          }
+        },
+        "pooled/old/swap": {
+          "forecast": 0,
+          "mse_all": 2.080093078,
+          "mse_issued": null,
+          "n": 1728,
+          "refusals": {
+            "no_fit": 1728
+          }
+        }
+      },
+      "statuses": {
+        "split": 24
+      },
+      "tasks": 24
+    },
+    "reverse": {
+      "checks": {
+        "endpoint_mismatch": 24
+      },
+      "gates": {},
+      "initial_failures": 0,
+      "pooled": {
+        "no_fit": 6
+      },
+      "rejected_unchanged": 6,
+      "routes": {
+        "new": {
+          "0": 144
+        },
+        "old": {
+          "0": 144
+        }
+      },
+      "scores": {
+        "context/new/factual": {
+          "forecast": 144,
+          "mse_all": 2.326601651,
+          "mse_issued": 2.326601651,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/new/omit": {
+          "forecast": 576,
+          "mse_all": 1.746080314,
+          "mse_issued": 1.746080314,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/new/swap": {
+          "forecast": 432,
+          "mse_all": 2.14264299,
+          "mse_issued": 2.14264299,
+          "n": 432,
+          "refusals": {}
+        },
+        "context/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "frozen/new/factual": {
+          "forecast": 144,
+          "mse_all": 2.326601651,
+          "mse_issued": 2.326601651,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/new/omit": {
+          "forecast": 576,
+          "mse_all": 1.746080314,
+          "mse_issued": 1.746080314,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/new/swap": {
+          "forecast": 432,
+          "mse_all": 2.14264299,
+          "mse_issued": 2.14264299,
+          "n": 432,
+          "refusals": {}
+        },
+        "frozen/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "guarded/new/factual": {
+          "forecast": 0,
+          "mse_all": 2.194621389,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "unresolved": 144
+          }
+        },
+        "guarded/new/omit": {
+          "forecast": 0,
+          "mse_all": 2.013707776,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "unresolved": 576
+          }
+        },
+        "guarded/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.794163396,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "unresolved": 432
+          }
+        },
+        "guarded/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "guarded/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "guarded/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "pooled/new/factual": {
+          "forecast": 0,
+          "mse_all": 2.194621389,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        },
+        "pooled/new/omit": {
+          "forecast": 0,
+          "mse_all": 2.013707776,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "no_fit": 576
+          }
+        },
+        "pooled/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.794163396,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "no_fit": 432
+          }
+        },
+        "pooled/old/factual": {
+          "forecast": 0,
+          "mse_all": 2.450882027,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        },
+        "pooled/old/omit": {
+          "forecast": 0,
+          "mse_all": 1.708144697,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "no_fit": 576
+          }
+        },
+        "pooled/old/swap": {
+          "forecast": 0,
+          "mse_all": 2.080093078,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "no_fit": 432
+          }
+        }
+      },
+      "statuses": {
+        "refuted": 6
+      },
+      "tasks": 6
+    },
+    "shuffle": {
+      "checks": {
+        "effect_mismatch": 24
+      },
+      "gates": {},
+      "initial_failures": 0,
+      "pooled": {
+        "no_fit": 6
+      },
+      "rejected_unchanged": 6,
+      "routes": {
+        "new": {
+          "0": 144
+        },
+        "old": {
+          "0": 144
+        }
+      },
+      "scores": {
+        "context/new/factual": {
+          "forecast": 144,
+          "mse_all": 2.326601651,
+          "mse_issued": 2.326601651,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/new/omit": {
+          "forecast": 576,
+          "mse_all": 1.746080314,
+          "mse_issued": 1.746080314,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/new/swap": {
+          "forecast": 432,
+          "mse_all": 2.14264299,
+          "mse_issued": 2.14264299,
+          "n": 432,
+          "refusals": {}
+        },
+        "context/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "frozen/new/factual": {
+          "forecast": 144,
+          "mse_all": 2.326601651,
+          "mse_issued": 2.326601651,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/new/omit": {
+          "forecast": 576,
+          "mse_all": 1.746080314,
+          "mse_issued": 1.746080314,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/new/swap": {
+          "forecast": 432,
+          "mse_all": 2.14264299,
+          "mse_issued": 2.14264299,
+          "n": 432,
+          "refusals": {}
+        },
+        "frozen/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "guarded/new/factual": {
+          "forecast": 0,
+          "mse_all": 2.194621389,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "unresolved": 144
+          }
+        },
+        "guarded/new/omit": {
+          "forecast": 0,
+          "mse_all": 2.013707776,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "unresolved": 576
+          }
+        },
+        "guarded/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.794163396,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "unresolved": 432
+          }
+        },
+        "guarded/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "guarded/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "guarded/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "pooled/new/factual": {
+          "forecast": 0,
+          "mse_all": 2.194621389,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        },
+        "pooled/new/omit": {
+          "forecast": 0,
+          "mse_all": 2.013707776,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "no_fit": 576
+          }
+        },
+        "pooled/new/swap": {
+          "forecast": 0,
+          "mse_all": 1.794163396,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "no_fit": 432
+          }
+        },
+        "pooled/old/factual": {
+          "forecast": 0,
+          "mse_all": 2.450882027,
+          "mse_issued": null,
+          "n": 144,
+          "refusals": {
+            "no_fit": 144
+          }
+        },
+        "pooled/old/omit": {
+          "forecast": 0,
+          "mse_all": 1.708144697,
+          "mse_issued": null,
+          "n": 576,
+          "refusals": {
+            "no_fit": 576
+          }
+        },
+        "pooled/old/swap": {
+          "forecast": 0,
+          "mse_all": 2.080093078,
+          "mse_issued": null,
+          "n": 432,
+          "refusals": {
+            "no_fit": 432
+          }
+        }
+      },
+      "statuses": {
+        "refuted": 6
+      },
+      "tasks": 6
+    },
+    "stable": {
+      "checks": {},
+      "gates": {},
+      "initial_failures": 0,
+      "pooled": {
+        "verified": 6
+      },
+      "rejected_unchanged": 0,
+      "routes": {
+        "new": {
+          "0": 144
+        },
+        "old": {
+          "0": 144
+        }
+      },
+      "scores": {
+        "context/new/factual": {
+          "forecast": 144,
+          "mse_all": 0.000117082,
+          "mse_issued": 0.000117082,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/new/omit": {
+          "forecast": 576,
+          "mse_all": 9.6536e-05,
+          "mse_issued": 9.6536e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/new/swap": {
+          "forecast": 432,
+          "mse_all": 0.000103135,
+          "mse_issued": 0.000103135,
+          "n": 432,
+          "refusals": {}
+        },
+        "context/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "context/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "context/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "frozen/new/factual": {
+          "forecast": 144,
+          "mse_all": 0.000117082,
+          "mse_issued": 0.000117082,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/new/omit": {
+          "forecast": 576,
+          "mse_all": 9.6536e-05,
+          "mse_issued": 9.6536e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/new/swap": {
+          "forecast": 432,
+          "mse_all": 0.000103135,
+          "mse_issued": 0.000103135,
+          "n": 432,
+          "refusals": {}
+        },
+        "frozen/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "frozen/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "frozen/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        },
+        "pooled/new/factual": {
+          "forecast": 144,
+          "mse_all": 0.000117082,
+          "mse_issued": 0.000117082,
+          "n": 144,
+          "refusals": {}
+        },
+        "pooled/new/omit": {
+          "forecast": 576,
+          "mse_all": 9.6536e-05,
+          "mse_issued": 9.6536e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "pooled/new/swap": {
+          "forecast": 432,
+          "mse_all": 0.000103135,
+          "mse_issued": 0.000103135,
+          "n": 432,
+          "refusals": {}
+        },
+        "pooled/old/factual": {
+          "forecast": 144,
+          "mse_all": 9.2829e-05,
+          "mse_issued": 9.2829e-05,
+          "n": 144,
+          "refusals": {}
+        },
+        "pooled/old/omit": {
+          "forecast": 576,
+          "mse_all": 8.5672e-05,
+          "mse_issued": 8.5672e-05,
+          "n": 576,
+          "refusals": {}
+        },
+        "pooled/old/swap": {
+          "forecast": 432,
+          "mse_all": 9.9924e-05,
+          "mse_issued": 9.9924e-05,
+          "n": 432,
+          "refusals": {}
+        }
+      },
+      "statuses": {
+        "extended": 6
+      },
+      "tasks": 6
+    }
+  },
+  "previous": [
+    7703,
+    7723,
+    7753,
+    7771,
+    7789,
+    7817
+  ],
+  "seeds": [
+    8101,
+    8111,
+    8123,
+    8147,
+    8161,
+    8179
+  ],
+  "sha256": "7f568c29499214ce4673a1ba3453a5f60258b933d5c458280d990edbf883e2d8"
+}

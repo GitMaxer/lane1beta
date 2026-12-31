@@ -194,6 +194,13 @@ class Memory:
         self.owner._atlas._check(self.owner._owner)
         return self.epoch == self.owner._atlas.epoch
 
+    def content_current(self):
+        """Check immutable page bytes against the recorded generation (not a signature)."""
+        digest = sha256(_directory(self.owner, self.predicates, self.width, self.seed, self.pages))
+        for page in self.pages:
+            digest.update(page.signal)
+        return digest.hexdigest() == self.generation
+
     def refresh(self):
         if self.current():
             return self
@@ -231,6 +238,8 @@ class Memory:
         """No Atlas payload or unbound feature cache crosses this boundary."""
         if not self.current():
             return "stale", None
+        if not self.content_current():
+            return "interference", None
         for page in self.pages:
             for slot in page.slots:
                 if slot.key == key:
