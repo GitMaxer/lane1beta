@@ -1,5 +1,11 @@
 # Stream B · Hyperdimensional Knowledge Body
 
+**[HKB-06 · Непрерывные связи и исправление памяти](TRANSPORT.md)**
+
+Обучение на одиночных подтверждённых переходах, прямое и обратное
+считывание новых цепочек. Отдельный адаптер к ExperienceCore.
+[Проверка A→B→A](transport_core_results.json) · [Композиция](transport_results.json) · [Ограничения](transport_audit_results.json) · [Шум в HKB-03](relation_robust_results.json)
+
 **[HKB-05 · Поиск по содержанию и выбор следующего измерения](ADAPTIVE.md)**
 
 В общем `ExperienceCore` можно включить отсев страниц по микрозонам.

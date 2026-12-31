@@ -94,11 +94,13 @@ def _decision(candidates):
 class RelationSpace:
     """Snapshot-bound operators and sparse endpoint descriptions. No answer cache."""
 
-    def __init__(self, body, *, scope, context, time, descriptors, operators, width=512):
+    def __init__(self, body, *, scope, context, time, descriptors, operators, width=512, robust=False):
         self._compile(body, (name(scope), name(context), integer(time)),
-                      descriptors, operators, width, None)
+                      descriptors, operators, width, None, robust)
 
-    def _compile(self, body, location, descriptors, operators, width, previous):
+    def _compile(self, body, location, descriptors, operators, width, previous, robust):
+        require(type(robust) is bool, "robust flag")
+        self.robust = robust
         require(type(width) is int and width in (256, 512), "use a 256 or 512 axis budget")
         for family in descriptors, operators:
             require(type(family) is tuple and 1 <= len(family) <= 32
@@ -143,12 +145,12 @@ class RelationSpace:
             # partition and groups. Provenance is always rebound separately.
             problem = [[(r.source, r.target, r.groups) for r in rows] for rows in samples]
             fingerprints[op] = sha256(encode(problem)).digest()
-            if (previous is not None and self.axes == previous.axes
+            if (previous is not None and robust == previous.robust and self.axes == previous.axes
                     and previous._fingerprints[op] == fingerprints[op]):
                 fits[op] = previous.fits[op]
                 reused.append(op)
             else:
-                fits[op] = learn(n, *samples)
+                fits[op] = learn(n, *samples, robust=robust)
         self._fingerprints = MappingProxyType(fingerprints)
         self.reused = tuple(reused)
         self.fits = MappingProxyType(fits)
@@ -157,6 +159,8 @@ class RelationSpace:
         digest = sha256(encode(["hkb.relations.v1", body._owner.namespace, location, width,
                                 self._descriptors, self._operators, self.axes, receipts,
                                 body._minimum, {k: body.roles[k] for k in descriptors+operators}]))
+        if robust:
+            digest.update(b"leave-one-out.v1")
         for predicate, fit in fits.items():
             digest.update(encode([predicate, fit.status]))
             if fit.kernel is not None:
@@ -179,7 +183,7 @@ class RelationSpace:
             return self
         other = object.__new__(type(self))
         other._compile(self._body, self.location, self._descriptors,
-                       self._operators, self.width, self)
+                       self._operators, self.width, self, self.robust)
         return other
 
     def allocation(self):
