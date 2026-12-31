@@ -25,8 +25,9 @@ from .native_reserve_growth import SourceIndex
 from .learned_lexicon import learn
 from .wave21_revision import revise_context
 from .context_reference_lease import compile,advance,encode,ALL
+from .reference_lens import project,unproject
 
-SEEDS=(11303,11311)
+SEEDS=(11303,11311,11317,11321)
 
 def prepare(seed,assets):
     rows,codes,_,prov,s0=construct(seed,assets);M0,C,U0,H=source_fixture(seed+17000);req(M0.digest()==s0.owner.digest(),'canonical M0 replica');G=tuple(c[2]for c in C)
@@ -43,28 +44,28 @@ def prepare(seed,assets):
             for r in observations(U,Q,FACETS,'validate'):
                 x,y,z=(r.labels[FACETS.index(v)]for v in ss.axes);key=x,y,c;req(key not in truth or truth[key]==z,'independent held observed law');truth[key]=z
         req(len(truth)==27,'complete independent held source coverage')
-        idx={};hard={}
+        idx={};hard={};lens={};only={}
         for k in ALL:
-            status,v=encode(ss,lease,k);req(status=='encoded','current reference lease carrier');idx[k]=v
+            status,v=encode(ss,lease,k);req(status=='encoded','current reference lease carrier');idx[k]=v;lens[k]=project(ss,lease,v,beta=.7);only[k]=project(ss,lease,v,beta=1.);req(np.max(abs(unproject(ss,lease,lens[k],beta=.7)-v))<1e-8,'lossless lens inverse')
             p=np.asarray(ss.posterior(k));req(int(p.argmax())==truth[k],'qualified revised source prediction')
             raw=(np.eye(3)[int(p.argmax())]-1/3)@codes.basis;hard[k]=raw/np.linalg.norm(raw)
         # Literal labels are revalidated on the same independent lexical
         # observations; the revised relation target is never in the prompt.
         comp=learn(lexical,codes.enc,codes.dec,ss.model.source_pin)
         mk=lambda ix,mode:SourceIndex(ss,comp,codes.enc,codes.dec,codes.basis,index=ix,authority=lease,mode=mode)
-        stages.append(dict(source=ss,lease=lease,truth=truth,full=mk(idx,'reference_lease'),hard=mk(hard,'class_only'),idx=idx,hard_idx=hard))
-    old,mid,new=stages;req(all(np.array_equal(old['idx'][k],new['idx'][k])and np.array_equal(old['hard_idx'][k],new['hard_idx'][k])for k in ALL),'exact M2 carrier restoration')
-    req(all(np.array_equal(old['idx'][k],mid['idx'][k])and np.array_equal(old['hard_idx'][k],mid['hard_idx'][k])for k in ALL if k[2]!=0),'protected context current carrier parity')
+        stages.append(dict(source=ss,lease=lease,truth=truth,full=mk(idx,'reference_lease'),hard=mk(hard,'class_only'),lens=mk(lens,'reference_lens'),relation_only=mk(only,'relation_only'),idx=idx,hard_idx=hard,lens_idx=lens,only_idx=only))
+    old,mid,new=stages;req(all(np.array_equal(old['idx'][k],new['idx'][k])and np.array_equal(old['hard_idx'][k],new['hard_idx'][k])and np.array_equal(old['lens_idx'][k],new['lens_idx'][k])for k in ALL),'exact M2 carrier restoration')
+    req(all(np.array_equal(old['idx'][k],mid['idx'][k])and np.array_equal(old['hard_idx'][k],mid['hard_idx'][k])and np.array_equal(old['lens_idx'][k],mid['lens_idx'][k])for k in ALL if k[2]!=0),'protected context current carrier parity')
     output=[]
     for r in rows:
         k=tuple(r['visible']);form=int(r['key'].rsplit('-',1)[1]);r=dict(r,split='train'if form==0 else 'newform',affected=k[2]==0,expected=[codebook[s['truth'][k]]for s in stages]);r['answer']=r['expected'][0];output.append(r)
     return output,stages,dict(seed=seed,owners=[s['source'].owner.digest()for s in stages],source_pins=[s['source'].model.source_pin for s in stages],leases=[s['lease'].digest()for s in stages],protected=18,affected=9,real_source_revisions=[n1,n2],independent_held_revisions=[h1,h2],lexical_compiler_fit=len(lexical),codebook=codebook,theta=a['theta_fixed']and b['theta_fixed'])
 
-def run(seed,assets,out,mode):
-    req(seed in SEEDS and mode in ('full','hard'),'predeclared bounded native revision');torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
+def run(seed,assets,out,mode,*,repair=False):
+    req(seed in SEEDS and mode in ('full','hard','lens','relation_only'),'predeclared bounded native revision');torch.set_num_threads(1);random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
     for f,h in ASSETS.items():req(sha256((assets/'data/gpt2'/f).read_bytes()).hexdigest()==h,'exact BPE')
     rows,stages,prov=prepare(seed,assets);cfg,shape,modules=PROFILES['fullwindow_bank'];core=Flat(assets,workers=1,cpu_threads=1,seed=seed,integration_config=cfg,cortical_shape=shape,speech_representation='coincidence',collect_telemetry=False);started=time.monotonic()
-    result=dict(seed=seed,mode=mode,cases=rows,source=prov,arms={},candidate_only=True,scope='native_frozen_W_current_M_revision_and_restoration')
+    result=dict(seed=seed,mode=mode,cases=rows,source=prov,arms={},candidate_only=True,scope='native_frozen_W_current_M_revision_and_restoration',repair_requested=repair)
     def save():
         tmp=out.with_suffix('.tmp');tmp.write_text(json.dumps(result,indent=2,allow_nan=False));tmp.replace(out)
     try:
@@ -93,11 +94,21 @@ def run(seed,assets,out,mode):
                 if i==0:
                     learned={r['case_id'] for r in post['rows']if r['completed_correct']};targets={r['answer']for r in training if r['key']in learned};gate=(len(learned)>=36 and len(targets)==3);result['baseline_qualified']=gate;save()
                     if not gate:break
-        result.update(status='complete',total_actual_ticks=result['train_ticks']+sum(a['post']['physical_ticks']for a in result['arms'].values()),wall_seconds=time.monotonic()-started);save()
+            if repair and result.get('baseline_qualified'):
+                from .revision_retrieval import acquire_bank,scoped as repair_scope
+                w,bank,observed=acquire_bank(core,stages[0],training,records,carrier=mode);req(data_sha256(core.export_runtime_state())==frozen,'bank preflight frozen owner')
+                result['repair_bank']=dict(witnesses={i:vars(v)for i,v in w.items()},bank=bank,actual=observed);result['repair_arms']={};save()
+                if bank:
+                    cases=[GenerationCase(r['key'],r['split'],r['prompt'],(r['expected'][1],))for r in rows]
+                    for pol in ('qualified','nearest','derange1'):
+                        rec=[]
+                        with repair_scope(core,stages[0],stages[1],pol,rec,witness=w,bank=bank,carrier=mode):post=run_native_generation_probe(core,cases,max_tokens=3,max_physical_ticks=15000,max_seconds=600.,release_adaptation=False)
+                        req(data_sha256(core.export_runtime_state())==frozen,'same fully frozen native owner after revision routing');result['repair_arms'][pol]=dict(post=post,transport=rec);save();print('repair',pol,post['completed_correct'],flush=True)
+        result.update(status='complete',total_actual_ticks=result['train_ticks']+sum(a['post']['physical_ticks']for a in result['arms'].values())+sum(a['post']['physical_ticks']for a in result.get('repair_arms',{}).values()),wall_seconds=time.monotonic()-started);save()
     except BaseException as e:result.update(status='failed',error=type(e).__name__+': '+str(e));save();raise
     finally:core.close()
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=('full','hard'),default='full');p.add_argument('--preflight',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=('full','hard','lens','relation_only'),default='full');p.add_argument('--preflight',action='store_true');p.add_argument('--repair',action='store_true');a=p.parse_args()
     if a.preflight:
         r,s,p=prepare(a.seed,a.assets);a.out.write_text(json.dumps(dict(rows=r,source=p,native_ticks=0),indent=2))
-    else:run(a.seed,a.assets,a.out,a.mode)
+    else:run(a.seed,a.assets,a.out,a.mode,repair=a.repair)

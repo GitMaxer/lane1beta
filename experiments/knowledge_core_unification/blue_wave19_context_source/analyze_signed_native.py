@@ -75,8 +75,9 @@ def summarize(r):
             local[f]['n']+=1;local[f]['unique_train_row']+=int(len(labels)==1);local[f]['matching_train_label']+=int(c['answer'] in labels);local[f]['completed_correct']+=int(rw['completed_correct'])
         x['ca3_row_diagnostic']={k:dict(v)for k,v in local.items()}
         if mode!='exact':
-            pairs=[(reference_transport[cases[k]['prompt']],selected[cases[k]['prompt']]) for k in held]
-            x.update(held_presented_changed=sum(a['presented_sha']!=b['presented_sha']for a,b in pairs),held_ca3_changed=sum(a['selected_sha']!=b['selected_sha']for a,b in pairs))
+            if 'gate' in r:
+                pairs=[(reference_transport[cases[k]['prompt']],selected[cases[k]['prompt']]) for k in held]
+                x.update(held_presented_changed=sum(a['presented_sha']!=b['presented_sha']for a,b in pairs),held_ca3_changed=sum(a['selected_sha']!=b['selected_sha']for a,b in pairs))
             x.update(held_corrected=sum(rows[k]['completed_correct']and not reference[k]['completed_correct']for k in held),held_lost=sum(reference[k]['completed_correct']and not rows[k]['completed_correct']for k in held),held_surface_changed=sum(rows[k]['surface_ids']!=reference[k]['surface_ids']for k in held))
         out[mode]=x
     # The four CAL-train cues must all be content+EOS; otherwise transfer has
