@@ -5,7 +5,7 @@ mask and capacity-only layout or full fallback. Exact factual rereads, no cached
 approximate decoded values. Single writer, no runtime activation.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass,replace
 from hashlib import sha256
 from .body import _id
 from .contract import Observation,require
@@ -52,6 +52,31 @@ class RevisionMemory:
         require(type(cap) is int and 1<=cap<=4096,"revision tracking cap")
         self._memory=memory;self._cap=cap;self._epoch=memory.epoch
         self._pending=set();self._tracked=True
+    @classmethod
+    def fork_same_generation(cls,memory,body,*,cap=4096):
+        """Rebind validated immutable pages to a canonical independent copy.
+        
+        The old owner is not mutated. Exact journal parity is required before
+        any tracked writes; neither namespace equality nor a caller-provided
+        changed-key list is sufficient.
+        """
+        require(type(memory) is Memory and memory.current() and memory.content_current()
+                and type(body) is type(memory.owner)
+                and memory.owner.dumps()==body.dumps()
+                and memory.epoch==body._atlas.epoch,"canonical owner generation required")
+        return cls(replace(memory,owner=body),cap=cap)
+
+    def share_tracking_from(self,primary):
+        """Same staged body, same pre-mutation generation, one private writer."""
+        require(type(primary) is RevisionMemory and primary.body is self.body
+                and primary.memory.epoch==self.memory.epoch
+                and primary._cap==self._cap and self._epoch==self.memory.epoch
+                and not self._pending and self._tracked
+                and primary._epoch==self.body._atlas.epoch,"incompatible tracked fork")
+        self._epoch=primary._epoch
+        self._tracked=primary._tracked
+        self._pending=set(primary._pending)
+
     @property
     def memory(self):return self._memory
     @property

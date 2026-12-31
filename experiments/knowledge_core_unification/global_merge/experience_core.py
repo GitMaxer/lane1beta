@@ -14,8 +14,10 @@ from ..hkb.body import KnowledgeBody, _receipt
 from ..hkb.contract import Observation, decode, encode, require, name
 from ..hkb.navigation_frame import _navigate_pinned
 from ..hkb.superposition import Memory
+from ..hkb.revision_refresh import RevisionMemory
 from ..hkb.content_search import Search, search as search_memory
 from ..hkb.content_bound import bounded_search
+from ..hkb.content_scalar import SearchGeometry
 from ..hkb.sealed_read import SealedMemory
 from ..hkb.lattice import Field
 from ..hkb.trajectory import Program
@@ -84,14 +86,14 @@ def _open(blob):
     return a,b,bindings,scope
 
 
-def _admit(body,row,packet):
+def _admit(body,row,packet,writer=None):
     # Atlas exact replay is explicitly CAS'd at the *current* revision;
     # normal new/revision writes use the preceding revision.
     active=body._active.get(row.source)
     exact_replay=(active is not None and active[0].revision==row.revision and
                   _receipt(active[0])[3]==sha256(packet).hexdigest())
     expected=row.revision if exact_replay else row.revision-1 if row.revision else None
-    return body.write(packet,expected_prior=expected)
+    return (body if writer is None else writer).write(packet,expected_prior=expected)
 
 
 @dataclass(frozen=True)
@@ -130,6 +132,10 @@ class ExperienceCore:
         self._cache=None
         self._memory={}
         self._seals={}
+        self._geometry={}
+        self._trackers={}
+        self._prior_seals={}
+        self._prior_geometry={}
 
     @classmethod
     def restore(cls,blob):
@@ -139,6 +145,10 @@ class ExperienceCore:
         owner._cache=None
         owner._memory={}
         owner._seals={}
+        owner._geometry={}
+        owner._trackers={}
+        owner._prior_seals={}
+        owner._prior_geometry={}
         return owner
 
     def snapshot(self):
@@ -161,7 +171,7 @@ class ExperienceCore:
             self._cache=(catalog,b,bindings,scope,catalog.digest())
         return self._cache
 
-    def _commit(self,expected,a,b,bindings,scope):
+    def _commit(self,expected,a,b,bindings,scope,trackers=None):
         require(self.digest()==expected,"stale experience owner")
         blob=_seal(a,b,bindings,scope)
         validated_a,validated_b,validated_bindings,validated_scope=_open(blob)
@@ -171,11 +181,23 @@ class ExperienceCore:
             # journal replay on first read after publication. All old read
             # plans/derived pages are discarded.
             catalog=validated_a.view()
-            cache=(catalog,validated_b,validated_bindings,validated_scope,catalog.digest())
+            # A tracker owns the independently cloned staged B, validated above
+            # through exact journal replay. Keep that owner private so its
+            # unchanged page objects, and only its exact changed-key receipts,
+            # can cross the new generation.
+            cache_body=b if trackers else validated_b
+            if trackers:
+                require(b.dumps()==validated_b.dumps() and
+                        all(t.body is b for t in trackers.values()),"tracked owner mismatch")
+            cache=(catalog,cache_body,validated_bindings,validated_scope,catalog.digest())
             self._blob=blob
             self._cache=cache
             self._memory={}
+            self._prior_seals={k:v for k,v in self._seals.items() if trackers and k in trackers}
+            self._prior_geometry={k:v for k,v in self._geometry.items() if trackers and k in trackers}
             self._seals={}
+            self._geometry={}
+            self._trackers=trackers or {}
         return self.digest()
 
     def acquire(self,context,sensor,fit,cal,contrast,*,protect=(),
@@ -228,15 +250,31 @@ class ExperienceCore:
         require(type(packets) is tuple and type(revocations) is tuple and
                 0<len(packets)+len(revocations)<=256,"bounded correction batch")
         a,b,bindings,scope=_open(self._blob)
+        # Only warm, already validated memory layouts are eligible. Building a
+        # tracker is opt-in internal reuse; unobserved layouts take full acquire.
+        trackers={k:RevisionMemory.fork_same_generation(m,b) for k,m in self._memory.items()}
+        primary=next(iter(trackers.values()),None)
         changes=[]
         for packet in packets:
             require(type(packet) is bytes and encode(decode(packet))==packet,"canonical event")
             row=Observation.parse(packet,b.parameters)
-            changes.append(_admit(b,row,packet))
+            changes.append(_admit(b,row,packet,primary))
         for pin in revocations:
-            changes.append(b.revoke(pin))
-        self._commit(expected_digest,a,b,bindings,scope)
+            changes.append((b if primary is None else primary).revoke(pin))
+        for tracker in trackers.values():
+            if tracker is not primary:tracker.share_tracking_from(primary)
+        self._commit(expected_digest,a,b,bindings,scope,trackers)
         return tuple(changes)
+
+    def _read_memory(self,body,key):
+        if key not in self._memory:
+            tracker=self._trackers.pop(key,None)
+            if tracker is not None and tracker.body is body:
+                self._memory[key]=tracker.refresh().memory
+            else:
+                predicates,width,seed=key
+                self._memory[key]=Memory.acquire(body,predicates,width=width,seed=seed)
+        return self._memory[key]
 
     def read(self,packet,view64,program,path,*,predicates=("sense",),width=256,seed=9413,proposal=None):
         """Route and read a single immutable generation; stale chart sources block trajectory.
@@ -248,9 +286,7 @@ class ExperienceCore:
         generation=self.digest()
         catalog,body,bindings,scope,atlas_pin=self._active()
         key=(predicates,width,seed)
-        if key not in self._memory:
-            self._memory[key]=Memory.acquire(body,predicates,width=width,seed=seed)
-        memory=self._memory[key]
+        memory=self._read_memory(body,key)
         nav=_navigate_pinned(body,packet,catalog,view64,atlas_pin,proposal=proposal)
         route=decode(nav.route)["semantic_spaces"]
         if decode(packet)["scope"]!=scope:
@@ -270,7 +306,7 @@ class ExperienceCore:
 
 
     def search(self,location,predicate,from_role,to_role,cue,view64,*,predicates=("sense",),
-               width=256,seed=9413,proposal=None,sealed=False,**bounds):
+               width=256,seed=9413,proposal=None,sealed=False,geometry_bound=False,**bounds):
         """Content-addressed candidate retrieval, no entity identity in the request.
 
         A current adaptive chart qualifies the region; the actual current HKB
@@ -278,13 +314,12 @@ class ExperienceCore:
         fact or supply a grounded orientation to the factual reader.
         """
         from ..hmce.vsa2_projector.bridge import adaptive_navigation
-        require(type(cue) is Field and type(sealed) is bool,"externally observed typed cue/read mode")
+        require(type(cue) is Field and type(sealed) is bool and type(geometry_bound) is bool
+                and (sealed or not geometry_bound),"externally observed typed cue/read mode")
         generation=self.digest()
         catalog,body,bindings,scope,atlas_pin=self._active()
         key=(predicates,width,seed)
-        if key not in self._memory:
-            self._memory[key]=Memory.acquire(body,predicates,width=width,seed=seed)
-        memory=self._memory[key]
+        memory=self._read_memory(body,key)
         route=adaptive_navigation(catalog,view64,location[1],proposal=proposal)
         a=route["semantic_spaces"]
         status=a["status"];result=None
@@ -296,8 +331,15 @@ class ExperienceCore:
             else:
                 if sealed:
                     # Opt-in and amortized over a private immutable generation.
-                    if key not in self._seals:self._seals[key]=SealedMemory(memory)
-                    result=bounded_search(self._seals[key],location,predicate,from_role,to_role,cue,**bounds).result
+                    if key not in self._seals:
+                        prior=self._prior_seals.pop(key,None)
+                        self._seals[key]=SealedMemory(memory) if prior is None else prior.reseal_copy(memory)
+                    if geometry_bound and key not in self._geometry:
+                        prior=self._prior_geometry.pop(key,None)
+                        seal=self._seals[key]
+                        self._geometry[key]=SearchGeometry(seal) if prior is None else prior.reseal_copy(seal)
+                    result=bounded_search(self._seals[key],location,predicate,from_role,to_role,cue,
+                                          geometry=self._geometry.get(key) if geometry_bound else None,**bounds).result
                 else:
                     result=search_memory(memory,location,predicate,from_role,to_role,cue,**bounds)
                 status=result.status
