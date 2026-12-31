@@ -215,3 +215,17 @@ topology, independently calibrated two-hop paths, budgeted navigation,
 snapshot retention and Stage4 acquired coordinate readback bridge.
 Native input/physical diagnostic runs in disposable Flat; no HKB/native
 write authority and no claim native semantic qualification.
+
+## Stage 7 — Event-Aligned Native Composition & Evidence-Gated Relational Credit
+
+See [EVENT_RELATIONAL_CREDIT.md](EVENT_RELATIONAL_CREDIT.md): final-source
+MESH event attribution with complete same-state factorial + repeat receipts,
+independent directional calibration, protected-nullspace cue correction and
+fresh measured residual verification. Native pilot uses actual Flat physical
+frames and Coincidence SLL feature path, no plasticity or knowledge writes.
+
+```bash
+MOD=experiments.knowledge_core_unification.hmce.vsa2_projector
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v "${MOD}.test_event_credit"
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m "${MOD}.event_credit_benchmark" --seeds 2101 2102 2103 --out stage7-held.json
+```

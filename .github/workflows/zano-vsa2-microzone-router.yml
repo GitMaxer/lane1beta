@@ -45,6 +45,9 @@ jobs:
           python -m unittest -v "${MOD}.test_composition" 2>&1 | tee vsa2-composition-contract.log
           python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_composition.py -v 2>&1 | tee vsa2-composition-discovery.log
           python -m "${MOD}.composition_benchmark" --seeds 2094 2095 2096 --out vsa2-composition-held.json | tee vsa2-composition-held.log
+          python -m unittest -v "${MOD}.test_event_credit" 2>&1 | tee vsa2-event-credit-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_event_credit.py -v 2>&1 | tee vsa2-event-credit-discovery.log
+          python -m "${MOD}.event_credit_benchmark" --seeds 2101 2102 2103 --out vsa2-event-credit-held.json | tee vsa2-event-credit-held.log
       - uses: actions/checkout@v4
         with:
           ref: 858850f8f3d4930beabe4bb1ee9ba8b88809bc75
@@ -104,6 +107,10 @@ jobs:
             vsa2-composition-discovery.log
             vsa2-composition-held.json
             vsa2-composition-held.log
+            vsa2-event-credit-contract.log
+            vsa2-event-credit-discovery.log
+            vsa2-event-credit-held.json
+            vsa2-event-credit-held.log
   native-input:
     needs: contracts
     runs-on: ubuntu-latest
@@ -163,3 +170,38 @@ jobs:
             vsa2-native-intrinsic.log
             vsa2-native-composition.json
             vsa2-native-composition.log
+
+  native-event-credit:
+    needs: contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install numpy==2.3.5
+      - run: python -m pip install -e '.[dev]'
+      - name: Acquire verified GPT2 BPE files only
+        run: |
+          mkdir -p "$RUNNER_TEMP/vsa-assets/data/gpt2"
+          for file in vocab.json merges.txt; do
+            curl --fail --location --retry 2 --max-time 120 "https://huggingface.co/openai-community/gpt2/resolve/main/$file" --output "$RUNNER_TEMP/vsa-assets/data/gpt2/$file"
+          done
+          cd "$RUNNER_TEMP/vsa-assets/data/gpt2"
+          echo "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783  vocab.json" | sha256sum --check
+          echo "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5  merges.txt" | sha256sum --check
+      - name: Stage 7 exact event-frame and native SLL feature pilot
+        run: |
+          set -o pipefail
+          git rev-parse HEAD | tee vsa2-native-event-credit-source.txt
+          python -m "${MOD}.native_event_credit_probe" --assets "$RUNNER_TEMP/vsa-assets" --source-commit "$(git rev-parse HEAD)" --seeds 8311 8317 --out vsa2-native-event-credit.json 2>&1 | tee vsa2-native-event-credit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vsa2-native-event-credit
+          path: |
+            vsa2-native-event-credit-source.txt
+            vsa2-native-event-credit.json
+            vsa2-native-event-credit.log
