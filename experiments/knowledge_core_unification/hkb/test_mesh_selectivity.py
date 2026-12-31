@@ -13,6 +13,7 @@ import numpy as np
 
 from experiments.knowledge_core_unification.hkb import mesh_accumulation as m
 from experiments.knowledge_core_unification.hkb import mesh_selectivity as s
+from experiments.knowledge_core_unification.hkb import mesh_selectivity_audit as audit
 from experiments.knowledge_core_unification.hkb import mesh_selectivity_benchmark as b
 from experiments.knowledge_core_unification.hkb import mesh_selectivity_capture as c
 from experiments.knowledge_core_unification.hkb.mesh_error import Gate
@@ -100,6 +101,51 @@ class Learning(unittest.TestCase):
         self.assertEqual(repeated["distinct"], 1)
         self.assertEqual(repeated["no_worse"], 720)
         self.assertEqual(repeated["mean_gain_by_role"], [0.0, 1.0])
+
+    def test_fixed_budget_ranking_and_ties(self):
+        schedules = audit._schedules()
+        self.assertEqual(len(np.unique(schedules, axis=0)), 225)
+        self.assertTrue((schedules.reshape(225, 6, 2).sum(axis=1) == 1).all())
+        scores = {"tied": np.ones(12), "ideal": schedules[12]}
+        effect = np.zeros((12, 1, 1))
+        step = np.ones_like(effect)
+        result = audit._diagnose(scores, step, effect, schedules[12, :, None, None])
+        self.assertEqual(result["ranked"]["tied"]["tied_maxima"], 225)
+        self.assertAlmostEqual(result["ranked"]["tied"]["error"], result["random_rms"])
+        self.assertEqual(result["ranked"]["ideal"]["error"], 0)
+        self.assertEqual(result["ranked"]["ideal"]["no_worse"], 1)
+        self.assertEqual(result["oracle_error"], 0)
+        self.assertEqual(result["independent_gain_floor"], 0)
+        self.assertEqual(result["independent_gain_positive"], 4)
+        mixed = np.tile([0.25, 2.0, -1.0, 0.0], 3)[:, None, None]
+        step[3::4] = 0.0
+        limit = audit._diagnose(scores, step, effect, mixed)
+        self.assertAlmostEqual(
+            limit["independent_gain_floor"], np.sqrt(6) / np.linalg.norm(mixed)
+        )
+        self.assertEqual(limit["independent_gain_positive"], 6)
+        self.assertLessEqual(limit["independent_gain_floor"], limit["oracle_error"])
+        with self.assertRaisesRegex(ValueError, "silent"):
+            audit._diagnose(scores, step, effect, effect)
+
+    def test_geometry_bound_includes_zero_edges_and_duplicate_vertices(self):
+        # Triangle in a plane. Projections are interior, edge, origin and vertex.
+        errors = np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]])
+        target = np.array(
+            [[0.2, 0.3, 1.0], [1.0, 1.0, 0.0], [-1.0, -1.0, 0.0], [2.0, 0.0, 0.0]]
+        )
+        base = np.zeros_like(target)
+        result = audit._geometry(errors, base, target)
+        self.assertEqual(result["residual_rank"], 2)
+        self.assertAlmostEqual(result["span_floor"], 1 / np.linalg.norm(target))
+        self.assertAlmostEqual(
+            result["convex_floor"], np.sqrt(4.5) / np.linalg.norm(target)
+        )
+        silent = audit._geometry(0 * errors, base, target)
+        self.assertEqual(silent["residual_rank"], 0)
+        self.assertAlmostEqual(silent["convex_floor"], 1.0)
+        with self.assertRaises(ValueError):
+            audit._geometry(np.ones((9, 3)), base, target)
 
     def test_no_pass_by_abstaining_or_ignoring_the_constant(self):
         methods = {
@@ -369,6 +415,13 @@ class Trial(unittest.TestCase):
             result = b.evaluate(*c.load(root / f"mesh-{seed}.npz"))
             self.assertEqual(result["seed"], seed)
             self.assertEqual(result["ticks"], 1024)
+            measured = audit.evaluate(*c.load(root / f"mesh-{seed}.npz"))
+            self.assertEqual(measured["assignments"], 225)
+            self.assertEqual(measured["mesh_sha"], result["mesh_sha"])
+            self.assertAlmostEqual(
+                measured["frozen_error"],
+                result["transfer"]["methods"]["frozen"]["effect_error"],
+            )
             self.assertEqual(result["exact_restarts"], 4)
             for k in (
                 "pass",
