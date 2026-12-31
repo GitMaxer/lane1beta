@@ -12,6 +12,7 @@ from unittest.mock import patch
 import numpy as np
 
 from experiments.knowledge_core_unification.hkb import mesh_routing as r
+from experiments.knowledge_core_unification.hkb import mesh_routing_audit as audit
 from experiments.knowledge_core_unification.hkb import mesh_routing_benchmark as b
 from experiments.knowledge_core_unification.hkb import mesh_routing_capture as c
 from experiments.knowledge_core_unification.hkb import mesh_selectivity_capture as old
@@ -150,6 +151,46 @@ class Reader(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "stale"):
             self._session(a)
 
+    def test_topic_omission_and_order_free_centroid_control(self):
+        for i in range(6):
+            remaining = audit._omit(self.tune, i)
+            self.assertEqual(len(remaining), 20)
+            self.assertTrue(all(w.group != self.tune[4 * i].group for w in remaining))
+        with self.assertRaisesRegex(ValueError, "incomplete topic"):
+            audit._omit(self.tune[2:] + self.tune[:2], 0)
+        rng = np.random.default_rng(1284)
+        opened = rng.normal(size=(12, 64)), rng.normal(size=(12, 2, 5, 256))
+        before, _ = audit._form_controls(self.reader, self.rows, self.tune, opened)
+        after, _ = audit._form_controls(
+            self.reader, self.rows, self.tune, tuple(x[::-1] for x in opened)
+        )
+        for name, result in before.items():
+            np.testing.assert_array_equal(result[:, 1], opened[1][:, 1])
+            if name.startswith("centroid"):
+                np.testing.assert_allclose(result, after[name][::-1], atol=1e-12)
+
+    def test_fixed_route_audit_is_detached_and_reads_only_its_blocks(self):
+        reader = self.reader
+        z = np.stack([self.z, self.z + 0.1])
+        pilots = np.zeros((2, 64))
+        pin = reader._evidence
+        original = audit._fixed_routes(reader, self.rows, self.tune, z, pilots)
+        for action, route in zip(audit.ACTIONS, reader._model.routes, strict=True):
+            changed = z.copy().reshape(2, 2, 64, 4)
+            unopened = sorted(set(range(64)) - set(route))
+            changed[:, :, unopened, :] *= -100
+            other = audit._fixed_routes(
+                reader, self.rows, self.tune, changed.reshape(z.shape), pilots
+            )
+            self.assertEqual(original[action][0], len(route))
+            for i in (1, 2):
+                np.testing.assert_array_equal(original[action][i], other[action][i])
+            np.testing.assert_array_equal(
+                original[action][1][:, 1], original[action][2][:, 1]
+            )
+        self.assertTrue(reader.current())
+        self.assertEqual(pin, reader._evidence)
+
     def test_policy_tampering_invalidates_outstanding_session(self):
         a = self._router(self.reader)
         s = self._session(a)
@@ -256,6 +297,51 @@ class Trial(unittest.TestCase):
         self.assertEqual(original["retention"]["count"], 6)
         self.assertNotEqual(original["transfer"], changed["transfer"])
         self.assertNotEqual(original["revisit"], changed["revisit"])
+
+    def test_published_denominators_and_sensitivity_match_primary(self):
+        folder = Path(__file__).with_name("mesh_evidence")
+        trial = json.loads((folder / "routing.json").read_text(encoding="utf-8"))
+        sensitivity = json.loads(
+            (folder / "routing_audit.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(trial["pass"], all(t["pass"] for t in trial["records"]))
+        for seed, primary, extra in zip(
+            c.SEEDS, trial["records"], sensitivity["records"], strict=True
+        ):
+            self.assertEqual(seed, primary["seed"])
+            self.assertEqual(seed, extra["seed"])
+            self.assertEqual(primary["mesh_sha"], extra["mesh_sha"])
+            self.assertEqual(primary["transfer"]["weight_sha"], extra["weight_sha"])
+            self.assertEqual([x["pairs"] for x in primary["stages"]], [2, 4, 6, 8])
+            for k, v in b._verdict(primary["transfer"]["methods"]).items():
+                self.assertEqual(v, primary[k])
+            for method, stats in primary["transfer"]["methods"].items():
+                self.assertAlmostEqual(
+                    stats["effect_error"], extra["original"]["error"][method]
+                )
+            for part, n in (("transfer", 12), ("revisit", 8)):
+                a = primary["admissions"][part]
+                self.assertEqual(sum(a["statuses"].values()), n)
+                self.assertLessEqual(a["proposals"], a["base_admitted"])
+                self.assertLessEqual(
+                    a["proposals"], primary[part]["methods"]["routed"]["applied"]
+                )
+                self.assertEqual(len(primary[part]["mass"]), n)
+                self.assertTrue(all(0 <= w <= 1 + 1e-12 for w in primary[part]["mass"]))
+                for stats in primary[part]["methods"].values():
+                    self.assertEqual(
+                        stats["helped"] + stats["harmed"] + stats["unchanged"], n
+                    )
+                    self.assertEqual(
+                        stats["wrong"] + stats["correct"] + stats["refused"], n
+                    )
+            for name, count in (
+                ("drop_support", 4),
+                ("drop_tune", 6),
+                ("drop_transfer", 6),
+                ("by_form", 2),
+            ):
+                self.assertEqual(len(extra[name]), count)
 
     @unittest.skipUnless(
         os.environ.get("HKB_ROUTING_TRACES"), "optional HKB-12 physical replay"
