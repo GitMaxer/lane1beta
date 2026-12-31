@@ -218,7 +218,13 @@ def _direction_audit(reader, outputs, predicted, truth, topics, both):
     residuals = np.linalg.norm((actual-effect).reshape(len(outputs), -1), axis=1)
     radii = [reader.observed_radius(out.decision.action) for out in outputs]
     misses = [bool(r > radius) for r,radius in zip(residuals,radii,strict=True)]
-    positive = [conditional_positive(v,r) for v,r in zip(effect,radii,strict=True)]
+    if getattr(reader, "_policy_only", False):
+        positive = [
+            reader.permits_direction(v, o.decision.action)
+            for v, o in zip(effect, outputs, strict=True)
+        ]
+    else:
+        positive = [conditional_positive(v,r) for v,r in zip(effect,radii,strict=True)]
     passed = set(both)
     hypothetical = [i for i in both if positive[i]]
     def signs(ix):
@@ -244,7 +250,58 @@ def _direction_audit(reader, outputs, predicted, truth, topics, both):
                     for i,(t,o,r,rad,m,p,dot) in enumerate(zip(topics,outputs,residuals,radii,misses,positive,dots,strict=True))])
 
 
-def _revise(memory, rows, reader, sessions, results, prefix, sources):
+def _compact_gate(report):
+    """Preserve aggregate checks, omit all individual and per-topic values."""
+    direction = report["direction_diagnostics"]
+    return {
+        **report,
+        "direction_diagnostics": {
+            k: v for k, v in direction.items()
+            if k not in ("actual_direction_rows", "observed_calibration")
+        },
+        "calibration_radii": {
+            k: v["observed_radius"] for k, v in direction["observed_calibration"].items()
+        },
+    }
+
+
+def _guard_audit(reader, original, guarded, predicted, truth, topics):
+    """Check that the optional radius can only suppress an otherwise valid pair."""
+    report = _compact_gate(_audit(guarded, reader, predicted, truth, topics))
+    del report["cal"]  # shared with the primary run
+    radii = [reader.observed_radius(out.decision.action) for out in guarded]
+    residual = (predicted[:, 0] - predicted[:, 1]) - (truth[:, 0] - truth[:, 1])
+    outside = np.linalg.norm(residual, axis=(1, 2)) > radii
+    eligible, retained = [], []
+    for i, (a, b) in enumerate(zip(original, guarded, strict=True)):
+        require(
+            a.pin != b.pin and a.measured == b.measured and a.decision == b.decision,
+            "effect guard changed sensing",
+        )
+        expected = [f.status for f in a.forecasts]
+        if expected == ["inferred", "inferred"]:
+            eligible.append(i)
+            if reader.permits_direction(predicted[i, 0] - predicted[i, 1], b.decision.action):
+                retained.append(i)
+            else:
+                expected[0] = "conditional_direction_refusal"
+        require([f.status for f in b.forecasts] == expected, "guard changed admission")
+    inside = [i for i in retained if not outside[i]]
+    if inside:
+        check = _scores(predicted[inside], truth[inside])
+        require(check["correct"] == len(inside), "effect bound violated")
+    return {
+        **report,
+        "policy_only": reader._policy_only,
+        "additional_refusals": len(eligible) - len(retained),
+        "outside_all": int(outside.sum()),
+        "outside_eligible": int(outside[eligible].sum()),
+        "outside_retained": int(outside[retained].sum()),
+        "inside_retained": len(inside),
+    }
+
+
+def _revise(memory, rows, reader, sessions, results, prefix, sources, guarded=()):
     """Revoke one whole fit subject on both arms, then reacquire."""
     before = memory.generation
     require(memory.revise(rows, expected=before) == before, "sham changed generation")
@@ -252,7 +309,10 @@ def _revise(memory, rows, reader, sessions, results, prefix, sources):
     after = memory.revise(revoke=tuple(w.receipt() for w in remove), expected=before)
     high = MetabolicState(1.0, 0.0)
     require(
-        all(s.advance(high, expected_pin=s.pin).status == "stale" for s in sessions),
+        all(
+            s.advance(high, expected_pin=s.pin).status == "stale"
+            for s in (*sessions, *guarded)
+        ),
         "old receipt after revocation",
     )
     owner = rows[0].owner
@@ -291,6 +351,7 @@ def _revise(memory, rows, reader, sessions, results, prefix, sources):
         "revoked": len(remove),
         "sham_unchanged": True,
         "stale": len(sessions),
+        "guarded_stale": len(guarded),
         "restored": len(results),
         **difference,
     }
@@ -323,6 +384,16 @@ def evaluate(data, meta, *, conditional_sign=False):
     reader = ErrorAttention(memory, meta["owner"], CUT, expected=gen, conditional_sign=conditional_sign)
     fit, _ = _paired(memory, meta["owner"], CUT, gen)
     results, paused = _live(reader, meta["owner"], gen, prefix, sources, meta["probe"])
+    alternatives, waiting = {}, []
+    if not conditional_sign:
+        for label, policy_only in (("guard", True), ("wave19", False)):
+            guard = ErrorAttention(
+                memory, meta["owner"], CUT, expected=gen,
+                conditional_sign=True, policy_only=policy_only,
+            )
+            outputs, sessions = _live(guard, meta["owner"], gen, prefix, sources, meta["probe"])
+            alternatives[label] = guard, outputs
+            waiting.extend(sessions)
     actions = np.array([ACTIONS.index(out.decision.action) for out in results])
     estimates, direct, previous = _controls(reader._model, fit, prefix)
     # First use of test futures for scoring. Never pass them to the live reader.
@@ -357,6 +428,10 @@ def evaluate(data, meta, *, conditional_sign=False):
         "controls": compare,
         "fixed_depth": controls,
         "gate": gates,
+        **{
+            label: _guard_audit(guard, results, outputs, selected, truth, topics)
+            for label, (guard, outputs) in alternatives.items()
+        },
         "energy": energy,
         "squared_error": loss.tolist(),
         "decisions": decisions,
@@ -367,7 +442,9 @@ def evaluate(data, meta, *, conditional_sign=False):
             "low_pending": int(np.count_nonzero(actions)),
             "matched_resume": len(actions),
         },
-        "revision": _revise(memory, rows, reader, paused, results, prefix, sources),
+        "revision": _revise(
+            memory, rows, reader, paused, results, prefix, sources, waiting
+        ),
     }
 
 
@@ -401,14 +478,42 @@ def run(folder, development=False, *, conditional_sign=False):
     }
 
 
+def aggregate(result):
+    """Publish counts, scores and replay digests without the individual decisions."""
+    records = []
+    for r in result["records"]:
+        primary = {k: v for k, v in r["primary"].items() if k != "actions"}
+        capture = {
+            k: r["capture"][k]
+            for k in ("seed", "ticks", "torch", "numpy", "rollback_exact", "mesh_sha")
+        }
+        records.append({
+            "primary": primary,
+            "gate": _compact_gate(r["gate"]),
+            "capture": capture,
+            **{k: r[k] for k in (
+                "splits", "silent_ticks", "silent_mesh", "pre_gate", "controls",
+                "fixed_depth", "guard", "wave19", "physiology", "revision",
+            ) if k in r},
+        })
+    return {
+        **result,
+        "records": records,
+        "passed_owners": sum(r["primary"]["pass"] for r in records),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--traces", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--development", action="store_true")
     parser.add_argument("--conditional-sign", action="store_true", help="experimental observed-radius refusal, not calibrated coverage")
+    parser.add_argument("--aggregate", action="store_true", help="omit per-query data")
     args = parser.parse_args()
     result = run(args.traces, args.development, conditional_sign=args.conditional_sign)
+    if args.aggregate:
+        result = aggregate(result)
     args.out.write_text(
         json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",

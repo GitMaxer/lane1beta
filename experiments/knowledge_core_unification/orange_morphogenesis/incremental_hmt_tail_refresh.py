@@ -9,7 +9,7 @@ from hashlib import sha256
 import numpy as np
 import torch
 from ziwago.core import harmonic_microzones as h
-from .hmt_prefix_composer import generation,tensor_pin
+from .hmt_prefix_composer import generation,tensor_pin,HMTPrefixComposer
 from .harmonic_sparse_postings import _freeze
 
 def static_pin(enc):
@@ -39,9 +39,21 @@ class TailRefreshReceipt:
     execution_permitted:bool=False
 
 class TailRefreshIndex:
+    def __setattr__(self,key,value):
+        if getattr(self,'_sealed',False):raise AttributeError('immutable prepared tail owner')
+        object.__setattr__(self,key,value)
+    def __delattr__(self,key):
+        if getattr(self,'_sealed',False):raise AttributeError('immutable prepared tail owner')
+        object.__delattr__(self,key)
     def __init__(self,enc,table,*,cache_cells=False):
         if type(table)is not h.NativeMicrozoneTable or table.geometry!=h.GEOMETRY_ID or table.token_ids!=tuple(range(enc.vocab_size))or enc.base_active_bins.device.type!='cpu' or enc.hashed_sdr.micro_weights.dtype!=torch.float32:raise ValueError('full canonical CPU native source required')
-        self.static=static_pin(enc);self.source=generation(enc);self.weights=_freeze(enc.hashed_sdr.micro_weights.detach().cpu().contiguous().numpy());B=h._canonical_bins(table.bins);C=np.asarray(table.coordinates);assert B.shape==(enc.vocab_size,8,5)and C.shape==(enc.vocab_size,8,8)
+        self.static=static_pin(enc);self.source=generation(enc);self.weights=_freeze(enc.hashed_sdr.micro_weights.detach().cpu().contiguous().numpy());B=h._canonical_bins(table.bins);C=np.asarray(table.coordinates)
+        if B.shape!=(enc.vocab_size,8,5)or C.shape!=(enc.vocab_size,8,8)or C.dtype not in (np.dtype('float32'),np.dtype('float64')):raise ValueError('canonical source table shape and dtype')
+        # A caller-supplied snapshot may have a correct changing tail but
+        # forged static rows or sketch. Verify the entire source once, not
+        # merely the changing tail. This cost is preparation, not refresh.
+        expected,_=HMTPrefixComposer(enc).compile(table.token_ids)
+        if not np.array_equal(B,expected.bins)or not np.array_equal(C,h.encode(expected.bins,dtype=C.dtype)):raise ValueError('source table differs from current native address and coordinates')
         self.table=h.NativeMicrozoneTable(table.token_ids,_freeze(B),_freeze(C));total=enc.base_active_bins.detach().cpu().numpy().astype(np.int64).sum((1,2));tail_rows=[];tailkeys=[]
         for tid in table.token_ids:
             if tid<enc.n_base:continue
@@ -51,7 +63,9 @@ class TailRefreshIndex:
             for pos,x in enumerate(leaves):key=(key*1315423911+int(total[x])+(pos+1)*2654435761)&0x7fffffff
             tail_rows.append(tid);tailkeys.append(key%enc.vocab_size)
         self.rows=_freeze(np.asarray(tail_rows,dtype=np.int32));keys,inv=np.unique(tailkeys,return_inverse=True);self.keys=_freeze(keys.astype(np.int64));self.inverse=_freeze(inv.astype(np.int32));self.cells=_freeze(_cells(enc.hashed_sdr,self.keys))if cache_cells else None
-        exact=_tail(enc.hashed_sdr,self.keys);assert np.array_equal(exact[self.inverse],self.table.bins[self.rows,5:,:]);assert generation(enc)==self.source
+        exact=_tail(enc.hashed_sdr,self.keys)
+        if not np.array_equal(exact[self.inverse],self.table.bins[self.rows,5:,:])or generation(enc)!=self.source or static_pin(enc)!=self.static:raise ValueError('source changed during exact preparation')
+        self._sealed=True
     def logical_bytes(self):return self.rows.nbytes+self.keys.nbytes+self.inverse.nbytes+self.weights.nbytes+(0 if self.cells is None else self.cells.nbytes)
     def refresh(self,enc,*,expected_source):
         if expected_source!=self.source or static_pin(enc)!=self.static:raise ValueError('static source geometry/owner changed; full refresh required')

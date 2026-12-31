@@ -24,7 +24,9 @@ def refresh_direct(index,enc,*,expected_source):
     if type(index)is not TailRefreshIndex or expected_source!=index.source or static_pin(enc)!=index.static:raise ValueError('exact current source metadata required')
     newsource=generation(enc);rng=torch.random.get_rng_state().clone();raw=np.ascontiguousarray(enc.hashed_sdr.micro_weights.detach().cpu().numpy());changed=raw.view(np.uint32).ravel()!=index.weights.view(np.uint32).ravel();cells=index.cells if index.cells is not None else _cells(enc.hashed_sdr,index.keys);affected=changed[cells].any(axis=-1);row,mod=np.nonzero(affected)
     # Old exact native tails already validated against all key rows at prepare.
-    uniq,first=np.unique(index.inverse,return_index=True);assert np.array_equal(uniq,np.arange(len(index.keys)));tails=index.table.bins[index.rows[first],5:,:].copy()
+    uniq,first=np.unique(index.inverse,return_index=True)
+    if not np.array_equal(uniq,np.arange(len(index.keys))):raise ValueError('invalid prepared tail inventory')
+    tails=index.table.bins[index.rows[first],5:,:].copy()
     tied=[]
     # bounded per-window score gather; no [batch,2048] dense SDR
     for start in range(0,len(row),8192):

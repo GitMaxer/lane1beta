@@ -14,6 +14,9 @@ class LeanFrameRevision:
     def __setattr__(self,key,value):
         if getattr(self,'_sealed',False):raise AttributeError('immutable prepared source revision')
         object.__setattr__(self,key,value)
+    def __delattr__(self,key):
+        if getattr(self,'_sealed',False):raise AttributeError('immutable prepared source revision')
+        object.__delattr__(self,key)
     def __init__(self,old,blobs,*,expected_source,expected_owner):
         if type(old)is not OrderedFrameStore:raise ValueError('verified old ordered owner required')
         old._require(expected_source,expected_owner);self.old=old;self.blobs=tuple(blobs);groups={}

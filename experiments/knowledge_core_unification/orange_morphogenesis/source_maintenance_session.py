@@ -45,7 +45,7 @@ class SourceMaintenanceSession:
     def decode_active(self,frame_id,*,expected_epoch,expected_owner):
         with self._lock:
             self._require(expected_epoch,expected_owner)
-            if frame_id not in self._active:raise ValueError('historical frame is not current')
+            if type(frame_id)is not int or frame_id not in self._active:raise ValueError('historical frame is not current')
             i=self._active.index(frame_id);return self._store.decode(self._blobs[i],expected_source=self._store.source,expected_owner=self._store.owner)
     def update(self,enc,*,expected_epoch,expected_owner):
         with self._lock:
@@ -63,7 +63,7 @@ class SourceMaintenanceSession:
             if static_pin(enc)!=self._tail.static or generation(enc)!=g:raise ValueError('static or dynamic source changed during transaction')
             nxt=object.__new__(TailRefreshIndex)
             for k in ('static','rows','keys','inverse','cells'):setattr(nxt,k,getattr(self._tail,k))
-            nxt.source=g;nxt.weights=_freeze(enc.hashed_sdr.micro_weights.detach().cpu().contiguous().numpy());nxt.table=table
+            nxt.source=g;nxt.weights=_freeze(enc.hashed_sdr.micro_weights.detach().cpu().contiguous().numpy());nxt.table=table;nxt._sealed=True
             nextrev=LeanFrameRevision(store,tuple(blobs),expected_source=store.source,expected_owner=store.owner)if blobs else None
             if generation(enc)!=g:raise ValueError('source changed during next epoch preparation')
             self._tail=nxt;self._store=store;self._active=tuple(survivors);self._blobs=tuple(blobs);self._history=self._history+tuple(retired);self._revision=nextrev;self._epoch=epoch
