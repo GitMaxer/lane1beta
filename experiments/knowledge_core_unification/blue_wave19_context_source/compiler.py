@@ -10,7 +10,8 @@ import json,re
 import numpy as np
 from ..blue_wave18_ca3_source_gate.source_compiler import extract as extract_dyad
 from ..blue_wave18_ca3_source_gate.gate import require
-from ..blue_wave17_hypergraph.native_candidate import unit
+from ..blue_distributed_tangent.gram_sham import unit
+from .authority import issue,issued
 ROLES=('module','marker','chamber')
 
 def extract(text,enc,dec):
@@ -51,9 +52,9 @@ def learn(observed,enc,dec,pin):
         require(len({v for _,v in ev})==1,'conflicting literal provenance')
         if len(ev)>=2:rows.append(Binding(marker,literal,ev[0][1],tuple(sorted(s for s,_ in ev))))
     for role in ROLES:require({b.category for b in rows if b.marker==role}=={0,1,2}and len([b for b in rows if b.marker==role])==3,'complete typed source coverage')
-    return Compiler(tuple(rows),pin)
+    return issue(Compiler(tuple(rows),pin))
 def resolve(compiler,text,enc,dec,current_pin):
-    if compiler.source_pin!=current_pin:return 'stale_source',None,None
+    if type(compiler)is not Compiler or not issued(compiler) or compiler.source_pin!=current_pin:return 'stale_source',None,None
     spans=extract(text,enc,dec)
     if spans is None:return 'ambiguous_source',None,None
     table={(b.marker,b.literal):b.category for b in compiler.bindings};k=[]

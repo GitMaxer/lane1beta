@@ -7,9 +7,15 @@ This is a bounded explicit grammar, not learned natural-language role discovery.
 """
 from dataclasses import dataclass
 from hashlib import sha256
-import re,json
+import re,json,weakref
 from .gate import require
 ROLE_MARKERS=('module','marker')
+
+_ISSUED={}
+def _issue(x):
+    i=id(x);_ISSUED[i]=(weakref.ref(x,lambda _,i=i:_ISSUED.pop(i,None)),x.digest());return x
+def _issued(x):
+    r=_ISSUED.get(id(x));return r is not None and r[0]() is x and r[1]==x.digest()
 
 @dataclass(frozen=True)
 class Binding:
@@ -26,7 +32,7 @@ class Compiler:
 
 def extract(text,encoder,decoder):
     require(type(text)is str and 0<len(text)<=512,'bounded lexical source')
-    ids=tuple(encoder(text));require(bool(ids)and all(type(i)is int for i in ids),'actual native BPE IDs')
+    ids=tuple(encoder(text));require(0<len(ids)<=2048 and all(type(i)is int and 0<=i<=50256 for i in ids),'actual bounded native BPE IDs')
     decoded=decoder(list(ids));require(decoded.strip()==text.strip(),'exact visible BPE source')
     # Existing role marker must be an explicit word followed by a literal value.
     # No target, role answer, phase, or prompt identity is supplied externally.
@@ -62,10 +68,10 @@ def learn(observations,encoder,decoder,source_pin,*,minimum=2):
     for role in ROLE_MARKERS:
         rr=[b for b in bindings if b.marker==role]
         require(len(rr)==3 and len({r.category for r in rr})==3,'all independent typed categories bound')
-    return Compiler(tuple(bindings),source_pin)
+    return _issue(Compiler(tuple(bindings),source_pin))
 
 def resolve(compiler,text,encoder,decoder,current_pin):
-    if type(compiler)is not Compiler or compiler.source_pin!=current_pin:return 'stale_source',None,None
+    if type(compiler)is not Compiler or not _issued(compiler) or compiler.source_pin!=current_pin:return 'stale_source',None,None
     spans=extract(text,encoder,decoder)
     if spans is None:return 'ambiguous_source',None,None
     table={(b.marker,b.value):b.category for b in compiler.bindings}

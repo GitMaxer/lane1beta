@@ -1,0 +1,13 @@
+# M270 — actual live acquisition of new source knowledge, without native reset
+
+3 new full Flat2×128 270101/111/121, four preselected held actor queries each. Start detached ExperienceCore with exactly one real recorded window/actor (50 actual source receipts, 37 FIT +13 CAL groups). After32 real native ticks with current qualified old inferred M, publish reserved genuine recorded additional windows (140/142/143 new receipts) into that isolated owner. Same actor groups, increased FIT rows37→145/142/144; explicit current reconstruction and `SourceMagnitudePolicy`, old policy refuses. Direct live rebind rich input only; no physical step/reset during publication/fitting, unchanged Θ/64D cue/native clock. Then 32 actual native ticks. For matched controls independently replay exact old physical prefix under isolated historical state, compare old direction/current amplitude, old full stale, other actor current direction same amplitude, zero, true observed future teacher current magnitude-code. 5376 physical ticks+192warm,12/12 continuous exact native prefix/replay,12/12 stale policy refusals, initial owner template unchanged. Each trial publishes into its own detached copy; not one production concurrent authority.
+
+| Current live continuation | Numeric forecast MSE | Native branch MSE | Mesh MSE | Spike hamming | measured L2² dose |
+|---|---:|---:|---:|---:|---:|
+| New knowledge |.068946|.403275|.000017015|.000162760|3.428688|
+| Old stale |.108043|.764157|.000015720|.000142415|2.100100|
+| Old direction matched current dose |—|.884395|.000017223|.000162760|3.428688|
+| Wrong source current matched |—|1.948786|.000031374|.000244141|3.428688|
+| Zero |.164163|.891602|.000019940|.000162760|0|
+
+**Actual new knowledge:** numerical −36.2% vs old, native branch −47.2% vs stale, −54.4% vs matched stale, −79.3% vs matched wrong source, −54.8% vs zero. Branch improvement3/3 independent organism means against all comparators, 12/12 vs old/wrong/zero,11/12 matched stale. Matched delivered dose equal to ~1e-7 absolute. Actual MESH changes12/12 vs old continuation (some small), soma spikes5/12. Aggregate MESH/spike not robustly superior to stale (stale slightly better); actual vs wrong source both better3/3 organism means. Teacher-active5: new branch.2848 vs stale.4775, matched old.4546, wrong1.440, zero.7412. Teacher-null7: new false spike activation2/7, stale2/7, wrong3/7, zero exact. This demonstrates current genuine new source observations improve live dendritic predictive response without native reset or Θ change; does not yet prove correct free semantic output. No device energy claim or production qualification. [KIT](https://doi.org/10.1089/big.2016.0028).

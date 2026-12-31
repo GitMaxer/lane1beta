@@ -1,3 +1,4 @@
+import dataclasses
 import unittest,itertools
 from .learned_lexicon import learn,resolve
 class TestLexicon(unittest.TestCase):
@@ -19,4 +20,11 @@ class TestLexicon(unittest.TestCase):
  def test_confounded_source_refuses(self):
   rows=tuple((s,t,(v[0],v[0],v[0]))for s,t,v in self.rows)
   self.assertRaises(ValueError,learn,rows,self.enc,self.dec,self.pin)
+ def test_unissued_and_mutated_binding_refused(self):
+  original=self.lex
+  # Same pin, same type, and recomputed digest cannot grant source authority.
+  other=dataclasses.replace(original,bindings=tuple(reversed(original.bindings)))
+  self.assertEqual(resolve(other,'actor amber patient ivory room north',self.enc,self.dec,self.pin)[0],'stale_source')
+  object.__setattr__(original,'bindings',tuple(reversed(original.bindings)))
+  self.assertEqual(resolve(original,'actor amber patient ivory room north',self.enc,self.dec,self.pin)[0],'stale_source')
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,17 @@
+8311  start
+8311 stock before_A
+8311 stock train_A
+8311 stock after_A
+8311 stock train_B
+Traceback (most recent call last):
+  File "/workspace/scratch/642e431e3bfc/hmce2-wave2/experiments/knowledge_core_unification/hmce/wave4/native_credit.py", line 199, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/workspace/scratch/642e431e3bfc/hmce2-wave2/experiments/knowledge_core_unification/hmce/wave4/native_credit.py", line 196, in main
+    w3.run(seed,"cpu",w3.ROOT,f,a.modes,1,650.)
+  File "/workspace/scratch/642e431e3bfc/hmce2-wave2/experiments/knowledge_core_unification/hmce/wave3/native_dendritic.py", line 276, in run
+    evaluate(mode,"after_"+fam,[c for c in cases if c["family"]=="A" or fam=="B"],routes)
+  File "/workspace/scratch/642e431e3bfc/hmce2-wave2/experiments/knowledge_core_unification/hmce/wave3/native_dendritic.py", line 245, in evaluate
+    if before!=after:raise RuntimeError("evaluation mutated source state")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: evaluation mutated source state

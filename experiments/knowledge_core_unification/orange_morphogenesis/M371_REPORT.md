@@ -1,0 +1,5 @@
+# M371 larger observed corpus and wide induced semantic geometry
+
+Three actual stock Flat64 panels, pinned 10,000,945 source-disjoint WikiText103 support tokens (9,250,196 known,3,520 complete articles), independent WikiText2 FIT prior and fixed known vocabulary; 1024D corpus geometry. 768 FIT/192 CAL source hierarchy words per seed, all SimLex words and direct shared senses excluded. Human scores audit only, held prediction corpus-only. Predicted935 held words,856 pairs each.
+
+Raw distributional rho .18503 vs small-corpus256D .09329 previously (different corpus and width jointly, not isolated effect). Large-corpus inferred ridge .13632/.15317/.10605; neighbors .12807/-.03242/.03839; learned landmark HDC .18715/.08097/.10325. On 571 matched pairs, raw .22545 vs ridge .16881/.17823/.12195, landmark HDC .19918/.05768/.12771, observed source hierarchy .42268/.37373/.39379. Larger/wider corpus is useful numeric geometry, but source-supervised prediction still doesn't robustly outperform raw corpus. No inferred fact admission or automatic semantic acquisition proof. Further M376 tests independently learned projection, not human-label fitting.

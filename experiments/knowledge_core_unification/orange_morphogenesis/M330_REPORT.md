@@ -1,0 +1,3 @@
+# M330 bounded native threshold operating point
+
+Three fresh warmed Flat instances, 8,784 actual physical ticks + 192 warm, 36 exact replays, CAL source-free baseline spike rate constraint and actual source contrast selects uniform existing chemical threshold offset +0.5/-0.125/-0.25 mV. Equal cue, source-current fields, wrong-source and independent endpoint-hash controls. Selected/stock composed branch geometry 9/9 both, soma strict top1 7/9 vs 5/9, spike 1/9 vs 0/9, Mesh 1/9 vs 0/9. Wrong-source selected spike/Mesh 1/9 each, stock wrong Mesh 2/9. Matched field dose within each arm ~1.452/1.430. No robust semantic advantage over shams; global physiological threshold offset not recommended as default.

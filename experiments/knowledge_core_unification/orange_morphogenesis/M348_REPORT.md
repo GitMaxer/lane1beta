@@ -1,0 +1,5 @@
+# M348 source-local hypernym broadness metadata
+
+Owner lazily initializes exact current degree Counter. Atomic source admit/revoke/replace stages only changed hypernym target counts, publishing under shared owner lock with source/zone transaction; no candidate selection or path shortcuts. Specific hierarchy uses exact same weights as full scan, optional incremental_degree. Fault test confirms late-stage source failure preserves counts and prior receipt.
+
+Three actual OEWN 32-root panels, each four acquisitions/four retractions/four controlled revisions; 36/36 complete degree Counters identical to independent current source reconstruction, 1,152/1,152 hierarchy field and nested proof exact in warm path-cache comparison. Median full scan 48.30 ms vs owner counter read 6.98 μs (lookup only, not mutation). Total warm batch time ~27.59× lower on this detached workload; mutation timings separate. Initial cold-order trial retained for transparency, no speed claim from it. No organism throughput/energy claim or automatic activation.

@@ -1,0 +1,44 @@
+--- a/ziwago/cortex/spiking_language.py
++++ b/ziwago/cortex/spiking_language.py
+@@ -42,6 +42,10 @@
+         _NO_PREDICTION_CREDIT.reset(token)
+ 
+ 
++# Research-only opt-in callback; None preserves ordinary native scoring.
++_EXPERIMENTAL_RECEIVER_HOOK = None
++_EXPERIMENTAL_RECEIVER_STAMP = None
++
+ def _update_projector(weights, features, error, gain, *,
+                       optimizer: str = "sgd",
+                       weight_decay: float = 0.0,
+@@ -166,7 +170,7 @@
+         _owner_credit_stamp(loop, output_ids, None),
+         _receipt_version(getattr(out, "mesh_activity", None)),
+     ))
+-    return (tuple(_stamp(t) for t in (loop.last_features, loop.w_projector,
++    stamp = (tuple(_stamp(t) for t in (loop.last_features, loop.w_projector,
+                                       loop.mesh_vector_encoder, loop.temporal_encoder, scores,
+                                       loop.last_mesh_vector_bins, loop.last_mesh_population_bins,
+                                       loop.last_mesh_population_ticks)),
+@@ -177,6 +181,7 @@
+             getattr(out, "language_onset", None),
+             output_ids, _receipt_version(getattr(out, "gating_weights", None)),
+             tuple(_frame_credit_stamp(loop, f, output_ids) for f in frames), legacy)
++    return stamp if _EXPERIMENTAL_RECEIVER_STAMP is None else (*stamp, _EXPERIMENTAL_RECEIVER_STAMP(loop))
+ 
+ 
+ @dataclass(frozen=True)
+@@ -587,6 +592,13 @@
+         # projector for each token. Keep the sparse/reordered contract below.
+         if full_ordered:
+             scores = (read.to(self.w_projector) @ self.w_projector).to(features)
++            if _EXPERIMENTAL_RECEIVER_HOOK is not None:
++                candidate = _EXPERIMENTAL_RECEIVER_HOOK(self, cortical_out, features, scores)
++                if (not torch.is_tensor(candidate) or candidate.shape != scores.shape
++                        or candidate.dtype != scores.dtype or candidate.device != scores.device
++                        or not bool(torch.isfinite(candidate).all())):
++                    raise ValueError("Invalid experimental receiver local projection")
++                scores = candidate
+             if issue_credit:
+                 stamp = _credit_stamp(self, cortical_out, scores)
+                 cortical_out._scored_for_credit = True

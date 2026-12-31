@@ -7,7 +7,7 @@ Returned opaque addresses are candidates, never fact authority. No second
 flat prototype store. Equal-information flat scans are an explicit comparator.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 import numpy as np
 from ..microfield.geometry import VERTICES
@@ -33,7 +33,7 @@ class Search:
     eligible: int=0
     decoded_pages: int=0
     tied: int=0
-    execution_permitted: bool=False
+    execution_permitted: bool=field(default=False, init=False)
 
 def distance(cue,stored,level_weight=.5):
     """Mean paired geometric distance + missing-facet cost, normalized."""

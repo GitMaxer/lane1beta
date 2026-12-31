@@ -1,3 +1,4 @@
+import dataclasses
 import unittest
 from .source_compiler import learn,resolve
 class TestCompiler(unittest.TestCase):
@@ -16,4 +17,11 @@ class TestCompiler(unittest.TestCase):
   self.assertEqual(resolve(self.c,'module amber marker circle',self.enc,self.dec,'d'*64)[0],'stale_source')
  def test_conflict_no_source(self):
   self.assertRaises(ValueError,learn,(('a','module amber marker circle',(0,0)),('b','module amber marker triangle',(1,1))),self.enc,self.dec,self.pin)
+ def test_unissued_and_mutated_binding_refused(self):
+  original=self.c
+  # Same pin, same type, and recomputed digest cannot grant source authority.
+  other=dataclasses.replace(original,bindings=tuple(reversed(original.bindings)))
+  self.assertEqual(resolve(other,'module amber marker circle',self.enc,self.dec,self.pin)[0],'stale_source')
+  object.__setattr__(original,'bindings',tuple(reversed(original.bindings)))
+  self.assertEqual(resolve(original,'module amber marker circle',self.enc,self.dec,self.pin)[0],'stale_source')
 if __name__=='__main__':unittest.main()

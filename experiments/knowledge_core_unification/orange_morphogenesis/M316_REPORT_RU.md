@@ -1,0 +1,5 @@
+# M316 — lazy role sharding в композиционном иерархическом поле
+
+Opt-in role shard fallback только после joint/split qualification failure: 2→4→8, каждое поле full-atlas competition, aggregate содержит все independently observed proof, source owner pin. Без смены обычного default. Actual OEWN, 48 roots высокой степени включая known degree73 `02150471-a`, 3 новых atlas seed, 96 полей multi256/specific1024. Исходный frontier cap64 сохранён в этом эксперименте.
+
+Ordinary 46/96 exact source-graph vectors, 62 partial. Sharded 82/96 exact, 32 partial (+36 exact; 48 sharded witnesses), mean batch 4.436 s vs 2.635s. Нет ложного source fill. Оставшиеся 14 discrepancies явно partial; часть huge role уже decoded, но frontier cap64 отказывает one-hop set. При actual intermediate source edge removal на problematic node: 96/96 stale refuse, 96 fields remained numerically unchanged because relevant role still unresolved, updated exact82/96. **Не доказано физическое обновление для отказанного role**; M317 отдельный одношаговый bounded inventory cap256, прежний 64 для многопереходного frontier. [OEWN](https://en-word.net/downloads).

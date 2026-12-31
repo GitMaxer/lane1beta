@@ -11,10 +11,11 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json,re
 from ..blue_wave18_ca3_source_gate.gate import require
+from .authority import issue,issued
 
 def pairs(text,enc,dec):
     require(type(text)is str and 0<len(text)<=512,'bounded lexical source')
-    ids=tuple(enc(text));require(bool(ids)and all(type(i)is int for i in ids),'actual native BPE IDs')
+    ids=tuple(enc(text));require(0<len(ids)<=2048 and all(type(i)is int and 0<=i<=50256 for i in ids),'actual bounded native BPE IDs')
     decoded=dec(list(ids));require(decoded.strip()==text.strip(),'exact visible BPE source')
     # Candidate extraction is role agnostic. It requires two adjacent words
     # and exact actual BPE span, not a predeclared role marker string.
@@ -66,10 +67,10 @@ def learn(observed,enc,dec,pin,*,dimensions=3,minimum=2):
         # Same marker must not have a qualified competing typed axis.
         admitted.extend(rows)
     require({b.axis for b in admitted}==set(range(dimensions)),'not all source roles independently acquired')
-    return Lexicon(tuple(admitted),pin,dimensions)
+    return issue(Lexicon(tuple(admitted),pin,dimensions))
 
 def resolve(lex,text,enc,dec,current_pin):
-    if type(lex)is not Lexicon or lex.source_pin!=current_pin:return 'stale_source',None,None
+    if type(lex)is not Lexicon or not issued(lex) or lex.source_pin!=current_pin:return 'stale_source',None,None
     table={(b.marker,b.literal):b for b in lex.bindings};markers={b.marker for b in lex.bindings};values={};spans=[]
     for s in pairs(text,enc,dec):
         if s['marker']not in markers:continue

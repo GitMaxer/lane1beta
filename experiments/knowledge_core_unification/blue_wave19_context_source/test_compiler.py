@@ -1,3 +1,4 @@
+import dataclasses
 import unittest
 from .compiler import learn,resolve
 class TestContextCompiler(unittest.TestCase):
@@ -16,4 +17,11 @@ class TestContextCompiler(unittest.TestCase):
   for x in ('module amber marker circle','chamber north chamber south module amber marker circle','chamber west module amber marker circle','chamber north module circle marker amber'):
    self.assertNotEqual(resolve(self.c,x,self.enc,self.dec,self.pin)[0],'observed_source_cue')
   self.assertEqual(resolve(self.c,'chamber north module amber marker circle',self.enc,self.dec,'b'*64)[0],'stale_source')
+ def test_unissued_and_mutated_binding_refused(self):
+  original=self.c
+  # Same pin, same type, and recomputed digest cannot grant source authority.
+  other=dataclasses.replace(original,bindings=tuple(reversed(original.bindings)))
+  self.assertEqual(resolve(other,'chamber north module amber marker circle',self.enc,self.dec,self.pin)[0],'stale_source')
+  object.__setattr__(original,'bindings',tuple(reversed(original.bindings)))
+  self.assertEqual(resolve(original,'chamber north module amber marker circle',self.enc,self.dec,self.pin)[0],'stale_source')
 if __name__=='__main__':unittest.main()

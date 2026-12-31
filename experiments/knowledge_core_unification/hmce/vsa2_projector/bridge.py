@@ -147,3 +147,71 @@ def resonant_navigation(catalog,memory,view64,context,state,*,key=None,proposal=
                           "intrinsic_chart_dimension":None},
             "factual_authority":None,"memory_write_grant":False,
             "catalog_digest":catalog.digest(),"memory_digest":memory.digest()}
+
+
+def intrinsic_navigation(profile,view64,state):
+    """Versioned evidence-profile candidate; rank is not codec width.
+
+    No native authority and no lossy replacement of the original cue.
+    Stage 4 metabolic budget gates detached candidate computation only.
+    """
+    from .intrinsic import Profile
+    from .resonant_binding import MetabolicState
+    from .semantic_atlas import _vec
+    if type(profile) is not Profile or type(state) is not MetabolicState:
+        raise ValueError("qualified profile and explicit metabolic state required")
+    x=_vec(view64);ceiling=state.ceiling()
+    candidate=profile.route(x) if ceiling else {"status":"deferred_metabolic_budget","label":None}
+    advisory=profile.project(candidate["label"],x) if candidate["label"] is not None else None
+    return {"version":"vsa2.intrinsic-candidate.v1","current_cue64":list(x),
+            "candidate":candidate,"advisory_projection":advisory,"profile_sha":profile.digest(),
+            "dimensions":{"mathematical_cue_width":64,"codec_width_ceiling":ceiling,
+                          "microzone_affine_dimension":2,
+                          "profile_linear_rank":None if advisory is None else advisory["width"]},
+            "physical_energy_measured":False,"factual_authority":None,"memory_write_grant":False}
+
+
+def composition_navigation(catalog,topology,cues,target,state,context):
+    """Experimental candidate bridge over exact currently active atlas frames.
+
+    Historical operators remain accessible through Topology.historical; a
+    retired chart cannot silently participate in a new live candidate.
+    """
+    from .composition import chart_frame,Frame
+    from .composition_topology import Topology,Cue
+    from .semantic_atlas import Catalog
+    if type(catalog) is not Catalog or type(topology) is not Topology or catalog.namespace!=topology.namespace:
+        raise ValueError("matching atlas/topology namespace")
+    known={chart_frame(catalog,ref) for ref in catalog.active()}
+    cues=tuple(cues)
+    if type(target) is not Frame or target not in known or any(type(c) is not Cue or c.frame not in known for c in cues):
+        return {"status":"frame_not_active","point":None,"memory_write_grant":False,"factual_authority":None}
+    result=topology.navigate(cues,target,state,context)
+    for digest in result.get("operators",()):
+        sig=topology.historical(digest).signature
+        if not {sig.left,sig.right,sig.target}.issubset(known):
+            return {"status":"route_frame_not_active","point":None,"memory_write_grant":False,"factual_authority":None}
+    return {**result,"catalog_digest":catalog.digest(),"version":"vsa2.composition-candidate.v1"}
+
+
+def composition_from_memory(catalog,topology,memory,keys,target,state,context):
+    """Use Stage 4 acquired coordinate readbacks only; no inferred writes."""
+    from .composition import chart_frame
+    from .composition_topology import Cue
+    from .resonant_binding import ResonantMemory,MetabolicState
+    from .grounding import Key
+    if type(memory) is not ResonantMemory or memory.namespace!=catalog.namespace or memory.context!=context or type(state) is not MetabolicState:
+        raise ValueError("compatible memory required")
+    keys=tuple(keys)
+    if not 1<=len(keys)<=8 or len(set(keys))!=len(keys) or any(type(k) is not Key or k.context!=context for k in keys):
+        raise ValueError("bounded distinct acquired keys")
+    before=memory.digest();cues=[];reads=[]
+    for key in keys:
+        read=memory.read(catalog,key,state)
+        reads.append({"status":read["status"],"width":read.get("width",read.get("required_width"))})
+        if read["status"]!="candidate":
+            return {"status":read["status"],"point":None,"memory_write_grant":False,"factual_authority":None,"memory_digest":before,"reads":reads}
+        cues.append(Cue(chart_frame(catalog,read["address"].chart),read["point"],read["source_sha"]))
+    out=composition_navigation(catalog,topology,cues,target,state,context)
+    if memory.digest()!=before:raise RuntimeError("composition modified acquired memory")
+    return {**out,"memory_digest":before,"reads":reads}

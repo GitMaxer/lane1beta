@@ -1,0 +1,29 @@
+--- a/ziwago/organism/flat.py
++++ b/ziwago/organism/flat.py
+@@ -2242,7 +2242,7 @@
+             return v.clone()
+         return v
+ 
+-    def compute_stimulus_vec64(self, token_ids: List[int]) -> torch.Tensor:
++    def compute_stimulus_vec64(self, token_ids: List[int], *, content_min_chars: int = 4) -> torch.Tensor:
+         """Интегрирует входные токены реплики собеседника с ацетилхолиновым (ACh) фокусом на содержательных словах."""
+         # Validate the entire sensory address list before the first cache
+         # fill, decoder observation or temporal encoding operation.
+@@ -2264,7 +2264,7 @@
+                 weighted_sum = torch.zeros_like(v)
+             w_str = self.decode_token(tid).strip(p_strip).lower()
+             # Редкие и именные слова получают высокий холинергический вес ACh (3.5x), служебные — низкий (0.25x)
+-            if len(w_str) >= 4 and w_str not in stop_words:
++            if len(w_str) >= content_min_chars and w_str not in stop_words:
+                 ach_w = 3.5 * (1.0 + 0.15 * (pos / float(max(1, len(token_ids)))))
+             else:
+                 ach_w = 0.25
+@@ -5578,7 +5578,7 @@
+                 # short lexical distinction (e.g. dry vs wet).
+                 c_ids = self.clause_content_ids(u_ids) or u_ids
+                 p_fallback, fb_info = self.dendritic_plateau_readout.clean_up_stimulus_in_ca3_attractor(
+-                    self.compute_stimulus_vec64(c_ids),
++                    self.compute_stimulus_vec64(c_ids, content_min_chars=3),
+                     q_sdr2048=self.dendritic_plateau_readout._compute_cortical_sdr2048(
+                         self.ca3_sdr_address(cleaned_utt, c_ids), normalize=False),
+                     recent_poles=self.dialogue_state.recent_pole_vectors,

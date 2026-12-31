@@ -1,0 +1,551 @@
+[
+  {
+    "baseline_audit": {
+      "actual_operator_updates": 32,
+      "chart_pairs": {
+        "factor": true
+      },
+      "gates": {
+        "composition": true,
+        "identified": true,
+        "physical": true,
+        "presence": true,
+        "protected": true
+      },
+      "input_coordinates": 11520,
+      "old_anchor_max_drift": {
+        "factor": 2.8680535052888472e-15
+      },
+      "operator_bitwise_coords": 262144,
+      "paired_sources": {
+        "factor": {
+          "B": 8,
+          "C": 8
+        }
+      },
+      "physical_missing": {
+        "factor": {
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "D": 0,
+          "E": 0,
+          "read": 0
+        }
+      },
+      "physical_ticks": 1424,
+      "qualified": true,
+      "rho": {
+        "factor": {
+          "B": [
+            0.9742278630360875,
+            0.9666111634997444,
+            0.9850385953051392,
+            0.9834472503416816,
+            0.9784491026911771,
+            0.9745219590279441,
+            0.9796402465215726,
+            0.9763139604575685,
+            0.9865135186324441,
+            0.9859991048013826,
+            0.9848050399191856,
+            0.9805655973213971,
+            0.9836956503091909,
+            0.9789982105095478,
+            0.9858681478671056,
+            0.9861699140401025
+          ],
+          "C": [
+            0.9883713358356218,
+            0.9869664653224606,
+            0.9850775723638533,
+            0.9819137550539885,
+            0.9802511998618779,
+            0.9791485599722123,
+            0.979720975412019,
+            0.9780028162275713,
+            0.9784104337995406,
+            0.9792336083941693,
+            0.9788974187488824,
+            0.9758242990374862,
+            0.9822215757595902,
+            0.9793678737346011,
+            0.9847915703054073,
+            0.984783488907354
+          ],
+          "D": [
+            0.9758091731690912,
+            0.9722098081549596,
+            0.9833729723291429,
+            0.9714502459691705,
+            0.9851446911515779,
+            0.9848725974272886,
+            0.9788948345002116,
+            0.9735948958544283,
+            0.9783606770431267,
+            0.9706299585568119,
+            0.97949325405727,
+            0.9721523950531875,
+            0.9795746879136656,
+            0.9772596512000401,
+            0.9854088601636541,
+            0.9810372327336369
+          ],
+          "E": [
+            0.9895248990010455,
+            0.9886384533483696,
+            0.98169043071348,
+            0.9727882441479,
+            0.9759256305071997,
+            0.9737987400095279,
+            0.9732991886765308,
+            0.9684969124812879,
+            0.982584229193975,
+            0.9807661790122262,
+            0.9871192245562128,
+            0.986401893811702,
+            0.9855829317918644,
+            0.983518692433067,
+            0.9817364921551854,
+            0.9742683011785495
+          ]
+        }
+      },
+      "scores": {
+        "factor": {
+          "A": {
+            "cold_chart": {
+              "count": 0,
+              "mse": null
+            },
+            "native": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.00405142509481528,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.003822255290328092,
+              "presence_recall": 1.0
+            },
+            "no_T": {
+              "count": 0,
+              "mse": null
+            },
+            "raw": {
+              "count": 0,
+              "mse": null
+            },
+            "teacher_upper": {
+              "count": 0,
+              "mse": null
+            },
+            "unaligned": {
+              "count": 0,
+              "mse": null
+            },
+            "wrong_inverse": {
+              "count": 0,
+              "mse": null
+            },
+            "wrong_order": {
+              "count": 0,
+              "mse": null
+            }
+          },
+          "B": {
+            "cold_chart": {
+              "count": 0,
+              "mse": null
+            },
+            "native": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.007042932530989445,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.006852199838057062,
+              "presence_recall": 1.0
+            },
+            "no_T": {
+              "absence_recall": 0.59375,
+              "count": 16,
+              "known_probability_mse": 0.21299779955630851,
+              "mask_balanced_accuracy": 0.59375,
+              "mse": 0.19085899912121448,
+              "presence_recall": 0.59375
+            },
+            "raw": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.054764288007367025,
+              "mask_balanced_accuracy": 0.703125,
+              "mse": 0.10543459261163418,
+              "presence_recall": 0.40625
+            },
+            "teacher_upper": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.0,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.0,
+              "presence_recall": 1.0
+            },
+            "unaligned": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.018990543566833596,
+              "mask_balanced_accuracy": 0.9609375,
+              "mse": 0.016468683139910772,
+              "presence_recall": 0.921875
+            },
+            "wrong_inverse": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.007042932530989445,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.006852199838057062,
+              "presence_recall": 1.0
+            },
+            "wrong_order": {
+              "count": 0,
+              "mse": null
+            }
+          },
+          "C": {
+            "cold_chart": {
+              "count": 0,
+              "mse": null
+            },
+            "native": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.005859069893187245,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.005763748860968758,
+              "presence_recall": 1.0
+            },
+            "no_T": {
+              "absence_recall": 0.34375,
+              "count": 16,
+              "known_probability_mse": 0.20928657999623346,
+              "mask_balanced_accuracy": 0.34375,
+              "mse": 0.265594306964128,
+              "presence_recall": 0.34375
+            },
+            "raw": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.06716348328043009,
+              "mask_balanced_accuracy": 0.6953125,
+              "mse": 0.12156067805375084,
+              "presence_recall": 0.390625
+            },
+            "teacher_upper": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.0,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.0,
+              "presence_recall": 1.0
+            },
+            "unaligned": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.03678433379737811,
+              "mask_balanced_accuracy": 0.921875,
+              "mse": 0.03009475450002235,
+              "presence_recall": 0.84375
+            },
+            "wrong_inverse": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.005859069893187245,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.005763748860968758,
+              "presence_recall": 1.0
+            },
+            "wrong_order": {
+              "count": 0,
+              "mse": null
+            }
+          },
+          "D": {
+            "cold_chart": {
+              "absence_recall": 0.90625,
+              "count": 16,
+              "known_probability_mse": 0.0683084949354605,
+              "mask_balanced_accuracy": 0.953125,
+              "mse": 0.06142121167154879,
+              "presence_recall": 1.0
+            },
+            "native": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.005596199123883685,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.005758640242941706,
+              "presence_recall": 1.0
+            },
+            "no_T": {
+              "absence_recall": 0.46875,
+              "count": 16,
+              "known_probability_mse": 0.2185227283634815,
+              "mask_balanced_accuracy": 0.46875,
+              "mse": 0.23088032786794854,
+              "presence_recall": 0.46875
+            },
+            "raw": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.052669032161112565,
+              "mask_balanced_accuracy": 0.734375,
+              "mse": 0.09014452617125511,
+              "presence_recall": 0.46875
+            },
+            "teacher_upper": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.0,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.0,
+              "presence_recall": 1.0
+            },
+            "unaligned": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.01819604890820523,
+              "mask_balanced_accuracy": 0.9921875,
+              "mse": 0.01047134312654029,
+              "presence_recall": 0.984375
+            },
+            "wrong_inverse": {
+              "absence_recall": 0.5,
+              "count": 16,
+              "known_probability_mse": 0.1632832874325956,
+              "mask_balanced_accuracy": 0.5,
+              "mse": 0.14659845889122142,
+              "presence_recall": 0.5
+            },
+            "wrong_order": {
+              "absence_recall": 0.5625,
+              "count": 16,
+              "known_probability_mse": 0.20677672036863148,
+              "mask_balanced_accuracy": 0.5625,
+              "mse": 0.20349757624869963,
+              "presence_recall": 0.5625
+            }
+          },
+          "E": {
+            "cold_chart": {
+              "absence_recall": 0.8125,
+              "count": 16,
+              "known_probability_mse": 0.07045736477796116,
+              "mask_balanced_accuracy": 0.859375,
+              "mse": 0.0650719267839912,
+              "presence_recall": 0.90625
+            },
+            "native": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.005749721541972529,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.00547219856565551,
+              "presence_recall": 1.0
+            },
+            "no_T": {
+              "absence_recall": 0.5,
+              "count": 16,
+              "known_probability_mse": 0.21077819949745216,
+              "mask_balanced_accuracy": 0.5,
+              "mse": 0.21999091194325188,
+              "presence_recall": 0.5
+            },
+            "raw": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.06381094643812749,
+              "mask_balanced_accuracy": 0.7265625,
+              "mse": 0.10265748528579047,
+              "presence_recall": 0.453125
+            },
+            "teacher_upper": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.0,
+              "mask_balanced_accuracy": 1.0,
+              "mse": 0.0,
+              "presence_recall": 1.0
+            },
+            "unaligned": {
+              "absence_recall": 1.0,
+              "count": 16,
+              "known_probability_mse": 0.027727443029655335,
+              "mask_balanced_accuracy": 0.953125,
+              "mse": 0.01723514683069654,
+              "presence_recall": 0.90625
+            },
+            "wrong_inverse": {
+              "absence_recall": 0.515625,
+              "count": 16,
+              "known_probability_mse": 0.14407420360123488,
+              "mask_balanced_accuracy": 0.609375,
+              "mse": 0.1307343027281141,
+              "presence_recall": 0.703125
+            },
+            "wrong_order": {
+              "absence_recall": 0.5625,
+              "count": 16,
+              "known_probability_mse": 0.20967112653892303,
+              "mask_balanced_accuracy": 0.5625,
+              "mse": 0.2080976504941952,
+              "presence_recall": 0.5625
+            }
+          }
+        }
+      },
+      "seed": 24403,
+      "transform_exact": {
+        "factor": true
+      }
+    },
+    "gates": {
+      "A_B_C": true,
+      "dose": true,
+      "old_error": true,
+      "ordered": true,
+      "physical": true,
+      "presence": true
+    },
+    "max_dose": 8.881784197001252e-16,
+    "max_old_error": 3.3306690738754696e-15,
+    "monotone_exact_coordinates": 262144,
+    "physical_ticks": 1424,
+    "qualified": true,
+    "repairs": 597,
+    "scores": {
+      "A": {
+        "candidate": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.0013828472309904288,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.0016668783682218678,
+          "presence_recall": 1.0
+        },
+        "reference": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.00405142509481528,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.003822255290328092,
+          "presence_recall": 1.0
+        },
+        "wrong_order": {
+          "count": 0,
+          "mask_balanced_accuracy": null,
+          "mse": null
+        }
+      },
+      "B": {
+        "candidate": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.0038131000050031887,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.004251045639436655,
+          "presence_recall": 1.0
+        },
+        "reference": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.007042932530989445,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.006852199838057062,
+          "presence_recall": 1.0
+        },
+        "wrong_order": {
+          "count": 0,
+          "mask_balanced_accuracy": null,
+          "mse": null
+        }
+      },
+      "C": {
+        "candidate": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.0028014963380649095,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.0032450366379300328,
+          "presence_recall": 1.0
+        },
+        "reference": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.005859069893187245,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.005763748860968758,
+          "presence_recall": 1.0
+        },
+        "wrong_order": {
+          "count": 0,
+          "mask_balanced_accuracy": null,
+          "mse": null
+        }
+      },
+      "D": {
+        "candidate": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.0026414976701951125,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.0032408861159927407,
+          "presence_recall": 1.0
+        },
+        "reference": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.005596199123883685,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.005758640242941706,
+          "presence_recall": 1.0
+        },
+        "wrong_order": {
+          "absence_recall": 0.5625,
+          "count": 16,
+          "known_probability_mse": 0.2179580451766868,
+          "mask_balanced_accuracy": 0.5625,
+          "mse": 0.215429717739838,
+          "presence_recall": 0.5625
+        }
+      },
+      "E": {
+        "candidate": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.00290796686232155,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.003061566283049013,
+          "presence_recall": 1.0
+        },
+        "reference": {
+          "absence_recall": 1.0,
+          "count": 16,
+          "known_probability_mse": 0.005749721541972529,
+          "mask_balanced_accuracy": 1.0,
+          "mse": 0.00547219856565551,
+          "presence_recall": 1.0
+        },
+        "wrong_order": {
+          "absence_recall": 0.5625,
+          "count": 16,
+          "known_probability_mse": 0.21998768558819015,
+          "mask_balanced_accuracy": 0.5625,
+          "mse": 0.2200764946110248,
+          "presence_recall": 0.5625
+        }
+      }
+    },
+    "seed": 24403,
+    "source_updates": 32,
+    "total_candidate_dose": 76.80763314901532,
+    "total_reference_dose": 77.13458918013274
+  }
+]

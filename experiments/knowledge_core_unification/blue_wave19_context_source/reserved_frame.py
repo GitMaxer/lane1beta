@@ -83,8 +83,24 @@ def encode(source,expanded,visible):
     return 'encoded',out
 
 def inverse(source,expanded,vector):
-    x=np.asarray(vector,float);initial=expanded.initial;require(current(expanded,source,initial.base.frame.source_pin),'current issued expanded source reserve');require(x.shape==(64,)and np.isfinite(x).all() and abs(np.linalg.norm(x)-1)<1e-8,'unit finite reserve vector');e=initial.energy;k=len(initial.base.frame.blocks);G={g.name:g for g in expanded.grown};out={}
+    x=np.asarray(vector,float);initial=expanded.initial;pin=initial.base.frame.source_pin
+    require(current(expanded,source,pin) and current(initial,source,pin),'current issued expanded source reserve')
+    require(x.shape==(64,) and np.isfinite(x).all() and abs(np.linalg.norm(x)-1)<1e-8,'unit finite reserve vector')
+    e=initial.energy;k=len(initial.base.frame.blocks);G={g.name:g for g in expanded.grown};out={}
+    # Unit norm alone does not prove a vector belongs to the reserved manifold.
+    # Reject off-carrier energy, negative radial signs and energy transfer
+    # between the fixed old spheres and the separate reserve.
+    E=np.concatenate([np.asarray(b.embedding) for b in initial.base.frame.blocks]
+        +[np.asarray(initial.base.radii).T,np.asarray(initial.radial)[:,None]]
+        +[np.asarray(g.embedding) for g in expanded.grown],axis=1)
+    require(np.max(abs(E@(E.T@x)-x))<1e-8,'vector not in witnessed reserve carrier')
+    radial=float(np.asarray(initial.radial)@x)
+    reserve_energy=radial*radial+sum(float(np.linalg.norm(np.asarray(g.embedding).T@x)**2) for g in expanded.grown)
+    require(radial>=-1e-9 and abs(reserve_energy-e)<1e-8,'invalid reserve energy')
     for i,b in enumerate(initial.base.frame.blocks):
+        r=float(np.asarray(initial.base.radii[i])@x)
+        energy=float(np.linalg.norm(np.asarray(b.embedding).T@x)**2)+r*r
+        require(r>=-1e-9 and abs(energy-(1-e)/k)<1e-8,'invalid old block sphere')
         base=(np.asarray(b.embedding).T@x)*math.sqrt(k/(1-e))*initial.base.bounds[i]
         val=np.asarray(b.basis)@base+np.asarray(b.mean)
         if b.name in G:

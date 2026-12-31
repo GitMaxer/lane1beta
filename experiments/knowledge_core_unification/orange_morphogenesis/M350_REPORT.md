@@ -1,0 +1,5 @@
+# M350 sparse per-neuron source afferent through native basal AMPA
+
+Three independent warmed Flat candidate organisms, 7,056 physical ticks +192 warm,48 exact replays. Use existing native role_vsa_basal_drive port, two fixed source synapses per 128-cell column neuron (256 active rich slots, same count as shared branch afferent); no output/threshold hook. CAL conductance-matched gains1.112/1.941/1.296. Actual source/wrong/hash/zero, same stock cue and fixed weights.
+
+Actual direct conductance geometry 12/12, hash12/12, wrong0/12. Actual soma geometry direct8/12 vs branch6/12, direct hash5/12 vs branch8/12, direct wrong1/12 vs branch3/12. All actual and hash spike top1 0/12, Mesh1/12 direct vs2/12 branch; wrong branch spikes1/12. Actual raw conductance MSE direct .0002143 vs branch .0002123, direct wrong .0002136/hash .0001978. More distributed native basal conductance improves analog localization but no robust semantic event transfer yet. M355 independently CAL-selects gain by actual source-equivalence events under spike-rate constraint; no default.

@@ -1,0 +1,7 @@
+# M317 — ограничение cardinality одного шага сверх обычного frontier
+
+M316 выявил remaining high-degree gaps: шардированная декомпозиция квалифицирует роль, но общий multi-hop frontier cap64 отказывает даже одиночному observed role set. M317 оставляет bound64 для любого 2–3-hop traversal, для явно указанного **single hop** допускает ограниченный cardinality до256, default64 не меняется. HierarchicalSourceField opt-in `one_hop_limit=256`, policy входит в receipt и requalification. Unit 80-edge direct set проходит только с явным cap256; 2-hop >64 и 1-hop>256 отклонены.
+
+Actual OEWN, same max1024 atlas, 3 independent seeds, 48 high-degree roots incl known failed degree73, 96 hierarchy fields. Stable sorted root inventory (отдельный повтор первичной выборки): ordinary exact40/96, lazy shards with cap64 exact84/96, **shards+singlehop256 exact96/96**; 12 remaining partial flags correspond observed-source incompleteness, not vector error. 56 shard witnesses. Mean CPU 2.808/4.169/3.864s per panel. Initial independently sampled trial also 46→86→96/96; 16 partial flags. No unconditional frontier increase, no hidden target substitution.
+
+В каждом trial реальный source similar-edge revoke на прежнем проблемном root: 96/96 stale receipts refused, 96/96 current поля теперь exact vs actual graph oracle, **6 зависимых изменились, 90 независимых сохранились побитово**. Ранее cap64 не давал этому действующему source изменить field. Это перспективный opt-in high-load memory path, не production default. [OEWN](https://en-word.net/downloads).
