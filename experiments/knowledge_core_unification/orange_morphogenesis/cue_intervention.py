@@ -74,6 +74,12 @@ def fit(owner,fr,cr,*,expected_owner):
     if len(ids)!=len(allrows) or ids.intersection(g for g,p in owner.inventory):raise ValueError('source group overlap')
     allowed={a.key for a in owner.active_aliases()}
     if any(r.key is not None and r.key not in allowed for r in allrows):raise ValueError('unqualified alias')
+    return _fit_anchors(fr,cr,expected_owner=expected_owner)
+
+def _fit_anchors(fr,cr,*,expected_owner):
+    # Private numerical stage: caller must validate current owner and source
+    # groups before issuing a typed read wrapper.
+    allrows=fr+cr;ids={r.group for r in allrows}
     groups={}
     for r in fr:
         if r.key is not None:groups.setdefault(r.key,[]).append(_cue(r.cue))

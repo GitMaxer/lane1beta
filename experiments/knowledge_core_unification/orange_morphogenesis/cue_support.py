@@ -10,6 +10,9 @@ from .cue_intervention import fit,_cue,_issue
 def fit_support(owner,fr,cr,*,expected_owner,slack=.02):
     if type(slack) not in (int,float) or not np.isfinite(slack) or not 0<=slack<=.1:raise ValueError('bounded empirical slack')
     fr,cr=tuple(fr),tuple(cr);model=fit(owner,fr,cr,expected_owner=expected_owner)
+    return _tighten(model,cr,slack=slack)
+
+def _tighten(model,cr,*,slack=.02):
     gates=dict(model.gates);anchors=dict(model.anchors);positive={k:[] for k in gates}
     for r in cr:
         if r.key in gates and model.route(r.cue)==r.key:positive[r.key].append(float(np.asarray(anchors[r.key])@_cue(r.cue)))
