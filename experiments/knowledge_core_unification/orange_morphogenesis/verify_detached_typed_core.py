@@ -1,0 +1,52 @@
+"""M351 prove minimal typed HDC core has zero native/benchmark dependencies.
+Copy only explicit source/test closure into a fresh temporary namespace;
+run all targeted tests in a child whose cwd is that namespace. No repo
+runtime, candidate native payload or datasets available to imports.
+"""
+import argparse,ast,hashlib,json,os,shutil,subprocess,sys,tempfile
+from pathlib import Path
+NAMESPACE='experiments.knowledge_core_unification.orange_morphogenesis'
+MODULES=(
+ 'knowledge_numeric_primitives','typed_semantic_microzone','packed_relation_dot',
+ 'prepared_relation_prefix','sharded_relation_role','typed_relation_composition',
+ 'hierarchical_source_field','active_source_discovery','active_source_lookahead',
+ 'dependent_path_lease','dependent_hierarchy_lease')
+TESTS=(
+ 'test_typed_semantic_microzone','test_typed_relation_composition','test_prepared_relation_prefix',
+ 'test_sharded_relation_role','test_sharded_path_fallback','test_relation_source_acquisition',
+ 'test_relation_source_revision','test_relation_transaction','test_packed_relation_atlas',
+ 'test_packed_relation_dot','test_hierarchical_source_field','test_incremental_hypernym_degree',
+ 'test_active_source_discovery','test_active_source_lookahead','test_dependent_path_lease','test_dependent_hierarchy_lease')
+def verify(out):
+    root=Path(__file__).resolve().parent;closure=set(MODULES);manifest={}
+    for n in MODULES:
+        p=root/(n+'.py')
+        for node in ast.walk(ast.parse(p.read_text())):
+            if isinstance(node,ast.ImportFrom) and node.level==1:
+                assert node.module in closure,(n,node.module)
+            if isinstance(node,(ast.Import,ast.ImportFrom)) and not getattr(node,'level',0):
+                names=[a.name for a in node.names] if isinstance(node,ast.Import) else [node.module]
+                assert all(n.split('.')[0] not in ('ziwago','torch','experiments') for n in names)
+        manifest[n+'.py']=hashlib.sha256(p.read_bytes()).hexdigest()
+    with tempfile.TemporaryDirectory(prefix='orange-typed-core-') as tmp:
+        base=Path(tmp);dst=base.joinpath(*NAMESPACE.split('.'));dst.mkdir(parents=True)
+        for folder in (base/'experiments',base/'experiments'/'knowledge_core_unification',dst):(folder/'__init__.py').write_text('')
+        for n in MODULES+TESTS:shutil.copyfile(root/(n+'.py'),dst/(n+'.py'))
+        code='''import sys,unittest,json
+ns="experiments.knowledge_core_unification.orange_morphogenesis."
+names=json.loads(sys.argv[1]);suite=unittest.defaultTestLoader.loadTestsFromNames([ns+n for n in names])
+r=unittest.TextTestRunner(verbosity=1).run(suite)
+for n in sys.modules:
+    assert not (n=='torch' or n.startswith('torch.') or n=='ziwago' or n.startswith('ziwago.') or n.startswith(ns+'benchmark_')),n
+print(json.dumps(dict(tests=r.testsRun,failures=len(r.failures),errors=len(r.errors),native_imports=0,benchmark_imports=0)))
+sys.exit(not r.wasSuccessful())'''
+        env=os.environ.copy()
+        # Explicit dependency paths are allowed if outside the checkout;
+        # remove repo roots from PYTHONPATH, leaving only installed deps.
+        env['PYTHONPATH']=os.pathsep.join(str(Path(v).resolve()) for v in env.get('PYTHONPATH','').split(os.pathsep) if v and not (Path(v).resolve()==root or Path(v).resolve() in root.parents))
+        child=subprocess.run([sys.executable,'-c',code,json.dumps(TESTS)],cwd=base,env=env,capture_output=True,text=True,check=True)
+        print(child.stderr);result=json.loads(child.stdout.strip().splitlines()[-1])
+    record=dict(complete=True,scope='explicit minimal detached typed HDC source/test closure; no native, datasets or benchmark imports',source_modules=len(MODULES),test_modules=len(TESTS),source_sha256=manifest,**result)
+    out.write_text(json.dumps(record,indent=2,sort_keys=True)+'\n');print(record)
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);a=p.parse_args();verify(a.out)

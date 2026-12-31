@@ -13,9 +13,7 @@ import numpy as np
 from scipy import sparse
 from .benchmark_corpus_ppmi_geometry import prior,local_ppmi
 
-def _digest_array(x):
-    a=np.ascontiguousarray(x)
-    return sha256(str(a.dtype).encode()+b'\0'+str(a.shape).encode()+b'\0'+a.tobytes()).hexdigest()
+from .knowledge_numeric_primitives import digest_array as _digest_array
 
 def packet_pin(source,rows):
     h=sha256(source.encode())

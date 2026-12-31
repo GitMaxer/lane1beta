@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from threading import RLock
 import numpy as np
-from .corpus_context_bank import _digest_array
+from .knowledge_numeric_primitives import digest_array as _digest_array
 
 @dataclass(frozen=True)
 class RelationSource:

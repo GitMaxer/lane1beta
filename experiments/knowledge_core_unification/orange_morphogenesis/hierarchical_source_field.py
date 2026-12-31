@@ -9,7 +9,7 @@ from collections import Counter
 from hashlib import sha256
 import math,numpy as np
 from .typed_relation_composition import TypedRelationComposition
-from .prepared_experience_chart import frozen
+from .knowledge_numeric_primitives import frozen
 
 RELW={'hypernym':.8,'similar':.8,'also':.3,'attribute':.2,'antonym':-.8,'mero_part':.25,'mero_member':.25}
 

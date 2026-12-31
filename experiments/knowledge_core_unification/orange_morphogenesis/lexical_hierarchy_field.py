@@ -8,7 +8,7 @@ from hashlib import sha256
 import numpy as np
 from .lexical_path_authority import LexicalPathAuthority
 from .hierarchical_source_field import HierarchicalSourceField
-from .prepared_experience_chart import frozen
+from .knowledge_numeric_primitives import frozen
 
 @dataclass(frozen=True,eq=False)
 class LexicalHierarchyReceipt:

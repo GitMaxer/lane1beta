@@ -8,9 +8,7 @@ import numpy as np
 from .experience_chart_archive import qualified_unpack
 from .reliable_chart_delta import _basis
 
-def frozen(z):
-    a=np.asarray(z,dtype=np.float64,order='C')
-    return np.frombuffer(a.tobytes(),dtype=np.float64).reshape(a.shape)
+from .knowledge_numeric_primitives import frozen
 
 class PreparedExperienceChart:
     def __init__(self,core,record,base,receipts,**qualification):
