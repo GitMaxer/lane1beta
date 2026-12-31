@@ -198,3 +198,11 @@ superposition/FWHT decoding, immutable layout revisions and explicit
 ATP/Ado-budget deferral. No runtime or HKB authority change. Stage 3 actual
 Flat input verification completed but admitted zero held semantic candidates;
 Stage 4 must not hide that negative result with faster arithmetic.
+
+## Stage 5 — Evidence-Calibrated Intrinsic Geometry & Native Readout Qualification
+
+See [INTRINSIC_GEOMETRY.md](INTRINSIC_GEOMETRY.md). Independent fit/select/cal/held,
+local rank and metric selection, group-risk qualification, refusal on
+distribution shift, anonymous paired direction candidates, measured-unit
+path-cost selection and actual disposable Flat SWR apical readout probe.
+The candidate sidecar never grants HKB/native memory write authority.

@@ -147,3 +147,25 @@ def resonant_navigation(catalog,memory,view64,context,state,*,key=None,proposal=
                           "intrinsic_chart_dimension":None},
             "factual_authority":None,"memory_write_grant":False,
             "catalog_digest":catalog.digest(),"memory_digest":memory.digest()}
+
+
+def intrinsic_navigation(profile,view64,state):
+    """Versioned evidence-profile candidate; rank is not codec width.
+
+    No native authority and no lossy replacement of the original cue.
+    Stage 4 metabolic budget gates detached candidate computation only.
+    """
+    from .intrinsic import Profile
+    from .resonant_binding import MetabolicState
+    from .semantic_atlas import _vec
+    if type(profile) is not Profile or type(state) is not MetabolicState:
+        raise ValueError("qualified profile and explicit metabolic state required")
+    x=_vec(view64);ceiling=state.ceiling()
+    candidate=profile.route(x) if ceiling else {"status":"deferred_metabolic_budget","label":None}
+    advisory=profile.project(candidate["label"],x) if candidate["label"] is not None else None
+    return {"version":"vsa2.intrinsic-candidate.v1","current_cue64":list(x),
+            "candidate":candidate,"advisory_projection":advisory,"profile_sha":profile.digest(),
+            "dimensions":{"mathematical_cue_width":64,"codec_width_ceiling":ceiling,
+                          "microzone_affine_dimension":2,
+                          "profile_linear_rank":None if advisory is None else advisory["width"]},
+            "physical_energy_measured":False,"factual_authority":None,"memory_write_grant":False}

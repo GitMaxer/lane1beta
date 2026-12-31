@@ -39,6 +39,9 @@ jobs:
           python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_resonance.py -v 2>&1 | tee vsa2-resonance-discovery.log
           python -m "${MOD}.resonance_benchmark" --seeds 2061 2062 2063 --out vsa2-resonance-held.json | tee vsa2-resonance-held.log
           python -m "${MOD}.resonance_benchmark" --stress-only --seeds 2071 2072 2073 --out vsa2-role-stress.json | tee vsa2-role-stress.log
+          python -m unittest -v "${MOD}.test_intrinsic" 2>&1 | tee vsa2-intrinsic-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_intrinsic.py -v 2>&1 | tee vsa2-intrinsic-discovery.log
+          python -m "${MOD}.intrinsic_benchmark" --seeds 2081 2082 2083 --out vsa2-intrinsic-held.json | tee vsa2-intrinsic-held.log
       - uses: actions/checkout@v4
         with:
           ref: 858850f8f3d4930beabe4bb1ee9ba8b88809bc75
@@ -90,6 +93,10 @@ jobs:
             vsa2-resonance-held.log
             vsa2-role-stress.json
             vsa2-role-stress.log
+            vsa2-intrinsic-contract.log
+            vsa2-intrinsic-discovery.log
+            vsa2-intrinsic-held.json
+            vsa2-intrinsic-held.log
   native-input:
     needs: contracts
     runs-on: ubuntu-latest
@@ -124,6 +131,10 @@ jobs:
         run: |
           set -o pipefail
           python -m "${MOD}.native_resonance_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native-resonance.json --seeds 8311 8317 2>&1 | tee vsa2-native-resonance.log
+      - name: Evidence-calibrated input geometry and actual native apical readout (bounded physical probe)
+        run: |
+          set -o pipefail
+          python -m "${MOD}.native_intrinsic_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native-intrinsic.json --seeds 8311 8317 2>&1 | tee vsa2-native-intrinsic.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -136,3 +147,5 @@ jobs:
             vsa2-native-morph.log
             vsa2-native-resonance.json
             vsa2-native-resonance.log
+            vsa2-native-intrinsic.json
+            vsa2-native-intrinsic.log
