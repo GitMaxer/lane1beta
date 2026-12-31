@@ -16,8 +16,8 @@ from .benchmark_hmt_native_morphology import verify, VOCAB_SHA, MERGES_SHA, UD_S
 
 SHA={'train':UD_SHA,'dev':'39239e0a60db3ae68f4b7036189f11b6692741d10ff8240dd91f74f2760d90f8','test':'fa024f43dc5da3c5ac02563bc9bd0e974f46cbb1560823976a8f342a37dc494a'}
 
-def candidate_pairs(path, enc, split):
-    verify(path,SHA[split]); out={}
+def candidate_pairs(path, enc, split, *, expected_sha=None):
+    verify(path,SHA[split] if expected_sha is None else expected_sha); out={}
     for line in path.read_text().splitlines():
         if line.startswith('#'):continue
         r=line.split('\t')
