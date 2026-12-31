@@ -1,0 +1,233 @@
+{
+  "seed": 4701,
+  "pairs": 176,
+  "search": 76,
+  "review": 100,
+  "ports": [
+    {
+      "port": 0,
+      "status": "verified",
+      "action_after_review": "merge",
+      "experiments": 7,
+      "retries": 0,
+      "gate": null,
+      "ranks": [
+        2
+      ],
+      "witnesses": [
+        {
+          "condition": [
+            -1,
+            -1,
+            -1
+          ],
+          "distance_before": 1.58893,
+          "distance_after": 0.01185,
+          "inverse_refused": true
+        },
+        {
+          "condition": [
+            1,
+            1,
+            1
+          ],
+          "distance_before": 0.62323,
+          "distance_after": 0.0121,
+          "inverse_refused": true
+        }
+      ],
+      "execution_permitted": false
+    },
+    {
+      "port": 1,
+      "status": "conflict",
+      "action_after_review": "latent",
+      "experiments": 10,
+      "retries": 0,
+      "gate": null,
+      "ranks": [],
+      "witnesses": [],
+      "execution_permitted": false
+    },
+    {
+      "port": 2,
+      "status": "verified",
+      "action_after_review": "erase",
+      "experiments": 8,
+      "retries": 1,
+      "gate": null,
+      "ranks": [
+        3
+      ],
+      "witnesses": [
+        {
+          "condition": [
+            -1,
+            -1,
+            -1
+          ],
+          "distance_before": 0.88138,
+          "distance_after": 0.01173,
+          "inverse_refused": true
+        },
+        {
+          "condition": [
+            1,
+            1,
+            1
+          ],
+          "distance_before": 0.88138,
+          "distance_after": 0.01169,
+          "inverse_refused": true
+        }
+      ],
+      "execution_permitted": false
+    },
+    {
+      "port": 3,
+      "status": "verified",
+      "action_after_review": "reset",
+      "experiments": 7,
+      "retries": 1,
+      "gate": null,
+      "ranks": [
+        0
+      ],
+      "witnesses": [
+        {
+          "condition": [
+            -1,
+            -1,
+            -1
+          ],
+          "distance_before": 1.70678,
+          "distance_after": 0.01027,
+          "inverse_refused": true
+        },
+        {
+          "condition": [
+            -1,
+            -1,
+            -1
+          ],
+          "distance_before": 1.86968,
+          "distance_after": 0.01119,
+          "inverse_refused": true
+        },
+        {
+          "condition": [
+            -1,
+            -1,
+            -1
+          ],
+          "distance_before": 1.70678,
+          "distance_after": 0.01142,
+          "inverse_refused": true
+        },
+        {
+          "condition": [
+            1,
+            1,
+            1
+          ],
+          "distance_before": 0.62323,
+          "distance_after": 0.01403,
+          "inverse_refused": true
+        },
+        {
+          "condition": [
+            1,
+            1,
+            1
+          ],
+          "distance_before": 1.07946,
+          "distance_after": 0.01033,
+          "inverse_refused": true
+        },
+        {
+          "condition": [
+            1,
+            1,
+            1
+          ],
+          "distance_before": 1.07946,
+          "distance_after": 0.01098,
+          "inverse_refused": true
+        }
+      ],
+      "execution_permitted": false
+    },
+    {
+      "port": 4,
+      "status": "verified",
+      "action_after_review": "switch",
+      "experiments": 14,
+      "retries": 0,
+      "gate": 1,
+      "ranks": [
+        3,
+        4
+      ],
+      "witnesses": [
+        {
+          "condition": [
+            -1,
+            -1,
+            -1
+          ],
+          "distance_before": 0.88138,
+          "distance_after": 0.01075,
+          "inverse_refused": true
+        }
+      ],
+      "execution_permitted": false
+    },
+    {
+      "port": 5,
+      "status": "verified",
+      "action_after_review": "idle",
+      "experiments": 7,
+      "retries": 0,
+      "gate": null,
+      "ranks": [
+        4
+      ],
+      "witnesses": [],
+      "execution_permitted": false
+    },
+    {
+      "port": 6,
+      "status": "verified",
+      "action_after_review": "spin",
+      "experiments": 7,
+      "retries": 1,
+      "gate": null,
+      "ranks": [
+        4
+      ],
+      "witnesses": [],
+      "execution_permitted": false
+    },
+    {
+      "port": 7,
+      "status": "verified",
+      "action_after_review": "fork",
+      "experiments": 16,
+      "retries": 1,
+      "gate": 1,
+      "ranks": [
+        4,
+        4
+      ],
+      "witnesses": [],
+      "execution_permitted": false
+    }
+  ],
+  "retests": [
+    {
+      "group": "fit-64",
+      "port": 1,
+      "status": "conflict"
+    }
+  ]
+}
