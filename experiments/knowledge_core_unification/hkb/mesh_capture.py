@@ -21,10 +21,10 @@ CUT = 3
 TICKS = 8
 
 
-def corpus(seed):
+def corpus(seed, *, replication=REPLICATION):
     """Each subject and its two sentence forms stay in one partition."""
     for (part, names), n in zip(TOPICS, (8, 4, 4), strict=True):
-        held = seed in REPLICATION and part == "test"
+        held = seed in replication and part == "test"
         forms = (("forecast", 0), ("metaphor", 2)) if held else (("warning", 0), ("hypothesis", 2))
         for topic in (names[-n:] if held else names[:n]):
             for family, form in forms:
@@ -35,7 +35,7 @@ def digest(x):
     return sha256(np.ascontiguousarray(x, dtype="<f8").tobytes()).hexdigest()
 
 
-def capture(core, seed, torch):
+def capture(core, seed, torch, *, replication=REPLICATION):
     from ziwago.organism.trainer_handoff import data_sha256
 
     core.learning_enabled = core.life.learning_enabled = False
@@ -55,7 +55,7 @@ def capture(core, seed, torch):
     # Precompute all cues before taking a matched, disposable start. No
     # native tick runs here. Neither textual field enters the estimator.
     cues = []
-    for part, topic, text in corpus(seed):
+    for part, topic, text in corpus(seed, replication=replication):
         ids = core.encode_text(text)
         vec = core.compute_stimulus_vec64(ids).detach().clone()
         require(vec.numel() == 64 and vec.device.type == "cpu", "native CPU cue")
@@ -103,17 +103,17 @@ def capture(core, seed, torch):
                       ticks=len(data)*TICKS, mesh_sha=digest(data), witnesses=witnesses)
 
 
-def verify(data, meta):
+def verify(data, meta, *, seeds=SEEDS, replication=REPLICATION):
     require(type(meta["owner"]) is str and len(meta["owner"]) == 64
             and len(meta["start"]) == 2 and meta["start"][0] == meta["start"][1]
             and len(meta["witnesses"]) == 64, "invalid owner or clock")
-    require(meta["assets"] == ASSETS and meta["seed"] in SEEDS + REPLICATION
+    require(meta["assets"] == ASSETS and meta["seed"] in seeds + replication
             and meta["rollback_exact"] is True
             and meta["learning"] is False and meta["ticks"] == len(data)*TICKS
             and data.shape == (64, TICKS, 256) and np.isfinite(data).all()
             and meta["mesh_sha"] == digest(data), "capture mismatch")
     expected = [(s, k, sha256(t.encode()).hexdigest(), m)
-                for s, k, t in corpus(meta["seed"]) for m in MODES]
+                for s, k, t in corpus(meta["seed"], replication=replication) for m in MODES]
     for i, (record, spec) in enumerate(zip(meta["witnesses"], expected, strict=True)):
         require(tuple(record[k] for k in ("partition", "topic", "prompt_sha", "mode")) == spec
                 and record["mesh_sha"] == digest(data[i]), "witness mismatch")
@@ -124,14 +124,14 @@ def verify(data, meta):
                     and np.array_equal(data[i-1, :CUT], data[i, :CUT]), "pair mismatch")
 
 
-def read(path):
+def read(path, *, seeds=SEEDS, replication=REPLICATION):
     with np.load(path, allow_pickle=False) as record:
         data, meta = record["mesh"], json.loads(record["metadata"].tobytes())
-    verify(data, meta)
+    verify(data, meta, seeds=seeds, replication=replication)
     return data, meta
 
 
-def main():
+def run_capture(seeds, replication, probe=None):
     import torch
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
 
@@ -139,12 +139,12 @@ def main():
     parser.add_argument("--assets", required=True, type=Path, help="directory with data/gpt2")
     parser.add_argument("--out", required=True, type=Path)
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--seed", type=int, choices=SEEDS+REPLICATION)
+    group.add_argument("--seed", type=int, choices=seeds+replication)
     group.add_argument("--replication", action="store_true")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
     torch.set_num_threads(1)
-    selected = REPLICATION if args.replication else SEEDS
+    selected = replication if args.replication else seeds
     for seed in selected if args.seed is None else (args.seed,):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -160,13 +160,19 @@ def main():
             core = Flat(root, workers=1, cpu_threads=1, seed=seed, cortical_shape=(2, 256),
                         speech_representation="coincidence", collect_telemetry=False)
             try:
-                data, meta = capture(core, seed, torch)
+                data, meta = capture(core, seed, torch, replication=replication)
+                if probe is not None:
+                    meta["probe"] = probe(core, meta["owner"], torch)
             finally:
                 core.close()
-            verify(data, meta)
+            verify(data, meta, seeds=seeds, replication=replication)
             with (args.out/f"mesh-{seed}.npz").open("xb") as f:
                 np.savez_compressed(f, mesh=data, metadata=np.frombuffer(encode(meta), np.uint8))
             print(seed, meta["ticks"], meta["mesh_sha"], flush=True)
+
+
+def main():
+    run_capture(SEEDS, REPLICATION)
 
 
 if __name__ == "__main__":

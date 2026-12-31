@@ -153,6 +153,17 @@ class MeshMemory:
     def receipts(self, context):
         return tuple(sorted(r.receipt() for r in self._rows.values() if r.context == context))
 
+    def snapshot(self, owner, context, cut, *, expected):
+        """Read immutable evidence for a derived reader in this generation."""
+        require(self._seal() == self._generation == expected, "stale or corrupt memory")
+        require(owner == self._layout[0] and type(cut) is int and cut == self._layout[2],
+                "wrong physical window")
+        ch = self.channel(context)
+        require(ch is not None, "unknown context")
+        rows = tuple(r for _, r in sorted(self._rows.items()) if r.context == context)
+        require(_hash(sorted(r.receipt() for r in rows)) == ch.evidence, "changed evidence")
+        return rows
+
     def revise(self, rows=(), *, revoke=(), expected):
         require(self._seal() == self._generation == expected, "stale or corrupt memory")
         require(type(rows) is tuple and type(revoke) is tuple and 0 < len(rows)+len(revoke) <= 1024,
