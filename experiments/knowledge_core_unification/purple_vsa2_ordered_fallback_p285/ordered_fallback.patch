@@ -1,0 +1,34 @@
+--- a/ziwago/organism/flat.py
++++ b/ziwago/organism/flat.py
+@@ -5585,6 +5585,31 @@
+                 )
+                 if getattr(self.dendritic_plateau_readout, "last_consolidated_boost_applied", False):
+                     self.last_consolidated_schema_boost_used = True
++                # Separate lexical and ordered source views only on a genuine
++                # unadmitted fallback. All lexical GPT-2 pieces (incl. short
++                # identities and negators) stay intact. Relative transitions
++                # are a lossy sensory cue, never source authority or a fact.
++                if not fb_info:
++                    vocab, merges, cache = _worker_bpe_state()
++                    grouped = [(piece, _bpe_encode_piece(piece, vocab, merges, cache))
++                               for piece in _GPT2_PAT.findall(" " + cleaned_utt.strip())]
++                    if [tid for _, ids in grouped for tid in ids] == u_ids:
++                        atoms = []; masses = []
++                        for piece, ids in grouped:
++                            word = piece.strip()
++                            if not ids or not any(ch.isalnum() for ch in word):
++                                continue
++                            atom = F.normalize(torch.stack([self.get_vec64(tid) for tid in ids]).mean(0), dim=0)
++                            atoms.append(atom); masses.append(0.25 if word.casefold() in self.CONTENT_STOP else 1.0)
++                        if len(atoms) >= 2:
++                            lexical = F.normalize(sum(v*w for v,w in zip(atoms,masses)),dim=0)
++                            edges = [F.normalize(torch.roll(a,1)*b,dim=0)*min(masses[i:i+2])
++                                     for i,(a,b) in enumerate(zip(atoms,atoms[1:]))]
++                            triples = [F.normalize(torch.roll(a,2)*torch.roll(b,1)*c,dim=0)*min(masses[i:i+3])
++                                       for i,(a,b,c) in enumerate(zip(atoms,atoms[1:],atoms[2:]))]
++                            ordered = F.normalize(sum(edges)+(0.5*sum(triples) if triples else 0.0),dim=0)
++                            if bool(torch.isfinite(lexical).all() and torch.isfinite(ordered).all()):
++                                p_fallback = F.normalize(0.75*p_fallback+0.125*lexical+0.125*ordered,dim=0)
+                 fb_sc = float(fb_info[0][0]) if fb_info else 0.0
+                 max_resonance_seen = max(max_resonance_seen, fb_sc)
+                 selected_poles.append(p_fallback)
