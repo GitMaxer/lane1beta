@@ -1,6 +1,6 @@
 """Optional Stream A Stage 2 provenance for a joint HKB read. No coordinate casts."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 from hashlib import sha256
 
 import numpy as np
@@ -9,13 +9,26 @@ from .contract import decode, encode, require, MAX_READ_BYTES
 from .joint import Joint, joint_read
 
 
+def candidate_tree(value):
+    """Generated research payload, not a nested execution grant."""
+    todo=[value]
+    while todo:
+        item=todo.pop()
+        if isinstance(item,dict):
+            require(item.get("execution_permitted",False) is False,"nested candidate cannot grant execution authority")
+            todo.extend(item.values())
+        elif isinstance(item,list):
+            todo.extend(item)
+    return value
+
+
 @dataclass(frozen=True)
 class NavigationFrame:
     atlas_digest: str
     view_digest: str
     route: bytes
     joint: Joint
-    execution_permitted: bool = False
+    execution_permitted: bool = field(default=False,init=False)
 
     def wire(self):
         raw=encode(
@@ -23,8 +36,8 @@ class NavigationFrame:
                 "version": "hkb.navigation.v1",
                 "atlas_digest": self.atlas_digest,
                 "view_digest": self.view_digest,
-                "candidate": decode(self.route, MAX_READ_BYTES),
-                "read": decode(self.joint.wire(), MAX_READ_BYTES),
+                "candidate": candidate_tree(decode(self.route, MAX_READ_BYTES)),
+                "read": candidate_tree(decode(self.joint.wire(), MAX_READ_BYTES)),
                 "execution_permitted": False,
             }
         )

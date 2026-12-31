@@ -13,6 +13,7 @@ from .content_search import Hit,Search,distance
 from .contract import encode,name,integer,require
 from .lattice import Field
 from .sealed_read import SealedMemory
+from .adaptive import AdaptiveIndex
 from .content_scalar import SearchGeometry,scalar_bound
 
 @dataclass(frozen=True)
@@ -25,10 +26,12 @@ class BoundedSearch:
     dual_error_max: float=0.
 
 def bounded_search(seal,location,predicate,from_role,to_role,cue,*,top_k=4,max_pages=64,
-                   min_coverage=.5,min_margin=.01,max_score=.4,level_weight=.5,geometry=None):
+                   min_coverage=.5,min_margin=.01,max_score=.4,level_weight=.5,geometry=None,index=None):
     require(type(seal) is SealedMemory and type(cue) is Field,"typed sealed memory/cue")
     require(geometry is None or (type(geometry) is SearchGeometry and geometry.seal is seal),
             "geometry must qualify exact seal")
+    require(index is None or (type(index) is AdaptiveIndex and index.seal is seal),
+            "index must qualify exact seal")
     memory=seal.memory
     scope,context,time=location
     location=(name(scope),name(context),integer(time))
@@ -49,7 +52,7 @@ def bounded_search(seal,location,predicate,from_role,to_role,cue,*,top_k=4,max_p
     if (memory.pages is not seal._pages or memory.epoch!=seal._epoch
             or memory.generation!=seal._generation
             or memory.owner._owner.namespace!=seal._namespace
-            or not memory.content_current()):
+            or not memory.content_current() or (index is not None and not index.intact())):
         return finish("interference")
     if not cue.rows:return finish("unknown_cue")
     roles=memory.owner.roles.get(predicate)
@@ -59,7 +62,7 @@ def bounded_search(seal,location,predicate,from_role,to_role,cue,*,top_k=4,max_p
     pages=[];eligible=0;ncue=len(cue.rows);mask=cue.mask
     # Sealing proves lexicographically ordered slots and page starts. All
     # matching prefix pages are contiguous, including a possible spanning
-    # predecessor. No separate content index or target payload.
+    # predecessor. Always charge overlap before optional cell pruning.
     first=max(0,bisect_left(seal._starts,prefix,key=lambda k:k[:5])-1)
     end=bisect_right(seal._starts,prefix,key=lambda k:k[:5])
     for ordinal in range(first,end):
@@ -84,7 +87,8 @@ def bounded_search(seal,location,predicate,from_role,to_role,cue,*,top_k=4,max_p
     # Strict lower-bound cutoff preserves ties, including address sort order.
     # Lazy best-first refinement: metadata bound first, then optional
     # scalar geometry bound. Exact SVD is used for all retained hits.
-    heap=[(lower,ordinal,geometry is None,page,slots) for lower,ordinal,page,slots in pages]
+    ordered=index.bounds(pages,cue,level_weight) if index is not None and pages else pages
+    heap=[(lower,ordinal,geometry is None,page,slots) for lower,ordinal,page,slots in ordered]
     heapify(heap);refined=set()
     while heap:
         lower,ordinal,ready,page,slots=heappop(heap)

@@ -10,7 +10,7 @@ import numpy as np
 from .relation_learning import Pair, learn
 
 
-def distributed(seed, width):
+def distributed(seed, width, *, robust=False):
     rng = np.random.default_rng(seed)
     grid = rng.permutation(width).reshape(-1, 4)
     a, b = rng.permutation(len(grid)), rng.permutation(len(grid))
@@ -42,7 +42,7 @@ def distributed(seed, width):
                     record = Pair(tuple(sorted(map(int, src))), tuple(map(int, dst)),
                                   (group+"1", group+"2"))
                     (train if batch < 6 else valid).append(record)
-        fit = learn(width, train, valid)
+        fit = learn(width, train, valid, robust=robust)
         details[op] = dict(status=fit.status, train=fit.train, validation=fit.validation,
                            mean_tv=fit.mean_tv, worst_tv=fit.worst_tv)
         if fit.kernel is not None:

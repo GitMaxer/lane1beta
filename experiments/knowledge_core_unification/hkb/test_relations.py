@@ -9,7 +9,7 @@ from experiments.knowledge_core_unification.hkb.relation_example import (
     compile_space, event, graph, population,
 )
 from experiments.knowledge_core_unification.hkb.relation_learning import (
-    Pair, distribution, learn,
+    Pair, distribution, learn, _reliability,
 )
 
 OPS = {"a": (1, 1), "b": (-1, 0), "c": (-1, -1), "d": (-1, 1)}
@@ -54,6 +54,30 @@ class OperatorTests(unittest.TestCase):
             (fit if part == "f" else valid).append(Pair(tuple(map(int, x)), y,
                                                         (part+"1", part+"2")))
         return fit, valid, perm
+
+    def test_leave_entire_structural_pair_out(self):
+        pairs = [((0, 1), (2, 3)), ((0, 2), (1, 2)), ((1, 2), (2, 3)),
+                 ((1, 2), (0,)), ((3,), (2,))]
+        weights = np.array([.25, .1, .2, .3, .15])
+        expected = []
+        for i, (x, y) in enumerate(pairs):
+            others = sum(w*np.outer(distribution(4, a), distribution(4, b))
+                         for j, ((a, b), w) in enumerate(zip(pairs, weights)) if i != j)
+            if any(not others[k].sum() for k in x):
+                expected.append(1.)
+            else:
+                score = sum(others[k, list(y)].sum()/others[k].sum() for k in x)
+                expected.append(max(.05, min(1., score)**2))
+        np.testing.assert_allclose(_reliability(4, pairs, weights), expected)
+
+    def test_robust_keeps_partition_and_distributed_support(self):
+        train, check, _ = self.data(split=True)
+        a = learn(64, train, check)
+        b = learn(64, train + train, check, robust=True)
+        np.testing.assert_allclose(a.kernel.dense(), b.kernel.dense(), atol=1e-5)
+        self.assertEqual(learn(64, train, check+train, robust=True).status, "partition_overlap")
+        with self.assertRaises(ValueError):
+            learn(64, train, check, robust=1)
 
     def test_learn_unordered_and_split_mass(self):
         for split in (False, True):
@@ -107,6 +131,18 @@ class OperatorTests(unittest.TestCase):
 
 
 class SpaceTests(unittest.TestCase):
+    def test_robust_snapshot_refresh(self):
+        b = miniature()
+        s = compile_space(b, robust=True)
+        self.assertNotEqual(s.generation, compile_space(b).generation)
+        self.assertEqual(s.predict("held", ("a", "b")).choice, "ab")
+        for group in ("first", "second"):
+            b.write(event("new", group, "outside", "link", "l7"))
+        self.assertFalse(s.current())
+        newer = s.refresh()
+        self.assertTrue(newer.robust)
+        self.assertEqual(set(newer.reused), set(OPS))
+
     def test_noncommuting_and_discovery(self):
         b = miniature()
         s = compile_space(b)

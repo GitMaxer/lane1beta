@@ -56,6 +56,25 @@ def _support(size, pairs):
     return np.bincount([i for x in inputs for i in x], minlength=size)
 
 
+def _reliability(size, pairs, weights):
+    """Estimate overlap from other examples only, after structural deduplication."""
+    require(sum(len(x)*len(y) for x, y in pairs) <= MAX_WORK, "relation work budget exceeded")
+    joint = np.zeros((size, size))
+    for (x, y), w in zip(pairs, weights, strict=True):
+        joint[np.ix_(x, y)] += w / (len(x)*len(y))
+    marginal = joint.sum(axis=1)
+    scores = np.ones(len(pairs))
+    for k, ((x, y), w) in enumerate(zip(pairs, weights, strict=True)):
+        own = w / len(x)
+        other = marginal[list(x)] - own
+        if np.all(other > 1e-14):
+            mass = joint[np.ix_(x, y)].sum(axis=1) - own
+            # For a clean bijection, each of |x| sources contributes >=1/|y|.
+            score = np.clip(np.sum(mass / other), 0., 1.)
+            scores[k] = max(.05, score**2)
+    return scores
+
+
 def _estimate(size, pairs, weights, rounds):
     """EM for y_j ~ sum_i x_i T_ij. Only enumerate observed co-occurrences."""
     cost = sum(len(x) * len(y) for x, y in pairs)
@@ -181,6 +200,7 @@ class Fit:
     mean_tv: float | None = None
     worst_tv: float | None = None
     constant_tv: float | None = None
+    downweighted: int = 0
 
 
 def distribution(size, indices):
@@ -189,9 +209,10 @@ def distribution(size, indices):
     return x
 
 
-def learn(size, fit, validate, *, rounds=MAX_ITERATIONS):
+def learn(size, fit, validate, *, rounds=MAX_ITERATIONS, robust=False):
     """Fit one directed relation. Zero refinement rounds give co-occurrence."""
     require(type(size) is int and 1 <= size <= 512, "relation basis size")
+    require(type(robust) is bool, "robust flag")
     require(type(rounds) is int and 0 <= rounds <= MAX_ITERATIONS, "iteration bound")
     require(len(fit) + len(validate) <= 4096, "example budget")
     train, weights, a = _examples(fit, size)
@@ -201,7 +222,10 @@ def learn(size, fit, validate, *, rounds=MAX_ITERATIONS):
         return Fit("partition_overlap", None, n, m)
     if min(n, m) < MIN_EXAMPLES:
         return Fit("insufficient_examples", None, n, m)
-    src, dst, values, iterations = _estimate(size, train, weights, rounds)
+    scaling = _reliability(size, train, weights) if robust else np.ones(n)
+    discounted = int(np.sum(scaling < 1. - 1e-10))
+    # Neither coverage nor the held-out constant baseline gets reweighted.
+    src, dst, values, iterations = _estimate(size, train, weights * scaling, rounds)
     model = Kernel.pack(size, src, dst, values, _support(size, train), _support(size, check))
     prior = np.zeros(size)
     for (_, right), w in zip(train, weights, strict=True):
@@ -210,7 +234,7 @@ def learn(size, fit, validate, *, rounds=MAX_ITERATIONS):
     for left, right in check:
         output = model.apply(distribution(size, left))
         if output is None:
-            return Fit("unsupported_validation", None, n, m, iterations)
+            return Fit("unsupported_validation", None, n, m, iterations, downweighted=discounted)
         goal = distribution(size, right)
         errors.append(.5 * np.abs(goal - output).sum())
         constants.append(.5 * np.abs(goal - prior).sum())
@@ -220,4 +244,4 @@ def learn(size, fit, validate, *, rounds=MAX_ITERATIONS):
     ok = (constant > 1e-8 and avg <= min(MAX_MEAN_TV, MAX_RELATIVE_TV * constant)
           and worst <= MAX_WORST_TV)
     return Fit("admitted" if ok else "validation_error", model if ok else None, n, m,
-               iterations, avg, worst, constant)
+               iterations, avg, worst, constant, discounted)

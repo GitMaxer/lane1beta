@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from hashlib import sha256
 
 from .alternatives import VERSION, _parse
@@ -99,12 +99,13 @@ class Joint:
     prediction_pins: tuple
     skipped: tuple
     version: str = JOINT
-    execution_permitted: bool = False
+    execution_permitted: bool = field(default=False,init=False)
 
     def wire(self):
         return encode(
             asdict(self)
             | {
+                "execution_permitted": False,
                 "unknown_micro_mask": hex(self.facts.unknown_mask),
                 "facts": asdict(self.facts)
                 | {
