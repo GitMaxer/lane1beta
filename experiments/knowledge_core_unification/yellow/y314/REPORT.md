@@ -14,3 +14,6 @@ Native primary Y295 owner22101, exact archived trajectory, no new physical ticks
 | Stale phase-A correction MSE | .142908 | .175979 |
 
 Physical common drift dominates this owner's feature shift. Target-free anchor subtraction recovers most output stability without resetting physical time, but the new group's error remains above initial +.01: strict gate fails in all three actual arms. Stale correction is somewhat better for old yet worse for new: cannot select by held scores. The result is a detached transformation of physically observed rows, **not** a native runtime mechanism, source recall, learning, or proof of generalized nuisance invariance. Need the two fixed independent owners and a prospective physical protocol before any live hook. [Full receipt](seed22101.json), [fixed protocol](PROTOCOL.md).
+
+## Independent second fixed owner22103
+No-write B old/new raw geometric drift 53.80546 / 53.88584 → .0377842 / .0493983 (99.93% / 99.91% removed). Natural MSE 8.773124 / 8.090475 → .137808 / .130835 vs initial .147798 / .131157. Reverse 34.922266 / 33.583147; stale phase-A 1.804021 / 1.624487. All six phase-B arm/group gates pass on this owner, but aggregate fixed gate 1/2 owners, final owner pending. Detached, physical efficacy not established. [Receipt](seed22103.json).
