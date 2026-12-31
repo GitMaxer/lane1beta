@@ -37,10 +37,23 @@ class Sample:
 
 def observations(core,queries,facets,partition):
     """One current owner snapshot; fail closed on ambiguous, soft or reused source."""
-    require(type(core) is ExperienceCore and type(queries) is tuple and 0<len(queries)<=4096,"bounded owner cohort")
+    require(type(core) is ExperienceCore,"typed owner")
+    generation=core.digest(); scope=json.loads(core.snapshot())["payload"]["scope"]; _,body=core.views()
+    result=_observations_on_body(body,scope,queries,facets,partition)
+    require(core.digest()==generation,"owner changed during observation")
+    return result
+
+
+def _observations_on_body(body,scope,queries,facets,partition):
+    """Internal source validation on one owner-authorized immutable read view.
+
+    Callers obtain the view once, never publish its body, and check owner CAS
+    before/after. Reuse shared validation without replay of the same snapshot.
+    """
+    require(type(queries) is tuple and 0<len(queries)<=4096,"bounded owner cohort")
     require(type(facets) is tuple and 2<=len(facets)<=_MAX_FACETS and all(type(i) is int and 0<=i<64 for i in facets) and tuple(sorted(set(facets)))==facets,"ordered unique facets")
     require(partition in ("fit","validate"),"partition")
-    generation=core.digest(); scope=json.loads(core.snapshot())["payload"]["scope"]; _,body=core.views(); samples=[]; seen_groups=set();seen_entities=set();location=None
+    samples=[]; seen_groups=set();seen_entities=set();location=None
     for raw in queries:
         q=Query.parse(raw)
         require(len(q.orientations)==1,"one observed route")
@@ -68,7 +81,6 @@ def observations(core,queries,facets,partition):
         require(not seen_groups.intersection(groups) and all(body._active[p[0]][1].partition==partition for p in pins),"source-group or partition reuse")
         seen_groups.update(groups);seen_entities.add(o.identity)
         samples.append(Sample(o.identity,tuple(labels),pins,groups,key))
-    require(core.digest()==generation,"owner changed during observation")
     return tuple(samples)
 
 
