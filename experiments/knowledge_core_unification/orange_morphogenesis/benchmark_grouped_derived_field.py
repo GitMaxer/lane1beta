@@ -15,7 +15,7 @@ from ..hkb.contract import LABELS
 from ..hkb.relation_example import event
 from ..global_merge.experience_core import ExperienceCore
 
-def actual_group_packets(seed,rs,X,Y,B,G,C):
+def actual_group_packets(seed,rs,X,Y,B,G,C,*,staged=False):
     rng=np.random.default_rng(seed);groups=list(rng.permutation(np.unique(G)));n=len(groups);sets=[groups[:int(.6*n)],groups[int(.6*n):int(.8*n)],groups[int(.8*n):]]
     def selected(gs):
         return [list(np.random.default_rng(seed+int(sha256(str(g).encode()).hexdigest()[:8],16)).permutation(np.flatnonzero(G==g))[:4]) for g in gs]
@@ -29,7 +29,12 @@ def actual_group_packets(seed,rs,X,Y,B,G,C):
     def packet(i,part):
         a,al=enc(prior[i]);b,bl=enc(target[i]);key=identity(i)
         return event(key,str(G[i]),key,predicate,'sensor',partition=part,scope=scope,context=context,time=int(i),before=a,after=b,before_levels=al,after_levels=bl)
-    fi=[i for a in fit for i in a];ca=[i for a in cal for i in a];ids=fi+ca;body=KnowledgeBody('kit-grouped-source-v1',[identity(i) for i in ids]+['sensor'],{predicate:('prior','future')},deep_limit=4096);core=ExperienceCore(body,'grouped-packet-derived',scope=scope);receipts=tuple(c.receipt for c in core.revise(tuple(packet(i,'fit') for i in fi)+tuple(packet(i,'validate') for i in ca),expected_digest=core.digest()));assert len(receipts)==len(ids);mapping=dict(zip(ids,receipts));qual=dict(expected_generation=core.digest(),scope=scope,context=context,predicate=predicate)
+    fi=[i for a in fit for i in a];ca=[i for a in cal for i in a];ids=fi+ca;body=KnowledgeBody('kit-grouped-source-v1',[identity(i) for i in ids]+['sensor'],{predicate:('prior','future')},deep_limit=4096);core=ExperienceCore(body,'grouped-packet-derived',scope=scope)
+    if staged:
+        f0=[a[0] for a in fit];c0=[a[0] for a in cal];first=f0+c0;remaining=[(i,packet(i,'fit')) for a in fit for i in a[1:]]+[(i,packet(i,'validate')) for a in cal for i in a[1:]]
+        receipts=tuple(c.receipt for c in core.revise(tuple(packet(i,'fit') for i in f0)+tuple(packet(i,'validate') for i in c0),expected_digest=core.digest()));assert len(receipts)==len(first);mapping=dict(zip(first,receipts));qual=dict(expected_generation=core.digest(),scope=scope,context=context,predicate=predicate)
+        return core,mapping,prior,target,fit,cal,held,sets,receipts,qual,tuple(remaining)
+    receipts=tuple(c.receipt for c in core.revise(tuple(packet(i,'fit') for i in fi)+tuple(packet(i,'validate') for i in ca),expected_digest=core.digest()));assert len(receipts)==len(ids);mapping=dict(zip(ids,receipts));qual=dict(expected_generation=core.digest(),scope=scope,context=context,predicate=predicate)
     return core,mapping,prior,target,fit,cal,held,sets,receipts,qual
 
 def run(seed,rs,X,Y,B,G,C):
