@@ -1,0 +1,7 @@
+# Y332 — source-current actual centered basal AMPA retains causal memory geometry
+On actual archived Y330 chronology, no new physical ticks. Common-mode subtract per-column mean at first real current zonal event, unit-normalize actual 256D physical basal AMPA. A local independent M learns teacher field only at actual training event; no direct address/mask/teacher used for held prediction. Y330 supplies externally qualified role key upstream. Compare stable role vs off and same-dose sham, raw basal, centered actual spikes, actual Mesh, afferent, no-write, shuffled, and nearest.
+| Owner | old/new centered protected | raw basal | centered spikes | raw Mesh | swapped expected / lexical |
+|---|---:|---:|---:|---:|---:|
+| 23001 discovery | .11828/.02915 | .18400/.20463 | .34143/.29931 | .17654/.24850 | .08230/.19455 |
+| 23003 unopened holdout | .13396/.01334 | .25888/.21772 | .30944/.27319 | .25233/.25469 | .07702/.18320 |
+Old phase A .11506/.13013; retained within+.01 after B, old coordinate drift <=1.83e−15. Stable protected centered outperforms matched off (.15201/.15461; .26776/.19053) and sham (.13237/.12101; .16045/.11103). All fixed gates pass discovery and first independent holdout; last fixed owner pending. Nearest observed feature has zero held and causal swap MSE in both; do not claim superiority to lookup. Old errors remain substantially higher than new, prompting Y334 all-seen secant. [Discovery](audit23001.json), [holdout](audit23003.json).
