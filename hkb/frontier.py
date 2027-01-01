@@ -11,7 +11,7 @@ SIDES = ("witness", "local")
 
 
 def outcome(check):
-    if check.state in ("active", "blocked"):
+    if check.state in ("active", "blocked", "uncertain"):
         return check.state
     stat = getattr(check, check.state.removesuffix("_failed"))
     return "few" if stat.changed < 8 else "rejected"
@@ -151,6 +151,9 @@ class Frontier:
                 raise ValueError("invalid or duplicate observation")
             samples[side][j] = y
 
+        return self._issue(self.key, measurements, lambda i: samples)
+
+    def _issue(self, plan, measurements, select, extra=None):
         def evaluate(i, enabled):
             if not measurements:
                 self._contexts[i] = enabled
@@ -160,9 +163,9 @@ class Frontier:
                     *contrast(self.book.rules, i, enabled, base, masks), y)
             return (self._training[i, enabled],
                     *(_augment(s.changes(i, enabled), obs.items())
-                      for s, obs in zip(self.sources, samples)))
+                      for s, obs in zip(self.sources, select(i), strict=True)))
 
-        rev = Revision(self.key, measurements, decide(self.book.rules, evaluate))
+        rev = Revision(plan, measurements, decide(self.book.rules, evaluate, extra=extra))
         self._issued.add(rev)
         return rev
 
@@ -245,7 +248,7 @@ class Search:
     """Budgeted single-use measurements, with independent committee weights per source."""
     policies = ("random", "entropy", "directed")
 
-    def __init__(self, frontier, policy, budget, seed):
+    def __init__(self, frontier, policy, budget, seed, *, reserved=()):
         self.frontier, self.policy, self.budget = frontier, policy, budget
         n = len(frontier.sources[0].group)
         size = n + len(frontier.sources[1].group)
@@ -254,13 +257,28 @@ class Search:
         self.key = digest([frontier.key, policy, seed, budget])
         self._offset = n
         self._order = np.random.default_rng(seed).permutation(size)
+        held = (set(), set())
+        for side, j in reserved:
+            if (type(side) is not int or side not in (0, 1) or type(j) is not int
+                    or not 0 <= j < len(frontier.sources[side].group) or j in held[side]):
+                raise ValueError("invalid reservation")
+            held[side].add(j)
+        if any(held):
+            positions = sorted(held[0] | {n+j for j in held[1]})
+            allowed = np.ones(size, dtype=bool)
+            allowed[positions] = False
+            self._order = self._order[allowed[self._order]]
+            if len(self._order) < budget:
+                raise ValueError("budget exceeds remaining pool")
+            self.key = digest([self.key, positions])
         self._log, self._pending = [], None
         self._weights = [np.ones(s.patterns.shape[1]) for s in frontier.sources]
         self._needs = {}
         if policy == "directed":
             for i in frontier.deferred:
                 gaps = frontier.gaps(i)
-                if all(g.available >= g.need for g in gaps):
+                if all(g.available - sum(int(mask[j]) for j in locked) >= g.need
+                       for g, mask, locked in zip(gaps, frontier.targets[i], held)):
                     self._needs[i] = [g.need for g in gaps]
 
     @property

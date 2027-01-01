@@ -29,7 +29,7 @@ def panels(roles, core, classes, blocks, source, witness, targets, relation):
     return study, dev, pools, labels
 
 
-def corpora(targets=TARGETS):
+def blocks05(targets=TARGETS):
     blocks = {(part.split("-")[0], stage): [] for part in TRAIN for stage in ("dev", "pool")}
     blocks.update({(k, "test"): [] for k in targets})
     for path, pin in ((UD, "1042cd84daf8e93064d56ca75b438595f69ebc3ad6eed024ae8914409c963c26"),
@@ -45,7 +45,11 @@ def corpora(targets=TARGETS):
                     continue
                 values = tuple(None if r[k] == "_" else r[k] for k in BASE+EXTRA)
                 blocks[key].extend([(values, ("VO", "OV").index(r["order"]))]*int(r["count"]))
-    return panels(BASE+EXTRA, len(BASE), ("VO", "OV"), blocks, "es_ancora", "fr_gsd",
+    return blocks
+
+
+def corpora(targets=TARGETS):
+    return panels(BASE+EXTRA, len(BASE), ("VO", "OV"), blocks05(targets), "es_ancora", "fr_gsd",
                   targets, "order")
 
 

@@ -22,7 +22,7 @@ def contrast(rules, i, enabled, base, masks):
     return before, after
 
 
-def decide(rules, evaluate, previous=None, revoked=None):
+def decide(rules, evaluate, previous=None, revoked=None, *, extra=None):
     """Shared 04/05 gate. Recompute the remaining domain after every removal."""
     enabled = list(previous.active if previous else range(len(rules)))
     log = {d.rule: d for d in previous.decision} if previous else {}
@@ -45,6 +45,8 @@ def decide(rules, evaluate, previous=None, revoked=None):
             state = ("training_failed" if not fit.passed else
                      "witness_failed" if not witness.passed else
                      "local_failed" if not local.passed else "active")
+            if state == "active" and extra is not None and not extra(i, witness, local):
+                state = "uncertain"
             report = Review(i, state, witness, local, fit)
             if state != "active":
                 remove(i, report)
