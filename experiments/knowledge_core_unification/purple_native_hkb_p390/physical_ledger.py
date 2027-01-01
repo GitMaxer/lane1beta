@@ -47,8 +47,10 @@ def ledger(root):
    if (root/path).is_file():add(f'broad triadic native sealed {seed}',path,('physical_ticks',))
  for name,path,field in [('broad binary exact source requal12643','spectral-native-2-12643.requalification.json','qualification_ticks'),('broad binary native sealed12643','spectral-native-2-12643.json','physical_ticks'),('latest common direct HKB replay12623','current-hkb-replay-12623.json','physical_ticks')]:
   if (root/path).is_file():add(name,path,(field,))
+ for path,field in [('spectral-native-2-12647.requalification.json','qualification_ticks'),('spectral-native-2-12647.json','physical_ticks')]:
+  if (root/path).is_file():add('independent repeated broader binary source12647 '+field,path,(field,))
  # Phase receipts are cumulative; count newest only if no final result.
- for classes,seeds in [(2,(12643,)),(3,(12701,12703,12707))]:
+ for classes,seeds in [(2,(12643,12647)),(3,(12701,12703,12707))]:
   for seed in seeds:
    final=f'spectral-native-{classes}-{seed}.json'
    if not (root/final).is_file():

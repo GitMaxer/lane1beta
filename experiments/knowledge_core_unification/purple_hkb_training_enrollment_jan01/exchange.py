@@ -10,9 +10,10 @@ from ..purple_hkb_deep_law_jan01.histories import SCHEMA,FEATURES,coordinates,sa
 from ..purple_hkb_deep_law_jan01.law import Result,HistoryIndex,route
 from ..purple_shared_law_jan01.exchange import _keys,geometry,binding,H
 from .enrollment import Law,pin
+from .packed import PackedLaw
 
 def issue(observer,law,queries):
-    require(type(law)is Law and law.observer is observer and type(queries)is tuple and 1<=len(queries)<=64 and all(type(f)is int and f in FEATURES for _,f in queries),'exact actual enrolled law adapter')
+    require(type(law)in (Law,PackedLaw) and law.observer is observer and type(queries)is tuple and 1<=len(queries)<=64 and all(type(f)is int and f in FEATURES for _,f in queries),'exact actual enrolled law adapter')
     g=observer.body;prior=binding(g);reqkeys=tuple(_keys(req)for req,f in queries);keys=tuple(dict.fromkeys(k for row in reqkeys for k in row));require(len(keys)<=192,'bounded source keys')
     facts={k:factual(g.owner,_probe(k))for k in keys};issued=g.issued if prior['generation']is not None else None;geom,_=geometry(issued,keys,facts)if issued is not None else ({},{})
     history=HistoryIndex.issue(g.owner,capacity=4096);sc=law.selection if law.current()else None;routes={};rows=[]
@@ -33,7 +34,7 @@ def issue(observer,law,queries):
                 if k not in routes:routes[k]=route(g.owner,k)
             a,b=routes[ka],routes[kb];cell=None
             if a is None or b is None or not same(a.after,b.before):r=stop('unqualified_prefix')
-            elif set(a.groups+b.groups)&sc.groups or {a.row.left,a.row.right,b.row.left,b.row.right}&sc.entities:r=stop('actual_enrolled_scope_overlap')
+            elif any(g in sc.groups for g in a.groups+b.groups) or any(e in sc.entities for e in (a.row.left,a.row.right,b.row.left,b.row.right)):r=stop('actual_enrolled_scope_overlap')
             else:
                 try:cell=coordinates(a.row,b.row,target,g.owner.roles)
                 except ValueError:r=stop('unknown_chain')

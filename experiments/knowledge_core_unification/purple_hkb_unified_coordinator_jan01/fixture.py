@@ -15,7 +15,7 @@ from sole_deep import SoleSurface
 from coordinator import Coordinator
 import numpy as np
 
-def combined(seed,unit=False,rep='flat',*,factor_world=None):
+def combined(seed,unit=False,rep='flat',*,factor_world=None,fit_limit=None,cal_limit=None):
     lw=World(seed);fw=factor_build(seed+100,'raw',(256,3,2,12)) if factor_world is None else factor_world;fo=fw['body'].owner
     schema=dict(SCHEMA)|dict(fo.roles);anchors=set(fo._anchors)|{i for s in lw.fit+lw.cal+lw.held for i in s.ids}
     owner=KnowledgeBody('unified-'+str(seed),sorted(anchors),schema,deep_limit=4096)
@@ -25,7 +25,7 @@ def combined(seed,unit=False,rep='flat',*,factor_world=None):
             f=[s for s in lw.fit if b.contains(s.cell)];c=[s for s in lw.cal if b.contains(s.cell)]
             if len(f)>=24 and len(c)>=12:cases.append((f,c))
         fit=cases[0][0]+cases[1][0];cal=cases[0][1]+cases[1][1]
-    else:fit=lw.fit;cal=lw.cal
+    else:fit=lw.fit if fit_limit is None else lw.fit[:fit_limit];cal=lw.cal if cal_limit is None else lw.cal[:cal_limit]
     lw.install(owner,fit,(0,1,2),'fit');lw.install(owner,cal,(0,1,2),'cal')
     # Authoritative initial observations, not live view replay; all source
     # packets are actually registered once on the new combined owner.

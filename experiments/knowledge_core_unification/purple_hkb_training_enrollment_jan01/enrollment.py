@@ -23,6 +23,7 @@ from ..purple_hkb_compact_issuance_jan01.accounting import heap
 
 MAX_MEMBERS=1024
 META_CAP=512<<10
+PACK_BUILD_WORKSPACE=4<<20
 def H(x):return sha256(encode(x)).hexdigest()
 
 @dataclass(frozen=True,slots=True)
@@ -85,7 +86,8 @@ def actual_reconstruct(observer,members):
     require(pin(observer)==before,'source changed during independent selected roster')
     return result
 
-def selected(observer,feature,members,*,independent=False):
+def selected(observer,feature,members,*,independent=False,metadata_cap=META_CAP):
+    require(metadata_cap in (META_CAP,PACK_BUILD_WORKSPACE),'explicit transient metadata construction cap')
     require(type(feature)is int and feature in FEATURES and type(members)is tuple and 0<len(members)<=MAX_MEMBERS and all(type(k)is str for k in members) and tuple(sorted(set(members)))==members,'explicit bounded enrollment roster')
     p=pin(observer);t=observer.tape;require(t is not None and t.current(),'actual current tape')
     qualified=actual_reconstruct(observer,members)if independent else None
@@ -107,7 +109,7 @@ def selected(observer,feature,members,*,independent=False):
     require(len(fx)>=24 and len(cx)>=12 and t.current()and pin(observer)==p,'bounded current enrollment qualification')
     root,_=apply(None,tree_updates,fi);require(count(root)==len(members),'complete selected tree count')
     q=Selected(feature,members,frozenset(events),frozenset(temporal_needs),frozenset(groups),frozenset(entities),frozenset(cells),sup,len(fx),len(cx),H([feature,sorted(semantic)]),H([feature,sorted(proof)]),sem(root),prov(root))
-    require(heap(q)<=META_CAP,'enrollment metadata cap')
+    require(heap(q)<=metadata_cap,'enrollment metadata construction cap')
     return q,out
 
 def initial_roster(observer,feature):

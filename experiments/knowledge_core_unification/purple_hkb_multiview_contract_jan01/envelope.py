@@ -10,6 +10,7 @@ from experiments.knowledge_core_unification.hkb.contract import encode,decode,ke
 from coordinator import Coordinator
 from path_coordinator import PathCoordinator
 from mixed import Mixed
+from enrolled import Enrolled
 MAX_WIRE=32<<20
 VERSION='purple.hkb.cross-colour-envelope.v2'
 
@@ -85,13 +86,13 @@ def normalized(body,expected_owner=None):
     return dict(blue=blue,yellow=yellow,uncertainty=uncertain)
 
 def namespace(owner):
-    root=owner.root if type(owner)is Mixed else owner.core if type(owner)is PathCoordinator else owner
+    root=owner.root if type(owner)in (Mixed,Enrolled) else owner.core if type(owner)is PathCoordinator else owner
     return root.body.owner._owner.namespace
 
 def issue(owner,reads,factors,laws,paths=(),optional=()):
-    require(type(owner) in (Coordinator,PathCoordinator,Mixed) and type(paths)is tuple and type(optional)is tuple,'explicit owner adapter')
+    require(type(owner) in (Coordinator,PathCoordinator,Mixed,Enrolled) and type(paths)is tuple and type(optional)is tuple,'explicit owner adapter')
     st=owner.current_source()
-    if type(owner)is Mixed:raw=owner.exchange(reads,factors,laws,paths,optional)
+    if type(owner)in(Mixed,Enrolled):raw=owner.exchange(reads,factors,laws,paths,optional)
     elif type(owner)is PathCoordinator:require(paths and not optional,'typed path request');raw=owner.exchange(reads,factors,laws,paths)
     else:require(not paths and not optional,'non-path adapter');raw=owner.exchange(reads,factors,laws)
     require(len(raw)<=MAX_WIRE and owner.current_source()==st,'bounded current source proof')
@@ -103,7 +104,7 @@ def receive(raw,owner,reads,factors,laws,paths=(),optional=()):
     # Caller supplies typed queries independently. No untrusted input is
     # interpreted as update/authorization or trusted parameter selection.
     try:
-        require(type(owner)in (Coordinator,PathCoordinator,Mixed)and type(raw)is bytes and 0<len(raw)<=MAX_WIRE,'typed bounded receipt')
+        require(type(owner)in (Coordinator,PathCoordinator,Mixed,Enrolled)and type(raw)is bytes and 0<len(raw)<=MAX_WIRE,'typed bounded receipt')
         x=decode(raw,MAX_WIRE);keys(x,'version binding_owner binding_source_cut evidence_sha256 body lanes source_authority execution_permitted')
         if x['binding_owner']!=namespace(owner):return dict(status='foreign_owner',canonical=None)
         if x['binding_source_cut']!=list(owner.current_source()):return dict(status='stale_or_wrong_cut',canonical=None)

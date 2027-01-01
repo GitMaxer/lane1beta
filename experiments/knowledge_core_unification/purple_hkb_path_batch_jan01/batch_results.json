@@ -1,0 +1,446 @@
+[
+  {
+    "kind": "small",
+    "actual_source_rows": 132,
+    "rows": [
+      {
+        "panel": "single",
+        "queries": 1,
+        "budget": 1048576,
+        "source_epoch": 152,
+        "plain_ms": 163.99943600117695,
+        "batch_ms": 157.8520879993448,
+        "verify_ms": 194.42033399900538,
+        "stats": {
+          "hits": {
+            "route": 0,
+            "bridge": 0,
+            "options": 0
+          },
+          "misses": {
+            "route": 4,
+            "bridge": 1,
+            "options": 1
+          },
+          "cache_heap": 96250,
+          "peak_cache_heap": 96250,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 40965
+      },
+      {
+        "panel": "same4",
+        "queries": 4,
+        "budget": 1048576,
+        "source_epoch": 152,
+        "plain_ms": 522.8296540008159,
+        "batch_ms": 278.0398590002733,
+        "verify_ms": 246.6945090018271,
+        "stats": {
+          "hits": {
+            "route": 12,
+            "bridge": 3,
+            "options": 3
+          },
+          "misses": {
+            "route": 4,
+            "bridge": 1,
+            "options": 1
+          },
+          "cache_heap": 96250,
+          "peak_cache_heap": 96250,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 163860
+      },
+      {
+        "panel": "shared4",
+        "queries": 4,
+        "budget": 1048576,
+        "source_epoch": 152,
+        "plain_ms": 669.419742996979,
+        "batch_ms": 517.6232699996035,
+        "verify_ms": 520.7615420004004,
+        "stats": {
+          "hits": {
+            "route": 6,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 14,
+            "bridge": 2,
+            "options": 2
+          },
+          "cache_heap": 300569,
+          "peak_cache_heap": 300569,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 190718
+      },
+      {
+        "panel": "mixed8",
+        "queries": 8,
+        "budget": 1048576,
+        "source_epoch": 152,
+        "plain_ms": 926.1637999989034,
+        "batch_ms": 684.5793350003078,
+        "verify_ms": 722.0277520027594,
+        "stats": {
+          "hits": {
+            "route": 12,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 15,
+            "bridge": 2,
+            "options": 4
+          },
+          "cache_heap": 319460,
+          "peak_cache_heap": 319460,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 260700
+      },
+      {
+        "panel": "zero_cache",
+        "queries": 4,
+        "budget": 0,
+        "source_epoch": 152,
+        "plain_ms": 732.5537399992754,
+        "batch_ms": 696.7798139994557,
+        "verify_ms": 795.1464760008093,
+        "stats": {
+          "hits": {
+            "route": 0,
+            "bridge": 0,
+            "options": 0
+          },
+          "misses": {
+            "route": 20,
+            "bridge": 4,
+            "options": 4
+          },
+          "cache_heap": 0,
+          "peak_cache_heap": 0,
+          "budget": 0,
+          "fallbacks": 28,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 190718
+      },
+      {
+        "panel": "before_mutation",
+        "queries": 4,
+        "budget": 1048576,
+        "source_epoch": 152,
+        "plain_ms": 1064.1901070011954,
+        "batch_ms": 556.4637200004654,
+        "verify_ms": 567.1598720000475,
+        "stats": {
+          "hits": {
+            "route": 6,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 14,
+            "bridge": 2,
+            "options": 2
+          },
+          "cache_heap": 300569,
+          "peak_cache_heap": 300569,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 190718
+      },
+      {
+        "panel": "actual_alias_acquire",
+        "queries": 8,
+        "budget": 1048576,
+        "source_epoch": 154,
+        "plain_ms": 1079.9298839992844,
+        "batch_ms": 826.8142769993574,
+        "verify_ms": 806.9895649969112,
+        "stats": {
+          "hits": {
+            "route": 12,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 18,
+            "bridge": 3,
+            "options": 4
+          },
+          "cache_heap": 394178,
+          "peak_cache_heap": 394178,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 305247
+      },
+      {
+        "panel": "actual_alias_revoke",
+        "queries": 8,
+        "budget": 1048576,
+        "source_epoch": 156,
+        "plain_ms": 882.1427180009778,
+        "batch_ms": 609.1839769978833,
+        "verify_ms": 735.2554419994703,
+        "stats": {
+          "hits": {
+            "route": 12,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 15,
+            "bridge": 2,
+            "options": 4
+          },
+          "cache_heap": 319380,
+          "peak_cache_heap": 319380,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 260700
+      }
+    ]
+  },
+  {
+    "kind": "large",
+    "actual_source_rows": 3836,
+    "rows": [
+      {
+        "panel": "single",
+        "queries": 1,
+        "budget": 1048576,
+        "source_epoch": 7060,
+        "plain_ms": 5205.392370000482,
+        "batch_ms": 7521.855784001673,
+        "verify_ms": 6864.251267998043,
+        "stats": {
+          "hits": {
+            "route": 0,
+            "bridge": 0,
+            "options": 0
+          },
+          "misses": {
+            "route": 6,
+            "bridge": 1,
+            "options": 1
+          },
+          "cache_heap": 133849,
+          "peak_cache_heap": 133849,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 55333
+      },
+      {
+        "panel": "same4",
+        "queries": 4,
+        "budget": 1048576,
+        "source_epoch": 7060,
+        "plain_ms": 20418.86879100275,
+        "batch_ms": 12693.835526999464,
+        "verify_ms": 11828.940676001366,
+        "stats": {
+          "hits": {
+            "route": 18,
+            "bridge": 3,
+            "options": 3
+          },
+          "misses": {
+            "route": 6,
+            "bridge": 1,
+            "options": 1
+          },
+          "cache_heap": 133849,
+          "peak_cache_heap": 133849,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 221332
+      },
+      {
+        "panel": "shared4",
+        "queries": 4,
+        "budget": 1048576,
+        "source_epoch": 7060,
+        "plain_ms": 23118.814057001146,
+        "batch_ms": 22356.647736000014,
+        "verify_ms": 23654.12572400237,
+        "stats": {
+          "hits": {
+            "route": 10,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 20,
+            "bridge": 2,
+            "options": 2
+          },
+          "cache_heap": 412573,
+          "peak_cache_heap": 412573,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 261678
+      },
+      {
+        "panel": "mixed8",
+        "queries": 8,
+        "budget": 1048576,
+        "source_epoch": 7060,
+        "plain_ms": 34120.71897200076,
+        "batch_ms": 32644.532599999366,
+        "verify_ms": 33140.013850003015,
+        "stats": {
+          "hits": {
+            "route": 20,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 22,
+            "bridge": 2,
+            "options": 4
+          },
+          "cache_heap": 450716,
+          "peak_cache_heap": 450716,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 368030
+      },
+      {
+        "panel": "zero_cache",
+        "queries": 4,
+        "budget": 0,
+        "source_epoch": 7060,
+        "plain_ms": 24142.1318779976,
+        "batch_ms": 33140.12477700089,
+        "verify_ms": 31530.185830997652,
+        "stats": {
+          "hits": {
+            "route": 0,
+            "bridge": 0,
+            "options": 0
+          },
+          "misses": {
+            "route": 30,
+            "bridge": 4,
+            "options": 4
+          },
+          "cache_heap": 0,
+          "peak_cache_heap": 0,
+          "budget": 0,
+          "fallbacks": 38,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 261678
+      },
+      {
+        "panel": "before_mutation",
+        "queries": 4,
+        "budget": 1048576,
+        "source_epoch": 7060,
+        "plain_ms": 22414.235184998688,
+        "batch_ms": 25311.297353000555,
+        "verify_ms": 24116.251275998366,
+        "stats": {
+          "hits": {
+            "route": 10,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 20,
+            "bridge": 2,
+            "options": 2
+          },
+          "cache_heap": 412573,
+          "peak_cache_heap": 412573,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 261678
+      },
+      {
+        "panel": "actual_alias_acquire",
+        "queries": 8,
+        "budget": 1048576,
+        "source_epoch": 7062,
+        "plain_ms": 64184.56786100069,
+        "batch_ms": 97548.25064199758,
+        "verify_ms": 44044.749123000656,
+        "stats": {
+          "hits": {
+            "route": 20,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 26,
+            "bridge": 3,
+            "options": 4
+          },
+          "cache_heap": 544105,
+          "peak_cache_heap": 544105,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 419596
+      },
+      {
+        "panel": "actual_alias_revoke",
+        "queries": 8,
+        "budget": 1048576,
+        "source_epoch": 7064,
+        "plain_ms": 43011.51567999841,
+        "batch_ms": 46220.4938779978,
+        "verify_ms": 40163.98234799999,
+        "stats": {
+          "hits": {
+            "route": 20,
+            "bridge": 2,
+            "options": 2
+          },
+          "misses": {
+            "route": 22,
+            "bridge": 2,
+            "options": 4
+          },
+          "cache_heap": 450636,
+          "peak_cache_heap": 450636,
+          "budget": 1048576,
+          "fallbacks": 0,
+          "scope": "one unchanged actual source cut; no cache retained"
+        },
+        "bytes": 368030
+      }
+    ]
+  }
+]
