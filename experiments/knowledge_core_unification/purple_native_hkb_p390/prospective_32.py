@@ -51,6 +51,12 @@ def main():
    cp=a.out.with_suffix('.pt');assert not cp.exists()
    tmp=cp.with_suffix('.tmp');torch.save(dict(seed=seed,state=core.export_runtime_state(),pin=pin(),torch=torch.random.get_rng_state(),numpy=np.random.get_state(),random=random.getstate()),tmp);os.replace(tmp,cp)
   saved_json(a.out,dict(scope='prospective source-paired fixed 32-wave native birth, no A/B fit',seed=seed,arm=a.arm,runtime=runtime,assets=ASSETS,initial_pin=initial,final_pin=pin(),qualified=qualified,training_ticks=training_ticks,evaluation_ticks=evaluation_ticks,physical_ticks=training_ticks+evaluation_ticks,confirmation_sha=sha(bpath),panels=panels,waves=waves))
+  # Post-seal private diagnostic retention only, not a qualification change.
+  if not qualified:
+   cp=a.out.with_suffix('.diagnostic.pt');assert not cp.exists()
+   owner_pin=pin();state=core.export_runtime_state();assert data_sha256(state)==owner_pin
+   tmp=cp.with_suffix('.tmp');torch.save(dict(seed=seed,state=state,pin=owner_pin,torch=torch.random.get_rng_state(),numpy=np.random.get_state(),random=random.getstate()),tmp);os.replace(tmp,cp);del state
+   saved_json(a.out.with_suffix('.diagnostic-private.json'),dict(scope='private post-seal unqualified diagnostic only',qualified=False,seed=seed,arm=a.arm,runtime=runtime,owner_pin=owner_pin,outcome_sha=sha(a.out),confirmation_sha=sha(bpath),script_sha=sha(Path(__file__)),snapshot_bytes=cp.stat().st_size,snapshot_sha=sha(cp)))
   print(a.arm,seed,'sealed',qualified,[x['scores']for x in panels],flush=True)
  finally:core.close()
 if __name__=='__main__':main()
