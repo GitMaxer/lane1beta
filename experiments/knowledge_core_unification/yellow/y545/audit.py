@@ -21,10 +21,17 @@ def eq(a,b):return digest(a)==digest(b)
 def spec(p,s,pre,ss,mode):
  pp=[dict(v,safe=v['safe'] and z in ss) for z,v in enumerate(pre)]
  return propose(p,s,CarrierPolicy(),pp,tick=s.next_tick,mode=mode)
+def native_order(rec,raw):
+ # Native MoE executes active_ids in physical route order, not numeric zone
+ # order; shared tonic spend must be replayed in that exact event-frame order.
+ active=tuple(rec['frame']['active']);assert len(set(active))==len(active) and all(type(z) is int and z in (0,1) for z in active)
+ inactive=tuple(z for z in range(2) if z not in active)
+ assert all(raw['local_rows'][z] is None and raw['branch_rows'][z] is None for z in inactive)
+ return active+inactive
 def replay(p,s,pre,ss,mode,raw,trees,cs,spent0):
  d=spec(p,s,pre,ss,mode);assert eq(d,raw['receipt']['decision'])
  rec=raw['receipt'];count=0;spent=spent0
- for z in range(2):
+ for z in native_order(rec,raw):
   b=raw['branch_rows'][z];delivery=rec['deliveries'][z];local=raw['local_rows'][z];read=raw['measured_branch'][z]
   if b is not None:assert delivery is not None and b['tick']==[s.next_tick]*2 and np.array_equal(unpack(b['raw_input']),unpack(delivery['base']))
   if local is not None and local['plan'] is not None:
