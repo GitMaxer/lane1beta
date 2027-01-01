@@ -6,6 +6,8 @@ from .temporal import Concept, Explanation, evolve, rms
 from .witness import Unresolved
 
 FIT = .003
+FILTER_LAGS = 5
+MAX_DECAY = .94
 
 
 @dataclass(frozen=True)
@@ -67,16 +69,22 @@ class _Regression:
         return err, np.vstack((coefs, weight)).T
 
 
-def fit_filters(reg, raw):
+def fit_filters(reg, raw, *, supports=None):
     """Profile a lagged recurrence and refine the best distinct supports."""
     scores = []
     for decay in np.linspace(0., .9, 10):
         smooth = evolve(raw, 0, float(decay))
-        for lag in range(5):
+        for lag in range(FILTER_LAGS):
+            indices = [j for j in range(raw.shape[-1])
+                       if supports is None or (j, lag) in supports]
+            if not indices:
+                continue
             feature = np.roll(smooth, lag, axis=1)
             feature[:, :lag] = 0.
+            if len(indices) != raw.shape[-1]:
+                feature = feature[..., indices]
             errors, _ = reg.fit(feature)
-            scores.extend((float(e), j, lag, float(decay)) for j, e in enumerate(errors)
+            scores.extend((float(e), j, lag, float(decay)) for j, e in zip(indices, errors)
                           if np.isfinite(e))
     selected = {}
     for _, j, lag, decay in sorted(scores):
@@ -95,7 +103,7 @@ def fit_filters(reg, raw):
     # A pure delay and a continuous decay share one support. Each column
     # follows its own refinement path without accessing a validation answer.
     for step in (.02, .004, .0008):
-        grid = np.clip(p[:, None]+step*np.arange(-3, 4), 0., .94)
+        grid = np.clip(p[:, None]+step*np.arange(-3, 4), 0., MAX_DECAY)
         expanded = evolve(np.repeat(source, 7, axis=-1), 0, grid.ravel())
         err, _ = reg.fit(expanded)
         p = grid[np.arange(len(p)), np.argmin(err.reshape(-1, 7), axis=1)]

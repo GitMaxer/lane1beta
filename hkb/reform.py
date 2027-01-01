@@ -4,7 +4,8 @@ from itertools import permutations
 import numpy as np
 from .core import digest
 from .temporal import Concept, evolve, rms
-from .theories import FIT, Search, _Regression, fit_filters
+from .theories import FIT, FILTER_LAGS, MAX_DECAY, Search, _Regression, fit_filters
+from .screen import filter_supports
 
 
 @dataclass(frozen=True)
@@ -87,24 +88,35 @@ def compose(states, y, rivals):
     return Search("contrast", winners, (("contrast", count, best),))
 
 
-def extend_contrasts(states, y, rivals, static, operations):
+def extend_contrasts(states, y, rivals, static, operations, *, screened=False):
     """Reuse a previously admitted difference operator in a new temporal law."""
     if static.family != "contrast" or static.alternatives or not operations:
         return static
     operations = sorted(set(operations))
     scores = []
-    count = 0
+    count = checks = 0
     for a, b in permutations(rivals, 2):
         reg = _Regression(states, y, a.core, direct=a.concept.evaluate(states))
         if np.linalg.matrix_rank(reg.x, tol=1e-8) != reg.x.shape[1]:
             continue
         raw = np.stack([Contrast(a.concept, b.concept, op).evaluate(states)
                         for op in operations], axis=-1)
-        for j, lag, rate, coef, error in fit_filters(reg, raw):
+        supports = None
+        if screened:
+            supports, checked = filter_supports(y, states[..., a.core], a.concept.evaluate(states),
+                                                raw, tolerance=FIT, lags=FILTER_LAGS,
+                                                max_decay=MAX_DECAY)
+            checks += checked
+            if not supports:
+                continue
+        for j, lag, rate, coef, error in fit_filters(reg, raw, supports=supports):
             term = Contrast(a.concept, b.concept, operations[j], lag, rate)
             scores.append(Composition(a.core, term, coef, error))
         count += reg.count
     best = min((m.error for m in scores), default=None)
     winners = tuple(m for m in scores if m.error <= min(FIT, best+.00075))
+    trials = static.trials
+    if screened:
+        trials += (("relaxed_bound", checks, None),)
     return Search("filtered_contrast", winners,
-                  static.trials+(("filtered_contrast", count, best),))
+                  trials+(("filtered_contrast", count, best),))

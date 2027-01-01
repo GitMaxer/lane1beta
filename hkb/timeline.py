@@ -164,6 +164,7 @@ class Inquiry:
     instant: tuple
     reconsidered: Search | None
     new_questions: tuple
+    consulted: tuple = ()  # screened search log, separate from admitted dependencies
 
     @property
     def accepted(self):
@@ -172,8 +173,11 @@ class Inquiry:
     @property
     def key(self):
         versions = [m.key(self.basis) for m in self.search.alternatives] if self.search else []
-        return digest([self.rig.key, self.trace, self.status, self.recalled, versions,
-                       [m.key(self.basis) for m in self.survivors]])
+        record = [self.rig.key, self.trace, self.status, self.recalled, versions,
+                  [m.key(self.basis) for m in self.survivors]]
+        if self.consulted:
+            record.append(self.consulted)
+        return digest(record)
 
     @property
     def shared_bias(self):
@@ -206,7 +210,8 @@ class Inquiry:
 def inquire(schedule, read, *, seed, policy="active", depth=3, prior=(), reform="active"):
     """Counterexamples gate composition but never enter subsequent regression."""
     if (policy not in ("first", "random", "active")
-            or reform not in ("active", "random", "fixed", "stop", "exhaustive")
+            or reform not in ("active", "random", "fixed", "stop", "exhaustive",
+                              "screened", "screened_full")
             or type(depth) is not int or depth not in range(4)
             or type(seed) is not int or seed < 0):
         raise ValueError("unknown experiment policy, vocabulary or seed")
@@ -217,7 +222,9 @@ def inquire(schedule, read, *, seed, policy="active", depth=3, prior=(), reform=
     status = s.independence.status
     instant = ()
     reconsidered, new_questions = None, ()
-    dependencies = []
+    dependencies, consulted = [], ()
+    prior = tuple(prior)
+    proposals, transforms = {}, {}
     try:
         if status != "ready":
             raise Unresolved(status)
@@ -239,7 +246,6 @@ def inquire(schedule, read, *, seed, policy="active", depth=3, prior=(), reform=
         raw = np.asarray(histories).reshape(target.size, -1)
         instantaneous = np.column_stack((np.ones(target.size), raw))
         instant = tuple(np.linalg.lstsq(instantaneous, target.ravel(), rcond=1e-10)[0].tolist())
-        proposals, transforms = {}, {}
         for d in prior:
             if (not d.accepted or not isinstance(d.accepted.concept, (Concept, Contrast))
                     or d.rig.ports != rig.ports or d.rig.laws != rig.laws):
@@ -285,13 +291,15 @@ def inquire(schedule, read, *, seed, policy="active", depth=3, prior=(), reform=
                     reconsidered = (grow(extended, larger, original, depth=depth)
                                     if reform == "fixed" else compose(extended, larger, rivals))
                     if reconsidered.family == "contrast" and not reconsidered.alternatives:
-                        if reform == "exhaustive":
+                        if reform in ("exhaustive", "screened_full"):
                             ops = ("square", "cube", "absolute")
                         else:
                             ops = tuple(op for op, _ in transforms.values())
                             recalled = tuple(sorted((*recalled, *transforms)))
                             dependencies.extend(origin for _, origin in transforms.values())
-                        reconsidered = extend_contrasts(extended, larger, rivals, reconsidered, ops)
+                        reconsidered = extend_contrasts(
+                            extended, larger, rivals, reconsidered, ops,
+                            screened=reform in ("screened", "screened_full"))
                     survivors = reconsidered.alternatives
                 if len(survivors) != 1:
                     raise Unresolved("ambiguous" if survivors else "refuted")
@@ -307,10 +315,27 @@ def inquire(schedule, read, *, seed, policy="active", depth=3, prior=(), reform=
         status = "conditional" if schedule.reversal or schedule.bypass else "unverified_frontend"
     except Unresolved as exc:
         status = str(exc)
+    if reform == "screened":
+        # Unsuccessful search branches remain traceable but do not support
+        # the winning prediction. Bind one deterministic provider per template.
+        consulted, recalled, dependencies = recalled, (), []
+        if status == "conditional":
+            term = survivors[0].concept
+            owners = set()
+            if reconsidered and reconsidered.family == "filtered_contrast":
+                owners.add(min(k for k, (op, _) in transforms.items() if op == term.operation))
+            if search.family == "recalled":
+                parts = (term.primary, term.rival) if isinstance(term, Contrast) else (term,)
+                for part in parts:
+                    owners.add(min(k for k, c in proposals.items() if
+                                   (len(c.factors), c.delay, c.decay) ==
+                                   (len(part.factors), part.delay, part.decay)))
+            recalled = tuple(sorted(owners))
+            dependencies = [d.origin for d in prior if d.key in owners]
     return Inquiry(rig, s.independence, basis, original, tuple(surprises), search, question,
                    errors, survivors, tuple(audits), tuple(s.bias), status,
                    s.acquisition.origin.merge(*dependencies), tuple(s.acquisition.trace),
-                   recalled, instant, reconsidered, new_questions)
+                   recalled, instant, reconsidered, new_questions, consulted)
 
 
 @dataclass(frozen=True)
@@ -333,12 +358,15 @@ class TemporalMemory:
                     and not self.excluded.intersection(d.origin.groups)]
         return eligible[0] if len(eligible) == 1 else None
 
-    def learn(self, schedule, read, *, seed, transfer=False):
+    def learn(self, schedule, read, *, seed, transfer=False, screened=False):
+        if type(screened) is not bool or screened and not transfer:
+            raise ValueError("screened search requires enabled transfer")
         prior = ()
         if transfer:
             prior = tuple(d for d in self.history if self.resolve(d.rig) is d
                           and d.rig.key != schedule.rig.key)
-        learned = inquire(schedule, read, seed=seed, prior=prior)
+        learned = inquire(schedule, read, seed=seed, prior=prior,
+                          reform="screened" if screened else "active")
         if any(d.key == learned.key for d in self.history):
             return self
         return replace(self, history=self.history+(learned,))

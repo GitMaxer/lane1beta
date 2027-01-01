@@ -4,6 +4,8 @@ from hkb import TemporalMemory
 from .lab import Lab
 from .reform import DisagreementLab
 from .innovations import Disturbance
+from .library import build, counts
+from .succession import Successor
 
 
 def main():
@@ -36,6 +38,20 @@ def main():
     joint, x, y = hidden.blind()
     predicted = updated.predict_masked(parent.rig, joint, x)
     print("Blind MAE / nominal", np.mean(abs(y-predicted)/joint.target.base))
+
+    bank = build()
+    next_lab = Successor(10700, "cube")
+    args = next_lab.schedule, next_lab.read
+    ordinary = bank.learn(*args, seed=10700, transfer=True)
+    screened = bank.learn(*args, seed=10700, transfer=True, screened=True)
+    answer = screened.resolve(next_lab.rig)
+    print("New law", answer.accepted.concept)
+    print("Consulted / supporting definitions", len(answer.consulted), len(answer.recalled))
+    print("Unscreened / screened", counts(ordinary.resolve(next_lab.rig)), counts(answer))
+    for source in bank.history:
+        revised = screened.without(source.rig.sources[0].name)
+        print("Withdrawing", source.accepted.concept.operation,
+              "retains law", revised.resolve(next_lab.rig) is not None)
 
 
 if __name__ == "__main__":
