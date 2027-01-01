@@ -14,3 +14,7 @@ from .audit import SeparateAudit, replicate
 from .measurement import Measurement, NumericalLaw, Product, MeasurementMap, Correlations, Collision
 from .investigation import Investigation, Evidence, Probe as DiagnosticProbe
 from .registry import LawRecord, LawIndex, CollisionJournal
+from .measurement import Expansion
+from .panels import Panel
+from .discovery import discover as discover_formula
+from .latent import Joint, infer_coordinate

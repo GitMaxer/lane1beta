@@ -2,7 +2,7 @@
 from dataclasses import asdict, dataclass
 from types import MappingProxyType
 from .core import digest
-from .measurement import Collision
+from .measurement import Collision, Expansion
 
 
 @dataclass(frozen=True)
@@ -28,7 +28,10 @@ class LawRecord:
     @classmethod
     def numerical(cls, law):
         op = law.operator
-        return cls(law.key, law.conditions, ("product", op.coefficient, op.unit, op.terms),
+        descriptor = (("expansion", op.base, op.intercept, op.components)
+                      if isinstance(op, Expansion) else
+                      ("product", op.coefficient, op.unit, op.terms))
+        return cls(law.key, law.conditions, descriptor,
                    (law.head, law.unit), ("absolute+ku", law.tolerance, law.coverage),
                    law.domain, law.sources, law.version,
                    (*op.inputs, law.head, *(k for k, _ in law.conditions)))

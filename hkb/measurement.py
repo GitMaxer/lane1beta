@@ -13,6 +13,7 @@ UNITS = MappingProxyType({
     "mmol": ((0, 0, 0, 1, 0), .001, 0.),
     "K": ((0, 0, 0, 0, 1), 1., 0.),
     "degC": ((0, 0, 0, 0, 1), 1., 273.15),
+    "m": ((0, 1, 0, 0, 0), 1., 0.),
     "m3": ((0, 3, 0, 0, 0), 1., 0.),
     "L": ((0, 3, 0, 0, 0), .001, 0.),
     "Pa": ((1, -1, -2, 0, 0), 1., 0.),
@@ -55,6 +56,10 @@ class Product:
             raise ValueError("repeated input")
 
     @property
+    def arguments(self):
+        return tuple((k, u) for k, u, _ in self.terms)
+
+    @property
     def inputs(self):
         return tuple(t[0] for t in self.terms)
 
@@ -76,10 +81,59 @@ class Product:
 
 
 @dataclass(frozen=True)
+class Expansion:
+    """Base product times a sparse dimensionless sum. Coefficients are frozen."""
+    base: Product
+    intercept: float
+    components: tuple[Product, ...]
+
+    def __post_init__(self):
+        _number(self.intercept)
+        if (type(self.base) is not Product or type(self.components) is not tuple
+                or not self.components or any(type(c) is not Product or c.unit != "1"
+                or any(c.dimension) for c in self.components)):
+            raise ValueError("dimensionless product corrections required")
+        if len(set(self.inputs)) != len(self.inputs):
+            raise ValueError("inconsistent units on shared inputs")
+
+    @property
+    def arguments(self):
+        return tuple(dict.fromkeys(pair for op in (self.base, *self.components)
+                                   for pair in op.arguments))
+
+    @property
+    def inputs(self):
+        return tuple(k for k, unit in self.arguments)
+
+    @property
+    def dimension(self):
+        return self.base.dimension
+
+    def evaluate(self, values):
+        if len(values) != len(self.inputs):
+            raise ValueError("incorrect number of inputs")
+        positions = dict(zip(self.inputs, range(len(values))))
+        base, gradient = self.base.evaluate(values[:len(self.base.inputs)])
+        ratio = self.intercept
+        jac = [0.] * len(values)
+        for part in self.components:
+            ix = [positions[k] for k in part.inputs]
+            term, derivative = part.evaluate([values[j] for j in ix])
+            ratio += term
+            for j, slope in zip(ix, derivative):
+                jac[j] += base * slope
+        for j, slope in enumerate(gradient):
+            jac[j] += ratio * slope
+        y = base * ratio
+        _number(y, *jac)
+        return y, tuple(jac)
+
+
+@dataclass(frozen=True)
 class NumericalLaw:
     name: str
     conditions: tuple  # categorical (role, entity)
-    operator: Product
+    operator: Product | Expansion
     head: str
     unit: str
     tolerance: float  # absolute model allowance in the output unit
@@ -262,12 +316,12 @@ class MeasurementMap:
             if fs[0].obj != entity:
                 return finish("inactive")
         values, uncertainties = [], []
-        terms = law.operator.terms + ((law.head, law.unit, 0),)
-        for role, unit, power in terms:
+        terms = law.operator.arguments + ((law.head, law.unit),)
+        for role, unit in terms:
             fs = lookup(role)
             if len(fs) > 1:
                 return finish("map_conflict")
-            if not fs and not power:
+            if not fs and role == law.head:
                 break
             if not fs or fs[0].key not in self.readings:
                 return finish("missing_input")

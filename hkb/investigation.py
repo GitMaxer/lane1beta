@@ -2,7 +2,7 @@
 from dataclasses import asdict, dataclass, replace
 from math import log2
 from .core import _names, digest
-from .measurement import Collision, MeasurementMap, NumericalLaw, _number
+from .measurement import Collision, Expansion, MeasurementMap, NumericalLaw, _number
 
 
 @dataclass(frozen=True)
@@ -138,7 +138,11 @@ class Investigation:
         old = self.collision.law
         op, domain = old.operator, old.domain
         if self.hypothesis == "latent_variable" and factor and bounds is None:
-            op = replace(op, terms=op.terms+((factor, "1", 1),))
+            if factor in op.inputs:
+                raise ValueError("expected a new input")
+            base = op.base if isinstance(op, Expansion) else op
+            product = replace(base, terms=base.terms+((factor, "1", 1),))
+            op = replace(op, base=product) if isinstance(op, Expansion) else product
         elif self.hypothesis == "outside" and bounds and factor is None:
             role, lo, hi = bounds
             previous = {k: (a, b) for k, a, b in domain}
