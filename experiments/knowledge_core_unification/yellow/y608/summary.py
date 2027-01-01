@@ -1,0 +1,5 @@
+import json,statistics
+from pathlib import Path
+p=Path(__file__).parent
+owners=[json.loads((p/f'{s}_audited.json').read_text()) for s in (28631,28633,28637)];assert all(o['status']=='complete' for o in owners)
+rs=[r for o in owners for r in o['samples']];A=[r['median_reference'] for r in rs];B=[r['median_parallel'] for r in rs];print(json.dumps(dict(scope='actual fresh owner hash-only ABBA, no replacement of production guard',physical_ticks=sum(o['physical_ticks'] for o in owners),speculative=0,actual_samples=len(rs),same_snapshot_ABBA_hash_rows=sum(o['live_digest_comparisons'] for o in owners),independent_live_serial_boundary_hashes=sum(o['reference_boundary_hashes'] for o in owners),eligible_leaf_counts=[r['coverage']['eligible_tensors'] for r in rs],parallel_worker_activated_samples=sum(r['coverage']['eligible_tensors']>=2 for r in rs),median_reference=statistics.median(A),median_proposed=statistics.median(B),ratio=statistics.median(A)/statistics.median(B),median_export=statistics.median(r['export_seconds'] for r in rs),sample_faster=sum(b<a for a,b in zip(A,B)),owners=owners),indent=2))
