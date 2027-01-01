@@ -11,6 +11,51 @@ class Review(Assessment):
     training: Balance | None
 
 
+def contrast(rules, i, enabled, base, masks):
+    """Marginal change owned by this rule after its refinements take their slices."""
+    prefix = [j for j in enabled if j < i]
+    before, _ = resolve(base, rules, prefix, masks)
+    after, _ = resolve(base, rules, prefix+[i], masks)
+    for j in enabled:
+        if set(rules[i].term) < set(rules[j].term):
+            after[masks[j]] = before[masks[j]]
+    return before, after
+
+
+def decide(rules, evaluate, previous=None, revoked=None):
+    """Shared 04/05 gate. Recompute the remaining domain after every removal."""
+    enabled = list(previous.active if previous else range(len(rules)))
+    log = {d.rule: d for d in previous.decision} if previous else {}
+
+    def remove(i, report):
+        enabled.remove(i)
+        log[i] = report
+        for j in enabled.copy():
+            if not set(rules[j].parents).issubset(enabled):
+                enabled.remove(j)
+                log[j] = Review(j, "blocked", None, None, None)
+
+    if revoked is not None:
+        remove(revoked, Review(revoked, "suspended", None, None, None))
+    # Remove one failed refinement and recompute. A node is never reintroduced.
+    # At most len(rules) removals are possible.
+    while True:
+        for i in reversed(enabled):
+            fit, witness, local = evaluate(i, tuple(enabled))
+            state = ("training_failed" if not fit.passed else
+                     "witness_failed" if not witness.passed else
+                     "local_failed" if not local.passed else "active")
+            report = Review(i, state, witness, local, fit)
+            if state != "active":
+                remove(i, report)
+                break
+            log[i] = report
+        else:
+            break
+    decisions = tuple(log[i] for i in range(len(rules)))
+    return decisions
+
+
 class PartitionBook(LawBook):
     """Search provisionally. Demand the same final threshold on all three panels."""
     def __init__(self, world, training, core, *, depth=3, width=5, provisional=True):
@@ -23,48 +68,12 @@ class PartitionBook(LawBook):
         self._checks = {}
 
     def _effect(self, i, enabled, inputs):
-        # A more specific active condition owns its slice. Earlier peers are
-        # retained for incremental scoring, as in the original admission procedure.
-        prefix = [j for j in enabled if j < i]
-        children = [j for j in enabled if set(self.rules[i].term) < set(self.rules[j].term)]
         for base, masks, labels in inputs:
-            before, _ = resolve(base, self.rules, prefix, masks)
-            after, _ = resolve(base, self.rules, prefix+[i], masks)
-            here = masks[i].copy()
-            for j in children:
-                here &= ~masks[j]
-            yield balance(before[here], after[here], labels[here])
+            yield balance(*contrast(self.rules, i, enabled, base, masks), labels)
 
     def _review(self, origins, inputs, previous=None, revoked=None, reason=""):
-        enabled = list(previous.active if previous else range(len(self.rules)))
-        log = {d.rule: d for d in previous.decision} if previous else {}
-
-        def remove(i, report):
-            enabled.remove(i)
-            log[i] = report
-            for j in enabled.copy():
-                if not set(self.rules[j].parents).issubset(enabled):
-                    enabled.remove(j)
-                    log[j] = Review(j, "blocked", None, None, None)
-
-        if revoked is not None:
-            remove(revoked, Review(revoked, "suspended", None, None, None))
-        # Remove one failed refinement and recompute. A node is never reintroduced.
-        # At most len(rules) removals are possible.
-        while True:
-            for i in reversed(enabled):
-                fit, witness, local = self._effect(i, enabled, inputs)
-                state = ("training_failed" if not fit.passed else
-                         "witness_failed" if not witness.passed else
-                         "local_failed" if not local.passed else "active")
-                report = Review(i, state, witness, local, fit)
-                if state != "active":
-                    remove(i, report)
-                    break
-                log[i] = report
-            else:
-                break
-        decisions = tuple(log[i] for i in range(len(self.rules)))
+        decisions = decide(self.rules, lambda i, active: self._effect(i, active, inputs),
+                           previous, revoked)
         version = Edition(self.key, *origins, decisions, previous.key if previous else "", reason)
         self._checks[version] = inputs
         return self._issue(version)
