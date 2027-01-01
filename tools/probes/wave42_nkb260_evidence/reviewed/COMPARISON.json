@@ -1,0 +1,98 @@
+{
+  "environment": "PyTorch 2.16.0 CPU and single-thread environment",
+  "results": {
+    "audit_compiled_recorded_projection": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "aggregate_median_endpoint_ns": 63,
+        "compile_ns": 9,
+        "compute_ns": 189,
+        "endpoint_ns": 189,
+        "explicit_old_to_new_pinned_moe_sha": 9,
+        "prepare_ns": 189
+      },
+      "receipts_sha256": [
+        "5f098580035fe221fc86dea15e56ae2b40f3d2952a09681ba1c0631c4c5f7d8a",
+        "de3107875ea9ff8d3225d83b745c6497e506c87953a8f899846c2a5ce58d7496"
+      ],
+      "unexplained_changes": []
+    },
+    "audit_factorized_dynamics": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "aggregate_seconds": 6,
+        "explicit_old_to_new_pinned_moe_sha": 1,
+        "median_seconds": 36,
+        "prepare_ns": 76,
+        "raw_seconds": 108
+      },
+      "unexplained_changes": []
+    },
+    "audit_factorized_settlement": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "capture_settle_speedup_vs_always": 3,
+        "capture_speedup_vs_always": 3,
+        "timings_ns": 54
+      },
+      "unexplained_changes": []
+    },
+    "audit_recorded_projection": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "cached_ns": 6,
+        "explicit_old_to_new_pinned_moe_sha": 6,
+        "full_ns": 6
+      },
+      "receipts_sha256": [
+        "ad75481e725520fa00558360aea0581a24527a9795c2569572981e6ab5c95a85",
+        "d429a12bf0d6041c25e4fa7f6faadab7dd161067df51b7358dc995ad7a119430"
+      ],
+      "unexplained_changes": []
+    },
+    "credit_suites_log": [
+      "{'family': 'blue_native_credit', 'tests': 8, 'status': 'pass'}",
+      "{'family': 'source_margin_credit', 'tests': 6, 'status': 'pass'}",
+      "{'family': 'purple_context_v27', 'tests': 6, 'status': 'pass'}",
+      "{'family': 'blue_hardened_credit', 'tests': 10, 'status': 'pass'}",
+      "{'family': 'blue_phase_credit', 'tests': 2, 'status': 'pass'}"
+    ],
+    "delayed_credit": {
+      "exact_non_timing": true,
+      "excluded_differences": {},
+      "receipts_sha256": [
+        "126c2eaa7ebd57ba374c62349c30caf0dead5e50345497f37bca3f53a1c18de4",
+        "126c2eaa7ebd57ba374c62349c30caf0dead5e50345497f37bca3f53a1c18de4"
+      ],
+      "unexplained_changes": []
+    },
+    "matched_delayed_learning": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "cumulative_train_ns": 192,
+        "elapsed_ns": 12,
+        "probe_ns": 24,
+        "train_ns": 9216
+      },
+      "receipts_sha256": [
+        "55538037d46bec25015f5523a3cb882aabc333e76dadba63a0d386f2f5764717",
+        "3b741d6be4971d6307f9a2fd1354788ab66008092806d102b827640cd6f2bd77"
+      ],
+      "unexplained_changes": []
+    },
+    "public_exact_frames": {
+      "byte_identical_whole_receipt": true,
+      "panels": 6,
+      "receipt_sha256": [
+        "424aacd82d149a5713a03815dddbe1ade2bccf54ce4ee6728b64e626415ee24f",
+        "424aacd82d149a5713a03815dddbe1ade2bccf54ce4ee6728b64e626415ee24f"
+      ],
+      "same_anchor_after_restore": 6,
+      "same_ordered_frames_input_owner": 6,
+      "same_output": 6,
+      "ticks": 48
+    },
+    "six_physical_tests": "39 passed in 18.81s"
+  },
+  "scope": "independent source-bound local candidate reproduction, no production admission"
+}
