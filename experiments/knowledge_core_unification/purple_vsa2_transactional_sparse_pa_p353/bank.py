@@ -70,7 +70,7 @@ class Bank:
             if owner!=self.owner or expected!=s.sha or self._issued is not None or self._prepared is not None:raise ValueError("foreign, stale or outstanding credit")
             pin(source)
             if type(phase)is not int or phase not in (0,1) or type(target)is not int or type(rival)is not int or not(0<=target<VOCAB and 0<=rival<VOCAB) or target==rival:raise ValueError("bad native target/phase")
-            if type(feature) not in (tuple,list) or any(type(v)not in (int,float) or not math.isfinite(v) for v in feature):
+            if type(feature) not in (tuple,list) or any(type(v)not in (int,float) or not math.isfinite(v) or abs(v)>1.0 for v in feature):
                 raise ValueError("untyped or nonfinite native feature")
             x=np.asarray(feature,dtype="<f4")
             if x.shape!=(self.width,) or not np.isfinite(x).all() or not np.any(x) or not math.isfinite(float(np.dot(x.astype(np.float64),x.astype(np.float64)))) or float(np.max(np.abs(x)))>1.0 or type(score_margin)not in (int,float) or type(native_gain)not in (int,float) or not math.isfinite(score_margin) or not math.isfinite(native_gain) or native_gain<0:raise ValueError("bad native feature/gain")
@@ -83,13 +83,21 @@ class Bank:
             if credit is not self._issued or credit is None or expected!=s.sha or credit.generation!=s.generation or self._prepared is not None:raise ValueError("not issued or stale credit")
             x=np.asarray(credit.feature,dtype="<f4")
             tau=min(12.*credit.gain,max(0.,self.margin-credit.margin)/(2.*max(float(x@x),1e-12)))
-            delta=np.float32(tau)*x
+            if not math.isfinite(tau):
+                raise ValueError("nonfinite local step")
+            with np.errstate(over="ignore",invalid="ignore"):
+                delta=np.float32(tau)*x
+            if not np.isfinite(delta).all():
+                raise ValueError("unrepresentable local step")
             candidate=dict(self._cols);norm2=s.norm2
             for i,sign in ((credit.target,1),(credit.rival,-1)):
                 old=candidate.get(i,b"\x00"*(self.width*4));norm2-=col_norm(old)
                 y=np.frombuffer(old,dtype="<f4").copy()
-                if sign==1:y+=delta
-                else:y-=delta
+                with np.errstate(over="ignore",invalid="ignore"):
+                    if sign==1:y+=delta
+                    else:y-=delta
+                if not np.isfinite(y).all():
+                    raise ValueError("nonfinite local column")
                 raw=y.tobytes()
                 if np.any(y):candidate[i]=raw;norm2+=col_norm(raw)
                 else:candidate.pop(i,None)
@@ -150,11 +158,15 @@ class Bank:
             self._prepared=None;self._issued=None
     def score(self,base,feature):
         with self._lock:
-            base=np.asarray(base,dtype="<f4");x=np.asarray(feature,dtype="<f4")
-            if base.shape!=(VOCAB,)or x.shape!=(self.width,)or not np.isfinite(base).all()or not np.isfinite(x).all():raise ValueError("invalid score input")
+            with np.errstate(over="ignore",invalid="ignore"):
+                base=np.asarray(base,dtype="<f4");x=np.asarray(feature,dtype="<f4")
+            if base.shape!=(VOCAB,)or x.shape!=(self.width,)or not np.isfinite(base).all()or not np.isfinite(x).all() or np.max(np.abs(x),initial=0.)>1.:raise ValueError("invalid score input")
             result=base.copy()
             if self._cols:
                 idx=np.array(sorted(self._cols),dtype=np.int64)
                 values=np.stack([np.frombuffer(self._cols[i],dtype="<f4")for i in idx],axis=1)
-                result[idx]+=x@values
+                with np.errstate(over="ignore",invalid="ignore"):
+                    result[idx]+=x@values
+            if not np.isfinite(result).all():
+                raise ValueError("nonfinite local score")
             return result

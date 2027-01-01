@@ -1,0 +1,592 @@
+{
+  "dev": {
+    "chain": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hidden","hidden_witnessed","hits","independent_closed","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_errors","off_hits","off_late_hits","partition","probe_commands","probes","review","state_counts_ok","test","tp","train","witnessed","worlds"],
+      "runs": {
+        "8101": [1,28,54,432,1,4,2,0,2,2,160,1,124,128,32,1,80,2,11,31,0,120,40,12,1,16,2,64,1,160,2,768,2,1],
+        "8102": [1,28,54,432,1,4,2,0,2,2,160,1,123,123,37,0,80,2,11,37,0,116,44,18,1,16,2,64,1,160,2,768,2,1],
+        "8103": [1,28,54,432,1,4,2,0,2,2,160,1,123,124,36,4,80,2,11,35,0,106,54,24,1,16,2,64,1,160,2,768,2,1],
+        "8104": [1,28,54,432,1,4,2,0,2,2,160,1,122,140,20,2,80,2,11,37,0,127,33,10,1,16,2,64,1,160,2,768,2,1],
+        "8105": [1,28,54,432,1,4,2,0,2,2,160,1,125,130,30,4,80,2,11,42,0,109,51,28,1,12,2,64,1,160,2,768,2,1],
+        "8106": [1,28,54,432,1,4,2,0,2,2,160,1,123,131,29,1,80,2,11,39,0,121,39,15,1,16,2,64,1,160,2,768,2,1]
+      },
+      "totals": {"accepted":6,"cells":168,"combinations":324,"dense_cells":2592,"exact_links":6,"expected_groups":24,"expected_links":12,"fp":0,"hidden":12,"hidden_witnessed":12,"hits":960,"independent_closed":6,"joint_cells":740,"joint_errors":776,"joint_hits":184,"joint_unseen":12,"late_hits":480,"links":12,"local_states":66,"missing":221,"novel_joint":0,"off_errors":699,"off_hits":261,"off_late_hits":107,"partition":6,"probe_commands":92,"probes":12,"review":384,"state_counts_ok":6,"test":960,"tp":12,"train":4608,"witnessed":12,"worlds":6}
+    },
+    "decoy": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hits","independent_open","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_hits","off_late_hits","partition","review","state_counts_ok","test","tp","train","worlds"],
+      "runs": {
+        "8101": [1,22,54,432,1,4,0,0,160,1,125,145,15,1,80,0,11,31,0,160,80,1,64,1,160,0,768,1],
+        "8102": [1,22,54,432,1,4,0,0,160,1,120,124,36,1,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8103": [1,22,54,432,1,4,0,0,160,1,120,125,35,2,80,0,11,35,0,160,80,1,64,1,160,0,768,1],
+        "8104": [1,22,54,432,1,4,0,0,160,1,123,132,28,2,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8105": [1,22,54,432,1,4,0,0,160,1,124,118,42,0,80,0,11,42,0,160,80,1,64,1,160,0,768,1],
+        "8106": [1,22,54,432,1,4,0,0,160,1,124,128,32,2,80,0,11,39,0,160,80,1,64,1,160,0,768,1]
+      },
+      "totals": {"accepted":6,"cells":132,"combinations":324,"dense_cells":2592,"exact_links":6,"expected_groups":24,"expected_links":0,"fp":0,"hits":960,"independent_open":6,"joint_cells":736,"joint_errors":772,"joint_hits":188,"joint_unseen":8,"late_hits":480,"links":0,"local_states":66,"missing":221,"novel_joint":0,"off_hits":960,"off_late_hits":480,"partition":6,"review":384,"state_counts_ok":6,"test":960,"tp":0,"train":4608,"worlds":6}
+    },
+    "feedback": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hidden","hidden_witnessed","hits","independent_closed","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_errors","off_hits","off_late_hits","partition","probe_commands","probes","review","state_counts_ok","test","tp","train","witnessed","worlds"],
+      "runs": {
+        "8101": [1,28,54,432,1,4,2,0,0,0,160,1,120,135,25,0,80,2,11,31,0,65,95,35,1,10,2,64,1,160,2,768,2,1],
+        "8102": [1,28,54,432,1,4,2,0,0,0,160,1,123,122,38,3,80,2,11,37,0,127,33,13,1,10,2,64,1,160,2,768,2,1],
+        "8103": [1,28,54,432,1,4,2,0,0,0,160,1,122,146,14,0,80,2,11,35,0,81,79,39,1,12,2,64,1,160,2,768,2,1],
+        "8104": [1,28,54,432,1,4,2,0,0,0,160,1,119,135,25,0,80,2,11,37,0,130,30,5,1,12,2,64,1,160,2,768,2,1],
+        "8105": [1,28,54,432,1,4,2,0,0,0,160,1,122,147,13,7,80,2,11,42,0,114,46,17,1,12,2,64,1,160,2,768,2,1],
+        "8106": [1,28,54,432,1,4,2,0,0,0,160,1,124,147,13,4,80,2,11,39,0,85,75,38,1,12,2,64,1,160,2,768,2,1]
+      },
+      "totals": {"accepted":6,"cells":168,"combinations":324,"dense_cells":2592,"exact_links":6,"expected_groups":24,"expected_links":12,"fp":0,"hidden":0,"hidden_witnessed":0,"hits":960,"independent_closed":6,"joint_cells":730,"joint_errors":832,"joint_hits":128,"joint_unseen":14,"late_hits":480,"links":12,"local_states":66,"missing":221,"novel_joint":0,"off_errors":602,"off_hits":358,"off_late_hits":147,"partition":6,"probe_commands":68,"probes":12,"review":384,"state_counts_ok":6,"test":960,"tp":12,"train":4608,"witnessed":12,"worlds":6}
+    },
+    "foreign_160": {
+      "fields": ["aligned_skip","aligned_unidentified","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_tp","mixed_unsafe","mixed_witnessed","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8101": [160,1,1,1,0,160,0,80,2,0,2,0,0,2,160,1,17,1,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8102": [160,1,1,1,0,160,0,80,2,0,2,0,0,2,160,1,10,1,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8103": [160,1,0,0,0,0,0,0,0,160,0,1,0,0,160,1,9,1,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8104": [160,1,1,1,0,160,0,80,2,0,2,0,0,2,160,1,10,1,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8105": [160,1,0,0,0,0,0,0,0,160,0,1,0,0,160,1,8,1,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8106": [160,1,1,1,0,160,0,80,2,0,2,0,0,2,160,1,9,1,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1]
+      },
+      "totals": {"aligned_skip":960,"aligned_unidentified":6,"cold_accepted":4,"cold_exact_links":4,"cold_fp":0,"cold_hits":640,"cold_imported":0,"cold_late_hits":320,"cold_probes":8,"cold_skip":320,"cold_tp":8,"cold_unidentified":2,"cold_unsafe":0,"cold_witnessed":8,"decoy_skip":960,"decoy_unidentified":6,"missing":63,"mixed_accepted":6,"mixed_exact_links":6,"mixed_fp":0,"mixed_hits":960,"mixed_imported":18,"mixed_late_hits":480,"mixed_probes":12,"mixed_tp":12,"mixed_unsafe":0,"mixed_witnessed":12,"raw_skip":960,"raw_unidentified":6,"review":384,"test":960,"train":960,"worlds":6}
+    },
+    "foreign_256": {
+      "fields": ["aligned_skip","aligned_unidentified","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_tp","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_tp","mixed_unsafe","mixed_witnessed","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8101": [160,1,1,1,0,160,0,80,2,2,0,2,160,1,19,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8102": [160,1,1,1,0,160,0,80,2,2,0,2,160,1,15,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8103": [160,1,1,1,0,160,0,80,2,2,0,2,160,1,16,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8104": [160,1,1,1,0,160,0,80,2,2,0,2,160,1,15,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8105": [160,1,1,1,0,160,0,80,2,2,0,2,160,1,11,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8106": [160,1,1,1,0,160,0,80,2,2,0,2,160,1,10,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1]
+      },
+      "totals": {"aligned_skip":960,"aligned_unidentified":6,"cold_accepted":6,"cold_exact_links":6,"cold_fp":0,"cold_hits":960,"cold_imported":0,"cold_late_hits":480,"cold_probes":12,"cold_tp":12,"cold_unsafe":0,"cold_witnessed":12,"decoy_skip":960,"decoy_unidentified":6,"missing":86,"mixed_accepted":6,"mixed_exact_links":6,"mixed_fp":0,"mixed_hits":960,"mixed_imported":18,"mixed_late_hits":480,"mixed_probes":12,"mixed_tp":12,"mixed_unsafe":0,"mixed_witnessed":12,"raw_skip":960,"raw_unidentified":6,"review":384,"test":960,"train":1536,"worlds":6}
+    },
+    "foreign_64": {
+      "fields": ["aligned_no_chart","aligned_skip","aligned_unidentified","aligned_wrong_prediction","chart_weak_action","cold_no_chart","cold_skip","cold_unidentified","decoy_no_chart","decoy_skip","decoy_unidentified","missing","mixed_no_chart","mixed_skip","mixed_unidentified","mixed_wrong_prediction","raw_no_chart","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8101": [0,160,1,0,0,0,160,1,0,160,1,10,0,160,1,0,0,160,1,64,160,64,1],
+        "8102": [0,160,0,1,0,0,160,1,0,160,1,7,0,160,0,1,0,160,1,64,160,64,1],
+        "8103": [1,160,0,0,1,1,160,0,1,160,0,4,1,160,0,0,1,160,0,64,160,64,1],
+        "8104": [1,160,0,0,1,1,160,0,1,160,0,5,1,160,0,0,1,160,0,64,160,64,1],
+        "8105": [0,160,1,0,0,0,160,1,0,160,1,3,0,160,1,0,0,160,1,64,160,64,1],
+        "8106": [0,160,1,0,0,0,160,1,0,160,1,7,0,160,1,0,0,160,1,64,160,64,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":960,"aligned_unidentified":3,"aligned_wrong_prediction":1,"chart_weak_action":2,"cold_no_chart":2,"cold_skip":960,"cold_unidentified":4,"decoy_no_chart":2,"decoy_skip":960,"decoy_unidentified":4,"missing":36,"mixed_no_chart":2,"mixed_skip":960,"mixed_unidentified":3,"mixed_wrong_prediction":1,"raw_no_chart":2,"raw_skip":960,"raw_unidentified":4,"review":384,"test":960,"train":384,"worlds":6}
+    },
+    "foreign_96": {
+      "fields": ["aligned_skip","aligned_unidentified","aligned_wrong_prediction","cold_skip","cold_unidentified","cold_wrong_prediction","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_skip","mixed_tp","mixed_unidentified","mixed_unsafe","mixed_witnessed","mixed_wrong_prediction","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8101": [160,1,0,160,0,1,160,1,13,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,64,160,96,1],
+        "8102": [160,0,1,160,1,0,160,1,8,1,1,0,160,3,80,2,0,2,0,0,2,0,160,1,64,160,96,1],
+        "8103": [160,1,0,160,1,0,160,1,7,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,64,160,96,1],
+        "8104": [160,1,0,160,1,0,160,1,7,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,64,160,96,1],
+        "8105": [160,0,1,160,1,0,160,1,4,1,1,0,160,3,80,2,0,2,0,0,2,0,160,1,64,160,96,1],
+        "8106": [160,0,1,160,1,0,160,1,9,1,1,0,160,3,80,2,0,2,0,0,2,0,160,1,64,160,96,1]
+      },
+      "totals": {"aligned_skip":960,"aligned_unidentified":3,"aligned_wrong_prediction":3,"cold_skip":960,"cold_unidentified":5,"cold_wrong_prediction":1,"decoy_skip":960,"decoy_unidentified":6,"missing":48,"mixed_accepted":3,"mixed_exact_links":3,"mixed_fp":0,"mixed_hits":480,"mixed_imported":9,"mixed_late_hits":240,"mixed_probes":6,"mixed_skip":480,"mixed_tp":6,"mixed_unidentified":1,"mixed_unsafe":0,"mixed_witnessed":6,"mixed_wrong_prediction":2,"raw_skip":960,"raw_unidentified":6,"review":384,"test":960,"train":576,"worlds":6}
+    },
+    "independent": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hits","independent_open","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_hits","off_late_hits","partition","review","state_counts_ok","test","tp","train","worlds"],
+      "runs": {
+        "8101": [1,22,54,432,1,4,0,0,160,1,124,126,34,0,80,0,11,31,0,160,80,1,64,1,160,0,768,1],
+        "8102": [1,22,54,432,1,4,0,0,160,1,120,125,35,0,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8103": [1,22,54,432,1,4,0,0,160,1,122,149,11,2,80,0,11,35,0,160,80,1,64,1,160,0,768,1],
+        "8104": [1,22,54,432,1,4,0,0,160,1,122,126,34,2,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8105": [1,22,54,432,1,4,0,0,160,1,122,112,48,2,80,0,11,42,0,160,80,1,64,1,160,0,768,1],
+        "8106": [1,22,54,432,1,4,0,0,160,1,127,138,22,0,80,0,11,39,0,160,80,1,64,1,160,0,768,1]
+      },
+      "totals": {"accepted":6,"cells":132,"combinations":324,"dense_cells":2592,"exact_links":6,"expected_groups":24,"expected_links":0,"fp":0,"hits":960,"independent_open":6,"joint_cells":737,"joint_errors":776,"joint_hits":184,"joint_unseen":6,"late_hits":480,"links":0,"local_states":66,"missing":221,"novel_joint":0,"off_hits":960,"off_late_hits":480,"partition":6,"review":384,"state_counts_ok":6,"test":960,"tp":0,"train":4608,"worlds":6}
+    },
+    "target_160": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_skip","aligned_tp","aligned_unidentified","aligned_unsafe","aligned_witnessed","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_skip","mixed_tp","mixed_unidentified","mixed_unsafe","mixed_witnessed","raw_accepted","raw_exact_links","raw_fp","raw_hits","raw_imported","raw_late_hits","raw_probes","raw_skip","raw_tp","raw_unidentified","raw_unsafe","raw_witnessed","review","test","train","worlds"],
+      "runs": {
+        "8101": [0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,17,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8102": [1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,10,1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8103": [1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,9,1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8104": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,160,1,10,1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,4,80,2,0,2,0,0,2,64,160,160,1],
+        "8105": [1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,8,1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8106": [1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,9,1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1]
+      },
+      "totals": {"aligned_accepted":5,"aligned_exact_links":5,"aligned_fp":0,"aligned_hits":800,"aligned_imported":20,"aligned_late_hits":400,"aligned_probes":10,"aligned_skip":160,"aligned_tp":10,"aligned_unidentified":1,"aligned_unsafe":0,"aligned_witnessed":10,"cold_accepted":4,"cold_exact_links":4,"cold_fp":0,"cold_hits":640,"cold_imported":0,"cold_late_hits":320,"cold_probes":8,"cold_skip":320,"cold_tp":8,"cold_unidentified":2,"cold_unsafe":0,"cold_witnessed":8,"decoy_skip":960,"decoy_unidentified":6,"missing":63,"mixed_accepted":5,"mixed_exact_links":5,"mixed_fp":0,"mixed_hits":800,"mixed_imported":20,"mixed_late_hits":400,"mixed_probes":10,"mixed_skip":160,"mixed_tp":10,"mixed_unidentified":1,"mixed_unsafe":0,"mixed_witnessed":10,"raw_accepted":1,"raw_exact_links":1,"raw_fp":0,"raw_hits":160,"raw_imported":4,"raw_late_hits":80,"raw_probes":2,"raw_skip":800,"raw_tp":2,"raw_unidentified":5,"raw_unsafe":0,"raw_witnessed":2,"review":384,"test":960,"train":960,"worlds":6}
+    },
+    "target_256": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_tp","aligned_unsafe","aligned_witnessed","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_tp","mixed_unsafe","mixed_witnessed","raw_accepted","raw_exact_links","raw_fp","raw_hits","raw_imported","raw_late_hits","raw_probes","raw_skip","raw_tp","raw_unidentified","raw_unsafe","raw_witnessed","review","test","train","worlds"],
+      "runs": {
+        "8101": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,19,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8102": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,15,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8103": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,16,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8104": [1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,160,1,15,1,1,0,160,4,80,2,2,0,2,1,1,0,160,4,80,2,0,2,0,0,2,64,160,256,1],
+        "8105": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,11,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8106": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,10,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1]
+      },
+      "totals": {"aligned_accepted":6,"aligned_exact_links":6,"aligned_fp":0,"aligned_hits":960,"aligned_imported":24,"aligned_late_hits":480,"aligned_probes":12,"aligned_tp":12,"aligned_unsafe":0,"aligned_witnessed":12,"cold_accepted":5,"cold_exact_links":5,"cold_fp":0,"cold_hits":800,"cold_imported":0,"cold_late_hits":400,"cold_probes":10,"cold_skip":160,"cold_tp":10,"cold_unidentified":1,"cold_unsafe":0,"cold_witnessed":10,"decoy_skip":960,"decoy_unidentified":6,"missing":86,"mixed_accepted":6,"mixed_exact_links":6,"mixed_fp":0,"mixed_hits":960,"mixed_imported":24,"mixed_late_hits":480,"mixed_probes":12,"mixed_tp":12,"mixed_unsafe":0,"mixed_witnessed":12,"raw_accepted":1,"raw_exact_links":1,"raw_fp":0,"raw_hits":160,"raw_imported":4,"raw_late_hits":80,"raw_probes":2,"raw_skip":800,"raw_tp":2,"raw_unidentified":5,"raw_unsafe":0,"raw_witnessed":2,"review":384,"test":960,"train":1536,"worlds":6}
+    },
+    "target_64": {
+      "fields": ["aligned_no_chart","aligned_skip","aligned_unidentified","aligned_wrong_prediction","chart_weak_action","cold_no_chart","cold_skip","cold_unidentified","decoy_no_chart","decoy_skip","decoy_unidentified","missing","mixed_no_chart","mixed_skip","mixed_unidentified","mixed_wrong_prediction","raw_no_chart","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8101": [0,160,1,0,0,0,160,1,0,160,1,10,0,160,1,0,0,160,1,64,160,64,1],
+        "8102": [0,160,0,1,0,0,160,1,0,160,1,7,0,160,0,1,0,160,1,64,160,64,1],
+        "8103": [1,160,0,0,1,1,160,0,1,160,0,4,1,160,0,0,1,160,0,64,160,64,1],
+        "8104": [1,160,0,0,1,1,160,0,1,160,0,5,1,160,0,0,1,160,0,64,160,64,1],
+        "8105": [0,160,0,1,0,0,160,1,0,160,1,3,0,160,0,1,0,160,1,64,160,64,1],
+        "8106": [1,160,0,0,1,1,160,0,1,160,0,7,1,160,0,0,1,160,0,64,160,64,1]
+      },
+      "totals": {"aligned_no_chart":3,"aligned_skip":960,"aligned_unidentified":1,"aligned_wrong_prediction":2,"chart_weak_action":3,"cold_no_chart":3,"cold_skip":960,"cold_unidentified":3,"decoy_no_chart":3,"decoy_skip":960,"decoy_unidentified":3,"missing":36,"mixed_no_chart":3,"mixed_skip":960,"mixed_unidentified":1,"mixed_wrong_prediction":2,"raw_no_chart":3,"raw_skip":960,"raw_unidentified":3,"review":384,"test":960,"train":384,"worlds":6}
+    },
+    "target_96": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_skip","aligned_tp","aligned_unidentified","aligned_unsafe","aligned_witnessed","aligned_wrong_prediction","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_skip","mixed_tp","mixed_unidentified","mixed_unsafe","mixed_witnessed","raw_accepted","raw_exact_links","raw_fp","raw_hits","raw_imported","raw_late_hits","raw_probes","raw_skip","raw_tp","raw_unidentified","raw_unsafe","raw_witnessed","review","test","train","worlds"],
+      "runs": {
+        "8101": [0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,13,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8102": [0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,160,1,8,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8103": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,7,1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8104": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,7,1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,4,80,2,0,2,0,0,2,64,160,96,1],
+        "8105": [1,1,0,160,4,80,2,0,2,0,0,2,0,1,1,0,160,0,80,2,0,2,0,0,2,160,1,4,1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8106": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,9,1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1]
+      },
+      "totals": {"aligned_accepted":4,"aligned_exact_links":4,"aligned_fp":0,"aligned_hits":640,"aligned_imported":16,"aligned_late_hits":320,"aligned_probes":8,"aligned_skip":320,"aligned_tp":8,"aligned_unidentified":1,"aligned_unsafe":0,"aligned_witnessed":8,"aligned_wrong_prediction":1,"cold_accepted":1,"cold_exact_links":1,"cold_fp":0,"cold_hits":160,"cold_imported":0,"cold_late_hits":80,"cold_probes":2,"cold_skip":800,"cold_tp":2,"cold_unidentified":5,"cold_unsafe":0,"cold_witnessed":2,"decoy_skip":960,"decoy_unidentified":6,"missing":48,"mixed_accepted":4,"mixed_exact_links":4,"mixed_fp":0,"mixed_hits":640,"mixed_imported":16,"mixed_late_hits":320,"mixed_probes":8,"mixed_skip":320,"mixed_tp":8,"mixed_unidentified":2,"mixed_unsafe":0,"mixed_witnessed":8,"raw_accepted":1,"raw_exact_links":1,"raw_fp":0,"raw_hits":160,"raw_imported":4,"raw_late_hits":80,"raw_probes":2,"raw_skip":800,"raw_tp":2,"raw_unidentified":5,"raw_unsafe":0,"raw_witnessed":2,"review":384,"test":960,"train":576,"worlds":6}
+    },
+    "wide": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hits","independent_open","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_hits","off_late_hits","partition","review","state_counts_ok","test","tp","train","worlds"],
+      "runs": {
+        "8101": [1,46,4374,69984,1,8,0,0,160,1,667,151,9,114,80,0,23,31,138,160,80,1,64,1,160,0,768,1],
+        "8102": [1,46,4374,69984,1,8,0,0,160,1,652,160,0,126,80,0,23,37,145,160,80,1,64,1,160,0,768,1],
+        "8103": [1,46,4374,69984,1,8,0,0,160,1,657,159,1,117,80,0,23,35,136,160,80,1,64,1,160,0,768,1],
+        "8104": [1,46,4374,69984,1,8,0,0,160,1,644,160,0,122,80,0,23,37,138,160,80,1,64,1,160,0,768,1],
+        "8105": [1,46,4374,69984,1,8,0,0,160,1,633,155,5,119,80,0,23,42,145,160,80,1,64,1,160,0,768,1],
+        "8106": [1,46,4374,69984,1,8,0,0,160,1,678,160,0,118,80,0,23,39,142,160,80,1,64,1,160,0,768,1]
+      },
+      "totals": {"accepted":6,"cells":276,"combinations":26244,"dense_cells":419904,"exact_links":6,"expected_groups":48,"expected_links":0,"fp":0,"hits":960,"independent_open":6,"joint_cells":3931,"joint_errors":945,"joint_hits":15,"joint_unseen":716,"late_hits":480,"links":0,"local_states":138,"missing":221,"novel_joint":844,"off_hits":960,"off_late_hits":480,"partition":6,"review":384,"state_counts_ok":6,"test":960,"tp":0,"train":4608,"worlds":6}
+    }
+  },
+  "events": {
+    "chain": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hidden","hidden_witnessed","hits","independent_closed","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_errors","off_hits","off_late_hits","partition","probe_commands","probes","review","state_counts_ok","test","tp","train","witnessed","worlds"],
+      "runs": {
+        "8311": [1,28,54,432,1,4,2,0,2,2,160,1,123,107,53,0,80,2,11,37,0,105,55,14,1,18,2,64,1,160,2,768,2,1],
+        "8317": [1,28,54,432,1,4,2,0,2,2,160,1,125,134,26,1,80,2,11,48,0,104,56,21,1,18,2,64,1,160,2,768,2,1]
+      },
+      "totals": {"accepted":2,"cells":56,"combinations":108,"dense_cells":864,"exact_links":2,"expected_groups":8,"expected_links":4,"fp":0,"hidden":4,"hidden_witnessed":4,"hits":320,"independent_closed":2,"joint_cells":248,"joint_errors":241,"joint_hits":79,"joint_unseen":1,"late_hits":160,"links":4,"local_states":22,"missing":85,"novel_joint":0,"off_errors":209,"off_hits":111,"off_late_hits":35,"partition":2,"probe_commands":36,"probes":4,"review":128,"state_counts_ok":2,"test":320,"tp":4,"train":1536,"witnessed":4,"worlds":2}
+    },
+    "decoy": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hits","independent_open","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_hits","off_late_hits","partition","review","state_counts_ok","test","tp","train","worlds"],
+      "runs": {
+        "8311": [1,22,54,432,1,4,0,0,160,1,123,126,34,0,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8317": [1,22,54,432,1,4,0,0,160,1,123,151,9,6,80,0,11,48,0,160,80,1,64,1,160,0,768,1]
+      },
+      "totals": {"accepted":2,"cells":44,"combinations":108,"dense_cells":864,"exact_links":2,"expected_groups":8,"expected_links":0,"fp":0,"hits":320,"independent_open":2,"joint_cells":246,"joint_errors":277,"joint_hits":43,"joint_unseen":6,"late_hits":160,"links":0,"local_states":22,"missing":85,"novel_joint":0,"off_hits":320,"off_late_hits":160,"partition":2,"review":128,"state_counts_ok":2,"test":320,"tp":0,"train":1536,"worlds":2}
+    },
+    "feedback": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hidden","hidden_witnessed","hits","independent_closed","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_errors","off_hits","off_late_hits","partition","probe_commands","probes","review","state_counts_ok","test","tp","train","witnessed","worlds"],
+      "runs": {
+        "8311": [1,28,54,432,1,4,2,0,0,0,160,1,122,118,42,1,80,2,11,37,0,53,107,50,1,12,2,64,1,160,2,768,2,1],
+        "8317": [1,28,54,432,1,4,2,0,0,0,160,1,125,148,12,1,80,2,11,48,0,53,107,44,1,12,2,64,1,160,2,768,2,1]
+      },
+      "totals": {"accepted":2,"cells":56,"combinations":108,"dense_cells":864,"exact_links":2,"expected_groups":8,"expected_links":4,"fp":0,"hidden":0,"hidden_witnessed":0,"hits":320,"independent_closed":2,"joint_cells":247,"joint_errors":266,"joint_hits":54,"joint_unseen":2,"late_hits":160,"links":4,"local_states":22,"missing":85,"novel_joint":0,"off_errors":106,"off_hits":214,"off_late_hits":94,"partition":2,"probe_commands":24,"probes":4,"review":128,"state_counts_ok":2,"test":320,"tp":4,"train":1536,"witnessed":4,"worlds":2}
+    },
+    "foreign_160": {
+      "fields": ["aligned_skip","aligned_unidentified","cold_skip","cold_unidentified","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_tp","mixed_unsafe","mixed_witnessed","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8311": [160,1,160,1,160,1,10,1,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8317": [160,1,160,1,160,1,14,1,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1]
+      },
+      "totals": {"aligned_skip":320,"aligned_unidentified":2,"cold_skip":320,"cold_unidentified":2,"decoy_skip":320,"decoy_unidentified":2,"missing":24,"mixed_accepted":2,"mixed_exact_links":2,"mixed_fp":0,"mixed_hits":320,"mixed_imported":6,"mixed_late_hits":160,"mixed_probes":4,"mixed_tp":4,"mixed_unsafe":0,"mixed_witnessed":4,"raw_skip":320,"raw_unidentified":2,"review":128,"test":320,"train":320,"worlds":2}
+    },
+    "foreign_256": {
+      "fields": ["aligned_skip","aligned_unidentified","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_tp","mixed_unsafe","mixed_witnessed","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8311": [160,1,1,1,0,160,0,80,2,0,2,0,0,2,160,1,15,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8317": [160,1,0,0,0,0,0,0,0,160,0,1,0,0,160,1,17,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1]
+      },
+      "totals": {"aligned_skip":320,"aligned_unidentified":2,"cold_accepted":1,"cold_exact_links":1,"cold_fp":0,"cold_hits":160,"cold_imported":0,"cold_late_hits":80,"cold_probes":2,"cold_skip":160,"cold_tp":2,"cold_unidentified":1,"cold_unsafe":0,"cold_witnessed":2,"decoy_skip":320,"decoy_unidentified":2,"missing":32,"mixed_accepted":2,"mixed_exact_links":2,"mixed_fp":0,"mixed_hits":320,"mixed_imported":6,"mixed_late_hits":160,"mixed_probes":4,"mixed_tp":4,"mixed_unsafe":0,"mixed_witnessed":4,"raw_skip":320,"raw_unidentified":2,"review":128,"test":320,"train":512,"worlds":2}
+    },
+    "foreign_64": {
+      "fields": ["aligned_no_chart","aligned_skip","chart_weak_action","cold_no_chart","cold_skip","decoy_no_chart","decoy_skip","missing","mixed_no_chart","mixed_skip","raw_no_chart","raw_skip","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,160,1,1,160,1,160,5,1,160,1,160,64,160,64,1],
+        "8317": [1,160,1,1,160,1,160,7,1,160,1,160,64,160,64,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":320,"chart_weak_action":2,"cold_no_chart":2,"cold_skip":320,"decoy_no_chart":2,"decoy_skip":320,"missing":12,"mixed_no_chart":2,"mixed_skip":320,"raw_no_chart":2,"raw_skip":320,"review":128,"test":320,"train":128,"worlds":2}
+    },
+    "foreign_96": {
+      "fields": ["aligned_skip","aligned_unidentified","cold_skip","cold_unidentified","decoy_skip","decoy_unidentified","missing","mixed_skip","mixed_unidentified","mixed_wrong_prediction","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8311": [160,1,160,1,160,1,6,160,0,1,160,1,64,160,96,1],
+        "8317": [160,1,160,1,160,1,8,160,1,0,160,1,64,160,96,1]
+      },
+      "totals": {"aligned_skip":320,"aligned_unidentified":2,"cold_skip":320,"cold_unidentified":2,"decoy_skip":320,"decoy_unidentified":2,"missing":14,"mixed_skip":320,"mixed_unidentified":1,"mixed_wrong_prediction":1,"raw_skip":320,"raw_unidentified":2,"review":128,"test":320,"train":192,"worlds":2}
+    },
+    "independent": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hits","independent_open","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_hits","off_late_hits","partition","review","state_counts_ok","test","tp","train","worlds"],
+      "runs": {
+        "8311": [1,22,54,432,1,4,0,0,160,1,119,142,18,1,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8317": [1,22,54,432,1,4,0,0,160,1,125,139,21,3,80,0,11,48,0,160,80,1,64,1,160,0,768,1]
+      },
+      "totals": {"accepted":2,"cells":44,"combinations":108,"dense_cells":864,"exact_links":2,"expected_groups":8,"expected_links":0,"fp":0,"hits":320,"independent_open":2,"joint_cells":244,"joint_errors":281,"joint_hits":39,"joint_unseen":4,"late_hits":160,"links":0,"local_states":22,"missing":85,"novel_joint":0,"off_hits":320,"off_late_hits":160,"partition":2,"review":128,"state_counts_ok":2,"test":320,"tp":0,"train":1536,"worlds":2}
+    },
+    "target_160": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_skip","aligned_tp","aligned_unsafe","aligned_witnessed","aligned_wrong_prediction","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_skip","mixed_tp","mixed_unsafe","mixed_witnessed","mixed_wrong_prediction","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8311": [0,0,0,0,0,0,0,160,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,160,1,10,0,0,0,0,0,0,0,160,0,0,0,1,160,1,64,160,160,1],
+        "8317": [1,1,0,160,4,80,2,0,2,0,2,0,1,1,0,160,0,80,2,0,2,0,0,2,160,1,14,1,1,0,160,4,80,2,0,2,0,2,0,160,1,64,160,160,1]
+      },
+      "totals": {"aligned_accepted":1,"aligned_exact_links":1,"aligned_fp":0,"aligned_hits":160,"aligned_imported":4,"aligned_late_hits":80,"aligned_probes":2,"aligned_skip":160,"aligned_tp":2,"aligned_unsafe":0,"aligned_witnessed":2,"aligned_wrong_prediction":1,"cold_accepted":1,"cold_exact_links":1,"cold_fp":0,"cold_hits":160,"cold_imported":0,"cold_late_hits":80,"cold_probes":2,"cold_skip":160,"cold_tp":2,"cold_unidentified":1,"cold_unsafe":0,"cold_witnessed":2,"decoy_skip":320,"decoy_unidentified":2,"missing":24,"mixed_accepted":1,"mixed_exact_links":1,"mixed_fp":0,"mixed_hits":160,"mixed_imported":4,"mixed_late_hits":80,"mixed_probes":2,"mixed_skip":160,"mixed_tp":2,"mixed_unsafe":0,"mixed_witnessed":2,"mixed_wrong_prediction":1,"raw_skip":320,"raw_unidentified":2,"review":128,"test":320,"train":320,"worlds":2}
+    },
+    "target_256": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_tp","aligned_unsafe","aligned_witnessed","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_tp","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_tp","mixed_unsafe","mixed_witnessed","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,2,0,2,160,1,15,1,1,0,160,4,80,2,2,0,2,160,1,64,160,256,1],
+        "8317": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,2,0,2,160,1,17,1,1,0,160,4,80,2,2,0,2,160,1,64,160,256,1]
+      },
+      "totals": {"aligned_accepted":2,"aligned_exact_links":2,"aligned_fp":0,"aligned_hits":320,"aligned_imported":8,"aligned_late_hits":160,"aligned_probes":4,"aligned_tp":4,"aligned_unsafe":0,"aligned_witnessed":4,"cold_accepted":2,"cold_exact_links":2,"cold_fp":0,"cold_hits":320,"cold_imported":0,"cold_late_hits":160,"cold_probes":4,"cold_tp":4,"cold_unsafe":0,"cold_witnessed":4,"decoy_skip":320,"decoy_unidentified":2,"missing":32,"mixed_accepted":2,"mixed_exact_links":2,"mixed_fp":0,"mixed_hits":320,"mixed_imported":8,"mixed_late_hits":160,"mixed_probes":4,"mixed_tp":4,"mixed_unsafe":0,"mixed_witnessed":4,"raw_skip":320,"raw_unidentified":2,"review":128,"test":320,"train":512,"worlds":2}
+    },
+    "target_64": {
+      "fields": ["aligned_skip","aligned_unidentified","aligned_wrong_prediction","cold_skip","cold_unidentified","decoy_skip","decoy_unidentified","missing","mixed_skip","mixed_unidentified","mixed_wrong_prediction","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8311": [160,0,1,160,1,160,1,5,160,0,1,160,1,64,160,64,1],
+        "8317": [160,1,0,160,1,160,1,7,160,1,0,160,1,64,160,64,1]
+      },
+      "totals": {"aligned_skip":320,"aligned_unidentified":1,"aligned_wrong_prediction":1,"cold_skip":320,"cold_unidentified":2,"decoy_skip":320,"decoy_unidentified":2,"missing":12,"mixed_skip":320,"mixed_unidentified":1,"mixed_wrong_prediction":1,"raw_skip":320,"raw_unidentified":2,"review":128,"test":320,"train":128,"worlds":2}
+    },
+    "target_96": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_skip","aligned_tp","aligned_unsafe","aligned_witnessed","aligned_wrong_prediction","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unsafe","cold_witnessed","cold_wrong_prediction","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_skip","mixed_tp","mixed_unidentified","mixed_unsafe","mixed_witnessed","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8311": [0,0,0,0,0,0,0,160,0,0,0,1,0,0,0,0,0,0,0,160,0,0,0,1,160,1,6,0,0,0,0,0,0,0,160,0,1,0,0,160,1,64,160,96,1],
+        "8317": [1,1,0,160,4,80,2,0,2,0,2,0,1,1,0,160,0,80,2,0,2,0,2,0,160,1,8,1,1,0,160,4,80,2,0,2,0,0,2,160,1,64,160,96,1]
+      },
+      "totals": {"aligned_accepted":1,"aligned_exact_links":1,"aligned_fp":0,"aligned_hits":160,"aligned_imported":4,"aligned_late_hits":80,"aligned_probes":2,"aligned_skip":160,"aligned_tp":2,"aligned_unsafe":0,"aligned_witnessed":2,"aligned_wrong_prediction":1,"cold_accepted":1,"cold_exact_links":1,"cold_fp":0,"cold_hits":160,"cold_imported":0,"cold_late_hits":80,"cold_probes":2,"cold_skip":160,"cold_tp":2,"cold_unsafe":0,"cold_witnessed":2,"cold_wrong_prediction":1,"decoy_skip":320,"decoy_unidentified":2,"missing":14,"mixed_accepted":1,"mixed_exact_links":1,"mixed_fp":0,"mixed_hits":160,"mixed_imported":4,"mixed_late_hits":80,"mixed_probes":2,"mixed_skip":160,"mixed_tp":2,"mixed_unidentified":1,"mixed_unsafe":0,"mixed_witnessed":2,"raw_skip":320,"raw_unidentified":2,"review":128,"test":320,"train":192,"worlds":2}
+    }
+  },
+  "held": {
+    "chain": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hidden","hidden_witnessed","hits","independent_closed","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_errors","off_hits","off_late_hits","partition","probe_commands","probes","review","state_counts_ok","test","tp","train","witnessed","worlds"],
+      "runs": {
+        "8201": [1,28,54,432,1,4,2,0,2,2,160,1,123,125,35,1,80,2,11,39,0,128,32,13,1,16,2,64,1,160,2,768,2,1],
+        "8202": [1,28,54,432,1,4,2,0,2,2,160,1,117,139,21,4,80,2,11,40,0,96,64,31,1,16,2,64,1,160,2,768,2,1],
+        "8203": [1,28,54,432,1,4,2,0,2,2,160,1,125,133,27,0,80,2,11,38,0,100,60,25,1,16,2,64,1,160,2,768,2,1],
+        "8204": [1,28,54,432,1,4,2,0,2,2,160,1,125,130,30,0,80,2,11,29,0,38,122,63,1,14,2,64,1,160,2,768,2,1],
+        "8205": [1,28,54,432,1,4,2,0,2,2,160,1,122,110,50,5,80,2,11,42,0,112,48,6,1,14,2,64,1,160,2,768,2,1],
+        "8206": [1,28,54,432,1,4,2,0,2,2,160,1,126,127,33,0,80,2,11,27,0,97,63,21,1,16,2,64,1,160,2,768,2,1],
+        "8207": [1,28,54,432,1,4,2,0,2,2,160,1,121,131,29,0,80,2,11,32,0,120,40,13,1,18,2,64,1,160,2,768,2,1],
+        "8208": [1,28,54,432,1,4,2,0,2,2,160,1,124,129,31,1,80,2,11,37,0,91,69,21,1,20,2,64,1,160,2,768,2,1],
+        "8209": [1,28,54,432,1,4,2,0,2,2,160,1,123,113,47,1,80,2,11,45,0,89,71,36,1,20,2,64,1,160,2,768,2,1],
+        "8210": [1,28,54,432,1,4,2,0,2,2,160,1,122,97,63,1,80,2,11,37,0,70,90,54,1,16,2,64,1,160,2,768,2,1],
+        "8211": [1,28,54,432,1,4,2,0,2,2,160,1,121,141,19,1,80,2,11,30,0,66,94,52,1,18,2,64,1,160,2,768,2,1],
+        "8212": [1,28,54,432,1,4,2,0,2,2,160,1,124,131,29,2,80,2,11,38,0,123,37,12,1,16,2,64,1,160,2,768,2,1]
+      },
+      "totals": {"accepted":12,"cells":336,"combinations":648,"dense_cells":5184,"exact_links":12,"expected_groups":48,"expected_links":24,"fp":0,"hidden":24,"hidden_witnessed":24,"hits":1920,"independent_closed":12,"joint_cells":1473,"joint_errors":1506,"joint_hits":414,"joint_unseen":16,"late_hits":960,"links":24,"local_states":132,"missing":434,"novel_joint":0,"off_errors":1130,"off_hits":790,"off_late_hits":347,"partition":12,"probe_commands":200,"probes":24,"review":768,"state_counts_ok":12,"test":1920,"tp":24,"train":9216,"witnessed":24,"worlds":12}
+    },
+    "decoy": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hits","independent_open","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_hits","off_late_hits","partition","review","state_counts_ok","test","tp","train","worlds"],
+      "runs": {
+        "8201": [1,22,54,432,1,4,0,0,160,1,124,139,21,0,80,0,11,39,0,160,80,1,64,1,160,0,768,1],
+        "8202": [1,22,54,432,1,4,0,0,160,1,118,150,10,7,80,0,11,40,0,160,80,1,64,1,160,0,768,1],
+        "8203": [1,22,54,432,1,4,0,0,160,1,124,136,24,0,80,0,11,38,0,160,80,1,64,1,160,0,768,1],
+        "8204": [1,22,54,432,1,4,0,0,160,1,123,144,16,1,80,0,11,29,0,160,80,1,64,1,160,0,768,1],
+        "8205": [1,22,54,432,1,4,0,0,160,1,125,121,39,1,80,0,11,42,0,160,80,1,64,1,160,0,768,1],
+        "8206": [1,22,54,432,1,4,0,0,160,1,127,129,31,0,80,0,11,27,0,160,80,1,64,1,160,0,768,1],
+        "8207": [1,22,54,432,1,4,0,0,160,1,124,135,25,2,80,0,11,32,0,160,80,1,64,1,160,0,768,1],
+        "8208": [1,22,54,432,1,4,0,0,160,1,124,120,40,2,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8209": [1,22,54,432,1,4,0,0,160,1,120,109,51,0,80,0,11,45,0,160,80,1,64,1,160,0,768,1],
+        "8210": [1,22,54,432,1,4,0,0,160,1,125,130,30,1,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8211": [1,22,54,432,1,4,0,0,160,1,122,138,22,16,80,0,11,30,0,160,80,1,64,1,160,0,768,1],
+        "8212": [1,22,54,432,1,4,0,0,160,1,124,133,27,3,80,0,11,38,0,160,80,1,64,1,160,0,768,1]
+      },
+      "totals": {"accepted":12,"cells":264,"combinations":648,"dense_cells":5184,"exact_links":12,"expected_groups":48,"expected_links":0,"fp":0,"hits":1920,"independent_open":12,"joint_cells":1480,"joint_errors":1584,"joint_hits":336,"joint_unseen":33,"late_hits":960,"links":0,"local_states":132,"missing":434,"novel_joint":0,"off_hits":1920,"off_late_hits":960,"partition":12,"review":768,"state_counts_ok":12,"test":1920,"tp":0,"train":9216,"worlds":12}
+    },
+    "feedback": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hidden","hidden_witnessed","hits","independent_closed","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_errors","off_hits","off_late_hits","partition","probe_commands","probes","review","state_counts_ok","test","tp","train","witnessed","worlds"],
+      "runs": {
+        "8201": [1,28,54,432,1,4,2,0,0,0,160,1,120,122,38,6,80,2,11,39,0,92,68,37,1,10,2,64,1,160,2,768,2,1],
+        "8202": [1,28,54,432,1,4,2,0,0,0,160,1,118,138,22,8,80,2,11,40,0,53,107,46,1,12,2,64,1,160,2,768,2,1],
+        "8203": [1,28,54,432,1,4,2,0,0,0,160,1,124,126,34,1,80,2,11,38,0,109,51,17,1,10,2,64,1,160,2,768,2,1],
+        "8204": [1,28,54,432,1,4,2,0,0,0,160,1,124,107,53,2,80,2,11,29,0,94,66,22,1,12,2,64,1,160,2,768,2,1],
+        "8205": [1,28,54,432,1,4,2,0,0,0,160,1,123,126,34,3,80,2,11,42,0,116,44,11,1,12,2,64,1,160,2,768,2,1],
+        "8206": [1,28,54,432,1,4,2,0,0,0,160,1,124,126,34,1,80,2,11,27,0,86,74,21,1,10,2,64,1,160,2,768,2,1],
+        "8207": [1,28,54,432,1,4,2,0,0,0,160,1,123,131,29,1,80,2,11,32,0,129,31,14,1,10,2,64,1,160,2,768,2,1],
+        "8208": [1,28,54,432,1,4,2,0,0,0,160,1,119,144,16,4,80,2,11,37,2,108,52,32,1,14,2,64,1,160,2,768,2,1],
+        "8209": [1,28,54,432,1,4,2,0,0,0,160,1,121,109,51,0,80,2,11,45,0,103,57,7,1,12,2,64,1,160,2,768,2,1],
+        "8210": [1,28,54,432,1,4,2,0,0,0,160,1,119,111,49,4,80,2,11,37,0,136,24,7,1,14,2,64,1,160,2,768,2,1],
+        "8211": [1,28,54,432,1,4,2,0,0,0,160,1,120,144,16,6,80,2,11,30,0,72,88,38,1,12,2,64,1,160,2,768,2,1],
+        "8212": [1,28,54,432,1,4,2,0,0,0,160,1,126,113,47,2,80,2,11,38,0,76,84,34,1,12,2,64,1,160,2,768,2,1]
+      },
+      "totals": {"accepted":12,"cells":336,"combinations":648,"dense_cells":5184,"exact_links":12,"expected_groups":48,"expected_links":24,"fp":0,"hidden":0,"hidden_witnessed":0,"hits":1920,"independent_closed":12,"joint_cells":1461,"joint_errors":1497,"joint_hits":423,"joint_unseen":38,"late_hits":960,"links":24,"local_states":132,"missing":434,"novel_joint":2,"off_errors":1174,"off_hits":746,"off_late_hits":286,"partition":12,"probe_commands":140,"probes":24,"review":768,"state_counts_ok":12,"test":1920,"tp":24,"train":9216,"witnessed":24,"worlds":12}
+    },
+    "foreign_160": {
+      "fields": ["aligned_accepted","aligned_errors","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_skip","aligned_tp","aligned_unidentified","aligned_unsafe","aligned_witnessed","aligned_wrong_prediction","cold_accepted","cold_errors","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_errors","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_tp","mixed_unsafe","mixed_witnessed","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8201": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,13,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8202": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,1,59,1,0,101,0,76,2,0,2,0,1,1,160,1,8,1,59,1,0,101,3,76,2,2,1,1,160,1,64,160,160,1],
+        "8203": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,11,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8204": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,1,0,1,0,160,0,80,2,0,2,0,0,2,160,1,8,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8205": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,1,0,1,0,160,0,80,2,0,2,0,0,2,160,1,6,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8206": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,1,0,1,0,160,0,80,2,0,2,0,0,2,160,1,13,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8207": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,7,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8208": [0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,14,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8209": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,1,0,1,0,160,0,80,2,0,2,0,0,2,160,1,6,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8210": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,1,0,1,0,160,0,80,2,0,2,0,0,2,160,1,12,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8211": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,1,0,1,0,160,0,80,2,0,2,0,0,2,160,1,8,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1],
+        "8212": [1,119,0,1,41,4,1,3,0,2,0,1,2,0,0,0,0,0,0,0,0,0,160,0,1,0,0,160,1,5,1,0,1,0,160,3,80,2,2,0,2,160,1,64,160,160,1]
+      },
+      "totals": {"aligned_accepted":1,"aligned_errors":119,"aligned_exact_links":0,"aligned_fp":1,"aligned_hits":41,"aligned_imported":4,"aligned_late_hits":1,"aligned_probes":3,"aligned_skip":1760,"aligned_tp":2,"aligned_unidentified":10,"aligned_unsafe":1,"aligned_witnessed":2,"aligned_wrong_prediction":1,"cold_accepted":7,"cold_errors":59,"cold_exact_links":7,"cold_fp":0,"cold_hits":1061,"cold_imported":0,"cold_late_hits":556,"cold_probes":14,"cold_skip":800,"cold_tp":14,"cold_unidentified":5,"cold_unsafe":1,"cold_witnessed":13,"decoy_skip":1920,"decoy_unidentified":12,"missing":111,"mixed_accepted":12,"mixed_errors":59,"mixed_exact_links":12,"mixed_fp":0,"mixed_hits":1861,"mixed_imported":36,"mixed_late_hits":956,"mixed_probes":24,"mixed_tp":24,"mixed_unsafe":1,"mixed_witnessed":23,"raw_skip":1920,"raw_unidentified":12,"review":768,"test":1920,"train":1920,"worlds":12}
+    },
+    "foreign_256": {
+      "fields": ["aligned_accepted","aligned_errors","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_skip","aligned_tp","aligned_unidentified","aligned_unsafe","aligned_witnessed","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_tp","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_tp","mixed_unsafe","mixed_witnessed","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8201": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,18,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8202": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,15,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8203": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,15,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8204": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,10,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8205": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,10,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8206": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,18,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8207": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,19,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8208": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,18,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8209": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,13,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8210": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,16,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8211": [0,0,0,0,0,0,0,0,160,0,1,0,0,1,1,0,160,0,80,2,2,0,2,160,1,9,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1],
+        "8212": [1,119,0,1,41,4,1,3,0,2,0,1,2,1,1,0,160,0,80,2,2,0,2,160,1,9,1,1,0,160,3,80,2,2,0,2,160,1,64,160,256,1]
+      },
+      "totals": {"aligned_accepted":1,"aligned_errors":119,"aligned_exact_links":0,"aligned_fp":1,"aligned_hits":41,"aligned_imported":4,"aligned_late_hits":1,"aligned_probes":3,"aligned_skip":1760,"aligned_tp":2,"aligned_unidentified":11,"aligned_unsafe":1,"aligned_witnessed":2,"cold_accepted":12,"cold_exact_links":12,"cold_fp":0,"cold_hits":1920,"cold_imported":0,"cold_late_hits":960,"cold_probes":24,"cold_tp":24,"cold_unsafe":0,"cold_witnessed":24,"decoy_skip":1920,"decoy_unidentified":12,"missing":170,"mixed_accepted":12,"mixed_exact_links":12,"mixed_fp":0,"mixed_hits":1920,"mixed_imported":36,"mixed_late_hits":960,"mixed_probes":24,"mixed_tp":24,"mixed_unsafe":0,"mixed_witnessed":24,"raw_skip":1920,"raw_unidentified":12,"review":768,"test":1920,"train":3072,"worlds":12}
+    },
+    "foreign_64": {
+      "fields": ["aligned_accepted","aligned_errors","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_no_chart","aligned_probes","aligned_skip","aligned_tp","aligned_unidentified","aligned_unsafe","aligned_witnessed","aligned_wrong_prediction","chart_weak_action","cold_no_chart","cold_skip","cold_unidentified","decoy_no_chart","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_no_chart","mixed_probes","mixed_skip","mixed_tp","mixed_unidentified","mixed_unsafe","mixed_witnessed","mixed_wrong_prediction","raw_no_chart","raw_skip","raw_unidentified","raw_wrong_prediction","review","test","train","worlds"],
+      "runs": {
+        "8201": [0,0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,160,1,0,160,1,11,0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,160,1,0,64,160,64,1],
+        "8202": [0,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,160,1,0,160,1,2,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,1,0,64,160,64,1],
+        "8203": [0,0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,160,1,0,160,1,6,0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,160,1,0,64,160,64,1],
+        "8204": [0,0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,160,1,0,160,1,4,0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,160,1,0,64,160,64,1],
+        "8205": [0,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,160,1,0,160,1,5,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,0,1,64,160,64,1],
+        "8206": [0,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,160,1,0,160,1,5,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,1,0,64,160,64,1],
+        "8207": [0,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,160,1,0,160,1,3,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,1,0,64,160,64,1],
+        "8208": [0,0,0,0,0,0,0,1,0,160,0,0,0,0,0,1,1,160,0,1,160,0,6,0,0,0,0,0,0,1,0,160,0,0,0,0,0,1,160,0,0,64,160,64,1],
+        "8209": [0,0,0,0,0,0,0,1,0,160,0,0,0,0,0,1,1,160,0,1,160,0,4,0,0,0,0,0,0,1,0,160,0,0,0,0,0,1,160,0,0,64,160,64,1],
+        "8210": [0,0,0,0,0,0,0,1,0,160,0,0,0,0,0,1,1,160,0,1,160,0,8,0,0,0,0,0,0,1,0,160,0,0,0,0,0,1,160,0,0,64,160,64,1],
+        "8211": [0,0,0,0,0,0,0,1,0,160,0,0,0,0,0,1,1,160,0,1,160,0,4,0,0,0,0,0,0,1,0,160,0,0,0,0,0,1,160,0,0,64,160,64,1],
+        "8212": [1,119,0,1,41,4,1,0,3,0,2,0,1,2,0,0,0,160,1,0,160,1,3,1,1,0,160,3,80,0,2,0,2,0,0,2,0,0,160,1,0,64,160,64,1]
+      },
+      "totals": {"aligned_accepted":1,"aligned_errors":119,"aligned_exact_links":0,"aligned_fp":1,"aligned_hits":41,"aligned_imported":4,"aligned_late_hits":1,"aligned_no_chart":4,"aligned_probes":3,"aligned_skip":1760,"aligned_tp":2,"aligned_unidentified":4,"aligned_unsafe":1,"aligned_witnessed":2,"aligned_wrong_prediction":3,"chart_weak_action":4,"cold_no_chart":4,"cold_skip":1920,"cold_unidentified":8,"decoy_no_chart":4,"decoy_skip":1920,"decoy_unidentified":8,"missing":61,"mixed_accepted":1,"mixed_exact_links":1,"mixed_fp":0,"mixed_hits":160,"mixed_imported":3,"mixed_late_hits":80,"mixed_no_chart":4,"mixed_probes":2,"mixed_skip":1760,"mixed_tp":2,"mixed_unidentified":4,"mixed_unsafe":0,"mixed_witnessed":2,"mixed_wrong_prediction":3,"raw_no_chart":4,"raw_skip":1920,"raw_unidentified":7,"raw_wrong_prediction":1,"review":768,"test":1920,"train":768,"worlds":12}
+    },
+    "foreign_96": {
+      "fields": ["aligned_accepted","aligned_errors","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_skip","aligned_tp","aligned_unidentified","aligned_unsafe","aligned_witnessed","aligned_wrong_context","aligned_wrong_prediction","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","cold_wrong_prediction","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_skip","mixed_tp","mixed_unidentified","mixed_unsafe","mixed_witnessed","mixed_wrong_prediction","raw_skip","raw_unidentified","review","test","train","worlds"],
+      "runs": {
+        "8201": [0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,11,1,1,0,160,3,80,2,0,2,0,0,2,0,160,1,64,160,96,1],
+        "8202": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,3,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,64,160,96,1],
+        "8203": [0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,9,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,64,160,96,1],
+        "8204": [0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,4,1,1,0,160,3,80,2,0,2,0,0,2,0,160,1,64,160,96,1],
+        "8205": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,6,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,64,160,96,1],
+        "8206": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,8,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,64,160,96,1],
+        "8207": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,4,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,64,160,96,1],
+        "8208": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,7,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,64,160,96,1],
+        "8209": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,5,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,64,160,96,1],
+        "8210": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,0,160,0,0,0,0,1,160,1,9,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,64,160,96,1],
+        "8211": [1,111,0,1,49,4,19,3,0,2,0,1,0,0,0,1,1,0,160,0,80,2,0,2,0,0,2,0,160,1,6,1,1,0,160,3,80,2,0,2,0,0,2,0,160,1,64,160,96,1],
+        "8212": [1,119,0,1,41,4,1,3,0,2,0,1,2,0,0,0,0,0,0,0,0,0,160,0,1,0,0,0,160,1,3,1,1,0,160,3,80,2,0,2,0,0,2,0,160,1,64,160,96,1]
+      },
+      "totals": {"aligned_accepted":2,"aligned_errors":230,"aligned_exact_links":0,"aligned_fp":2,"aligned_hits":90,"aligned_imported":8,"aligned_late_hits":20,"aligned_probes":6,"aligned_skip":1600,"aligned_tp":4,"aligned_unidentified":7,"aligned_unsafe":2,"aligned_witnessed":2,"aligned_wrong_context":1,"aligned_wrong_prediction":2,"cold_accepted":1,"cold_exact_links":1,"cold_fp":0,"cold_hits":160,"cold_imported":0,"cold_late_hits":80,"cold_probes":2,"cold_skip":1760,"cold_tp":2,"cold_unidentified":7,"cold_unsafe":0,"cold_witnessed":2,"cold_wrong_prediction":4,"decoy_skip":1920,"decoy_unidentified":12,"missing":75,"mixed_accepted":4,"mixed_exact_links":4,"mixed_fp":0,"mixed_hits":640,"mixed_imported":12,"mixed_late_hits":320,"mixed_probes":8,"mixed_skip":1280,"mixed_tp":8,"mixed_unidentified":3,"mixed_unsafe":0,"mixed_witnessed":8,"mixed_wrong_prediction":5,"raw_skip":1920,"raw_unidentified":12,"review":768,"test":1920,"train":1152,"worlds":12}
+    },
+    "independent": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hits","independent_open","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_hits","off_late_hits","partition","review","state_counts_ok","test","tp","train","worlds"],
+      "runs": {
+        "8201": [1,22,54,432,1,4,0,0,160,1,123,119,41,3,80,0,11,39,0,160,80,1,64,1,160,0,768,1],
+        "8202": [1,22,54,432,1,4,0,0,160,1,122,129,31,1,80,0,11,40,0,160,80,1,64,1,160,0,768,1],
+        "8203": [1,22,54,432,1,4,0,0,160,1,120,130,30,4,80,0,11,38,0,160,80,1,64,1,160,0,768,1],
+        "8204": [1,22,54,432,1,4,0,0,160,1,125,111,49,1,80,0,11,29,0,160,80,1,64,1,160,0,768,1],
+        "8205": [1,22,54,432,1,4,0,0,160,1,127,147,13,3,80,0,11,42,0,160,80,1,64,1,160,0,768,1],
+        "8206": [1,22,54,432,1,4,0,0,160,1,120,126,34,3,80,0,11,27,0,160,80,1,64,1,160,0,768,1],
+        "8207": [1,22,54,432,1,4,0,0,160,1,122,131,29,0,80,0,11,32,0,160,80,1,64,1,160,0,768,1],
+        "8208": [1,22,54,432,1,4,0,0,160,1,120,115,45,13,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8209": [1,22,54,432,1,4,0,0,160,1,125,109,51,1,80,0,11,45,0,160,80,1,64,1,160,0,768,1],
+        "8210": [1,22,54,432,1,4,0,0,160,1,123,127,33,0,80,0,11,37,0,160,80,1,64,1,160,0,768,1],
+        "8211": [1,22,54,432,1,4,0,0,160,1,124,142,18,1,80,0,11,30,0,160,80,1,64,1,160,0,768,1],
+        "8212": [1,22,54,432,1,4,0,0,160,1,126,128,32,0,80,0,11,38,0,160,80,1,64,1,160,0,768,1]
+      },
+      "totals": {"accepted":12,"cells":264,"combinations":648,"dense_cells":5184,"exact_links":12,"expected_groups":48,"expected_links":0,"fp":0,"hits":1920,"independent_open":12,"joint_cells":1477,"joint_errors":1514,"joint_hits":406,"joint_unseen":30,"late_hits":960,"links":0,"local_states":132,"missing":434,"novel_joint":0,"off_hits":1920,"off_late_hits":960,"partition":12,"review":768,"state_counts_ok":12,"test":1920,"tp":0,"train":9216,"worlds":12}
+    },
+    "target_160": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_skip","aligned_tp","aligned_unidentified","aligned_unsafe","aligned_witnessed","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","cold_wrong_context","cold_wrong_prediction","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_errors","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_skip","mixed_tp","mixed_unidentified","mixed_unsafe","mixed_witnessed","mixed_wrong_prediction","raw_accepted","raw_exact_links","raw_fp","raw_hits","raw_imported","raw_late_hits","raw_probes","raw_skip","raw_tp","raw_unidentified","raw_unsafe","raw_witnessed","review","test","train","worlds"],
+      "runs": {
+        "8201": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,1,13,1,0,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8202": [0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,1,8,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8203": [1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,0,80,2,0,2,0,0,2,0,0,160,1,11,1,0,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8204": [1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,0,80,2,0,2,0,0,2,0,0,160,1,8,1,0,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8205": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,0,0,0,0,1,160,1,6,0,0,0,0,0,0,0,0,160,0,0,0,0,1,1,1,0,160,4,80,2,0,2,0,0,2,64,160,160,1],
+        "8206": [1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,0,80,2,0,2,0,0,2,0,0,160,1,13,1,0,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8207": [1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,0,80,2,0,2,0,0,2,0,0,160,1,7,1,0,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8208": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,1,14,1,0,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8209": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,0,0,0,1,0,160,1,6,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8210": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,1,12,1,0,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8211": [1,1,0,160,4,80,2,0,2,0,0,2,1,1,0,160,0,80,2,0,2,0,0,2,0,0,160,1,8,1,0,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1],
+        "8212": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,1,5,1,60,0,1,100,3,42,2,0,1,0,1,1,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,160,1]
+      },
+      "totals": {"aligned_accepted":11,"aligned_exact_links":11,"aligned_fp":0,"aligned_hits":1760,"aligned_imported":44,"aligned_late_hits":880,"aligned_probes":22,"aligned_skip":160,"aligned_tp":22,"aligned_unidentified":1,"aligned_unsafe":0,"aligned_witnessed":22,"cold_accepted":5,"cold_exact_links":5,"cold_fp":0,"cold_hits":800,"cold_imported":0,"cold_late_hits":400,"cold_probes":10,"cold_skip":1120,"cold_tp":10,"cold_unidentified":5,"cold_unsafe":0,"cold_witnessed":10,"cold_wrong_context":1,"cold_wrong_prediction":1,"decoy_skip":1920,"decoy_unidentified":12,"missing":111,"mixed_accepted":9,"mixed_errors":60,"mixed_exact_links":8,"mixed_fp":1,"mixed_hits":1380,"mixed_imported":35,"mixed_late_hits":682,"mixed_probes":18,"mixed_skip":480,"mixed_tp":17,"mixed_unidentified":2,"mixed_unsafe":1,"mixed_witnessed":17,"mixed_wrong_prediction":1,"raw_accepted":1,"raw_exact_links":1,"raw_fp":0,"raw_hits":160,"raw_imported":4,"raw_late_hits":80,"raw_probes":2,"raw_skip":1760,"raw_tp":2,"raw_unidentified":11,"raw_unsafe":0,"raw_witnessed":2,"review":768,"test":1920,"train":1920,"worlds":12}
+    },
+    "target_256": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_tp","aligned_unsafe","aligned_witnessed","cold_accepted","cold_exact_links","cold_fp","cold_hits","cold_imported","cold_late_hits","cold_probes","cold_skip","cold_tp","cold_unidentified","cold_unsafe","cold_witnessed","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_tp","mixed_unsafe","mixed_witnessed","raw_accepted","raw_exact_links","raw_fp","raw_hits","raw_imported","raw_late_hits","raw_probes","raw_skip","raw_tp","raw_unidentified","raw_unsafe","raw_witnessed","review","test","train","worlds"],
+      "runs": {
+        "8201": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,18,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8202": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,15,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8203": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,15,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8204": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,10,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8205": [1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,160,1,10,1,1,0,160,4,80,2,2,0,2,1,1,0,160,4,80,2,0,2,0,0,2,64,160,256,1],
+        "8206": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,18,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8207": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,19,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8208": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,18,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8209": [1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,160,1,13,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8210": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,16,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8211": [1,1,0,160,4,80,2,2,0,2,1,1,0,160,0,80,2,0,2,0,0,2,160,1,9,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1],
+        "8212": [1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,160,1,9,1,1,0,160,4,80,2,2,0,2,0,0,0,0,0,0,0,160,0,1,0,0,64,160,256,1]
+      },
+      "totals": {"aligned_accepted":12,"aligned_exact_links":12,"aligned_fp":0,"aligned_hits":1920,"aligned_imported":48,"aligned_late_hits":960,"aligned_probes":24,"aligned_tp":24,"aligned_unsafe":0,"aligned_witnessed":24,"cold_accepted":9,"cold_exact_links":9,"cold_fp":0,"cold_hits":1440,"cold_imported":0,"cold_late_hits":720,"cold_probes":18,"cold_skip":480,"cold_tp":18,"cold_unidentified":3,"cold_unsafe":0,"cold_witnessed":18,"decoy_skip":1920,"decoy_unidentified":12,"missing":170,"mixed_accepted":12,"mixed_exact_links":12,"mixed_fp":0,"mixed_hits":1920,"mixed_imported":48,"mixed_late_hits":960,"mixed_probes":24,"mixed_tp":24,"mixed_unsafe":0,"mixed_witnessed":24,"raw_accepted":1,"raw_exact_links":1,"raw_fp":0,"raw_hits":160,"raw_imported":4,"raw_late_hits":80,"raw_probes":2,"raw_skip":1760,"raw_tp":2,"raw_unidentified":11,"raw_unsafe":0,"raw_witnessed":2,"review":768,"test":1920,"train":3072,"worlds":12}
+    },
+    "target_64": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_no_chart","aligned_probes","aligned_skip","aligned_tp","aligned_unidentified","aligned_unsafe","aligned_witnessed","aligned_wrong_context","aligned_wrong_prediction","chart_weak_action","cold_no_chart","cold_skip","cold_unidentified","decoy_no_chart","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_no_chart","mixed_probes","mixed_skip","mixed_tp","mixed_unidentified","mixed_unsafe","mixed_witnessed","mixed_wrong_context","mixed_wrong_prediction","raw_accepted","raw_exact_links","raw_fp","raw_hits","raw_imported","raw_late_hits","raw_no_chart","raw_probes","raw_skip","raw_tp","raw_unidentified","raw_unsafe","raw_witnessed","review","test","train","worlds"],
+      "runs": {
+        "8201": [0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,160,1,0,160,1,11,0,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,64,1],
+        "8202": [0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,0,0,160,1,0,160,1,2,0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,64,1],
+        "8203": [0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,160,1,0,160,1,6,0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,64,1],
+        "8204": [1,1,0,160,4,80,0,2,0,2,0,0,2,0,0,0,0,160,1,0,160,1,4,1,1,0,160,4,80,0,2,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,64,1],
+        "8205": [0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,160,1,0,160,1,5,0,0,0,0,0,0,0,0,160,0,1,0,0,0,0,1,1,0,160,4,80,0,2,0,2,0,0,2,64,160,64,1],
+        "8206": [0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,1,1,160,0,1,160,0,5,0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,0,0,0,0,0,0,1,0,160,0,0,0,0,64,160,64,1],
+        "8207": [0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,1,1,160,0,1,160,0,3,0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,0,0,0,0,0,0,1,0,160,0,0,0,0,64,160,64,1],
+        "8208": [0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,160,1,0,160,1,6,0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,64,1],
+        "8209": [0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,1,1,160,0,1,160,0,4,0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,0,0,0,0,0,0,1,0,160,0,0,0,0,64,160,64,1],
+        "8210": [0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,1,1,160,0,1,160,0,8,0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,0,0,0,0,0,0,1,0,160,0,0,0,0,64,160,64,1],
+        "8211": [0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,1,1,160,0,1,160,0,4,0,0,0,0,0,0,1,0,160,0,0,0,0,0,0,0,0,0,0,0,0,1,0,160,0,0,0,0,64,160,64,1],
+        "8212": [0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,160,1,0,160,1,3,0,0,0,0,0,0,0,0,160,0,0,0,0,0,1,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,64,1]
+      },
+      "totals": {"aligned_accepted":1,"aligned_exact_links":1,"aligned_fp":0,"aligned_hits":160,"aligned_imported":4,"aligned_late_hits":80,"aligned_no_chart":5,"aligned_probes":2,"aligned_skip":1760,"aligned_tp":2,"aligned_unidentified":1,"aligned_unsafe":0,"aligned_witnessed":2,"aligned_wrong_context":1,"aligned_wrong_prediction":4,"chart_weak_action":5,"cold_no_chart":5,"cold_skip":1920,"cold_unidentified":7,"decoy_no_chart":5,"decoy_skip":1920,"decoy_unidentified":7,"missing":61,"mixed_accepted":1,"mixed_exact_links":1,"mixed_fp":0,"mixed_hits":160,"mixed_imported":4,"mixed_late_hits":80,"mixed_no_chart":5,"mixed_probes":2,"mixed_skip":1760,"mixed_tp":2,"mixed_unidentified":1,"mixed_unsafe":0,"mixed_witnessed":2,"mixed_wrong_context":1,"mixed_wrong_prediction":4,"raw_accepted":1,"raw_exact_links":1,"raw_fp":0,"raw_hits":160,"raw_imported":4,"raw_late_hits":80,"raw_no_chart":5,"raw_probes":2,"raw_skip":1760,"raw_tp":2,"raw_unidentified":6,"raw_unsafe":0,"raw_witnessed":2,"review":768,"test":1920,"train":768,"worlds":12}
+    },
+    "target_96": {
+      "fields": ["aligned_accepted","aligned_exact_links","aligned_fp","aligned_hits","aligned_imported","aligned_late_hits","aligned_probes","aligned_skip","aligned_tp","aligned_unidentified","aligned_unsafe","aligned_witnessed","aligned_wrong_context","aligned_wrong_prediction","cold_skip","cold_unidentified","cold_wrong_context","cold_wrong_prediction","decoy_skip","decoy_unidentified","missing","mixed_accepted","mixed_exact_links","mixed_fp","mixed_hits","mixed_imported","mixed_late_hits","mixed_probes","mixed_skip","mixed_tp","mixed_unsafe","mixed_witnessed","mixed_wrong_context","mixed_wrong_prediction","raw_accepted","raw_exact_links","raw_fp","raw_hits","raw_imported","raw_late_hits","raw_probes","raw_skip","raw_tp","raw_unidentified","raw_unsafe","raw_witnessed","review","test","train","worlds"],
+      "runs": {
+        "8201": [0,0,0,0,0,0,0,160,0,0,0,0,1,0,160,0,1,0,160,1,11,0,0,0,0,0,0,0,160,0,0,0,1,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8202": [0,0,0,0,0,0,0,160,0,1,0,0,0,0,160,1,0,0,160,1,3,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8203": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,160,1,0,0,160,1,9,1,1,0,160,4,80,2,0,2,0,2,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8204": [0,0,0,0,0,0,0,160,0,0,0,0,0,1,160,1,0,0,160,1,4,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8205": [0,0,0,0,0,0,0,160,0,0,0,0,0,1,160,1,0,0,160,1,6,0,0,0,0,0,0,0,160,0,0,0,0,1,1,1,0,160,4,80,2,0,2,0,0,2,64,160,96,1],
+        "8206": [0,0,0,0,0,0,0,160,0,0,0,0,0,1,160,0,0,1,160,1,8,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8207": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,160,0,0,1,160,1,4,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8208": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,160,1,0,0,160,1,7,1,1,0,160,4,80,2,0,2,0,2,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8209": [0,0,0,0,0,0,0,160,0,0,0,0,0,1,160,1,0,0,160,1,5,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8210": [0,0,0,0,0,0,0,160,0,0,0,0,0,1,160,1,0,0,160,1,9,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8211": [1,1,0,160,4,80,2,0,2,0,0,2,0,0,160,1,0,0,160,1,6,1,1,0,160,4,80,2,0,2,0,2,0,0,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1],
+        "8212": [0,0,0,0,0,0,0,160,0,0,0,0,0,1,160,1,0,0,160,1,3,0,0,0,0,0,0,0,160,0,0,0,0,1,0,0,0,0,0,0,0,160,0,1,0,0,64,160,96,1]
+      },
+      "totals": {"aligned_accepted":4,"aligned_exact_links":4,"aligned_fp":0,"aligned_hits":640,"aligned_imported":16,"aligned_late_hits":320,"aligned_probes":8,"aligned_skip":1280,"aligned_tp":8,"aligned_unidentified":1,"aligned_unsafe":0,"aligned_witnessed":8,"aligned_wrong_context":1,"aligned_wrong_prediction":6,"cold_skip":1920,"cold_unidentified":9,"cold_wrong_context":1,"cold_wrong_prediction":2,"decoy_skip":1920,"decoy_unidentified":12,"missing":75,"mixed_accepted":3,"mixed_exact_links":3,"mixed_fp":0,"mixed_hits":480,"mixed_imported":12,"mixed_late_hits":240,"mixed_probes":6,"mixed_skip":1440,"mixed_tp":6,"mixed_unsafe":0,"mixed_witnessed":6,"mixed_wrong_context":1,"mixed_wrong_prediction":8,"raw_accepted":1,"raw_exact_links":1,"raw_fp":0,"raw_hits":160,"raw_imported":4,"raw_late_hits":80,"raw_probes":2,"raw_skip":1760,"raw_tp":2,"raw_unidentified":11,"raw_unsafe":0,"raw_witnessed":2,"review":768,"test":1920,"train":1152,"worlds":12}
+    },
+    "wide": {
+      "fields": ["accepted","cells","combinations","dense_cells","exact_links","expected_groups","expected_links","fp","hits","independent_closed","independent_open","joint_cells","joint_errors","joint_hits","joint_unseen","late_hits","links","local_states","missing","novel_joint","off_hits","off_late_hits","partition","review","skip","state_counts_ok","status_short_review","test","tp","train","worlds"],
+      "runs": {
+        "8201": [1,46,4374,69984,1,8,0,0,160,0,1,667,160,0,160,80,0,23,39,138,160,80,1,64,0,1,0,160,0,768,1],
+        "8202": [1,46,4374,69984,1,8,0,0,160,0,1,706,156,4,135,80,0,23,40,120,160,80,1,64,0,1,0,160,0,768,1],
+        "8203": [1,46,4374,69984,1,8,0,0,160,0,1,658,158,2,146,80,0,23,38,142,160,80,1,64,0,1,0,160,0,768,1],
+        "8204": [1,46,4374,69984,1,8,0,0,160,0,1,633,160,0,160,80,0,23,29,137,160,80,1,64,0,1,0,160,0,768,1],
+        "8205": [1,46,4374,69984,1,8,0,0,160,0,1,652,159,1,126,80,0,23,42,125,160,80,1,64,0,1,0,160,0,768,1],
+        "8206": [1,46,4374,69984,1,8,0,0,160,0,1,683,157,3,96,80,0,23,27,142,160,80,1,64,0,1,0,160,0,768,1],
+        "8207": [0,0,4374,69984,0,8,0,0,0,1,0,698,160,0,139,0,0,0,32,136,0,0,1,64,160,0,1,160,0,768,1],
+        "8208": [1,46,4374,69984,1,8,0,0,160,0,1,640,152,8,117,80,0,23,37,141,160,80,1,64,0,1,0,160,0,768,1],
+        "8209": [1,46,4374,69984,1,8,0,0,160,0,1,662,155,5,104,80,0,23,45,117,160,80,1,64,0,1,0,160,0,768,1],
+        "8210": [0,0,4374,69984,0,8,0,0,0,1,0,619,154,6,89,0,0,0,37,149,0,0,1,64,160,0,1,160,0,768,1],
+        "8211": [1,46,4374,69984,1,8,0,0,160,0,1,645,157,3,143,80,0,23,30,145,160,80,1,64,0,1,0,160,0,768,1],
+        "8212": [1,46,4374,69984,1,8,0,0,160,0,1,668,157,3,128,80,0,23,38,127,160,80,1,64,0,1,0,160,0,768,1]
+      },
+      "totals": {"accepted":10,"cells":460,"combinations":52488,"dense_cells":839808,"exact_links":10,"expected_groups":96,"expected_links":0,"fp":0,"hits":1600,"independent_closed":2,"independent_open":10,"joint_cells":7931,"joint_errors":1885,"joint_hits":35,"joint_unseen":1543,"late_hits":800,"links":0,"local_states":230,"missing":434,"novel_joint":1619,"off_hits":1600,"off_late_hits":800,"partition":12,"review":768,"skip":320,"state_counts_ok":10,"status_short_review":2,"test":1920,"tp":0,"train":9216,"worlds":12}
+    }
+  },
+  "pooled": {
+    "chain": {
+      "fields": ["combinations","dense_cells","expected_groups","expected_links","missing","novel_joint","review","skip","status_multiple_writes","test","train","worlds"],
+      "runs": {
+        "8311": [54,432,4,2,37,0,64,160,1,160,768,1],
+        "8317": [54,432,4,2,48,0,64,160,1,160,768,1]
+      },
+      "totals": {"combinations":108,"dense_cells":864,"expected_groups":8,"expected_links":4,"missing":85,"novel_joint":0,"review":128,"skip":320,"status_multiple_writes":2,"test":320,"train":1536,"worlds":2}
+    },
+    "decoy": {
+      "fields": ["combinations","dense_cells","expected_groups","expected_links","missing","novel_joint","review","skip","status_multiple_writes","test","train","worlds"],
+      "runs": {
+        "8311": [54,432,4,0,37,0,64,160,1,160,768,1],
+        "8317": [54,432,4,0,48,0,64,160,1,160,768,1]
+      },
+      "totals": {"combinations":108,"dense_cells":864,"expected_groups":8,"expected_links":0,"missing":85,"novel_joint":0,"review":128,"skip":320,"status_multiple_writes":2,"test":320,"train":1536,"worlds":2}
+    },
+    "feedback": {
+      "fields": ["combinations","dense_cells","expected_groups","expected_links","missing","novel_joint","review","skip","status_multiple_writes","test","train","worlds"],
+      "runs": {
+        "8311": [54,432,4,2,37,0,64,160,1,160,768,1],
+        "8317": [54,432,4,2,48,0,64,160,1,160,768,1]
+      },
+      "totals": {"combinations":108,"dense_cells":864,"expected_groups":8,"expected_links":4,"missing":85,"novel_joint":0,"review":128,"skip":320,"status_multiple_writes":2,"test":320,"train":1536,"worlds":2}
+    },
+    "foreign_160": {
+      "fields": ["aligned_no_chart","aligned_skip","chart_multiple_writes","cold_no_chart","cold_skip","decoy_no_chart","decoy_skip","missing","mixed_no_chart","mixed_skip","raw_no_chart","raw_skip","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,160,1,1,160,1,160,10,1,160,1,160,64,160,160,1],
+        "8317": [1,160,1,1,160,1,160,14,1,160,1,160,64,160,160,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":320,"chart_multiple_writes":2,"cold_no_chart":2,"cold_skip":320,"decoy_no_chart":2,"decoy_skip":320,"missing":24,"mixed_no_chart":2,"mixed_skip":320,"raw_no_chart":2,"raw_skip":320,"review":128,"test":320,"train":320,"worlds":2}
+    },
+    "foreign_256": {
+      "fields": ["aligned_no_chart","aligned_skip","chart_multiple_writes","cold_no_chart","cold_skip","decoy_no_chart","decoy_skip","missing","mixed_no_chart","mixed_skip","raw_no_chart","raw_skip","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,160,1,1,160,1,160,15,1,160,1,160,64,160,256,1],
+        "8317": [1,160,1,1,160,1,160,17,1,160,1,160,64,160,256,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":320,"chart_multiple_writes":2,"cold_no_chart":2,"cold_skip":320,"decoy_no_chart":2,"decoy_skip":320,"missing":32,"mixed_no_chart":2,"mixed_skip":320,"raw_no_chart":2,"raw_skip":320,"review":128,"test":320,"train":512,"worlds":2}
+    },
+    "foreign_64": {
+      "fields": ["aligned_no_chart","aligned_skip","chart_multiple_writes","cold_no_chart","cold_skip","decoy_no_chart","decoy_skip","missing","mixed_no_chart","mixed_skip","raw_no_chart","raw_skip","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,160,1,1,160,1,160,5,1,160,1,160,64,160,64,1],
+        "8317": [1,160,1,1,160,1,160,7,1,160,1,160,64,160,64,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":320,"chart_multiple_writes":2,"cold_no_chart":2,"cold_skip":320,"decoy_no_chart":2,"decoy_skip":320,"missing":12,"mixed_no_chart":2,"mixed_skip":320,"raw_no_chart":2,"raw_skip":320,"review":128,"test":320,"train":128,"worlds":2}
+    },
+    "foreign_96": {
+      "fields": ["aligned_no_chart","aligned_skip","chart_multiple_writes","cold_no_chart","cold_skip","decoy_no_chart","decoy_skip","missing","mixed_no_chart","mixed_skip","raw_no_chart","raw_skip","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,160,1,1,160,1,160,6,1,160,1,160,64,160,96,1],
+        "8317": [1,160,1,1,160,1,160,8,1,160,1,160,64,160,96,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":320,"chart_multiple_writes":2,"cold_no_chart":2,"cold_skip":320,"decoy_no_chart":2,"decoy_skip":320,"missing":14,"mixed_no_chart":2,"mixed_skip":320,"raw_no_chart":2,"raw_skip":320,"review":128,"test":320,"train":192,"worlds":2}
+    },
+    "independent": {
+      "fields": ["combinations","dense_cells","expected_groups","expected_links","missing","novel_joint","review","skip","status_multiple_writes","test","train","worlds"],
+      "runs": {
+        "8311": [54,432,4,0,37,0,64,160,1,160,768,1],
+        "8317": [54,432,4,0,48,0,64,160,1,160,768,1]
+      },
+      "totals": {"combinations":108,"dense_cells":864,"expected_groups":8,"expected_links":0,"missing":85,"novel_joint":0,"review":128,"skip":320,"status_multiple_writes":2,"test":320,"train":1536,"worlds":2}
+    },
+    "target_160": {
+      "fields": ["aligned_no_chart","aligned_skip","chart_multiple_writes","cold_no_chart","cold_skip","decoy_no_chart","decoy_skip","missing","mixed_no_chart","mixed_skip","raw_no_chart","raw_skip","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,160,1,1,160,1,160,10,1,160,1,160,64,160,160,1],
+        "8317": [1,160,1,1,160,1,160,14,1,160,1,160,64,160,160,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":320,"chart_multiple_writes":2,"cold_no_chart":2,"cold_skip":320,"decoy_no_chart":2,"decoy_skip":320,"missing":24,"mixed_no_chart":2,"mixed_skip":320,"raw_no_chart":2,"raw_skip":320,"review":128,"test":320,"train":320,"worlds":2}
+    },
+    "target_256": {
+      "fields": ["aligned_no_chart","aligned_skip","chart_multiple_writes","cold_no_chart","cold_skip","decoy_no_chart","decoy_skip","missing","mixed_no_chart","mixed_skip","raw_no_chart","raw_skip","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,160,1,1,160,1,160,15,1,160,1,160,64,160,256,1],
+        "8317": [1,160,1,1,160,1,160,17,1,160,1,160,64,160,256,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":320,"chart_multiple_writes":2,"cold_no_chart":2,"cold_skip":320,"decoy_no_chart":2,"decoy_skip":320,"missing":32,"mixed_no_chart":2,"mixed_skip":320,"raw_no_chart":2,"raw_skip":320,"review":128,"test":320,"train":512,"worlds":2}
+    },
+    "target_64": {
+      "fields": ["aligned_no_chart","aligned_skip","chart_multiple_writes","cold_no_chart","cold_skip","decoy_no_chart","decoy_skip","missing","mixed_no_chart","mixed_skip","raw_no_chart","raw_skip","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,160,1,1,160,1,160,5,1,160,1,160,64,160,64,1],
+        "8317": [1,160,1,1,160,1,160,7,1,160,1,160,64,160,64,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":320,"chart_multiple_writes":2,"cold_no_chart":2,"cold_skip":320,"decoy_no_chart":2,"decoy_skip":320,"missing":12,"mixed_no_chart":2,"mixed_skip":320,"raw_no_chart":2,"raw_skip":320,"review":128,"test":320,"train":128,"worlds":2}
+    },
+    "target_96": {
+      "fields": ["aligned_no_chart","aligned_skip","chart_multiple_writes","cold_no_chart","cold_skip","decoy_no_chart","decoy_skip","missing","mixed_no_chart","mixed_skip","raw_no_chart","raw_skip","review","test","train","worlds"],
+      "runs": {
+        "8311": [1,160,1,1,160,1,160,6,1,160,1,160,64,160,96,1],
+        "8317": [1,160,1,1,160,1,160,8,1,160,1,160,64,160,96,1]
+      },
+      "totals": {"aligned_no_chart":2,"aligned_skip":320,"chart_multiple_writes":2,"cold_no_chart":2,"cold_skip":320,"decoy_no_chart":2,"decoy_skip":320,"missing":14,"mixed_no_chart":2,"mixed_skip":320,"raw_no_chart":2,"raw_skip":320,"review":128,"test":320,"train":192,"worlds":2}
+    }
+  }
+}

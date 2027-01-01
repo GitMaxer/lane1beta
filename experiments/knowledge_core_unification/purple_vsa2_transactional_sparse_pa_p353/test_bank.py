@@ -62,4 +62,16 @@ class TestBank(unittest.TestCase):
     def test_foreign_recovery_refused(self):
         fresh=Bank(digest("other"))
         with self.assertRaises(ValueError):fresh.restore(self.base,expected=fresh.snapshot().sha)
+    def test_unrepresentable_step_refuses_without_publication(self):
+        self.b=Bank(digest("owner"),cap=1e39)
+        start=self.b.snapshot();c=self.issue(feature=[1.]*8,native_gain=1e308,score_margin=-1e308)
+        with self.assertRaises(ValueError):self.b.prepare(c,expected=start.sha)
+        self.assertEqual(self.b.snapshot(),start);self.b.abort(c)
+    def test_nonfinite_score_and_out_of_bound_features(self):
+        self.b=Bank(digest("owner"),cap=1e38)
+        start=self.b.snapshot();c=self.issue(feature=[1.]*8,native_gain=1e38,score_margin=-1e39)
+        p=self.b.prepare(c,expected=start.sha);post=self.b.commit(p,expected=start.sha)
+        with self.assertRaises(ValueError):self.b.score(np.full(VOCAB,3e38,dtype=np.float32),[1.]*8)
+        with self.assertRaises(ValueError):self.b.score(np.zeros(VOCAB),[2.]*8)
+        self.assertEqual(self.b.snapshot(),post)
 if __name__=="__main__":unittest.main()

@@ -1,0 +1,53 @@
+name: HMT14 Predictive Horizon
+on:
+  push:
+    branches: [multidimensional]
+    paths:
+      - 'experiments/multidimensional_knowledge/hmt14_predictive_horizon/**'
+      - '.github/workflows/hmt-predictive-horizon.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-disjoint-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require independently reviewed exact Wave21 native package
+        run: test "$(git rev-parse HEAD:ziwago)" = "cadfc16ff6c8ab05f25287ca7455eddc26a9dc3e"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU native dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+          python -c "import torch; print(torch.__version__)"
+      - name: Prediction and protected-credit contracts
+        run: |
+          python -m pytest -q -rs experiments/multidimensional_knowledge/hmt14_predictive_horizon/test_contracts.py
+          python experiments/multidimensional_knowledge/hmt14_predictive_horizon/audit.py > hmt14-synthetic-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt14-synthetic-receipt
+          path: hmt14-synthetic-receipt.json
+          if-no-files-found: error
+      - name: Fit, calibrate, then precommit on independent actual Flat owners
+        run: |
+          python experiments/multidimensional_knowledge/hmt14_predictive_horizon/audit.py --native > hmt14-native-receipt.json
+          python -c "import json; d=json.load(open('hmt14-native-receipt.json')); print(json.dumps({k:v for k,v in d.items() if k not in ('groups','raw_records')},indent=2)); print([(g['split'],g['seed'],g['source_ticks'],g['probe_ticks']) for g in d['groups']])"
+      - name: Refit, recalculate predictions and verify exact native physical receipts
+        run: python experiments/multidimensional_knowledge/hmt14_predictive_horizon/verify.py hmt14-native-receipt.json > hmt14-verified.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt14-native-receipt
+          path: |
+            hmt14-native-receipt.json
+            hmt14-verified.json
+          if-no-files-found: error

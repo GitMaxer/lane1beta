@@ -118,6 +118,33 @@ def _sample(prefix, route):
     return _Sample(list(route), tuple(map(tuple, _pack(prefix)[list(route)])))
 
 
+def _pilot(reader, outputs):
+    """Use only the first eight blocks for addressing, even on an extension."""
+    require(type(reader) is ErrorAttention and reader.current(), "current frozen reader")
+    model = reader._model
+    indices = list(model.routes[0])
+    center = model.policy.center[indices]
+    scale = np.maximum(model.policy.x[:, indices].std(0), 1e-6)
+    keys, forecasts = [], []
+    for out in outputs:
+        require(
+            type(out) is ErrorRead
+            and out.status == "evaluated"
+            and type(out.decision) is Decision
+            and out.decision.action in ACTIONS,
+            "incomplete pilot",
+        )
+        idx, values = zip(*out.measured, strict=True)
+        require(
+            list(idx[:8]) == indices
+            and idx == model.routes[ACTIONS.index(out.decision.action)],
+            "pilot mismatch",
+        )
+        keys.append(((np.asarray(values[:8]) - center) / scale).ravel())
+        forecasts.append(model.decode(_Sample(list(idx), values))[0])
+    return _frozen(np.stack(keys)), _frozen(np.stack(forecasts))
+
+
 def _examples(fit, groups):
     """Fit-only counterfactual supervision, excluding the subject's entire group.
 
@@ -188,8 +215,8 @@ def _surprise(features):
 class Decision:
     action: str
     surprise: float
-    threshold: float
-    gains: tuple[float, float]
+    threshold: float | None
+    gains: tuple[float, float] | None
 
 
 def _decide(features, reg, threshold):
@@ -340,14 +367,20 @@ class ErrorRead:
 class ErrorAttention:
     """Single-writer HKB-09 reader compiled from a pinned, paired MeshMemory."""
 
-    def __init__(self, memory, owner, cut, *, expected, conditional_sign=False):
+    def __init__(
+        self, memory, owner, cut, *, expected, conditional_sign=False, policy_only=False
+    ):
         require(type(memory) is MeshMemory and type(conditional_sign) is bool,
                 "physical memory and explicit experimental sign guard")
         fit, cal = _paired(memory, owner, cut, expected)
         rows = memory.snapshot(owner, MODES[0], cut, expected=expected)
         groups = [w.group for w in rows if w.partition == "fit"]
         cal_groups = [w.group for w in rows if w.partition == "cal"]
+        require(type(policy_only) is bool and (not policy_only or conditional_sign),
+                "policy radius requires explicit sign guard")
+        self._profile = None  # HKB-13 may bind a separately verified fixed route.
         self._sign_guard = conditional_sign
+        self._policy_only = policy_only
         self._memory = memory
         self._generation = expected
         self._owner, self._cut = name(owner), cut
@@ -371,7 +404,10 @@ class ErrorAttention:
             z = np.asarray(a)
             return [z.shape, z.dtype.str, sha256(z.tobytes(order="C")).hexdigest()]
         m, p = self._model, self._model.policy
-        return _pin([VERSION, self._generation, self._owner, self._cut,
+        version = VERSION + ".policy-radius" if self._policy_only else VERSION
+        if self._profile is not None:
+            version = [version, self._profile.receipt()]
+        return _pin([version, self._generation, self._owner, self._cut,
                      self._sign_guard, sorted(self._status.items()),
                      m.routes, m.motion_energy, m.effect_energy,
                      array(p.center), array(p.x), array(p.response), p.ridge,
@@ -399,7 +435,16 @@ class ErrorAttention:
         return self._signs[action]
 
     def observed_radius(self, action):
+        if self._policy_only:
+            return self._signs["policy"].radius
         return max(self._signs[action].radius, self._signs["policy"].radius)
+
+    def permits_direction(self, effect, action):
+        radius = self.observed_radius(action)
+        if self._policy_only:
+            # Exact preregistered rule. Wave19 keeps its additional numerical pad.
+            return conditional_lower(effect, radius) > 1e-10
+        return conditional_positive(effect, radius)
 
     def capture(self, owner, cut, prefix, source, *, expected):
         require(expected == self._generation and self.current(), "stale controller")
@@ -431,7 +476,7 @@ class ErrorAttention:
                 elif mode == "sustain" and not (withdrawal_ok and allowed("effect")):
                     status = "paired_calibration_refusal"
                 elif (mode == "sustain" and self._sign_guard
-                        and not conditional_positive(pair[0]-pair[1], self.observed_radius(decision.action))):
+                        and not self.permits_direction(pair[0]-pair[1], decision.action)):
                     status = "conditional_direction_refusal"
                 else:
                     status = "inferred"
@@ -479,7 +524,11 @@ class _Session:
         model = reader._model
         if self._decision is None:
             c.advance(model.policy, 8, order=model.routes[0])
-            self._decision = _decide(model.features(c), reader._reg, reader._threshold)
+            features = model.features(c)
+            if reader._profile is None:
+                self._decision = _decide(features, reader._reg, reader._threshold)
+            else:
+                self._decision = reader._profile.decision(features)
         route = model.routes[ACTIONS.index(self._decision.action)]
         ready = len(route) <= limit
         if ready:

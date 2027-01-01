@@ -1,0 +1,3 @@
+# Y403 — training-only phase geometry not promoted
+
+On Y398 physical archives, all calibrated keyed arms identify 12/12 from each of current Mesh, spike and source tags with either uniform phase-normalized or maximin fit-only weights. No improvement over uniform in these calibrated arms. In uncalibrated controls, some Mesh outcomes improve, but baseline spike identity worsens 3/4→1/4 on one owner; maximin inter-prototype geometry is not proof of held invariance. Wrong calibrated direction remains 0/12; sham and zero controls are separately retained. Keep as detached diagnostic, not activation. No new physical ticks. Separate secondary wording family pending.

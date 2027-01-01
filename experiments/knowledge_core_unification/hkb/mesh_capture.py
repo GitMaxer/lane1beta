@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -35,7 +36,7 @@ def digest(x):
     return sha256(np.ascontiguousarray(x, dtype="<f8").tobytes()).hexdigest()
 
 
-def capture(core, seed, torch, *, replication=REPLICATION, prompts=corpus):
+def capture(core, seed, torch, *, replication=REPLICATION, prompts=corpus, select_cues=None):
     from ziwago.organism.trainer_handoff import data_sha256
 
     core.learning_enabled = core.life.learning_enabled = False
@@ -70,6 +71,20 @@ def capture(core, seed, torch, *, replication=REPLICATION, prompts=corpus):
         np.random.set_state(rng[1])
         torch.random.set_rng_state(rng[2])
         require(clock() == start and runtime() == pin, "native rollback failed")
+
+    if select_cues is not None:
+        # Keep the original initialization, including every encoding before the pin.
+        original = {(part,topic,text,length):(vec.dtype,tuple(vec.shape)) for part,topic,text,length,vec in cues}
+        try:
+            cues = tuple(select_cues(pin, cues, array))
+            require(0 < len(cues) <= 128 and all(
+                type(row) in (tuple,list) and len(row)==5 and tuple(row[:-1]) in original
+                and type(row[-1]) is torch.Tensor and row[-1].device.type=="cpu"
+                and (row[-1].dtype,tuple(row[-1].shape))==original[tuple(row[:-1])]
+                and row[-1].numel()==64 and bool(torch.isfinite(row[-1]).all())
+                for row in cues), "invalid experimental cue selection")
+        finally:
+            restore()
 
     traces, witnesses = [], []
     began = perf_counter()
@@ -143,10 +158,33 @@ def read(path, *, seeds=SEEDS, replication=REPLICATION, prompts=corpus):
     return data, meta
 
 
-def run_capture(seeds, replication, probe=None, *, prompts=corpus):
+@contextmanager
+def disposable_flat(assets, seed):
+    """Same verified CPU setup for reference and controlled interventions."""
     import torch
     from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
 
+    torch.set_num_threads(1)
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        folder = root/"data"/"gpt2"
+        folder.mkdir(parents=True)
+        for key, pin in ASSETS.items():
+            raw = (assets/"data"/"gpt2"/key).read_bytes()
+            require(sha256(raw).hexdigest() == pin, "BPE asset mismatch")
+            (folder/key).write_bytes(raw)
+        random.seed(seed)
+        np.random.seed(seed)
+        torch.manual_seed(seed)
+        core = Flat(root, workers=1, cpu_threads=1, seed=seed, cortical_shape=(2, 256),
+                    speech_representation="coincidence", collect_telemetry=False)
+        try:
+            yield core, torch
+        finally:
+            core.close()
+
+
+def run_capture(seeds, replication, probe=None, *, prompts=corpus):
     parser = argparse.ArgumentParser()
     parser.add_argument("--assets", required=True, type=Path, help="directory with data/gpt2")
     parser.add_argument("--out", required=True, type=Path)
@@ -155,32 +193,16 @@ def run_capture(seeds, replication, probe=None, *, prompts=corpus):
     group.add_argument("--replication", action="store_true")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
-    torch.set_num_threads(1)
     selected = replication if args.replication else seeds
     for seed in selected if args.seed is None else (args.seed,):
-        with TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            folder = root/"data"/"gpt2"
-            folder.mkdir(parents=True)
-            for key, pin in ASSETS.items():
-                raw = (args.assets/"data"/"gpt2"/key).read_bytes()
-                require(sha256(raw).hexdigest() == pin, "BPE asset mismatch")
-                (folder/key).write_bytes(raw)
-            random.seed(seed)
-            np.random.seed(seed)
-            torch.manual_seed(seed)
-            core = Flat(root, workers=1, cpu_threads=1, seed=seed, cortical_shape=(2, 256),
-                        speech_representation="coincidence", collect_telemetry=False)
-            try:
-                data, meta = capture(core, seed, torch, replication=replication, prompts=prompts)
-                if probe is not None:
-                    meta["probe"] = probe(core, meta["owner"], torch)
-            finally:
-                core.close()
-            verify(data, meta, seeds=seeds, replication=replication, prompts=prompts)
-            with (args.out/f"mesh-{seed}.npz").open("xb") as f:
-                np.savez_compressed(f, mesh=data, metadata=np.frombuffer(encode(meta), np.uint8))
-            print(seed, meta["ticks"], meta["mesh_sha"], flush=True)
+        with disposable_flat(args.assets, seed) as (core, torch):
+            data, meta = capture(core, seed, torch, replication=replication, prompts=prompts)
+            if probe is not None:
+                meta["probe"] = probe(core, meta["owner"], torch)
+        verify(data, meta, seeds=seeds, replication=replication, prompts=prompts)
+        with (args.out/f"mesh-{seed}.npz").open("xb") as f:
+            np.savez_compressed(f, mesh=data, metadata=np.frombuffer(encode(meta), np.uint8))
+        print(seed, meta["ticks"], meta["mesh_sha"], flush=True)
 
 
 def main():

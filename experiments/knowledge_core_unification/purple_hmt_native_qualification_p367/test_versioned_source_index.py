@@ -34,4 +34,21 @@ class Tests(unittest.TestCase):
   b=np.tile(np.arange(5,dtype=np.uint8)[None,None,:],(16,8,1));def_table=lambda i,j:h.NativeMicrozoneTable(tuple(range(i,j)),b[i:j],h.encode(b[i:j]));s=create('o',0,def_table(0,8));live=LifecycleIndex(s,read_budget=2,max_overlay_ratio=1.);live.append(def_table(8,16),owner='o',epoch=0,expected_generation=0);pin=live.snapshot.pin;ref=live.snapshot.score(b[0]);
   for _ in range(4):self.assertTrue(np.array_equal(ref,live.score(b[0])))
   self.assertEqual(live.compactions,1);self.assertEqual(live.snapshot.pin,pin);self.assertEqual(live.snapshot.generation,1)
+
+class IssuedSnapshot(unittest.TestCase):
+ def test_forged_reconstruction_and_public_owner_reassignment(self):
+  from dataclasses import replace
+  b=np.tile(np.arange(5,dtype=np.uint8)[None,None,:],(2,8,1))
+  table=h.NativeMicrozoneTable((1,2),b,h.encode(b));s=create("owner",0,table)
+  forged=replace(s,parts=s.parts)
+  with self.assertRaisesRegex(ValueError,'unissued'):forged.score(b[0])
+  with self.assertRaises(ValueError):append(forged,table,owner='owner',epoch=0,expected_generation=0)
+  live=LifecycleIndex(s)
+  with self.assertRaises(AttributeError):live.snapshot=forged
+  self.assertEqual(live.score(b[0]).tolist(),[40,40])
+ def test_fast_rank_extreme_integer_scores(self):
+  ids=np.array([9,1,7],np.int64)
+  for scores in [np.array([np.iinfo(np.int64).min,7,0],np.int64),np.array([0,2**64-1,4],np.uint64)]:
+   self.assertEqual(fast_rank(ids,scores,3).tolist(),[1,2,0])
+
 if __name__=='__main__':unittest.main()
