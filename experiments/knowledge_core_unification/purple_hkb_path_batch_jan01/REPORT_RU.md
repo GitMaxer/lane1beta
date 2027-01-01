@@ -1,0 +1,4 @@
+# Per-call exact current source proof batch (detached)
+
+Local per-call cache keyed by exact canonical typed input field and source product; bridge proof keyed by exact admitted bridge record, options by ordered context/object. Actual BridgeIndex/FactorPublic source authority and issued object identity must remain current before any hit and at final frame. Complete Cartesian hidden-competitor scores still recomputed for each cue and all query paths solved independently. Actual original BridgeIndex issues each byte-exact result, not the ephemeral proxy. Bounded geometry/proof heap; cap fallback exact original proof, no persistent answers, no source writes. 
+Root 3/3 -O actual source tests: exact full sequential separate comparison, zero cache fallback, source revoke old batch invalid, actual pending refusal, old ephemeral cache current guard fails. Larger one-owner matched source benchmark running (no speed claim yet). 

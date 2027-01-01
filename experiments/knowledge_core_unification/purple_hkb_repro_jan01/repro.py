@@ -7,8 +7,9 @@ caller chooses a new output directory to retain regenerated data.
 """
 from pathlib import Path
 import argparse,os,shutil,subprocess,sys,tempfile
-FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot','terminal_delta','sole_deep','active_disambiguation','source_corroboration','event_resonator','partial_factor_adapter','scale_complement','sole_factor_public','unified_coordinator','factor_deep','context_bridge','multiview_contract','bridge_transfer')
+FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot','terminal_delta','sole_deep','active_disambiguation','source_corroboration','event_resonator','partial_factor_adapter','scale_complement','sole_factor_public','unified_coordinator','factor_deep','context_bridge','multiview_contract','bridge_transfer','path_batch')
 TARGETS={
+ 'path-batch':('path_batch',['-O','-m','unittest','-v','test_batch'],['bench_batch.py'],['unified_coordinator','context_bridge','factor_deep','sole_factor_public','sole_deep','terminal_delta','deep_snapshot','deep_dp','partial_factor_adapter','expert_lineage','factor_access']),
  'bridge-transfer':('bridge_transfer',['-O','-m','unittest','-v','test32'],['bench32.py'],['context_bridge','factor_deep','sole_factor_public','sole_deep','terminal_delta','deep_snapshot','deep_dp','partial_factor_adapter','expert_lineage','factor_access']),
  'multiview-contract':('multiview_contract',['-O','-m','unittest','-v','test_envelope'],['bench_envelope.py'],['unified_coordinator','context_bridge','factor_deep','sole_factor_public','sole_deep','terminal_delta','deep_snapshot','deep_dp','partial_factor_adapter','expert_lineage','factor_access']),
  'context-bridge':('context_bridge',['-O','-m','unittest','-v','test31'],['bench31.py'],['factor_deep','sole_factor_public','sole_deep','terminal_delta','deep_snapshot','deep_dp','partial_factor_adapter','expert_lineage','factor_access']),
