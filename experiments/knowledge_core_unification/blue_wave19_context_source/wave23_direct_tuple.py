@@ -25,15 +25,16 @@ class DirectTuple:
     theta:tuple
     rows:tuple
     threshold:float
+    support_policy:tuple
     def digest(self):return sha256(json.dumps(vars(self),sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
 def compile(source,cohorts,*,threshold=.8,min_fit=6,min_cal=2,min_guard=2):
-    m=source.model;owner=source.owner
+    m=source.model;owner=source.owner;axes=tuple(source.axes);locations=source.locations;generation=owner.digest()
     require(m.current(owner) and m.method=='local_shared_theta','exact current source chart identity')
     require(type(threshold)is float and .5<threshold<1 and all(type(n)is int and n>=2 for n in (min_fit,min_cal,min_guard)),'predeclared direct evidence policy')
     parsed,locs,pin=read(owner,cohorts)
-    require(locs==source.locations==m.locations and pin==m.source_pin and m.facets==FACETS,'verified identical chart roster')
-    ids=tuple(m.facets.index(v)for v in source.axes);rows=[]
+    require(locs==locations==m.locations and pin==m.source_pin and m.facets==FACETS,'verified identical chart roster')
+    ids=tuple(m.facets.index(v)for v in axes);rows=[]
     for c,parts in enumerate(parsed):
         tables=[];witness={}
         for part in parts:
@@ -56,8 +57,8 @@ def compile(source,cohorts,*,threshold=.8,min_fit=6,min_cal=2,min_guard=2):
                     status='direct_uncertain_candidate';state=3
             proof=sha256(json.dumps(sorted(witness.get(k,[])),separators=(',',':')).encode()).hexdigest()
             rows.append((k,u,v,g,status,state,proof))
-    require(m.current(owner) and source.model is m,'exact stable canonical chart through direct tuple capture')
-    return issue(DirectTuple(m.source_pin,owner.digest(),source.axes,m.topology,tuple(rows),threshold))
+    require(m.current(owner) and source.model is m and source.owner is owner and tuple(source.axes)==axes and source.locations==locations and owner.digest()==generation,'exact stable canonical chart through direct tuple capture')
+    return issue(DirectTuple(m.source_pin,generation,axes,m.topology,tuple(rows),threshold,(min_fit,min_cal,min_guard)))
 
 def query_batch(source,lease):
     require(type(lease)is DirectTuple and issued(lease) and current(lease,source,lease.source_pin) and source.owner.digest()==lease.owner_pin and source.axes==lease.axes and source.model.topology==lease.theta,'current direct tuple authority')

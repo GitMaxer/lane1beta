@@ -33,7 +33,7 @@ def verify_lineage(prior,current_source):
 
 def compile_carry(prior,old,current_source,new):
     require(type(old)is LocalStateLease and type(new)is LocalStateLease and issued(old)and issued(new),'two issued local authorities')
-    require(old.owner_pin!=new.owner_pin and old.theta==new.theta and old.axes==new.axes and old.policy==new.policy and old.threshold==new.threshold,'actual same-policy source revision')
+    require(old.owner_pin!=new.owner_pin and old.theta==new.theta and old.axes==new.axes and old.policy==new.policy and old.threshold==new.threshold and old.support_policy==new.support_policy,'actual same-policy source revision')
     lineage=verify_lineage(prior,current_source)
     P={k:(status,state)for k,status,state in query_batch(prior,old)}
     N={k:(status,state)for k,status,state in query_batch(current_source,new)}

@@ -14,13 +14,13 @@ from ..blue_wave17_junction.junction import _validate
 from ..blue_wave17_hypergraph.benchmark import FACETS
 
 def compile_fast(source,cohorts,*,policy='fit_threshold',threshold=.8,min_fit=6,min_cal=2,min_guard=.85):
-    m=source.model;owner=source.owner
+    m=source.model;owner=source.owner;axes=tuple(source.axes);locations=source.locations;generation=owner.digest()
     require(m.current(owner) and m.method=='local_shared_theta','exact issued canonical chart')
     require(policy in ('fit_threshold','fit_cal_corroborated') and type(threshold)is float and .5<threshold<1,'fixed explicit qualification policy')
     require(type(min_fit)is int and min_fit>=2 and type(min_cal)is int and min_cal>=2 and 0<min_guard<=1,'bounded independent support')
     parsed,locs,pin=read(owner,cohorts)
-    require(locs==source.locations==m.locations and pin==m.source_pin and m.facets==FACETS,'verified identical chart source roster')
-    ids=tuple(m.facets.index(v)for v in source.axes);target=ids[2];known=set(ids[:2])
+    require(locs==locations==m.locations and pin==m.source_pin and m.facets==FACETS,'verified identical chart source roster')
+    ids=tuple(m.facets.index(v)for v in axes);target=ids[2];known=set(ids[:2])
     require(len(set(ids))==3,'distinct typed coordinates');_validate(m.topology,len(m.facets))
     rows=[];guards=[]
     for c,parts in enumerate(parsed):
@@ -55,8 +55,8 @@ def compile_fast(source,cohorts,*,policy='fit_threshold',threshold=.8,min_fit=6,
         correct=sum(local[k]==z for k,z in confident);covered=sum(local[k]in(3,z)for k,z in observed)
         guard=bool(m.qualified[c] and covered>=min_guard*len(G) and (not confident or correct>=threshold*len(confident)))
         guards.append((c,guard,len(G),len(observed),len(confident),correct,covered))
-    require(m.current(owner) and source.model is m,'exact stable canonical chart through batch')
-    return issue(LocalStateLease(m.source_pin,owner.digest(),m.topology,source.axes,policy,threshold,tuple(rows),tuple(guards)))
+    require(m.current(owner) and source.model is m and source.owner is owner and tuple(source.axes)==axes and source.locations==locations and owner.digest()==generation,'exact stable canonical chart through batch')
+    return issue(LocalStateLease(m.source_pin,generation,m.topology,axes,policy,threshold,tuple(rows),tuple(guards),(min_fit,min_cal,min_guard)))
 
 def query_batch(source,lease):
     require(type(lease)is LocalStateLease and issued(lease) and current(lease,source,lease.source_pin) and source.owner.digest()==lease.owner_pin and source.model.topology==lease.theta and source.axes==lease.axes,'current exact local state authority')

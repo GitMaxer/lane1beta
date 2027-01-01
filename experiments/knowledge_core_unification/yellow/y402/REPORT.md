@@ -1,0 +1,3 @@
+# Y402 — minimax schedule: fit objective improves, held transfer not improved
+
+24 independent small exact-enumeration panels establish the solver and deterministic lexicographic optimum. On 12 real source-excluded fits from Y398, the maximum-fit L1 objective improves in four (e.g. 4→2, 6→4, 6→4, 4→3); eight ties keep original schedule. Held archived schedule L1 is unchanged in eleven and worsens 1→3 in one. Aggregate fit maximum error 42→35, held error 40→42. No reason to replace the physically qualified Y395 median profile; no further native minimax run commissioned on these held data. The solver is retained detached as a mathematical comparator, not a deployed policy. No new physical ticks.

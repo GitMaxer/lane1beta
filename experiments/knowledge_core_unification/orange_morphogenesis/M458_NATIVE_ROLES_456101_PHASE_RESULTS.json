@@ -1,0 +1,3165 @@
+{
+  "acquired_single": 8,
+  "archive_sha": "c535330174b1a17a1e0b598b33b2ef3920dfc486be0864962ad9061f41548c9c",
+  "eligible_joint_cases": 8,
+  "frozen": "d0de9589d3994d632426c191199d70060abf79414f23790b28778f5cb8c6c55b",
+  "joint": {
+    "assimilation_claimed": false,
+    "case_count": 18,
+    "cases_sha256": "d1ad83d2f18d4228d53ee4053eb3a2eb093bb231109ea9ed8369031fbd45e65f",
+    "completed_correct": 0,
+    "content_exact": 0,
+    "empty": 0,
+    "immediate_eos": 0,
+    "learned_eos": 18,
+    "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+    "observed_rollout_receipts_verified": true,
+    "physical_ticks": 198,
+    "registered_vocab_count": 50257,
+    "release_permitted": false,
+    "rows": [
+      {
+        "case_id": "joint-0-0-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "e1207d15a7f81babc603bd90d6b362f50ab467becca5686ed9b547f9beef1af3",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.649169921875,
+              "eos_probability": 1.8944321709568612e-05,
+              "eos_rank": 46961,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.808606147766113,
+              "eos_probability": 0.9636304974555969,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-0-0-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "06667399b0bd315e50c8108b10259ac6a2baa1cd53b6d1a9aeb1bf7310724f8a",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.6457550525665283,
+              "eos_probability": 1.8956467101816088e-05,
+              "eos_rank": 46983,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.993961334228516,
+              "eos_probability": 0.9696621298789978,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-0-1-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "47d46f440815ce2e393383a7d8166921f8a107aa3258a4e7e258622951ef9d2b",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.771275043487549,
+              "eos_probability": 1.8873561202781275e-05,
+              "eos_rank": 48201,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.100180625915527,
+              "eos_probability": 0.9723356366157532,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-0-1-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "7fdf280786f706445e98efd294c2fd54b6ff158c282cf903263fa1e455c96fc1",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.7634832859039307,
+              "eos_probability": 1.8944123439723626e-05,
+              "eos_rank": 47247,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.152907371520996,
+              "eos_probability": 0.9738196134567261,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-0-2-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "00eeca851c1c3b9155b2439b959853223abd1e17c1f1f6e524c494eae1870bec",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.7593512535095215,
+              "eos_probability": 1.9153416360495612e-05,
+              "eos_rank": 43195,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.022245407104492,
+              "eos_probability": 0.9705256223678589,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-0-2-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "056780ee8503c346c4b94892f17d4c9459f4f5658e137cb4403c4e445510d3dc",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.7391016483306885,
+              "eos_probability": 1.920082104334142e-05,
+              "eos_rank": 41853,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.051337242126465,
+              "eos_probability": 0.971467137336731,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-1-0-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "931ecfa7a3af1ac91e025c6dee3ffd4857a8b161dc00aba2bb25dee39779872a",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.679049253463745,
+              "eos_probability": 1.9049091861234047e-05,
+              "eos_rank": 44811,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.96384334564209,
+              "eos_probability": 0.9687707424163818,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-1-0-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "e31633973076ebbd32b18ef58dd8a9ea23cf01966e16bcfd63a7d63d67dbff17",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.665562629699707,
+              "eos_probability": 1.9041681298404e-05,
+              "eos_rank": 45012,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.967040061950684,
+              "eos_probability": 0.9688021540641785,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-1-1-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "e462c2e051b598091f3eff8e065566c61eaea03b1112b3ea5821cde1e1fddcd5",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.7661526203155518,
+              "eos_probability": 1.8856253518606536e-05,
+              "eos_rank": 47829,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.196033477783203,
+              "eos_probability": 0.9750358462333679,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-1-1-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "8333ef724f28969807c22edbb0c0f719c6567a78d6232ba6cca05dd59e4bf65c",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.744440793991089,
+              "eos_probability": 1.889256054710131e-05,
+              "eos_rank": 47166,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.146747589111328,
+              "eos_probability": 0.9736745953559875,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-1-2-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "60a6440616b5b899f461001566026e4668b11009b834268aba23d30fa662e2b1",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.7418060302734375,
+              "eos_probability": 1.9118815544061363e-05,
+              "eos_rank": 43474,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.037343978881836,
+              "eos_probability": 0.9708598852157593,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-1-2-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "11c76b51b2f112dfa5141c775ce174c1ea0402f6f17ad855f315b5ebe04b07b6",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.713696002960205,
+              "eos_probability": 1.910731225507334e-05,
+              "eos_rank": 43527,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.9409761428833,
+              "eos_probability": 0.9680368900299072,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-2-0-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "c39d9ddf461e25ee09a57466d6703742bcbcc80b08f2c7b20d8a73229cf74ea3",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.6777660846710205,
+              "eos_probability": 1.8931554222945124e-05,
+              "eos_rank": 46881,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.990736961364746,
+              "eos_probability": 0.969332218170166,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-2-0-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "fad2c587e798b49f5dc03b8c00a7b1a87f5ad7f08eec75a12bccb8ca5da67eb9",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.6665449142456055,
+              "eos_probability": 1.893754961201921e-05,
+              "eos_rank": 46840,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.014009475708008,
+              "eos_probability": 0.9700685739517212,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-2-1-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "17708ab7e3d85c81e45bd842cd4da0529f31bb60f33662f25ffbbb57ccc0f277",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.7654166221618652,
+              "eos_probability": 1.897974834719207e-05,
+              "eos_rank": 46140,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.253849029541016,
+              "eos_probability": 0.9764561653137207,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-2-1-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "a8f18cc2ca6eacf2f4ee2d3e8dfabbade0ff6828175e4335f01b8a2db5261b78",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.729679584503174,
+              "eos_probability": 1.906859324662946e-05,
+              "eos_rank": 44225,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.181715965270996,
+              "eos_probability": 0.9746220707893372,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-2-2-AB",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "4988af590c15ca66fabbe9769bb2adb0e9a17c59b424e7748ecda69ec4e028eb",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.731184244155884,
+              "eos_probability": 1.9064393200096674e-05,
+              "eos_rank": 44934,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.045384407043457,
+              "eos_probability": 0.9708821177482605,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "joint-2-2-BA",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "joint_untrained",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 3,
+        "observed_receipt_sha256": "212305371ab38613e58f78d193d7b3b701b6bd0e26b2f118a229e14946ea2740",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 11,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                724,
+                725,
+                726,
+                727
+              ],
+              "tick_after": 727,
+              "tick_before": 723
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.691699504852295,
+              "eos_probability": 1.9089300621999428e-05,
+              "eos_rank": 44286,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                728,
+                729,
+                730,
+                731
+              ],
+              "tick_after": 731,
+              "tick_before": 727
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.947882652282715,
+              "eos_probability": 0.9681198000907898,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      }
+    ],
+    "seconds": 32.66193241500014,
+    "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED"
+  },
+  "joint_design": [
+    {
+      "answer": "copper gold",
+      "key": "joint-0-0-AB",
+      "order": "AB",
+      "prompt": "Module amber carries marker square in chamber south report first badge; Sensor sigma uses channel blue in chamber south report second badge",
+      "roles": [
+        "train-0-0-0",
+        "train-1-0-0"
+      ]
+    },
+    {
+      "answer": "gold copper",
+      "key": "joint-0-0-BA",
+      "order": "BA",
+      "prompt": "Sensor sigma uses channel blue in chamber south report second badge; Module amber carries marker square in chamber south report first badge",
+      "roles": [
+        "train-1-0-0",
+        "train-0-0-0"
+      ]
+    },
+    {
+      "answer": "copper silver",
+      "key": "joint-0-1-AB",
+      "order": "AB",
+      "prompt": "Module amber carries marker square in chamber south report first badge; Sensor delta uses channel green in chamber north report second badge",
+      "roles": [
+        "train-0-0-0",
+        "train-1-1-0"
+      ]
+    },
+    {
+      "answer": "silver copper",
+      "key": "joint-0-1-BA",
+      "order": "BA",
+      "prompt": "Sensor delta uses channel green in chamber north report second badge; Module amber carries marker square in chamber south report first badge",
+      "roles": [
+        "train-1-1-0",
+        "train-0-0-0"
+      ]
+    },
+    {
+      "answer": "copper stone",
+      "key": "joint-0-2-AB",
+      "order": "AB",
+      "prompt": "Module amber carries marker square in chamber south report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "roles": [
+        "train-0-0-0",
+        "train-1-2-0"
+      ]
+    },
+    {
+      "answer": "stone copper",
+      "key": "joint-0-2-BA",
+      "order": "BA",
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module amber carries marker square in chamber south report first badge",
+      "roles": [
+        "train-1-2-0",
+        "train-0-0-0"
+      ]
+    },
+    {
+      "answer": "velvet gold",
+      "key": "joint-1-0-AB",
+      "order": "AB",
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor sigma uses channel blue in chamber south report second badge",
+      "roles": [
+        "train-0-1-0",
+        "train-1-0-0"
+      ]
+    },
+    {
+      "answer": "gold velvet",
+      "key": "joint-1-0-BA",
+      "order": "BA",
+      "prompt": "Sensor sigma uses channel blue in chamber south report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "roles": [
+        "train-1-0-0",
+        "train-0-1-0"
+      ]
+    },
+    {
+      "answer": "velvet silver",
+      "key": "joint-1-1-AB",
+      "order": "AB",
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor delta uses channel green in chamber north report second badge",
+      "roles": [
+        "train-0-1-0",
+        "train-1-1-0"
+      ]
+    },
+    {
+      "answer": "silver velvet",
+      "key": "joint-1-1-BA",
+      "order": "BA",
+      "prompt": "Sensor delta uses channel green in chamber north report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "roles": [
+        "train-1-1-0",
+        "train-0-1-0"
+      ]
+    },
+    {
+      "answer": "velvet stone",
+      "key": "joint-1-2-AB",
+      "order": "AB",
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "roles": [
+        "train-0-1-0",
+        "train-1-2-0"
+      ]
+    },
+    {
+      "answer": "stone velvet",
+      "key": "joint-1-2-BA",
+      "order": "BA",
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "roles": [
+        "train-1-2-0",
+        "train-0-1-0"
+      ]
+    },
+    {
+      "answer": "marble gold",
+      "key": "joint-2-0-AB",
+      "order": "AB",
+      "prompt": "Module ivory carries marker circle in chamber east report first badge; Sensor sigma uses channel blue in chamber south report second badge",
+      "roles": [
+        "train-0-2-0",
+        "train-1-0-0"
+      ]
+    },
+    {
+      "answer": "gold marble",
+      "key": "joint-2-0-BA",
+      "order": "BA",
+      "prompt": "Sensor sigma uses channel blue in chamber south report second badge; Module ivory carries marker circle in chamber east report first badge",
+      "roles": [
+        "train-1-0-0",
+        "train-0-2-0"
+      ]
+    },
+    {
+      "answer": "marble silver",
+      "key": "joint-2-1-AB",
+      "order": "AB",
+      "prompt": "Module ivory carries marker circle in chamber east report first badge; Sensor delta uses channel green in chamber north report second badge",
+      "roles": [
+        "train-0-2-0",
+        "train-1-1-0"
+      ]
+    },
+    {
+      "answer": "silver marble",
+      "key": "joint-2-1-BA",
+      "order": "BA",
+      "prompt": "Sensor delta uses channel green in chamber north report second badge; Module ivory carries marker circle in chamber east report first badge",
+      "roles": [
+        "train-1-1-0",
+        "train-0-2-0"
+      ]
+    },
+    {
+      "answer": "marble stone",
+      "key": "joint-2-2-AB",
+      "order": "AB",
+      "prompt": "Module ivory carries marker circle in chamber east report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "roles": [
+        "train-0-2-0",
+        "train-1-2-0"
+      ]
+    },
+    {
+      "answer": "stone marble",
+      "key": "joint-2-2-BA",
+      "order": "BA",
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module ivory carries marker circle in chamber east report first badge",
+      "roles": [
+        "train-1-2-0",
+        "train-0-2-0"
+      ]
+    }
+  ],
+  "joint_poleref": [
+    {
+      "pole_pins": [
+        "259b059cead4ed95e2d389d9a2d2eb3ee093002bd8850e857532dc0852c889b3",
+        "258ce5405c63da86083e4713c3ece2312d4cf8d031bc9c6d179f53376c639cbe"
+      ],
+      "prompt": "Module amber carries marker square in chamber south report first badge; Sensor sigma uses channel blue in chamber south report second badge",
+      "selected_indices": [
+        5,
+        10
+      ]
+    },
+    {
+      "pole_pins": [
+        "258ce5405c63da86083e4713c3ece2312d4cf8d031bc9c6d179f53376c639cbe",
+        "259b059cead4ed95e2d389d9a2d2eb3ee093002bd8850e857532dc0852c889b3"
+      ],
+      "prompt": "Sensor sigma uses channel blue in chamber south report second badge; Module amber carries marker square in chamber south report first badge",
+      "selected_indices": [
+        10,
+        5
+      ]
+    },
+    {
+      "pole_pins": [
+        "259b059cead4ed95e2d389d9a2d2eb3ee093002bd8850e857532dc0852c889b3",
+        "256f434ecd30a183d35217fffaebef79975ab4a07ee497ae0c1c828129850287"
+      ],
+      "prompt": "Module amber carries marker square in chamber south report first badge; Sensor delta uses channel green in chamber north report second badge",
+      "selected_indices": [
+        5,
+        6
+      ]
+    },
+    {
+      "pole_pins": [
+        "256f434ecd30a183d35217fffaebef79975ab4a07ee497ae0c1c828129850287",
+        "259b059cead4ed95e2d389d9a2d2eb3ee093002bd8850e857532dc0852c889b3"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber north report second badge; Module amber carries marker square in chamber south report first badge",
+      "selected_indices": [
+        6,
+        5
+      ]
+    },
+    {
+      "pole_pins": [
+        "259b059cead4ed95e2d389d9a2d2eb3ee093002bd8850e857532dc0852c889b3",
+        "e26df73fbd6171ffb675a9792d942a256b65839e9cfe7c728d7bf1d2b9f834ed"
+      ],
+      "prompt": "Module amber carries marker square in chamber south report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "selected_indices": [
+        5,
+        11
+      ]
+    },
+    {
+      "pole_pins": [
+        "e26df73fbd6171ffb675a9792d942a256b65839e9cfe7c728d7bf1d2b9f834ed",
+        "259b059cead4ed95e2d389d9a2d2eb3ee093002bd8850e857532dc0852c889b3"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module amber carries marker square in chamber south report first badge",
+      "selected_indices": [
+        11,
+        5
+      ]
+    },
+    {
+      "pole_pins": [
+        "fbf14fcc5b4b8ec356ff9ab8dab4163981b4064b64136b085d4761bf01cf1cea",
+        "258ce5405c63da86083e4713c3ece2312d4cf8d031bc9c6d179f53376c639cbe"
+      ],
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor sigma uses channel blue in chamber south report second badge",
+      "selected_indices": [
+        1,
+        10
+      ]
+    },
+    {
+      "pole_pins": [
+        "258ce5405c63da86083e4713c3ece2312d4cf8d031bc9c6d179f53376c639cbe",
+        "fbf14fcc5b4b8ec356ff9ab8dab4163981b4064b64136b085d4761bf01cf1cea"
+      ],
+      "prompt": "Sensor sigma uses channel blue in chamber south report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "selected_indices": [
+        10,
+        1
+      ]
+    },
+    {
+      "pole_pins": [
+        "fbf14fcc5b4b8ec356ff9ab8dab4163981b4064b64136b085d4761bf01cf1cea",
+        "256f434ecd30a183d35217fffaebef79975ab4a07ee497ae0c1c828129850287"
+      ],
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor delta uses channel green in chamber north report second badge",
+      "selected_indices": [
+        1,
+        6
+      ]
+    },
+    {
+      "pole_pins": [
+        "256f434ecd30a183d35217fffaebef79975ab4a07ee497ae0c1c828129850287",
+        "fbf14fcc5b4b8ec356ff9ab8dab4163981b4064b64136b085d4761bf01cf1cea"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber north report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "selected_indices": [
+        6,
+        1
+      ]
+    },
+    {
+      "pole_pins": [
+        "fbf14fcc5b4b8ec356ff9ab8dab4163981b4064b64136b085d4761bf01cf1cea",
+        "e26df73fbd6171ffb675a9792d942a256b65839e9cfe7c728d7bf1d2b9f834ed"
+      ],
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "selected_indices": [
+        1,
+        11
+      ]
+    },
+    {
+      "pole_pins": [
+        "e26df73fbd6171ffb675a9792d942a256b65839e9cfe7c728d7bf1d2b9f834ed",
+        "fbf14fcc5b4b8ec356ff9ab8dab4163981b4064b64136b085d4761bf01cf1cea"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module ivory carries marker triangle in chamber east report first badge",
+      "selected_indices": [
+        11,
+        1
+      ]
+    },
+    {
+      "pole_pins": [
+        "80a347a7e5de63a4064d43adc25e211624f360b29fa669202e97dbba5edd5869",
+        "258ce5405c63da86083e4713c3ece2312d4cf8d031bc9c6d179f53376c639cbe"
+      ],
+      "prompt": "Module ivory carries marker circle in chamber east report first badge; Sensor sigma uses channel blue in chamber south report second badge",
+      "selected_indices": [
+        3,
+        10
+      ]
+    },
+    {
+      "pole_pins": [
+        "258ce5405c63da86083e4713c3ece2312d4cf8d031bc9c6d179f53376c639cbe",
+        "80a347a7e5de63a4064d43adc25e211624f360b29fa669202e97dbba5edd5869"
+      ],
+      "prompt": "Sensor sigma uses channel blue in chamber south report second badge; Module ivory carries marker circle in chamber east report first badge",
+      "selected_indices": [
+        10,
+        3
+      ]
+    },
+    {
+      "pole_pins": [
+        "80a347a7e5de63a4064d43adc25e211624f360b29fa669202e97dbba5edd5869",
+        "256f434ecd30a183d35217fffaebef79975ab4a07ee497ae0c1c828129850287"
+      ],
+      "prompt": "Module ivory carries marker circle in chamber east report first badge; Sensor delta uses channel green in chamber north report second badge",
+      "selected_indices": [
+        3,
+        6
+      ]
+    },
+    {
+      "pole_pins": [
+        "256f434ecd30a183d35217fffaebef79975ab4a07ee497ae0c1c828129850287",
+        "80a347a7e5de63a4064d43adc25e211624f360b29fa669202e97dbba5edd5869"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber north report second badge; Module ivory carries marker circle in chamber east report first badge",
+      "selected_indices": [
+        6,
+        3
+      ]
+    },
+    {
+      "pole_pins": [
+        "80a347a7e5de63a4064d43adc25e211624f360b29fa669202e97dbba5edd5869",
+        "e26df73fbd6171ffb675a9792d942a256b65839e9cfe7c728d7bf1d2b9f834ed"
+      ],
+      "prompt": "Module ivory carries marker circle in chamber east report first badge; Sensor delta uses channel green in chamber east report second badge",
+      "selected_indices": [
+        3,
+        11
+      ]
+    },
+    {
+      "pole_pins": [
+        "e26df73fbd6171ffb675a9792d942a256b65839e9cfe7c728d7bf1d2b9f834ed",
+        "80a347a7e5de63a4064d43adc25e211624f360b29fa669202e97dbba5edd5869"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber east report second badge; Module ivory carries marker circle in chamber east report first badge",
+      "selected_indices": [
+        11,
+        3
+      ]
+    }
+  ],
+  "mode": "phase_split",
+  "native_joint_eligible_exact": 0,
+  "phase_summary": {
+    "false": 102,
+    "true": 102
+  },
+  "rollback_exact": true,
+  "scope": "independent single-role lessons then untrained AB/BA; full vocabulary and natural EOS; stock or existing Blue phase feature projection, no target injection",
+  "seed": 456101,
+  "single": {
+    "assimilation_claimed": false,
+    "case_count": 12,
+    "cases_sha256": "a0fa3581ab8751a3e2e64cf3cec3c17af65625d79b5c8108ca1a5523dbef27fe",
+    "completed_correct": 8,
+    "content_exact": 8,
+    "empty": 0,
+    "immediate_eos": 0,
+    "learned_eos": 12,
+    "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+    "observed_rollout_receipts_verified": true,
+    "physical_ticks": 120,
+    "registered_vocab_count": 50257,
+    "release_permitted": false,
+    "rows": [
+      {
+        "case_id": "train-0-0-0",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "dc49f0dc48445fa08e365cd6f2f0d20ffabc0344ea645c6047eb5832ed3a58b9",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.0452728271484375,
+              "eos_probability": 1.8934551917482167e-05,
+              "eos_rank": 48410,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.375348091125488,
+              "eos_probability": 0.9429548978805542,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "train-0-0-1",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "f0fee1145e7ad95a764c7169ea8ee318d19cf730089d1e0c19f3c4e7c7baa382",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.1552863121032715,
+              "eos_probability": 1.8734421246335842e-05,
+              "eos_rank": 49755,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.72855281829834,
+              "eos_probability": 0.9599132537841797,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "train-0-1-0",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          47750,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "velvet",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "a60e476a03b15e3ef33888b0c8a0be0227c955aecfef93e09832bad7c21bf906",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 47750,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.834711790084839,
+              "eos_probability": 1.902712210721802e-05,
+              "eos_rank": 46690,
+              "eos_token_id": 50256,
+              "winner_token_id": 47750
+            },
+            "selected": 47750,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.417926788330078,
+              "eos_probability": 0.865196168422699,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          47750
+        ]
+      },
+      {
+        "case_id": "train-0-1-1",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          47750,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "velvet",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "4062bdfdb447b815a6d96b6e6e7fb4812fae311cf4b2147cda44d692b5003ce8",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 47750,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.8419830799102783,
+              "eos_probability": 1.8867154722101986e-05,
+              "eos_rank": 48197,
+              "eos_token_id": 50256,
+              "winner_token_id": 47750
+            },
+            "selected": 47750,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.888265609741211,
+              "eos_probability": 0.9098305106163025,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          47750
+        ]
+      },
+      {
+        "case_id": "train-0-2-0",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "1654ecca664d96cb47f8fe20174a8766d62fb0160f7927d13c0dc229c627cba6",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.710308790206909,
+              "eos_probability": 1.8500377336749807e-05,
+              "eos_rank": 50046,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.231607437133789,
+              "eos_probability": 0.9347540140151978,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "train-0-2-1",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          30623,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "marble",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "8af6f403bbf9592011c58e71f6c787d03fa662c0bcf1252eef6a2f5b872fa02e",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 30623,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.644238233566284,
+              "eos_probability": 1.9064265870838426e-05,
+              "eos_rank": 45062,
+              "eos_token_id": 50256,
+              "winner_token_id": 30623
+            },
+            "selected": 30623,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.489940643310547,
+              "eos_probability": 0.9507526755332947,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          30623
+        ]
+      },
+      {
+        "case_id": "train-1-0-0",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "ec194123eadf4253bf2aaf607fb274c15885e5a81e14469ed00e03bac489c644",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.5678722858428955,
+              "eos_probability": 1.911950676003471e-05,
+              "eos_rank": 43136,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.635534286499023,
+              "eos_probability": 0.9564149975776672,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "train-1-0-1",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          3869,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "gold",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "3a24f26ad27eda11b8f02a357250f7fc6e0863e804416f20ad1bb0784d52494c",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 3869,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.756145715713501,
+              "eos_probability": 2.0431371012819e-05,
+              "eos_rank": 9588,
+              "eos_token_id": 50256,
+              "winner_token_id": 3869
+            },
+            "selected": 3869,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.4190092086792,
+              "eos_probability": 0.8613511919975281,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          3869
+        ]
+      },
+      {
+        "case_id": "train-1-1-0",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "4c8ef7a39393b7e7655479e959c54da9ab0e1222c2d2697d4f90ccd48137a75b",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.733410596847534,
+              "eos_probability": 1.9154967958456837e-05,
+              "eos_rank": 43228,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 13.256092071533203,
+              "eos_probability": 0.9379640221595764,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "train-1-1-1",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "e52c69e59f6ef17491450ab92cfdb591ed3457eb63399498115b8ebba9d80af0",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.7085981369018555,
+              "eos_probability": 1.8779803212964907e-05,
+              "eos_rank": 48332,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.73833179473877,
+              "eos_probability": 0.900846540927887,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      },
+      {
+        "case_id": "train-1-2-0",
+        "completed_correct": true,
+        "content_exact": true,
+        "decision_count": 2,
+        "decision_ids": [
+          7815,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "stone",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "c626ebd30356163a8a571ae5b3587b581291d80b93bb35beb1ea47356d8d7379",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 7815,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.6942598819732666,
+              "eos_probability": 1.9278782929177396e-05,
+              "eos_rank": 39080,
+              "eos_token_id": 50256,
+              "winner_token_id": 7815
+            },
+            "selected": 7815,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 12.79373836517334,
+              "eos_probability": 0.903910756111145,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          7815
+        ]
+      },
+      {
+        "case_id": "train-1-2-1",
+        "completed_correct": false,
+        "content_exact": false,
+        "decision_count": 2,
+        "decision_ids": [
+          8465,
+          50256
+        ],
+        "distinct_2": null,
+        "empty": false,
+        "eventless_decisions": 0,
+        "family_id": "single",
+        "finish_reason": "learned_eos",
+        "immediate_eos": false,
+        "learned_eos": true,
+        "native_surface_verified": true,
+        "observed_between_distribution_ticks": 0,
+        "observed_distribution_ticks": 8,
+        "observed_output": "silver",
+        "observed_post_distribution_ticks": 0,
+        "observed_prefill_ticks": 2,
+        "observed_receipt_sha256": "32299e5ed235fccaa5b96481b61f384c6597cff3f9da456a4095bc25bfa545a2",
+        "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+        "physical_ticks": 10,
+        "raw_decisions": [
+          {
+            "argmax": 8465,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                723,
+                724,
+                725,
+                726
+              ],
+              "tick_after": 726,
+              "tick_before": 722
+            },
+            "position": 0,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": -3.6850342750549316,
+              "eos_probability": 1.8934966647066176e-05,
+              "eos_rank": 46514,
+              "eos_token_id": 50256,
+              "winner_token_id": 8465
+            },
+            "selected": 8465,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          },
+          {
+            "argmax": 50256,
+            "eventful": true,
+            "physical_observation": {
+              "frame_ticks": [
+                727,
+                728,
+                729,
+                730
+              ],
+              "tick_after": 730,
+              "tick_before": 726
+            },
+            "position": 1,
+            "raw_eos": {
+              "available": true,
+              "eos_margin": 14.131254196166992,
+              "eos_probability": 0.9729782938957214,
+              "eos_rank": 1,
+              "eos_token_id": 50256,
+              "winner_token_id": 50256
+            },
+            "selected": 50256,
+            "status": "selected_by_search",
+            "vocabulary": 50257
+          }
+        ],
+        "surface_ids": [
+          8465
+        ]
+      }
+    ],
+    "seconds": 18.043460270999958,
+    "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED"
+  },
+  "single_poleref": [
+    {
+      "pole_pins": [
+        "259b059cead4ed95e2d389d9a2d2eb3ee093002bd8850e857532dc0852c889b3"
+      ],
+      "prompt": "Module amber carries marker square in chamber south report first badge",
+      "selected_indices": [
+        5
+      ]
+    },
+    {
+      "pole_pins": [
+        "7bc20ea13e53394a585c6be02488454e19b6aeeee61a5b5f368cf08db9994873"
+      ],
+      "prompt": "Module amber carries marker circle in chamber north report first badge",
+      "selected_indices": [
+        9
+      ]
+    },
+    {
+      "pole_pins": [
+        "fbf14fcc5b4b8ec356ff9ab8dab4163981b4064b64136b085d4761bf01cf1cea"
+      ],
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge",
+      "selected_indices": [
+        1
+      ]
+    },
+    {
+      "pole_pins": [
+        "5c207dcbf2bde88eb97bade1374e6b1601618acdd162792de8b2f16f48ce9cd9"
+      ],
+      "prompt": "Module indigo carries marker triangle in chamber north report first badge",
+      "selected_indices": [
+        8
+      ]
+    },
+    {
+      "pole_pins": [
+        "80a347a7e5de63a4064d43adc25e211624f360b29fa669202e97dbba5edd5869"
+      ],
+      "prompt": "Module ivory carries marker circle in chamber east report first badge",
+      "selected_indices": [
+        3
+      ]
+    },
+    {
+      "pole_pins": [
+        "36eec6bee3ea89aa9c7df3ed7b154939284905de41c8148b37be0a6012f72f60"
+      ],
+      "prompt": "Module ivory carries marker triangle in chamber south report first badge",
+      "selected_indices": [
+        0
+      ]
+    },
+    {
+      "pole_pins": [
+        "258ce5405c63da86083e4713c3ece2312d4cf8d031bc9c6d179f53376c639cbe"
+      ],
+      "prompt": "Sensor sigma uses channel blue in chamber south report second badge",
+      "selected_indices": [
+        10
+      ]
+    },
+    {
+      "pole_pins": [
+        "ea48050a67b9ad69f71775d2cae1379ac205791a3a2a1f88bc8392b10bb93d44"
+      ],
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge",
+      "selected_indices": [
+        7
+      ]
+    },
+    {
+      "pole_pins": [
+        "256f434ecd30a183d35217fffaebef79975ab4a07ee497ae0c1c828129850287"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber north report second badge",
+      "selected_indices": [
+        6
+      ]
+    },
+    {
+      "pole_pins": [
+        "533c9509eee9ef96a4c94914eaded489075f0dc11d1b301a5996001500a1a726"
+      ],
+      "prompt": "Sensor delta uses channel blue in chamber south report second badge",
+      "selected_indices": [
+        2
+      ]
+    },
+    {
+      "pole_pins": [
+        "e26df73fbd6171ffb675a9792d942a256b65839e9cfe7c728d7bf1d2b9f834ed"
+      ],
+      "prompt": "Sensor delta uses channel green in chamber east report second badge",
+      "selected_indices": [
+        11
+      ]
+    },
+    {
+      "pole_pins": [
+        "0b4696f07c735d9078328f2fe9a538f7128ff8db8f5af1c01fd16857870732da"
+      ],
+      "prompt": "Sensor sigma uses channel green in chamber south report second badge",
+      "selected_indices": [
+        4
+      ]
+    }
+  ],
+  "status": "complete",
+  "train": [
+    {
+      "answer": "copper",
+      "code": 0,
+      "context": 1,
+      "key": "train-0-0-0",
+      "prompt": "Module amber carries marker square in chamber south report first badge",
+      "role": 0,
+      "source_case": "6-0"
+    },
+    {
+      "answer": "copper",
+      "code": 0,
+      "context": 0,
+      "key": "train-0-0-1",
+      "prompt": "Module amber carries marker circle in chamber north report first badge",
+      "role": 0,
+      "source_case": "0-0"
+    },
+    {
+      "answer": "velvet",
+      "code": 1,
+      "context": 2,
+      "key": "train-0-1-0",
+      "prompt": "Module ivory carries marker triangle in chamber east report first badge",
+      "role": 0,
+      "source_case": "14-0"
+    },
+    {
+      "answer": "velvet",
+      "code": 1,
+      "context": 0,
+      "key": "train-0-1-1",
+      "prompt": "Module indigo carries marker triangle in chamber north report first badge",
+      "role": 0,
+      "source_case": "2-0"
+    },
+    {
+      "answer": "marble",
+      "code": 2,
+      "context": 2,
+      "key": "train-0-2-0",
+      "prompt": "Module ivory carries marker circle in chamber east report first badge",
+      "role": 0,
+      "source_case": "16-0"
+    },
+    {
+      "answer": "marble",
+      "code": 2,
+      "context": 1,
+      "key": "train-0-2-1",
+      "prompt": "Module ivory carries marker triangle in chamber south report first badge",
+      "role": 0,
+      "source_case": "11-0"
+    },
+    {
+      "answer": "gold",
+      "code": 0,
+      "context": 1,
+      "key": "train-1-0-0",
+      "prompt": "Sensor sigma uses channel blue in chamber south report second badge",
+      "role": 1,
+      "source_case": "6-0"
+    },
+    {
+      "answer": "gold",
+      "code": 0,
+      "context": 2,
+      "key": "train-1-0-1",
+      "prompt": "Sensor gamma uses channel green in chamber east report second badge",
+      "role": 1,
+      "source_case": "16-0"
+    },
+    {
+      "answer": "silver",
+      "code": 1,
+      "context": 0,
+      "key": "train-1-1-0",
+      "prompt": "Sensor delta uses channel green in chamber north report second badge",
+      "role": 1,
+      "source_case": "1-0"
+    },
+    {
+      "answer": "silver",
+      "code": 1,
+      "context": 1,
+      "key": "train-1-1-1",
+      "prompt": "Sensor delta uses channel blue in chamber south report second badge",
+      "role": 1,
+      "source_case": "7-0"
+    },
+    {
+      "answer": "stone",
+      "code": 2,
+      "context": 2,
+      "key": "train-1-2-0",
+      "prompt": "Sensor delta uses channel green in chamber east report second badge",
+      "role": 1,
+      "source_case": "15-0"
+    },
+    {
+      "answer": "stone",
+      "code": 2,
+      "context": 1,
+      "key": "train-1-2-1",
+      "prompt": "Sensor sigma uses channel green in chamber south report second badge",
+      "role": 1,
+      "source_case": "9-0"
+    }
+  ],
+  "train_ticks": 720,
+  "training": [
+    {
+      "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.210948,
+      "spiking_readout_applied_delta_norm_sum": 10.718845,
+      "spiking_temporal_encoder_applied_delta_norm_sum": 0.101639
+    },
+    {
+      "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.438695,
+      "spiking_readout_applied_delta_norm_sum": 11.388605,
+      "spiking_temporal_encoder_applied_delta_norm_sum": 0.250002
+    },
+    {
+      "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.22271,
+      "spiking_readout_applied_delta_norm_sum": 7.114232,
+      "spiking_temporal_encoder_applied_delta_norm_sum": 0.092601
+    }
+  ],
+  "wall_seconds": 86.57208462500012
+}

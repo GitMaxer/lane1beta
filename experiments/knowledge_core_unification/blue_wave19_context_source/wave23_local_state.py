@@ -34,25 +34,29 @@ class LocalStateLease:
     threshold:float
     rows:tuple
     guards:tuple
+    support_policy:tuple
     def digest(self):
         return sha256(json.dumps(vars(self),sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
 def compile(source,cohorts,*,policy='fit_threshold',threshold=.8,min_fit=6,min_cal=2,min_guard=.85):
-    require(source.model.current(source.owner) and source.model.method=='local_shared_theta','exact current source chart')
+    m=source.model;owner=source.owner;axes=tuple(source.axes);locations=source.locations;generation=owner.digest()
+    require(m.current(owner) and m.method=='local_shared_theta','exact current source chart')
     require(policy in ('fit_threshold','fit_cal_corroborated') and type(threshold)is float and .5<threshold<1,'fixed explicit qualification policy')
     require(type(min_fit)is int and min_fit>=2 and type(min_cal)is int and min_cal>=2 and 0<min_guard<=1,'bounded independent support')
     rows=[];guards=[]
+    from types import SimpleNamespace
+    pinned=SimpleNamespace(model=m,owner=owner,axes=axes,locations=locations)
     for c in range(3):
-        F=evidence(source,cohorts[c][0],'fit',c)
-        C=evidence(source,cohorts[c][1],'validate',c)
-        G=evidence(source,cohorts[c][2],'validate',c)
+        F=evidence(pinned,cohorts[c][0],'fit',c)
+        C=evidence(pinned,cohorts[c][1],'validate',c)
+        G=evidence(pinned,cohorts[c][2],'validate',c)
         require(len(set(r[2]for r in F+C+G))==len(F+C+G) and len({g for r in F+C+G for g in r[3]})==sum(len(r[3])for r in F+C+G),'disjoint independent FIT CAL GUARD')
         counts=Counter((k,z)for k,z,*_ in F);cal=Counter((k,z)for k,z,*_ in C)
         local={}
         for k in ALL:
             if k[2]!=c:continue
             n=tuple(counts[k,j]for j in range(3));t=tuple(cal[k,j]for j in range(3))
-            p=factor_posterior(source.owner,source.model,source.axes,k[:2],c,diagnostic=True)
+            p=factor_posterior(owner,m,axes,k[:2],c,diagnostic=True)
             flat=np.asarray(n,float)+1/27;flat/=flat.sum()
             require(np.array_equal(p,flat),'strong direct conditional-count control parity')
             z=int(np.argmax(p))
@@ -66,9 +70,10 @@ def compile(source,cohorts,*,policy='fit_threshold',threshold=.8,min_fit=6,min_c
         supported=[(k,z)for k,z,*_ in G if local[k]is not None]
         confident=[(k,z)for k,z in supported if local[k]!=3]
         correct=sum(local[k]==z for k,z in confident);covered=sum(local[k]in (3,z)for k,z in supported)
-        guard=bool(source.model.qualified[c] and covered>=min_guard*len(G) and (not confident or correct>=threshold*len(confident)))
+        guard=bool(m.qualified[c] and covered>=min_guard*len(G) and (not confident or correct>=threshold*len(confident)))
         guards.append((c,guard,len(G),len(supported),len(confident),correct,covered))
-    return issue(LocalStateLease(source.model.source_pin,source.owner.digest(),source.model.topology,source.axes,policy,threshold,tuple(rows),tuple(guards)))
+    require(source.model is m and source.owner is owner and tuple(source.axes)==axes and source.locations==locations and owner.digest()==generation and m.current(owner),'stable source generation through local compile')
+    return issue(LocalStateLease(m.source_pin,generation,m.topology,axes,policy,threshold,tuple(rows),tuple(guards),(min_fit,min_cal,min_guard)))
 
 def query(source,lease,key):
     require(type(lease)is LocalStateLease and issued(lease) and current(lease,source,lease.source_pin) and source.owner.digest()==lease.owner_pin and source.model.topology==lease.theta and source.axes==lease.axes,'current exact local state authority')
