@@ -30,3 +30,10 @@ class TestReceipt(unittest.TestCase):
    r['source_receipt']['value']='high'
   self.reject(bad)
  def test_no_global_mutation(self):self.reject(lambda x:x.__setitem__('global_matrix_exact',False))
+ def test_explicit_unmatched_dose_receipt_scope(self):
+  x=fixture();r=next(r for r in x['results']if r['arm']=='sham' and r['cue_applied'])
+  r['physical_ticks']+=1;x['physical_ticks']+=1
+  with self.assertRaises(ReceiptError):verify(x)
+  v=verify(x,strict_equal_dose=False)
+  self.assertFalse(v['all_sham_doses_matched']);self.assertTrue(v['scientific_equal_dose_subset_only'])
+  self.assertEqual(v['controls']['sham_equal_response_ticks'],v['controls']['sham_rows']-1)

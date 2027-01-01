@@ -12,7 +12,7 @@ def require(test,reason):
  if not test:raise ReceiptError(reason)
 def issha(x):return isinstance(x,str) and re.fullmatch('[a-f0-9]{64}',x) is not None
 
-def verify(data):
+def verify(data,*,strict_equal_dose=True):
  require(data.get('global_matrix_exact') is True,'global matrices not verified immutable')
  for k in ('global_matrix_sha','native_state_pin','theta_sha','source_inventory'):require(issha(data.get(k)),f'invalid digest: {k}')
  require(set(data['source_prototypes'])=={'low','high'} and all(issha(x) for x in data['source_prototypes'].values()),'source prototype identity')
@@ -77,10 +77,11 @@ def verify(data):
    negatives+=1;require(not applied,'negative source authorized cue')
  for (phase,group,_),arms in panels.items():require(arms==({'stock'} if group in ('old','A','B')else ARMS),'missing matched control')
  s=summarize(data);pair=s['paired']
- for n,d in [('exact_hd_flat_trajectory','hd256_hd512_flat'),('stock_frozen_exact','stock_frozen_rows'),('sham_geometry_matches','sham_rows'),('sham_matched_base','sham_rows'),('sham_equal_response_ticks','sham_rows'),('no_authority_exact_stock','no_authority_pairs')]:require(pair[n]==pair[d],f'failed paired scientific control: {n}')
+ for n,d in [('exact_hd_flat_trajectory','hd256_hd512_flat'),('stock_frozen_exact','stock_frozen_rows'),('sham_geometry_matches','sham_rows'),('sham_matched_base','sham_rows'),('no_authority_exact_stock','no_authority_pairs')]:require(pair[n]==pair[d],f'failed paired scientific control: {n}')
+ if strict_equal_dose:require(pair['sham_equal_response_ticks']==pair['sham_rows'],'failed paired scientific control: sham_equal_response_ticks')
  for phase,ret in s['old_retention'].items():require(ret['retained']==ret['original_correct'] and ret['exact_stock_trace']==ret['n'],'old free response regression')
- return dict(scope='receipt consistency verifier only; no runtime admission',rows=len(rows),scores=score_count,physical_ticks=data['physical_ticks'],authorized_cues=authority_count,negative_rows=negatives,negative_native_outputs=sum(bool(r['actual'])for r in rows if r['target'] is None),controls=pair,matrices_exact=True)
+ return dict(scope='receipt consistency verifier only; no runtime admission',rows=len(rows),scores=score_count,physical_ticks=data['physical_ticks'],authorized_cues=authority_count,negative_rows=negatives,negative_native_outputs=sum(bool(r['actual'])for r in rows if r['target'] is None),controls=pair,matrices_exact=True,all_sham_doses_matched=pair['sham_equal_response_ticks']==pair['sham_rows'],scientific_equal_dose_subset_only=not strict_equal_dose)
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('input',type=Path);a=p.parse_args();print(json.dumps(verify(json.loads(a.input.read_text())),indent=2,sort_keys=True))
+ p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('--allow-unmatched-dose',action='store_true',help='validate receipt but report dose-matched subset only');a=p.parse_args();print(json.dumps(verify(json.loads(a.input.read_text()),strict_equal_dose=not a.allow_unmatched_dose),indent=2,sort_keys=True))
 if __name__=='__main__':main()

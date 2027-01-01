@@ -1,0 +1,109 @@
+{
+  "version": "hkb.geometry-cost.dev.v1",
+  "dev": [
+    [
+      22001,
+      36,
+      "mixed"
+    ],
+    [
+      22003,
+      48,
+      "skew"
+    ],
+    [
+      22007,
+      18,
+      "dense"
+    ],
+    [
+      22009,
+      24,
+      "mixed"
+    ]
+  ],
+  "coefficients": {
+    "exact": [
+      0.0,
+      0.031725861480644636,
+      0.7024121785384527,
+      1.0977834255663415
+    ],
+    "dense_build": [
+      0.0,
+      0.1616710684007354,
+      0.9176650166722382,
+      0.0
+    ],
+    "dense_warm": [
+      0.09487480006383806,
+      0.16929789213571844,
+      0.5040056100845488
+    ],
+    "walsh_build": [
+      0.45036145912221065,
+      0.1965647913578022,
+      0.0,
+      0.23008622802539627
+    ],
+    "walsh_warm": [
+      0.5461425733474977,
+      0.0,
+      0.5384933139554823
+    ]
+  },
+  "horizon": 32,
+  "interval": 16,
+  "prior_weight": 4.0,
+  "initial_touches": 2.0,
+  "unit": 4096,
+  "training_error": {
+    "exact": {
+      "samples": 27,
+      "median_relative": 0.16343746842840226,
+      "p90_relative": 0.2646995294846617
+    },
+    "dense_build": {
+      "samples": 27,
+      "median_relative": 0.10707317031178643,
+      "p90_relative": 0.21868352385709366
+    },
+    "dense_warm": {
+      "samples": 27,
+      "median_relative": 0.0316747445178043,
+      "p90_relative": 0.05765744956062861
+    },
+    "walsh_build": {
+      "samples": 27,
+      "median_relative": 0.05144148425810268,
+      "p90_relative": 0.08657956488669744
+    },
+    "walsh_warm": {
+      "samples": 27,
+      "median_relative": 0.09713508956434044,
+      "p90_relative": 0.17676498768901966
+    }
+  },
+  "leave_world_out_error": {
+    "exact": {
+      "median_relative": 0.5438254319638752,
+      "p90_relative": 1.4307922195079668
+    },
+    "dense_build": {
+      "median_relative": 0.4612231418127045,
+      "p90_relative": 0.5573155776805895
+    },
+    "dense_warm": {
+      "median_relative": 0.09104625967726228,
+      "p90_relative": 0.3787719481350394
+    },
+    "walsh_build": {
+      "median_relative": 0.11933711112854602,
+      "p90_relative": 0.2984246641985929
+    },
+    "walsh_warm": {
+      "median_relative": 0.22941772845750616,
+      "p90_relative": 0.7178781089743256
+    }
+  }
+}
