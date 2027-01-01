@@ -24,3 +24,24 @@
 RoleWindow использует реальные ролевые адреса/ZAP и штатный native afferent; не добавляет тактов, не создаёт вторую память, не вычисляет скрытый pair-sketch. Eligible pairs являются только адресами. Независимый FIT phase transport и лексическая независимость являются отдельной квалификацией; пока нет утверждения о самостоятельной речи, о выученной полной ориентации GOA, или о повышении эффективности на CPU.
 
 Сырые данные и последовательности не публикуются.
+
+## Завершение receiver: две независимые seed, carrier OFF
+
+Последующая квалификация завершена: 28461 — fresh Y575 (500 физических тактов), после отказа от ускоренного replay (28 фактических тактов, A-projector SHA не совпал); 28463 — точный cold restore ранее сохранённого C owner, восстановленный source chart с идентичным map SHA, runtime/RNG/clock/projector/source proofs exact и повторное живое 4/4 HELD (56 тактов). Не считать сохранённый checkpoint сам по себе native evidence. В обоих случаях preserved chart C: 4/4 правильных двухтокенных запросов + natural EOS. Новые carrier-off панели: 420+420 тактов, 12 FIT и 48 HELD arms. Совокупно со smoke, fresh qualification и зафиксированным replay refusal: 1548 физических тактов; никаких дополнительных тиков для планирования.
+
+| Carrier OFF | 28461 correct/EOS | 28463 correct/EOS |
+|---|---:|---:|
+| observe | 2/4 | 2/4 |
+| prior CB | 2/4 | 2/4 |
+| exact role source | 2/4 | 2/4 |
+| swapped source | 2/4 | 2/4 |
+| flat role | 2/4 | 2/4 |
+| Gram-preserving role rotation | 2/4 | 2/4 |
+
+У всех 48 попыток native first-token prefix и natural EOS сохранены; полная последовательность 24/48. Нет преимущества HKB correct над любым сильным контролем. Речь об одном из двух источников у каждого владельца, а не автономном различении обоих. Внешний Y575 mixing отключён, обычный CA3 и literal guard сохранены; source-only carrier из фактических QualifiedPacket, никаких дублированных страниц. Все arms rollback-exact, no new chart receipts, bank unchanged. Не является end-to-end acquired-page autonomous readout.
+
+FIT: 32+32 matched-dose одно-полевых контрфактуалов (object и relation), одинаковые CA3/causal prefix/base, активационный input фиксирован. Все 64 изменили фактические афференты, D1–D7 и soma; 0/64 local spikes, 8/64 MESH activity, 0 final-source tags. Phase-sensitive ранги измерены на позициях 0/1/2, на обоих seed совпали с базовым порядком object→relation; phase arm **не запущен** (нет эффекта перестановки), context invariant не имитирован как контраст. Нет доказательства выученной полной ориентации GOA.
+
+HELD: 192 matched rows, 128 с изменённой ролью и 64 с неизменной context; 128/128 changed-role actual afferent differences. Branch drive D1/D2/D4–D7 192/192, D3 190/192; soma 192/192; local spikes 0/192; MESH activity 44/192, final-source tag 0/192. CA3 совпал 24/24 paired native positions; SLL coordinates различались 20/24. Это причинное физическое различие, но не полезное направление для различающего лексического продолжения.
+
+**Итог:** RACR exact-page transport qualified; autonomous knowledge-to-speech superiority not qualified. Opt-in only. NKB-3 переносит приоритет на causal teacher acquisition на физических typed page leases без внешнего carrier.
