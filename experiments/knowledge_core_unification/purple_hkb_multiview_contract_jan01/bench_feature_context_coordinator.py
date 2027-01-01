@@ -122,6 +122,6 @@ def run(seed,rep,*,fault_probe=False):
     return dict(failure_regression=failures,seed=seed,rep=rep,fit8=256,cal8=64,fit_scope_each=136,cal_scope_each=24,actual_initial_sources=init_sources,future_source_upper=future_upper,scope_model_bytes=sum(spec_bytes(x.spec)for x in m.scopes),local_model_bytes=spec_bytes(m.local.spec),ordinary_initial=ordinary.status().status,rows=rows,elapsed_ms=(time.perf_counter()-start)*1000)
 if __name__=='__main__':
     import sys
-    pairs=((int(sys.argv[1]),sys.argv[2]),)if len(sys.argv)>1 else ((287841,'flat'),(287843,'compact'))
+    pairs=((int(sys.argv[1]),sys.argv[2]),)if len(sys.argv)>1 else ((287841,'flat'),(287845,'compact'))
     for seed,rep in pairs:
         x=run(seed,rep,fault_probe='--fault' in sys.argv);Path('feature_context_'+str(seed)+('_fault' if '--fault' in sys.argv else '')+'.json').write_text(json.dumps(x,indent=2)+'\n')

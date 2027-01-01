@@ -5,7 +5,7 @@ Retired selected source remains dormant until independent actual guard.
 from pathlib import Path
 from dataclasses import replace
 import json,time,numpy as np
-from ..hkb.contract import require
+from ..hkb.contract import require,encode,decode
 from ..hkb.body import KnowledgeBody,_receipt,_id
 from ..hkb.bound_world import paired
 from ..purple_hkb_deep_law_jan01.histories import World,SCHEMA,Request,addr,qualify,alpha_of
@@ -72,6 +72,16 @@ def run(seed,rep):
         nonlocal src,g,normal,parent,views,laws
         before=state(exp);t=time.perf_counter();sole=body_capture(g);c=capture(tuple(laws));capture_ms=(time.perf_counter()-t)*1000;require(c.raw.count(b'"journal":')==1,'one authoritative source journal');refuse(lambda:prepare(c.raw,expected_sha256='0'*64));t=time.perf_counter();p=prepare(c.raw,expected_sha256=c.sha256);prepare_ms=(time.perf_counter()-t)*1000;require(p.body.owner.dumps()==g.owner.dumps()and p.body._state()==g._state(),'exact actual source/M cold restoration')
         refuse(lambda:p.admit((guards[1],guards[0])));t=time.perf_counter();new,ls=p.admit((guards[0],guards[1]if exp else None));admit_ms=(time.perf_counter()-t)*1000;require(type(ls[1])is DormantFeature if exp==0 else ls[1].current(),'exact dormant vs active state')
+        if exp==0:
+            # Actual cold dormant capability cannot be serialized as active
+            # or silently rebound to a different feature/scope/model.
+            z=ls[1];dd=decode(z.descriptor,512*1024)
+            for change in (dict(active=True),dict(feature=8 if z.feature!=8 else 17),dict(scope='foreign-asserted'),dict(mode='exact_consensus' if dd['mode']=='strict' else 'strict')):
+                fake=replace(z,descriptor=encode({**dd,**change}));refuse(lambda:capture((ls[0],fake)))
+            refuse(lambda:capture((ls[0],replace(z,retired=False))))
+            require(not z.current(),'adversarial capture cannot activate retired view')
+            print('adversarial dormant capture 5/5 refused',name,flush=True)
+
         parent=new;laws=list(ls);views=tuple(l.view for l in laws);g=p.body;src=g.owner;normal=Observer(g);require(not normal.status().law_ready,'ordinary global cell restriction still enforced after cold source restore');after=state(exp)
         for a,b in zip(before,after,strict=True):
             for u,v in zip(a,b,strict=True):require(u['result']==v['result']and u['factual']==v['factual']and u['blue']==v['blue']and u['yellow']==v['yellow'],'exact source/scoped hypothesis semantics after cold restart')

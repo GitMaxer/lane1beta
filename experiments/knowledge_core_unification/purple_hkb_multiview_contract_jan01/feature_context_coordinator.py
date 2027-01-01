@@ -91,7 +91,7 @@ def normalized_feature(body,owner):
     if body.get('derived_status')=='derived_unavailable':
         require(p is None and not q['rows'] and q.get('status')=='derived_unavailable','unavailable optional proof cannot claim access');z['uncertainty'].append(ref(('derived_status',),'optional_derived_view_unavailable',status='derived_unavailable',probability=None))
     for i,x in enumerate(q['rows']):
-        at=('scope_router','rows',i);s=x['route_status'];cs=x['candidates'];chosen=x['chosen'];require(x['source_authority']is False and x['execution_permitted']is False and x['uncertainty']['probability']is None,'actual scope proposal authority');require(not chosen or(s=='unique_actual_source_route'and len(cs)==1 and chosen==cs[0]),'ambiguous route cannot give chosen output')
+        at=('scope_router','rows',i);s=x['route_status'];cs=x['candidates'];chosen=x['chosen'];require(x['source_authority']is False and x['execution_permitted']is False and x['uncertainty']['probability']is None,'actual scope proposal authority');require(chosen is None or(type(chosen)is dict and s=='unique_actual_source_route'and len(cs)==1 and chosen==cs[0] and chosen['status'] in ('observed_fact','hypothesis') and chosen['evidence']is not None),'ambiguous or unavailable route cannot give chosen output')
         for j,c in enumerate(cs):
             v=c['evidence'];p=at+('candidates',j);status=c['status'];kind='unavailable_geometry'
             if v is not None:
