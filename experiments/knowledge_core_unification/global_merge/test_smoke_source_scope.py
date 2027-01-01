@@ -1,0 +1,62 @@
+"""Historical qualification never selects a changed package or hides current tests."""
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import smoke
+
+
+class HistoricalSourceScope(unittest.TestCase):
+    def test_exact_named_scope_no_suite_removed(self):
+        self.assertEqual(smoke.HISTORICAL_NATIVE_SUITES, {
+            'purple-p18-hardened', 'blue04-native-credit', 'source-margin-credit',
+            'blue-hardened-credit', 'blue-phase-credit', 'purple-p27-wave4',
+        })
+        names = {name for name, _, _ in smoke.NATIVE}
+        self.assertTrue(smoke.HISTORICAL_NATIVE_SUITES <= names)
+        self.assertTrue(smoke.HISTORICAL_NATIVE_SUITES.isdisjoint(
+            name for name, _, _ in smoke.PURE))
+        historical = Path('/reviewed-historical')
+        for name, directory, _ in smoke.NATIVE:
+            entries = smoke.suite_pythonpath(name, directory, (), historical).split(os.pathsep)
+            if name in smoke.HISTORICAL_NATIVE_SUITES:
+                self.assertEqual(entries[0], str(historical))
+                self.assertEqual(entries[1], str(directory))
+            else:
+                self.assertNotIn(str(historical), entries)
+                self.assertEqual(entries[0], str(directory))
+
+    def test_missing_and_changed_packages_rejected_before_test_execution(self):
+        suite = tuple(s for s in smoke.NATIVE if s[0] == 'blue04-native-credit')
+        with tempfile.TemporaryDirectory() as td, patch.object(smoke.subprocess, 'run') as child:
+            root = Path(td)
+            package = root / 'ziwago'
+            package.mkdir()
+            (package / '__init__.py').write_text('# partial or changed package\n')
+            for source in (None, root):
+                with self.assertRaisesRegex(RuntimeError, 'exact historical native package required'):
+                    smoke.run(suite, source)
+            child.assert_not_called()
+
+    def test_manifest_digest_detects_changes_and_extra_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            package = root / 'ziwago'
+            package.mkdir()
+            module = package / '__init__.py'
+            module.write_bytes(b'')
+            one = smoke.native_package_sha256(root)
+            self.assertEqual(one[1], 1)
+            self.assertEqual(one[0], '28acbf81c74eea10b04f97a78051bfb255b16f0cd119e2a041d947ad445dd1b0')
+            module.write_bytes(b'# changed\n')
+            two = smoke.native_package_sha256(root)
+            self.assertEqual(two[1], 1)
+            self.assertNotEqual(one, two)
+            (package / 'extra.py').write_bytes(b'')
+            self.assertEqual(smoke.native_package_sha256(root)[1], 2)
+
+
+if __name__ == '__main__':
+    unittest.main()
