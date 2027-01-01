@@ -195,6 +195,23 @@ def corpus_plan(core,seed,compact=False):
 def weights_subset(w):
     return {k:v for k,v in w.items() if isinstance(v,(int,float)) and ('delta_norm' in k or 'spiking_updates' in k)}
 
+def matched_plan_shuffle(reads):
+    # Derange observed plan assignments, not ground-truth labels. Histogram
+    # is exactly preserved; if a majority exists not all assignments can change.
+    original={}
+    for r in reads:
+        if r.get('kind')=='post_read' and r.get('pos')==0:
+            f,p=r['frame'],r['plan']
+            req(f not in original or original[f]==p,'ambiguous frame plan on held panel')
+            original[f]=p
+    if len(set(original.values()))<2:return original,{},0
+    frames=sorted(original,key=lambda k:(original[k],k));plans=[original[k]for k in frames]
+    shift=max(Counter(plans).values());new=dict(zip(frames,plans[shift:]+plans[:shift]))
+    req(Counter(new.values())==Counter(original.values()),'histogram sham changed plan budget')
+    changed=sum(new[k]!=original[k]for k in frames)
+    req(changed==min(len(frames),2*(len(frames)-shift)),'suboptimal plan derangement')
+    return original,new,changed
+
 def summary_evaluation(post,core,cases):
     # Unrestricted actual selected tokens; expected tokens only in evaluator.
     by_case={c.case_id:core.encode_text(c.accepted[0]) for c in cases}
@@ -209,7 +226,7 @@ def summary_evaluation(post,core,cases):
         result.update(obs);groups.setdefault(r['family_id'],Counter()).update(obs)
     return dict(total=dict(result),by_family={k:dict(v) for k,v in groups.items()})
 
-def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_waves=2,causal=False,experiment_metadata=None):
+def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_waves=2,causal=False,experiment_metadata=None,histogram_sham=False):
     core=base.make_core(seed,assets);geo=Geometry(seed+12150)
     rows,prov,words,a_train,b_train,a_held,b_held,casesA,casesB=corpus_plan(core,seed,compact)
     basis=np.linalg.qr(np.random.default_rng(seed+392).normal(size=(64,24)))[0].T
@@ -222,7 +239,7 @@ def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_wav
         b=Path(p).read_bytes();from hashlib import sha1
         return sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
     d=dict(seed=seed,status='preflight',source=prov,words=words,arms={},width=WIDTH,k=K,shape=shape,
-           full_vocab=50257,scope='source_memory_post_ca3_actual_native',compact=compact,a_waves=a_waves,causal=causal,experiment_metadata=experiment_metadata,
+           full_vocab=50257,scope='source_memory_post_ca3_actual_native',compact=compact,a_waves=a_waves,causal=causal,histogram_sham=histogram_sham,experiment_metadata=experiment_metadata,
            runtime_blobs={'flat':git_blob(inspect.getfile(type(core))),'integrated':git_blob(integ.__file__)},
            runtime_versions={'torch':torch.__version__,'cuda_available':torch.cuda.is_available()},
            source_pins={x.name:sha256(x.read_bytes()).hexdigest() for x in Path(__file__).parent.glob('*.py') if x.name in ('native_operator.py','native_operator_bank.py','native_operator_latency.py','native_operator_latency_run.py','engine.py','prepared.py','tensor_sketch.py','phasors.py','selector.py')})
@@ -308,6 +325,28 @@ def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_wav
                 ar['causal_panel']['ca3_prep_exact']=True
                 req(previous.report()['selector_frozen_during_held'],'counterfactual selector mutation')
                 print(seed,arm,'same-owner counterfactual',[(r,ar['causal_panel'][r]['evaluation']['completed_correct']) for r in ('stock','post','post_sham')],flush=True)
+            if histogram_sham and arm in ('adaptive_seq','adaptive_seq_latency') and hasattr(previous,'set_plan_override'):
+                original,new,changed=matched_plan_shuffle(ar['stages']['B']['eval_transport'])
+                if not new:
+                    ar['histogram_sham']=dict(status='abstained_single_plan',original=original,changed=0)
+                else:
+                    same=data_sha256(core.export_runtime_state());logs=[];timing={'reader_ns':[],'physical_ns':[],'physical_ticks':[]}
+                    previous.set_plan_override(new)
+                    try:
+                        with scoped(core,previous,frames,basis,'post',logs,timing,sham):
+                            result=run_native_generation_probe(core,casesA+casesB,max_tokens=4,max_physical_ticks=15000,max_seconds=420.,release_adaptation=False)
+                    finally:previous.set_plan_override(None)
+                    req(data_sha256(core.export_runtime_state())==same,'same-owner plan shuffle rollback')
+                    observed={r['frame']:r['plan']for r in logs if r.get('kind')=='post_read' and r.get('pos')==0}
+                    req(observed==new,'matched plan assignment did not reach actual post path')
+                    req(Counter(observed.values())==Counter(original.values()),'matched plan histogram')
+                    def prep(z):return [r for r in z if r.get('kind')in ('ca3_observation','ca3_prepared','prep_tick')]
+                    req(prep(logs)==prep(ar['stages']['B']['eval_transport']),'plan shuffle changed CA3/prep')
+                    req(previous.report()['selector_frozen_during_held'],'plan shuffle selector mutation')
+                    ar['histogram_sham']=dict(status='complete',original=original,shuffled=new,changed=changed,actual_plan_hist=dict(Counter(observed.values())),
+                        ca3_prep_exact=True,evaluation=result,log=logs,timed_ticks=sum(timing['physical_ticks']),pin=same)
+                    print(seed,arm,'same-owner histogram-sham',changed,'of',len(original),result['completed_correct'],flush=True)
+                save()
             ar['status']='complete';save()
         d['status']='complete';restore();d['restored_exact']=True;save()
     except BaseException as e:

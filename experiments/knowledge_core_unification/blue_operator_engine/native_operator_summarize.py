@@ -29,12 +29,19 @@ def stage(v):
     costrows=[r['operator_cost'] for r in er if r.get('kind')in kinds and 'operator_cost'in r]
     cost={k:float(np.mean([r[k]for r in costrows])) for k in costrows[0]} if costrows else {}
     p=v.get('provider',{})
+    sequences=[]
+    for row in tr:
+        if row.get('kind')=='post_read':
+            if row.get('pos')==0 or not sequences:sequences.append([])
+            sequences[-1].append(row.get('plan'))
+    train_sequence_audit=dict(queries=len(sequences),queries_within_plan_switch=sum(len(set(q))>1 for q in sequences),
+        token_count_hist=dict(collections.Counter(len(q)for q in sequences)))
     weights={k:float(sum(w.get(k,0)for w in v['weights'])) for k in set().union(*(w.keys()for w in v['weights'])) if 'delta_norm'in k or 'spiking_updates'in k}
     return dict(train_ticks=v['train_ticks'],eval_ticks=ev['physical_ticks'],
         clock_ledger_exact=v['train_ticks']==v['train_timed_ticks'] and ev['physical_ticks']==v['eval_timed_ticks'],
         metrics=v['metrics'],reader_us=v['eval_reader_us'],physical_ms=v['eval_physical_ms'],
         observed_vocabulary=ev.get('registered_vocab_count'),raw_native_receipts_verified=ev.get('observed_rollout_receipts_verified'),
-        operator_bytes=v['operator_bytes'],weights=weights,train_plan=dict(plan(tr)),eval_plan=dict(plan(er)),mean_cost=cost,
+        operator_bytes=v['operator_bytes'],weights=weights,train_plan=dict(plan(tr)),eval_plan=dict(plan(er)),mean_cost=cost,train_sequence_audit=train_sequence_audit,
         selector=p.get('selector'),selector_frozen=p.get('selector_frozen_during_held'),selector_pin=p.get('selector_pin'),
         strong_cal_fixed=p.get('chosen_fixed'),cal_metrics=p.get('cal_metrics'),feedback=len(p.get('feedback',[])),
         feedback_success=sum(r['success']for r in p.get('feedback',[])),feedback_native_winner_checked=sum(r.get('native_winner_agrees') is True for r in p.get('feedback',[])),
@@ -115,6 +122,14 @@ def summarize(d):
                     post_vs_sham=dict(input=diff(post,sham,'physical_window','input'),scores=diff(post,sham,'token_result','score_hash'),
                     winner=diff(post,sham,'token_result','winner')))
             e['causal_panel']=c
+        if 'histogram_sham'in a:
+            z=a['histogram_sham']
+            hs={k:z.get(k)for k in ('status','changed','ca3_prep_exact','actual_plan_hist')}
+            if z.get('status')=='complete':
+                r=z['evaluation'];causal_ticks+=r['physical_ticks']
+                hs.update(correct=r['completed_correct'],n=r['case_count'],ticks=r['physical_ticks'],timed_ticks=z['timed_ticks'],
+                          true_correct=a['stages']['B']['evaluation']['completed_correct'],true_ticks=a['stages']['B']['evaluation']['physical_ticks'])
+            e['histogram_sham']=hs
     out['completed_stage_ticks']=ticks;out['same_owner_causal_ticks']=causal_ticks;out['physical_ticks']=ticks+causal_ticks
     return out
 

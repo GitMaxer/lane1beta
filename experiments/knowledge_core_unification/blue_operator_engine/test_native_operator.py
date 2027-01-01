@@ -153,3 +153,27 @@ def test_work_cap_and_optional_prior_validation():
             assert c.counted<=DECLARED_WORK_CAP
     prior=read_cost_prior(Path(__file__).parent/'native_evidence_latency_calibration.json')
     assert set(prior)==set(PLANS) and max(prior.values())==1.0
+
+def test_histogram_sham_maximal_derangement_of_observed_plans():
+    from .native_operator import matched_plan_shuffle
+    from collections import Counter
+    for plans in [['original']*5,['original']*3+['tensor']*2,['original']*5+['tensor']*2+['phasor']*2,['original']*2+['tensor']*2+['phasor']*2]:
+        reads=[dict(kind='post_read',pos=0,frame=str(i),plan=p)for i,p in enumerate(plans)]
+        original,new,changed=matched_plan_shuffle(reads)
+        if len(set(plans))==1:assert not new and changed==0
+        else:assert Counter(new.values())==Counter(original.values()) and changed==min(len(plans),2*(len(plans)-max(Counter(plans).values())))
+
+def test_stable_plan_per_token_feedback_factorial_control():
+    from .native_operator_bank import StableTokenNativeBankProvider
+    rng=np.random.default_rng(67);g=Geometry(68);f=g.frame(rng.normal(size=(3,64)),'factorized')
+    sel=OperatorSelector([Plan(p,1.) for p in PLANS],input_dim=64,context_dim=1,seed=69,sketch_dim=16)
+    p=StableTokenNativeBankProvider({n:FakeReader()for n in PLANS},{},sel,'stable_token','original',OperatorKernel(g,70))
+    p.training=True;p.start_query();first=p.read(f,.7,.2,0)[1]['plan']
+    p.finish(torch.tensor([0.,1.,0.]),True);p.observe(1,{'predicted_before_update':1})
+    assert sum(sel.summary()['counts'].values())==1
+    second=p.read(f,.2,.9,1)[1]['plan'];assert first==second
+    p.finish(torch.tensor([0.,0.,1.]),True);p.observe(2,{'predicted_before_update':2})
+    assert sum(sel.summary()['counts'].values())==2
+    p.begin_eval();s=sel.summary()
+    p.start_query();first=p.read(f,.6,.4,0)[1]['plan'];second=p.read(f,.1,.9,1)[1]['plan']
+    assert first==second and sel.summary()==s and p.report()['selector_frozen_during_held']

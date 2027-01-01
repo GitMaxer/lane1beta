@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from types import MappingProxyType
 import numpy as np
-from .engine import Cost,KnowledgeFrame
+from .engine import Cost,KnowledgeFrame,chart_cost
 
 class BudgetExceeded(ValueError):pass
 
@@ -42,6 +42,11 @@ def quote(prepared,frame,g,trace=True):
         if kind=='phase':
             op=prepared._bank.phases[name];size=2*op.width;sup=min(size,2*s[0])
             cost=cost+Cost(phase_channels=op.width)
+        elif kind=='join':
+            size=sum(ds);sup=sum(s);cost=cost+Cost(join_terms=size)
+        elif kind=='chart':
+            chart=prepared._bank.charts[name];path,_=order;size=2*chart.width;sup=size if s[0]else 0
+            cost=cost+chart_cost(chart,path,backend,(name,path)in prepared._chart_compiled)
         elif kind=='unitary':
             op=prepared._bank.unitaries[name];size=2*op.width;sup=size if s[0] else 0
             layers=getattr(op,'operators',(op,))

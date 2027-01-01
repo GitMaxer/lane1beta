@@ -2,7 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
-from .engine import KnowledgeFrame,OperatorBank,ZonePage,Phase,Unitary,Bind,MultiBind,Cost,digest,unitary_step
+from .engine import KnowledgeFrame,OperatorBank,ZonePage,Phase,Unitary,Join,ChartPath,Bind,MultiBind,Cost,digest,unitary_step,chart_step
 
 @dataclass(frozen=True)
 class PreparedRead:
@@ -32,6 +32,8 @@ class PreparedResonator:
             for step in page.program.steps:
                 if isinstance(step,Phase):key=('phase',step.operator,None,None,(names_to_node[step.src],))
                 elif isinstance(step,Unitary):key=('unitary',step.operator,None,None,(names_to_node[step.src],))
+                elif isinstance(step,Join):key=('join',None,None,None,tuple(names_to_node[src] for src in step.sources))
+                elif isinstance(step,ChartPath):key=('chart',step.chart,step.mode,(step.path,step.inverse),(names_to_node[step.src],))
                 elif isinstance(step,MultiBind):key=('multi',step.operator,step.backend,step.order,tuple(names_to_node[src] for src in step.sources))
                 else:key=('sketch',step.operator,step.backend,None,(names_to_node[step.left],names_to_node[step.right]))
                 if key not in keys:
@@ -48,11 +50,12 @@ class PreparedResonator:
         self._bank=bank;self._pages=pages;self._names=names;self._widths=template.widths
         self._nodes=tuple(nodes);self._outputs=tuple(outputs);self._requirements=tuple(requirements);self._d=d
         self._compiled={name:bank.phases[name].compile() for kind,name,_,_,_ in nodes if kind=='phase'}
+        self._chart_compiled={(name,order[0]):bank.charts[name].compile_path(order[0]) for kind,name,mode,order,_ in nodes if kind=='chart' and mode=='fused'}
     @property
     def node_count(self):return len(self._nodes)
     @property
     def compiled_array_bytes(self):
-        return sum(x.additional_bytes for x in self._compiled.values())
+        return sum(x.additional_bytes for x in self._compiled.values())+sum(x.additional_bytes for x in self._chart_compiled.values())
     def quote(self,frame,g,*,trace=True):
         from .work_budget import quote
         return quote(self,frame,g,trace)
@@ -76,6 +79,12 @@ class PreparedResonator:
             if kind=='phase':
                 op=self._compiled[name];x=op.apply_real(values[parents[0]])
                 cost=cost+Cost(phase_channels=op.operator.width)
+            elif kind=='join':
+                x=np.concatenate([values[j]for j in parents]);cost=cost+Cost(join_terms=len(x))
+            elif kind=='chart':
+                path,inverse=order;chart=self._bank.charts[name]
+                x,ccost=chart_step(chart,values[parents[0]],path,inverse,backend,self._chart_compiled.get((name,path)))
+                cost=cost+ccost
             elif kind=='unitary':
                 x,ucost=unitary_step(self._bank.unitaries[name],values[parents[0]])
                 cost=cost+ucost

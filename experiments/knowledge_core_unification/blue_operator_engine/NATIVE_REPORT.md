@@ -189,7 +189,7 @@ Source capture во время прогона (mtime файлов до launch), 
 pre-run SHA receipt; сохранено отдельным экспериментом. См.
 `latency_calibration_summary.json` для полного основного анализа.
 
-## Следующий независимый контроль
+## Независимый A3/B1 контроль — квалификация sequence-onset
 
 Панель 12149/12157 заранее зафиксирована на A3/B1, так как A2 не
 создала знаменатель для удержания. Это проверка чувствительности к дозе,
@@ -199,16 +199,114 @@ PreparedResonator bridge DAG: CAL-only parity относительно явны�
 нормированных feature+dot, top3, сильный измеренный dense64 backend,
 нормировка g только внутри группы мостов с обратным умножением её
 суммы (максимальная наблюдаемая FP64 погрешность ~10⁻¹⁶, не
-заявляется побитовое равенство вещественного выхода). Сильный fixed определяется на A-CAL и **не меняется в B**.
-Дополнительно sequence variant фиксирует план при реально наблюдаемом
-onset на весь ответ, но ZAP пересчитывается на каждом физическом токене;
+заявляется побитовое равенство вещественного выхода). Сильный fixed
+определяется на A-CAL и **не меняется в B**, phasor на обоих seed.
+Sequence variant фиксирует план при реально наблюдаемом onset на весь
+ответ, но ZAP пересчитывается на каждом физическом токене;
 тренировочный reward только после реально наблюдённого EOS, strict
-teacher-forced sequence success. Не считать его free-generation
-показателем. Все изменения — отдельная опциональная лабораторная
-обвязка. Отчёт обновляется после завершения. Независимая latency calibration
-не меняла эти запущенные сравнения; подготовлена отдельная opt-in
-`native_operator_latency_run.py` для нового seed и фиксированного
-work cap (не latency SLA).
+teacher-forced sequence success. Если EOS-обучение не состоялось,
+неполный receipt отбрасывается без выдуманного reward.
+
+Три A-волны ×2 повторения ×9 уроков и одна B-волна ×2 повторения ×6:
+54 A +12 B lessons, 3 фактических supervised token reads на урок,
+756+168=924 настоящих train ticks **в каждой ветке**. Все 12 веток
+завершены, digest владельца восстановлен. В таблице A/18, B/30,
+retained/prior-correct; полный правильный ответ означает два точных
+токена, нативный learned EOS и отсутствие eventless решения.
+
+| Вариант | A 12149 | B 12149 | retained | A 12157 | B 12157 | retained |
+|---|---:|---:|---:|---:|---:|---:|
+| Original static | 7 | 11 | 6/7 | 10 | 9 | 4/10 |
+| Strong CAL fixed | 8 | 12 | 6/8 | 11 | 12 | 5/11 |
+| Adaptive token | 7 | 14 | 6/7 | 11 | 11 | 6/11 |
+| Adaptive token sham | 8 | 12 | 6/8 | 11 | 12 | 5/11 |
+| **Adaptive sequence** | **8** | **13** | **7/8** | **12** | **15** | **7/12** |
+| Adaptive sequence sham | 8 | 12 | 6/8 | 11 | 12 | 5/11 |
+
+| Сумма двух seed | exact A/36 | exact B/60 | retained/prior correct | learned EOS/60 | new B complete/24 | B novel/12 |
+|---|---:|---:|---:|---:|---:|---:|
+| Original static | 17 | 20 | 10/17 | 49 | 5 | 2 |
+| Strong CAL fixed | 19 | 24 | 11/19 | 60 | 10 | 4 |
+| Adaptive token | 18 | 25 | 12/18 | 50 | 7 | 3 |
+| Adaptive token sham | 19 | 24 | 11/19 | 60 | 10 | 4 |
+| **Adaptive sequence** | **20** | **28** | **14/20** | **60** | **10** | **4** |
+| Adaptive sequence sham | 19 | 24 | 11/19 | 60 | 10 | 4 |
+
+Sequence-onset **превосходит strong fixed и обе sham по exact B и
+абсолютному удержанию на обоих свежих seed**. Это локальная положительная
+нативная квалификация, не универсальная семантическая ассимиляция.
+Новые B сочетания не улучшены относительно strong fixed/shams: 10/24
+вместе с перефразировками, novel 4/12. Прирост сосредоточен на
+сохранении A и полноте продолжения. Adaptive token выбрал правильный
+первый B токен 32/60 (sequence 30/60), но терял learned EOS и
+event availability; complete 25 против 28.
+
+Важный механизм: per-token adaptive менял оператор **внутри** 42/54 A
+и 9/12 B уроков seed12149, 41/54 A и 5/12 B seed12157
+(всего 83/108 A и 14/24 B). Sequence — 0 переключений во всех
+уроках и held запросах, но непрерывные g-weights изменялись 30/30
+продолжениях на обоих seed, h digest неизменен.
+Sham training в этой конфигурации фактически коллапсировал к phasor,
+хотя на held token-sham открывал другие планы; это не histogram-matched
+контроль выбора, поэтому ниже подготовлен более строгий.
+Наблюдаемый strict sequence reward редок: 2/54 и 8/54 A,
+0/12 и 3/12 B. Поэтому выигрыш может быть обусловлен стабильностью
+траектории, exploration и prior, а не только успешным научением
+по редкому sequence reward. Следующий факторный тест разделяет эти
+гипотезы.
+
+Фактическая cumulative W applied projector delta path dose (не
+конечная Евклидова разница): sequence 64.79189 против fixed 64.34644
+(+0.69%) на 12149 и 62.63946 против 62.18314 (+0.73%) на 12157.
+Физическая обучающая доза идентична 924/arm; на оценке число тактов
+может различаться, поскольку actual content/termination различны.
+Candidate RAM 73 072 bytes installed во всех ветках. Native
+B-median reader sequence 584/671 µs, fixed 703/628 µs; whole physical
+window/tick 9.30/9.68 ms, fixed 9.56/9.78; не заявляем стабильный
+latency gain. Все сравнения имеют полный W/timing ledger в receipts.
+
+### Контрфактический post-route на одном и том же обученном владельце
+
+Seed12149, две обученные ветки, каждая 6 predeclared held cases,
+same exact W/chemistry/clock, stock/post/angle-norm-sham read-only
+with rollback. У всех 12 panel-case сравнений CA3 raw+cleaned tuple,
+выбранные полюса и физические prep/motor такты **побитово совпали**
+между тремя маршрутами. Actual first physical input и SHA полного
+raw распределения 50 257 токенов различались в 6/6 vs stock и
+6/6 vs sham в каждой из двух веток.
+
+| Trained owner | stock exact/6 | post/6 | sham/6 | winner изменён post vs stock/sham |
+|---|---:|---:|---:|---:|
+| Adaptive token | 2 | 3 | 2 | 3/6, 3/6 |
+| Adaptive sequence | 2 | 2 | 0 | 2/6, 5/6 |
+
+Каждая панель 87+79+87=253 actual ticks, итого 506. Это причинная
+проверка влияния резонанса на native physical distribution при
+фиксированном состоянии, но маленький один seed и нет устойчивого
+выигрыша над stock. В совокупности с ранним отрицательным pre/post
+тестом нельзя считать post-CA3 автоматически лучшим архитектурным
+маршрутом.
+
+Итого новых A3 10 128 +9 630 =19 758 подтверждённых CPU ticks,
+включая 506 same-owner causal. Нативный эксперимент на момент фиксации
+(пилоты + A3, кроме отдельного speed) = **29 999 actual ticks**;
+speed +1 200, вместе **31 199**. Незавершённые попытки B с отказом
+не засчитывались.
+
+## Следующая факторная проверка
+
+Запущены 12167 и 12171 на новой независимой замороженной версии кода:
+strong fixed, adaptive per-token, stable plan + per-token feedback
+(изоляция стабильности от строгого sequence reward), stable plan +
+strict sequence feedback и последний с заранее зафиксированной
+latency preference FIT12161 (не hard latency SLA). Одинаковая A3/B1
+обучающая доза; другой seed, без retuning по held. Опциональный
+same-owner plan-histogram-sham переставляет предварительно наблюдённые
+планы на уровне запроса, сохраняет точную гистограмму, не использует
+метки; если реально все планы одинаковые — отказ, а не фиктивный sham.
+Сравнение histogram exposure не означает одинаковое число физических
+тактов, поскольку продолжение может различаться. Результаты ещё
+не включены в приведённые выше числа.
 
 ## Воспроизводимость
 
@@ -238,14 +336,16 @@ python -m experiments.knowledge_core_unification.blue_operator_engine.native_ope
   --a-waves 3 --arms static strong_fixed adaptive sham adaptive_seq sham_seq --causal
 ```
 
-Seed 12157 тот же (без `--causal`). 8/8 контрактных тестов выполнено
+Seed 12157 тот же (без `--causal`). 10/10 контрактных тестов выполнено
 через прямой Python harness (pytest не установлен в текущем окружении).
 Тесты проверяют норму/угол и отказ при нулевом сигнале, immutable h,
 реальный observer contract (не целевой ID на choose), post hook только
 физического token path, prepared parity, delayed sequence feedback и
 frozen held selector, отсутствие выдуманного reward при отсутствии
-наблюдённого EOS, work cap и явную latency prior calibration. Эти unit-тесты сами не являются физическими
+наблюдённого EOS, work cap и явную latency prior calibration, стабильный план с token-level
+feedback и максимальную histogram-preserving перестановку. Эти unit-тесты сами не являются физическими
 тактическими прогонами.
 
-**Подтверждённый итог завершённых ранних этапов: 10 241 actual CPU ticks
-(4 830 + 4 712 + 699), плюс отдельные 1 200 speed-тактов.** Дополнительные прогоны — в процессе, не включены.
+**Подтверждённый итог на момент A3: 29 999 actual native CPU ticks
+(10 241 ранних +19 758 A3), плюс отдельные 1 200 speed-тактов.
+Всего 31 199, дополнительные factorial прогоны ещё не включены.**

@@ -194,6 +194,38 @@ class NativeBankProvider:
              feedback=self.feedback,abandoned=self.abandoned,final_history=self.history)
 
 
+
+class StableTokenNativeBankProvider(NativeBankProvider):
+    """Factorial control: stable per-query plan, feedback after each token.
+
+    Keeps the same onset plan but issues authenticated token-level feedback
+    receipts for that plan, separating trajectory stability from strict
+    complete-sequence reward.
+    """
+    def __init__(self,*args,**kw):
+        super().__init__(*args,**kw);self.active_plan=None
+    def start_query(self):
+        self._drop_pending();self.active_plan=None
+    def begin_eval(self):
+        self.start_query();super().begin_eval()
+    def read(self,frame,atp,ado,pos):
+        self._drop_pending()
+        if not self.training and self.held_start is None:self.held_start=self.selector.summary()
+        if self.active_plan is None:req(pos==0,'stable plan requires actual query onset')
+        choice=self.selector.choose(frame.h,context=(float(pos==0),),atp=max(0.,atp),ado=max(0.,ado),history=self.history,
+            budget=max(p.cost for p in self.selector.plans),explore=self.training,
+            mode='adaptive' if self.active_plan is None else 'fixed',fixed=self.active_plan)
+        if self.active_plan is None:self.active_plan=choice.name
+        req(choice.name==self.active_plan,'stable plan changed within query')
+        res,idx,g,cost=self.readers[choice.name].read(frame,atp,ado)
+        if self.training:
+            self.pending=choice;self.last_outcome=None;self.last_read=cost
+        return res,dict(pages=idx.tolist(),g=g.tolist(),plan=choice.name,operator_bytes=self.nbytes,plan_scope='query_onset_token_feedback',
+                        selector_expected=choice.expected_success,selector_uncertainty=choice.uncertainty,
+                        selector_declared_cost=choice.cost,operator_cost=asdict(cost),observed_history=self.history)
+    def report(self):
+        p=super().report();p['feedback_scope']='per_token_with_stable_query_plan';return p
+
 class SequenceNativeBankProvider(NativeBankProvider):
     """Choose one plan at native onset; ZAP still re-evaluates each token.
 
@@ -203,6 +235,11 @@ class SequenceNativeBankProvider(NativeBankProvider):
     def __init__(self,*args,eos_id,**kw):
         super().__init__(*args,**kw);self.eos_id=eos_id
         self.active_choice=None;self.sequence_results=[];self.sequence_reads=0;self.sequence_cost=0
+        self.plan_override=None
+    def set_plan_override(self,mapping):
+        req(not self.training,'plan override only on frozen diagnosis')
+        if mapping is not None:req(all(v in PLANS for v in mapping.values()),'invalid held plan assignment')
+        self.plan_override=None if mapping is None else dict(mapping)
     @property
     def mode(self):return 'sham' if self.arm in ('sham_seq','sham_seq_latency') else 'adaptive'
     @property
@@ -213,8 +250,13 @@ class SequenceNativeBankProvider(NativeBankProvider):
         if not self.training and self.held_start is None:self.held_start=self.selector.summary()
         if self.active_choice is None:
             req(pos==0,'sequence plan must originate at actual onset')
+            override=None
+            if self.plan_override is not None:
+                req(not self.training and frame.digest in self.plan_override,'held plan override coverage')
+                override=self.plan_override[frame.digest]
             self.active_choice=self.selector.choose(frame.h,context=(1.,),atp=max(0.,atp),ado=max(0.,ado),history=self.history,
-                budget=max(p.cost for p in self.selector.plans),explore=self.training,mode=self.mode)
+                budget=max(p.cost for p in self.selector.plans),explore=self.training,
+                mode='fixed' if override is not None else self.mode,fixed=override)
             if self.training:self.pending=self.active_choice
         choice=self.active_choice
         res,idx,g,cost=self.readers[choice.name].read(frame,atp,ado)
@@ -293,6 +335,8 @@ def build(stage,arm,seed,geo,rows,fr,previous,eos_id=50256,cost_prior=None):
     else:selector=previous.selector
     if arm in ('adaptive_seq','sham_seq','adaptive_seq_latency','sham_seq_latency'):
         provider=SequenceNativeBankProvider(readers,cal_metrics,selector,arm,fixed,kernel,previous,eos_id=eos_id)
+    elif arm in ('stable_token','stable_token_latency'):
+        provider=StableTokenNativeBankProvider(readers,cal_metrics,selector,arm,fixed,kernel,previous)
     else:provider=NativeBankProvider(readers,cal_metrics,selector,arm,fixed,kernel,previous)
     provider.cost_prior_type='independent_cpu_latency' if use_latency else 'count_proxy'
     return provider
