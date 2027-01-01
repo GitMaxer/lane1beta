@@ -31,3 +31,7 @@ class Tests(unittest.TestCase):
     def test_observed_fact_precedence_without_model(self):
         w,o,d,i,j,e,s=fixture();ss,b,q=query(w,i,j);a=ss[0];b.write((Write(packet(a,'red',0,a.states[3]),None),Write(packet(a,'blue',0,a.states[3]),None)))
         z=json.loads(issue(b,q,None))['results'][0];self.assertEqual(z['status'],'observed_fact');self.assertIsNone(z['domain_model']);self.assertIsNotNone(z['blue']['ordinal']);self.assertFalse(z['blue']['source_authority'])
+    def test_exact_copied_state_refused_and_cannot_revive(self):
+        w,o,d,i,j,e,s=fixture();ss,b,q=query(w,i,j);raw=issue(b,q,d);old=d.state;h=d.state.handles[j]
+        d.state=replace(old);self.assertFalse(d.current());self.assertFalse(h.current());self.assertFalse(verify(raw,b,q,d))
+        d.state=old;self.assertFalse(d.current());self.assertFalse(h.current())

@@ -21,7 +21,7 @@ from ..purple_hkb_public_interface_jan01.interface import BodyInterface
 from .gate import OneOwnerDomains
 
 def training(gate):
-    if type(gate)is not OneOwnerDomains:return None
+    if type(gate)is not OneOwnerDomains or not gate.state_admitted():return None
     o=gate.actual;s=o.status();t=o.tape;st=gate.state
     if not s.law_ready or t is None or t.token is not st.token or o.owner._owner is not gate.owner_id:return None
     issued=o.body.issued
