@@ -132,7 +132,7 @@ we did not retain both full learned states, it does not establish
 that timestamps were the *only* difference. Still no cross-rebuild
 CAL reuse; within-run exact rollback remains the qualified contract.
 
-### Fresh prospective checkpointed qualification (not yet running)
+### Fresh prospective checkpointed qualification (subsequently completed)
 
 No third training replay of 12227/12239. Fresh seeds12241 and12243
 selected solely for design-cardinality eligibility before any native
@@ -149,3 +149,75 @@ reuse of old outcomes. Checkpoint stays local; publish hash/bytes/restore
 metadata only. One fresh owner first, second only after the actual A
 checkpoint succeeds and no protocol refusal. Preserve all failed
 outcomes and actual measured ticks; no default changes.
+
+Fresh12241 actual checkpoint and paired protocol completed without
+measurement refusal: serialized owner155,556,895 bytes, file pin
+8183d1c9e4d9b943..., logical owner0e36e9da41ecf52..., exact restore.
+16 source CAL quartets ×4 actual forwards, all64 eventful, all same
+source quartet physical clock and CA3/prep exact: 44 reads7 ticks,
+20 reads6, total428 actual CAL ticks. The four physical CAL first-token
+counts original9,tensor9,phasor10,hybrid9 (each /16). Strongest native
+CAL fixed=phasor, also independent source-CAL best. Group-crossfit
+proposed2 alternatives only,0 positive groups, mean actual utility
+change −.000456 (no accuracy gain), gate refused. All declared held
+policies correctly revert to same fixed plan A11/18, B6/30, learned EOS
+18/18 then13/30, retention5/11. All17 B no-event reads occur at position0,
+including every one of12 new-context B prompts; A-CAL eventful64/64.
+Independent ceiling phasor3/8, tensor2/8, union3/8; same3 onset-silent
+cases in both. No selection headroom demonstrated in this panel.
+Total3224 verified actual ticks, initial rollback exact. Fresh12243
+launched independently only after this full no-protocol-refusal outcome,
+using identical frozen code, without tuning on12241.
+
+Fresh12243 also completes without protocol refusal, exact full persisted
+A reload and final rollback:155,573,833 file bytes, SHA59e1df62c455fe78...,
+logical ownerc8987a71cc7d9943.... 16/16 matched source quartets; actual CAL
+420 ticks (36 reads7 ticks +28 reads6), all64 eventful. Four CAL plans
+all6/16; native/source strongest both hybrid by prospective utility
+ranking (hybrid mean .313226 vs tensor .313167, phasor .313139,
+original .313024; note hybrid counted work9465 vs phasor1725, so a tiny
+utility difference does not establish a good cost-quality tradeoff).
+Crossfit0 alternatives /0 positive groups, gate correctly refused.
+All held policies same fixed plan A5/18, B10/30, B first16/30, EOS22/30,
+retention3/5. Unlike12241 onset barrier, all8 B eventless reads occur
+at pos2 (learned EOS), showing a seed-dependent physical availability
+bottleneck. Independent ceiling top2 hybrid/tensor each0/8 complete,
+union0; both one first+continuation and one eventless, no additional
+complete knowledge expression. Total3703 factual ticks, exact restore.
+
+## Final read-policy qualification, pooled fresh owners
+
+- **6 927** actual physical ticks in successful prospective checkpointed
+  protocol (12241 3224 +12243 3703), including848 matched CAL physical
+  ticks, 128/128 eventful actual full-vocab CAL onsets,32/32 exact source
+  quartet matches, zero refused quartets. A checkpoint bytes155,556,895 /
+  155,573,833, local data persisted and restored exactly before CAL.
+- Both actual source-CAL strongest and independent native-CAL strongest
+  agree (phasor/hybrid); paired model fails predeclared group-crossfit
+  on both, no alternative held plan created. Histogram sham correctly
+  abstains on single plan. Every declared policy shares exact owner W,
+  native training924 ticks/owner and installed83376 bytes/owner/stage.
+  Repeated same-plan held rolls are actual parity confirmations, not
+  independent model successes. A16/36, B16/60 complete, B first and
+  continuation22/60, B native EOS35/60, old retention8/16. No adaptive
+  acquisition or free expression gain.
+- Separate prechosen source ceiling **union3/16 equals best fixed3/16**
+  across two fresh owners; no measured selection headroom among top two
+  qualified fixed plans. This is a finite source panel, not a proof of
+  impossibility for all operators. Physical read event availability and
+  sequence completeness remain bottlenecks (onset on12241, EOS12243).
+- Original protocol refusals+deterministic rebuilds+no-label preflight
+  contributed an additional3054 verified physical ticks (1536+1512+6),
+  kept separate from qualification; incomplete failed onsets not counted.
+  All paired line total9981 verified ticks, no GPU.
+
+**Recommendation:** do not spend further broad physical budget tuning
+operator selectors at this same Blue transport route absent a new
+qualified physical representation/availability improvement. Retain the
+paired credit and exact checkpoint harness as a stronger future gate.
+The extensive negative evidence is valuable: scalar reward, frozen
+source context, local physiological ZAP and even paired actual native
+margin calibration do not robustly improve this route. Explicit
+physical integration at a better qualified downstream mechanism is
+separate work. No main/multidimensional changes and no production
+default promotion.

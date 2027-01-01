@@ -186,3 +186,35 @@ rank/partial chart и recurrent ZAP — те же 5424 chart ticks.
   canonical восстановление обоих шардированных native receipts.
   Всего 128599 подтверждённых физических тиков, без повторного
   подсчёта detached replays. CPU only.
+
+## Дополнение stage 12: строгая физическая калибровка и готовые optional adapters
+
+- 12241/12243: 6927 фактических новых CPU ticks (3224+3703),
+  128/128 событийнных CAL onsets, 32/32 exact source quartets,
+  848 CAL ticks, точный same-owner persisted checkpoint и rollback
+  обоих. Сильный независимый fixed и native-CAL fixed совпали.
+  Crossfit отказался на обоих. A16/36, B16/60 complete, EOS35/60,
+  retention8/16. Независимый потолок top2 union3/16 равен strong
+  fixed3/16; на данном пути нет измеренного резерва селектора.
+  12241 теряет onset во всех12 новых B-контекстах, 12243 pos2 EOS.
+  Не продолжать широкое подстраивание того же semantic selector.
+- HKB × PreparedSession: opt-in, 1314/1314 full factual+numeric
+  parity, 864 дополнительных matched-direct replay из тех же typed
+  worlds (не независимые). Actual archived66 bridge reads, total
+  detached HKB+reader −13,2% при повторении h, typed hold1 хуже,
+  hold12 −12,7%. Changing masks, source/model revision, owner/epoch,
+  budget и uncertainty fail closed; никто не кеширует факт.
+- Discrete Phase adapter: 51 unique actual archived C h;
+  153/153 raw fields refused exact event certification. Explicit
+  detached projection median h error5,73%, phase-only huge error.
+  Exact Cartesian quarter-turn kernel: 867/867 page outputs,153/153
+  inverse fields exact vs strong sequential; projected event fixture
+  likewise exact, fallback153/153 byte+Cost. CPU composed539 vs
+  sequential382 vs prepared285µs; integer event688 vs568 vs276µs.
+  Меньше отдельных phase channels не означает быстрее на CPU.
+- Единая инструкция README_RU и read-only verify_cycle.py:
+  обнаружены и восстановлены3 ранее отсутствовавшие summary у
+  отказанного native13801, их SHA совпадает со старым index.
+  Полная регрессия 255/255 (212 unittest +43 plain). Всего
+  135526 подтверждённых физических тиков; архивные replays
+  не считаются новыми. Main/multidimensional не изменены.
