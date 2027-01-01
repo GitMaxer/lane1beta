@@ -125,7 +125,7 @@ def admit_current(receipt,local,frame,*,branch_observed,branch_expected,branch_t
     branch_ok=False;error=None
     if branch_observed is not None and branch_expected is not None:
         a=np.asarray(branch_observed,dtype='f8');b=np.asarray(branch_expected,dtype='f8');require(a.shape==b.shape and a.ndim==1 and a.size>0 and np.isfinite(a).all() and np.isfinite(b).all() and math.isfinite(branch_tol) and branch_tol>0,'finite branch inverse witness');error=float(np.max(abs(a-b),initial=0));branch_ok=bool(np.all(b>=0) and np.any(b>0) and error<=branch_tol)
-    ok=bool(local['status'] in ('active_verified','sham_verified','stock_verified') and match and ev and branch_ok)
+    ok=bool(receipt['reason']!='chemical_refusal' and local['status'] in ('active_verified','sham_verified','stock_verified') and match and ev and branch_ok)
     return dict(status='current_event_branch_qualified' if ok else 'refused',local_status=local['status'],local_frame_mask_match=match,current_event=ev,branch_match=branch_ok,branch_error=error)
 
 def current_plan(pool,args,kwargs,*,chem,tick,zone,limits=Limits(),spent_units=0,mode='active',predict_fn=None):
