@@ -1,0 +1,11 @@
+# Y609 — independent actual-outcome g residual: complete prospective fixed cohort, negative incremental result
+All fixed fresh 28641/28643/28647 completed eight native current panels each, 24 opportunities. Exact prior event model and independent bounded g state (adaptive selected-outcome reward update only after sealed current prediction + actual guarded source candidate outcome/refusal); matched frozen residual uses same random uniform, no held retuning, no source h/learned native weight changes. Every actual active candidate was independently physically qualified or refused from the same current root and actual separately committed raw parity where qualified, then source-free owner exactly restored. Native physiology did not persist across those counterfactual branches; only g residual persisted. 96 nominal candidates, 48 current active, 36 actual physical qualifying commits (remaining 12 active refusals, 48 inactive). 1,176 committed =84 prep+1,056 actual stock history+36 actual candidate commits,95 speculative; all panels independently audited.
+
+| Owner | adaptive | matched frozen | changed nominations | greedy event | Gibbs route | Markov |
+|---|---:|---:|---:|---:|---:|---:|
+|28641|6/8|6/8|0|5/8|6/8|7/8|
+|28643|3/8|3/8|0|5/8|6/8|6/8|
+|28647|4/8|4/8|0|4/8|4/8|5/8|
+| pooled |13/24|13/24|0/24|14/24|16/24|18/24|
+
+Original11/24, minimum nominal6/24. Adaptive/frozen actual success & cost matched on all 13 both-success selections (total tonic543+303+504=1,350Q8, branch mass 12,406,413Q22). No source/physiology superiority of update, no nomination differences despite independent residual parameter update (nonzero immutable state-hash change). Predeclared strict criterion >=2/3 owners actual gain, no regression fails **0/3**; no production activation. Event greedy also lost to Markov in this broader actual panel, so prospective stock-event forecasting accuracy and one-current Y606 positive result cannot be generalized to actual source-drive route success in variable repeated opportunity contexts. Candidate data support separately calibrating P(source physical qualification | active), not equating actual stock-event propensity with source stimulation. Stage Y614 is detached retrospective CAL only; no tuned version retrospectively substituted. Compact only, no raw features, output or model weights.
