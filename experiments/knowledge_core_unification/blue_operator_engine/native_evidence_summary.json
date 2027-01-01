@@ -1,0 +1,2038 @@
+[
+  {
+    "seed": 12131,
+    "status": "failed",
+    "runtime_blobs": {
+      "flat": "7d4d69a8e5e44d7882ed2fc177b017af73b5f449",
+      "integrated": "644ca0a5cdceb30d2744518e03688272de9d9a60"
+    },
+    "runtime_versions": {
+      "torch": "2.9.1+cpu",
+      "cuda_available": false
+    },
+    "error": "ValueError: native forward/credit phase mismatch",
+    "restored_exact": false,
+    "a_waves": 2,
+    "source_pins": null,
+    "arms": {
+      "stock": {
+        "A": {
+          "train_ticks": 504,
+          "eval_ticks": 195,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 18,
+              "first": 9,
+              "continuation": 0,
+              "complete": 0,
+              "learned_eos": 18,
+              "immediate_eos": 0,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 6,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 3,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 13.3445,
+          "physical_ms": 9.5191655,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 8224,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.804633,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.411005,
+            "spiking_readout_applied_delta_norm_sum": 30.725017
+          },
+          "train_plan": {
+            "stock": 108
+          },
+          "eval_plan": {
+            "stock": 36
+          },
+          "mean_cost": {},
+          "selector": null,
+          "selector_frozen": null,
+          "selector_pin": null,
+          "strong_cal_fixed": null,
+          "cal_metrics": null,
+          "feedback": 0,
+          "feedback_success": 0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 18,
+            "unique_raw_tuple": 18,
+            "unique_ca3_tuple": 16,
+            "unique_pre_presented_tuple": 18,
+            "post_initial_reads": 18,
+            "unique_post_raw": 16,
+            "unique_post_presented": 16,
+            "unique_post_transported": 16,
+            "post_admitted": 0
+          },
+          "source_audit": {
+            "queries": 18,
+            "plan_switched": 0,
+            "multi_token_queries": 18,
+            "gate_weight_changed": 0,
+            "zone_changed": 0,
+            "h_digest_changed": 0,
+            "ca3_mixed_label_groups": 0,
+            "ca3_unique_groups": 16
+          }
+        }
+      }
+    },
+    "completed_stage_ticks": 699,
+    "same_owner_causal_ticks": 0,
+    "physical_ticks": 699
+  },
+  {
+    "seed": 12137,
+    "status": "complete",
+    "runtime_blobs": {
+      "flat": "7d4d69a8e5e44d7882ed2fc177b017af73b5f449",
+      "integrated": "644ca0a5cdceb30d2744518e03688272de9d9a60"
+    },
+    "runtime_versions": {
+      "torch": "2.9.1+cpu",
+      "cuda_available": false
+    },
+    "error": null,
+    "restored_exact": true,
+    "a_waves": 2,
+    "source_pins": null,
+    "arms": {
+      "stock": {
+        "A": {
+          "train_ticks": 504,
+          "eval_ticks": 124,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 18,
+              "first": 0,
+              "continuation": 0,
+              "complete": 0,
+              "learned_eos": 18,
+              "immediate_eos": 18,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 8.418,
+          "physical_ms": 9.40150875,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 8224,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.601056,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.281778,
+            "spiking_readout_applied_delta_norm_sum": 37.11417
+          },
+          "train_plan": {
+            "stock": 108
+          },
+          "eval_plan": {
+            "stock": 18
+          },
+          "mean_cost": {},
+          "selector": null,
+          "selector_frozen": null,
+          "selector_pin": null,
+          "strong_cal_fixed": null,
+          "cal_metrics": null,
+          "feedback": 0,
+          "feedback_success": 0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 18,
+            "unique_raw_tuple": 18,
+            "unique_ca3_tuple": 14,
+            "unique_pre_presented_tuple": 18,
+            "post_initial_reads": 18,
+            "unique_post_raw": 14,
+            "unique_post_presented": 14,
+            "unique_post_transported": 14,
+            "post_admitted": 0
+          },
+          "source_audit": {
+            "queries": 18,
+            "plan_switched": 0,
+            "ca3_mixed_label_groups": 0,
+            "ca3_unique_groups": 14
+          }
+        },
+        "B": {
+          "train_ticks": 168,
+          "eval_ticks": 417,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 30,
+              "first": 19,
+              "continuation": 15,
+              "complete": 12,
+              "learned_eos": 23,
+              "immediate_eos": 0,
+              "eventless": 7
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 7,
+                "continuation": 5,
+                "complete": 3,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 3
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 6,
+                "continuation": 4,
+                "complete": 4,
+                "learned_eos": 7,
+                "immediate_eos": 0,
+                "eventless": 2
+              },
+              "fit_rephrase_B": {
+                "n": 6,
+                "first": 3,
+                "continuation": 3,
+                "complete": 3,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo_B": {
+                "n": 6,
+                "first": 3,
+                "continuation": 3,
+                "complete": 2,
+                "learned_eos": 4,
+                "immediate_eos": 0,
+                "eventless": 2
+              }
+            }
+          },
+          "reader_us": 13.3145,
+          "physical_ms": 9.478169,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 8224,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.245707,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.124445,
+            "spiking_readout_applied_delta_norm_sum": 10.783893
+          },
+          "train_plan": {
+            "stock": 36
+          },
+          "eval_plan": {
+            "stock": 84
+          },
+          "mean_cost": {},
+          "selector": null,
+          "selector_frozen": null,
+          "selector_pin": null,
+          "strong_cal_fixed": null,
+          "cal_metrics": null,
+          "feedback": 0,
+          "feedback_success": 0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 30,
+            "unique_raw_tuple": 30,
+            "unique_ca3_tuple": 16,
+            "unique_pre_presented_tuple": 30,
+            "post_initial_reads": 30,
+            "unique_post_raw": 16,
+            "unique_post_presented": 16,
+            "unique_post_transported": 16,
+            "post_admitted": 0
+          },
+          "source_audit": {
+            "queries": 30,
+            "plan_switched": 0,
+            "multi_token_queries": 30,
+            "gate_weight_changed": 0,
+            "zone_changed": 0,
+            "h_digest_changed": 0,
+            "ca3_mixed_label_groups": 5,
+            "ca3_unique_groups": 16
+          }
+        },
+        "retention": {
+          "retained": 0,
+          "prior_correct": 0,
+          "rate": null
+        }
+      },
+      "pre": {
+        "A": {
+          "train_ticks": 504,
+          "eval_ticks": 121,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 18,
+              "first": 0,
+              "continuation": 0,
+              "complete": 0,
+              "learned_eos": 18,
+              "immediate_eos": 18,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 261.9505,
+          "physical_ms": 9.516555,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 8224,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.626733,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.324541,
+            "spiking_readout_applied_delta_norm_sum": 38.839803
+          },
+          "train_plan": {
+            "factorized": 54
+          },
+          "eval_plan": {
+            "factorized": 36
+          },
+          "mean_cost": {},
+          "selector": null,
+          "selector_frozen": null,
+          "selector_pin": null,
+          "strong_cal_fixed": null,
+          "cal_metrics": null,
+          "feedback": 0,
+          "feedback_success": 0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 18,
+            "unique_raw_tuple": 18,
+            "unique_ca3_tuple": 14,
+            "unique_pre_presented_tuple": 18,
+            "post_initial_reads": 0,
+            "unique_post_raw": 0,
+            "unique_post_presented": 0,
+            "unique_post_transported": 0,
+            "post_admitted": 0
+          },
+          "source_audit": {
+            "ca3_mixed_label_groups": 0,
+            "ca3_unique_groups": 14
+          }
+        },
+        "B": {
+          "train_ticks": 168,
+          "eval_ticks": 446,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 30,
+              "first": 17,
+              "continuation": 17,
+              "complete": 17,
+              "learned_eos": 30,
+              "immediate_eos": 0,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 6,
+                "continuation": 6,
+                "complete": 6,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 6,
+                "continuation": 6,
+                "complete": 6,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "fit_rephrase_B": {
+                "n": 6,
+                "first": 3,
+                "continuation": 3,
+                "complete": 3,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo_B": {
+                "n": 6,
+                "first": 2,
+                "continuation": 2,
+                "complete": 2,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 275.771,
+          "physical_ms": 9.387837375,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 8224,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.255025,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.130089,
+            "spiking_readout_applied_delta_norm_sum": 10.789333
+          },
+          "train_plan": {
+            "factorized": 12
+          },
+          "eval_plan": {
+            "factorized": 60
+          },
+          "mean_cost": {},
+          "selector": null,
+          "selector_frozen": null,
+          "selector_pin": null,
+          "strong_cal_fixed": null,
+          "cal_metrics": null,
+          "feedback": 0,
+          "feedback_success": 0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 30,
+            "unique_raw_tuple": 30,
+            "unique_ca3_tuple": 16,
+            "unique_pre_presented_tuple": 30,
+            "post_initial_reads": 0,
+            "unique_post_raw": 0,
+            "unique_post_presented": 0,
+            "unique_post_transported": 0,
+            "post_admitted": 0
+          },
+          "source_audit": {
+            "ca3_mixed_label_groups": 5,
+            "ca3_unique_groups": 16
+          }
+        },
+        "retention": {
+          "retained": 0,
+          "prior_correct": 0,
+          "rate": null
+        }
+      },
+      "post": {
+        "A": {
+          "train_ticks": 504,
+          "eval_ticks": 124,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 18,
+              "first": 0,
+              "continuation": 0,
+              "complete": 0,
+              "learned_eos": 18,
+              "immediate_eos": 18,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 276.6125,
+          "physical_ms": 9.2916845,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 8224,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.634824,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.311961,
+            "spiking_readout_applied_delta_norm_sum": 37.942433
+          },
+          "train_plan": {
+            "factorized": 108
+          },
+          "eval_plan": {
+            "factorized": 18
+          },
+          "mean_cost": {},
+          "selector": null,
+          "selector_frozen": null,
+          "selector_pin": null,
+          "strong_cal_fixed": null,
+          "cal_metrics": null,
+          "feedback": 0,
+          "feedback_success": 0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 18,
+            "unique_raw_tuple": 18,
+            "unique_ca3_tuple": 14,
+            "unique_pre_presented_tuple": 18,
+            "post_initial_reads": 18,
+            "unique_post_raw": 14,
+            "unique_post_presented": 18,
+            "unique_post_transported": 18,
+            "post_admitted": 18
+          },
+          "source_audit": {
+            "source_n": 18,
+            "source_correct": 17,
+            "source_correct_native_wrong": 17,
+            "queries": 18,
+            "plan_switched": 0,
+            "ca3_mixed_label_groups": 0,
+            "ca3_unique_groups": 14
+          }
+        },
+        "B": {
+          "train_ticks": 168,
+          "eval_ticks": 381,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 30,
+              "first": 13,
+              "continuation": 9,
+              "complete": 9,
+              "learned_eos": 30,
+              "immediate_eos": 0,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 5,
+                "continuation": 4,
+                "complete": 4,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 3,
+                "continuation": 1,
+                "complete": 1,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "fit_rephrase_B": {
+                "n": 6,
+                "first": 3,
+                "continuation": 2,
+                "complete": 2,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo_B": {
+                "n": 6,
+                "first": 2,
+                "continuation": 2,
+                "complete": 2,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 298.375,
+          "physical_ms": 9.50511825,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 8224,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.249569,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.108632,
+            "spiking_readout_applied_delta_norm_sum": 11.028556
+          },
+          "train_plan": {
+            "factorized": 36
+          },
+          "eval_plan": {
+            "factorized": 75
+          },
+          "mean_cost": {},
+          "selector": null,
+          "selector_frozen": null,
+          "selector_pin": null,
+          "strong_cal_fixed": null,
+          "cal_metrics": null,
+          "feedback": 0,
+          "feedback_success": 0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 30,
+            "unique_raw_tuple": 30,
+            "unique_ca3_tuple": 16,
+            "unique_pre_presented_tuple": 30,
+            "post_initial_reads": 30,
+            "unique_post_raw": 16,
+            "unique_post_presented": 30,
+            "unique_post_transported": 30,
+            "post_admitted": 30
+          },
+          "source_audit": {
+            "source_n": 30,
+            "source_correct": 21,
+            "source_correct_native_wrong": 15,
+            "queries": 30,
+            "plan_switched": 0,
+            "multi_token_queries": 30,
+            "gate_weight_changed": 30,
+            "zone_changed": 0,
+            "h_digest_changed": 0,
+            "ca3_mixed_label_groups": 5,
+            "ca3_unique_groups": 16
+          }
+        },
+        "retention": {
+          "retained": 0,
+          "prior_correct": 0,
+          "rate": null
+        }
+      },
+      "post_sham": {
+        "A": {
+          "train_ticks": 504,
+          "eval_ticks": 124,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 18,
+              "first": 0,
+              "continuation": 0,
+              "complete": 0,
+              "learned_eos": 18,
+              "immediate_eos": 18,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 244.1085,
+          "physical_ms": 9.1077405,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 8224,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.607523,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.279163,
+            "spiking_readout_applied_delta_norm_sum": 37.341248
+          },
+          "train_plan": {
+            "factorized": 108
+          },
+          "eval_plan": {
+            "factorized": 18
+          },
+          "mean_cost": {},
+          "selector": null,
+          "selector_frozen": null,
+          "selector_pin": null,
+          "strong_cal_fixed": null,
+          "cal_metrics": null,
+          "feedback": 0,
+          "feedback_success": 0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 18,
+            "unique_raw_tuple": 18,
+            "unique_ca3_tuple": 14,
+            "unique_pre_presented_tuple": 18,
+            "post_initial_reads": 18,
+            "unique_post_raw": 14,
+            "unique_post_presented": 18,
+            "unique_post_transported": 18,
+            "post_admitted": 18
+          },
+          "source_audit": {
+            "source_n": 18,
+            "source_correct": 17,
+            "source_correct_native_wrong": 17,
+            "queries": 18,
+            "plan_switched": 0,
+            "ca3_mixed_label_groups": 0,
+            "ca3_unique_groups": 14
+          }
+        },
+        "B": {
+          "train_ticks": 168,
+          "eval_ticks": 405,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 30,
+              "first": 13,
+              "continuation": 12,
+              "complete": 12,
+              "learned_eos": 30,
+              "immediate_eos": 3,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 5,
+                "continuation": 4,
+                "complete": 4,
+                "learned_eos": 9,
+                "immediate_eos": 1,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 3,
+                "continuation": 3,
+                "complete": 3,
+                "learned_eos": 9,
+                "immediate_eos": 2,
+                "eventless": 0
+              },
+              "fit_rephrase_B": {
+                "n": 6,
+                "first": 3,
+                "continuation": 3,
+                "complete": 3,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo_B": {
+                "n": 6,
+                "first": 2,
+                "continuation": 2,
+                "complete": 2,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 297.545,
+          "physical_ms": 9.406613,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 8224,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.259476,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.125967,
+            "spiking_readout_applied_delta_norm_sum": 11.238499
+          },
+          "train_plan": {
+            "factorized": 36
+          },
+          "eval_plan": {
+            "factorized": 81
+          },
+          "mean_cost": {},
+          "selector": null,
+          "selector_frozen": null,
+          "selector_pin": null,
+          "strong_cal_fixed": null,
+          "cal_metrics": null,
+          "feedback": 0,
+          "feedback_success": 0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 30,
+            "unique_raw_tuple": 30,
+            "unique_ca3_tuple": 16,
+            "unique_pre_presented_tuple": 30,
+            "post_initial_reads": 30,
+            "unique_post_raw": 16,
+            "unique_post_presented": 30,
+            "unique_post_transported": 30,
+            "post_admitted": 30
+          },
+          "source_audit": {
+            "source_n": 30,
+            "source_correct": 21,
+            "source_correct_native_wrong": 12,
+            "queries": 30,
+            "plan_switched": 0,
+            "multi_token_queries": 27,
+            "gate_weight_changed": 27,
+            "zone_changed": 0,
+            "h_digest_changed": 0,
+            "ca3_mixed_label_groups": 5,
+            "ca3_unique_groups": 16
+          }
+        },
+        "retention": {
+          "retained": 0,
+          "prior_correct": 0,
+          "rate": null
+        }
+      }
+    },
+    "completed_stage_ticks": 4830,
+    "same_owner_causal_ticks": 0,
+    "physical_ticks": 4830
+  },
+  {
+    "seed": 12143,
+    "status": "complete",
+    "runtime_blobs": {
+      "flat": "7d4d69a8e5e44d7882ed2fc177b017af73b5f449",
+      "integrated": "644ca0a5cdceb30d2744518e03688272de9d9a60"
+    },
+    "runtime_versions": {
+      "torch": "2.9.1+cpu",
+      "cuda_available": false
+    },
+    "error": null,
+    "restored_exact": true,
+    "a_waves": 2,
+    "source_pins": null,
+    "arms": {
+      "static": {
+        "A": {
+          "train_ticks": 504,
+          "eval_ticks": 120,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 18,
+              "first": 0,
+              "continuation": 0,
+              "complete": 0,
+              "learned_eos": 18,
+              "immediate_eos": 18,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 480.9515,
+          "physical_ms": 9.299311,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 55152,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.6969719999999999,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.376453,
+            "spiking_readout_applied_delta_norm_sum": 38.700158
+          },
+          "train_plan": {
+            "original": 108
+          },
+          "eval_plan": {
+            "original": 18
+          },
+          "mean_cost": {
+            "phase_channels": 0.0,
+            "hash_terms": 0.0,
+            "products": 99.55555555555556,
+            "fft_bins": 0.0,
+            "fold_additions": 0.0,
+            "memory_macs": 1096.0,
+            "weight_muls": 9.0,
+            "cached_steps": 0.0
+          },
+          "selector": {
+            "counts": {
+              "original": 108,
+              "tensor": 0,
+              "phasor": 0,
+              "hybrid": 0
+            },
+            "cost": {
+              "original": 128556.0,
+              "tensor": 0.0,
+              "phasor": 0.0,
+              "hybrid": 0.0
+            },
+            "pending": 0,
+            "bytes": 18080,
+            "feature_dim": 22
+          },
+          "selector_frozen": true,
+          "selector_pin": null,
+          "strong_cal_fixed": "phasor",
+          "cal_metrics": {
+            "original": {
+              "correct": 15,
+              "n": 21,
+              "mean_cost": 1306.142857142857
+            },
+            "tensor": {
+              "correct": 14,
+              "n": 21,
+              "mean_cost": 6304.142857142857
+            },
+            "phasor": {
+              "correct": 15,
+              "n": 21,
+              "mean_cost": 1149.1904761904761
+            },
+            "hybrid": {
+              "correct": 13,
+              "n": 21,
+              "mean_cost": 6166.857142857143
+            }
+          },
+          "feedback": 108,
+          "feedback_success": 34.0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 18,
+            "unique_raw_tuple": 18,
+            "unique_ca3_tuple": 13,
+            "unique_pre_presented_tuple": 18,
+            "post_initial_reads": 18,
+            "unique_post_raw": 12,
+            "unique_post_presented": 18,
+            "unique_post_transported": 18,
+            "post_admitted": 18
+          },
+          "source_audit": {
+            "source_n": 18,
+            "source_correct": 10,
+            "source_correct_native_wrong": 10,
+            "queries": 18,
+            "plan_switched": 0,
+            "ca3_mixed_label_groups": 3,
+            "ca3_unique_groups": 13
+          }
+        },
+        "B": {
+          "train_ticks": 168,
+          "eval_ticks": 391,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 30,
+              "first": 10,
+              "continuation": 5,
+              "complete": 5,
+              "learned_eos": 30,
+              "immediate_eos": 0,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 3,
+                "continuation": 3,
+                "complete": 3,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 3,
+                "continuation": 2,
+                "complete": 2,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "fit_rephrase_B": {
+                "n": 6,
+                "first": 2,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo_B": {
+                "n": 6,
+                "first": 2,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 482.715,
+          "physical_ms": 9.22786625,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 55152,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.255026,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.12824,
+            "spiking_readout_applied_delta_norm_sum": 11.004111
+          },
+          "train_plan": {
+            "original": 36
+          },
+          "eval_plan": {
+            "original": 76
+          },
+          "mean_cost": {
+            "phase_channels": 0.0,
+            "hash_terms": 0.0,
+            "products": 74.10526315789474,
+            "fft_bins": 0.0,
+            "fold_additions": 0.0,
+            "memory_macs": 1096.0,
+            "weight_muls": 9.0,
+            "cached_steps": 0.0
+          },
+          "selector": {
+            "counts": {
+              "original": 144,
+              "tensor": 0,
+              "phasor": 0,
+              "hybrid": 0
+            },
+            "cost": {
+              "original": 169872.0,
+              "tensor": 0.0,
+              "phasor": 0.0,
+              "hybrid": 0.0
+            },
+            "pending": 0,
+            "bytes": 18080,
+            "feature_dim": 22
+          },
+          "selector_frozen": true,
+          "selector_pin": null,
+          "strong_cal_fixed": "phasor",
+          "cal_metrics": {
+            "original": {
+              "correct": 17,
+              "n": 28,
+              "mean_cost": 1239.857142857143
+            },
+            "tensor": {
+              "correct": 18,
+              "n": 28,
+              "mean_cost": 5004.642857142857
+            },
+            "phasor": {
+              "correct": 18,
+              "n": 28,
+              "mean_cost": 1140.4285714285713
+            },
+            "hybrid": {
+              "correct": 15,
+              "n": 28,
+              "mean_cost": 4900.535714285715
+            }
+          },
+          "feedback": 36,
+          "feedback_success": 13.0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 30,
+            "unique_raw_tuple": 30,
+            "unique_ca3_tuple": 17,
+            "unique_pre_presented_tuple": 30,
+            "post_initial_reads": 30,
+            "unique_post_raw": 17,
+            "unique_post_presented": 30,
+            "unique_post_transported": 30,
+            "post_admitted": 30
+          },
+          "source_audit": {
+            "source_n": 30,
+            "source_correct": 16,
+            "source_correct_native_wrong": 12,
+            "queries": 30,
+            "plan_switched": 0,
+            "multi_token_queries": 30,
+            "gate_weight_changed": 30,
+            "zone_changed": 0,
+            "h_digest_changed": 0,
+            "ca3_mixed_label_groups": 6,
+            "ca3_unique_groups": 17
+          }
+        },
+        "retention": {
+          "retained": 0,
+          "prior_correct": 0,
+          "rate": null
+        }
+      },
+      "strong_fixed": {
+        "A": {
+          "train_ticks": 504,
+          "eval_ticks": 120,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 18,
+              "first": 0,
+              "continuation": 0,
+              "complete": 0,
+              "learned_eos": 18,
+              "immediate_eos": 18,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 588.928,
+          "physical_ms": 9.012840125,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 55152,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.704603,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.36488,
+            "spiking_readout_applied_delta_norm_sum": 39.369552
+          },
+          "train_plan": {
+            "phasor": 108
+          },
+          "eval_plan": {
+            "phasor": 18
+          },
+          "mean_cost": {
+            "phase_channels": 37.333333333333336,
+            "hash_terms": 0.0,
+            "products": 0.0,
+            "fft_bins": 0.0,
+            "fold_additions": 0.0,
+            "memory_macs": 1096.0,
+            "weight_muls": 9.0,
+            "cached_steps": 0.0
+          },
+          "selector": {
+            "counts": {
+              "original": 0,
+              "tensor": 0,
+              "phasor": 108,
+              "hybrid": 0
+            },
+            "cost": {
+              "original": 0.0,
+              "tensor": 0.0,
+              "phasor": 123180.0,
+              "hybrid": 0.0
+            },
+            "pending": 0,
+            "bytes": 18080,
+            "feature_dim": 22
+          },
+          "selector_frozen": true,
+          "selector_pin": null,
+          "strong_cal_fixed": "phasor",
+          "cal_metrics": {
+            "original": {
+              "correct": 15,
+              "n": 21,
+              "mean_cost": 1306.142857142857
+            },
+            "tensor": {
+              "correct": 14,
+              "n": 21,
+              "mean_cost": 6304.142857142857
+            },
+            "phasor": {
+              "correct": 15,
+              "n": 21,
+              "mean_cost": 1149.1904761904761
+            },
+            "hybrid": {
+              "correct": 13,
+              "n": 21,
+              "mean_cost": 6166.857142857143
+            }
+          },
+          "feedback": 108,
+          "feedback_success": 34.0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 18,
+            "unique_raw_tuple": 18,
+            "unique_ca3_tuple": 13,
+            "unique_pre_presented_tuple": 18,
+            "post_initial_reads": 18,
+            "unique_post_raw": 12,
+            "unique_post_presented": 18,
+            "unique_post_transported": 18,
+            "post_admitted": 18
+          },
+          "source_audit": {
+            "source_n": 18,
+            "source_correct": 12,
+            "source_correct_native_wrong": 12,
+            "queries": 18,
+            "plan_switched": 0,
+            "ca3_mixed_label_groups": 3,
+            "ca3_unique_groups": 13
+          }
+        },
+        "B": {
+          "train_ticks": 168,
+          "eval_ticks": 379,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 30,
+              "first": 18,
+              "continuation": 9,
+              "complete": 9,
+              "learned_eos": 30,
+              "immediate_eos": 0,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 7,
+                "continuation": 5,
+                "complete": 5,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 6,
+                "continuation": 4,
+                "complete": 4,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "fit_rephrase_B": {
+                "n": 6,
+                "first": 3,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo_B": {
+                "n": 6,
+                "first": 2,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 626.033,
+          "physical_ms": 9.208489875,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 55152,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.266198,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.148873,
+            "spiking_readout_applied_delta_norm_sum": 10.807004
+          },
+          "train_plan": {
+            "phasor": 36
+          },
+          "eval_plan": {
+            "phasor": 73
+          },
+          "mean_cost": {
+            "phase_channels": 32.0,
+            "hash_terms": 0.0,
+            "products": 0.0,
+            "fft_bins": 0.0,
+            "fold_additions": 0.0,
+            "memory_macs": 1096.0,
+            "weight_muls": 9.0,
+            "cached_steps": 0.0
+          },
+          "selector": {
+            "counts": {
+              "original": 0,
+              "tensor": 0,
+              "phasor": 144,
+              "hybrid": 0
+            },
+            "cost": {
+              "original": 0.0,
+              "tensor": 0.0,
+              "phasor": 164304.0,
+              "hybrid": 0.0
+            },
+            "pending": 0,
+            "bytes": 18080,
+            "feature_dim": 22
+          },
+          "selector_frozen": true,
+          "selector_pin": null,
+          "strong_cal_fixed": "phasor",
+          "cal_metrics": {
+            "original": {
+              "correct": 17,
+              "n": 28,
+              "mean_cost": 1239.857142857143
+            },
+            "tensor": {
+              "correct": 18,
+              "n": 28,
+              "mean_cost": 5004.642857142857
+            },
+            "phasor": {
+              "correct": 18,
+              "n": 28,
+              "mean_cost": 1140.4285714285713
+            },
+            "hybrid": {
+              "correct": 15,
+              "n": 28,
+              "mean_cost": 4900.535714285715
+            }
+          },
+          "feedback": 36,
+          "feedback_success": 16.0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 30,
+            "unique_raw_tuple": 30,
+            "unique_ca3_tuple": 17,
+            "unique_pre_presented_tuple": 30,
+            "post_initial_reads": 30,
+            "unique_post_raw": 17,
+            "unique_post_presented": 30,
+            "unique_post_transported": 30,
+            "post_admitted": 30
+          },
+          "source_audit": {
+            "source_n": 30,
+            "source_correct": 16,
+            "source_correct_native_wrong": 10,
+            "queries": 30,
+            "plan_switched": 0,
+            "multi_token_queries": 30,
+            "gate_weight_changed": 30,
+            "zone_changed": 0,
+            "h_digest_changed": 0,
+            "ca3_mixed_label_groups": 6,
+            "ca3_unique_groups": 17
+          }
+        },
+        "retention": {
+          "retained": 0,
+          "prior_correct": 0,
+          "rate": null
+        }
+      },
+      "adaptive": {
+        "A": {
+          "train_ticks": 504,
+          "eval_ticks": 120,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 18,
+              "first": 0,
+              "continuation": 0,
+              "complete": 0,
+              "learned_eos": 18,
+              "immediate_eos": 18,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 586.334,
+          "physical_ms": 10.14526125,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 55152,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.662131,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.326503,
+            "spiking_readout_applied_delta_norm_sum": 38.843277
+          },
+          "train_plan": {
+            "phasor": 19,
+            "original": 35,
+            "hybrid": 14,
+            "tensor": 40
+          },
+          "eval_plan": {
+            "original": 8,
+            "tensor": 4,
+            "hybrid": 3,
+            "phasor": 3
+          },
+          "mean_cost": {
+            "phase_channels": 17.11111111111111,
+            "hash_terms": 18.22222222222222,
+            "products": 1870.2222222222222,
+            "fft_bins": 0.0,
+            "fold_additions": 28.0,
+            "memory_macs": 1096.0,
+            "weight_muls": 9.0,
+            "cached_steps": 0.0
+          },
+          "selector": {
+            "counts": {
+              "original": 35,
+              "tensor": 40,
+              "phasor": 19,
+              "hybrid": 14
+            },
+            "cost": {
+              "original": 41683.0,
+              "tensor": 212160.0,
+              "phasor": 21635.0,
+              "hybrid": 74984.0
+            },
+            "pending": 0,
+            "bytes": 18080,
+            "feature_dim": 22
+          },
+          "selector_frozen": true,
+          "selector_pin": null,
+          "strong_cal_fixed": "phasor",
+          "cal_metrics": {
+            "original": {
+              "correct": 15,
+              "n": 21,
+              "mean_cost": 1306.142857142857
+            },
+            "tensor": {
+              "correct": 14,
+              "n": 21,
+              "mean_cost": 6304.142857142857
+            },
+            "phasor": {
+              "correct": 15,
+              "n": 21,
+              "mean_cost": 1149.1904761904761
+            },
+            "hybrid": {
+              "correct": 13,
+              "n": 21,
+              "mean_cost": 6166.857142857143
+            }
+          },
+          "feedback": 108,
+          "feedback_success": 31.0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 18,
+            "unique_raw_tuple": 18,
+            "unique_ca3_tuple": 13,
+            "unique_pre_presented_tuple": 18,
+            "post_initial_reads": 18,
+            "unique_post_raw": 12,
+            "unique_post_presented": 18,
+            "unique_post_transported": 18,
+            "post_admitted": 18
+          },
+          "source_audit": {
+            "source_n": 18,
+            "source_correct": 11,
+            "source_correct_native_wrong": 11,
+            "queries": 18,
+            "plan_switched": 0,
+            "ca3_mixed_label_groups": 3,
+            "ca3_unique_groups": 13
+          }
+        },
+        "B": {
+          "train_ticks": 168,
+          "eval_ticks": 395,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 30,
+              "first": 16,
+              "continuation": 9,
+              "complete": 9,
+              "learned_eos": 30,
+              "immediate_eos": 0,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 4,
+                "continuation": 3,
+                "complete": 3,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 4,
+                "continuation": 3,
+                "complete": 3,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "fit_rephrase_B": {
+                "n": 6,
+                "first": 4,
+                "continuation": 2,
+                "complete": 2,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo_B": {
+                "n": 6,
+                "first": 4,
+                "continuation": 1,
+                "complete": 1,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 560.115,
+          "physical_ms": 9.568042375,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 55152,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.262679,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.133084,
+            "spiking_readout_applied_delta_norm_sum": 10.82463
+          },
+          "train_plan": {
+            "original": 15,
+            "hybrid": 2,
+            "phasor": 18,
+            "tensor": 1
+          },
+          "eval_plan": {
+            "original": 39,
+            "tensor": 10,
+            "phasor": 27,
+            "hybrid": 1
+          },
+          "mean_cost": {
+            "phase_channels": 12.623376623376624,
+            "hash_terms": 8.0,
+            "products": 783.7922077922078,
+            "fft_bins": 0.0,
+            "fold_additions": 11.454545454545455,
+            "memory_macs": 1096.0,
+            "weight_muls": 9.0,
+            "cached_steps": 0.0
+          },
+          "selector": {
+            "counts": {
+              "original": 50,
+              "tensor": 41,
+              "phasor": 37,
+              "hybrid": 16
+            },
+            "cost": {
+              "original": 58834.0,
+              "tensor": 217472.0,
+              "phasor": 42197.0,
+              "hybrid": 81445.0
+            },
+            "pending": 0,
+            "bytes": 18080,
+            "feature_dim": 22
+          },
+          "selector_frozen": true,
+          "selector_pin": null,
+          "strong_cal_fixed": "phasor",
+          "cal_metrics": {
+            "original": {
+              "correct": 17,
+              "n": 28,
+              "mean_cost": 1239.857142857143
+            },
+            "tensor": {
+              "correct": 18,
+              "n": 28,
+              "mean_cost": 5004.642857142857
+            },
+            "phasor": {
+              "correct": 18,
+              "n": 28,
+              "mean_cost": 1140.4285714285713
+            },
+            "hybrid": {
+              "correct": 15,
+              "n": 28,
+              "mean_cost": 4900.535714285715
+            }
+          },
+          "feedback": 36,
+          "feedback_success": 16.0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 30,
+            "unique_raw_tuple": 30,
+            "unique_ca3_tuple": 17,
+            "unique_pre_presented_tuple": 30,
+            "post_initial_reads": 30,
+            "unique_post_raw": 17,
+            "unique_post_presented": 30,
+            "unique_post_transported": 30,
+            "post_admitted": 30
+          },
+          "source_audit": {
+            "source_n": 30,
+            "source_correct": 13,
+            "source_correct_native_wrong": 9,
+            "queries": 30,
+            "plan_switched": 8,
+            "multi_token_queries": 30,
+            "gate_weight_changed": 30,
+            "zone_changed": 6,
+            "h_digest_changed": 0,
+            "ca3_mixed_label_groups": 6,
+            "ca3_unique_groups": 17
+          }
+        },
+        "retention": {
+          "retained": 0,
+          "prior_correct": 0,
+          "rate": null
+        }
+      },
+      "sham": {
+        "A": {
+          "train_ticks": 504,
+          "eval_ticks": 120,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 18,
+              "first": 0,
+              "continuation": 0,
+              "complete": 0,
+              "learned_eos": 18,
+              "immediate_eos": 18,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 0,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 9,
+                "immediate_eos": 9,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 643.3635,
+          "physical_ms": 9.384653,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 55152,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.704603,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.36488,
+            "spiking_readout_applied_delta_norm_sum": 39.369552
+          },
+          "train_plan": {
+            "phasor": 108
+          },
+          "eval_plan": {
+            "phasor": 18
+          },
+          "mean_cost": {
+            "phase_channels": 37.333333333333336,
+            "hash_terms": 0.0,
+            "products": 0.0,
+            "fft_bins": 0.0,
+            "fold_additions": 0.0,
+            "memory_macs": 1096.0,
+            "weight_muls": 9.0,
+            "cached_steps": 0.0
+          },
+          "selector": {
+            "counts": {
+              "original": 0,
+              "tensor": 0,
+              "phasor": 108,
+              "hybrid": 0
+            },
+            "cost": {
+              "original": 0.0,
+              "tensor": 0.0,
+              "phasor": 123180.0,
+              "hybrid": 0.0
+            },
+            "pending": 0,
+            "bytes": 18080,
+            "feature_dim": 22
+          },
+          "selector_frozen": true,
+          "selector_pin": null,
+          "strong_cal_fixed": "phasor",
+          "cal_metrics": {
+            "original": {
+              "correct": 15,
+              "n": 21,
+              "mean_cost": 1306.142857142857
+            },
+            "tensor": {
+              "correct": 14,
+              "n": 21,
+              "mean_cost": 6304.142857142857
+            },
+            "phasor": {
+              "correct": 15,
+              "n": 21,
+              "mean_cost": 1149.1904761904761
+            },
+            "hybrid": {
+              "correct": 13,
+              "n": 21,
+              "mean_cost": 6166.857142857143
+            }
+          },
+          "feedback": 108,
+          "feedback_success": 34.0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 18,
+            "unique_raw_tuple": 18,
+            "unique_ca3_tuple": 13,
+            "unique_pre_presented_tuple": 18,
+            "post_initial_reads": 18,
+            "unique_post_raw": 12,
+            "unique_post_presented": 18,
+            "unique_post_transported": 18,
+            "post_admitted": 18
+          },
+          "source_audit": {
+            "source_n": 18,
+            "source_correct": 12,
+            "source_correct_native_wrong": 12,
+            "queries": 18,
+            "plan_switched": 0,
+            "ca3_mixed_label_groups": 3,
+            "ca3_unique_groups": 13
+          }
+        },
+        "B": {
+          "train_ticks": 168,
+          "eval_ticks": 379,
+          "clock_ledger_exact": true,
+          "metrics": {
+            "total": {
+              "n": 30,
+              "first": 18,
+              "continuation": 9,
+              "complete": 9,
+              "learned_eos": 30,
+              "immediate_eos": 0,
+              "eventless": 0
+            },
+            "by_family": {
+              "fit_rephrase": {
+                "n": 9,
+                "first": 7,
+                "continuation": 5,
+                "complete": 5,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo": {
+                "n": 9,
+                "first": 6,
+                "continuation": 4,
+                "complete": 4,
+                "learned_eos": 9,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "fit_rephrase_B": {
+                "n": 6,
+                "first": 3,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "novel_combo_B": {
+                "n": 6,
+                "first": 2,
+                "continuation": 0,
+                "complete": 0,
+                "learned_eos": 6,
+                "immediate_eos": 0,
+                "eventless": 0
+              }
+            }
+          },
+          "reader_us": 681.54,
+          "physical_ms": 9.473638,
+          "observed_vocabulary": 50257,
+          "raw_native_receipts_verified": true,
+          "operator_bytes": 55152,
+          "weights": {
+            "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.266198,
+            "spiking_temporal_encoder_applied_delta_norm_sum": 0.148873,
+            "spiking_readout_applied_delta_norm_sum": 10.807004
+          },
+          "train_plan": {
+            "phasor": 36
+          },
+          "eval_plan": {
+            "phasor": 62,
+            "hybrid": 11
+          },
+          "mean_cost": {
+            "phase_channels": 33.42465753424658,
+            "hash_terms": 4.602739726027397,
+            "products": 448.8767123287671,
+            "fft_bins": 0.0,
+            "fold_additions": 6.904109589041096,
+            "memory_macs": 1096.0,
+            "weight_muls": 9.0,
+            "cached_steps": 0.0
+          },
+          "selector": {
+            "counts": {
+              "original": 0,
+              "tensor": 0,
+              "phasor": 144,
+              "hybrid": 0
+            },
+            "cost": {
+              "original": 0.0,
+              "tensor": 0.0,
+              "phasor": 164304.0,
+              "hybrid": 0.0
+            },
+            "pending": 0,
+            "bytes": 18080,
+            "feature_dim": 22
+          },
+          "selector_frozen": true,
+          "selector_pin": null,
+          "strong_cal_fixed": "phasor",
+          "cal_metrics": {
+            "original": {
+              "correct": 17,
+              "n": 28,
+              "mean_cost": 1239.857142857143
+            },
+            "tensor": {
+              "correct": 18,
+              "n": 28,
+              "mean_cost": 5004.642857142857
+            },
+            "phasor": {
+              "correct": 18,
+              "n": 28,
+              "mean_cost": 1140.4285714285713
+            },
+            "hybrid": {
+              "correct": 15,
+              "n": 28,
+              "mean_cost": 4900.535714285715
+            }
+          },
+          "feedback": 36,
+          "feedback_success": 16.0,
+          "feedback_native_winner_checked": 0,
+          "collisions": {
+            "prompts": 30,
+            "unique_raw_tuple": 30,
+            "unique_ca3_tuple": 17,
+            "unique_pre_presented_tuple": 30,
+            "post_initial_reads": 30,
+            "unique_post_raw": 17,
+            "unique_post_presented": 30,
+            "unique_post_transported": 30,
+            "post_admitted": 30
+          },
+          "source_audit": {
+            "source_n": 30,
+            "source_correct": 16,
+            "source_correct_native_wrong": 10,
+            "queries": 30,
+            "plan_switched": 10,
+            "multi_token_queries": 30,
+            "gate_weight_changed": 30,
+            "zone_changed": 3,
+            "h_digest_changed": 0,
+            "ca3_mixed_label_groups": 6,
+            "ca3_unique_groups": 17
+          }
+        },
+        "retention": {
+          "retained": 0,
+          "prior_correct": 0,
+          "rate": null
+        }
+      }
+    },
+    "completed_stage_ticks": 4712,
+    "same_owner_causal_ticks": 0,
+    "physical_ticks": 4712
+  }
+]

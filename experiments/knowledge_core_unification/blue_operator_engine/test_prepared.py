@@ -35,6 +35,45 @@ class TestPrepared(unittest.TestCase):
         assert a.executions[0].lossy
         assert a.costs.fft_bins==0
         assert a.costs.products>0
+    def test_optin_permuted_normalization(self):
+        f,b,r=fixture()
+        p=Program('raw',(),'object')
+        w=r.normal(size=(24,4));ix=r.permutation(24)
+        page=ZonePage(p,w,normalize_output=True,output_index=ix)
+        prep=PreparedResonator(b,f,[page])
+        for frame in (f,KnowledgeFrame(np.zeros(64))):
+            a=resonate(b,frame,[page],[1]);z=prep.read(frame,[1])
+            v=frame.h[:24][ix]
+            np.testing.assert_array_equal(a.values[0],(v/max(np.linalg.norm(v),1e-12))@w)
+            np.testing.assert_array_equal(z.values,a.values)
+            self.assertEqual(z.costs.normalization_terms,48)
+            self.assertEqual(z.costs.reindex_terms,24)
+        with self.assertRaises(ValueError):ZonePage(p,w,output_index=np.zeros(24,dtype=int))
+    def test_direct_fast_exact_and_cost(self):
+        f,b,r=fixture()
+        p=Program('direct',(Bind('object','relation','out','or','direct'),),'out')
+        page=ZonePage(p,r.normal(size=(32,4)))
+        prep=PreparedResonator(b,f,[page])
+        a=prep.read(f,[1],trace=True);z=prep.read(f,[1],trace=False)
+        np.testing.assert_array_equal(a.values,z.values)
+        self.assertEqual(a.costs.products,z.costs.products)
+        self.assertEqual(z.costs.pair_address_terms,24*24)
+        self.assertEqual(a.costs.diagnostic_count_terms,48)
+        self.assertEqual(z.costs.diagnostic_count_terms,0)
+        self.assertEqual(z.costs.support_scan_terms,48)
+    def test_unitary_compiled_chain(self):
+        from .local_unitary import LocalUnitary,givens
+        f,b,r=fixture()
+        groups=tuple((j,j+1) for j in range(0,12,2))
+        u=LocalUnitary(groups,tuple(givens(.4,.1*j) for j in range(6)))
+        bank=OperatorBank(dict(b.phases),dict(b.sketches),unitaries={'u':u,'inv':u.inverse()})
+        p=Program('path',(Unitary('object','middle','u'),Unitary('middle','out','inv')),'out')
+        page=ZonePage(p,np.eye(24));a=resonate(bank,f,[page],[1]);z=PreparedResonator(bank,f,[page]).read(f,[1])
+        np.testing.assert_array_equal(a.values,z.values)
+        np.testing.assert_allclose(z.values[0],f.h[:24],atol=1e-12,rtol=1e-12)
+        self.assertEqual(z.costs.complex_products,48)
+        self.assertEqual(z.costs.complex_additions,24)
+        self.assertFalse(a.executions[0].lossy)
     def test_unused_stages_do_not_execute(self):
         f,b,r=fixture()
         p=Program('dead',(Bind('object','relation','unused','or'),),'object')

@@ -64,3 +64,46 @@ End-to-end microbenchmark вызова bind включает проверку, �
     python -m experiments.knowledge_core_unification.blue_operator_engine.benchmark_tensor
 
 Финальный массив individual cases и raw timing: tensor_evidence.json.xz. Предварительные отдельные версии: tensor_evidence_v1.json.xz и tensor_evidence_v2.json.xz. Параметры, split и every case в receipts. Это математико-инженерный кандидат: требуется нативная проверка C+B+ZAP с реальной тиковостью и привязкой к HKB, не интеграция по одному detached RMSE.
+
+## 6. Аудит реально поступающих C-координат (отдельный этап)
+
+Использован непосредственно Flat / native VSA encoder, HMT compile_native_tokens и обе действующие Blue C Geometry / WalshGeometry. 6 новых независимых Flat seed (FIT 13201/13207/13211, HELD 13217/13219/13229), 768 уникальных BPE ID: разные токены между всеми owner и split, native canonical addresses уникальны 768/768. 48 трёхролевых сочетаний/owner, 2 геометрии, 3 пары полей, 4 ширины. 6 912/6 912 вычислений event/dense/FFT/direct outer совпали; max error 1.11e−16. 3 456/3 456 HELD switch output совпали с outer. Clock before/after 0, **ноль физических тактов** — реальные исходные коды, но detached оператор.
+
+Результат о разреженности: в каноническом SDR 40/2048 единиц на токен (1.953%); после 64D HMT 49 121/49 152 координат точно ненулевые (~99.94%), 368 ≤1e−12. Обе компактные карты QR и Walsh — **36 864/36 864** реально ненулевых координат в подсчитанных ролевых появлениях каждой геометрии. Ни одной ≤1e−12. При пороге 1e−3: только 240/36864 QR и 266/36864 Walsh. Это не оправдывает искусственную обрезку как exact. Разреженность ZAP выбора зон не равнозначна разреженности самого h.
+
+FIT thresholds no-FFT event/dense: D32/64/256→0 (dense для ненулевого support), D512→576. Ни одной HELD строки с иной выбранной политикой внутри соответствующей ширины — на этом плотном fixture селектор фактически статичен по D. 3454/3456 совпали с самым быстрым наблюдённым из event/dense/FFT. Теперь actual auto switch тоже измерен отдельно, не только модель суммы.
+
+| D | HELD rows | event products | dense products | explicit outer products | median event µs | dense | FFT | actual auto |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|32|864|198912|884736|387072|18.227|13.500|19.770|13.576|
+|64|864|289632|3538944|387072|18.748|14.001|19.950|14.101|
+|256|864|362688|56623104|387072|20.400|19.318|22.534|19.459|
+|512|864|370272|226492416|387072|21.692|32.708|25.648|21.818|
+
+На D512 математических products −99.84% vs direct **circular convolution D²**, но лишь −4.34% vs прямой внешний тензор компактных факторов. Поэтому против D² нельзя заявлять реальный выигрыш над оптимальным алгоритмом: при плотных исходных 24×16 и 24×24 малое p·q важнее огромного D. Сохранены сырые per-case тайминги и actual clock guard в tensor_native_support.json.xz. В HKB следует различать разреженную активацию **страниц/операторов** и подлинно разреженные координаты.
+
+## 7. Сильный прямой comparator и стоимость кеша
+
+Дополнительно реализован bind_fast: точный результат без конструирования BindingReceipt, режим direct рассыпает подписанные произведения исходных активных пар прямо по выходным корзинам, без независимых CountSketch редукций, не FFT. Он использует те же неизменяемые signed hash tables; без persistent cache. CachedPairScatter — ещё один контроль, статические хеш-адреса всех компактных пар, не сохранённые результаты/ответы; cache имеет плату +8*p*q bytes (3072 для24×16, 4608 для24×24). Его нельзя считать сопоставимым по памяти с обычным хешем 360/432 bytes. Cache ограничен по pair count при создании.
+
+Повтор на 6 других свежих Flat owners / 768 новых токенах, строго disjoint относительно первого аудита: FIT 13231/13237/13241, HELD 13247/13249/13259. 3 456 cases (24 tuples/owner ×2 geometry ×3 пары ×4 width), 1 728 HELD. Все 5 fast backends совпадают с explicit outer, max 1.94e−16. Дополнительный unittest; суммарно 8/8. Тики0. Здесь все backend измерены **без receipt**; сравнивать строки этой таблицы между собой, а не напрямую с предыдущей.
+
+| D | HELD cases | median event µs | dense | FFT | direct | cached (+memory) | best no-cache from FIT |
+|---:|---:|---:|---:|---:|---:|---:|---|
+|32|432|14.862|10.024|16.304|12.924|7.471|dense|
+|64|432|15.148|10.486|16.565|12.909|7.461|dense|
+|256|432|16.575|15.604|18.778|13.069|7.621|direct|
+|512|432|17.831|28.758|21.723|13.240|7.781|direct|
+
+Избранная шириной fixed политика FIT — самый быстрый no-cache backend на 1727/1728 HELD cases. Cached быстрее всех на1728/1728, но требует 3072/4608 дополнительных static bytes на каждый pair table. При жёстком memory budget **dense32/64, direct256/512**, а не event по одному только вычислению D². При действительно разреженных сигналах сохранять event и калибровать на конкретном support. Для этих реальных плотных C блоков динамический селектор backend по плотности не показал полезности над fixed policy; выбор геометрического **оператора** по наблюдённому результату — отдельная исследовательская задача. Cached может быть обоснован на часто используемых мостах по бюджету, но не заранее для всех зон.
+
+Воспроизведение обоих аудитов из checkout (PYTHONPATH должен включать совместимый torch и корень):
+
+    python -m experiments.knowledge_core_unification.blue_operator_engine.tensor_native_support --assets ../blue17_assets
+    python -m experiments.knowledge_core_unification.blue_operator_engine.tensor_native_support --assets ../blue17_assets --direct-audit
+
+Финальные receipts: tensor_native_support.json.xz, tensor_native_direct.json.xz. Не заявляется улучшение M/Θ, обучение отношений, GPU/Loihi или native tick latency по этим detached измерениям.
+
+### Исполнительный ledger direct
+
+Режим receipt(mode='direct') возвращает те же значения, что bind_fast(...,'direct'), в том числе нулевой вход и signed cancellation. products = nnz(x)·nnz(y); source_sign_terms = nnz(x)+nnz(y); pair_address_terms = products; pair_index_bytes_lower_bound =8·products (int64), индекс+float64 произведение 16 bytes/pair. hash_terms — активные source hash/sign записи, а diagnostic_count_terms — отдельно подсчитанные дополнительные CountSketch terms только для метаданных left/right_sketch_nnz в receipt. Fast API этих диагностических свёрток не строит. Scratch lower bound в receipt включает две диагностические CountSketch корзины и результат (3·D·8) +16 bytes/pair, не peak RSS и не hardware instruction count. Unit parity ledger пройдена. Исторический timing receipt был получен до добавления новых полей ledger, fast API математически/алгоритмически неизменён.

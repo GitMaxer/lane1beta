@@ -1,0 +1,108 @@
+{
+  "fit_seed": 12161,
+  "held_seed": 12163,
+  "fit_n": 384,
+  "held_n": 384,
+  "fit_plan_latency_us": {
+    "original": {
+      "median": 428.519,
+      "p90": 538.9939999999999
+    },
+    "tensor": {
+      "median": 455.5345,
+      "p90": 623.3655
+    },
+    "phasor": {
+      "median": 541.338,
+      "p90": 749.9745
+    },
+    "hybrid": {
+      "median": 553.4005,
+      "p90": 712.7235000000001
+    }
+  },
+  "held_observed_us": {
+    "original": {
+      "median": 440.6975,
+      "p90": 670.1400000000001
+    },
+    "tensor": {
+      "median": 563.095,
+      "p90": 864.1545000000001
+    },
+    "phasor": {
+      "median": 538.3534999999999,
+      "p90": 729.7695
+    },
+    "hybrid": {
+      "median": 815.9275,
+      "p90": 1139.9360000000001
+    }
+  },
+  "work_scalar_us_per_term": 0.08495004709969782,
+  "work_nnls_intercept_us": 473.24570958466165,
+  "work_nnls_weights_us_per_term": {
+    "phase_channels": 1.8040930139059637,
+    "hash_terms": 0.0,
+    "products": 0.0,
+    "fft_bins": 0.0,
+    "fold_additions": 0.005527790144221831,
+    "memory_macs": 0.0,
+    "weight_muls": 0.0,
+    "normalization_terms": 0.0,
+    "reindex_terms": 0.0,
+    "source_sign_terms": 0.0,
+    "pair_address_terms": 0.0,
+    "diagnostic_count_terms": 0.0,
+    "support_scan_terms": 0.0,
+    "complex_products": 0.0,
+    "complex_additions": 0.0
+  },
+  "held_predictors": {
+    "work_scalar": {
+      "mae_us": 324.60723060833055,
+      "median_absolute_error_us": 306.98016404305145,
+      "fraction_under_prediction": 0.9296875,
+      "plan_medians": {
+        "original": 164.5482412321147,
+        "tensor": 503.1591289715102,
+        "phasor": 145.51943068178235,
+        "hybrid": 507.5765314206945
+      }
+    },
+    "work_nnls": {
+      "mae_us": 171.13459569122628,
+      "median_absolute_error_us": 84.20933927794331,
+      "fraction_under_prediction": 0.6276041666666666,
+      "plan_medians": {
+        "original": 473.24570958466165,
+        "tensor": 473.5939603637476,
+        "phasor": 530.9766860296525,
+        "hybrid": 567.4067970868578
+      }
+    },
+    "plan_median": {
+      "mae_us": 177.072,
+      "median_absolute_error_us": 82.42024999999998,
+      "fraction_under_prediction": 0.6953125,
+      "plan_medians": {
+        "original": 428.519,
+        "tensor": 455.5345,
+        "phasor": 541.338,
+        "hybrid": 553.4005
+      }
+    },
+    "plan_p90": {
+      "mae_us": 187.58346354166665,
+      "median_absolute_error_us": 154.3502499999999,
+      "fraction_under_prediction": 0.3307291666666667,
+      "plan_medians": {
+        "original": 538.9939999999999,
+        "tensor": 623.3655,
+        "phasor": 749.9745,
+        "hybrid": 712.7235000000001
+      }
+    }
+  },
+  "warning": "same source token-ID panel, different physical seeds; contention; latency not hard upper bound or energy; work model evaluated post-choice only"
+}

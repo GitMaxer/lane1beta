@@ -48,6 +48,12 @@ class Phase:
     operator:str
 
 @dataclass(frozen=True)
+class Unitary:
+    src:str
+    dst:str
+    operator:str
+
+@dataclass(frozen=True)
 class Bind:
     left:str
     right:str
@@ -71,10 +77,10 @@ class MultiBind:
 @dataclass(frozen=True)
 class Program:
     name:str
-    steps:tuple[Phase|Bind|MultiBind,...]
+    steps:tuple[Phase|Unitary|Bind|MultiBind,...]
     output:str
     def __post_init__(self):
-        if not self.name or not self.output or any(not isinstance(s,(Phase,Bind,MultiBind)) for s in self.steps):
+        if not self.name or not self.output or any(not isinstance(s,(Phase,Unitary,Bind,MultiBind)) for s in self.steps):
             raise ValueError('invalid program')
         object.__setattr__(self,'steps',tuple(self.steps))
 
@@ -88,11 +94,19 @@ class Cost:
     memory_macs:int=0
     weight_muls:int=0
     cached_steps:int=0
+    normalization_terms:int=0
+    reindex_terms:int=0
+    source_sign_terms:int=0
+    pair_address_terms:int=0
+    diagnostic_count_terms:int=0
+    support_scan_terms:int=0
+    complex_products:int=0
+    complex_additions:int=0
     @property
     def counted(self):
         # Not an equal-latency operation count: counted terms are separate.
         return sum((self.phase_channels,self.hash_terms,self.products,
-                    self.fft_bins,self.fold_additions,self.memory_macs,self.weight_muls))
+                    self.fft_bins,self.fold_additions,self.memory_macs,self.weight_muls,self.normalization_terms,self.reindex_terms,self.source_sign_terms,self.pair_address_terms,self.diagnostic_count_terms,self.support_scan_terms,self.complex_products,self.complex_additions))
     def __add__(self,other):
         return Cost(*(getattr(self,k)+getattr(other,k) for k in self.__dataclass_fields__))
 
@@ -110,16 +124,23 @@ class OperatorBank:
     phases:MappingProxyType
     sketches:MappingProxyType
     multi:MappingProxyType
-    def __init__(self,phases,sketches,multi=None):
+    unitaries:MappingProxyType
+    def __init__(self,phases,sketches,multi=None,unitaries=None):
         # Caller cannot replace maps after registration. Operators themselves
         # are immutable contracts; no model is supplied by the answer target.
         multi={} if multi is None else dict(multi)
-        if set(phases)&set(sketches) or set(phases)&set(multi) or set(sketches)&set(multi):raise ValueError('duplicate operator name')
+        unitaries={} if unitaries is None else dict(unitaries)
+        maps=(phases,sketches,multi,unitaries)
+        if sum(map(len,maps))!=len(set().union(*maps)):raise ValueError('duplicate operator name')
+        if unitaries:
+            from .local_unitary import LocalUnitary,UnitaryPath
+            if any(not isinstance(v,(LocalUnitary,UnitaryPath)) for v in unitaries.values()):raise ValueError('unsupported local unitary')
         if any(not isinstance(v,PhasePermutation) for v in phases.values()) or any(not isinstance(v,TensorSketch) for v in sketches.values()) or any(not isinstance(v,TensorProductSketch) for v in multi.values()):
             raise ValueError('unexpected operator type')
         object.__setattr__(self,"phases",MappingProxyType(dict(phases)))
         object.__setattr__(self,"sketches",MappingProxyType(dict(sketches)))
         object.__setattr__(self,"multi",MappingProxyType(multi))
+        object.__setattr__(self,"unitaries",MappingProxyType(unitaries))
     def compile(self,frame,program):
         if not isinstance(frame,KnowledgeFrame) or not isinstance(program,Program):raise ValueError('typed frame/program required')
         sizes=dict(zip(frame.names,frame.widths));lossy=dict.fromkeys(sizes,False)
@@ -128,6 +149,10 @@ class OperatorBank:
             if isinstance(s,Phase):
                 if s.src not in sizes or s.operator not in self.phases:raise ValueError('unknown phase input/operator')
                 if sizes[s.src]!=2*self.phases[s.operator].width:raise ValueError('phase width mismatch')
+                sizes[s.dst]=sizes[s.src];lossy[s.dst]=lossy[s.src]
+            elif isinstance(s,Unitary):
+                if s.src not in sizes or s.operator not in self.unitaries:raise ValueError('unknown unitary input/operator')
+                if sizes[s.src]!=2*self.unitaries[s.operator].width:raise ValueError('unitary width mismatch')
                 sizes[s.dst]=sizes[s.src];lossy[s.dst]=lossy[s.src]
             elif isinstance(s,MultiBind):
                 if s.operator not in self.multi or any(src not in sizes for src in s.sources):raise ValueError('unknown multi binding input/operator')
@@ -139,7 +164,7 @@ class OperatorBank:
                 if s.left not in sizes or s.right not in sizes or s.operator not in self.sketches:raise ValueError('unknown binding input/operator')
                 op=self.sketches[s.operator]
                 if sizes[s.left]!=len(op.left_hash) or sizes[s.right]!=len(op.right_hash):raise ValueError('binding width mismatch')
-                if s.backend not in ('event','dense','fft','outer','auto'):raise ValueError('unknown backend')
+                if s.backend not in ('event','dense','fft','outer','auto','direct'):raise ValueError('unknown backend')
                 sizes[s.dst]=op.width;lossy[s.dst]=True
         if program.output not in sizes:raise ValueError('unknown output')
         return sizes[program.output],lossy[program.output]
@@ -153,6 +178,7 @@ class OperatorBank:
         lineage={name:('field',name) for name in state}
         for s in program.steps:
             key=(('phase',s.operator,lineage[s.src]) if isinstance(s,Phase) else
+                 ('unitary',s.operator,lineage[s.src]) if isinstance(s,Unitary) else
                  ('multi',s.operator,s.backend,s.order,tuple(lineage[src] for src in s.sources)) if isinstance(s,MultiBind) else
                  ('sketch',s.operator,s.backend,lineage[s.left],lineage[s.right]))
             if cache is not None and key in cache:
@@ -164,18 +190,24 @@ class OperatorBank:
                     op=self.phases[s.operator]
                     value=freeze(op.apply_real(state[s.src]))
                     cost=cost+Cost(phase_channels=op.width);mode='phase'
+                elif isinstance(s,Unitary):
+                    op=self.unitaries[s.operator]
+                    value,ucost=unitary_step(op,state[s.src])
+                    cost=cost+ucost;mode='unitary'
                 elif isinstance(s,MultiBind):
                     op=self.multi[s.operator]
                     r=op.receipt(tuple(state[src] for src in s.sources),s.backend,s.order)
                     value=r.value
                     cost=cost+Cost(hash_terms=sum(r.input_nnz),products=sum(x or 0 for x in r.stage_products),
                                    fft_bins=sum(m=='fft' for m in r.modes)*(op.width//2+1),
-                                   fold_additions=sum(m=='dense' for m in r.modes)*(op.width-1))
+                                   fold_additions=sum(m=='dense' for m in r.modes)*(op.width-1),
+                                   source_sign_terms=sum(len(state[src]) for src in s.sources) if s.backend=='outer' else sum(r.input_nnz),
+                                   pair_address_terms=sum((p or 0) for p,m in zip(r.stage_products,r.modes) if m in ('event','outer')))
                     mode='multi:'+','.join(r.modes)
                 else:
                     r=self.sketches[s.operator].receipt(state[s.left],state[s.right],s.backend)
                     value=r.value
-                    cost=cost+Cost(hash_terms=r.hash_terms,products=r.products or 0,fft_bins=r.fft_bins,fold_additions=r.fold_additions)
+                    cost=cost+Cost(hash_terms=r.hash_terms,products=r.products or 0,fft_bins=r.fft_bins,fold_additions=r.fold_additions,source_sign_terms=r.source_sign_terms,pair_address_terms=r.pair_address_terms,diagnostic_count_terms=r.diagnostic_count_terms)
                     mode='sketch:'+r.mode
                 value_digest=digest(value)
                 if cache is not None:cache[key]=(value,mode,value_digest)
@@ -184,14 +216,38 @@ class OperatorBank:
         if frame.identity!=initial or len(state[program.output])!=width:raise RuntimeError('frame/compiled width changed')
         return Execution(initial,program.name,freeze(state[program.output]),lossy,cost,tuple(trace))
 
+def unitary_step(op,x):
+    from .phasors import pack_complex,unpack_real
+    value=freeze(pack_complex(op.apply(unpack_real(x))))
+    layers=getattr(op,'operators',(op,))
+    return value,Cost(complex_products=sum(a.complex_products for a in layers),
+                      complex_additions=sum(a.complex_additions for a in layers))
+
 @dataclass(frozen=True)
 class ZonePage:
     program:Program
     memory:np.ndarray
+    normalize_output:bool=False
+    output_index:np.ndarray|None=None
     def __post_init__(self):
         a=np.asarray(self.memory,dtype='<f8')
         if a.ndim!=2 or not a.size or not np.isfinite(a).all():raise ValueError('finite page matrix')
         object.__setattr__(self,'memory',np.frombuffer(a.tobytes(),dtype='<f8').reshape(a.shape))
+        if type(self.normalize_output)!=bool:raise ValueError('normalize_output must be bool')
+        if self.output_index is not None:
+            ix=np.asarray(self.output_index)
+            if ix.ndim!=1 or ix.dtype.kind not in 'iu' or not np.array_equal(np.sort(ix),np.arange(a.shape[0])):
+                raise ValueError('output_index must be an exact full permutation')
+            object.__setattr__(self,'output_index',np.frombuffer(ix.astype('<i8').tobytes(),dtype='<i8'))
+    def feature(self,value):
+        if len(value)!=self.memory.shape[0]:raise ValueError('page width mismatch')
+        if self.output_index is not None:value=value[self.output_index]
+        if self.normalize_output:value=value/max(float(np.linalg.norm(value)),1e-12)
+        return value
+    @property
+    def preprocessing_cost(self):
+        n=self.memory.shape[0]
+        return Cost(normalization_terms=2*n if self.normalize_output else 0,reindex_terms=n if self.output_index is not None else 0)
 
 @dataclass(frozen=True)
 class Resonance:
@@ -215,8 +271,8 @@ def resonate(bank,frame,pages,g,*,share=True):
     cache={} if share else None
     for i in selected:
         page=pages[i];x=bank._execute(frame,page.program,cache)
-        r[i]=(x.output@page.memory)*g[i]
-        cost=cost+x.cost+Cost(memory_macs=page.memory.size,weight_muls=out_dim)
+        r[i]=(page.feature(x.output)@page.memory)*g[i]
+        cost=cost+x.cost+page.preprocessing_cost+Cost(memory_macs=page.memory.size,weight_muls=out_dim)
         receipts.append(x)
     if not np.isfinite(r).all():raise FloatingPointError('nonfinite resonance')
     value=np.frombuffer(r.tobytes(),dtype=r.dtype).reshape(r.shape)

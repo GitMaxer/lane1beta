@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from .tensor_sketch import BlockCircular, TensorSketch, StreamingTensorSketch, TensorProductSketch
+from .tensor_sketch import BlockCircular, TensorSketch, StreamingTensorSketch, TensorProductSketch, CachedPairScatter
 
 class TensorTests(unittest.TestCase):
     def test_exact_parity_unequal_dimensions(self):
@@ -108,6 +108,31 @@ class TensorTests(unittest.TestCase):
             np.testing.assert_allclose(op.bind(vs,order='support_cost'),ref,atol=2e-12,rtol=1e-12)
             self.assertFalse(np.allclose(op.bind(vs),op.bind([vs[1],vs[0],vs[2]])))
             with self.assertRaises(ValueError): op.bind(vs,order=[0,0,2])
+
+    def test_fast_direct_scatter(self):
+        rng=np.random.default_rng(815)
+        for width in (1,32,63,512):
+            op=TensorSketch.create(24,16,width,815)
+            cache=CachedPairScatter(op)
+            self.assertEqual(cache.additional_bytes,24*16*8)
+            with self.assertRaises((AttributeError,TypeError)): cache._indices=()
+            with self.assertRaises(ValueError): cache._indices.setflags(write=True)
+            for s in (0,1,2,8,16):
+                a=rng.normal(size=24);b=rng.normal(size=16)
+                a[s:]=0;b[s:]=0
+                ref=op.bind(a,b,'outer')
+                for mode in ('event','dense','fft','direct'):
+                    np.testing.assert_allclose(op.bind_fast(a,b,mode),ref,atol=2e-12,rtol=1e-12)
+                np.testing.assert_array_equal(cache.bind(a,b),ref)
+                receipt=op.receipt(a,b,'direct')
+                np.testing.assert_array_equal(receipt.value,op.bind_fast(a,b,'direct'))
+                nnz_a,nnz_b=int(np.count_nonzero(a)),int(np.count_nonzero(b))
+                self.assertEqual(receipt.products,nnz_a*nnz_b)
+                self.assertEqual(receipt.pair_address_terms,receipt.products)
+                self.assertEqual(receipt.pair_index_bytes_lower_bound,8*receipt.products)
+                self.assertEqual(receipt.source_sign_terms,nnz_a+nnz_b)
+                self.assertEqual(receipt.diagnostic_count_terms,nnz_a+nnz_b)
+            with self.assertRaises(ValueError): CachedPairScatter(op,max_pair_count=5)
 
 if __name__=='__main__':
     unittest.main()

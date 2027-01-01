@@ -68,6 +68,13 @@ def _fft_conv(a,b):
     return np.fft.irfft(np.fft.rfft(a)*np.fft.rfft(b), n=len(a))
 
 
+def _direct_scatter(x,y,left_hash,right_hash,left_sign,right_sign,width):
+    ix,iy=np.flatnonzero(x),np.flatnonzero(y)
+    idx=((left_hash[ix,None]+right_hash[None,iy])%width).ravel()
+    val=((x[ix]*left_sign[ix])[:,None]*(y[iy]*right_sign[iy])[None,:]).ravel()
+    return np.bincount(idx,weights=val,minlength=width)
+
+
 @dataclass(frozen=True)
 class BindingReceipt:
     value: np.ndarray
@@ -82,6 +89,18 @@ class BindingReceipt:
     fft_bins: int
     hash_bytes: int
     dense_scratch_bytes_lower_bound: int
+    # Algorithmic counts, not hardware instructions:
+    # hash_terms = number of active source hash/sign records consulted.
+    # source_sign_terms = actual source amplitudes multiplied by hash signs
+    # (outer reference processes dense factors, other modes active terms).
+    # pair_address_terms = active/dense pairs assigned circular indices by
+    # explicit scatter; not used by np.convolve or FFT.
+    # diagnostic_count_terms = extra CountSketch active terms computed only
+    # to furnish count_nnz metadata for direct/outer, not part of bind_fast.
+    source_sign_terms: int = 0
+    pair_address_terms: int = 0
+    diagnostic_count_terms: int = 0
+    pair_index_bytes_lower_bound: int = 0
 
     @property
     def event_products(self):
@@ -133,6 +152,10 @@ class TensorSketch:
         na,nb=int(np.count_nonzero(a)),int(np.count_nonzero(b))
         m=self.width
         fold=0; bins=0
+        source_sign_terms=nx+ny
+        pair_address_terms=0
+        diagnostic_count_terms=0
+        pair_index_bytes=0
         if mode=='auto':
             # Portable heuristic, not learned from held-out data or claimed
             # optimal. Set threshold to calibration result for a platform.
@@ -142,6 +165,8 @@ class TensorSketch:
             mode='event' if na*nb<=threshold else 'dense'
         if mode=='event':
             out,products=_event_conv(a,b)
+            pair_address_terms=products
+            pair_index_bytes=8*(products if products<=1024 else max(na,nb))
             scratch=3*m*8+(16*products if products<=1024 else 0)
         elif mode=='dense':
             out=_dense_conv(a,b)
@@ -153,6 +178,16 @@ class TensorSketch:
             products=None # FFT butterfly accounting is implementation-specific
             bins=m//2+1
             scratch=3*m*8+3*bins*16
+        elif mode=='direct':
+            # Active input pair scatter, no CountSketch dependency. The
+            # two count sketches above are *diagnostic-only* in receipt;
+            # bind_fast direct does not construct them.
+            out=_direct_scatter(x,y,self.left_hash,self.right_hash,self.left_sign,self.right_sign,m)
+            products=nx*ny
+            pair_address_terms=products
+            pair_index_bytes=8*products
+            diagnostic_count_terms=nx+ny
+            scratch=16*products+3*m*8
         elif mode=='outer':
             # Explicit materialized reference; independent of CountSketch
             # convolution, but uses the same fixed signed hash tables.
@@ -160,16 +195,82 @@ class TensorSketch:
             terms=(x*self.left_sign)[:,None]*(y*self.right_sign)[None,:]
             out=np.bincount(ij.ravel(),weights=terms.ravel(),minlength=m)
             products=x.size*y.size
+            source_sign_terms=x.size+y.size
+            pair_address_terms=products
+            pair_index_bytes=8*products
+            diagnostic_count_terms=nx+ny
             scratch=16*products+3*m*8
         else:
             raise ValueError('unknown backend')
         if not np.isfinite(out).all():
             raise FloatingPointError('nonfinite tensor sketch')
         return BindingReceipt(_frozen(out,np.float64),mode,nx,ny,na,nb,nx+ny,
-                              int(products) if products is not None else None,fold,bins,self.nbytes,scratch)
+                              int(products) if products is not None else None,fold,bins,self.nbytes,scratch,
+                              source_sign_terms,pair_address_terms,diagnostic_count_terms,pair_index_bytes)
 
     def bind(self,left,right,mode='event',event_threshold=None):
         return self.receipt(left,right,mode,event_threshold).value
+
+    def bind_fast(self,left,right,mode='event'):
+        """Same mathematical output without receipt construction.
+
+        Use when diagnostics are unnecessary. Exact direct mode accumulates
+        signed products of input-active pairs directly (no CountSketch).
+        """
+        x=_vec(left,len(self.left_hash),'left')
+        y=_vec(right,len(self.right_hash),'right')
+        if mode=='direct':
+            out=_direct_scatter(x,y,self.left_hash,self.right_hash,self.left_sign,self.right_sign,self.width)
+        else:
+            a,_=_count(x,self.left_hash,self.left_sign,self.width)
+            b,_=_count(y,self.right_hash,self.right_sign,self.width)
+            if mode=='event':
+                out,_=_event_conv(a,b)
+            elif mode=='dense':
+                out=_dense_conv(a,b)
+            elif mode=='fft':
+                out=_fft_conv(a,b)
+            else:
+                raise ValueError('unknown fast backend')
+        if not np.isfinite(out).all():
+            raise FloatingPointError('nonfinite tensor sketch')
+        return _frozen(out,np.float64)
+
+
+@dataclass(frozen=True,init=False,slots=True)
+class CachedPairScatter:
+    """Explicit compact-table comparison, not a second tensor representation.
+
+    Pair-hash addresses are fixed static state: extra memory is charged.
+    No precomputed answer or knowledge-dependent cache. Best when p*q is
+    small and inputs dense. Dense pair scratch is limited at construction.
+    """
+    operator: TensorSketch
+    _indices: np.ndarray
+
+    def __init__(self,operator,max_pair_count=65536):
+        if not isinstance(operator,TensorSketch):
+            raise TypeError('TensorSketch required')
+        p,q=len(operator.left_hash),len(operator.right_hash)
+        if p*q>_positive_int(max_pair_count,'max_pair_count'):
+            raise ValueError('cached table exceeds pair budget')
+        ij=(operator.left_hash[:,None]+operator.right_hash[None,:])%operator.width
+        object.__setattr__(self,'operator',operator)
+        object.__setattr__(self,'_indices',_frozen(ij,np.int64).ravel())
+
+    @property
+    def additional_bytes(self):
+        return self._indices.nbytes
+
+    def bind(self,left,right):
+        op=self.operator
+        x=_vec(left,len(op.left_hash),'left')
+        y=_vec(right,len(op.right_hash),'right')
+        terms=((x*op.left_sign)[:,None]*(y*op.right_sign)[None,:]).ravel()
+        out=np.bincount(self._indices,weights=terms,minlength=op.width)
+        if not np.isfinite(out).all():
+            raise FloatingPointError('nonfinite cached pair scatter')
+        return _frozen(out,np.float64)
 
 
 class BlockCircular:

@@ -126,7 +126,7 @@ class OperatorSelector:
         return means, np.sqrt(np.maximum(variances,0.))
 
     def choose(self, h, *, context=(), atp=1., ado=0., history=0.,
-               budget=math.inf, explore=True, mode="adaptive", fixed=None):
+               budget=math.inf, explore=True, mode="adaptive", fixed=None, allowed_plans=None):
         """Select only from affordable actions. explore=False never mutates state.
 
         explore controls both UCB and receipt tracking. A caller seeking to
@@ -142,6 +142,10 @@ class OperatorSelector:
         x=self.features(h,context=context,atp=atp,ado=ado,history=history)
         costs=self._costs
         eligible_mask=costs<=budget
+        if allowed_plans is not None:
+            allowed=frozenset(allowed_plans)
+            if not allowed<=self._name_to_index.keys():raise ValueError("unknown allowed plan")
+            eligible_mask=eligible_mask & np.array([p.name in allowed for p in self.plans])
         eligible=np.flatnonzero(eligible_mask)
         if not len(eligible):
             raise ValueError("no affordable plan")
@@ -268,7 +272,7 @@ class LocalOperatorSelector:
         self._size=0
 
     def choose(self,h,*,context=(),atp=1.,ado=0.,history=0.,
-               budget=math.inf,explore=True,mode="adaptive",fixed=None):
+               budget=math.inf,explore=True,mode="adaptive",fixed=None,allowed_plans=None):
         h=np.asarray(h,dtype=float); c=np.asarray(context,dtype=float)
         if h.shape!=(self.input_dim,) or c.shape!=(self.context_dim,) or not np.isfinite(h).all() or not np.isfinite(c).all():
             raise ValueError("invalid observation")
@@ -280,7 +284,12 @@ class LocalOperatorSelector:
             raise ValueError("invalid mode")
         if explore and len(self._pending)>=self.max_pending:
             raise RuntimeError("observation queue full")
-        costs=np.array([p.cost for p in self.plans]);eligible=np.flatnonzero(costs<=budget)
+        costs=np.array([p.cost for p in self.plans]);eligible_mask=costs<=budget
+        if allowed_plans is not None:
+            allowed=frozenset(allowed_plans)
+            if not allowed<=self._names.keys():raise ValueError("unknown allowed plan")
+            eligible_mask=eligible_mask & np.array([p.name in allowed for p in self.plans])
+        eligible=np.flatnonzero(eligible_mask)
         if not len(eligible):raise ValueError("no affordable plan")
         if mode=="fixed" and fixed is not None and fixed not in self._names:raise ValueError("unknown plan")
         chart=0
