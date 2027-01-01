@@ -1,0 +1,6182 @@
+[
+  {
+    "seed": 14231,
+    "status": "complete",
+    "physical_ticks": 4809,
+    "restored_exact": true,
+    "initial_checkpoint": {
+      "owner_pin": "669d4c140dceb05d28e1c4890cba58fa9947ed28e2c242079e3377789fe3f272",
+      "file_sha256": "34089dd4c0049c305e057320d1a078202108b907302336ae6be83ac6262f9901",
+      "file_bytes": 129096125,
+      "serialized_exact": true,
+      "restored_exact": true,
+      "scope": "same_run_local_self_produced_checkpoint"
+    },
+    "initial_projector_pin": "6fd3a6b273051e15bf124803328b59df2a4bd17456a93204013c133cb10f5b96",
+    "arm_order": [
+      "stock_hash",
+      "random_injective",
+      "balanced_stride_injective"
+    ],
+    "source_pins": {
+      "native_operator_bank.py": "61841e04b70d543511af5beb69a7d8f6b18a6739c2432c515a9cb28f2461661a",
+      "prepared.py": "05b577f8ef6a675f1d11d193e83517a593df16df7376edd7d15767f146e27b62",
+      "native_operator_checkpoint.py": "6b881c69e9f367f0dc789104011c3694f8a2bae87751e75ee6c33f6a8be68eb9",
+      "native_hash_qualification.py": "1eee4dc02240f0c729fe38f3af1833dff51554f428ab9990d214d2199273d05b",
+      "native_operator.py": "0df22e19d73db824b7ce1f813ef24c75ffa877afdf7b419d04a1f0afbf7a1a67",
+      "engine.py": "d2bf155a2817dbcc471e1de47aa486a3d28b6d66e71f57df4d179aeb59761a52",
+      "phasors.py": "e2a07e77f1dd03ba0372d4975e348542c9c10574774e710c80d567bb247bda30",
+      "native_hash_alias_audit.py": "9e0d61b95659113b4696dffd51dd46148f3a2f43d3129964db1a9bb3d64e4c72",
+      "selector.py": "620f7175a4a586747f0974c26dc6141b7c0d04bf3c1f89e46d3944af282604e8",
+      "tensor_sketch.py": "a4e4d24c1d8149b72cbe54b18980561f3f7cba746ec22eef7f225e63c28c924b"
+    },
+    "runtime_blobs": {
+      "flat": "7d4d69a8e5e44d7882ed2fc177b017af73b5f449",
+      "integrated": "644ca0a5cdceb30d2744518e03688272de9d9a60"
+    },
+    "runtime_versions": {
+      "torch": "2.9.1+cpu",
+      "cuda_available": false
+    },
+    "arms": {
+      "stock_hash": {
+        "retention": {
+          "retained": 7,
+          "prior_correct": 8
+        },
+        "hash_nullity": 45,
+        "deficient_sides": 8,
+        "pair_sum_buckets": {
+          "p01": 64,
+          "p02": 63,
+          "p12": 64,
+          "abc": 64
+        },
+        "stages": {
+          "A": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 42,
+              "keys": [
+                [
+                  0,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  4,
+                  2
+                ],
+                [
+                  0,
+                  5,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  2
+                ],
+                [
+                  2,
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  4,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  5,
+                  2
+                ],
+                [
+                  4,
+                  1,
+                  1
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  2,
+                  1
+                ],
+                [
+                  5,
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  4,
+                  2
+                ],
+                [
+                  6,
+                  0,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  3,
+                  0
+                ],
+                [
+                  6,
+                  4,
+                  2
+                ],
+                [
+                  6,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  1
+                ],
+                [
+                  7,
+                  2,
+                  2
+                ],
+                [
+                  7,
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  4,
+                  1
+                ],
+                [
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  1
+                ],
+                [
+                  9,
+                  1,
+                  2
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  4,
+                  0
+                ],
+                [
+                  10,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  1,
+                  0
+                ],
+                [
+                  11,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  4,
+                  2
+                ]
+              ],
+              "C": {
+                "rank": 19,
+                "distinct": 42,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 39
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 98
+                },
+                "2": {
+                  "rank": 3,
+                  "distinct": 3,
+                  "cross_label_exact_pairs": 165
+                },
+                "3": {
+                  "rank": 34,
+                  "distinct": 34,
+                  "cross_label_exact_pairs": 6
+                },
+                "4": {
+                  "rank": 31,
+                  "distinct": 31,
+                  "cross_label_exact_pairs": 4
+                },
+                "5": {
+                  "rank": 18,
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 10
+                },
+                "6": {
+                  "rank": 19,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 42,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 37,
+              "mean_margin": 0.4496872501312715,
+              "median_margin": 0.5027355024596533,
+              "page_counts": {
+                "2": 19,
+                "4": 23,
+                "5": 25,
+                "0": 18,
+                "6": 21,
+                "1": 18,
+                "3": 2
+              },
+              "work": {
+                "phase_channels": 2536,
+                "hash_terms": 2016,
+                "products": 204800,
+                "fft_bins": 0,
+                "fold_additions": 3150,
+                "memory_macs": 46032,
+                "weight_muls": 528,
+                "cached_steps": 0,
+                "normalization_terms": 16128,
+                "reindex_terms": 8064,
+                "source_sign_terms": 2016,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 18,
+                "first": 8,
+                "continuation": 8,
+                "complete": 8,
+                "learned_eos": 18,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 5,
+                  "continuation": 5,
+                  "complete": 5,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 18,
+              "metrics": {
+                "C": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "raw_ca3_input": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 7,
+                  "n": 18
+                },
+                "ca3_query": {
+                  "distinct": 5,
+                  "cross_label_exact_pairs": 32,
+                  "n": 18
+                },
+                "ca3_poles": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "ca3_pole_indices": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "raw_temporal": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "physical_presented": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "physical_transport": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "score": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                }
+              },
+              "first_eventful": 18
+            },
+            "train_ticks": 756,
+            "eval_ticks": 266,
+            "train_work": {
+              "reads": 162,
+              "work": {
+                "phase_channels": 7956,
+                "hash_terms": 6120,
+                "products": 626688,
+                "fft_bins": 0,
+                "fold_additions": 9639,
+                "memory_macs": 177552,
+                "weight_muls": 1917,
+                "cached_steps": 0,
+                "normalization_terms": 62208,
+                "reindex_terms": 31104,
+                "source_sign_terms": 6120,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "4": 117,
+                "0": 108,
+                "6": 123,
+                "2": 54,
+                "1": 48,
+                "5": 36
+              },
+              "max_counted": 5975
+            },
+            "eval_work": {
+              "reads": 54,
+              "work": {
+                "phase_channels": 2652,
+                "hash_terms": 2040,
+                "products": 208896,
+                "fft_bins": 0,
+                "fold_additions": 3213,
+                "memory_macs": 59184,
+                "weight_muls": 639,
+                "cached_steps": 0,
+                "normalization_terms": 20736,
+                "reindex_terms": 10368,
+                "source_sign_terms": 2040,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 27,
+                "1": 33,
+                "6": 45,
+                "4": 24,
+                "2": 9,
+                "0": 24
+              },
+              "max_counted": 5975
+            },
+            "eval_reader_us": 752.9925,
+            "eval_physical_ns": 2557091149,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          },
+          "B": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 56,
+              "keys": [
+                [
+                  0,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  2,
+                  3
+                ],
+                [
+                  0,
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  4,
+                  2
+                ],
+                [
+                  0,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5,
+                  3
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  0,
+                  3
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  4,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  5,
+                  2
+                ],
+                [
+                  4,
+                  1,
+                  1
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  5,
+                  1
+                ],
+                [
+                  4,
+                  5,
+                  3
+                ],
+                [
+                  5,
+                  1,
+                  3
+                ],
+                [
+                  5,
+                  2,
+                  1
+                ],
+                [
+                  5,
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  5,
+                  3
+                ],
+                [
+                  6,
+                  0,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  1,
+                  3
+                ],
+                [
+                  6,
+                  3,
+                  0
+                ],
+                [
+                  6,
+                  4,
+                  2
+                ],
+                [
+                  6,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  1
+                ],
+                [
+                  7,
+                  0,
+                  3
+                ],
+                [
+                  7,
+                  2,
+                  2
+                ],
+                [
+                  7,
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  0,
+                  3
+                ],
+                [
+                  8,
+                  4,
+                  1
+                ],
+                [
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  1
+                ],
+                [
+                  9,
+                  1,
+                  2
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  9,
+                  5,
+                  3
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  4,
+                  0
+                ],
+                [
+                  10,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  1,
+                  0
+                ],
+                [
+                  11,
+                  3,
+                  3
+                ],
+                [
+                  11,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  4,
+                  2
+                ]
+              ],
+              "C": {
+                "rank": 20,
+                "distinct": 56,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 73
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 165
+                },
+                "2": {
+                  "rank": 4,
+                  "distinct": 4,
+                  "cross_label_exact_pairs": 230
+                },
+                "3": {
+                  "rank": 42,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 9
+                },
+                "4": {
+                  "rank": 41,
+                  "distinct": 41,
+                  "cross_label_exact_pairs": 9
+                },
+                "5": {
+                  "rank": 24,
+                  "distinct": 24,
+                  "cross_label_exact_pairs": 20
+                },
+                "6": {
+                  "rank": 20,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 56,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 43,
+              "mean_margin": 0.27875293182143784,
+              "median_margin": 0.3809837525120589,
+              "page_counts": {
+                "2": 23,
+                "5": 25,
+                "1": 31,
+                "6": 32,
+                "0": 28,
+                "4": 23,
+                "3": 6
+              },
+              "work": {
+                "phase_channels": 2752,
+                "hash_terms": 2208,
+                "products": 221184,
+                "fft_bins": 0,
+                "fold_additions": 3402,
+                "memory_macs": 61376,
+                "weight_muls": 666,
+                "cached_steps": 0,
+                "normalization_terms": 21504,
+                "reindex_terms": 10752,
+                "source_sign_terms": 2208,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 30,
+                "first": 15,
+                "continuation": 15,
+                "complete": 15,
+                "learned_eos": 30,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 8,
+                  "continuation": 8,
+                  "complete": 8,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "fit_rephrase_B": {
+                  "n": 6,
+                  "first": 2,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo_B": {
+                  "n": 6,
+                  "first": 2,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 30,
+              "metrics": {
+                "C": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "raw_ca3_input": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 18,
+                  "n": 30
+                },
+                "ca3_query": {
+                  "distinct": 8,
+                  "cross_label_exact_pairs": 52,
+                  "n": 30
+                },
+                "ca3_poles": {
+                  "distinct": 20,
+                  "cross_label_exact_pairs": 6,
+                  "n": 30
+                },
+                "ca3_pole_indices": {
+                  "distinct": 20,
+                  "cross_label_exact_pairs": 6,
+                  "n": 30
+                },
+                "raw_temporal": {
+                  "distinct": 20,
+                  "cross_label_exact_pairs": 6,
+                  "n": 30
+                },
+                "physical_presented": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "physical_transport": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "score": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                }
+              },
+              "first_eventful": 30
+            },
+            "train_ticks": 168,
+            "eval_ticks": 437,
+            "train_work": {
+              "reads": 36,
+              "work": {
+                "phase_channels": 672,
+                "hash_terms": 576,
+                "products": 49152,
+                "fft_bins": 0,
+                "fold_additions": 756,
+                "memory_macs": 39456,
+                "weight_muls": 360,
+                "cached_steps": 0,
+                "normalization_terms": 13824,
+                "reindex_terms": 6912,
+                "source_sign_terms": 576,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "2": 36,
+                "0": 36,
+                "1": 12,
+                "3": 12,
+                "6": 12
+              },
+              "max_counted": 5995
+            },
+            "eval_work": {
+              "reads": 90,
+              "work": {
+                "phase_channels": 3468,
+                "hash_terms": 2952,
+                "products": 282624,
+                "fft_bins": 0,
+                "fold_additions": 4347,
+                "memory_macs": 98640,
+                "weight_muls": 1008,
+                "cached_steps": 0,
+                "normalization_terms": 34560,
+                "reindex_terms": 17280,
+                "source_sign_terms": 2952,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 30,
+                "6": 57,
+                "1": 42,
+                "2": 51,
+                "0": 54,
+                "4": 27,
+                "3": 6,
+                "7": 3
+              },
+              "max_counted": 10322
+            },
+            "eval_reader_us": 749.637,
+            "eval_physical_ns": 4192085919,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          }
+        }
+      },
+      "random_injective": {
+        "retention": {
+          "retained": 7,
+          "prior_correct": 8
+        },
+        "hash_nullity": 0,
+        "deficient_sides": 0,
+        "pair_sum_buckets": {
+          "p01": 64,
+          "p02": 64,
+          "p12": 64,
+          "abc": 64
+        },
+        "stages": {
+          "A": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 42,
+              "keys": [
+                [
+                  0,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  4,
+                  2
+                ],
+                [
+                  0,
+                  5,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  2
+                ],
+                [
+                  2,
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  4,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  5,
+                  2
+                ],
+                [
+                  4,
+                  1,
+                  1
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  2,
+                  1
+                ],
+                [
+                  5,
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  4,
+                  2
+                ],
+                [
+                  6,
+                  0,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  3,
+                  0
+                ],
+                [
+                  6,
+                  4,
+                  2
+                ],
+                [
+                  6,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  1
+                ],
+                [
+                  7,
+                  2,
+                  2
+                ],
+                [
+                  7,
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  4,
+                  1
+                ],
+                [
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  1
+                ],
+                [
+                  9,
+                  1,
+                  2
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  4,
+                  0
+                ],
+                [
+                  10,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  1,
+                  0
+                ],
+                [
+                  11,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  4,
+                  2
+                ]
+              ],
+              "C": {
+                "rank": 19,
+                "distinct": 42,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 39
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 98
+                },
+                "2": {
+                  "rank": 3,
+                  "distinct": 3,
+                  "cross_label_exact_pairs": 165
+                },
+                "3": {
+                  "rank": 34,
+                  "distinct": 34,
+                  "cross_label_exact_pairs": 6
+                },
+                "4": {
+                  "rank": 31,
+                  "distinct": 31,
+                  "cross_label_exact_pairs": 4
+                },
+                "5": {
+                  "rank": 18,
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 10
+                },
+                "6": {
+                  "rank": 19,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 42,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 36,
+              "mean_margin": 0.41515987901292545,
+              "median_margin": 0.4895901713136018,
+              "page_counts": {
+                "7": 5,
+                "2": 19,
+                "4": 21,
+                "5": 22,
+                "0": 19,
+                "6": 21,
+                "1": 19
+              },
+              "work": {
+                "phase_channels": 2440,
+                "hash_terms": 2360,
+                "products": 217088,
+                "fft_bins": 0,
+                "fold_additions": 3339,
+                "memory_macs": 46032,
+                "weight_muls": 522,
+                "cached_steps": 0,
+                "normalization_terms": 16128,
+                "reindex_terms": 8064,
+                "source_sign_terms": 2360,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 18,
+                "first": 8,
+                "continuation": 8,
+                "complete": 8,
+                "learned_eos": 18,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 6,
+                  "continuation": 6,
+                  "complete": 6,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 2,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 18,
+              "metrics": {
+                "C": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "raw_ca3_input": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 7,
+                  "n": 18
+                },
+                "ca3_query": {
+                  "distinct": 5,
+                  "cross_label_exact_pairs": 32,
+                  "n": 18
+                },
+                "ca3_poles": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "ca3_pole_indices": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "raw_temporal": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "physical_presented": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "physical_transport": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "score": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                }
+              },
+              "first_eventful": 18
+            },
+            "train_ticks": 756,
+            "eval_ticks": 266,
+            "train_work": {
+              "reads": 162,
+              "work": {
+                "phase_channels": 7644,
+                "hash_terms": 5880,
+                "products": 602112,
+                "fft_bins": 0,
+                "fold_additions": 9261,
+                "memory_macs": 177552,
+                "weight_muls": 1899,
+                "cached_steps": 0,
+                "normalization_terms": 62208,
+                "reindex_terms": 31104,
+                "source_sign_terms": 5880,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "4": 111,
+                "0": 108,
+                "6": 123,
+                "2": 54,
+                "1": 54,
+                "5": 36
+              },
+              "max_counted": 5975
+            },
+            "eval_work": {
+              "reads": 54,
+              "work": {
+                "phase_channels": 2652,
+                "hash_terms": 2040,
+                "products": 208896,
+                "fft_bins": 0,
+                "fold_additions": 3213,
+                "memory_macs": 59184,
+                "weight_muls": 639,
+                "cached_steps": 0,
+                "normalization_terms": 20736,
+                "reindex_terms": 10368,
+                "source_sign_terms": 2040,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 27,
+                "1": 33,
+                "6": 45,
+                "4": 24,
+                "2": 9,
+                "0": 24
+              },
+              "max_counted": 5975
+            },
+            "eval_reader_us": 740.629,
+            "eval_physical_ns": 2442108145,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          },
+          "B": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 56,
+              "keys": [
+                [
+                  0,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  2,
+                  3
+                ],
+                [
+                  0,
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  4,
+                  2
+                ],
+                [
+                  0,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5,
+                  3
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  0,
+                  3
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  4,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  5,
+                  2
+                ],
+                [
+                  4,
+                  1,
+                  1
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  5,
+                  1
+                ],
+                [
+                  4,
+                  5,
+                  3
+                ],
+                [
+                  5,
+                  1,
+                  3
+                ],
+                [
+                  5,
+                  2,
+                  1
+                ],
+                [
+                  5,
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  5,
+                  3
+                ],
+                [
+                  6,
+                  0,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  1,
+                  3
+                ],
+                [
+                  6,
+                  3,
+                  0
+                ],
+                [
+                  6,
+                  4,
+                  2
+                ],
+                [
+                  6,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  1
+                ],
+                [
+                  7,
+                  0,
+                  3
+                ],
+                [
+                  7,
+                  2,
+                  2
+                ],
+                [
+                  7,
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  0,
+                  3
+                ],
+                [
+                  8,
+                  4,
+                  1
+                ],
+                [
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  1
+                ],
+                [
+                  9,
+                  1,
+                  2
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  9,
+                  5,
+                  3
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  4,
+                  0
+                ],
+                [
+                  10,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  1,
+                  0
+                ],
+                [
+                  11,
+                  3,
+                  3
+                ],
+                [
+                  11,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  4,
+                  2
+                ]
+              ],
+              "C": {
+                "rank": 20,
+                "distinct": 56,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 73
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 165
+                },
+                "2": {
+                  "rank": 4,
+                  "distinct": 4,
+                  "cross_label_exact_pairs": 230
+                },
+                "3": {
+                  "rank": 42,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 9
+                },
+                "4": {
+                  "rank": 41,
+                  "distinct": 41,
+                  "cross_label_exact_pairs": 9
+                },
+                "5": {
+                  "rank": 24,
+                  "distinct": 24,
+                  "cross_label_exact_pairs": 20
+                },
+                "6": {
+                  "rank": 20,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 56,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 45,
+              "mean_margin": 0.298808613451614,
+              "median_margin": 0.39455269617429495,
+              "page_counts": {
+                "7": 7,
+                "2": 21,
+                "5": 25,
+                "6": 35,
+                "0": 24,
+                "4": 20,
+                "1": 31,
+                "3": 5
+              },
+              "work": {
+                "phase_channels": 2940,
+                "hash_terms": 2888,
+                "products": 258048,
+                "fft_bins": 0,
+                "fold_additions": 3969,
+                "memory_macs": 61376,
+                "weight_muls": 675,
+                "cached_steps": 0,
+                "normalization_terms": 21504,
+                "reindex_terms": 10752,
+                "source_sign_terms": 2888,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 30,
+                "first": 15,
+                "continuation": 15,
+                "complete": 15,
+                "learned_eos": 30,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 7,
+                  "continuation": 7,
+                  "complete": 7,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "fit_rephrase_B": {
+                  "n": 6,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo_B": {
+                  "n": 6,
+                  "first": 2,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 30,
+              "metrics": {
+                "C": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "raw_ca3_input": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 18,
+                  "n": 30
+                },
+                "ca3_query": {
+                  "distinct": 8,
+                  "cross_label_exact_pairs": 52,
+                  "n": 30
+                },
+                "ca3_poles": {
+                  "distinct": 20,
+                  "cross_label_exact_pairs": 6,
+                  "n": 30
+                },
+                "ca3_pole_indices": {
+                  "distinct": 20,
+                  "cross_label_exact_pairs": 6,
+                  "n": 30
+                },
+                "raw_temporal": {
+                  "distinct": 20,
+                  "cross_label_exact_pairs": 6,
+                  "n": 30
+                },
+                "physical_presented": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "physical_transport": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "score": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                }
+              },
+              "first_eventful": 30
+            },
+            "train_ticks": 168,
+            "eval_ticks": 437,
+            "train_work": {
+              "reads": 36,
+              "work": {
+                "phase_channels": 576,
+                "hash_terms": 1008,
+                "products": 73728,
+                "fft_bins": 0,
+                "fold_additions": 1134,
+                "memory_macs": 39456,
+                "weight_muls": 360,
+                "cached_steps": 0,
+                "normalization_terms": 13824,
+                "reindex_terms": 6912,
+                "source_sign_terms": 1008,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "2": 36,
+                "0": 30,
+                "1": 18,
+                "6": 12,
+                "7": 6,
+                "4": 6
+              },
+              "max_counted": 14596
+            },
+            "eval_work": {
+              "reads": 90,
+              "work": {
+                "phase_channels": 3612,
+                "hash_terms": 3552,
+                "products": 319488,
+                "fft_bins": 0,
+                "fold_additions": 4914,
+                "memory_macs": 98640,
+                "weight_muls": 1017,
+                "cached_steps": 0,
+                "normalization_terms": 34560,
+                "reindex_terms": 17280,
+                "source_sign_terms": 3552,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 30,
+                "6": 54,
+                "1": 48,
+                "2": 51,
+                "0": 48,
+                "4": 30,
+                "7": 9
+              },
+              "max_counted": 14596
+            },
+            "eval_reader_us": 741.9005,
+            "eval_physical_ns": 4341900721,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          }
+        }
+      },
+      "balanced_stride_injective": {
+        "retention": {
+          "retained": 3,
+          "prior_correct": 4
+        },
+        "hash_nullity": 0,
+        "deficient_sides": 0,
+        "pair_sum_buckets": {
+          "p01": 64,
+          "p02": 48,
+          "p12": 48,
+          "abc": 64
+        },
+        "stages": {
+          "A": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 42,
+              "keys": [
+                [
+                  0,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  4,
+                  2
+                ],
+                [
+                  0,
+                  5,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  2
+                ],
+                [
+                  2,
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  4,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  5,
+                  2
+                ],
+                [
+                  4,
+                  1,
+                  1
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  2,
+                  1
+                ],
+                [
+                  5,
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  4,
+                  2
+                ],
+                [
+                  6,
+                  0,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  3,
+                  0
+                ],
+                [
+                  6,
+                  4,
+                  2
+                ],
+                [
+                  6,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  1
+                ],
+                [
+                  7,
+                  2,
+                  2
+                ],
+                [
+                  7,
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  4,
+                  1
+                ],
+                [
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  1
+                ],
+                [
+                  9,
+                  1,
+                  2
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  4,
+                  0
+                ],
+                [
+                  10,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  1,
+                  0
+                ],
+                [
+                  11,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  4,
+                  2
+                ]
+              ],
+              "C": {
+                "rank": 19,
+                "distinct": 42,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 39
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 98
+                },
+                "2": {
+                  "rank": 3,
+                  "distinct": 3,
+                  "cross_label_exact_pairs": 165
+                },
+                "3": {
+                  "rank": 34,
+                  "distinct": 34,
+                  "cross_label_exact_pairs": 6
+                },
+                "4": {
+                  "rank": 31,
+                  "distinct": 31,
+                  "cross_label_exact_pairs": 4
+                },
+                "5": {
+                  "rank": 18,
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 10
+                },
+                "6": {
+                  "rank": 19,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 42,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 38,
+              "mean_margin": 0.42929572768993535,
+              "median_margin": 0.44680656808530195,
+              "page_counts": {
+                "2": 20,
+                "4": 22,
+                "0": 20,
+                "5": 23,
+                "6": 19,
+                "1": 20,
+                "3": 1,
+                "7": 1
+              },
+              "work": {
+                "phase_channels": 2404,
+                "hash_terms": 1976,
+                "products": 196608,
+                "fft_bins": 0,
+                "fold_additions": 3024,
+                "memory_macs": 46032,
+                "weight_muls": 519,
+                "cached_steps": 0,
+                "normalization_terms": 16128,
+                "reindex_terms": 8064,
+                "source_sign_terms": 1976,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 18,
+                "first": 8,
+                "continuation": 4,
+                "complete": 4,
+                "learned_eos": 4,
+                "immediate_eos": 0,
+                "eventless": 14
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 5,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 3,
+                  "immediate_eos": 0,
+                  "eventless": 6
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 1,
+                  "complete": 1,
+                  "learned_eos": 1,
+                  "immediate_eos": 0,
+                  "eventless": 8
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 18,
+              "metrics": {
+                "C": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "raw_ca3_input": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 7,
+                  "n": 18
+                },
+                "ca3_query": {
+                  "distinct": 5,
+                  "cross_label_exact_pairs": 32,
+                  "n": 18
+                },
+                "ca3_poles": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "ca3_pole_indices": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "raw_temporal": {
+                  "distinct": 11,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "physical_presented": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "physical_transport": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "score": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                }
+              },
+              "first_eventful": 18
+            },
+            "train_ticks": 756,
+            "eval_ticks": 210,
+            "train_work": {
+              "reads": 162,
+              "work": {
+                "phase_channels": 8496,
+                "hash_terms": 6624,
+                "products": 663552,
+                "fft_bins": 0,
+                "fold_additions": 10206,
+                "memory_macs": 177552,
+                "weight_muls": 1944,
+                "cached_steps": 0,
+                "normalization_terms": 62208,
+                "reindex_terms": 31104,
+                "source_sign_terms": 6624,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "4": 108,
+                "0": 108,
+                "6": 123,
+                "3": 18,
+                "2": 54,
+                "1": 39,
+                "5": 36
+              },
+              "max_counted": 5995
+            },
+            "eval_work": {
+              "reads": 40,
+              "work": {
+                "phase_channels": 2176,
+                "hash_terms": 1872,
+                "products": 180224,
+                "fft_bins": 0,
+                "fold_additions": 2772,
+                "memory_macs": 43840,
+                "weight_muls": 486,
+                "cached_steps": 0,
+                "normalization_terms": 15360,
+                "reindex_terms": 7680,
+                "source_sign_terms": 1872,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 18,
+                "1": 20,
+                "6": 32,
+                "4": 20,
+                "2": 6,
+                "3": 2,
+                "0": 20,
+                "7": 2
+              },
+              "max_counted": 14596
+            },
+            "eval_reader_us": 746.3775,
+            "eval_physical_ns": 1961403115,
+            "held_restore_exact": true,
+            "eventless_positions": {
+              "1": 14
+            }
+          },
+          "B": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 56,
+              "keys": [
+                [
+                  0,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  2,
+                  3
+                ],
+                [
+                  0,
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  4,
+                  2
+                ],
+                [
+                  0,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5,
+                  3
+                ],
+                [
+                  1,
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  0,
+                  3
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  4,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  2
+                ],
+                [
+                  3,
+                  5,
+                  2
+                ],
+                [
+                  4,
+                  1,
+                  1
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  5,
+                  1
+                ],
+                [
+                  4,
+                  5,
+                  3
+                ],
+                [
+                  5,
+                  1,
+                  3
+                ],
+                [
+                  5,
+                  2,
+                  1
+                ],
+                [
+                  5,
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  5,
+                  3
+                ],
+                [
+                  6,
+                  0,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  1,
+                  3
+                ],
+                [
+                  6,
+                  3,
+                  0
+                ],
+                [
+                  6,
+                  4,
+                  2
+                ],
+                [
+                  6,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  0,
+                  1
+                ],
+                [
+                  7,
+                  0,
+                  3
+                ],
+                [
+                  7,
+                  2,
+                  2
+                ],
+                [
+                  7,
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  0,
+                  3
+                ],
+                [
+                  8,
+                  4,
+                  1
+                ],
+                [
+                  9,
+                  0,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  1
+                ],
+                [
+                  9,
+                  1,
+                  2
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  9,
+                  5,
+                  3
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  4,
+                  0
+                ],
+                [
+                  10,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  1,
+                  0
+                ],
+                [
+                  11,
+                  3,
+                  3
+                ],
+                [
+                  11,
+                  4,
+                  1
+                ],
+                [
+                  11,
+                  4,
+                  2
+                ]
+              ],
+              "C": {
+                "rank": 20,
+                "distinct": 56,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 73
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 165
+                },
+                "2": {
+                  "rank": 4,
+                  "distinct": 4,
+                  "cross_label_exact_pairs": 230
+                },
+                "3": {
+                  "rank": 42,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 9
+                },
+                "4": {
+                  "rank": 41,
+                  "distinct": 41,
+                  "cross_label_exact_pairs": 9
+                },
+                "5": {
+                  "rank": 24,
+                  "distinct": 24,
+                  "cross_label_exact_pairs": 20
+                },
+                "6": {
+                  "rank": 20,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 56,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 43,
+              "mean_margin": 0.2672276128885856,
+              "median_margin": 0.35152708332097904,
+              "page_counts": {
+                "2": 23,
+                "4": 24,
+                "1": 34,
+                "6": 34,
+                "0": 27,
+                "5": 23,
+                "3": 2,
+                "7": 1
+              },
+              "work": {
+                "phase_channels": 2568,
+                "hash_terms": 2104,
+                "products": 208896,
+                "fft_bins": 0,
+                "fold_additions": 3213,
+                "memory_macs": 61376,
+                "weight_muls": 654,
+                "cached_steps": 0,
+                "normalization_terms": 21504,
+                "reindex_terms": 10752,
+                "source_sign_terms": 2104,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 30,
+                "first": 16,
+                "continuation": 15,
+                "complete": 15,
+                "learned_eos": 30,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 8,
+                  "continuation": 7,
+                  "complete": 7,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "fit_rephrase_B": {
+                  "n": 6,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo_B": {
+                  "n": 6,
+                  "first": 2,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 30,
+              "metrics": {
+                "C": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "raw_ca3_input": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 18,
+                  "n": 30
+                },
+                "ca3_query": {
+                  "distinct": 8,
+                  "cross_label_exact_pairs": 52,
+                  "n": 30
+                },
+                "ca3_poles": {
+                  "distinct": 20,
+                  "cross_label_exact_pairs": 6,
+                  "n": 30
+                },
+                "ca3_pole_indices": {
+                  "distinct": 20,
+                  "cross_label_exact_pairs": 6,
+                  "n": 30
+                },
+                "raw_temporal": {
+                  "distinct": 20,
+                  "cross_label_exact_pairs": 6,
+                  "n": 30
+                },
+                "physical_presented": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "physical_transport": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "score": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                }
+              },
+              "first_eventful": 30
+            },
+            "train_ticks": 168,
+            "eval_ticks": 421,
+            "train_work": {
+              "reads": 36,
+              "work": {
+                "phase_channels": 960,
+                "hash_terms": 768,
+                "products": 73728,
+                "fft_bins": 0,
+                "fold_additions": 1134,
+                "memory_macs": 39456,
+                "weight_muls": 378,
+                "cached_steps": 0,
+                "normalization_terms": 13824,
+                "reindex_terms": 6912,
+                "source_sign_terms": 768,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "2": 36,
+                "3": 6,
+                "0": 30,
+                "6": 12,
+                "5": 6,
+                "1": 12,
+                "4": 6
+              },
+              "max_counted": 5995
+            },
+            "eval_work": {
+              "reads": 86,
+              "work": {
+                "phase_channels": 3056,
+                "hash_terms": 2384,
+                "products": 241664,
+                "fft_bins": 0,
+                "fold_additions": 3717,
+                "memory_macs": 94256,
+                "weight_muls": 951,
+                "cached_steps": 0,
+                "normalization_terms": 33024,
+                "reindex_terms": 16512,
+                "source_sign_terms": 2384,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 30,
+                "6": 53,
+                "1": 42,
+                "2": 51,
+                "0": 53,
+                "4": 26,
+                "3": 3
+              },
+              "max_counted": 10261
+            },
+            "eval_reader_us": 736.243,
+            "eval_physical_ns": 4019051892,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          }
+        }
+      }
+    }
+  },
+  {
+    "seed": 14233,
+    "status": "complete",
+    "physical_ticks": 4821,
+    "restored_exact": true,
+    "initial_checkpoint": {
+      "owner_pin": "70d18690a932eb3dd9513f265c0f769d4179472d95475aac6170f0ffaee6e449",
+      "file_sha256": "9bdc2fbc52df044b37cf8886bcb7310edd41cb3b6cbcc80e8c0f60796c06f4af",
+      "file_bytes": 129097265,
+      "serialized_exact": true,
+      "restored_exact": true,
+      "scope": "same_run_local_self_produced_checkpoint"
+    },
+    "initial_projector_pin": "d30be8e20df482e393cd3777ab21baa013913426f696f555d748ee4ec6a80f1e",
+    "arm_order": [
+      "balanced_stride_injective",
+      "random_injective",
+      "stock_hash"
+    ],
+    "source_pins": {
+      "native_operator_bank.py": "61841e04b70d543511af5beb69a7d8f6b18a6739c2432c515a9cb28f2461661a",
+      "prepared.py": "05b577f8ef6a675f1d11d193e83517a593df16df7376edd7d15767f146e27b62",
+      "native_operator_checkpoint.py": "6b881c69e9f367f0dc789104011c3694f8a2bae87751e75ee6c33f6a8be68eb9",
+      "native_hash_qualification.py": "1eee4dc02240f0c729fe38f3af1833dff51554f428ab9990d214d2199273d05b",
+      "native_operator.py": "0df22e19d73db824b7ce1f813ef24c75ffa877afdf7b419d04a1f0afbf7a1a67",
+      "engine.py": "d2bf155a2817dbcc471e1de47aa486a3d28b6d66e71f57df4d179aeb59761a52",
+      "phasors.py": "e2a07e77f1dd03ba0372d4975e348542c9c10574774e710c80d567bb247bda30",
+      "native_hash_alias_audit.py": "9e0d61b95659113b4696dffd51dd46148f3a2f43d3129964db1a9bb3d64e4c72",
+      "selector.py": "620f7175a4a586747f0974c26dc6141b7c0d04bf3c1f89e46d3944af282604e8",
+      "tensor_sketch.py": "a4e4d24c1d8149b72cbe54b18980561f3f7cba746ec22eef7f225e63c28c924b"
+    },
+    "runtime_blobs": {
+      "flat": "7d4d69a8e5e44d7882ed2fc177b017af73b5f449",
+      "integrated": "644ca0a5cdceb30d2744518e03688272de9d9a60"
+    },
+    "runtime_versions": {
+      "torch": "2.9.1+cpu",
+      "cuda_available": false
+    },
+    "arms": {
+      "balanced_stride_injective": {
+        "retention": {
+          "retained": 0,
+          "prior_correct": 9
+        },
+        "hash_nullity": 0,
+        "deficient_sides": 0,
+        "pair_sum_buckets": {
+          "p01": 64,
+          "p02": 48,
+          "p12": 48,
+          "abc": 64
+        },
+        "stages": {
+          "A": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 42,
+              "keys": [
+                [
+                  0,
+                  3,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  2
+                ],
+                [
+                  1,
+                  5,
+                  1
+                ],
+                [
+                  1,
+                  5,
+                  2
+                ],
+                [
+                  2,
+                  5,
+                  2
+                ],
+                [
+                  3,
+                  1,
+                  1
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  5,
+                  0,
+                  1
+                ],
+                [
+                  5,
+                  2,
+                  2
+                ],
+                [
+                  5,
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  0
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  2,
+                  2
+                ],
+                [
+                  6,
+                  3,
+                  2
+                ],
+                [
+                  6,
+                  4,
+                  0
+                ],
+                [
+                  6,
+                  5,
+                  1
+                ],
+                [
+                  7,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  5,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  2
+                ],
+                [
+                  8,
+                  1,
+                  0
+                ],
+                [
+                  8,
+                  2,
+                  2
+                ],
+                [
+                  8,
+                  3,
+                  1
+                ],
+                [
+                  8,
+                  4,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  2
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  9,
+                  3,
+                  0
+                ],
+                [
+                  9,
+                  3,
+                  2
+                ],
+                [
+                  9,
+                  5,
+                  0
+                ],
+                [
+                  10,
+                  1,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  3,
+                  2
+                ],
+                [
+                  11,
+                  1,
+                  1
+                ]
+              ],
+              "C": {
+                "rank": 19,
+                "distinct": 42,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 52
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 92
+                },
+                "2": {
+                  "rank": 3,
+                  "distinct": 3,
+                  "cross_label_exact_pairs": 186
+                },
+                "3": {
+                  "rank": 32,
+                  "distinct": 32,
+                  "cross_label_exact_pairs": 8
+                },
+                "4": {
+                  "rank": 25,
+                  "distinct": 25,
+                  "cross_label_exact_pairs": 9
+                },
+                "5": {
+                  "rank": 16,
+                  "distinct": 16,
+                  "cross_label_exact_pairs": 22
+                },
+                "6": {
+                  "rank": 19,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 42,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 34,
+              "mean_margin": 0.2915505380028594,
+              "median_margin": 0.35539526022774737,
+              "page_counts": {
+                "5": 23,
+                "1": 27,
+                "3": 4,
+                "4": 17,
+                "6": 28,
+                "0": 12,
+                "2": 13,
+                "7": 2
+              },
+              "work": {
+                "phase_channels": 2284,
+                "hash_terms": 2048,
+                "products": 196608,
+                "fft_bins": 0,
+                "fold_additions": 3024,
+                "memory_macs": 46032,
+                "weight_muls": 516,
+                "cached_steps": 0,
+                "normalization_terms": 16128,
+                "reindex_terms": 8064,
+                "source_sign_terms": 2048,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 18,
+                "first": 9,
+                "continuation": 9,
+                "complete": 9,
+                "learned_eos": 18,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 5,
+                  "continuation": 5,
+                  "complete": 5,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 4,
+                  "continuation": 4,
+                  "complete": 4,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 18,
+              "metrics": {
+                "C": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "raw_ca3_input": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 6,
+                  "n": 18
+                },
+                "ca3_query": {
+                  "distinct": 5,
+                  "cross_label_exact_pairs": 24,
+                  "n": 18
+                },
+                "ca3_poles": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "ca3_pole_indices": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "raw_temporal": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "physical_presented": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "physical_transport": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "score": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                }
+              },
+              "first_eventful": 18
+            },
+            "train_ticks": 756,
+            "eval_ticks": 263,
+            "train_work": {
+              "reads": 162,
+              "work": {
+                "phase_channels": 11592,
+                "hash_terms": 9792,
+                "products": 958464,
+                "fft_bins": 0,
+                "fold_additions": 14742,
+                "memory_macs": 177552,
+                "weight_muls": 2160,
+                "cached_steps": 0,
+                "normalization_terms": 62208,
+                "reindex_terms": 31104,
+                "source_sign_terms": 9792,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 90,
+                "1": 126,
+                "2": 54,
+                "3": 54,
+                "4": 90,
+                "6": 72
+              },
+              "max_counted": 10277
+            },
+            "eval_work": {
+              "reads": 54,
+              "work": {
+                "phase_channels": 3936,
+                "hash_terms": 3360,
+                "products": 331776,
+                "fft_bins": 0,
+                "fold_additions": 5103,
+                "memory_macs": 59184,
+                "weight_muls": 729,
+                "cached_steps": 0,
+                "normalization_terms": 20736,
+                "reindex_terms": 10368,
+                "source_sign_terms": 3360,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "4": 30,
+                "6": 21,
+                "5": 36,
+                "1": 36,
+                "3": 15,
+                "2": 18,
+                "0": 6
+              },
+              "max_counted": 14551
+            },
+            "eval_reader_us": 755.2855,
+            "eval_physical_ns": 2516861472,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          },
+          "B": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 56,
+              "keys": [
+                [
+                  0,
+                  1,
+                  3
+                ],
+                [
+                  0,
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  5,
+                  3
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  2
+                ],
+                [
+                  1,
+                  5,
+                  1
+                ],
+                [
+                  1,
+                  5,
+                  2
+                ],
+                [
+                  1,
+                  5,
+                  3
+                ],
+                [
+                  2,
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  5,
+                  2
+                ],
+                [
+                  2,
+                  5,
+                  3
+                ],
+                [
+                  3,
+                  1,
+                  1
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  0,
+                  1
+                ],
+                [
+                  5,
+                  2,
+                  2
+                ],
+                [
+                  5,
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  0
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  2,
+                  2
+                ],
+                [
+                  6,
+                  2,
+                  3
+                ],
+                [
+                  6,
+                  3,
+                  2
+                ],
+                [
+                  6,
+                  4,
+                  0
+                ],
+                [
+                  6,
+                  5,
+                  1
+                ],
+                [
+                  7,
+                  3,
+                  3
+                ],
+                [
+                  7,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  5,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  2
+                ],
+                [
+                  8,
+                  1,
+                  0
+                ],
+                [
+                  8,
+                  2,
+                  2
+                ],
+                [
+                  8,
+                  3,
+                  1
+                ],
+                [
+                  8,
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  5,
+                  3
+                ],
+                [
+                  9,
+                  0,
+                  2
+                ],
+                [
+                  9,
+                  0,
+                  3
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  9,
+                  2,
+                  3
+                ],
+                [
+                  9,
+                  3,
+                  0
+                ],
+                [
+                  9,
+                  3,
+                  2
+                ],
+                [
+                  9,
+                  5,
+                  0
+                ],
+                [
+                  9,
+                  5,
+                  3
+                ],
+                [
+                  10,
+                  1,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  3,
+                  2
+                ],
+                [
+                  11,
+                  0,
+                  3
+                ],
+                [
+                  11,
+                  1,
+                  1
+                ],
+                [
+                  11,
+                  3,
+                  3
+                ]
+              ],
+              "C": {
+                "rank": 20,
+                "distinct": 56,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 83
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 174
+                },
+                "2": {
+                  "rank": 4,
+                  "distinct": 4,
+                  "cross_label_exact_pairs": 250
+                },
+                "3": {
+                  "rank": 40,
+                  "distinct": 40,
+                  "cross_label_exact_pairs": 14
+                },
+                "4": {
+                  "rank": 34,
+                  "distinct": 34,
+                  "cross_label_exact_pairs": 14
+                },
+                "5": {
+                  "rank": 22,
+                  "distinct": 22,
+                  "cross_label_exact_pairs": 33
+                },
+                "6": {
+                  "rank": 20,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 56,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 38,
+              "mean_margin": 0.1814262614127611,
+              "median_margin": 0.15832980880114733,
+              "page_counts": {
+                "2": 30,
+                "5": 32,
+                "1": 35,
+                "6": 34,
+                "4": 17,
+                "0": 20
+              },
+              "work": {
+                "phase_channels": 2500,
+                "hash_terms": 1960,
+                "products": 200704,
+                "fft_bins": 0,
+                "fold_additions": 3087,
+                "memory_macs": 61376,
+                "weight_muls": 651,
+                "cached_steps": 0,
+                "normalization_terms": 21504,
+                "reindex_terms": 10752,
+                "source_sign_terms": 1960,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 30,
+                "first": 11,
+                "continuation": 11,
+                "complete": 11,
+                "learned_eos": 30,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "fit_rephrase_B": {
+                  "n": 6,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo_B": {
+                  "n": 6,
+                  "first": 2,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 30,
+              "metrics": {
+                "C": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "raw_ca3_input": {
+                  "distinct": 19,
+                  "cross_label_exact_pairs": 12,
+                  "n": 30
+                },
+                "ca3_query": {
+                  "distinct": 8,
+                  "cross_label_exact_pairs": 42,
+                  "n": 30
+                },
+                "ca3_poles": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 16,
+                  "n": 30
+                },
+                "ca3_pole_indices": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 16,
+                  "n": 30
+                },
+                "raw_temporal": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 16,
+                  "n": 30
+                },
+                "physical_presented": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "physical_transport": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "score": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                }
+              },
+              "first_eventful": 30
+            },
+            "train_ticks": 168,
+            "eval_ticks": 432,
+            "train_work": {
+              "reads": 36,
+              "work": {
+                "phase_channels": 1848,
+                "hash_terms": 1488,
+                "products": 147456,
+                "fft_bins": 0,
+                "fold_additions": 2268,
+                "memory_macs": 39456,
+                "weight_muls": 432,
+                "cached_steps": 0,
+                "normalization_terms": 13824,
+                "reindex_terms": 6912,
+                "source_sign_terms": 1488,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 24,
+                "1": 24,
+                "2": 36,
+                "3": 6,
+                "6": 6,
+                "0": 6,
+                "4": 6
+              },
+              "max_counted": 10261
+            },
+            "eval_work": {
+              "reads": 90,
+              "work": {
+                "phase_channels": 4560,
+                "hash_terms": 3672,
+                "products": 368640,
+                "fft_bins": 0,
+                "fold_additions": 5670,
+                "memory_macs": 98640,
+                "weight_muls": 1080,
+                "cached_steps": 0,
+                "normalization_terms": 34560,
+                "reindex_terms": 17280,
+                "source_sign_terms": 3672,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "4": 21,
+                "1": 60,
+                "6": 30,
+                "5": 60,
+                "2": 57,
+                "0": 33,
+                "3": 9
+              },
+              "max_counted": 10277
+            },
+            "eval_reader_us": 741.2,
+            "eval_physical_ns": 4055554868,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          }
+        }
+      },
+      "random_injective": {
+        "retention": {
+          "retained": 1,
+          "prior_correct": 9
+        },
+        "hash_nullity": 0,
+        "deficient_sides": 0,
+        "pair_sum_buckets": {
+          "p01": 64,
+          "p02": 64,
+          "p12": 64,
+          "abc": 64
+        },
+        "stages": {
+          "A": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 42,
+              "keys": [
+                [
+                  0,
+                  3,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  2
+                ],
+                [
+                  1,
+                  5,
+                  1
+                ],
+                [
+                  1,
+                  5,
+                  2
+                ],
+                [
+                  2,
+                  5,
+                  2
+                ],
+                [
+                  3,
+                  1,
+                  1
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  5,
+                  0,
+                  1
+                ],
+                [
+                  5,
+                  2,
+                  2
+                ],
+                [
+                  5,
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  0
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  2,
+                  2
+                ],
+                [
+                  6,
+                  3,
+                  2
+                ],
+                [
+                  6,
+                  4,
+                  0
+                ],
+                [
+                  6,
+                  5,
+                  1
+                ],
+                [
+                  7,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  5,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  2
+                ],
+                [
+                  8,
+                  1,
+                  0
+                ],
+                [
+                  8,
+                  2,
+                  2
+                ],
+                [
+                  8,
+                  3,
+                  1
+                ],
+                [
+                  8,
+                  4,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  2
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  9,
+                  3,
+                  0
+                ],
+                [
+                  9,
+                  3,
+                  2
+                ],
+                [
+                  9,
+                  5,
+                  0
+                ],
+                [
+                  10,
+                  1,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  3,
+                  2
+                ],
+                [
+                  11,
+                  1,
+                  1
+                ]
+              ],
+              "C": {
+                "rank": 19,
+                "distinct": 42,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 52
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 92
+                },
+                "2": {
+                  "rank": 3,
+                  "distinct": 3,
+                  "cross_label_exact_pairs": 186
+                },
+                "3": {
+                  "rank": 32,
+                  "distinct": 32,
+                  "cross_label_exact_pairs": 8
+                },
+                "4": {
+                  "rank": 25,
+                  "distinct": 25,
+                  "cross_label_exact_pairs": 9
+                },
+                "5": {
+                  "rank": 16,
+                  "distinct": 16,
+                  "cross_label_exact_pairs": 22
+                },
+                "6": {
+                  "rank": 19,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 42,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 37,
+              "mean_margin": 0.3315568892543357,
+              "median_margin": 0.35656529504145973,
+              "page_counts": {
+                "5": 23,
+                "1": 26,
+                "6": 27,
+                "4": 19,
+                "0": 11,
+                "2": 14,
+                "7": 4,
+                "3": 2
+              },
+              "work": {
+                "phase_channels": 2460,
+                "hash_terms": 2288,
+                "products": 212992,
+                "fft_bins": 0,
+                "fold_additions": 3276,
+                "memory_macs": 46032,
+                "weight_muls": 522,
+                "cached_steps": 0,
+                "normalization_terms": 16128,
+                "reindex_terms": 8064,
+                "source_sign_terms": 2288,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 18,
+                "first": 9,
+                "continuation": 9,
+                "complete": 9,
+                "learned_eos": 18,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 7,
+                  "continuation": 7,
+                  "complete": 7,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 2,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 18,
+              "metrics": {
+                "C": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "raw_ca3_input": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 6,
+                  "n": 18
+                },
+                "ca3_query": {
+                  "distinct": 5,
+                  "cross_label_exact_pairs": 24,
+                  "n": 18
+                },
+                "ca3_poles": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "ca3_pole_indices": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "raw_temporal": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "physical_presented": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "physical_transport": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "score": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                }
+              },
+              "first_eventful": 18
+            },
+            "train_ticks": 756,
+            "eval_ticks": 263,
+            "train_work": {
+              "reads": 162,
+              "work": {
+                "phase_channels": 9072,
+                "hash_terms": 7200,
+                "products": 737280,
+                "fft_bins": 0,
+                "fold_additions": 11340,
+                "memory_macs": 177552,
+                "weight_muls": 1998,
+                "cached_steps": 0,
+                "normalization_terms": 62208,
+                "reindex_terms": 31104,
+                "source_sign_terms": 7200,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 108,
+                "1": 144,
+                "2": 90,
+                "4": 72,
+                "6": 72
+              },
+              "max_counted": 10261
+            },
+            "eval_work": {
+              "reads": 54,
+              "work": {
+                "phase_channels": 3456,
+                "hash_terms": 3048,
+                "products": 294912,
+                "fft_bins": 0,
+                "fold_additions": 4536,
+                "memory_macs": 59184,
+                "weight_muls": 693,
+                "cached_steps": 0,
+                "normalization_terms": 20736,
+                "reindex_terms": 10368,
+                "source_sign_terms": 3048,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "4": 24,
+                "6": 21,
+                "5": 39,
+                "1": 42,
+                "2": 24,
+                "7": 3,
+                "3": 3,
+                "0": 6
+              },
+              "max_counted": 10322
+            },
+            "eval_reader_us": 743.6885,
+            "eval_physical_ns": 2513635775,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          },
+          "B": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 56,
+              "keys": [
+                [
+                  0,
+                  1,
+                  3
+                ],
+                [
+                  0,
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  5,
+                  3
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  2
+                ],
+                [
+                  1,
+                  5,
+                  1
+                ],
+                [
+                  1,
+                  5,
+                  2
+                ],
+                [
+                  1,
+                  5,
+                  3
+                ],
+                [
+                  2,
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  5,
+                  2
+                ],
+                [
+                  2,
+                  5,
+                  3
+                ],
+                [
+                  3,
+                  1,
+                  1
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  0,
+                  1
+                ],
+                [
+                  5,
+                  2,
+                  2
+                ],
+                [
+                  5,
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  0
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  2,
+                  2
+                ],
+                [
+                  6,
+                  2,
+                  3
+                ],
+                [
+                  6,
+                  3,
+                  2
+                ],
+                [
+                  6,
+                  4,
+                  0
+                ],
+                [
+                  6,
+                  5,
+                  1
+                ],
+                [
+                  7,
+                  3,
+                  3
+                ],
+                [
+                  7,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  5,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  2
+                ],
+                [
+                  8,
+                  1,
+                  0
+                ],
+                [
+                  8,
+                  2,
+                  2
+                ],
+                [
+                  8,
+                  3,
+                  1
+                ],
+                [
+                  8,
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  5,
+                  3
+                ],
+                [
+                  9,
+                  0,
+                  2
+                ],
+                [
+                  9,
+                  0,
+                  3
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  9,
+                  2,
+                  3
+                ],
+                [
+                  9,
+                  3,
+                  0
+                ],
+                [
+                  9,
+                  3,
+                  2
+                ],
+                [
+                  9,
+                  5,
+                  0
+                ],
+                [
+                  9,
+                  5,
+                  3
+                ],
+                [
+                  10,
+                  1,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  3,
+                  2
+                ],
+                [
+                  11,
+                  0,
+                  3
+                ],
+                [
+                  11,
+                  1,
+                  1
+                ],
+                [
+                  11,
+                  3,
+                  3
+                ]
+              ],
+              "C": {
+                "rank": 20,
+                "distinct": 56,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 83
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 174
+                },
+                "2": {
+                  "rank": 4,
+                  "distinct": 4,
+                  "cross_label_exact_pairs": 250
+                },
+                "3": {
+                  "rank": 40,
+                  "distinct": 40,
+                  "cross_label_exact_pairs": 14
+                },
+                "4": {
+                  "rank": 34,
+                  "distinct": 34,
+                  "cross_label_exact_pairs": 14
+                },
+                "5": {
+                  "rank": 22,
+                  "distinct": 22,
+                  "cross_label_exact_pairs": 33
+                },
+                "6": {
+                  "rank": 20,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 56,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 39,
+              "mean_margin": 0.18878110788510555,
+              "median_margin": 0.1433202258630339,
+              "page_counts": {
+                "2": 26,
+                "5": 30,
+                "1": 34,
+                "6": 29,
+                "7": 7,
+                "4": 19,
+                "0": 19,
+                "3": 4
+              },
+              "work": {
+                "phase_channels": 3024,
+                "hash_terms": 3000,
+                "products": 270336,
+                "fft_bins": 0,
+                "fold_additions": 4158,
+                "memory_macs": 61376,
+                "weight_muls": 684,
+                "cached_steps": 0,
+                "normalization_terms": 21504,
+                "reindex_terms": 10752,
+                "source_sign_terms": 3000,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 30,
+                "first": 10,
+                "continuation": 5,
+                "complete": 5,
+                "learned_eos": 21,
+                "immediate_eos": 0,
+                "eventless": 9
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 8,
+                  "immediate_eos": 0,
+                  "eventless": 1
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "fit_rephrase_B": {
+                  "n": 6,
+                  "first": 2,
+                  "continuation": 0,
+                  "complete": 0,
+                  "learned_eos": 1,
+                  "immediate_eos": 0,
+                  "eventless": 5
+                },
+                "novel_combo_B": {
+                  "n": 6,
+                  "first": 2,
+                  "continuation": 0,
+                  "complete": 0,
+                  "learned_eos": 3,
+                  "immediate_eos": 0,
+                  "eventless": 3
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 30,
+              "metrics": {
+                "C": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "raw_ca3_input": {
+                  "distinct": 19,
+                  "cross_label_exact_pairs": 12,
+                  "n": 30
+                },
+                "ca3_query": {
+                  "distinct": 8,
+                  "cross_label_exact_pairs": 42,
+                  "n": 30
+                },
+                "ca3_poles": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 16,
+                  "n": 30
+                },
+                "ca3_pole_indices": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 16,
+                  "n": 30
+                },
+                "raw_temporal": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 16,
+                  "n": 30
+                },
+                "physical_presented": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "physical_transport": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "score": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                }
+              },
+              "first_eventful": 30
+            },
+            "train_ticks": 168,
+            "eval_ticks": 396,
+            "train_work": {
+              "reads": 36,
+              "work": {
+                "phase_channels": 1632,
+                "hash_terms": 1728,
+                "products": 147456,
+                "fft_bins": 0,
+                "fold_additions": 2268,
+                "memory_macs": 39456,
+                "weight_muls": 414,
+                "cached_steps": 0,
+                "normalization_terms": 13824,
+                "reindex_terms": 6912,
+                "source_sign_terms": 1728,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 24,
+                "1": 24,
+                "2": 36,
+                "7": 6,
+                "6": 12,
+                "0": 6
+              },
+              "max_counted": 10322
+            },
+            "eval_work": {
+              "reads": 81,
+              "work": {
+                "phase_channels": 4272,
+                "hash_terms": 3800,
+                "products": 364544,
+                "fft_bins": 0,
+                "fold_additions": 5607,
+                "memory_macs": 88776,
+                "weight_muls": 981,
+                "cached_steps": 0,
+                "normalization_terms": 31104,
+                "reindex_terms": 15552,
+                "source_sign_terms": 3800,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "4": 26,
+                "1": 54,
+                "6": 33,
+                "5": 53,
+                "2": 46,
+                "0": 26,
+                "7": 5
+              },
+              "max_counted": 14596
+            },
+            "eval_reader_us": 740.023,
+            "eval_physical_ns": 3747878990,
+            "held_restore_exact": true,
+            "eventless_positions": {
+              "1": 9
+            }
+          }
+        }
+      },
+      "stock_hash": {
+        "retention": {
+          "retained": 2,
+          "prior_correct": 9
+        },
+        "hash_nullity": 40,
+        "deficient_sides": 7,
+        "pair_sum_buckets": {
+          "p01": 64,
+          "p02": 64,
+          "p12": 64,
+          "abc": 64
+        },
+        "stages": {
+          "A": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 42,
+              "keys": [
+                [
+                  0,
+                  3,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  2
+                ],
+                [
+                  1,
+                  5,
+                  1
+                ],
+                [
+                  1,
+                  5,
+                  2
+                ],
+                [
+                  2,
+                  5,
+                  2
+                ],
+                [
+                  3,
+                  1,
+                  1
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  5,
+                  0,
+                  1
+                ],
+                [
+                  5,
+                  2,
+                  2
+                ],
+                [
+                  5,
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  0
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  2,
+                  2
+                ],
+                [
+                  6,
+                  3,
+                  2
+                ],
+                [
+                  6,
+                  4,
+                  0
+                ],
+                [
+                  6,
+                  5,
+                  1
+                ],
+                [
+                  7,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  5,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  2
+                ],
+                [
+                  8,
+                  1,
+                  0
+                ],
+                [
+                  8,
+                  2,
+                  2
+                ],
+                [
+                  8,
+                  3,
+                  1
+                ],
+                [
+                  8,
+                  4,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  2
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  9,
+                  3,
+                  0
+                ],
+                [
+                  9,
+                  3,
+                  2
+                ],
+                [
+                  9,
+                  5,
+                  0
+                ],
+                [
+                  10,
+                  1,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  3,
+                  2
+                ],
+                [
+                  11,
+                  1,
+                  1
+                ]
+              ],
+              "C": {
+                "rank": 19,
+                "distinct": 42,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 52
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 92
+                },
+                "2": {
+                  "rank": 3,
+                  "distinct": 3,
+                  "cross_label_exact_pairs": 186
+                },
+                "3": {
+                  "rank": 32,
+                  "distinct": 32,
+                  "cross_label_exact_pairs": 8
+                },
+                "4": {
+                  "rank": 25,
+                  "distinct": 25,
+                  "cross_label_exact_pairs": 9
+                },
+                "5": {
+                  "rank": 16,
+                  "distinct": 16,
+                  "cross_label_exact_pairs": 22
+                },
+                "6": {
+                  "rank": 19,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 42,
+                  "distinct": 42,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 33,
+              "mean_margin": 0.2816044265321733,
+              "median_margin": 0.382705596203959,
+              "page_counts": {
+                "5": 21,
+                "1": 27,
+                "6": 27,
+                "4": 19,
+                "0": 13,
+                "2": 15,
+                "7": 2,
+                "3": 2
+              },
+              "work": {
+                "phase_channels": 2228,
+                "hash_terms": 1952,
+                "products": 188416,
+                "fft_bins": 0,
+                "fold_additions": 2898,
+                "memory_macs": 46032,
+                "weight_muls": 510,
+                "cached_steps": 0,
+                "normalization_terms": 16128,
+                "reindex_terms": 8064,
+                "source_sign_terms": 1952,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 18,
+                "first": 10,
+                "continuation": 9,
+                "complete": 9,
+                "learned_eos": 18,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 7,
+                  "continuation": 6,
+                  "complete": 6,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 18,
+              "metrics": {
+                "C": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "raw_ca3_input": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 6,
+                  "n": 18
+                },
+                "ca3_query": {
+                  "distinct": 5,
+                  "cross_label_exact_pairs": 24,
+                  "n": 18
+                },
+                "ca3_poles": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "ca3_pole_indices": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "raw_temporal": {
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 4,
+                  "n": 18
+                },
+                "physical_presented": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "physical_transport": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                },
+                "score": {
+                  "distinct": 18,
+                  "cross_label_exact_pairs": 0,
+                  "n": 18
+                }
+              },
+              "first_eventful": 18
+            },
+            "train_ticks": 756,
+            "eval_ticks": 263,
+            "train_work": {
+              "reads": 162,
+              "work": {
+                "phase_channels": 9600,
+                "hash_terms": 10320,
+                "products": 909312,
+                "fft_bins": 0,
+                "fold_additions": 13986,
+                "memory_macs": 177552,
+                "weight_muls": 2034,
+                "cached_steps": 0,
+                "normalization_terms": 62208,
+                "reindex_terms": 31104,
+                "source_sign_terms": 10320,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 90,
+                "1": 144,
+                "7": 30,
+                "2": 78,
+                "4": 72,
+                "6": 72
+              },
+              "max_counted": 14596
+            },
+            "eval_work": {
+              "reads": 54,
+              "work": {
+                "phase_channels": 3236,
+                "hash_terms": 2864,
+                "products": 278528,
+                "fft_bins": 0,
+                "fold_additions": 4284,
+                "memory_macs": 59184,
+                "weight_muls": 681,
+                "cached_steps": 0,
+                "normalization_terms": 20736,
+                "reindex_terms": 10368,
+                "source_sign_terms": 2864,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "4": 26,
+                "6": 21,
+                "7": 3,
+                "5": 36,
+                "1": 42,
+                "2": 28,
+                "0": 6
+              },
+              "max_counted": 14596
+            },
+            "eval_reader_us": 737.0635,
+            "eval_physical_ns": 2466550857,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          },
+          "B": {
+            "layout": {
+              "reader_bytes": 17952,
+              "static_kernel_bytes": 4176,
+              "prepared_bytes": 9728,
+              "prepared_nodes": 10
+            },
+            "source_CAL": {
+              "n": 56,
+              "keys": [
+                [
+                  0,
+                  1,
+                  3
+                ],
+                [
+                  0,
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  5,
+                  3
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  1
+                ],
+                [
+                  1,
+                  4,
+                  2
+                ],
+                [
+                  1,
+                  5,
+                  1
+                ],
+                [
+                  1,
+                  5,
+                  2
+                ],
+                [
+                  1,
+                  5,
+                  3
+                ],
+                [
+                  2,
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  5,
+                  2
+                ],
+                [
+                  2,
+                  5,
+                  3
+                ],
+                [
+                  3,
+                  1,
+                  1
+                ],
+                [
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  0,
+                  1
+                ],
+                [
+                  5,
+                  2,
+                  2
+                ],
+                [
+                  5,
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  1,
+                  0
+                ],
+                [
+                  6,
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  2,
+                  2
+                ],
+                [
+                  6,
+                  2,
+                  3
+                ],
+                [
+                  6,
+                  3,
+                  2
+                ],
+                [
+                  6,
+                  4,
+                  0
+                ],
+                [
+                  6,
+                  5,
+                  1
+                ],
+                [
+                  7,
+                  3,
+                  3
+                ],
+                [
+                  7,
+                  5,
+                  0
+                ],
+                [
+                  7,
+                  5,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  1
+                ],
+                [
+                  8,
+                  0,
+                  2
+                ],
+                [
+                  8,
+                  1,
+                  0
+                ],
+                [
+                  8,
+                  2,
+                  2
+                ],
+                [
+                  8,
+                  3,
+                  1
+                ],
+                [
+                  8,
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  5,
+                  3
+                ],
+                [
+                  9,
+                  0,
+                  2
+                ],
+                [
+                  9,
+                  0,
+                  3
+                ],
+                [
+                  9,
+                  2,
+                  0
+                ],
+                [
+                  9,
+                  2,
+                  3
+                ],
+                [
+                  9,
+                  3,
+                  0
+                ],
+                [
+                  9,
+                  3,
+                  2
+                ],
+                [
+                  9,
+                  5,
+                  0
+                ],
+                [
+                  9,
+                  5,
+                  3
+                ],
+                [
+                  10,
+                  1,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  1
+                ],
+                [
+                  10,
+                  3,
+                  2
+                ],
+                [
+                  11,
+                  0,
+                  3
+                ],
+                [
+                  11,
+                  1,
+                  1
+                ],
+                [
+                  11,
+                  3,
+                  3
+                ]
+              ],
+              "C": {
+                "rank": 20,
+                "distinct": 56,
+                "cross_label_exact_pairs": 0
+              },
+              "pages": {
+                "0": {
+                  "rank": 12,
+                  "distinct": 12,
+                  "cross_label_exact_pairs": 83
+                },
+                "1": {
+                  "rank": 6,
+                  "distinct": 6,
+                  "cross_label_exact_pairs": 174
+                },
+                "2": {
+                  "rank": 4,
+                  "distinct": 4,
+                  "cross_label_exact_pairs": 250
+                },
+                "3": {
+                  "rank": 40,
+                  "distinct": 40,
+                  "cross_label_exact_pairs": 14
+                },
+                "4": {
+                  "rank": 34,
+                  "distinct": 34,
+                  "cross_label_exact_pairs": 14
+                },
+                "5": {
+                  "rank": 22,
+                  "distinct": 22,
+                  "cross_label_exact_pairs": 33
+                },
+                "6": {
+                  "rank": 20,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                },
+                "7": {
+                  "rank": 56,
+                  "distinct": 56,
+                  "cross_label_exact_pairs": 0
+                }
+              },
+              "source_correct": 37,
+              "mean_margin": 0.17357511893898162,
+              "median_margin": 0.1433202258630339,
+              "page_counts": {
+                "2": 29,
+                "5": 31,
+                "1": 35,
+                "6": 31,
+                "3": 4,
+                "4": 18,
+                "0": 20
+              },
+              "work": {
+                "phase_channels": 2712,
+                "hash_terms": 2152,
+                "products": 217088,
+                "fft_bins": 0,
+                "fold_additions": 3339,
+                "memory_macs": 61376,
+                "weight_muls": 663,
+                "cached_steps": 0,
+                "normalization_terms": 21504,
+                "reindex_terms": 10752,
+                "source_sign_terms": 2152,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              }
+            },
+            "metrics": {
+              "total": {
+                "n": 30,
+                "first": 10,
+                "continuation": 10,
+                "complete": 10,
+                "learned_eos": 30,
+                "immediate_eos": 0,
+                "eventless": 0
+              },
+              "by_family": {
+                "fit_rephrase": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo": {
+                  "n": 9,
+                  "first": 3,
+                  "continuation": 3,
+                  "complete": 3,
+                  "learned_eos": 9,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "fit_rephrase_B": {
+                  "n": 6,
+                  "first": 2,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                },
+                "novel_combo_B": {
+                  "n": 6,
+                  "first": 2,
+                  "continuation": 2,
+                  "complete": 2,
+                  "learned_eos": 6,
+                  "immediate_eos": 0,
+                  "eventless": 0
+                }
+              }
+            },
+            "actual_distinguishability": {
+              "n": 30,
+              "metrics": {
+                "C": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "raw_ca3_input": {
+                  "distinct": 19,
+                  "cross_label_exact_pairs": 12,
+                  "n": 30
+                },
+                "ca3_query": {
+                  "distinct": 8,
+                  "cross_label_exact_pairs": 42,
+                  "n": 30
+                },
+                "ca3_poles": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 16,
+                  "n": 30
+                },
+                "ca3_pole_indices": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 16,
+                  "n": 30
+                },
+                "raw_temporal": {
+                  "distinct": 15,
+                  "cross_label_exact_pairs": 16,
+                  "n": 30
+                },
+                "physical_presented": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "physical_transport": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                },
+                "score": {
+                  "distinct": 30,
+                  "cross_label_exact_pairs": 0,
+                  "n": 30
+                }
+              },
+              "first_eventful": 30
+            },
+            "train_ticks": 168,
+            "eval_ticks": 432,
+            "train_work": {
+              "reads": 36,
+              "work": {
+                "phase_channels": 1248,
+                "hash_terms": 960,
+                "products": 98304,
+                "fft_bins": 0,
+                "fold_additions": 1512,
+                "memory_macs": 39456,
+                "weight_muls": 396,
+                "cached_steps": 0,
+                "normalization_terms": 13824,
+                "reindex_terms": 6912,
+                "source_sign_terms": 960,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "5": 24,
+                "1": 24,
+                "2": 36,
+                "6": 18,
+                "0": 6
+              },
+              "max_counted": 5975
+            },
+            "eval_work": {
+              "reads": 90,
+              "work": {
+                "phase_channels": 4452,
+                "hash_terms": 4152,
+                "products": 393216,
+                "fft_bins": 0,
+                "fold_additions": 6048,
+                "memory_macs": 98640,
+                "weight_muls": 1080,
+                "cached_steps": 0,
+                "normalization_terms": 34560,
+                "reindex_terms": 17280,
+                "source_sign_terms": 4152,
+                "pair_address_terms": 0,
+                "diagnostic_count_terms": 0,
+                "support_scan_terms": 0,
+                "complex_products": 0,
+                "complex_additions": 0,
+                "join_terms": 0,
+                "chart_lift_terms": 0
+              },
+              "page_counts": {
+                "4": 24,
+                "1": 60,
+                "6": 39,
+                "5": 57,
+                "2": 54,
+                "0": 27,
+                "3": 3,
+                "7": 6
+              },
+              "max_counted": 18870
+            },
+            "eval_reader_us": 724.3195,
+            "eval_physical_ns": 4108539161,
+            "held_restore_exact": true,
+            "eventless_positions": {}
+          }
+        }
+      }
+    }
+  }
+]

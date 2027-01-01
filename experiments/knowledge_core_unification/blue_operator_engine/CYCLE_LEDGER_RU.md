@@ -300,3 +300,25 @@ rank/partial chart и recurrent ZAP — те же 5424 chart ticks.
   compressed observation and independently qualified domain and known
   operand available. Не заменять точное сохранение исходного h.
 - 0 новых физических тиков; full verified count135872.
+
+## Дополнение stage 16: нативный контроль role-injective hash
+
+- Fresh14231/14233, exact initial owner persisted and restored before
+  every separate trained arm, 9630 verified CPU ticks (4809+4821),
+  matched924 train each owner/arm; stock/random-injective/stride same
+  17952B installed reader, 4176B static kernel, DAG10, backend and
+  source FIT-only refit. Hash operand nullity45+40→0, но finite actual
+  source-CAL page ranks identical and CA3 distinct5/18 A,8/30 B
+  unchanged; physical transport and full score hash distinct all.
+- A exact17/17/13 of36; B complete25/20/26 of60; B first25/25/27;
+  B EOS60/51/60; old retention9/17,8/17,3/13; new B8/5/10 of24.
+  No robust native gain. Random lost9 EOS14233, stride lost14 A
+  continuation events14231, actual silence pos1. Stride p02/p12
+  pair-sum coverage48/64 vs random64, stock63–64 despite full
+  role rank; не доказано что это уникальная причина silence.
+  Source CAL random slightly better, native expression worse.
+- Stop this native hash pilot; no further broad same-route hash or
+  selector sweeps unless a distinct prospectively qualified native
+  representation/availability mechanism emerges. Keep role-injective
+  mathematical contract only as candidate, do not switch default.
+- All new physical receipts verified, full ledger145502 actual ticks.
