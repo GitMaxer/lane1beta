@@ -7,11 +7,12 @@ caller chooses a new output directory to retain regenerated data.
 """
 from pathlib import Path
 import argparse,os,shutil,subprocess,sys,tempfile
-FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot','terminal_delta','sole_deep','active_disambiguation','source_corroboration')
+FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot','terminal_delta','sole_deep','active_disambiguation','source_corroboration','event_resonator')
 TARGETS={
  'matrix':('expert_matrix',['-O','-m','unittest','-v','test_matrix'],['bench18.py'],['expert_compact','expert_lineage','expert_bank','factor_access']),
  'deep-dp':('deep_dp',['-O','-m','unittest','-v','test_deep'],['bench20.py'],['expert_lineage','factor_access']),
  'deep-snapshot':('deep_snapshot',['-O','-m','unittest','-v','test_snapshot'],['bench21.py'],['deep_dp','expert_lineage','factor_access']),
+ 'event-resonator':('event_resonator',['-O','-m','unittest','-v','test26'],['bench26.py'],['expert_lineage','factor_access']),
  'source-corroboration':('source_corroboration',['-O','-m','unittest','-v','test_corroboration'],['bench25.py'],['active_disambiguation','deep_snapshot','deep_dp','expert_lineage','factor_access']),
  'active-disambiguation':('active_disambiguation',['-O','-m','unittest','-v','test_active'],['bench24.py'],['deep_snapshot','deep_dp','expert_lineage','factor_access']),
  'sole-deep':('sole_deep',['-O','-m','unittest','-v','test_sole'],['bench23.py'],['terminal_delta','deep_snapshot','deep_dp','expert_lineage','factor_access']),

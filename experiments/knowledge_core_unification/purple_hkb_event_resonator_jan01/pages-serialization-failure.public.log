@@ -1,0 +1,26 @@
+77101 9 [('cold_actual', 'event', False, 64, 2.297297), ('cold_actual', 'omp', True, 9, 11.347737), ('cold_actual', 'lstsq', True, 0, 2.832923), ('cold_actual', 'cached_dual', True, 0, 0.04022), ('revision_1', 'event', True, 1, 0.134672), ('revision_1', 'omp', True, 1, 0.1794), ('revision_1', 'lstsq', True, 0, 2.886804), ('revision_1', 'cached_dual', True, 0, 0.042624), ('revision_2', 'event', False, 26, 1.828171), ('revision_2', 'omp', True, 2, 1.186856), ('revision_2', 'lstsq', True, 0, 3.015197), ('revision_2', 'cached_dual', True, 0, 0.08687), ('detached_noise', 'event', False, 64, 2.316706), ('detached_noise', 'omp', False, 9, 11.464172), ('detached_noise', 'lstsq', False, 0, 2.842168), ('detached_noise', 'cached_dual', False, 0, 0.037677)]
+77103 24 [('cold_actual', 'event', False, 64, 5.267007), ('cold_actual', 'omp', True, 24, 235.756313), ('cold_actual', 'lstsq', True, 0, 25.926134), ('cold_actual', 'cached_dual', True, 0, 0.175654), ('revision_1', 'event', True, 1, 0.287873), ('revision_1', 'omp', True, 1, 0.326511), ('revision_1', 'lstsq', True, 0, 26.261685), ('revision_1', 'cached_dual', True, 0, 0.176085), ('revision_2', 'event', False, 18, 1.593197), ('revision_2', 'omp', True, 2, 0.792152), ('revision_2', 'lstsq', True, 0, 30.256706), ('revision_2', 'cached_dual', True, 0, 0.157277), ('detached_noise', 'event', False, 64, 4.534103), ('detached_noise', 'omp', False, 24, 245.459227), ('detached_noise', 'lstsq', False, 0, 26.02591), ('detached_noise', 'cached_dual', False, 0, 0.164558)]
+77109 7 [('cold_actual', 'event', False, 64, 2.216244), ('cold_actual', 'omp', True, 7, 6.332658), ('cold_actual', 'lstsq', True, 0, 1.797214), ('cold_actual', 'cached_dual', True, 0, 0.035012), ('revision_1', 'event', True, 1, 0.097897), ('revision_1', 'omp', True, 1, 0.161113), ('revision_1', 'lstsq', True, 0, 2.141503), ('revision_1', 'cached_dual', True, 0, 0.035554), ('revision_2', 'event', False, 25, 0.89019), ('revision_2', 'omp', True, 2, 0.490748), ('revision_2', 'lstsq', True, 0, 1.899508), ('revision_2', 'cached_dual', True, 0, 0.034942), ('detached_noise', 'event', False, 64, 2.147321), ('detached_noise', 'omp', False, 7, 6.296825), ('detached_noise', 'lstsq', False, 0, 1.87427), ('detached_noise', 'cached_dual', False, 0, 0.034532)]
+77113 24 [('cold_actual', 'event', False, 64, 4.775044), ('cold_actual', 'omp', True, 24, 279.568145), ('cold_actual', 'lstsq', True, 0, 27.075047), ('cold_actual', 'cached_dual', True, 0, 0.141973), ('revision_1', 'event', True, 1, 0.437739), ('revision_1', 'omp', True, 1, 0.43211), ('revision_1', 'lstsq', True, 0, 31.431167), ('revision_1', 'cached_dual', True, 0, 0.170567), ('revision_2', 'event', False, 15, 1.124392), ('revision_2', 'omp', True, 2, 0.705782), ('revision_2', 'lstsq', True, 0, 25.47877), ('revision_2', 'cached_dual', True, 0, 0.131428), ('detached_noise', 'event', False, 64, 8.429695), ('detached_noise', 'omp', False, 24, 233.811895), ('detached_noise', 'lstsq', False, 0, 25.338419), ('detached_noise', 'cached_dual', False, 0, 0.168414)]
+Traceback (most recent call last):
+  File "[local-path]/pages26.py", line 111, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "[local-path]/pages26.py", line 110, in main
+    Path('pages.json').write_bytes(encode(allr))
+                                   ^^^^^^^^^^^^
+  File "[local-path]/contract.py", line 62, in encode
+    return json.dumps(
+           ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type int64 is not JSON serializable

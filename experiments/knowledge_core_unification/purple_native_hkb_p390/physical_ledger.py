@@ -35,6 +35,20 @@ def ledger(root):
    for arm in ('fixed32','fit-stop'):
     path=f'fitstop-{arm}-{seed}.json'
     if (root/path).is_file():add(f'sealed fit-only stopping arm {seed}/{arm}',path,('physical_ticks',))
+ for seed in (12701,12703,12707):
+  path=f'spectral-birth-{seed}.json'
+  if (root/path).is_file():add(f'fresh triadic source qualification {seed}',path,('physical_ticks',))
+  for classes in (3,):
+   path=f'spectral-native-{classes}-{seed}.json'
+   q=f'spectral-native-{classes}-{seed}.requalification.json'
+   if (root/q).is_file():add(f'triadic native exact source requal {seed}',q,('qualification_ticks',))
+   if (root/path).is_file():add(f'broad triadic native sealed {seed}',path,('physical_ticks',))
+ for name,path,field in [('broad binary exact source requal12643','spectral-native-2-12643.requalification.json','qualification_ticks'),('broad binary native sealed12643','spectral-native-2-12643.json','physical_ticks'),('latest common direct HKB replay12623','current-hkb-replay-12623.json','physical_ticks')]:
+  if (root/path).is_file():add(name,path,(field,))
+ for seed in (12801,12803,12807,12809):
+  for arm in ('calendar','fit-stop'):
+   path=f'calendar-stop-{arm}-{seed}.json'
+   if (root/path).is_file():add(f'fresh short calendar comparison {seed}/{arm}',path,('physical_ticks',))
  return dict(scope='sealed distinct actual Flat native physical CPU ticks only',components=rows,total_physical_ticks=sum(r['physical_ticks']for r in rows),excludes='unsealed exact-pin refusal, unit/engineering checks, detached HKB/graph/synthetic evidence and zero-tick native prototype calibration; no double counting confirmation receipts or prior replay comparisons')
 def main():
  p=argparse.ArgumentParser();p.add_argument('evidence',type=Path);a=p.parse_args();print(json.dumps(ledger(a.evidence),indent=2,sort_keys=True))

@@ -1,0 +1,4876 @@
+{
+  "seed": 23427,
+  "n": 48,
+  "cap": 330918,
+  "regime": "dense",
+  "arms": {
+    "flat": {
+      "read_ms": 596.3124070003687,
+      "cost": {
+        "source_journal": 193092,
+        "source_directory": 15326,
+        "incidence": 23739,
+        "total": 232157,
+        "m_wire": 19106,
+        "m_payload": 8400,
+        "m_directory": 10634,
+        "m_generation_epoch": 72,
+        "authority_page_pins": 512,
+        "combined": 251775,
+        "pages": 48,
+        "slots": 48
+      },
+      "heap": {
+        "model_bytes": 1512789,
+        "objects": 22345,
+        "raw_pages": 0,
+        "raw_m": 0,
+        "compact_pages": 48,
+        "compact_m": 1,
+        "raw_signal_bytes": 0,
+        "compact_payload_bytes": 8400,
+        "array_count": 0,
+        "array_nbytes_sum": 0
+      },
+      "build_ms": 189.6449770010804
+    },
+    "stock": {
+      "build_ms": 1659.5333540008141,
+      "width": {},
+      "read_ms": 598.8805709985172,
+      "cost": {
+        "source_journal": 193092,
+        "source_directory": 15326,
+        "incidence": 23739,
+        "total": 232157,
+        "m_wire": 25800,
+        "m_payload": 17360,
+        "m_directory": 8368,
+        "m_generation_epoch": 72,
+        "authority_page_pins": 224,
+        "combined": 258181,
+        "pages": 12,
+        "slots": 48
+      },
+      "heap": {
+        "model_bytes": 3252517,
+        "objects": 24160,
+        "raw_pages": 0,
+        "raw_m": 0,
+        "compact_pages": 12,
+        "compact_m": 1,
+        "raw_signal_bytes": 0,
+        "compact_payload_bytes": 17360,
+        "array_count": 1,
+        "array_nbytes_sum": 163840
+      },
+      "comparison": {
+        "max_feature_error": 1.4392473324242872e-09,
+        "eligible_slot_scores": 834
+      },
+      "cache": {
+        "misses": 12,
+        "peak_work_model": 6368896,
+        "peak_accepted_work": 6368896,
+        "factor_build_ns": 41723190,
+        "factor_builds": 12,
+        "peak_factor_bytes": 1436480,
+        "solve_calls": 72,
+        "solve_ns": 159466022,
+        "hits": 60,
+        "factor_bytes": 1436480,
+        "factor_entries": 12,
+        "factor_budget": 1703936,
+        "pair": {
+          "full_fht": 132,
+          "full_fht_ns": 6877940,
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 1436480,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "metrics": {
+        "absolute": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 18,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 10,
+          "rejected_negative": 16,
+          "selected": 22,
+          "branches": {
+            "fixed": 22,
+            "threshold": 22,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 1,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 3
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6428571428571429,
+          "risk": 0.18181818181818182,
+          "identifiable_errors": 0
+        },
+        "relative": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "blend": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "crossfit": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "corrected": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 21,
+          "wrong": 0,
+          "false": 3,
+          "clone_false": 3,
+          "rejected_positive": 7,
+          "rejected_negative": 17,
+          "selected": 24,
+          "branches": {
+            "fixed": 24,
+            "threshold": 20,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 3,
+              "rejected": 1
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            }
+          },
+          "coverage": 0.75,
+          "risk": 0.125,
+          "identifiable_errors": 0
+        },
+        "consensus": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 17,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 11,
+          "rejected_negative": 16,
+          "selected": 21,
+          "branches": {
+            "consensus": 21,
+            "disagree": 23,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6071428571428571,
+          "risk": 0.19047619047619047,
+          "identifiable_errors": 0
+        },
+        "adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 21,
+            "crossfit_nuisance": 7,
+            "uncertainty": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "reference_adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 5,
+            "reference": 22,
+            "uncertainty": 15,
+            "empty": 4,
+            "reference_disagree": 1,
+            "crossfit_nuisance": 1
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        }
+      }
+    },
+    "fixed256": {
+      "width": {
+        "plan_ms": 253.5361459995329,
+        "total_ms": 525.7895739996457,
+        "attempts": 184,
+        "conditions": [
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.000000000000001,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000018,
+          1.0000000000000013,
+          1.000000000000001,
+          1.0000000000000016,
+          1.0000000000000018,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000013
+        ],
+        "max_condition": 1.0000000000000018,
+        "widths": {
+          "256": 48,
+          "512": 0
+        },
+        "raw": 106013,
+        "cost": {
+          "source_journal": 193092,
+          "source_directory": 15326,
+          "incidence": 23739,
+          "total": 232157,
+          "m_wire": 60640,
+          "m_payload": 49152,
+          "m_directory": 11416,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 512,
+          "combined": 293309,
+          "pages": 48,
+          "slots": 48
+        },
+        "old_generation": "e4241e86e0b04470fc49a40624a0f415e7d4a316b41ba3bfb8e4089322f23348",
+        "generation": "d179cc60fbe8e22c3af87b3e9cda755e076588d5416e7468fa2cb26887b31353",
+        "epoch": 146,
+        "source_seal": "5666cacc708c50a204a57956b276688559b3cbba31053afd199b35352e9d01d6",
+        "verified": 48,
+        "cache_peak_entries": 184
+      },
+      "read_ms": 621.2548569983483,
+      "cost": {
+        "source_journal": 193092,
+        "source_directory": 15326,
+        "incidence": 23739,
+        "total": 232157,
+        "m_wire": 60640,
+        "m_payload": 49152,
+        "m_directory": 11416,
+        "m_generation_epoch": 72,
+        "authority_page_pins": 512,
+        "combined": 293309,
+        "pages": 48,
+        "slots": 48
+      },
+      "heap": {
+        "model_bytes": 2414014,
+        "objects": 23070,
+        "raw_pages": 0,
+        "raw_m": 0,
+        "compact_pages": 48,
+        "compact_m": 1,
+        "raw_signal_bytes": 0,
+        "compact_payload_bytes": 49152,
+        "array_count": 0,
+        "array_nbytes_sum": 0
+      },
+      "comparison": {
+        "max_feature_error": 1.07827849427089e-09,
+        "eligible_slot_scores": 834
+      },
+      "cache": {
+        "misses": 48,
+        "peak_work_model": 510976,
+        "peak_accepted_work": 510976,
+        "factor_build_ns": 25606959,
+        "factor_builds": 48,
+        "peak_factor_bytes": 819552,
+        "solve_calls": 281,
+        "solve_ns": 208125547,
+        "hits": 233,
+        "factor_bytes": 819552,
+        "factor_entries": 48,
+        "factor_budget": 1703936,
+        "pair": {
+          "full_fht": 48,
+          "full_fht_ns": 1605457,
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 819552,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "metrics": {
+        "absolute": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 18,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 10,
+          "rejected_negative": 16,
+          "selected": 22,
+          "branches": {
+            "fixed": 22,
+            "threshold": 22,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 1,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 3
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6428571428571429,
+          "risk": 0.18181818181818182,
+          "identifiable_errors": 0
+        },
+        "relative": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "blend": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "crossfit": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "corrected": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 21,
+          "wrong": 0,
+          "false": 3,
+          "clone_false": 3,
+          "rejected_positive": 7,
+          "rejected_negative": 17,
+          "selected": 24,
+          "branches": {
+            "fixed": 24,
+            "threshold": 20,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 3,
+              "rejected": 1
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            }
+          },
+          "coverage": 0.75,
+          "risk": 0.125,
+          "identifiable_errors": 0
+        },
+        "consensus": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 17,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 11,
+          "rejected_negative": 16,
+          "selected": 21,
+          "branches": {
+            "consensus": 21,
+            "disagree": 23,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6071428571428571,
+          "risk": 0.19047619047619047,
+          "identifiable_errors": 0
+        },
+        "adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 21,
+            "crossfit_nuisance": 7,
+            "uncertainty": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "reference_adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 5,
+            "reference": 22,
+            "uncertainty": 15,
+            "empty": 4,
+            "reference_disagree": 1,
+            "crossfit_nuisance": 1
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        }
+      }
+    },
+    "fixed512": {
+      "width": {
+        "plan_ms": 1846.4344639996852,
+        "total_ms": 2345.2947679998033,
+        "attempts": 336,
+        "conditions": [
+          4.054814856475766,
+          3.720896455319004,
+          3.7392225553398966,
+          3.650142424301283,
+          3.100388293724064,
+          3.834048471737652,
+          2.509270140903566,
+          3.8921381483237383,
+          2.8132177096103193,
+          2.308850639430253,
+          3.6413225328864867,
+          2.624953621893165,
+          3.6269303473266805,
+          2.577842157486667,
+          2.584792974255503,
+          3.695222939491854,
+          2.5721417308494403,
+          2.4083358382386075,
+          3.6656503956686968
+        ],
+        "max_condition": 4.054814856475766,
+        "widths": {
+          "256": 0,
+          "512": 19
+        },
+        "raw": 85243,
+        "cost": {
+          "source_journal": 193092,
+          "source_directory": 15326,
+          "incidence": 23739,
+          "total": 232157,
+          "m_wire": 44963,
+          "m_payload": 35922,
+          "m_directory": 8969,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 280,
+          "combined": 277400,
+          "pages": 19,
+          "slots": 48
+        },
+        "old_generation": "d179cc60fbe8e22c3af87b3e9cda755e076588d5416e7468fa2cb26887b31353",
+        "generation": "5c40582f8a5ce9a11858ccde32d29cc42befbaf1b376b815a5f559d9295d2899",
+        "epoch": 146,
+        "source_seal": "5666cacc708c50a204a57956b276688559b3cbba31053afd199b35352e9d01d6",
+        "verified": 48,
+        "cache_peak_entries": 336
+      },
+      "read_ms": 576.3639719989442,
+      "cost": {
+        "source_journal": 193092,
+        "source_directory": 15326,
+        "incidence": 23739,
+        "total": 232157,
+        "m_wire": 44963,
+        "m_payload": 35922,
+        "m_directory": 8969,
+        "m_generation_epoch": 72,
+        "authority_page_pins": 280,
+        "combined": 277400,
+        "pages": 19,
+        "slots": 48
+      },
+      "heap": {
+        "model_bytes": 2473351,
+        "objects": 22493,
+        "raw_pages": 0,
+        "raw_m": 0,
+        "compact_pages": 19,
+        "compact_m": 1,
+        "raw_signal_bytes": 0,
+        "compact_payload_bytes": 35922,
+        "array_count": 0,
+        "array_nbytes_sum": 0
+      },
+      "comparison": {
+        "max_feature_error": 1.3175925628328145e-09,
+        "eligible_slot_scores": 834
+      },
+      "cache": {
+        "misses": 19,
+        "peak_work_model": 2344576,
+        "peak_accepted_work": 2344576,
+        "factor_build_ns": 24061001,
+        "factor_builds": 19,
+        "peak_factor_bytes": 931089,
+        "solve_calls": 113,
+        "solve_ns": 144738209,
+        "hits": 94,
+        "factor_bytes": 931089,
+        "factor_entries": 19,
+        "factor_budget": 1703936,
+        "pair": {
+          "full_fht": 87,
+          "full_fht_ns": 3041346,
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 931089,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "metrics": {
+        "absolute": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 18,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 10,
+          "rejected_negative": 16,
+          "selected": 22,
+          "branches": {
+            "fixed": 22,
+            "threshold": 22,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 1,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 3
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6428571428571429,
+          "risk": 0.18181818181818182,
+          "identifiable_errors": 0
+        },
+        "relative": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "blend": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "crossfit": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "corrected": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 21,
+          "wrong": 0,
+          "false": 3,
+          "clone_false": 3,
+          "rejected_positive": 7,
+          "rejected_negative": 17,
+          "selected": 24,
+          "branches": {
+            "fixed": 24,
+            "threshold": 20,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 3,
+              "rejected": 1
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            }
+          },
+          "coverage": 0.75,
+          "risk": 0.125,
+          "identifiable_errors": 0
+        },
+        "consensus": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 17,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 11,
+          "rejected_negative": 16,
+          "selected": 21,
+          "branches": {
+            "consensus": 21,
+            "disagree": 23,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6071428571428571,
+          "risk": 0.19047619047619047,
+          "identifiable_errors": 0
+        },
+        "adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 21,
+            "crossfit_nuisance": 7,
+            "uncertainty": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "reference_adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 5,
+            "reference": 22,
+            "uncertainty": 15,
+            "empty": 4,
+            "reference_disagree": 1,
+            "crossfit_nuisance": 1
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        }
+      }
+    },
+    "adaptive_low": {
+      "width": {
+        "plan_ms": 2140.0427160006075,
+        "total_ms": 2421.584015000917,
+        "attempts": 520,
+        "conditions": [
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.000000000000001,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000018,
+          1.0000000000000013,
+          1.000000000000001,
+          1.0000000000000016,
+          1.0000000000000018,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000013
+        ],
+        "max_condition": 1.0000000000000018,
+        "widths": {
+          "256": 48,
+          "512": 0
+        },
+        "raw": 106013,
+        "cost": {
+          "source_journal": 193092,
+          "source_directory": 15326,
+          "incidence": 23739,
+          "total": 232157,
+          "m_wire": 60640,
+          "m_payload": 49152,
+          "m_directory": 11416,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 512,
+          "combined": 293309,
+          "pages": 48,
+          "slots": 48
+        },
+        "old_generation": "5c40582f8a5ce9a11858ccde32d29cc42befbaf1b376b815a5f559d9295d2899",
+        "generation": "d179cc60fbe8e22c3af87b3e9cda755e076588d5416e7468fa2cb26887b31353",
+        "epoch": 146,
+        "source_seal": "5666cacc708c50a204a57956b276688559b3cbba31053afd199b35352e9d01d6",
+        "verified": 48,
+        "cache_peak_entries": 512
+      },
+      "read_ms": 689.1310869996232,
+      "cost": {
+        "source_journal": 193092,
+        "source_directory": 15326,
+        "incidence": 23739,
+        "total": 232157,
+        "m_wire": 60640,
+        "m_payload": 49152,
+        "m_directory": 11416,
+        "m_generation_epoch": 72,
+        "authority_page_pins": 512,
+        "combined": 293309,
+        "pages": 48,
+        "slots": 48
+      },
+      "heap": {
+        "model_bytes": 2413950,
+        "objects": 23070,
+        "raw_pages": 0,
+        "raw_m": 0,
+        "compact_pages": 48,
+        "compact_m": 1,
+        "raw_signal_bytes": 0,
+        "compact_payload_bytes": 49152,
+        "array_count": 0,
+        "array_nbytes_sum": 0
+      },
+      "comparison": {
+        "max_feature_error": 1.07827849427089e-09,
+        "eligible_slot_scores": 834
+      },
+      "cache": {
+        "misses": 48,
+        "peak_work_model": 510976,
+        "peak_accepted_work": 510976,
+        "factor_build_ns": 26569736,
+        "factor_builds": 48,
+        "peak_factor_bytes": 819552,
+        "solve_calls": 281,
+        "solve_ns": 194743478,
+        "hits": 233,
+        "factor_bytes": 819552,
+        "factor_entries": 48,
+        "factor_budget": 1703936,
+        "pair": {
+          "full_fht": 48,
+          "full_fht_ns": 1717744,
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 819552,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "metrics": {
+        "absolute": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 18,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 10,
+          "rejected_negative": 16,
+          "selected": 22,
+          "branches": {
+            "fixed": 22,
+            "threshold": 22,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 1,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 3
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6428571428571429,
+          "risk": 0.18181818181818182,
+          "identifiable_errors": 0
+        },
+        "relative": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "blend": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "crossfit": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "corrected": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 21,
+          "wrong": 0,
+          "false": 3,
+          "clone_false": 3,
+          "rejected_positive": 7,
+          "rejected_negative": 17,
+          "selected": 24,
+          "branches": {
+            "fixed": 24,
+            "threshold": 20,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 3,
+              "rejected": 1
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            }
+          },
+          "coverage": 0.75,
+          "risk": 0.125,
+          "identifiable_errors": 0
+        },
+        "consensus": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 17,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 11,
+          "rejected_negative": 16,
+          "selected": 21,
+          "branches": {
+            "consensus": 21,
+            "disagree": 23,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6071428571428571,
+          "risk": 0.19047619047619047,
+          "identifiable_errors": 0
+        },
+        "adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 21,
+            "crossfit_nuisance": 7,
+            "uncertainty": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "reference_adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 5,
+            "reference": 22,
+            "uncertainty": 15,
+            "empty": 4,
+            "reference_disagree": 1,
+            "crossfit_nuisance": 1
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        }
+      }
+    },
+    "adaptive_high": {
+      "width": {
+        "plan_ms": 1907.7653719996306,
+        "total_ms": 2199.084783998842,
+        "attempts": 520,
+        "conditions": [
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.000000000000001,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000018,
+          1.0000000000000013,
+          1.000000000000001,
+          1.0000000000000016,
+          1.0000000000000018,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000016,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000013,
+          1.0000000000000013
+        ],
+        "max_condition": 1.0000000000000018,
+        "widths": {
+          "256": 48,
+          "512": 0
+        },
+        "raw": 106013,
+        "cost": {
+          "source_journal": 193092,
+          "source_directory": 15326,
+          "incidence": 23739,
+          "total": 232157,
+          "m_wire": 60640,
+          "m_payload": 49152,
+          "m_directory": 11416,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 512,
+          "combined": 293309,
+          "pages": 48,
+          "slots": 48
+        },
+        "old_generation": "d179cc60fbe8e22c3af87b3e9cda755e076588d5416e7468fa2cb26887b31353",
+        "generation": "d179cc60fbe8e22c3af87b3e9cda755e076588d5416e7468fa2cb26887b31353",
+        "epoch": 146,
+        "source_seal": "5666cacc708c50a204a57956b276688559b3cbba31053afd199b35352e9d01d6",
+        "verified": 48,
+        "cache_peak_entries": 512
+      },
+      "read_ms": 623.7301719993411,
+      "cost": {
+        "source_journal": 193092,
+        "source_directory": 15326,
+        "incidence": 23739,
+        "total": 232157,
+        "m_wire": 60640,
+        "m_payload": 49152,
+        "m_directory": 11416,
+        "m_generation_epoch": 72,
+        "authority_page_pins": 512,
+        "combined": 293309,
+        "pages": 48,
+        "slots": 48
+      },
+      "heap": {
+        "model_bytes": 2413918,
+        "objects": 23070,
+        "raw_pages": 0,
+        "raw_m": 0,
+        "compact_pages": 48,
+        "compact_m": 1,
+        "raw_signal_bytes": 0,
+        "compact_payload_bytes": 49152,
+        "array_count": 0,
+        "array_nbytes_sum": 0
+      },
+      "comparison": {
+        "max_feature_error": 1.07827849427089e-09,
+        "eligible_slot_scores": 834
+      },
+      "cache": {
+        "misses": 48,
+        "peak_work_model": 510976,
+        "peak_accepted_work": 510976,
+        "factor_build_ns": 25251509,
+        "factor_builds": 48,
+        "peak_factor_bytes": 819552,
+        "solve_calls": 281,
+        "solve_ns": 175805742,
+        "hits": 233,
+        "factor_bytes": 819552,
+        "factor_entries": 48,
+        "factor_budget": 1703936,
+        "pair": {
+          "full_fht": 48,
+          "full_fht_ns": 1611872,
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 819552,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "metrics": {
+        "absolute": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 18,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 10,
+          "rejected_negative": 16,
+          "selected": 22,
+          "branches": {
+            "fixed": 22,
+            "threshold": 22,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 1,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 3
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6428571428571429,
+          "risk": 0.18181818181818182,
+          "identifiable_errors": 0
+        },
+        "relative": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "blend": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "crossfit": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "fixed": 28,
+            "threshold": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "corrected": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 21,
+          "wrong": 0,
+          "false": 3,
+          "clone_false": 3,
+          "rejected_positive": 7,
+          "rejected_negative": 17,
+          "selected": 24,
+          "branches": {
+            "fixed": 24,
+            "threshold": 20,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 3,
+              "rejected": 1
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            }
+          },
+          "coverage": 0.75,
+          "risk": 0.125,
+          "identifiable_errors": 0
+        },
+        "consensus": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 17,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 11,
+          "rejected_negative": 16,
+          "selected": 21,
+          "branches": {
+            "consensus": 21,
+            "disagree": 23,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 3,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 1
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.6071428571428571,
+          "risk": 0.19047619047619047,
+          "identifiable_errors": 0
+        },
+        "adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 21,
+            "crossfit_nuisance": 7,
+            "uncertainty": 16,
+            "empty": 4
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        },
+        "reference_adaptive": {
+          "positive": 28,
+          "negative": 20,
+          "correct": 24,
+          "wrong": 0,
+          "false": 4,
+          "clone_false": 4,
+          "rejected_positive": 4,
+          "rejected_negative": 16,
+          "selected": 28,
+          "branches": {
+            "absolute": 5,
+            "reference": 22,
+            "uncertainty": 15,
+            "empty": 4,
+            "reference_disagree": 1,
+            "crossfit_nuisance": 1
+          },
+          "families": {
+            "clean": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "noise": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "offset_outlier": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "partial": {
+              "n": 4,
+              "correct": 4,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 0
+            },
+            "alias_known": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            },
+            "absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "alias_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "clone_absent": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 4,
+              "rejected": 0
+            },
+            "tie": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "wrong_role": {
+              "n": 4,
+              "correct": 0,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 4
+            },
+            "reference_corrupt": {
+              "n": 4,
+              "correct": 2,
+              "wrong": 0,
+              "false": 0,
+              "rejected": 2
+            }
+          },
+          "coverage": 0.8571428571428571,
+          "risk": 0.14285714285714285,
+          "identifiable_errors": 0
+        }
+      }
+    }
+  },
+  "rss_kib": 58736
+}

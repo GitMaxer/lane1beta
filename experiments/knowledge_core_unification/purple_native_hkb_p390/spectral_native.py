@@ -6,7 +6,7 @@ import numpy as np
 from .spectral_memory import SpectralMemory,fixtures,fit,read,dataset
 from .spectral_birth import SEEDS as TRI_SEEDS,OLD as TRI_OLD,OLD_HELD as TRI_HELD,A as TRI_A,B as TRI_B,fit_gate as tri_gate
 from .fit_stop import SEEDS as FIT_SEEDS,fit_gate,stop_at,CHECKS
-from .hkb_native import cue,tsha,manifest_verify,ARMS
+from .hkb_native import cue,tsha,manifest_verify,ARMS,CONSUMERS
 from .exposed_requal import sha,SOURCE
 from ..purple_hmt_native_qualification_p367.birth import ASSETS,OLD,OLD_HELD,A,B,saved_json
 from ..purple_vsa2_native_trial_journal_p257.evaluation import test_rows
@@ -153,6 +153,8 @@ def main():
  p.add_argument('--classes',type=int,choices=(2,3),required=True);a=p.parse_args()
  q=json.loads(a.qualification.read_text());m=json.loads(a.manifest.read_text());b=json.loads(a.confirmation.read_text())
  seed=q['seed'];runtime=runtime_package_sha256(a.root);classes=a.classes
+ research_files={k:sha(Path(__file__).with_name(k))for k in ('spectral_native.py','spectral_birth.py','spectral_memory.py','source_calibration.py','hkb_native.py','fit_stop.py')}
+ research_sha=hashlib.sha256(json.dumps(research_files,sort_keys=True,separators=(',',':')).encode()).hexdigest()
  assert runtime==SOURCE and Path(ziwago.__file__).resolve().parents[1]==a.root.resolve();manifest_verify(a.root)
  assert seed==m['seed']==b['seed'] and list(runtime)==q['runtime']==m['runtime']and q['qualified']and m['qualified']
  assert q['scores']=={'old':3*classes,'monitor':3*classes}and q['arm']==m['arm']=='fit-stop'and b['wave']==q['stop_wave']
@@ -177,7 +179,7 @@ def main():
   saved_json(a.out.with_suffix('.requalification.json'),dict(scope='read-only exact qualified source recheck before broad spectral HKB',seed=seed,classes=classes,runtime=runtime,owner_pin=pin,repeat_rows_exact=exact,qualification_ticks=ticks,groups=repeated))
   if not exact:
    saved_json(a.out,dict(scope='refused spectral native transfer on exact requalification mismatch',classes=classes,seed=seed,physical_ticks=0,qualification=False));return
-  result=run(core,torch,pin,seed,runtime,origin,classes,a.out);result.update(qualification=True,qualification_sha=sha(a.out.with_suffix('.requalification.json')))
+  result=run(core,torch,pin,seed,runtime,origin,classes,a.out);result.update(qualification=True,qualification_sha=sha(a.out.with_suffix('.requalification.json')),hkb_consumers=CONSUMERS,research_source_sha=research_sha,research_source_files=research_files)
   saved_json(a.out,result)
  finally:core.close()
 if __name__=='__main__':main()
