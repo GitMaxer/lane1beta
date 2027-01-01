@@ -1,0 +1,23 @@
+"""Authorized local experimental external source controller; broker remains read-only."""
+from hashlib import sha256
+import json
+from bench29 import prof
+from experiments.knowledge_core_unification.hkb.contract import require
+from experiments.knowledge_core_unification.purple_hkb_compact_issuance_jan01.accounting import heap
+from request38 import Broker
+from pairs32 import read_pair
+from cover35 import from_pair
+from bound37 import retained
+
+class ExternalController:
+ """Fixture harness only. A proposal wire never authorizes this source CAS."""
+ def __init__(self,run):self.run=run;self.broker=Broker(run.view,run.obs);self.receiver=Broker(run.view,run.obs);self.receipts=[]
+ def issue(self,cue,offer,budget,batch):
+  req,issue_ns=prof(lambda:self.broker.issue(cue,offer,budget,batch=batch));d=json.loads(req.wire);ok,verify_ns=prof(lambda:self.receiver.verify(req.wire,cue,offer,budget,batch=batch));require(ok,'independent current request recomputation mismatch');return req,d,dict(issue_ns=issue_ns,verify_ns=verify_ns,wire_B=len(req.wire),request_heap_B=heap(req),local_roster_heap_B=heap(self.broker._issued),frame_sha=sha256(req.wire).hexdigest())
+ def apply(self,item,d,proof,cue):
+  r=self.run;source=r.w['body'];require(d['status']=='external_measurement_candidate_only' and self.broker.verify(item.wire,cue,item.offer,item.budget,batch=item.batch),'not a current valid external measurement candidate');old=source._state();n=len(source.owner._journal);actions=tuple(tuple(a) for a in d['selected']);before,status=read_pair(source,item.offer.keys);require(status=='observed','actual source before measurement unqualified');(ops,receipt),provider_ns=prof(lambda:r.obs.request(item.offer,actions,item.budget));validation,validate_ns=prof(lambda:self.broker.validate_receipts(item,ops));require(validation['status']=='receipt_shape_current' and not validation['source_authority'] and not validation['execution_permitted'],'external receipt shape/current source refusal');require(not self.broker.verify(item.wire,cue,item.offer,item.budget,batch=item.batch),'consumed external availability offer replayed');change,commit_ns=prof(lambda:source.write(ops));require(len(source.owner._journal)==n+2 and source._state()[0]==old[0]+2,'sole actual source write accounting');delta,sync_ns=prof(r.bp.sync_after_external);require(not delta['source_replayed'] and len(source.owner._journal)==n+2,'derived measurement view replayed source');require(not self.broker.verify(item.wire,cue,item.offer,item.budget,batch=item.batch) and self.broker.validate_receipts(item,ops)['status']=='receipt_shape_refused','old request/receipt accepted after actual CAS')
+  if change.status=='source_committed_memory_pending':
+   require(delta['status']=='pending_memory' and json.loads(self.broker.issue(cue,None,0,batch=False).wire)['status']=='pending_memory','pending source accepted measurement request');out=dict(status='pending_memory',old_state=old,new_state=source._state(),source_write_count=2,provider_ns=provider_ns,validate_ns=validate_ns,commit_ns=commit_ns,local_sync_ns=sync_ns,guard_rebind_ns=None,receipt=receipt,validation=validation,delta=delta,request=proof);self.receipts.append(out);return out
+  require(change.status=='source_and_memory_current' and delta['status']=='current','external source receipt not current');rebind,rebind_ns=prof(r.view.rebind);require(rebind['status']=='current' and not rebind['source_replayed'] and len(source.owner._journal)==n+2,'guard rebind replayed external source');after,status=read_pair(source,item.offer.keys);require(status=='observed' and from_pair(after)==item.offer.observed.add(actions) and retained(before,after,r.models,tuple(d['actual_types'])),'actual receipt did not preserve source fields/frozen predictions');out=dict(status='current',old_state=old,new_state=source._state(),source_write_count=2,provider_ns=provider_ns,validate_ns=validate_ns,commit_ns=commit_ns,local_sync_ns=sync_ns,guard_rebind_ns=rebind_ns,receipt=receipt,validation=validation,delta=delta,request=proof,actual_pair=after.wire(),new_measurement_fingerprint=after.ref.fingerprint,decoded_old_and_predictions_retained=True);self.receipts.append(out);return out
+ def resume(self,budget):
+  r=self.run;source=r.w['body'];n=len(source.owner._journal);change=source.resume(budget=budget);require(change.status=='source_and_memory_current','actual source reissue failed');delta=r.bp.sync_after_external();require(delta['status']=='current' and not delta['source_replayed'] and len(source.owner._journal)==n,'actual source reissue replay');z=r.view.rebind();require(z['status']=='current' and not z['source_replayed'] and len(source.owner._journal)==n,'guard rebind replay');return delta
