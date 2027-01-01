@@ -1,0 +1,5181 @@
+{
+  "actual_pending_cases": 9,
+  "arms": [
+    {
+      "correct": 122,
+      "expected": 126,
+      "false": 0,
+      "legacy": {
+        "n": 60,
+        "statuses": {
+          "ambiguous": 14,
+          "candidate_only": 46
+        },
+        "verified": 60
+      },
+      "median_external_full_ns": 323857926,
+      "median_external_sync_ns": 60482191,
+      "median_optimized_accepted_ns": 54315027.5,
+      "median_optimized_public_ns": 23465912.0,
+      "median_original": {
+        "dense_ns": 172224.0,
+        "flat_ns": 1207956.5,
+        "prep_ns": 5623224.5,
+        "public_ns": 32668717.0,
+        "receiver_ns": 32287659.5,
+        "stripe_ns": 229395.5
+      },
+      "median_original_accepted_ns": 84448809.0,
+      "median_original_follow_ns": 63829773,
+      "median_original_full_ns": 277050578,
+      "mode": "raw",
+      "n": 222,
+      "pending_cases": 0,
+      "pending_median_ns": null,
+      "pending_refs": [],
+      "per_world": {
+        "79101": {
+          "final_memory": {
+            "access_width": 256,
+            "active_index_B": 1614,
+            "active_only_matrix_B": 45056,
+            "anchor_int8_B": 6144,
+            "bootstrap_decoded_pages": 8,
+            "carrier_heap_B": 1116949,
+            "carrier_numeric_B": 26101,
+            "carrier_total_logical_B": 200070,
+            "cursor_metadata_B": 30542,
+            "factor_matrix_heap_B": 59994,
+            "factor_pair_object_float_B": 59392,
+            "factor_total_heap_B": 1332663,
+            "factor_total_logical_B": 331595,
+            "flat_matrix_heap_B": 418065,
+            "flat_total_heap_B": 1690734,
+            "flat_total_logical_B": 689995,
+            "full_complement_matrix_B": 417792,
+            "manifest_B": 33833,
+            "numeric_authority_refs": {
+              "compact": 0,
+              "raw": 1
+            },
+            "page_widths": [
+              256
+            ],
+            "pages": 8,
+            "possible_products": 204,
+            "qualified_routes": 22,
+            "shared_adapter_heap_B": 155720
+          },
+          "initial_memory": {
+            "access_width": 256,
+            "active_index_B": 1387,
+            "active_only_matrix_B": 38912,
+            "anchor_int8_B": 5376,
+            "bootstrap_decoded_pages": 8,
+            "carrier_heap_B": 930335,
+            "carrier_numeric_B": 24872,
+            "carrier_total_logical_B": 168521,
+            "cursor_metadata_B": 26585,
+            "factor_matrix_heap_B": 45658,
+            "factor_pair_object_float_B": 45056,
+            "factor_total_heap_B": 1107874,
+            "factor_total_logical_B": 276481,
+            "flat_matrix_heap_B": 196881,
+            "flat_total_heap_B": 1259097,
+            "flat_total_logical_B": 428033,
+            "full_complement_matrix_B": 196608,
+            "manifest_B": 29556,
+            "numeric_authority_refs": {
+              "compact": 0,
+              "raw": 1
+            },
+            "page_widths": [
+              256
+            ],
+            "pages": 8,
+            "possible_products": 96,
+            "qualified_routes": 19,
+            "shared_adapter_heap_B": 131881
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                139,
+                "778935849e271327bd5815810fd08d8d5cb003c383841df8ca89704a1d8e06a9",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                137,
+                "b9a56e92d5a4fb085325592ce586535b21effb21cb336a871555a0b884a7611e",
+                "7b8df73363f1e8f247785ff5196f2ba6dd993810b2e186c99395cbdec3770167"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 5,
+              "refreshed_anchor": 0,
+              "refreshed_route": 5,
+              "reused": 42,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-000.public-79101-witness-0",
+                  1,
+                  "public-79101-witness-0",
+                  "01be30b1a8bb92626e51016291054fdfcde04b5cfeb344ec3a379571e6620e5f",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-000.public-79101-witness-1",
+                  1,
+                  "public-79101-witness-1",
+                  "2527e5bc28efefd745f2f91b0a124ab8f4f065abe66a14a75b66ec4df7de7bc9",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                125,
+                "8ebd6b51eff295f103a833df5414f7a8ca4af4388df3661b51f1aada604a3c29",
+                "79aa0ee448ad072137926df5ff1eefb9fb5137d9d25460ab4a8f670c7a9e8a20"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                123,
+                "8017465a1355d44c5915a84a213c15ce5d72daf1707c88a6f5ebf86641c3331e",
+                "e1bd07a797b073f1d97c87ae49aca13586db3033abe4c49d5a0c27dd240e0325"
+              ],
+              "decoded_pages": 8,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 41,
+              "refreshed_anchor": 21,
+              "refreshed_route": 20,
+              "reused": 0,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "586b39cb5a11def23b82aec599e71b36111847499921bce5507b3a12fec68be1",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "935af67c496e7814df299ce0ef598f5fba4cbc2741f85318dea3ffa74fbb1dd2",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                129,
+                "e0e0b4a9b5784efe4a2915225b2a95713bb09ef9e91df1da76533ee1c2136ab2",
+                "f45686127db331f372dcea771548e21d2fb29eddd02a35f888083c01e4f5d2cd"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                125,
+                "8ebd6b51eff295f103a833df5414f7a8ca4af4388df3661b51f1aada604a3c29",
+                "79aa0ee448ad072137926df5ff1eefb9fb5137d9d25460ab4a8f670c7a9e8a20"
+              ],
+              "decoded_pages": 7,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 38,
+              "refreshed_anchor": 17,
+              "refreshed_route": 21,
+              "reused": 5,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79101-object-016.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "16914a07e8fa5a54600a225f977b008b97bd203b85c9126fe9591ad4a1af4f7a",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79101-object-016.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "8a2680b59bc6439b7869d3f6f2a90b98e3325dc072837fba49aa1afacc65e5f0",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-016.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "feba33da66c4cd3d7b819c1fc39b1df494c6d4e72a52d91cd82a8902e8d21b3c",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-016.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "37e70cabf66ae6c0980a9997d764f4d0815022e94e08a0d54532f19047a5a141",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                143,
+                "6596bfc5667936acbcade37e310126d9051e26f55986d02510da4adf3a094a85",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                141,
+                "778935849e271327bd5815810fd08d8d5cb003c383841df8ca89704a1d8e06a9",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "decoded_pages": 5,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 28,
+              "refreshed_anchor": 6,
+              "refreshed_route": 22,
+              "reused": 18,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-0",
+                    0,
+                    "public-79101-witness-0",
+                    "586b39cb5a11def23b82aec599e71b36111847499921bce5507b3a12fec68be1",
+                    "7e9873d376a35f04a4c37a7abc5d12e81689cba0ace9d13ac5ad87304600ae46"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-1",
+                    0,
+                    "public-79101-witness-1",
+                    "935af67c496e7814df299ce0ef598f5fba4cbc2741f85318dea3ffa74fbb1dd2",
+                    "bd0a5a772e4fbc20d56a3f769075c2b7f4ec7487493ec6b4f50d10ea6d90e9d2"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                141,
+                "778935849e271327bd5815810fd08d8d5cb003c383841df8ca89704a1d8e06a9",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                140,
+                "f1133fd93926ef482b22efa316d0043addbcff3a53e3bbafde3d8305854b08da",
+                "599e7c9b42f90834d48c88927ef9427e2696c36375a37f4f1d1bdc871fa3085c"
+              ],
+              "decoded_pages": 5,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 29,
+              "refreshed_anchor": 6,
+              "refreshed_route": 23,
+              "reused": 18,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "4d6cd8cdb7e01375aaf887972db52bf236523cf37e5c821856e54aeb10b4a24e",
+                    "57a9f5f8141420469fcc5feeab22ff23ac82c5bd93d6ad2a0f345fcd1d08a697"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                147,
+                "6596bfc5667936acbcade37e310126d9051e26f55986d02510da4adf3a094a85",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                143,
+                "6596bfc5667936acbcade37e310126d9051e26f55986d02510da4adf3a094a85",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "f6a97f01853696449a72b3ff0a7a28bace8af72bd8cd927fcaf1e4bec30fce18",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "55ab6e2c6b1aff0c91ffc50cba0bbb75df9b6e4ccc1eca79173f2a4fc983b4ab",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "f6a97f01853696449a72b3ff0a7a28bace8af72bd8cd927fcaf1e4bec30fce18",
+                    "ffa16bb46a4f325d457b25b85437ba8090a23c88b7876c2a2989494268a98508"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "55ab6e2c6b1aff0c91ffc50cba0bbb75df9b6e4ccc1eca79173f2a4fc983b4ab",
+                    "b288ad2f293c186be08f72a412fa9db69a5420bbe6a603971692ef6279192b22"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                140,
+                "f1133fd93926ef482b22efa316d0043addbcff3a53e3bbafde3d8305854b08da",
+                "599e7c9b42f90834d48c88927ef9427e2696c36375a37f4f1d1bdc871fa3085c"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                139,
+                "778935849e271327bd5815810fd08d8d5cb003c383841df8ca89704a1d8e06a9",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "decoded_pages": 5,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 29,
+              "refreshed_anchor": 6,
+              "refreshed_route": 23,
+              "reused": 18,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "4d6cd8cdb7e01375aaf887972db52bf236523cf37e5c821856e54aeb10b4a24e",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        },
+        "79103": {
+          "final_memory": {
+            "access_width": 512,
+            "active_index_B": 3315,
+            "active_only_matrix_B": 184320,
+            "anchor_int8_B": 17408,
+            "bootstrap_decoded_pages": 8,
+            "carrier_heap_B": 1843903,
+            "carrier_numeric_B": 49369,
+            "carrier_total_logical_B": 341240,
+            "cursor_metadata_B": 53187,
+            "factor_matrix_heap_B": 184922,
+            "factor_pair_object_float_B": 184320,
+            "factor_total_heap_B": 2286567,
+            "factor_total_logical_B": 653407,
+            "flat_matrix_heap_B": 2048273,
+            "flat_total_heap_B": 4149918,
+            "flat_total_logical_B": 2517087,
+            "full_complement_matrix_B": 2048000,
+            "manifest_B": 53937,
+            "numeric_authority_refs": {
+              "compact": 0,
+              "raw": 1
+            },
+            "page_widths": [
+              512
+            ],
+            "pages": 8,
+            "possible_products": 500,
+            "qualified_routes": 45,
+            "shared_adapter_heap_B": 257742
+          },
+          "initial_memory": {
+            "access_width": 512,
+            "active_index_B": 3091,
+            "active_only_matrix_B": 172032,
+            "anchor_int8_B": 15872,
+            "bootstrap_decoded_pages": 8,
+            "carrier_heap_B": 1660228,
+            "carrier_numeric_B": 48140,
+            "carrier_total_logical_B": 310026,
+            "cursor_metadata_B": 49230,
+            "factor_matrix_heap_B": 148058,
+            "factor_pair_object_float_B": 147456,
+            "factor_total_heap_B": 2047723,
+            "factor_total_logical_B": 575345,
+            "flat_matrix_heap_B": 1179921,
+            "flat_total_heap_B": 3079586,
+            "flat_total_logical_B": 1607537,
+            "full_complement_matrix_B": 1179648,
+            "manifest_B": 49670,
+            "numeric_authority_refs": {
+              "compact": 0,
+              "raw": 1
+            },
+            "page_widths": [
+              512
+            ],
+            "pages": 8,
+            "possible_products": 288,
+            "qualified_routes": 42,
+            "shared_adapter_heap_B": 239437
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                223,
+                "ae22058f4919bc6ad2e2efef33d1d85be77f4177aa78ffe46aa22ff8740530a5",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                221,
+                "64d0ac747162421cd9c3d58141c2262802327e82886c67ef8b6452608c6246f0",
+                "09226a04b7ac103ad10f43f67002f531f7a9b00c091fa207bed4b7676b1d6a9f"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 10,
+              "refreshed_anchor": 0,
+              "refreshed_route": 10,
+              "reused": 70,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-000.public-79103-witness-0",
+                  1,
+                  "public-79103-witness-0",
+                  "baa026dd5395c8bf2b05a5988a58769885c077817f4d573a95ea1cc853a2b9b4",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-000.public-79103-witness-1",
+                  1,
+                  "public-79103-witness-1",
+                  "7294b2ca4a65a0390d6541674ba2c88c53ab206719350efda9f6f5ee7c1ea20d",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                209,
+                "0f5f1087425bdb6182bad6ecdb774c52892ac464d7f93b87aefa26e77077fe63",
+                "5e880479569abfce93cd87338e90ebf4203156c4f57c649f82d0042655e6ef51"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                207,
+                "f84edf642f0287a8610ce06eaf5bd37513e63eeecfb54ec451d881808675733b",
+                "b239f57ccc50028002222935af0d05a924a744660b56087fdabba69e6366f88d"
+              ],
+              "decoded_pages": 4,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 37,
+              "refreshed_anchor": 0,
+              "refreshed_route": 37,
+              "reused": 37,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "38578af74cab439b9cf1ce99b686131712b34029e74c923bad7ab2513d8d31cb",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "20008e35f4a4f1d088996a8dfa44f2df1b504b2dc366f14ed10637170a276973",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                213,
+                "ef98feefd89e4bde737f4a3f3253791f10e7eeea0c13155dc2e7dcffe13cfd21",
+                "9776d48479fe78ce1e4b472a6ee54da7f2207ffda470b7b79c34aab60ece01e9"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                209,
+                "0f5f1087425bdb6182bad6ecdb774c52892ac464d7f93b87aefa26e77077fe63",
+                "5e880479569abfce93cd87338e90ebf4203156c4f57c649f82d0042655e6ef51"
+              ],
+              "decoded_pages": 5,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 48,
+              "refreshed_anchor": 29,
+              "refreshed_route": 19,
+              "reused": 28,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79103-object-024.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "3b81374fdd99206954ad68031f5eb6d0c3285b5de1b391fc6c26d3e0b63ab557",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79103-object-024.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "6ab998f2c00c4906c1e83c998a8b97a515dea7d9e65f6effc9ba094ae014971d",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-024.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "235d520fef81de1c59fc2f0e643754ad49e8828d27c15a1486e9fb3f9f45ae83",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-024.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "cdb1952b7a41e23ac5c75b37dae0aea1b47f46af3bca44f4b5708ff86c0105a9",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                227,
+                "7980699195db822991d9c2267189a56198172b455b83acc9db457af7a0a5083e",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                225,
+                "ae22058f4919bc6ad2e2efef33d1d85be77f4177aa78ffe46aa22ff8740530a5",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 9,
+              "refreshed_anchor": 0,
+              "refreshed_route": 9,
+              "reused": 70,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-0",
+                    0,
+                    "public-79103-witness-0",
+                    "38578af74cab439b9cf1ce99b686131712b34029e74c923bad7ab2513d8d31cb",
+                    "ca52b1a25187a5e320b83f2b22ca2c2ab0609e89c2fbe05c8845d641e0da618d"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-1",
+                    0,
+                    "public-79103-witness-1",
+                    "20008e35f4a4f1d088996a8dfa44f2df1b504b2dc366f14ed10637170a276973",
+                    "7fbd71f976494df2ffaccea208039a808d0f737743368bfb3dafcdfcab5dee9f"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                225,
+                "ae22058f4919bc6ad2e2efef33d1d85be77f4177aa78ffe46aa22ff8740530a5",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                224,
+                "97ca80e8bc802e5453d978df6c282f6e645f856c3aaef7c7a94b44a443cffdd2",
+                "e3b2a725c3101fa67282679966a0bef2e376e72c3d84d9517bb5e400688c9093"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 10,
+              "refreshed_anchor": 0,
+              "refreshed_route": 10,
+              "reused": 70,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "499cfc73c7a5780aed2f4e5e8ff199a4e0a1a34254fbfd21b5443403954526f4",
+                    "de8a4d2a37367f95f482536774164ba6b66124da1ea20c40cf4ff7270d96e8d5"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                231,
+                "7980699195db822991d9c2267189a56198172b455b83acc9db457af7a0a5083e",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                227,
+                "7980699195db822991d9c2267189a56198172b455b83acc9db457af7a0a5083e",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "56311f7b65b534a65c32ba8265c89996a17bbd3d3ff5b96303218176b993f130",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "2568ea42cadf670175735ff5100011c6a303d3d2ad79b858089f30572492ee44",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "56311f7b65b534a65c32ba8265c89996a17bbd3d3ff5b96303218176b993f130",
+                    "f95cf711abf4c0a9a0df6392a3ce060f59aab30f158d347c769a657a5335d9d4"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "2568ea42cadf670175735ff5100011c6a303d3d2ad79b858089f30572492ee44",
+                    "a33779b1f26e03bf598b1c276cc56eade2c3f3ef7d04ce1405fba2bf1f5b3dba"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                224,
+                "97ca80e8bc802e5453d978df6c282f6e645f856c3aaef7c7a94b44a443cffdd2",
+                "e3b2a725c3101fa67282679966a0bef2e376e72c3d84d9517bb5e400688c9093"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                223,
+                "ae22058f4919bc6ad2e2efef33d1d85be77f4177aa78ffe46aa22ff8740530a5",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 10,
+              "refreshed_anchor": 0,
+              "refreshed_route": 10,
+              "reused": 70,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "499cfc73c7a5780aed2f4e5e8ff199a4e0a1a34254fbfd21b5443403954526f4",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        },
+        "79109": {
+          "final_memory": {
+            "access_width": 512,
+            "active_index_B": 6056,
+            "active_only_matrix_B": 335872,
+            "anchor_int8_B": 22528,
+            "bootstrap_decoded_pages": 16,
+            "carrier_heap_B": 2918063,
+            "carrier_numeric_B": 91991,
+            "carrier_total_logical_B": 553437,
+            "cursor_metadata_B": 85856,
+            "factor_matrix_heap_B": 258650,
+            "factor_pair_object_float_B": 258048,
+            "factor_total_heap_B": 3563394,
+            "factor_total_logical_B": 1006203,
+            "flat_matrix_heap_B": 4055313,
+            "flat_total_heap_B": 7360057,
+            "flat_total_logical_B": 4803195,
+            "full_complement_matrix_B": 4055040,
+            "manifest_B": 80278,
+            "numeric_authority_refs": {
+              "compact": 0,
+              "raw": 1
+            },
+            "page_widths": [
+              512
+            ],
+            "pages": 16,
+            "possible_products": 990,
+            "qualified_routes": 82,
+            "shared_adapter_heap_B": 386681
+          },
+          "initial_memory": {
+            "access_width": 512,
+            "active_index_B": 5835,
+            "active_only_matrix_B": 323584,
+            "anchor_int8_B": 20992,
+            "bootstrap_decoded_pages": 16,
+            "carrier_heap_B": 2723973,
+            "carrier_numeric_B": 90762,
+            "carrier_total_logical_B": 522105,
+            "cursor_metadata_B": 81899,
+            "factor_matrix_heap_B": 213594,
+            "factor_pair_object_float_B": 212992,
+            "factor_total_heap_B": 3311147,
+            "factor_total_logical_B": 919834,
+            "flat_matrix_heap_B": 2621713,
+            "flat_total_heap_B": 5719266,
+            "flat_total_logical_B": 3328282,
+            "full_complement_matrix_B": 2621440,
+            "manifest_B": 76011,
+            "numeric_authority_refs": {
+              "compact": 0,
+              "raw": 1
+            },
+            "page_widths": [
+              512
+            ],
+            "pages": 16,
+            "possible_products": 640,
+            "qualified_routes": 79,
+            "shared_adapter_heap_B": 373580
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                335,
+                "f428b9681322a79860f83eaed076d3db2a2d13093d5dadf35267e555fd366ece",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                333,
+                "12fc6d29020fe09a6fbb24d0f52fafc4279cbf2059f296a945ad7ebb31ebe60a",
+                "a4232c0253a7e24953451aa66b49cc9f7c9fa24d6f4881c41e4cd2aedc223056"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 7,
+              "refreshed_anchor": 0,
+              "refreshed_route": 7,
+              "reused": 120,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-000.public-79109-witness-0",
+                  1,
+                  "public-79109-witness-0",
+                  "de90d60655fbd874fc6d9907a5b63cc3e7cac93cf3011fdf2314b8c37d7b009c",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-000.public-79109-witness-1",
+                  1,
+                  "public-79109-witness-1",
+                  "8c570f6b000da0125b24363d0ca938f67329d51fdad695473323535325051fe2",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                321,
+                "d05973c4516fa36d917fe4ea287a6ac6ecca52e9ceca1783fbc58702afbe843a",
+                "b1e6d415013ec219620570e74b137c92bcea9c1abea70139e89040e9117bd62f"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                319,
+                "929043742988368277190fb0eec1a98565848b8ee6e22f32a478e3ad7b20c066",
+                "42b42bfe7284d8603ff5816df19b1ebcf9b98ee003dcbb20015857dfc3da6b1b"
+              ],
+              "decoded_pages": 15,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 113,
+              "refreshed_anchor": 33,
+              "refreshed_route": 80,
+              "reused": 8,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "1c833ccf0f146e6867a99388a47a012d52834a0768eea5f1685c224ff9705ef2",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "844420409228b7a573226a49eacc51b7f02e5a10fff992aa63f35a3d1de97a24",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                325,
+                "c1e11d8830e415f0bb730ba2f8482f195e3264bc6ffe49a97a7569097104c56f",
+                "6d2bfb2deefa0f2a95b6af0644195ae2f9110d41b46f79d409a2173cd1bef173"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                321,
+                "d05973c4516fa36d917fe4ea287a6ac6ecca52e9ceca1783fbc58702afbe843a",
+                "b1e6d415013ec219620570e74b137c92bcea9c1abea70139e89040e9117bd62f"
+              ],
+              "decoded_pages": 13,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 100,
+              "refreshed_anchor": 42,
+              "refreshed_route": 58,
+              "reused": 23,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79109-object-032.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "01647b44d9f71fb4b8150b148ec7b079acd88b18a48bb36fdd5d4e25d9770c14",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79109-object-032.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "8dafd156e21421432f3918b5fb0d94e7d529bab54d3e264534253b365ddbf282",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-032.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "199461cb927020e81b686486a640e48419eea40647db8d249e2d61886c7ecaf3",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-032.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "988e60d664cdfa4d99ac8b651cb95b2220cff5f799e07c48510a3c97ddf98570",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                339,
+                "fef721d064814b84b55efc90c547b135e3170886ca0bed09d5ba8a6c891046e1",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                337,
+                "f428b9681322a79860f83eaed076d3db2a2d13093d5dadf35267e555fd366ece",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "decoded_pages": 9,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 70,
+              "refreshed_anchor": 0,
+              "refreshed_route": 70,
+              "reused": 56,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-0",
+                    0,
+                    "public-79109-witness-0",
+                    "1c833ccf0f146e6867a99388a47a012d52834a0768eea5f1685c224ff9705ef2",
+                    "98adface78b3ac9486c69d2cf7d08aa499f93a59f12dae6fa1884019853ce88b"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-1",
+                    0,
+                    "public-79109-witness-1",
+                    "844420409228b7a573226a49eacc51b7f02e5a10fff992aa63f35a3d1de97a24",
+                    "fd344f539298b5560416b3e9cd34ee10bbaf548d5e569a99456dd70ca101a408"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                337,
+                "f428b9681322a79860f83eaed076d3db2a2d13093d5dadf35267e555fd366ece",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                336,
+                "ac193d48d674be97c3db3043bd765f8f2145fbce72f1c1530d5e503346e974e7",
+                "41301d15d5e28938001889712a2ce3d9a2b1e342d9cd395cf1289adaf177670f"
+              ],
+              "decoded_pages": 9,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 71,
+              "refreshed_anchor": 0,
+              "refreshed_route": 71,
+              "reused": 56,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "5fc441fe0784e1459ba002082d670a868343362e1015d460c174a0917fa4035c",
+                    "f7715c0d5f14b2145e21cbbae64a4201dffbc695aecf4f4d74d86beae6392e93"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                343,
+                "fef721d064814b84b55efc90c547b135e3170886ca0bed09d5ba8a6c891046e1",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                339,
+                "fef721d064814b84b55efc90c547b135e3170886ca0bed09d5ba8a6c891046e1",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "73c5be86119eb48c9131b5c0f30e10ca5d95aa4b794df31bee70a92e1af3a9bd",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "07a35a9dd412a8dda867e625e06839d4a4016c644829ff7ab0b7e7f8ccb8690e",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "73c5be86119eb48c9131b5c0f30e10ca5d95aa4b794df31bee70a92e1af3a9bd",
+                    "fc13849dee3f9d8d4afef07d929298c0cda414028ab22cc4aabf96130711cbcb"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "07a35a9dd412a8dda867e625e06839d4a4016c644829ff7ab0b7e7f8ccb8690e",
+                    "16ed2c04f04febb036d4e4196628bc7d1eee865dd4199c9dce710d572a1fe27d"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                336,
+                "ac193d48d674be97c3db3043bd765f8f2145fbce72f1c1530d5e503346e974e7",
+                "41301d15d5e28938001889712a2ce3d9a2b1e342d9cd395cf1289adaf177670f"
+              ],
+              "authority": "stock-raw",
+              "before": [
+                335,
+                "f428b9681322a79860f83eaed076d3db2a2d13093d5dadf35267e555fd366ece",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "decoded_pages": 9,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 71,
+              "refreshed_anchor": 0,
+              "refreshed_route": 71,
+              "reused": 56,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "5fc441fe0784e1459ba002082d670a868343362e1015d460c174a0917fa4035c",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        }
+      }
+    },
+    {
+      "correct": 122,
+      "expected": 126,
+      "false": 0,
+      "legacy": {
+        "n": 60,
+        "statuses": {
+          "ambiguous": 14,
+          "candidate_only": 46
+        },
+        "verified": 60
+      },
+      "median_external_full_ns": 143352009,
+      "median_external_sync_ns": 26297623,
+      "median_optimized_accepted_ns": 33207577.5,
+      "median_optimized_public_ns": 24971828.0,
+      "median_original": {
+        "dense_ns": 163556.0,
+        "flat_ns": 2194891.5,
+        "prep_ns": 5899976.0,
+        "public_ns": 22603838.0,
+        "receiver_ns": 22487272.5,
+        "stripe_ns": 212760.0
+      },
+      "median_original_accepted_ns": 35356792.0,
+      "median_original_follow_ns": 14009997,
+      "median_original_full_ns": 79987581,
+      "mode": "flat",
+      "n": 222,
+      "pending_cases": 3,
+      "pending_median_ns": 18582876,
+      "pending_refs": [
+        {
+          "compact": 1,
+          "raw": 0
+        },
+        {
+          "compact": 1,
+          "raw": 0
+        },
+        {
+          "compact": 1,
+          "raw": 0
+        }
+      ],
+      "per_world": {
+        "79101": {
+          "final_memory": {
+            "access_width": 256,
+            "active_index_B": 1614,
+            "active_only_matrix_B": 45056,
+            "anchor_int8_B": 6144,
+            "bootstrap_decoded_pages": 40,
+            "carrier_heap_B": 1117774,
+            "carrier_numeric_B": 16141,
+            "carrier_total_logical_B": 190414,
+            "cursor_metadata_B": 30542,
+            "factor_matrix_heap_B": 59994,
+            "factor_pair_object_float_B": 59392,
+            "factor_total_heap_B": 1346977,
+            "factor_total_logical_B": 321945,
+            "flat_matrix_heap_B": 418065,
+            "flat_total_heap_B": 1705048,
+            "flat_total_logical_B": 680345,
+            "full_complement_matrix_B": 417792,
+            "manifest_B": 33839,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256
+            ],
+            "pages": 46,
+            "possible_products": 204,
+            "qualified_routes": 22,
+            "shared_adapter_heap_B": 169209
+          },
+          "initial_memory": {
+            "access_width": 256,
+            "active_index_B": 1387,
+            "active_only_matrix_B": 38912,
+            "anchor_int8_B": 5376,
+            "bootstrap_decoded_pages": 40,
+            "carrier_heap_B": 934191,
+            "carrier_numeric_B": 14078,
+            "carrier_total_logical_B": 157983,
+            "cursor_metadata_B": 26585,
+            "factor_matrix_heap_B": 45658,
+            "factor_pair_object_float_B": 45056,
+            "factor_total_heap_B": 1121635,
+            "factor_total_logical_B": 265949,
+            "flat_matrix_heap_B": 196881,
+            "flat_total_heap_B": 1272858,
+            "flat_total_logical_B": 417501,
+            "full_complement_matrix_B": 196608,
+            "manifest_B": 29562,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256
+            ],
+            "pages": 40,
+            "possible_products": 96,
+            "qualified_routes": 19,
+            "shared_adapter_heap_B": 141786
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                139,
+                "b9d7874898a6f6d926f76cb210978a0faa19a4f28fef4269a9218bf55f103778",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                137,
+                "a4bb67e60b80783e07badfcf5cdf83145dead0120b08b32a4383f9393afb6589",
+                "7b8df73363f1e8f247785ff5196f2ba6dd993810b2e186c99395cbdec3770167"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-000.public-79101-witness-0",
+                  1,
+                  "public-79101-witness-0",
+                  "01be30b1a8bb92626e51016291054fdfcde04b5cfeb344ec3a379571e6620e5f",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-000.public-79101-witness-1",
+                  1,
+                  "public-79101-witness-1",
+                  "2527e5bc28efefd745f2f91b0a124ab8f4f065abe66a14a75b66ec4df7de7bc9",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                125,
+                "aaa3696ac670aa40d302af666067ad10939dc263a4b849851395c68981a28429",
+                "79aa0ee448ad072137926df5ff1eefb9fb5137d9d25460ab4a8f670c7a9e8a20"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                123,
+                "0c6132c2f644d86bd82d1d699633fd6371e9d7475e16fc233db337ae85ebd787",
+                "e1bd07a797b073f1d97c87ae49aca13586db3033abe4c49d5a0c27dd240e0325"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 40,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "586b39cb5a11def23b82aec599e71b36111847499921bce5507b3a12fec68be1",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "935af67c496e7814df299ce0ef598f5fba4cbc2741f85318dea3ffa74fbb1dd2",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                129,
+                "c0086f824fdab21167b930547efe4dcc13609f4e63aca479c08bf389c91b2356",
+                "f45686127db331f372dcea771548e21d2fb29eddd02a35f888083c01e4f5d2cd"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                125,
+                "aaa3696ac670aa40d302af666067ad10939dc263a4b849851395c68981a28429",
+                "79aa0ee448ad072137926df5ff1eefb9fb5137d9d25460ab4a8f670c7a9e8a20"
+              ],
+              "decoded_pages": 2,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 1,
+              "refreshed_route": 1,
+              "reused": 41,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79101-object-016.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "16914a07e8fa5a54600a225f977b008b97bd203b85c9126fe9591ad4a1af4f7a",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79101-object-016.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "8a2680b59bc6439b7869d3f6f2a90b98e3325dc072837fba49aa1afacc65e5f0",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-016.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "feba33da66c4cd3d7b819c1fc39b1df494c6d4e72a52d91cd82a8902e8d21b3c",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-016.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "37e70cabf66ae6c0980a9997d764f4d0815022e94e08a0d54532f19047a5a141",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                143,
+                "924e98bc9683e49c07bdeb83e714aeb44e42765d1868c203ef3bc8224aa24316",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                141,
+                "b9d7874898a6f6d926f76cb210978a0faa19a4f28fef4269a9218bf55f103778",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-0",
+                    0,
+                    "public-79101-witness-0",
+                    "586b39cb5a11def23b82aec599e71b36111847499921bce5507b3a12fec68be1",
+                    "7e9873d376a35f04a4c37a7abc5d12e81689cba0ace9d13ac5ad87304600ae46"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-1",
+                    0,
+                    "public-79101-witness-1",
+                    "935af67c496e7814df299ce0ef598f5fba4cbc2741f85318dea3ffa74fbb1dd2",
+                    "bd0a5a772e4fbc20d56a3f769075c2b7f4ec7487493ec6b4f50d10ea6d90e9d2"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                141,
+                "b9d7874898a6f6d926f76cb210978a0faa19a4f28fef4269a9218bf55f103778",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                140,
+                "9603f1e25c9fd8b2bcd2ab410993a2f891dd3cb9ce0c7255ae9c94c8d1da81cf",
+                "599e7c9b42f90834d48c88927ef9427e2696c36375a37f4f1d1bdc871fa3085c"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "4d6cd8cdb7e01375aaf887972db52bf236523cf37e5c821856e54aeb10b4a24e",
+                    "57a9f5f8141420469fcc5feeab22ff23ac82c5bd93d6ad2a0f345fcd1d08a697"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                147,
+                "924e98bc9683e49c07bdeb83e714aeb44e42765d1868c203ef3bc8224aa24316",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                143,
+                "924e98bc9683e49c07bdeb83e714aeb44e42765d1868c203ef3bc8224aa24316",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "f6a97f01853696449a72b3ff0a7a28bace8af72bd8cd927fcaf1e4bec30fce18",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "55ab6e2c6b1aff0c91ffc50cba0bbb75df9b6e4ccc1eca79173f2a4fc983b4ab",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "f6a97f01853696449a72b3ff0a7a28bace8af72bd8cd927fcaf1e4bec30fce18",
+                    "ffa16bb46a4f325d457b25b85437ba8090a23c88b7876c2a2989494268a98508"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "55ab6e2c6b1aff0c91ffc50cba0bbb75df9b6e4ccc1eca79173f2a4fc983b4ab",
+                    "b288ad2f293c186be08f72a412fa9db69a5420bbe6a603971692ef6279192b22"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                140,
+                "9603f1e25c9fd8b2bcd2ab410993a2f891dd3cb9ce0c7255ae9c94c8d1da81cf",
+                "599e7c9b42f90834d48c88927ef9427e2696c36375a37f4f1d1bdc871fa3085c"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                139,
+                "b9d7874898a6f6d926f76cb210978a0faa19a4f28fef4269a9218bf55f103778",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "4d6cd8cdb7e01375aaf887972db52bf236523cf37e5c821856e54aeb10b4a24e",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        },
+        "79103": {
+          "final_memory": {
+            "access_width": 512,
+            "active_index_B": 3315,
+            "active_only_matrix_B": 184320,
+            "anchor_int8_B": 17408,
+            "bootstrap_decoded_pages": 73,
+            "carrier_heap_B": 1840515,
+            "carrier_numeric_B": 27612,
+            "carrier_total_logical_B": 320051,
+            "cursor_metadata_B": 53187,
+            "factor_matrix_heap_B": 184922,
+            "factor_pair_object_float_B": 184320,
+            "factor_total_heap_B": 2304296,
+            "factor_total_logical_B": 632224,
+            "flat_matrix_heap_B": 2048273,
+            "flat_total_heap_B": 4167647,
+            "flat_total_logical_B": 2495904,
+            "full_complement_matrix_B": 2048000,
+            "manifest_B": 53943,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256
+            ],
+            "pages": 79,
+            "possible_products": 500,
+            "qualified_routes": 45,
+            "shared_adapter_heap_B": 278859
+          },
+          "initial_memory": {
+            "access_width": 512,
+            "active_index_B": 3091,
+            "active_only_matrix_B": 172032,
+            "anchor_int8_B": 15872,
+            "bootstrap_decoded_pages": 73,
+            "carrier_heap_B": 1669676,
+            "carrier_numeric_B": 25549,
+            "carrier_total_logical_B": 287955,
+            "cursor_metadata_B": 49230,
+            "factor_matrix_heap_B": 148058,
+            "factor_pair_object_float_B": 147456,
+            "factor_total_heap_B": 2076896,
+            "factor_total_logical_B": 553280,
+            "flat_matrix_heap_B": 1179921,
+            "flat_total_heap_B": 3108759,
+            "flat_total_logical_B": 1585472,
+            "full_complement_matrix_B": 1179648,
+            "manifest_B": 49676,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256
+            ],
+            "pages": 73,
+            "possible_products": 288,
+            "qualified_routes": 42,
+            "shared_adapter_heap_B": 259162
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                223,
+                "e7b26fee09699551e49644e348770d38b9104561671504317ebce902d2a168ab",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                221,
+                "d64f3c95028d693bf2b21d88cf62d2a641e5ee29865afd286ed172769fa9fda5",
+                "09226a04b7ac103ad10f43f67002f531f7a9b00c091fa207bed4b7676b1d6a9f"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-000.public-79103-witness-0",
+                  1,
+                  "public-79103-witness-0",
+                  "baa026dd5395c8bf2b05a5988a58769885c077817f4d573a95ea1cc853a2b9b4",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-000.public-79103-witness-1",
+                  1,
+                  "public-79103-witness-1",
+                  "7294b2ca4a65a0390d6541674ba2c88c53ab206719350efda9f6f5ee7c1ea20d",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                209,
+                "30b1f2e09887cfbba2b31e99c952e4973cd6d9800b6f179fa9770e151d5d6826",
+                "5e880479569abfce93cd87338e90ebf4203156c4f57c649f82d0042655e6ef51"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                207,
+                "72aa4aeabbc1bf7c4153d9bd9db6d1862fcd4cefec021195101153cde5f43f72",
+                "b239f57ccc50028002222935af0d05a924a744660b56087fdabba69e6366f88d"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 73,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "38578af74cab439b9cf1ce99b686131712b34029e74c923bad7ab2513d8d31cb",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "20008e35f4a4f1d088996a8dfa44f2df1b504b2dc366f14ed10637170a276973",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                213,
+                "149d54f0ee035b66ba5bf8fd6f9cbc989d1297e9447967ddcfba4dd84eac1cc6",
+                "9776d48479fe78ce1e4b472a6ee54da7f2207ffda470b7b79c34aab60ece01e9"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                209,
+                "30b1f2e09887cfbba2b31e99c952e4973cd6d9800b6f179fa9770e151d5d6826",
+                "5e880479569abfce93cd87338e90ebf4203156c4f57c649f82d0042655e6ef51"
+              ],
+              "decoded_pages": 2,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 1,
+              "refreshed_route": 1,
+              "reused": 74,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79103-object-024.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "3b81374fdd99206954ad68031f5eb6d0c3285b5de1b391fc6c26d3e0b63ab557",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79103-object-024.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "6ab998f2c00c4906c1e83c998a8b97a515dea7d9e65f6effc9ba094ae014971d",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-024.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "235d520fef81de1c59fc2f0e643754ad49e8828d27c15a1486e9fb3f9f45ae83",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-024.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "cdb1952b7a41e23ac5c75b37dae0aea1b47f46af3bca44f4b5708ff86c0105a9",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                227,
+                "c05b37859f3fce600186e359e49fca98b79b1403ce4dd171bf8633c1450e237a",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                225,
+                "e7b26fee09699551e49644e348770d38b9104561671504317ebce902d2a168ab",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-0",
+                    0,
+                    "public-79103-witness-0",
+                    "38578af74cab439b9cf1ce99b686131712b34029e74c923bad7ab2513d8d31cb",
+                    "ca52b1a25187a5e320b83f2b22ca2c2ab0609e89c2fbe05c8845d641e0da618d"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-1",
+                    0,
+                    "public-79103-witness-1",
+                    "20008e35f4a4f1d088996a8dfa44f2df1b504b2dc366f14ed10637170a276973",
+                    "7fbd71f976494df2ffaccea208039a808d0f737743368bfb3dafcdfcab5dee9f"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                225,
+                "e7b26fee09699551e49644e348770d38b9104561671504317ebce902d2a168ab",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                224,
+                "42c109769a94a79fe6b07a8ee3f604263b11b257d0e7d2966f335558834f1b64",
+                "e3b2a725c3101fa67282679966a0bef2e376e72c3d84d9517bb5e400688c9093"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "499cfc73c7a5780aed2f4e5e8ff199a4e0a1a34254fbfd21b5443403954526f4",
+                    "de8a4d2a37367f95f482536774164ba6b66124da1ea20c40cf4ff7270d96e8d5"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                231,
+                "c05b37859f3fce600186e359e49fca98b79b1403ce4dd171bf8633c1450e237a",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                227,
+                "c05b37859f3fce600186e359e49fca98b79b1403ce4dd171bf8633c1450e237a",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "56311f7b65b534a65c32ba8265c89996a17bbd3d3ff5b96303218176b993f130",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "2568ea42cadf670175735ff5100011c6a303d3d2ad79b858089f30572492ee44",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "56311f7b65b534a65c32ba8265c89996a17bbd3d3ff5b96303218176b993f130",
+                    "f95cf711abf4c0a9a0df6392a3ce060f59aab30f158d347c769a657a5335d9d4"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "2568ea42cadf670175735ff5100011c6a303d3d2ad79b858089f30572492ee44",
+                    "a33779b1f26e03bf598b1c276cc56eade2c3f3ef7d04ce1405fba2bf1f5b3dba"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                224,
+                "42c109769a94a79fe6b07a8ee3f604263b11b257d0e7d2966f335558834f1b64",
+                "e3b2a725c3101fa67282679966a0bef2e376e72c3d84d9517bb5e400688c9093"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                223,
+                "e7b26fee09699551e49644e348770d38b9104561671504317ebce902d2a168ab",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "499cfc73c7a5780aed2f4e5e8ff199a4e0a1a34254fbfd21b5443403954526f4",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        },
+        "79109": {
+          "final_memory": {
+            "access_width": 512,
+            "active_index_B": 6056,
+            "active_only_matrix_B": 335872,
+            "anchor_int8_B": 22528,
+            "bootstrap_decoded_pages": 120,
+            "carrier_heap_B": 2900280,
+            "carrier_numeric_B": 43983,
+            "carrier_total_logical_B": 506309,
+            "cursor_metadata_B": 85856,
+            "factor_matrix_heap_B": 258650,
+            "factor_pair_object_float_B": 258048,
+            "factor_total_heap_B": 3580432,
+            "factor_total_logical_B": 959081,
+            "flat_matrix_heap_B": 4055313,
+            "flat_total_heap_B": 7377095,
+            "flat_total_logical_B": 4756073,
+            "full_complement_matrix_B": 4055040,
+            "manifest_B": 80284,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256
+            ],
+            "pages": 126,
+            "possible_products": 990,
+            "qualified_routes": 82,
+            "shared_adapter_heap_B": 421502
+          },
+          "initial_memory": {
+            "access_width": 512,
+            "active_index_B": 5835,
+            "active_only_matrix_B": 323584,
+            "anchor_int8_B": 20992,
+            "bootstrap_decoded_pages": 120,
+            "carrier_heap_B": 2728617,
+            "carrier_numeric_B": 41920,
+            "carrier_total_logical_B": 474095,
+            "cursor_metadata_B": 81899,
+            "factor_matrix_heap_B": 213594,
+            "factor_pair_object_float_B": 212992,
+            "factor_total_heap_B": 3349220,
+            "factor_total_logical_B": 871830,
+            "flat_matrix_heap_B": 2621713,
+            "flat_total_heap_B": 5757339,
+            "flat_total_logical_B": 3280278,
+            "full_complement_matrix_B": 2621440,
+            "manifest_B": 76017,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256
+            ],
+            "pages": 120,
+            "possible_products": 640,
+            "qualified_routes": 79,
+            "shared_adapter_heap_B": 407009
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                335,
+                "6935441fe047b114aa5717b8830f9edb49a3d772d2df1d33912a20a1476a1eb5",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                333,
+                "55c6b5731c5041a9448e21983112d4318b1d496945bd0e740cc3063b65336637",
+                "a4232c0253a7e24953451aa66b49cc9f7c9fa24d6f4881c41e4cd2aedc223056"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-000.public-79109-witness-0",
+                  1,
+                  "public-79109-witness-0",
+                  "de90d60655fbd874fc6d9907a5b63cc3e7cac93cf3011fdf2314b8c37d7b009c",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-000.public-79109-witness-1",
+                  1,
+                  "public-79109-witness-1",
+                  "8c570f6b000da0125b24363d0ca938f67329d51fdad695473323535325051fe2",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                321,
+                "21695a120232e52516a2993f96cb58abab707fdadd8770962b361572f926b1d0",
+                "b1e6d415013ec219620570e74b137c92bcea9c1abea70139e89040e9117bd62f"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                319,
+                "cf5bb347b879bbeaa1ff23b08237d841ffe5fc1a732e32886fba7a2936f238c8",
+                "42b42bfe7284d8603ff5816df19b1ebcf9b98ee003dcbb20015857dfc3da6b1b"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 120,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "1c833ccf0f146e6867a99388a47a012d52834a0768eea5f1685c224ff9705ef2",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "844420409228b7a573226a49eacc51b7f02e5a10fff992aa63f35a3d1de97a24",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                325,
+                "7587bcd42340a7770d94da73d4b6566c7c1cd5a6d854dbec8455ba16510efa7e",
+                "6d2bfb2deefa0f2a95b6af0644195ae2f9110d41b46f79d409a2173cd1bef173"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                321,
+                "21695a120232e52516a2993f96cb58abab707fdadd8770962b361572f926b1d0",
+                "b1e6d415013ec219620570e74b137c92bcea9c1abea70139e89040e9117bd62f"
+              ],
+              "decoded_pages": 2,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 1,
+              "refreshed_route": 1,
+              "reused": 121,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79109-object-032.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "01647b44d9f71fb4b8150b148ec7b079acd88b18a48bb36fdd5d4e25d9770c14",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79109-object-032.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "8dafd156e21421432f3918b5fb0d94e7d529bab54d3e264534253b365ddbf282",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-032.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "199461cb927020e81b686486a640e48419eea40647db8d249e2d61886c7ecaf3",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-032.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "988e60d664cdfa4d99ac8b651cb95b2220cff5f799e07c48510a3c97ddf98570",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                339,
+                "1bb8b4e5b6d5e44abfae99ceb1fbac792c746947e477517b0b43269aa96ec807",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                337,
+                "6935441fe047b114aa5717b8830f9edb49a3d772d2df1d33912a20a1476a1eb5",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-0",
+                    0,
+                    "public-79109-witness-0",
+                    "1c833ccf0f146e6867a99388a47a012d52834a0768eea5f1685c224ff9705ef2",
+                    "98adface78b3ac9486c69d2cf7d08aa499f93a59f12dae6fa1884019853ce88b"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-1",
+                    0,
+                    "public-79109-witness-1",
+                    "844420409228b7a573226a49eacc51b7f02e5a10fff992aa63f35a3d1de97a24",
+                    "fd344f539298b5560416b3e9cd34ee10bbaf548d5e569a99456dd70ca101a408"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                337,
+                "6935441fe047b114aa5717b8830f9edb49a3d772d2df1d33912a20a1476a1eb5",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                336,
+                "494b554a9fe76ddb0e39b13be43dee7cff94c5303a18f9b7762c7e2ba2ad916a",
+                "41301d15d5e28938001889712a2ce3d9a2b1e342d9cd395cf1289adaf177670f"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "5fc441fe0784e1459ba002082d670a868343362e1015d460c174a0917fa4035c",
+                    "f7715c0d5f14b2145e21cbbae64a4201dffbc695aecf4f4d74d86beae6392e93"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                343,
+                "1bb8b4e5b6d5e44abfae99ceb1fbac792c746947e477517b0b43269aa96ec807",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                339,
+                "1bb8b4e5b6d5e44abfae99ceb1fbac792c746947e477517b0b43269aa96ec807",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "73c5be86119eb48c9131b5c0f30e10ca5d95aa4b794df31bee70a92e1af3a9bd",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "07a35a9dd412a8dda867e625e06839d4a4016c644829ff7ab0b7e7f8ccb8690e",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "73c5be86119eb48c9131b5c0f30e10ca5d95aa4b794df31bee70a92e1af3a9bd",
+                    "fc13849dee3f9d8d4afef07d929298c0cda414028ab22cc4aabf96130711cbcb"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "07a35a9dd412a8dda867e625e06839d4a4016c644829ff7ab0b7e7f8ccb8690e",
+                    "16ed2c04f04febb036d4e4196628bc7d1eee865dd4199c9dce710d572a1fe27d"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                336,
+                "494b554a9fe76ddb0e39b13be43dee7cff94c5303a18f9b7762c7e2ba2ad916a",
+                "41301d15d5e28938001889712a2ce3d9a2b1e342d9cd395cf1289adaf177670f"
+              ],
+              "authority": "stock-sole-flat",
+              "before": [
+                335,
+                "6935441fe047b114aa5717b8830f9edb49a3d772d2df1d33912a20a1476a1eb5",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "5fc441fe0784e1459ba002082d670a868343362e1015d460c174a0917fa4035c",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        }
+      }
+    },
+    {
+      "correct": 122,
+      "expected": 126,
+      "false": 0,
+      "legacy": {
+        "n": 60,
+        "statuses": {
+          "ambiguous": 14,
+          "candidate_only": 46
+        },
+        "verified": 60
+      },
+      "median_external_full_ns": 201591143,
+      "median_external_sync_ns": 23301975,
+      "median_optimized_accepted_ns": 39379247.5,
+      "median_optimized_public_ns": 27800989.0,
+      "median_original": {
+        "dense_ns": 165263.5,
+        "flat_ns": 1936077.5,
+        "prep_ns": 6316857.0,
+        "public_ns": 27929720.0,
+        "receiver_ns": 27407318.0,
+        "stripe_ns": 217752.5
+      },
+      "median_original_accepted_ns": 40163712.0,
+      "median_original_follow_ns": 16177176,
+      "median_original_full_ns": 184813956,
+      "mode": "compact",
+      "n": 222,
+      "pending_cases": 3,
+      "pending_median_ns": 18407492,
+      "pending_refs": [
+        {
+          "compact": 1,
+          "raw": 0
+        },
+        {
+          "compact": 1,
+          "raw": 0
+        },
+        {
+          "compact": 1,
+          "raw": 0
+        }
+      ],
+      "per_world": {
+        "79101": {
+          "final_memory": {
+            "access_width": 256,
+            "active_index_B": 1614,
+            "active_only_matrix_B": 45056,
+            "anchor_int8_B": 6144,
+            "bootstrap_decoded_pages": 10,
+            "carrier_heap_B": 2279020,
+            "carrier_numeric_B": 28449,
+            "carrier_total_logical_B": 202490,
+            "cursor_metadata_B": 30542,
+            "factor_matrix_heap_B": 59994,
+            "factor_pair_object_float_B": 59392,
+            "factor_total_heap_B": 2504042,
+            "factor_total_logical_B": 334024,
+            "flat_matrix_heap_B": 418065,
+            "flat_total_heap_B": 2862113,
+            "flat_total_logical_B": 692424,
+            "full_complement_matrix_B": 417792,
+            "manifest_B": 33842,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 17,
+            "possible_products": 204,
+            "qualified_routes": 22,
+            "shared_adapter_heap_B": 165028
+          },
+          "initial_memory": {
+            "access_width": 256,
+            "active_index_B": 1387,
+            "active_only_matrix_B": 38912,
+            "anchor_int8_B": 5376,
+            "bootstrap_decoded_pages": 10,
+            "carrier_heap_B": 2057285,
+            "carrier_numeric_B": 19606,
+            "carrier_total_logical_B": 163271,
+            "cursor_metadata_B": 26585,
+            "factor_matrix_heap_B": 45658,
+            "factor_pair_object_float_B": 45056,
+            "factor_total_heap_B": 2241276,
+            "factor_total_logical_B": 271240,
+            "flat_matrix_heap_B": 196881,
+            "flat_total_heap_B": 2392499,
+            "flat_total_logical_B": 422792,
+            "full_complement_matrix_B": 196608,
+            "manifest_B": 29565,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 10,
+            "possible_products": 96,
+            "qualified_routes": 19,
+            "shared_adapter_heap_B": 138333
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                139,
+                "413fe292af83c9017d09f9af45c767941dba03a4dec98733219aad025b758dee",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                137,
+                "c7f89cff17f7865c82ca839c3a41a783377bd4ee82ae0868e016f497fce4a238",
+                "7b8df73363f1e8f247785ff5196f2ba6dd993810b2e186c99395cbdec3770167"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 0,
+              "refreshed_route": 2,
+              "reused": 45,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-000.public-79101-witness-0",
+                  1,
+                  "public-79101-witness-0",
+                  "01be30b1a8bb92626e51016291054fdfcde04b5cfeb344ec3a379571e6620e5f",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-000.public-79101-witness-1",
+                  1,
+                  "public-79101-witness-1",
+                  "2527e5bc28efefd745f2f91b0a124ab8f4f065abe66a14a75b66ec4df7de7bc9",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                125,
+                "191617e0cee357c44a2ed5b2a7d78836852d9210b6c585ed89c231f3e963eccf",
+                "79aa0ee448ad072137926df5ff1eefb9fb5137d9d25460ab4a8f670c7a9e8a20"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                123,
+                "8ad6f937647bd9d1736c9ebba88339c601a3157eea31410eac42952d102cb4d7",
+                "e1bd07a797b073f1d97c87ae49aca13586db3033abe4c49d5a0c27dd240e0325"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 40,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "586b39cb5a11def23b82aec599e71b36111847499921bce5507b3a12fec68be1",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "935af67c496e7814df299ce0ef598f5fba4cbc2741f85318dea3ffa74fbb1dd2",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                129,
+                "2d11e2cbda0f64d21947da600e490f8c2bc1c6ce954747cc69d73670a179d456",
+                "f45686127db331f372dcea771548e21d2fb29eddd02a35f888083c01e4f5d2cd"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                125,
+                "191617e0cee357c44a2ed5b2a7d78836852d9210b6c585ed89c231f3e963eccf",
+                "79aa0ee448ad072137926df5ff1eefb9fb5137d9d25460ab4a8f670c7a9e8a20"
+              ],
+              "decoded_pages": 2,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 1,
+              "refreshed_route": 1,
+              "reused": 41,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79101-object-016.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "16914a07e8fa5a54600a225f977b008b97bd203b85c9126fe9591ad4a1af4f7a",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79101-object-016.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "8a2680b59bc6439b7869d3f6f2a90b98e3325dc072837fba49aa1afacc65e5f0",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-016.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "feba33da66c4cd3d7b819c1fc39b1df494c6d4e72a52d91cd82a8902e8d21b3c",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-016.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "37e70cabf66ae6c0980a9997d764f4d0815022e94e08a0d54532f19047a5a141",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                143,
+                "d3330cd842a09a28a0661544a6545769a89cad8f193d10e435d42a21b2b73832",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                141,
+                "d232e1c2d411ee8fd3e2bd219c9c354645496b0182867d10705d5f4abcf19215",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-0",
+                    0,
+                    "public-79101-witness-0",
+                    "586b39cb5a11def23b82aec599e71b36111847499921bce5507b3a12fec68be1",
+                    "7e9873d376a35f04a4c37a7abc5d12e81689cba0ace9d13ac5ad87304600ae46"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-1",
+                    0,
+                    "public-79101-witness-1",
+                    "935af67c496e7814df299ce0ef598f5fba4cbc2741f85318dea3ffa74fbb1dd2",
+                    "bd0a5a772e4fbc20d56a3f769075c2b7f4ec7487493ec6b4f50d10ea6d90e9d2"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                141,
+                "d232e1c2d411ee8fd3e2bd219c9c354645496b0182867d10705d5f4abcf19215",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                140,
+                "06cbd7d438760698f5520b7884e5d80e0876bca185ebef13a30a51c8cfe3dda7",
+                "599e7c9b42f90834d48c88927ef9427e2696c36375a37f4f1d1bdc871fa3085c"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "4d6cd8cdb7e01375aaf887972db52bf236523cf37e5c821856e54aeb10b4a24e",
+                    "57a9f5f8141420469fcc5feeab22ff23ac82c5bd93d6ad2a0f345fcd1d08a697"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                147,
+                "d3330cd842a09a28a0661544a6545769a89cad8f193d10e435d42a21b2b73832",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                143,
+                "d3330cd842a09a28a0661544a6545769a89cad8f193d10e435d42a21b2b73832",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "f6a97f01853696449a72b3ff0a7a28bace8af72bd8cd927fcaf1e4bec30fce18",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "55ab6e2c6b1aff0c91ffc50cba0bbb75df9b6e4ccc1eca79173f2a4fc983b4ab",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "f6a97f01853696449a72b3ff0a7a28bace8af72bd8cd927fcaf1e4bec30fce18",
+                    "ffa16bb46a4f325d457b25b85437ba8090a23c88b7876c2a2989494268a98508"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "55ab6e2c6b1aff0c91ffc50cba0bbb75df9b6e4ccc1eca79173f2a4fc983b4ab",
+                    "b288ad2f293c186be08f72a412fa9db69a5420bbe6a603971692ef6279192b22"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                140,
+                "06cbd7d438760698f5520b7884e5d80e0876bca185ebef13a30a51c8cfe3dda7",
+                "599e7c9b42f90834d48c88927ef9427e2696c36375a37f4f1d1bdc871fa3085c"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                139,
+                "413fe292af83c9017d09f9af45c767941dba03a4dec98733219aad025b758dee",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 0,
+              "refreshed_route": 2,
+              "reused": 45,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "4d6cd8cdb7e01375aaf887972db52bf236523cf37e5c821856e54aeb10b4a24e",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        },
+        "79103": {
+          "final_memory": {
+            "access_width": 512,
+            "active_index_B": 3315,
+            "active_only_matrix_B": 184320,
+            "anchor_int8_B": 17408,
+            "bootstrap_decoded_pages": 16,
+            "carrier_heap_B": 3103443,
+            "carrier_numeric_B": 42159,
+            "carrier_total_logical_B": 334150,
+            "cursor_metadata_B": 53187,
+            "factor_matrix_heap_B": 184922,
+            "factor_pair_object_float_B": 184320,
+            "factor_total_heap_B": 3561231,
+            "factor_total_logical_B": 646326,
+            "flat_matrix_heap_B": 2048273,
+            "flat_total_heap_B": 5424582,
+            "flat_total_logical_B": 2510006,
+            "full_complement_matrix_B": 2048000,
+            "manifest_B": 53946,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 23,
+            "possible_products": 500,
+            "qualified_routes": 45,
+            "shared_adapter_heap_B": 272866
+          },
+          "initial_memory": {
+            "access_width": 512,
+            "active_index_B": 3091,
+            "active_only_matrix_B": 172032,
+            "anchor_int8_B": 15872,
+            "bootstrap_decoded_pages": 16,
+            "carrier_heap_B": 2920124,
+            "carrier_numeric_B": 33316,
+            "carrier_total_logical_B": 295266,
+            "cursor_metadata_B": 49230,
+            "factor_matrix_heap_B": 148058,
+            "factor_pair_object_float_B": 147456,
+            "factor_total_heap_B": 3320699,
+            "factor_total_logical_B": 560594,
+            "flat_matrix_heap_B": 1179921,
+            "flat_total_heap_B": 4352562,
+            "flat_total_logical_B": 1592786,
+            "full_complement_matrix_B": 1179648,
+            "manifest_B": 49679,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 16,
+            "possible_products": 288,
+            "qualified_routes": 42,
+            "shared_adapter_heap_B": 252517
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                223,
+                "b470720d0185bee22aa6e809474b2f91e1444ecd07079a9b8a570bc8a1a6d787",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                221,
+                "64c4697c412fb82d0e24c1b5194b229ddac032661b87554207feaff430c81202",
+                "09226a04b7ac103ad10f43f67002f531f7a9b00c091fa207bed4b7676b1d6a9f"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 4,
+              "refreshed_anchor": 0,
+              "refreshed_route": 4,
+              "reused": 76,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-000.public-79103-witness-0",
+                  1,
+                  "public-79103-witness-0",
+                  "baa026dd5395c8bf2b05a5988a58769885c077817f4d573a95ea1cc853a2b9b4",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-000.public-79103-witness-1",
+                  1,
+                  "public-79103-witness-1",
+                  "7294b2ca4a65a0390d6541674ba2c88c53ab206719350efda9f6f5ee7c1ea20d",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                209,
+                "543af178f160042bb855391bbe6c871fe9d55d33c91cbb78e4f96c96ed17239a",
+                "5e880479569abfce93cd87338e90ebf4203156c4f57c649f82d0042655e6ef51"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                207,
+                "886a7e62e6a38a9c47d549ca2fb2b9ebb8639df87b9685bb892452dec6d71166",
+                "b239f57ccc50028002222935af0d05a924a744660b56087fdabba69e6366f88d"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 73,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "38578af74cab439b9cf1ce99b686131712b34029e74c923bad7ab2513d8d31cb",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "20008e35f4a4f1d088996a8dfa44f2df1b504b2dc366f14ed10637170a276973",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                213,
+                "07c52bb36f7668e6a2e0a3d0a666ae325819521bf396fed0628f2f6f6a423398",
+                "9776d48479fe78ce1e4b472a6ee54da7f2207ffda470b7b79c34aab60ece01e9"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                209,
+                "543af178f160042bb855391bbe6c871fe9d55d33c91cbb78e4f96c96ed17239a",
+                "5e880479569abfce93cd87338e90ebf4203156c4f57c649f82d0042655e6ef51"
+              ],
+              "decoded_pages": 2,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 1,
+              "refreshed_route": 1,
+              "reused": 74,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79103-object-024.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "3b81374fdd99206954ad68031f5eb6d0c3285b5de1b391fc6c26d3e0b63ab557",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79103-object-024.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "6ab998f2c00c4906c1e83c998a8b97a515dea7d9e65f6effc9ba094ae014971d",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-024.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "235d520fef81de1c59fc2f0e643754ad49e8828d27c15a1486e9fb3f9f45ae83",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-024.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "cdb1952b7a41e23ac5c75b37dae0aea1b47f46af3bca44f4b5708ff86c0105a9",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                227,
+                "2e34b77889e121b6313ab1916cb4917d473d7de216b8d40bd977140e80013b5f",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                225,
+                "4a5a8d0344088b699014cfb50e16493ff553ac40d1b51c62da1c2df4ab04c6e5",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-0",
+                    0,
+                    "public-79103-witness-0",
+                    "38578af74cab439b9cf1ce99b686131712b34029e74c923bad7ab2513d8d31cb",
+                    "ca52b1a25187a5e320b83f2b22ca2c2ab0609e89c2fbe05c8845d641e0da618d"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-1",
+                    0,
+                    "public-79103-witness-1",
+                    "20008e35f4a4f1d088996a8dfa44f2df1b504b2dc366f14ed10637170a276973",
+                    "7fbd71f976494df2ffaccea208039a808d0f737743368bfb3dafcdfcab5dee9f"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                225,
+                "4a5a8d0344088b699014cfb50e16493ff553ac40d1b51c62da1c2df4ab04c6e5",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                224,
+                "178ee24e23a608f3680fb517b436aedd0ae8658c64111d155b42f2e09525694b",
+                "e3b2a725c3101fa67282679966a0bef2e376e72c3d84d9517bb5e400688c9093"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "499cfc73c7a5780aed2f4e5e8ff199a4e0a1a34254fbfd21b5443403954526f4",
+                    "de8a4d2a37367f95f482536774164ba6b66124da1ea20c40cf4ff7270d96e8d5"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                231,
+                "2e34b77889e121b6313ab1916cb4917d473d7de216b8d40bd977140e80013b5f",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                227,
+                "2e34b77889e121b6313ab1916cb4917d473d7de216b8d40bd977140e80013b5f",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "56311f7b65b534a65c32ba8265c89996a17bbd3d3ff5b96303218176b993f130",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "2568ea42cadf670175735ff5100011c6a303d3d2ad79b858089f30572492ee44",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "56311f7b65b534a65c32ba8265c89996a17bbd3d3ff5b96303218176b993f130",
+                    "f95cf711abf4c0a9a0df6392a3ce060f59aab30f158d347c769a657a5335d9d4"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "2568ea42cadf670175735ff5100011c6a303d3d2ad79b858089f30572492ee44",
+                    "a33779b1f26e03bf598b1c276cc56eade2c3f3ef7d04ce1405fba2bf1f5b3dba"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                224,
+                "178ee24e23a608f3680fb517b436aedd0ae8658c64111d155b42f2e09525694b",
+                "e3b2a725c3101fa67282679966a0bef2e376e72c3d84d9517bb5e400688c9093"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                223,
+                "b470720d0185bee22aa6e809474b2f91e1444ecd07079a9b8a570bc8a1a6d787",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 4,
+              "refreshed_anchor": 0,
+              "refreshed_route": 4,
+              "reused": 76,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "499cfc73c7a5780aed2f4e5e8ff199a4e0a1a34254fbfd21b5443403954526f4",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        },
+        "79109": {
+          "final_memory": {
+            "access_width": 512,
+            "active_index_B": 6056,
+            "active_only_matrix_B": 335872,
+            "anchor_int8_B": 22528,
+            "bootstrap_decoded_pages": 25,
+            "carrier_heap_B": 4349128,
+            "carrier_numeric_B": 60765,
+            "carrier_total_logical_B": 522339,
+            "cursor_metadata_B": 85856,
+            "factor_matrix_heap_B": 258650,
+            "factor_pair_object_float_B": 258048,
+            "factor_total_heap_B": 5017743,
+            "factor_total_logical_B": 975114,
+            "flat_matrix_heap_B": 4055313,
+            "flat_total_heap_B": 8814406,
+            "flat_total_logical_B": 4772106,
+            "full_complement_matrix_B": 4055040,
+            "manifest_B": 80287,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 32,
+            "possible_products": 990,
+            "qualified_routes": 82,
+            "shared_adapter_heap_B": 409965
+          },
+          "initial_memory": {
+            "access_width": 512,
+            "active_index_B": 5835,
+            "active_only_matrix_B": 323584,
+            "anchor_int8_B": 20992,
+            "bootstrap_decoded_pages": 25,
+            "carrier_heap_B": 4165537,
+            "carrier_numeric_B": 51922,
+            "carrier_total_logical_B": 483337,
+            "cursor_metadata_B": 81899,
+            "factor_matrix_heap_B": 213594,
+            "factor_pair_object_float_B": 212992,
+            "factor_total_heap_B": 4774515,
+            "factor_total_logical_B": 881075,
+            "flat_matrix_heap_B": 2621713,
+            "flat_total_heap_B": 7182634,
+            "flat_total_logical_B": 3289523,
+            "full_complement_matrix_B": 2621440,
+            "manifest_B": 76020,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 25,
+            "possible_products": 640,
+            "qualified_routes": 79,
+            "shared_adapter_heap_B": 395384
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                335,
+                "37ba4be649693bfbce9126eb0e5bb9c08c508d9c11d6550ca399a4a968565df3",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                333,
+                "da3cc74f666fee785f025b4b2d0f5f91af27991646b0cdb6cda046bc801e334b",
+                "a4232c0253a7e24953451aa66b49cc9f7c9fa24d6f4881c41e4cd2aedc223056"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 4,
+              "refreshed_anchor": 0,
+              "refreshed_route": 4,
+              "reused": 123,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-000.public-79109-witness-0",
+                  1,
+                  "public-79109-witness-0",
+                  "de90d60655fbd874fc6d9907a5b63cc3e7cac93cf3011fdf2314b8c37d7b009c",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-000.public-79109-witness-1",
+                  1,
+                  "public-79109-witness-1",
+                  "8c570f6b000da0125b24363d0ca938f67329d51fdad695473323535325051fe2",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                321,
+                "4a52c12ba4db7bffc4feb0df009e74735d5b704fab247f771f717c09ac14e6fe",
+                "b1e6d415013ec219620570e74b137c92bcea9c1abea70139e89040e9117bd62f"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                319,
+                "a2c0f1c2a4934c49ccdfa11e92b0f4ff2865a8f907e4802b13846a5bae5238e7",
+                "42b42bfe7284d8603ff5816df19b1ebcf9b98ee003dcbb20015857dfc3da6b1b"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 120,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "1c833ccf0f146e6867a99388a47a012d52834a0768eea5f1685c224ff9705ef2",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "844420409228b7a573226a49eacc51b7f02e5a10fff992aa63f35a3d1de97a24",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                325,
+                "91cbb83b378f4ab604331c5e0bbf9166742c060071cb60d2feeaec735a5cae8d",
+                "6d2bfb2deefa0f2a95b6af0644195ae2f9110d41b46f79d409a2173cd1bef173"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                321,
+                "4a52c12ba4db7bffc4feb0df009e74735d5b704fab247f771f717c09ac14e6fe",
+                "b1e6d415013ec219620570e74b137c92bcea9c1abea70139e89040e9117bd62f"
+              ],
+              "decoded_pages": 2,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 1,
+              "refreshed_route": 1,
+              "reused": 121,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79109-object-032.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "01647b44d9f71fb4b8150b148ec7b079acd88b18a48bb36fdd5d4e25d9770c14",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79109-object-032.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "8dafd156e21421432f3918b5fb0d94e7d529bab54d3e264534253b365ddbf282",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-032.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "199461cb927020e81b686486a640e48419eea40647db8d249e2d61886c7ecaf3",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-032.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "988e60d664cdfa4d99ac8b651cb95b2220cff5f799e07c48510a3c97ddf98570",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                339,
+                "d9d6baa4d1ba68fb1caf4b81229402ba7ccecdde6ae0776720ab333b4151c71b",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                337,
+                "20647ae292e34c66503287cfcf9e668726bf4ed46ad6c83a5717f3fa41ba5a81",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-0",
+                    0,
+                    "public-79109-witness-0",
+                    "1c833ccf0f146e6867a99388a47a012d52834a0768eea5f1685c224ff9705ef2",
+                    "98adface78b3ac9486c69d2cf7d08aa499f93a59f12dae6fa1884019853ce88b"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-1",
+                    0,
+                    "public-79109-witness-1",
+                    "844420409228b7a573226a49eacc51b7f02e5a10fff992aa63f35a3d1de97a24",
+                    "fd344f539298b5560416b3e9cd34ee10bbaf548d5e569a99456dd70ca101a408"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                337,
+                "20647ae292e34c66503287cfcf9e668726bf4ed46ad6c83a5717f3fa41ba5a81",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                336,
+                "13702e33eba53f6a751599956c8679223229c91375df0e8fc17eb4d9a398a8fc",
+                "41301d15d5e28938001889712a2ce3d9a2b1e342d9cd395cf1289adaf177670f"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "5fc441fe0784e1459ba002082d670a868343362e1015d460c174a0917fa4035c",
+                    "f7715c0d5f14b2145e21cbbae64a4201dffbc695aecf4f4d74d86beae6392e93"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                343,
+                "d9d6baa4d1ba68fb1caf4b81229402ba7ccecdde6ae0776720ab333b4151c71b",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                339,
+                "d9d6baa4d1ba68fb1caf4b81229402ba7ccecdde6ae0776720ab333b4151c71b",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "73c5be86119eb48c9131b5c0f30e10ca5d95aa4b794df31bee70a92e1af3a9bd",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "07a35a9dd412a8dda867e625e06839d4a4016c644829ff7ab0b7e7f8ccb8690e",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "73c5be86119eb48c9131b5c0f30e10ca5d95aa4b794df31bee70a92e1af3a9bd",
+                    "fc13849dee3f9d8d4afef07d929298c0cda414028ab22cc4aabf96130711cbcb"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "07a35a9dd412a8dda867e625e06839d4a4016c644829ff7ab0b7e7f8ccb8690e",
+                    "16ed2c04f04febb036d4e4196628bc7d1eee865dd4199c9dce710d572a1fe27d"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                336,
+                "13702e33eba53f6a751599956c8679223229c91375df0e8fc17eb4d9a398a8fc",
+                "41301d15d5e28938001889712a2ce3d9a2b1e342d9cd395cf1289adaf177670f"
+              ],
+              "authority": "stock-sole-compact",
+              "before": [
+                335,
+                "37ba4be649693bfbce9126eb0e5bb9c08c508d9c11d6550ca399a4a968565df3",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 4,
+              "refreshed_anchor": 0,
+              "refreshed_route": 4,
+              "reused": 123,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "5fc441fe0784e1459ba002082d670a868343362e1015d460c174a0917fa4035c",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        }
+      }
+    },
+    {
+      "correct": 122,
+      "expected": 126,
+      "false": 0,
+      "legacy": {
+        "n": 60,
+        "statuses": {
+          "ambiguous": 14,
+          "candidate_only": 46
+        },
+        "verified": 60
+      },
+      "median_external_full_ns": 193960865,
+      "median_external_sync_ns": 18592962,
+      "median_optimized_accepted_ns": 30589474.0,
+      "median_optimized_public_ns": 23694911.5,
+      "median_original": {
+        "dense_ns": 160011.0,
+        "flat_ns": 1896568.0,
+        "prep_ns": 6321956.0,
+        "public_ns": 24836942.5,
+        "receiver_ns": 24314770.0,
+        "stripe_ns": 214733.0
+      },
+      "median_original_accepted_ns": 38810426.0,
+      "median_original_follow_ns": 16194081,
+      "median_original_full_ns": 194078386,
+      "mode": "persistent",
+      "n": 222,
+      "pending_cases": 3,
+      "pending_median_ns": 35079571,
+      "pending_refs": [
+        {
+          "compact": 1,
+          "raw": 0
+        },
+        {
+          "compact": 1,
+          "raw": 0
+        },
+        {
+          "compact": 1,
+          "raw": 0
+        }
+      ],
+      "per_world": {
+        "79101": {
+          "final_memory": {
+            "access_width": 256,
+            "active_index_B": 1614,
+            "active_only_matrix_B": 45056,
+            "anchor_int8_B": 6144,
+            "bootstrap_decoded_pages": 10,
+            "carrier_heap_B": 2486584,
+            "carrier_numeric_B": 28449,
+            "carrier_total_logical_B": 177319,
+            "cursor_metadata_B": 30542,
+            "factor_matrix_heap_B": 59994,
+            "factor_pair_object_float_B": 59392,
+            "factor_total_heap_B": 2711527,
+            "factor_total_logical_B": 308858,
+            "flat_matrix_heap_B": 418065,
+            "flat_total_heap_B": 3069598,
+            "flat_total_logical_B": 667258,
+            "full_complement_matrix_B": 417792,
+            "manifest_B": 33847,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 17,
+            "possible_products": 204,
+            "qualified_routes": 22,
+            "shared_adapter_heap_B": 164949
+          },
+          "initial_memory": {
+            "access_width": 256,
+            "active_index_B": 1387,
+            "active_only_matrix_B": 38912,
+            "anchor_int8_B": 5376,
+            "bootstrap_decoded_pages": 10,
+            "carrier_heap_B": 2237421,
+            "carrier_numeric_B": 19606,
+            "carrier_total_logical_B": 141349,
+            "cursor_metadata_B": 26585,
+            "factor_matrix_heap_B": 45658,
+            "factor_pair_object_float_B": 45056,
+            "factor_total_heap_B": 2421277,
+            "factor_total_logical_B": 249323,
+            "flat_matrix_heap_B": 196881,
+            "flat_total_heap_B": 2572500,
+            "flat_total_logical_B": 400875,
+            "full_complement_matrix_B": 196608,
+            "manifest_B": 29570,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 10,
+            "possible_products": 96,
+            "qualified_routes": 19,
+            "shared_adapter_heap_B": 138198
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                139,
+                "413fe292af83c9017d09f9af45c767941dba03a4dec98733219aad025b758dee",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                137,
+                "c7f89cff17f7865c82ca839c3a41a783377bd4ee82ae0868e016f497fce4a238",
+                "7b8df73363f1e8f247785ff5196f2ba6dd993810b2e186c99395cbdec3770167"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 0,
+              "refreshed_route": 2,
+              "reused": 45,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-000.public-79101-witness-0",
+                  1,
+                  "public-79101-witness-0",
+                  "01be30b1a8bb92626e51016291054fdfcde04b5cfeb344ec3a379571e6620e5f",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-000.public-79101-witness-1",
+                  1,
+                  "public-79101-witness-1",
+                  "2527e5bc28efefd745f2f91b0a124ab8f4f065abe66a14a75b66ec4df7de7bc9",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                125,
+                "191617e0cee357c44a2ed5b2a7d78836852d9210b6c585ed89c231f3e963eccf",
+                "79aa0ee448ad072137926df5ff1eefb9fb5137d9d25460ab4a8f670c7a9e8a20"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                123,
+                "8ad6f937647bd9d1736c9ebba88339c601a3157eea31410eac42952d102cb4d7",
+                "e1bd07a797b073f1d97c87ae49aca13586db3033abe4c49d5a0c27dd240e0325"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 40,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "586b39cb5a11def23b82aec599e71b36111847499921bce5507b3a12fec68be1",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "935af67c496e7814df299ce0ef598f5fba4cbc2741f85318dea3ffa74fbb1dd2",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                129,
+                "2d11e2cbda0f64d21947da600e490f8c2bc1c6ce954747cc69d73670a179d456",
+                "f45686127db331f372dcea771548e21d2fb29eddd02a35f888083c01e4f5d2cd"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                125,
+                "191617e0cee357c44a2ed5b2a7d78836852d9210b6c585ed89c231f3e963eccf",
+                "79aa0ee448ad072137926df5ff1eefb9fb5137d9d25460ab4a8f670c7a9e8a20"
+              ],
+              "decoded_pages": 2,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 1,
+              "refreshed_route": 1,
+              "reused": 41,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79101-object-016.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "16914a07e8fa5a54600a225f977b008b97bd203b85c9126fe9591ad4a1af4f7a",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79101-object-016.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "8a2680b59bc6439b7869d3f6f2a90b98e3325dc072837fba49aa1afacc65e5f0",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-016.public-79101-witness-0",
+                  0,
+                  "public-79101-witness-0",
+                  "feba33da66c4cd3d7b819c1fc39b1df494c6d4e72a52d91cd82a8902e8d21b3c",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79101-context-00-knowledge-0-public-79101-object-016.public-79101-witness-1",
+                  0,
+                  "public-79101-witness-1",
+                  "37e70cabf66ae6c0980a9997d764f4d0815022e94e08a0d54532f19047a5a141",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                143,
+                "d3330cd842a09a28a0661544a6545769a89cad8f193d10e435d42a21b2b73832",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                141,
+                "d232e1c2d411ee8fd3e2bd219c9c354645496b0182867d10705d5f4abcf19215",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-0",
+                    0,
+                    "public-79101-witness-0",
+                    "586b39cb5a11def23b82aec599e71b36111847499921bce5507b3a12fec68be1",
+                    "7e9873d376a35f04a4c37a7abc5d12e81689cba0ace9d13ac5ad87304600ae46"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79101-context-00-knowledge-0-public-79101-object-001.public-79101-witness-1",
+                    0,
+                    "public-79101-witness-1",
+                    "935af67c496e7814df299ce0ef598f5fba4cbc2741f85318dea3ffa74fbb1dd2",
+                    "bd0a5a772e4fbc20d56a3f769075c2b7f4ec7487493ec6b4f50d10ea6d90e9d2"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                141,
+                "d232e1c2d411ee8fd3e2bd219c9c354645496b0182867d10705d5f4abcf19215",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                140,
+                "06cbd7d438760698f5520b7884e5d80e0876bca185ebef13a30a51c8cfe3dda7",
+                "599e7c9b42f90834d48c88927ef9427e2696c36375a37f4f1d1bdc871fa3085c"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "4d6cd8cdb7e01375aaf887972db52bf236523cf37e5c821856e54aeb10b4a24e",
+                    "57a9f5f8141420469fcc5feeab22ff23ac82c5bd93d6ad2a0f345fcd1d08a697"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                147,
+                "d3330cd842a09a28a0661544a6545769a89cad8f193d10e435d42a21b2b73832",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                143,
+                "d3330cd842a09a28a0661544a6545769a89cad8f193d10e435d42a21b2b73832",
+                "4b1be93360fe19c689f8dbabe1d248cd820e67ea89399d28973f7a24b1ccb265"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 46,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "f6a97f01853696449a72b3ff0a7a28bace8af72bd8cd927fcaf1e4bec30fce18",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "55ab6e2c6b1aff0c91ffc50cba0bbb75df9b6e4ccc1eca79173f2a4fc983b4ab",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "f6a97f01853696449a72b3ff0a7a28bace8af72bd8cd927fcaf1e4bec30fce18",
+                    "ffa16bb46a4f325d457b25b85437ba8090a23c88b7876c2a2989494268a98508"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "55ab6e2c6b1aff0c91ffc50cba0bbb75df9b6e4ccc1eca79173f2a4fc983b4ab",
+                    "b288ad2f293c186be08f72a412fa9db69a5420bbe6a603971692ef6279192b22"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                140,
+                "06cbd7d438760698f5520b7884e5d80e0876bca185ebef13a30a51c8cfe3dda7",
+                "599e7c9b42f90834d48c88927ef9427e2696c36375a37f4f1d1bdc871fa3085c"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                139,
+                "413fe292af83c9017d09f9af45c767941dba03a4dec98733219aad025b758dee",
+                "8e7d39626b75aefba53e0e7225c3cc2c49751397a6c1d51b87b180f98c1145a7"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 0,
+              "refreshed_route": 2,
+              "reused": 45,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "4d6cd8cdb7e01375aaf887972db52bf236523cf37e5c821856e54aeb10b4a24e",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        },
+        "79103": {
+          "final_memory": {
+            "access_width": 512,
+            "active_index_B": 3315,
+            "active_only_matrix_B": 184320,
+            "anchor_int8_B": 17408,
+            "bootstrap_decoded_pages": 16,
+            "carrier_heap_B": 3448872,
+            "carrier_numeric_B": 42159,
+            "carrier_total_logical_B": 290065,
+            "cursor_metadata_B": 53187,
+            "factor_matrix_heap_B": 184922,
+            "factor_pair_object_float_B": 184320,
+            "factor_total_heap_B": 3906301,
+            "factor_total_logical_B": 602246,
+            "flat_matrix_heap_B": 2048273,
+            "flat_total_heap_B": 5769652,
+            "flat_total_logical_B": 2465926,
+            "full_complement_matrix_B": 2048000,
+            "manifest_B": 53951,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 23,
+            "possible_products": 500,
+            "qualified_routes": 45,
+            "shared_adapter_heap_B": 272507
+          },
+          "initial_memory": {
+            "access_width": 512,
+            "active_index_B": 3091,
+            "active_only_matrix_B": 172032,
+            "anchor_int8_B": 15872,
+            "bootstrap_decoded_pages": 16,
+            "carrier_heap_B": 3233997,
+            "carrier_numeric_B": 33316,
+            "carrier_total_logical_B": 254430,
+            "cursor_metadata_B": 49230,
+            "factor_matrix_heap_B": 148058,
+            "factor_pair_object_float_B": 147456,
+            "factor_total_heap_B": 3634185,
+            "factor_total_logical_B": 519763,
+            "flat_matrix_heap_B": 1179921,
+            "flat_total_heap_B": 4666048,
+            "flat_total_logical_B": 1551955,
+            "full_complement_matrix_B": 1179648,
+            "manifest_B": 49684,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 16,
+            "possible_products": 288,
+            "qualified_routes": 42,
+            "shared_adapter_heap_B": 252130
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                223,
+                "b470720d0185bee22aa6e809474b2f91e1444ecd07079a9b8a570bc8a1a6d787",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                221,
+                "64c4697c412fb82d0e24c1b5194b229ddac032661b87554207feaff430c81202",
+                "09226a04b7ac103ad10f43f67002f531f7a9b00c091fa207bed4b7676b1d6a9f"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 4,
+              "refreshed_anchor": 0,
+              "refreshed_route": 4,
+              "reused": 76,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-000.public-79103-witness-0",
+                  1,
+                  "public-79103-witness-0",
+                  "baa026dd5395c8bf2b05a5988a58769885c077817f4d573a95ea1cc853a2b9b4",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-000.public-79103-witness-1",
+                  1,
+                  "public-79103-witness-1",
+                  "7294b2ca4a65a0390d6541674ba2c88c53ab206719350efda9f6f5ee7c1ea20d",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                209,
+                "543af178f160042bb855391bbe6c871fe9d55d33c91cbb78e4f96c96ed17239a",
+                "5e880479569abfce93cd87338e90ebf4203156c4f57c649f82d0042655e6ef51"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                207,
+                "886a7e62e6a38a9c47d549ca2fb2b9ebb8639df87b9685bb892452dec6d71166",
+                "b239f57ccc50028002222935af0d05a924a744660b56087fdabba69e6366f88d"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 73,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "38578af74cab439b9cf1ce99b686131712b34029e74c923bad7ab2513d8d31cb",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "20008e35f4a4f1d088996a8dfa44f2df1b504b2dc366f14ed10637170a276973",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                213,
+                "07c52bb36f7668e6a2e0a3d0a666ae325819521bf396fed0628f2f6f6a423398",
+                "9776d48479fe78ce1e4b472a6ee54da7f2207ffda470b7b79c34aab60ece01e9"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                209,
+                "543af178f160042bb855391bbe6c871fe9d55d33c91cbb78e4f96c96ed17239a",
+                "5e880479569abfce93cd87338e90ebf4203156c4f57c649f82d0042655e6ef51"
+              ],
+              "decoded_pages": 2,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 1,
+              "refreshed_route": 1,
+              "reused": 74,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79103-object-024.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "3b81374fdd99206954ad68031f5eb6d0c3285b5de1b391fc6c26d3e0b63ab557",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79103-object-024.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "6ab998f2c00c4906c1e83c998a8b97a515dea7d9e65f6effc9ba094ae014971d",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-024.public-79103-witness-0",
+                  0,
+                  "public-79103-witness-0",
+                  "235d520fef81de1c59fc2f0e643754ad49e8828d27c15a1486e9fb3f9f45ae83",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79103-context-00-knowledge-0-public-79103-object-024.public-79103-witness-1",
+                  0,
+                  "public-79103-witness-1",
+                  "cdb1952b7a41e23ac5c75b37dae0aea1b47f46af3bca44f4b5708ff86c0105a9",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                227,
+                "2e34b77889e121b6313ab1916cb4917d473d7de216b8d40bd977140e80013b5f",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                225,
+                "4a5a8d0344088b699014cfb50e16493ff553ac40d1b51c62da1c2df4ab04c6e5",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-0",
+                    0,
+                    "public-79103-witness-0",
+                    "38578af74cab439b9cf1ce99b686131712b34029e74c923bad7ab2513d8d31cb",
+                    "ca52b1a25187a5e320b83f2b22ca2c2ab0609e89c2fbe05c8845d641e0da618d"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79103-context-00-knowledge-0-public-79103-object-001.public-79103-witness-1",
+                    0,
+                    "public-79103-witness-1",
+                    "20008e35f4a4f1d088996a8dfa44f2df1b504b2dc366f14ed10637170a276973",
+                    "7fbd71f976494df2ffaccea208039a808d0f737743368bfb3dafcdfcab5dee9f"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                225,
+                "4a5a8d0344088b699014cfb50e16493ff553ac40d1b51c62da1c2df4ab04c6e5",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                224,
+                "178ee24e23a608f3680fb517b436aedd0ae8658c64111d155b42f2e09525694b",
+                "e3b2a725c3101fa67282679966a0bef2e376e72c3d84d9517bb5e400688c9093"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "499cfc73c7a5780aed2f4e5e8ff199a4e0a1a34254fbfd21b5443403954526f4",
+                    "de8a4d2a37367f95f482536774164ba6b66124da1ea20c40cf4ff7270d96e8d5"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                231,
+                "2e34b77889e121b6313ab1916cb4917d473d7de216b8d40bd977140e80013b5f",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                227,
+                "2e34b77889e121b6313ab1916cb4917d473d7de216b8d40bd977140e80013b5f",
+                "20f51bb6d68e1f7ffd0df093965178deb325516513d5d03bd3e2aecd459a31c9"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 79,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "56311f7b65b534a65c32ba8265c89996a17bbd3d3ff5b96303218176b993f130",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "2568ea42cadf670175735ff5100011c6a303d3d2ad79b858089f30572492ee44",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "56311f7b65b534a65c32ba8265c89996a17bbd3d3ff5b96303218176b993f130",
+                    "f95cf711abf4c0a9a0df6392a3ce060f59aab30f158d347c769a657a5335d9d4"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "2568ea42cadf670175735ff5100011c6a303d3d2ad79b858089f30572492ee44",
+                    "a33779b1f26e03bf598b1c276cc56eade2c3f3ef7d04ce1405fba2bf1f5b3dba"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                224,
+                "178ee24e23a608f3680fb517b436aedd0ae8658c64111d155b42f2e09525694b",
+                "e3b2a725c3101fa67282679966a0bef2e376e72c3d84d9517bb5e400688c9093"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                223,
+                "b470720d0185bee22aa6e809474b2f91e1444ecd07079a9b8a570bc8a1a6d787",
+                "20a5ea6db207d6d4e5a2641786b591155464e470cf2fe3739b9102dd71bb1b6d"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 4,
+              "refreshed_anchor": 0,
+              "refreshed_route": 4,
+              "reused": 76,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "499cfc73c7a5780aed2f4e5e8ff199a4e0a1a34254fbfd21b5443403954526f4",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        },
+        "79109": {
+          "final_memory": {
+            "access_width": 512,
+            "active_index_B": 6056,
+            "active_only_matrix_B": 335872,
+            "anchor_int8_B": 22528,
+            "bootstrap_decoded_pages": 25,
+            "carrier_heap_B": 4870618,
+            "carrier_numeric_B": 60765,
+            "carrier_total_logical_B": 450702,
+            "cursor_metadata_B": 85856,
+            "factor_matrix_heap_B": 258650,
+            "factor_pair_object_float_B": 258048,
+            "factor_total_heap_B": 5538622,
+            "factor_total_logical_B": 903482,
+            "flat_matrix_heap_B": 4055313,
+            "flat_total_heap_B": 9335285,
+            "flat_total_logical_B": 4700474,
+            "full_complement_matrix_B": 4055040,
+            "manifest_B": 80292,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 32,
+            "possible_products": 990,
+            "qualified_routes": 82,
+            "shared_adapter_heap_B": 409354
+          },
+          "initial_memory": {
+            "access_width": 512,
+            "active_index_B": 5835,
+            "active_only_matrix_B": 323584,
+            "anchor_int8_B": 20992,
+            "bootstrap_decoded_pages": 25,
+            "carrier_heap_B": 4655555,
+            "carrier_numeric_B": 51922,
+            "carrier_total_logical_B": 414949,
+            "cursor_metadata_B": 81899,
+            "factor_matrix_heap_B": 213594,
+            "factor_pair_object_float_B": 212992,
+            "factor_total_heap_B": 5263838,
+            "factor_total_logical_B": 812692,
+            "flat_matrix_heap_B": 2621713,
+            "flat_total_heap_B": 7671957,
+            "flat_total_logical_B": 3221140,
+            "full_complement_matrix_B": 2621440,
+            "manifest_B": 76025,
+            "numeric_authority_refs": {
+              "compact": 1,
+              "raw": 0
+            },
+            "page_widths": [
+              256,
+              512
+            ],
+            "pages": 25,
+            "possible_products": 640,
+            "qualified_routes": 79,
+            "shared_adapter_heap_B": 394689
+          },
+          "refreshed": {
+            "local_revision": {
+              "affected": 1,
+              "after": [
+                335,
+                "37ba4be649693bfbce9126eb0e5bb9c08c508d9c11d6550ca399a4a968565df3",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                333,
+                "da3cc74f666fee785f025b4b2d0f5f91af27991646b0cdb6cda046bc801e334b",
+                "a4232c0253a7e24953451aa66b49cc9f7c9fa24d6f4881c41e4cd2aedc223056"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 4,
+              "refreshed_anchor": 0,
+              "refreshed_route": 4,
+              "reused": 123,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-000.public-79109-witness-0",
+                  1,
+                  "public-79109-witness-0",
+                  "de90d60655fbd874fc6d9907a5b63cc3e7cac93cf3011fdf2314b8c37d7b009c",
+                  0
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-000.public-79109-witness-1",
+                  1,
+                  "public-79109-witness-1",
+                  "8c570f6b000da0125b24363d0ca938f67329d51fdad695473323535325051fe2",
+                  0
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_combo": {
+              "affected": 1,
+              "after": [
+                321,
+                "4a52c12ba4db7bffc4feb0df009e74735d5b704fab247f771f717c09ac14e6fe",
+                "b1e6d415013ec219620570e74b137c92bcea9c1abea70139e89040e9117bd62f"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                319,
+                "a2c0f1c2a4934c49ccdfa11e92b0f4ff2865a8f907e4802b13846a5bae5238e7",
+                "42b42bfe7284d8603ff5816df19b1ebcf9b98ee003dcbb20015857dfc3da6b1b"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 120,
+              "source_operations": [
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "1c833ccf0f146e6867a99388a47a012d52834a0768eea5f1685c224ff9705ef2",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "844420409228b7a573226a49eacc51b7f02e5a10fff992aa63f35a3d1de97a24",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "new_identity": {
+              "affected": 2,
+              "after": [
+                325,
+                "91cbb83b378f4ab604331c5e0bbf9166742c060071cb60d2feeaec735a5cae8d",
+                "6d2bfb2deefa0f2a95b6af0644195ae2f9110d41b46f79d409a2173cd1bef173"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                321,
+                "4a52c12ba4db7bffc4feb0df009e74735d5b704fab247f771f717c09ac14e6fe",
+                "b1e6d415013ec219620570e74b137c92bcea9c1abea70139e89040e9117bd62f"
+              ],
+              "decoded_pages": 2,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": false,
+                "object_matrix": false,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 2,
+              "refreshed_anchor": 1,
+              "refreshed_route": 1,
+              "reused": 121,
+              "source_operations": [
+                [
+                  "write",
+                  "descriptor-public-79109-object-032.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "01647b44d9f71fb4b8150b148ec7b079acd88b18a48bb36fdd5d4e25d9770c14",
+                  null
+                ],
+                [
+                  "write",
+                  "descriptor-public-79109-object-032.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "8dafd156e21421432f3918b5fb0d94e7d529bab54d3e264534253b365ddbf282",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-032.public-79109-witness-0",
+                  0,
+                  "public-79109-witness-0",
+                  "199461cb927020e81b686486a640e48419eea40647db8d249e2d61886c7ecaf3",
+                  null
+                ],
+                [
+                  "write",
+                  "event-public-79109-context-00-knowledge-0-public-79109-object-032.public-79109-witness-1",
+                  0,
+                  "public-79109-witness-1",
+                  "988e60d664cdfa4d99ac8b651cb95b2220cff5f799e07c48510a3c97ddf98570",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_combo": {
+              "affected": 1,
+              "after": [
+                339,
+                "d9d6baa4d1ba68fb1caf4b81229402ba7ccecdde6ae0776720ab333b4151c71b",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                337,
+                "20647ae292e34c66503287cfcf9e668726bf4ed46ad6c83a5717f3fa41ba5a81",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 2,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-0",
+                    0,
+                    "public-79109-witness-0",
+                    "1c833ccf0f146e6867a99388a47a012d52834a0768eea5f1685c224ff9705ef2",
+                    "98adface78b3ac9486c69d2cf7d08aa499f93a59f12dae6fa1884019853ce88b"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "event-public-79109-context-00-knowledge-0-public-79109-object-001.public-79109-witness-1",
+                    0,
+                    "public-79109-witness-1",
+                    "844420409228b7a573226a49eacc51b7f02e5a10fff992aa63f35a3d1de97a24",
+                    "fd344f539298b5560416b3e9cd34ee10bbaf548d5e569a99456dd70ca101a408"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "revoke_competitor": {
+              "affected": 1,
+              "after": [
+                337,
+                "20647ae292e34c66503287cfcf9e668726bf4ed46ad6c83a5717f3fa41ba5a81",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                336,
+                "13702e33eba53f6a751599956c8679223229c91375df0e8fc17eb4d9a398a8fc",
+                "41301d15d5e28938001889712a2ce3d9a2b1e342d9cd395cf1289adaf177670f"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 1,
+              "refreshed_anchor": 0,
+              "refreshed_route": 1,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "revoke",
+                  [
+                    "weak-competing27.other-single-witness",
+                    0,
+                    "other-single-witness",
+                    "5fc441fe0784e1459ba002082d670a868343362e1015d460c174a0917fa4035c",
+                    "f7715c0d5f14b2145e21cbbae64a4201dffbc695aecf4f4d74d86beae6392e93"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "same_cas_aba": {
+              "affected": 0,
+              "after": [
+                343,
+                "d9d6baa4d1ba68fb1caf4b81229402ba7ccecdde6ae0776720ab333b4151c71b",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                339,
+                "d9d6baa4d1ba68fb1caf4b81229402ba7ccecdde6ae0776720ab333b4151c71b",
+                "eba0f6d41e7d0b591d45ea341499d3178595fe9171defb7a9b260a5fb0604021"
+              ],
+              "decoded_pages": 0,
+              "journal_ops": 4,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 0,
+              "refreshed_anchor": 0,
+              "refreshed_route": 0,
+              "reused": 126,
+              "source_operations": [
+                [
+                  "write",
+                  "aba-source27.aba-witness-0",
+                  0,
+                  "aba-witness-0",
+                  "73c5be86119eb48c9131b5c0f30e10ca5d95aa4b794df31bee70a92e1af3a9bd",
+                  null
+                ],
+                [
+                  "write",
+                  "aba-source27.aba-witness-1",
+                  0,
+                  "aba-witness-1",
+                  "07a35a9dd412a8dda867e625e06839d4a4016c644829ff7ab0b7e7f8ccb8690e",
+                  null
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-0",
+                    0,
+                    "aba-witness-0",
+                    "73c5be86119eb48c9131b5c0f30e10ca5d95aa4b794df31bee70a92e1af3a9bd",
+                    "fc13849dee3f9d8d4afef07d929298c0cda414028ab22cc4aabf96130711cbcb"
+                  ]
+                ],
+                [
+                  "revoke",
+                  [
+                    "aba-source27.aba-witness-1",
+                    0,
+                    "aba-witness-1",
+                    "07a35a9dd412a8dda867e625e06839d4a4016c644829ff7ab0b7e7f8ccb8690e",
+                    "16ed2c04f04febb036d4e4196628bc7d1eee865dd4199c9dce710d572a1fe27d"
+                  ]
+                ]
+              ],
+              "status": "source_and_memory_current"
+            },
+            "weak_competitor": {
+              "affected": 1,
+              "after": [
+                336,
+                "13702e33eba53f6a751599956c8679223229c91375df0e8fc17eb4d9a398a8fc",
+                "41301d15d5e28938001889712a2ce3d9a2b1e342d9cd395cf1289adaf177670f"
+              ],
+              "authority": "persistent-sole-compact",
+              "before": [
+                335,
+                "37ba4be649693bfbce9126eb0e5bb9c08c508d9c11d6550ca399a4a968565df3",
+                "f531a3db4d7fa24a38a543de0a5c83db66ecb8405f7e171ff61af8ec7b2c901f"
+              ],
+              "decoded_pages": 1,
+              "journal_ops": 1,
+              "numeric_reuse": {
+                "context": true,
+                "object": true,
+                "object_matrix": true,
+                "pair": true,
+                "role": true
+              },
+              "refreshed": 4,
+              "refreshed_anchor": 0,
+              "refreshed_route": 4,
+              "reused": 123,
+              "source_operations": [
+                [
+                  "write",
+                  "weak-competing27.other-single-witness",
+                  0,
+                  "other-single-witness",
+                  "5fc441fe0784e1459ba002082d670a868343362e1015d460c174a0917fa4035c",
+                  null
+                ]
+              ],
+              "status": "source_and_memory_current"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "correct": 488,
+  "cross_carrier_semantic_pairs": 666,
+  "exact_optimized_external_replay": 888,
+  "expected": 504,
+  "external_CAS_cases": 108,
+  "external_replayed_source": 0,
+  "false": 0,
+  "frames": 888,
+  "status": {
+    "ambiguous": 72,
+    "candidate_only": 488,
+    "content_mismatch": 48,
+    "cue_abstain": 168,
+    "unknown_marker": 16,
+    "unobserved_product": 72,
+    "unqualified_product": 24
+  }
+}

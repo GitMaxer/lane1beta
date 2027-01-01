@@ -34,14 +34,8 @@ def main():
   original.OLD_PIN=pin;original.SEED=seed;original.SOURCE=runtime
   x=original.run(core,torch);x.update(scope='latest common exact migrated fallback-trained owner HKB 210-case direct replay, diagnostic only',common_ref=COMMON_REF,common_tree=COMMON_TREE,origin_runtime=SOURCE,migration_sha=sha(a.migration),prior_sha=sha(a.prior))
   assert len(x['results'])==210 and x['global_matrix_exact']and x['native_state_pin']==pin
-  key=lambda r:(r['phase'],r['group'],r['source'],r['arm']);old={key(r):r for r in prior['results']};assert len(old)==210
-  compare={k:0 for k in ('whole_rows','source_receipt','cue_applications','window_trace','score_trace','free_answer_eos','physical_ticks')}
-  for r in x['results']:
-   p=old[key(r)];compare['whole_rows']+=p==r
-   for k in ('source_receipt','window_trace','score_trace','physical_ticks'):compare[k]+=p[k]==r[k]
-   compare['cue_applications']+=p['cue_applied']==r['cue_applied']and p['applications']==r['applications']
-   compare['free_answer_eos']+=(p['actual'],p['eos'],p['finish'])==(r['actual'],r['eos'],r['finish'])
-  x['migration_compare']=compare;x['theta_exact']=x['theta_sha']==prior['theta_sha'];x['source_prototypes_exact']=x['source_prototypes']==prior['source_prototypes'];x['source_memory_exact']=x['memory_states']==prior['memory_states']and x['changes']==prior['changes']
+  from .summarize_current_hkb_replay import summarize
+  canonical=json.loads(json.dumps(x,allow_nan=False));x['migration_compare_canonical']=summarize(canonical,prior)
   saved_json(a.out,x)
  finally:core.close()
 if __name__=='__main__':main()
