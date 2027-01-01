@@ -1,0 +1,16 @@
+# Y515 — Frozen Y504 robust readout through actual HKB physical carrier
+
+**Status:** default-off qualified diagnostic on exact original seed27561. No new learning, autonomous routing, or generalization to fresh owners. Exact frozen Y504 three-column candidate (SHA 617663bae5cc29fe9d3c96855c545f87c5cc5a52073329c8ecd341d869dc1629). No held tuning or candidate alteration. Exact prior B-rest and D, RNG, clock, chart and source pins.
+
+Actual fixed8 source-free positive-only support-assisted carrier (Y479) and fixed24 source-free full-field carrier (Y476). Per-source actual anchor opportunities, preplanned exact common per-slot FP32 dose, nonzero actual base SHA and realized increment verified, same live event availability across factual arms. At8 structural zeros only declared by qualified source, not claimed physically observed. At24 all 32 declared field slots per valid receipt through native branch inverse. Strict factual inverse threshold unchanged1e−4. Same exact dose for carrier lexical, measured continuous field, support mask (constant1 on declared positive support), neutral chart (constant all-source direction), and within-slot sham. Full-field mask validates complete live receipt before independently deriving support map, never substitutes actual measured field as mask. Sham physically delivered but factual read must refuse. No forced native events or extra ticks. Original lexical0 and extra-stock8/24 exact raw Y504 robust baseline score rows; native natural EOS and full vocab.
+
+| Duration | Carrier lexical | Measured | Mask-only | Neutral | Sham |
+|---|---:|---:|---:|---:|---:|
+|8|4/4|4/4|4/4|2/4|2/4|
+|24|4/4|4/4|4/4|2/4|2/4|
+
+Old/new measured and mask each2/2 per duration, neutral old2/new0; sham old1/new1 in both. Old/new lexical fixed0/8/24 all4/4. The reproduced measured field can now evoke correctly learned new speech despite carrier on this exact owner, which previously failed. **Amplitude-specific speech advantage not established**: mask equally effective, sham even recovers one new wording despite refused factual receipt. Measured vs mask cues genuinely distinct (L2 .042499–.046015), first native decoder vectors genuinely distinct (.048673–.093100), so speech tie is not cue equality. New factual support may suffice in this fixed fixture. No general compositional semantics or discrimination beyond these facts claimed.
+
+Independent audit PASS: 1,320 actual physical ticks including 32 anchor ticks; 104 exact 50,257-vocabulary raw score rows, 52/52 natural EOS. All8 source×duration matched physical quintuples admitted with exact slot base and cross-arm rational dose; 8-tick support-assisted valid16 receipts120/120 actual positive observations (structural zeros separate), 24-tick full-field valid16 receipts512/512 declared slots,120/120 positive. Maximum physical inverse error at8 1.24748e−5; at24 1.17856e−5. All8 sham factual reads refused. Raw `actual.json.gz`, independent `audited.json`, `carrier24.py`, `run.py`, `audit.py`, focused mask test1/1. Immutable Y504 candidate used read-only; no Git writes.
+
+Repository includes compact independent audited summary and exact raw SHA manifest; full compressed raw native archive remains in experiment workspace. Candidate binary is independently portable and pinned in Y504.

@@ -1,0 +1,5 @@
+# HDC194 — exact sparse-only compact replay
+
+Same canonical actual HDC193 archive, 36 lessons and 67 scored updates, all exact pre/post original full-vector score SHA and all actual private lesson/terminal W SHA using row-major streaming full tensor digest. Compact transition base 51,463,168 bytes, peak183 changed columns. Final exact phase overlays A103=213,416 B1 181=375,032 B3 183=379,176 bytes. All three stored snapshots + one base 52,430,792 logical bytes vs 311,191,344 dense three W, 83.2% fewer; peak hash slab 6,432,896 bytes. Excludes Python/allocator/native owner and temporary scratch; no RSS claim. No whole W allocation during replay (source input constructed then released for HDC194; HDC195 compact palette avoids full initial W).
+
+Sparse exact replay 21.44s vs previous dense12.72s cross-run under native parallel work; score9.24s, update1.77s, hash9.02s. Memory savings tradeoff, not demonstrated speedup. One unit exact streaming SHA signed zero/edge columns and sparse restore. No physical organism replay or live training path.

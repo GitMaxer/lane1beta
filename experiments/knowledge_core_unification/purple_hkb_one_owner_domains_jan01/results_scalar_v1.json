@@ -1,0 +1,628 @@
+[
+  {
+    "seed": 278521,
+    "admitted": true,
+    "source_train_chains": 608,
+    "source_train_receipts": 3648,
+    "law_rank": 2,
+    "fit": 480,
+    "cal": 128,
+    "boot_M_ms": 7109.035991999917,
+    "boot_tape_ms": 1986.7562609997549,
+    "duplicate_tape_boot_ms": 3128.6190880000504,
+    "held_samples": 8,
+    "rows": [
+      {
+        "phase": "initial",
+        "one": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.896318613248127e-08
+        },
+        "duplicate": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.896318613248127e-08
+        },
+        "one_query_ms": 1179.0031700002146,
+        "duplicate_query_ms": 65.1444810009707,
+        "one_train_plus_M_plus_tape_heap": 52155566,
+        "duplicate_extra_owner_heap": 95997563,
+        "domain_heap": 3161,
+        "duplicate_domain_heap": 3161,
+        "source": null,
+        "old": null,
+        "metrics": null,
+        "active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "phase": "pin_only_revision",
+        "one": {
+          "statuses": {
+            "domain_unqualified": 1,
+            "hypothesis": 7
+          },
+          "near": 7,
+          "max_error": 1.896318613248127e-08
+        },
+        "duplicate": {
+          "statuses": {
+            "domain_unqualified": 1,
+            "hypothesis": 7
+          },
+          "near": 7,
+          "max_error": 1.896318613248127e-08
+        },
+        "one_query_ms": 1050.6577899996046,
+        "duplicate_query_ms": 62.00248200002534,
+        "one_train_plus_M_plus_tape_heap": 52173698,
+        "duplicate_extra_owner_heap": 96032020,
+        "domain_heap": 3121,
+        "duplicate_domain_heap": 3121,
+        "source": {
+          "one_ms": 1841.1792680017243,
+          "duplicate_tape_ms": 8.51472000067588,
+          "one": {
+            "source_change": "source_and_memory_current",
+            "source_epoch": 6082,
+            "tape_current": true,
+            "geometry_current": true,
+            "domain_state": "current",
+            "reason": null,
+            "invalidated_domains": [
+              0
+            ],
+            "transient_domains": [],
+            "forced_aba_features": [],
+            "retained_handles": 7,
+            "source_authority": false,
+            "execution_permitted": false
+          },
+          "duplicate_invalidated": [
+            0
+          ],
+          "same_stamp": false
+        },
+        "old": null,
+        "metrics": null,
+        "active": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "phase": "pin_only_revision_explicit_confirmation",
+        "one": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.896318613248127e-08
+        },
+        "duplicate": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.896318613248127e-08
+        },
+        "one_query_ms": 1203.1189299996186,
+        "duplicate_query_ms": 46.01485099919955,
+        "one_train_plus_M_plus_tape_heap": 52173754,
+        "duplicate_extra_owner_heap": 96032076,
+        "domain_heap": 3161,
+        "duplicate_domain_heap": 3161,
+        "source": null,
+        "old": {
+          "control_update_ms": 504.7735770003783,
+          "control_chosen": "confirm-or-refuse",
+          "control_work": 0
+        },
+        "metrics": {
+          "one_confirm_ms": 730.190763999417,
+          "work": 0,
+          "new_admitted": [
+            0
+          ]
+        },
+        "active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "phase": "same_CAS_ABA",
+        "one": {
+          "statuses": {
+            "domain_unqualified": 1,
+            "hypothesis": 7
+          },
+          "near": 7,
+          "max_error": 1.896318613248127e-08
+        },
+        "duplicate": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.896318613248127e-08
+        },
+        "one_query_ms": 806.9781920003152,
+        "duplicate_query_ms": 46.105960000204504,
+        "one_train_plus_M_plus_tape_heap": 52186767,
+        "duplicate_extra_owner_heap": 96056636,
+        "domain_heap": 3121,
+        "duplicate_domain_heap": 3161,
+        "source": {
+          "one_ms": 1195.6668890015862,
+          "duplicate_tape_ms": 12.999589000173728,
+          "one": {
+            "source_change": "source_and_memory_current",
+            "source_epoch": 6086,
+            "tape_current": true,
+            "geometry_current": true,
+            "domain_state": "current",
+            "reason": null,
+            "invalidated_domains": [
+              0
+            ],
+            "transient_domains": [
+              0
+            ],
+            "forced_aba_features": [
+              8,
+              17,
+              27
+            ],
+            "retained_handles": 7,
+            "source_authority": false,
+            "execution_permitted": false
+          },
+          "duplicate_invalidated": [],
+          "same_stamp": true
+        },
+        "old": null,
+        "metrics": null,
+        "active": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "phase": "same_CAS_ABA_explicit_confirmation",
+        "one": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.896318613248127e-08
+        },
+        "duplicate": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.896318613248127e-08
+        },
+        "one_query_ms": 945.8742560000246,
+        "duplicate_query_ms": 45.15331599941419,
+        "one_train_plus_M_plus_tape_heap": 52186823,
+        "duplicate_extra_owner_heap": 96056636,
+        "domain_heap": 3161,
+        "duplicate_domain_heap": 3161,
+        "source": null,
+        "old": {
+          "control_kept_old_handle": true
+        },
+        "metrics": {
+          "one_confirm_ms": 948.7993370003096,
+          "work": 0,
+          "new_admitted": [
+            0
+          ]
+        },
+        "active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 278523,
+    "admitted": true,
+    "source_train_chains": 608,
+    "source_train_receipts": 3648,
+    "law_rank": 2,
+    "fit": 480,
+    "cal": 128,
+    "boot_M_ms": 7347.39676099889,
+    "boot_tape_ms": 1843.00023600008,
+    "duplicate_tape_boot_ms": 2382.851546999518,
+    "held_samples": 8,
+    "rows": [
+      {
+        "phase": "initial",
+        "one": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.3311704738505625e-08
+        },
+        "duplicate": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.3311704738505625e-08
+        },
+        "one_query_ms": 964.8930029998155,
+        "duplicate_query_ms": 44.10407799878158,
+        "one_train_plus_M_plus_tape_heap": 52168116,
+        "duplicate_extra_owner_heap": 96011291,
+        "domain_heap": 3161,
+        "duplicate_domain_heap": 3161,
+        "source": null,
+        "old": null,
+        "metrics": null,
+        "active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "phase": "pin_only_revision",
+        "one": {
+          "statuses": {
+            "domain_unqualified": 1,
+            "hypothesis": 7
+          },
+          "near": 7,
+          "max_error": 9.814217882819776e-09
+        },
+        "duplicate": {
+          "statuses": {
+            "domain_unqualified": 1,
+            "hypothesis": 7
+          },
+          "near": 7,
+          "max_error": 9.814217882819776e-09
+        },
+        "one_query_ms": 1320.8599139998114,
+        "duplicate_query_ms": 74.97164200140105,
+        "one_train_plus_M_plus_tape_heap": 52186230,
+        "duplicate_extra_owner_heap": 96045712,
+        "domain_heap": 3121,
+        "duplicate_domain_heap": 3121,
+        "source": {
+          "one_ms": 1516.012227999454,
+          "duplicate_tape_ms": 9.767284000190557,
+          "one": {
+            "source_change": "source_and_memory_current",
+            "source_epoch": 6082,
+            "tape_current": true,
+            "geometry_current": true,
+            "domain_state": "current",
+            "reason": null,
+            "invalidated_domains": [
+              0
+            ],
+            "transient_domains": [],
+            "forced_aba_features": [],
+            "retained_handles": 7,
+            "source_authority": false,
+            "execution_permitted": false
+          },
+          "duplicate_invalidated": [
+            0
+          ],
+          "same_stamp": false
+        },
+        "old": null,
+        "metrics": null,
+        "active": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "phase": "pin_only_revision_explicit_confirmation",
+        "one": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.3311704738505625e-08
+        },
+        "duplicate": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.3311704738505625e-08
+        },
+        "one_query_ms": 897.4191340003017,
+        "duplicate_query_ms": 62.438451999696554,
+        "one_train_plus_M_plus_tape_heap": 52186286,
+        "duplicate_extra_owner_heap": 96045768,
+        "domain_heap": 3161,
+        "duplicate_domain_heap": 3161,
+        "source": null,
+        "old": {
+          "control_update_ms": 411.8320120014687,
+          "control_chosen": "confirm-or-refuse",
+          "control_work": 0
+        },
+        "metrics": {
+          "one_confirm_ms": 713.8285430010001,
+          "work": 0,
+          "new_admitted": [
+            0
+          ]
+        },
+        "active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "phase": "same_CAS_ABA",
+        "one": {
+          "statuses": {
+            "domain_unqualified": 1,
+            "hypothesis": 7
+          },
+          "near": 7,
+          "max_error": 9.814217882819776e-09
+        },
+        "duplicate": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.3311704738505625e-08
+        },
+        "one_query_ms": 845.6697749988962,
+        "duplicate_query_ms": 76.5758410016133,
+        "one_train_plus_M_plus_tape_heap": 52199363,
+        "duplicate_extra_owner_heap": 96070456,
+        "domain_heap": 3121,
+        "duplicate_domain_heap": 3161,
+        "source": {
+          "one_ms": 837.9925429999275,
+          "duplicate_tape_ms": 9.22547099980875,
+          "one": {
+            "source_change": "source_and_memory_current",
+            "source_epoch": 6086,
+            "tape_current": true,
+            "geometry_current": true,
+            "domain_state": "current",
+            "reason": null,
+            "invalidated_domains": [
+              0
+            ],
+            "transient_domains": [
+              0
+            ],
+            "forced_aba_features": [
+              8,
+              17,
+              27
+            ],
+            "retained_handles": 7,
+            "source_authority": false,
+            "execution_permitted": false
+          },
+          "duplicate_invalidated": [],
+          "same_stamp": true
+        },
+        "old": null,
+        "metrics": null,
+        "active": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "phase": "same_CAS_ABA_explicit_confirmation",
+        "one": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.3311704738505625e-08
+        },
+        "duplicate": {
+          "statuses": {
+            "hypothesis": 8
+          },
+          "near": 8,
+          "max_error": 1.3311704738505625e-08
+        },
+        "one_query_ms": 1150.2611159994558,
+        "duplicate_query_ms": 52.60083699977258,
+        "one_train_plus_M_plus_tape_heap": 52199419,
+        "duplicate_extra_owner_heap": 96070456,
+        "domain_heap": 3161,
+        "duplicate_domain_heap": 3161,
+        "source": null,
+        "old": {
+          "control_kept_old_handle": true
+        },
+        "metrics": {
+          "one_confirm_ms": 741.4191970001411,
+          "work": 0,
+          "new_admitted": [
+            0
+          ]
+        },
+        "active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "duplicate_active": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ]
+  }
+]

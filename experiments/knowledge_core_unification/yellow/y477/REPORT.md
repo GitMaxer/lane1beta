@@ -1,0 +1,38 @@
+# Y477 — Sparse dual-coordinate recurrent margin repair
+
+Detached FIT-only optimizer, not a local synaptic plasticity claim. Y468/Y472 authoritative source/version-qualified observation panel is unchanged. Current required source/wording first events and historical actual successful chains must be available; otherwise refuse. Wrong-prefix EOS excluded; new terminal target requires actual intended predecessor. No held inputs, no answer resolver, no default write.
+
+## Model
+
+Given committed projector W, measured stock acquisition norm budget b, actual rows x_i and permitted teacher target t_i, solve min 1/2 ||D||_F² s.t. x_i·(D_t−D_j) ≥ m−x_i·(W_t−W_j) for every j≠t. Guarded threshold m=.020002, represented full-vocab minimum required .02. One feasible dual nonnegative lambda_ij per discovered competitor. D = sum lambda_ij x_i(e_t−e_j)^T; score increments are computed with Gram K = XX^T. Coordinate step (Dykstra/Hildreth dual ascent):
+
+`lambda_ij <- max(0, lambda_ij + (m − current_margin_ij)/(2 ||x_i||²))`.
+
+Only two touched columns' coefficients and row scores update per nonzero step; revisit all discovered constraints, not only new row. Full-vocabulary worst competitor scan adds missing violations dynamically; no target-only vocabulary shortcut. `dual = lambda·rhs − .5||D||²` is a lower bound (exact arithmetic) for global optimum even on a subset of inequalities. Refuse when lower norm exceeds cap (numerical tolerance explicit), no observation, zero row, represented margin/cap failure, or convergence limit. Iteration limit is not mathematical infeasibility. Candidate required both complete guarded global score audit and small primal-dual gap; materialize FP32 and recalculate represented cap and margin; actual Torch full-vocab audit additionally performed by native integration. This is floating-point numerical evidence, not formal interval certification. Only FIT candidate, no proof of held behavior before sealed actual native run. Fixed forward/reverse/seeded shuffle ordering evaluated independent of held. No historical constraint silently evicted. Unlike simultaneous dense QP, only active dual coordinates replay; full baseline projection and global vocabulary scans remain, so not purely local or an O(1) acquisition claim.
+
+## Tests and actual archived FIT validation
+
+5/5 pytest checks, including 10 independent random dense SLSQP minimum-norm problems × three orderings (30 oracle comparisons), rank-conflict/dual-cap and iteration-limit distinction, no observation / zero row / already-qualified zero update, previously untouched non-target competitor, malformed NaN. Full-score audit on actual Y472 seeds27593/27683 initial FIT and earned FIT-only panels × 3 fixed row orderings: 12/12 native ordered 50,257-column margin passes, smallest actual margin `.02000141144`. Max actual norm excess relative to corresponding initial full QP reference `1.253e−6`; maximum 22 dual constraints, 4 touched columns. Residual small positive gap and represented FP32 audit recorded. No held data loaded for optimization. Actual archives preserve 16/28 and17/29 rows; exact B projector SHA checked.
+
+Matched single-thread repeated three times on each panel, local vs existing Y468 global active-column solver (including full scores, not native simulation):
+
+| Seed | FIT rows | Global median s | Sparse dual median s | Speedup | Touched columns global→dual |
+|---|---:|---:|---:|---:|---:|
+| 27593 | 16 | .3359 | .09417 | 3.57x | 4→4 |
+| 27593 | 28 | .3005 | .1522 | 1.97x | 4→4 |
+| 27683 | 17 | .5902 | .05678 | 10.40x | 8→4 |
+| 27683 | 29 | .3162 | .1039 | 3.05x | 8→4 |
+
+Timings measured with other experiments active; use as isolated local engineering comparison, not device-wide/native biological speed. Full-matrix norm and score audit still global. Controls and exact historic boundary remain. Fresh owner27701 prospective replay fixed forward update order launched, independent of Y474 source append tests; no held tuning.
+
+A separate exact cached vocabulary scan variant computes the maximum untouched static competitor once per active-column set growth, then scans active columns on every coordinate sweep. It retains whole-vocabulary proof and deterministic lowest-ID ties. 36/36 actual FIT candidate comparisons (4 panels ×3 orderings ×3 repeats) bitwise identical to dense-scan variant, identical dual values and update counts. Additional isolated median speedup 1.49x,1.88x,1.34x,1.47x; sixth synthetic test validates exact equality on 10 independent random fixtures. Native runs already launched with original dense-scan reference; no switch during held. Validation was subsequently hardened to exact integer labels, explicit `bool` qualification, finite positive numeric controls, guarded dual-cap refusal label. Native valid arithmetic unchanged.
+
+Owner27701 is fresh for recurrent acquisition but was used earlier in Y456 untrained carrier tests, not globally unused. Prospectively fixed forward solver produced complete correct FIT6/6 and sealed candidate norm `.29605731573` (cap `.97702696582`); prior held 2/6 and C stock 0/6 observed. Process exited137 (killed) during held repair, with no candidate/sham held receipts yet. No efficacy claim from this incomplete panel. Globally untouched owner27901 predeclared and launched before the earlier candidate held was measured, no protocol adaptation; ongoing.
+
+Incomplete27701 exact archived physical observations account for **344** ticks (training plus four FIT panels and two held control arm reports); interrupted candidate held work is excluded. Its FIT-only seal had 28 qualified margins (minimum `.02000159025`), 13 dual constraints, 476 nonzero updates in81 sweeps, four active columns; native candidate held remains unknown. Rounded represented norm may be a few e−9 below the guarded real-arithmetic dual lower due to representational audit permitting `.02` rather than exact `.020002`; do not call this formal contradictory bound.
+
+Fresh globally untouched27901 achieved native FIT6/6 correct natural EOS, sealed first local candidate without re-solving. Actual norm `.25661059154` / measured cap `.96707739304`, 12 constraints,609 nonzero updates in147 sweeps, four active columns, 29 joint historical/current/earned margins at least `.0200009942`. Norm-matched sham actual `.25661059088`, shared rank4/actual FIT span20, same four active columns and fixed random orientation. Held comparisons pending.
+
+Fresh globally untouched27901 final complete actual held: margin recovery **6/6**, prior B3/6, Cstock0/6 immediate EOS, matched sham2/6. All recovery outputs correct complete natural EOS, old marble2/amber2 + new velvet2. Native total472 physical ticks, exact rollback. Independent `audit_27901.json` reconstructs 44/44 exact ordered 50257-score SHAs (historical8/current12/FIT12/held12), represented delta and candidate SHA; historical old minimum margin `.02000194788→.13340234756`, max raw logit drift `.24179512262`. Exact-historical-logit control static norm `.35478392559` vs local margin-only `.25661059154` (27.7% smaller), not physically deployed. Incomplete27701 separate independent native score verification 31/31 (historical8/current11/FIT12), no held-candidate evidence. Total archived physical tick counts 816 including incomplete controls, complete native efficacy only27901. No claim beyond known registry/held wording and this one prospective native fresh seed; all mechanisms remain isolated/default-off.
+
+Complete native raw JSONs retained in experiment workspace; SHA256 in `raw_manifest.json`, compact audit JSONs committed. No interrupted unarchived ticks counted.

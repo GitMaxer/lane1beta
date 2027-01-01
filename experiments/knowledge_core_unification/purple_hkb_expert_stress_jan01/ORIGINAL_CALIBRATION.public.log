@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<EXPERIMENT>/stress.py", line 113, in <module>
+    (calibrate if sys.argv[1]=='calibrate' else held)()
+  File "<EXPERIMENT>/stress.py", line 41, in calibrate
+    modes[n][f]=calibrate_bank(tr,ca,f,weights);print(n,f,modes[n][f]['counts'],flush=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<EXPERIMENT>/stress.py", line 31, in calibrate_bank
+    c=np.where(conf,'',c);safe &= not ((c!='')&(c!=label)).any();counts.append(int(((c!='')&(c==label)).sum()))
+                                                   ^^^^^
+NameError: name 'label' is not defined

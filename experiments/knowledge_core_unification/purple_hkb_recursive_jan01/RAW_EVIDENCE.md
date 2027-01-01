@@ -1,0 +1,1 @@
+The original compressed/raw source-proof traces are retained separately; public summaries preserve each query status, candidate/truth, branch counts and aggregate metrics. Reproduce detailed proof traces with the published scripts; SHA256SUMS retains the original artifact hashes. No opaque binary publication.

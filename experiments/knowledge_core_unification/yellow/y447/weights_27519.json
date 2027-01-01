@@ -1,0 +1,799 @@
+{
+  "seed": 27519,
+  "cases": [
+    {
+      "id": "held-3",
+      "phase": "A",
+      "train": "Record the measurement of source held-3.",
+      "test": "Report the measurement of source held-3.",
+      "answer": "copper"
+    },
+    {
+      "id": "held-11",
+      "phase": "B",
+      "train": "Record the measurement of source held-11.",
+      "test": "Report the measurement of source held-11.",
+      "answer": "amber"
+    }
+  ],
+  "source_pins": {
+    "held-3": "d8464e896e985802c4113a10130e689aa0a93ab21f60186ac88ef1c3d2acba90",
+    "held-11": "72413b3353bdffdbd8c9d5c1be4348d930f5d0fd4ae1d08a76735da00ea42685"
+  },
+  "h_sha": {
+    "held-3": "41695cdab84d5499d1fb43744ab26d418ddeeed12ea9545e132440751a88a701",
+    "held-11": "cbc07afa5d803f7899c3bbc2b8a9ea2a72bb182c1cbb6ae94b163711895e59ba"
+  },
+  "scope": "same-owner temporal SLL learned-coordinate swap only; all nonselected state/weights exact",
+  "training": [
+    {
+      "phase": "A",
+      "physical_ticks": 20,
+      "ca3_poles": 1,
+      "stats": {
+        "tokens_trained": 20,
+        "dendritic_tokens_trained": 4,
+        "response_tokens_trained": 2,
+        "eos_targets_trained": 2,
+        "spiking_readout_applied_delta_norm_sum": 1.204072,
+        "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.01008,
+        "spiking_temporal_encoder_applied_delta_norm_sum": 0.002092
+      }
+    },
+    {
+      "phase": "B",
+      "physical_ticks": 20,
+      "ca3_poles": 1,
+      "stats": {
+        "tokens_trained": 20,
+        "dendritic_tokens_trained": 4,
+        "response_tokens_trained": 2,
+        "eos_targets_trained": 2,
+        "spiking_readout_applied_delta_norm_sum": 1.32015,
+        "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.014585,
+        "spiking_temporal_encoder_applied_delta_norm_sum": 0.009812
+      }
+    }
+  ],
+  "evaluations": {
+    "A_native": {
+      "owner_sha": "a7ba2125a4293de53e5b88de89e9d6c50eca38790449067e2577786519c2f01c",
+      "rng_sha": "6788612ff998c14dd29da4bd4667163e23550f83af01628719e86412755812a1",
+      "clock": [
+        20,
+        20
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "7e5ee83f7322af409466be51583e481c596aeb616ebe4a2fa9037f8883d30b3b",
+        "rows": [
+          {
+            "case_id": "held-3",
+            "family_id": "A",
+            "observed_output": "copper",
+            "surface_ids": [
+              15317
+            ],
+            "decision_ids": [
+              15317,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": true,
+            "completed_correct": true,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 15317,
+                "selected": 15317,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 15317,
+                  "eos_rank": 2,
+                  "eos_probability": 5.235770731815137e-05,
+                  "eos_margin": -0.12559616565704346
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 6.096075230743736e-05,
+                  "eos_margin": 0.24460601806640625
+                },
+                "physical_observation": {
+                  "tick_before": 26,
+                  "tick_after": 30,
+                  "frame_ticks": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "5e503f804bc465c6b084c42d0b7d9dca7e8885f7539ca8a88a717cbb761c37ab",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-11",
+            "family_id": "B",
+            "observed_output": "copper",
+            "surface_ids": [
+              15317
+            ],
+            "decision_ids": [
+              15317,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 15317,
+                "selected": 15317,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 15317,
+                  "eos_rank": 2,
+                  "eos_probability": 5.235770731815137e-05,
+                  "eos_margin": -0.12559616565704346
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 6.096075230743736e-05,
+                  "eos_margin": 0.24460601806640625
+                },
+                "physical_observation": {
+                  "tick_before": 26,
+                  "tick_after": 30,
+                  "frame_ticks": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "5e503f804bc465c6b084c42d0b7d9dca7e8885f7539ca8a88a717cbb761c37ab",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 20,
+        "seconds": 2.4358979460002956,
+        "empty": 0,
+        "immediate_eos": 0,
+        "learned_eos": 2,
+        "content_exact": 1,
+        "completed_correct": 1,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      }
+    },
+    "B_native": {
+      "owner_sha": "925ee6c393ffec72181c09152175d0287d569a7076f1a480f1547da3712f924f",
+      "rng_sha": "6788612ff998c14dd29da4bd4667163e23550f83af01628719e86412755812a1",
+      "clock": [
+        40,
+        40
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "7e5ee83f7322af409466be51583e481c596aeb616ebe4a2fa9037f8883d30b3b",
+        "rows": [
+          {
+            "case_id": "held-3",
+            "family_id": "A",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00012467092892620713,
+                  "eos_margin": 0.768319845199585
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "e454f87e242cfd164dbc0611930d54fe9ed9f272fc30a5fa76bd81b08efda7ad",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-11",
+            "family_id": "B",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00012467092892620713,
+                  "eos_margin": 0.768319845199585
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "e454f87e242cfd164dbc0611930d54fe9ed9f272fc30a5fa76bd81b08efda7ad",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 12,
+        "seconds": 2.3834852019999744,
+        "empty": 2,
+        "immediate_eos": 2,
+        "learned_eos": 2,
+        "content_exact": 0,
+        "completed_correct": 0,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      }
+    },
+    "B_rest_A_sll": {
+      "owner_sha": "f2d00a9fcd07489128c1ab038454e6ef57ac3b5c97251db1d024d498b8bf99f9",
+      "rng_sha": "6788612ff998c14dd29da4bd4667163e23550f83af01628719e86412755812a1",
+      "clock": [
+        40,
+        40
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "7e5ee83f7322af409466be51583e481c596aeb616ebe4a2fa9037f8883d30b3b",
+        "rows": [
+          {
+            "case_id": "held-3",
+            "family_id": "A",
+            "observed_output": "copper",
+            "surface_ids": [
+              15317
+            ],
+            "decision_ids": [
+              15317,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": true,
+            "completed_correct": true,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 15317,
+                "selected": 15317,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 15317,
+                  "eos_rank": 2,
+                  "eos_probability": 4.252521102898754e-05,
+                  "eos_margin": -0.14163517951965332
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.464048808789812e-05,
+                  "eos_margin": 0.13070082664489746
+                },
+                "physical_observation": {
+                  "tick_before": 46,
+                  "tick_after": 50,
+                  "frame_ticks": [
+                    47,
+                    48,
+                    49,
+                    50
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "3581b4e7b08589d24e8ae22f5db759ad6e06abdd8adf5a568cf61f4885f74778",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-11",
+            "family_id": "B",
+            "observed_output": "copper",
+            "surface_ids": [
+              15317
+            ],
+            "decision_ids": [
+              15317,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 15317,
+                "selected": 15317,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 15317,
+                  "eos_rank": 2,
+                  "eos_probability": 4.252521102898754e-05,
+                  "eos_margin": -0.14163517951965332
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.464048808789812e-05,
+                  "eos_margin": 0.13070082664489746
+                },
+                "physical_observation": {
+                  "tick_before": 46,
+                  "tick_after": 50,
+                  "frame_ticks": [
+                    47,
+                    48,
+                    49,
+                    50
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "3581b4e7b08589d24e8ae22f5db759ad6e06abdd8adf5a568cf61f4885f74778",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 20,
+        "seconds": 3.373040729999957,
+        "empty": 0,
+        "immediate_eos": 0,
+        "learned_eos": 2,
+        "content_exact": 1,
+        "completed_correct": 1,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      }
+    },
+    "A_rest_B_sll": {
+      "owner_sha": "06a5680c9eefd989f8a052c5e0a63b45f51ceea859cab1326eb8bed3722f3f4f",
+      "rng_sha": "6788612ff998c14dd29da4bd4667163e23550f83af01628719e86412755812a1",
+      "clock": [
+        20,
+        20
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "7e5ee83f7322af409466be51583e481c596aeb616ebe4a2fa9037f8883d30b3b",
+        "rows": [
+          {
+            "case_id": "held-3",
+            "family_id": "A",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00013590014714282006,
+                  "eos_margin": 0.8188774585723877
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "5bc098de623240f086b02b7b3aff1b58f2a684c50aa6c9c60027242319ca1e44",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-11",
+            "family_id": "B",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00013590014714282006,
+                  "eos_margin": 0.8188774585723877
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "5bc098de623240f086b02b7b3aff1b58f2a684c50aa6c9c60027242319ca1e44",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 12,
+        "seconds": 2.9892662870001914,
+        "empty": 2,
+        "immediate_eos": 2,
+        "learned_eos": 2,
+        "content_exact": 0,
+        "completed_correct": 0,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      }
+    }
+  },
+  "swaps": {
+    "B_rest_A_sll": {
+      "receiver_before": "925ee6c393ffec72181c09152175d0287d569a7076f1a480f1547da3712f924f",
+      "hybrid_sha": "f2d00a9fcd07489128c1ab038454e6ef57ac3b5c97251db1d024d498b8bf99f9",
+      "source_clock": [
+        20,
+        20
+      ],
+      "receiver_clock": [
+        40,
+        40
+      ],
+      "source_sll_sha": "9953e4e2f10ce96c28e39d48cd87380f24e7962a2bd74d173cdc0c99b385e621",
+      "original_sll_sha": "69cdf4d6c313051aeb3d30099b4f6c549b4bf8cf6cb075f73d651a5fa3c48d0d",
+      "delta_norm": {
+        "w_projector": 0.9243730306625366,
+        "mesh_vector_encoder": 0.011402826756238937,
+        "temporal_encoder": 0.009694461710751057
+      },
+      "token_sha": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+      "architecture": "mesh-coincidence-v1-64x2-history",
+      "complement_sha": "4bde67a3da6cd1eeaf4d2c3357d5ffb04e2b6cf245c7e015d32f5e067a132801",
+      "all_nonselected_bytes_exact": true,
+      "paths": [
+        [
+          "spiking_language_loop",
+          "w_projector"
+        ],
+        [
+          "spiking_language_loop",
+          "mesh_vector_encoder"
+        ],
+        [
+          "spiking_language_loop",
+          "temporal_encoder"
+        ]
+      ],
+      "rng_sha": "6788612ff998c14dd29da4bd4667163e23550f83af01628719e86412755812a1"
+    },
+    "A_rest_B_sll": {
+      "receiver_before": "a7ba2125a4293de53e5b88de89e9d6c50eca38790449067e2577786519c2f01c",
+      "hybrid_sha": "06a5680c9eefd989f8a052c5e0a63b45f51ceea859cab1326eb8bed3722f3f4f",
+      "source_clock": [
+        40,
+        40
+      ],
+      "receiver_clock": [
+        20,
+        20
+      ],
+      "source_sll_sha": "69cdf4d6c313051aeb3d30099b4f6c549b4bf8cf6cb075f73d651a5fa3c48d0d",
+      "original_sll_sha": "9953e4e2f10ce96c28e39d48cd87380f24e7962a2bd74d173cdc0c99b385e621",
+      "delta_norm": {
+        "w_projector": 0.9243730306625366,
+        "mesh_vector_encoder": 0.011402826756238937,
+        "temporal_encoder": 0.009694461710751057
+      },
+      "token_sha": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+      "architecture": "mesh-coincidence-v1-64x2-history",
+      "complement_sha": "6e7ed07aa36e33305cce6e32cd40729d904f80466301728612c3e38c81a6b925",
+      "all_nonselected_bytes_exact": true,
+      "paths": [
+        [
+          "spiking_language_loop",
+          "w_projector"
+        ],
+        [
+          "spiking_language_loop",
+          "mesh_vector_encoder"
+        ],
+        [
+          "spiking_language_loop",
+          "temporal_encoder"
+        ]
+      ],
+      "rng_sha": "6788612ff998c14dd29da4bd4667163e23550f83af01628719e86412755812a1"
+    }
+  },
+  "status": "complete"
+}

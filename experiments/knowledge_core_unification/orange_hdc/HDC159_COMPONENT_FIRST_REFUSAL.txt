@@ -1,0 +1,27 @@
+test_native_full_vocabulary_bank_exact (test_coincidence_native_bank.CoincidenceBank.test_native_full_vocabulary_bank_exact) ... FAIL
+test_unknown_architecture_subclass_and_pending_refusal (test_coincidence_native_bank.CoincidenceBank.test_unknown_architecture_subclass_and_pending_refusal) ... ok
+
+======================================================================
+FAIL: test_native_full_vocabulary_bank_exact (test_coincidence_native_bank.CoincidenceBank.test_native_full_vocabulary_bank_exact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/lane-orange/experiments/knowledge_core_unification/orange_hdc/test_coincidence_native_bank.py", line 18, in test_native_full_vocabulary_bank_exact
+    self.assertTrue(reviewed_owner(l));g=owner_guard_fields(l);self.assertEqual(g['concrete_type'],'CoincidenceLanguageLoop');self.assertEqual(g['shape'],[516,50257]);self.assertFalse(g['pending'])
+                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [516, 32] != [516, 50257]
+
+First differing element 1:
+32
+50257
+
+- [516, 32]
+?       ^
+
++ [516, 50257]
+?       ^^ ++
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.615s
+
+FAILED (failures=1)

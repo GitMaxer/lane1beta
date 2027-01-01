@@ -1,0 +1,15 @@
+# Y622 — prospective complete-source Markov fallback: exact native but no strict gain
+
+Fixed fresh 28701/28703/28707, AB/BA/AB, identical original 20+8+128 source-free actual preparation and presealed K1/K2 list. Native current primary shadow and exact stock/active proof precede any presealed alternate; actual selected commit takes authority, one literal original facet per accepted current tick. Both arms immutable h/learned weights, exact old measured bytes, one nominal total branch budget/64 route ticks, tonic 768 current/6144 cumulative. Independent offline archive audit of CAL/model, actual native source/branch/spikes/Mesh/chemistry/resource and exact custody, no treated labels in predictor; 8/8 detached tests.
+
+| Fixed owner | K1→K2 committed ticks | speculative | branch Q22 | tonic Q8 | support | strict benefit |
+|---|---:|---:|---:|---:|---:|---|
+| 28701 | 11→10 | 22→21 | 2,874,613→2,898,747 | 1807→1414 | 15/15 each | no: branch increased |
+| 28703 | 4→4 | 12→12 | 3,719,499→3,719,499 | 360→360 | 16/16 each | no: exact no-op |
+| 28707 | 4→4 | 11→11 | 3,428,463→3,428,463 | 335→335 | 16/16 each | no: exact no-op |
+
+All 3/3 owners paired, both 3/3 complete and 47/47 support, max reconstruct error K1 1.26582e-5 / K2 1.33452e-5. 505 actual physical computations (468 prep/history +37 committed),89/89 speculative journal receipts independently linked in actual arm order,37/37 separate actual raw parity,74 inverse/72 local checks. 384 chronological actual source-free stock history labels,37 strictly after-commit stock shadow updates (24 after actual source commits); treated labels never trained. 7 alternative attempts,1 success. No completion regression, but **strict benefit 0/3**, preregistered >=2/3 bar not met. No default, native learned-weight routing, speech, energy, or generic runtime claim.
+
+On 28701 at shared current tick157, the stock primary branch inverse refused, K2's independently qualified alternate committed. Facet8 later K1 zone3 branch Q22 805870/tonic425 vs K2 zone1 Q22 1002483/126; later facet35 shifted branch Q22 939103→766624. Other facet costs equal, aggregate tradeoff +24134 branch and −393 tonic. No parameter tuning, no hypothetical future same-current comparison after legitimate root divergence. 28703/07 had no alternate eligible attempt because primary qualification succeeded every tick, all8 shared current/actual parity. Aggregate 19→18 actual route ticks,45→44 speculative, branch Q22 10022575→10046709, tonic2502→2109. Strict Pareto-style gate retains cost negative rather than converting one saved tick into success.
+
+Prior already-audited Y611 archive (3 owners,36 current rows): presealed K1 route coverage32/36, K2 coverage36/36, stock event hits4/36→12/36. Four primary-inactive actual shadows had active alternate. Diagnostic only; does not establish hypothetical alternate physical success or full-route efficacy. Prospective outcome above controls promotion. Source-only test/audit package; raw models, owners, trajectories remain local.

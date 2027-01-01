@@ -1,0 +1,133 @@
+{
+  "archive_sha256": "218071e21e0f1b307dab67011cd00fcd25d23bccb6a716b6e40b2c82f8ed8b6a",
+  "counts": {
+    "actual_bind_byte_parity": 480,
+    "actual_inverse_byte_parity": 480,
+    "edited_bundle_byte_parity": 60,
+    "native_delta_byte_parity": 60,
+    "pre_bundle_byte_parity": 60,
+    "roundtrip_bundle_byte_parity": 60,
+    "unchanged_slot_byte_parity": 180
+  },
+  "native_contract": {
+    "bipolar_sign_mask": true,
+    "inverse_exact": true,
+    "minimum_shift_separation": 64,
+    "noncommuting_role_pairs": [
+      [
+        "AGENT",
+        "ACTION"
+      ],
+      [
+        "AGENT",
+        "RECIPIENT"
+      ],
+      [
+        "AGENT",
+        "OBJECT"
+      ],
+      [
+        "ACTION",
+        "RECIPIENT"
+      ],
+      [
+        "ACTION",
+        "OBJECT"
+      ],
+      [
+        "RECIPIENT",
+        "OBJECT"
+      ]
+    ],
+    "sign_masks_pairwise_orthogonal": true
+  },
+  "operator_manifest": {
+    "active_per_block": 5,
+    "bin_shifts": {
+      "ACTION": 64,
+      "AGENT": 0,
+      "OBJECT": 192,
+      "RECIPIENT": 128
+    },
+    "block_width": 256,
+    "cleanup": "unlabeled_sparse_basis_correlation_then_block_k_wta",
+    "code_dim": 2048,
+    "materialized_sign_mask_sha256": {
+      "ACTION": "c0af14c09603ca7577f657b106275abd70c2e2f6b4a498e775d13559656b8791",
+      "AGENT": "cd88cdfd12127a02a9952cb7c09875b0eba4ed0bc246d70ab7b9d2ae5880474e",
+      "OBJECT": "1834197cf417bd4ad4bcfe58075ce455c76572e617132e86b3d72d598c17b7f3",
+      "RECIPIENT": "8242f84dd8b859ec1209cb0aab0e1fd4105515ddfcb11cf6bfc3ffad1005210b"
+    },
+    "n_blocks": 8,
+    "operator_sha256": "b2af784be9a9663752a10fdad69cda4ac2d6ec552e56bbd1eb4ae78fa188e9c2",
+    "permutations": {
+      "ACTION": [
+        2,
+        1,
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "AGENT": [
+        1,
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "OBJECT": [
+        4,
+        1,
+        2,
+        3,
+        0,
+        5,
+        6,
+        7
+      ],
+      "RECIPIENT": [
+        3,
+        1,
+        2,
+        0,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "sign_bit_triples": {
+      "ACTION": [
+        1,
+        4,
+        8
+      ],
+      "AGENT": [
+        0,
+        3,
+        7
+      ],
+      "OBJECT": [
+        3,
+        6,
+        10
+      ],
+      "RECIPIENT": [
+        2,
+        5,
+        9
+      ]
+    },
+    "token_bipolarization": "2v_minus_1",
+    "version": 1
+  },
+  "role_source_sha256": "aeb74f2ed92a85225a600cb8bff7c874d5b8c861715481a435b5f32885a962ed",
+  "scope": "Actual role_vsa bind/unbind/bundle CPU Torch source execution, non-native synthetic role codes derived from archived BPE; no physical organism or semantic inference",
+  "torch_version": "2.6.0+cpu"
+}

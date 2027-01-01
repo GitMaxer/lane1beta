@@ -1,0 +1,3256 @@
+{
+  "panels": [
+    {
+      "seed": 22611,
+      "n": 128,
+      "regime": "dense",
+      "complete": true,
+      "phases": 126,
+      "elapsed_s": 340.8197072430012,
+      "caps": {
+        "raw_context_initial": 196470,
+        "layout": 200566,
+        "flat_initial": 815289,
+        "context_initial": 852513,
+        "flat_peak": 1222283,
+        "allowance": 45416,
+        "combined_cap": 1267699
+      },
+      "preregister_sha": "4b31e07ac56a1aeceb4cf867cf58cccea2c2cbba79fbee6aabc3f2ae48d99bdf",
+      "initial": {
+        "context": {
+          "build_ms": 4281.624781999199,
+          "combined": 852513,
+          "raw": 196470,
+          "pages": 64,
+          "planner": {}
+        },
+        "v4": {
+          "build_ms": 2333.79428400076,
+          "combined": 847484,
+          "raw": 194632,
+          "pages": 85,
+          "planner": {
+            "peak_work": 8196096,
+            "builds": 637,
+            "geometry_us": 846544,
+            "work_refused": 84,
+            "condition_refused": 7,
+            "decision_bytes": 71344,
+            "pair": {
+              "full_fht": 2492,
+              "full_fht_ns": 102508888,
+              "peak_bytes": 262112,
+              "hits": 49,
+              "hit_ns": 76884,
+              "evictions": 470,
+              "bytes": 261968,
+              "entries": 282,
+              "budget": 262144
+            },
+            "scale": {
+              "chunks": 6,
+              "chunk_us": 949270,
+              "peak_local_frontier": 8,
+              "peak_combine_candidates": 10,
+              "peak_global_states": 10,
+              "pruned_states": 0
+            }
+          }
+        },
+        "bounded2": {
+          "build_ms": 2171.5660030004074,
+          "combined": 847484,
+          "raw": 194632,
+          "pages": 85,
+          "planner": {
+            "peak_work": 8196096,
+            "builds": 637,
+            "geometry_us": 717905,
+            "work_refused": 84,
+            "condition_refused": 7,
+            "decision_bytes": 71344,
+            "pair": {
+              "full_fht": 2492,
+              "full_fht_ns": 79688867,
+              "peak_bytes": 262112,
+              "hits": 49,
+              "hit_ns": 62947,
+              "evictions": 470,
+              "bytes": 261968,
+              "entries": 282,
+              "budget": 262144
+            },
+            "scale": {
+              "chunks": 6,
+              "chunk_us": 797539,
+              "peak_local_frontier": 8,
+              "peak_combine_candidates": 10,
+              "peak_global_states": 10,
+              "pruned_states": 0
+            }
+          }
+        },
+        "bounded3": {
+          "build_ms": 2283.652632999292,
+          "combined": 847484,
+          "raw": 194632,
+          "pages": 85,
+          "planner": {
+            "peak_work": 8196096,
+            "builds": 637,
+            "geometry_us": 803422,
+            "work_refused": 84,
+            "condition_refused": 7,
+            "decision_bytes": 71344,
+            "pair": {
+              "full_fht": 2492,
+              "full_fht_ns": 96095582,
+              "peak_bytes": 262112,
+              "hits": 49,
+              "hit_ns": 73809,
+              "evictions": 470,
+              "bytes": 261968,
+              "entries": 282,
+              "budget": 262144
+            },
+            "scale": {
+              "chunks": 6,
+              "chunk_us": 974062,
+              "peak_local_frontier": 8,
+              "peak_combine_candidates": 10,
+              "peak_global_states": 10,
+              "pruned_states": 0
+            }
+          }
+        },
+        "flat": {
+          "build_ms": 831.925107000643,
+          "combined": 815289,
+          "raw": 0,
+          "pages": 129,
+          "planner": {}
+        }
+      },
+      "rows": {
+        "context": {
+          "transactions": 48,
+          "admissions": 47,
+          "source_labels": {
+            "revoke-a": 7,
+            "acquire": 7,
+            "mask-revise": 7,
+            "value-revise": 7,
+            "single-witness": 7,
+            "qualify": 7,
+            "revoke-b": 6
+          },
+          "status": {
+            "current": 43,
+            "recovered_pending": 4,
+            "terminal_pending": 1
+          },
+          "reasons": {
+            "budget: no conditioned allocation": 5
+          },
+          "terminal_reason": "budget: no conditioned allocation",
+          "normal_ms": {
+            "p50": 82.64715099994646,
+            "p95": 155.0798790003682,
+            "p99": 188.39091615989676,
+            "maximum": 195.65207400046347,
+            "sum": 3854.134328003056
+          },
+          "total_ms": {
+            "p50": 99.73467549934867,
+            "p95": 3574.889930898825,
+            "p99": 4278.893586560644,
+            "maximum": 4378.154603000439,
+            "sum": 20809.188133001953
+          },
+          "commit_ms": {
+            "p50": 5.490411499522452,
+            "p95": 10.03356290020747,
+            "p99": 16.092756929247123,
+            "maximum": 19.061455999690224,
+            "sum": 298.3102129983308
+          },
+          "pending_recovery_ms": {
+            "p50": 3792.036744998768,
+            "p95": 4326.838612799838,
+            "p99": 4360.2873737595655,
+            "maximum": 4368.649563999497,
+            "sum": 16656.743592000566
+          },
+          "pending_decision_ms": {
+            "p50": 2.499251000699587,
+            "p95": 3.337328799898387,
+            "p99": 3.352777759791934,
+            "maximum": 3.3566399997653207,
+            "sum": 13.899170999138732
+          },
+          "auto_global": 0,
+          "explicit_rebuild": 4,
+          "absorbed": 0,
+          "positive": 2813,
+          "negative": 816,
+          "full_audits": 19,
+          "source_checks": 589,
+          "local_unchanged": 2727,
+          "local_reused": 2727,
+          "max_local_checks": 0,
+          "max_local_source_checks": 4,
+          "peak_combined": 1006374,
+          "peak_raw": 198648,
+          "terminal": {
+            "status": "terminal_pending",
+            "reason": "budget: no conditioned allocation",
+            "recovery_reason": "budget: no conditioned allocation",
+            "commit_ms": 4.738470001029782,
+            "normal_ms": 2.3345819990936434,
+            "recovery_ms": 1193.7005840009078,
+            "total_ms": 1200.7736360010313,
+            "local_checks": null,
+            "epoch": 506,
+            "root": "2bc5335f38d0a56cb4e326e718aafdb8690a807a871962f904a58d7d508400e2",
+            "unchanged": 64,
+            "reused": 0,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        "v4": {
+          "transactions": 118,
+          "admissions": 117,
+          "source_labels": {
+            "revoke-a": 17,
+            "acquire": 17,
+            "mask-revise": 17,
+            "value-revise": 17,
+            "single-witness": 17,
+            "qualify": 17,
+            "revoke-b": 16
+          },
+          "status": {
+            "current": 117,
+            "terminal_pending": 1
+          },
+          "reasons": {
+            "structural layout budget": 1
+          },
+          "terminal_reason": "structural layout budget",
+          "normal_ms": {
+            "p50": 79.36485350001021,
+            "p95": 249.77231805023482,
+            "p99": 1940.21496435118,
+            "maximum": 2358.0743029997393,
+            "sum": 18463.933655015353
+          },
+          "total_ms": {
+            "p50": 85.35881450006855,
+            "p95": 264.8805202491517,
+            "p99": 1945.0902168909668,
+            "maximum": 2365.6362439996883,
+            "sum": 19322.513875029472
+          },
+          "commit_ms": {
+            "p50": 5.833151499246014,
+            "p95": 14.267870899948317,
+            "p99": 17.577428590666383,
+            "maximum": 25.05741599998146,
+            "sum": 802.4302200137754
+          },
+          "pending_recovery_ms": {
+            "p50": 56.150000000343425,
+            "p95": 56.150000000343425,
+            "p99": 56.150000000343425,
+            "maximum": 56.150000000343425,
+            "sum": 56.150000000343425
+          },
+          "pending_decision_ms": {
+            "p50": 525.5606320006336,
+            "p95": 525.5606320006336,
+            "p99": 525.5606320006336,
+            "maximum": 525.5606320006336,
+            "sum": 525.5606320006336
+          },
+          "auto_global": 4,
+          "explicit_rebuild": 0,
+          "absorbed": 7,
+          "positive": 7222,
+          "negative": 2060,
+          "full_audits": 49,
+          "source_checks": 683,
+          "local_unchanged": 8682,
+          "local_reused": 8675,
+          "max_local_checks": 0,
+          "max_local_source_checks": 7,
+          "peak_combined": 1232684,
+          "peak_raw": 200543,
+          "terminal": {
+            "status": "terminal_pending",
+            "reason": "structural layout budget",
+            "recovery_reason": "structural layout budget",
+            "commit_ms": 5.955058999461471,
+            "normal_ms": 525.5606320006336,
+            "recovery_ms": 56.150000000343425,
+            "total_ms": 587.6656910004385,
+            "local_checks": null,
+            "epoch": 626,
+            "root": "793906e3ddf31c5e234f1c6bfc86e29666e6cbce49639534ef1e7008af395379",
+            "unchanged": 85,
+            "reused": 0,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        "bounded2": {
+          "transactions": 118,
+          "admissions": 117,
+          "source_labels": {
+            "revoke-a": 17,
+            "acquire": 17,
+            "mask-revise": 17,
+            "value-revise": 17,
+            "single-witness": 17,
+            "qualify": 17,
+            "revoke-b": 16
+          },
+          "status": {
+            "current": 113,
+            "recovered_pending": 4,
+            "terminal_pending": 1
+          },
+          "reasons": {
+            "bounded local repair pending; explicit rebuild required": 5
+          },
+          "terminal_reason": "structural layout budget",
+          "normal_ms": {
+            "p50": 75.89406150054856,
+            "p95": 195.4750478005734,
+            "p99": 242.79419269090795,
+            "maximum": 387.7088259996526,
+            "sum": 10855.972680996274
+          },
+          "total_ms": {
+            "p50": 86.97708799991233,
+            "p95": 276.60990885105866,
+            "p99": 2378.453620240124,
+            "maximum": 2499.567216000287,
+            "sum": 20363.14299399055
+          },
+          "commit_ms": {
+            "p50": 5.8468120005272795,
+            "p95": 16.462094299640725,
+            "p99": 26.320468329849966,
+            "maximum": 34.746737001114525,
+            "sum": 842.2809179937758
+          },
+          "pending_recovery_ms": {
+            "p50": 1890.7145499997569,
+            "p95": 2460.0418043995887,
+            "p99": 2461.3796792794165,
+            "maximum": 2461.7141479993734,
+            "sum": 8664.8893950005
+          },
+          "pending_decision_ms": {
+            "p50": 17.87828800115676,
+            "p95": 28.968786400582754,
+            "p99": 31.11265648076369,
+            "maximum": 31.648624000808923,
+            "sum": 89.34702600163291
+          },
+          "auto_global": 0,
+          "explicit_rebuild": 4,
+          "absorbed": 7,
+          "positive": 7222,
+          "negative": 2060,
+          "full_audits": 49,
+          "source_checks": 683,
+          "local_unchanged": 8682,
+          "local_reused": 8675,
+          "max_local_checks": 32,
+          "max_local_source_checks": 7,
+          "peak_combined": 1232684,
+          "peak_raw": 200543,
+          "terminal": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "structural layout budget",
+            "commit_ms": 5.916922000324121,
+            "normal_ms": 18.2494359996781,
+            "recovery_ms": 464.476012999512,
+            "total_ms": 488.64237099951424,
+            "local_checks": 16,
+            "epoch": 626,
+            "root": "793906e3ddf31c5e234f1c6bfc86e29666e6cbce49639534ef1e7008af395379",
+            "unchanged": 85,
+            "reused": 0,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        "bounded3": {
+          "transactions": 118,
+          "admissions": 117,
+          "source_labels": {
+            "revoke-a": 17,
+            "acquire": 17,
+            "mask-revise": 17,
+            "value-revise": 17,
+            "single-witness": 17,
+            "qualify": 17,
+            "revoke-b": 16
+          },
+          "status": {
+            "current": 113,
+            "recovered_pending": 4,
+            "terminal_pending": 1
+          },
+          "reasons": {
+            "bounded local repair pending; explicit rebuild required": 5
+          },
+          "terminal_reason": "structural layout budget",
+          "normal_ms": {
+            "p50": 74.75917900046625,
+            "p95": 185.59589614906142,
+            "p99": 310.82135227985395,
+            "maximum": 401.6752440002165,
+            "sum": 10718.332502005069
+          },
+          "total_ms": {
+            "p50": 87.59345900034532,
+            "p95": 350.50504324935844,
+            "p99": 2122.1954788290345,
+            "maximum": 2454.3219130009675,
+            "sum": 19782.219213002463
+          },
+          "commit_ms": {
+            "p50": 6.0014845003024675,
+            "p95": 16.26114825012336,
+            "p99": 19.804690610799298,
+            "maximum": 23.323321000134456,
+            "sum": 842.8804559989658
+          },
+          "pending_recovery_ms": {
+            "p50": 1817.6101359986205,
+            "p95": 2361.5240258000995,
+            "p99": 2404.109625160272,
+            "maximum": 2414.7560250003153,
+            "sum": 8221.006254998429
+          },
+          "pending_decision_ms": {
+            "p50": 24.294270000609686,
+            "p95": 32.88933560070291,
+            "p99": 33.66061112079478,
+            "maximum": 33.85343000081775,
+            "sum": 111.38902100174164
+          },
+          "auto_global": 0,
+          "explicit_rebuild": 4,
+          "absorbed": 7,
+          "positive": 7222,
+          "negative": 2060,
+          "full_audits": 49,
+          "source_checks": 683,
+          "local_unchanged": 8682,
+          "local_reused": 8675,
+          "max_local_checks": 80,
+          "max_local_source_checks": 7,
+          "peak_combined": 1232684,
+          "peak_raw": 200543,
+          "terminal": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "structural layout budget",
+            "commit_ms": 7.174813999881735,
+            "normal_ms": 24.294270000609686,
+            "recovery_ms": 490.6823349992919,
+            "total_ms": 522.1514189997833,
+            "local_checks": 16,
+            "epoch": 626,
+            "root": "793906e3ddf31c5e234f1c6bfc86e29666e6cbce49639534ef1e7008af395379",
+            "unchanged": 85,
+            "reused": 0,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        "flat": {
+          "transactions": 126,
+          "admissions": 126,
+          "source_labels": {
+            "revoke-a": 18,
+            "acquire": 18,
+            "mask-revise": 18,
+            "value-revise": 18,
+            "single-witness": 18,
+            "qualify": 18,
+            "revoke-b": 18
+          },
+          "status": {
+            "current": 126
+          },
+          "reasons": {},
+          "terminal_reason": null,
+          "normal_ms": {
+            "p50": 70.2302134995989,
+            "p95": 157.10567950009136,
+            "p99": 190.36616425046304,
+            "maximum": 263.9310929989733,
+            "sum": 10382.502718985052
+          },
+          "total_ms": {
+            "p50": 78.13720999911311,
+            "p95": 169.01732524911495,
+            "p99": 209.21156324902768,
+            "maximum": 274.35621799850196,
+            "sum": 11349.34005298237
+          },
+          "commit_ms": {
+            "p50": 6.445622499995807,
+            "p95": 15.192274249784532,
+            "p99": 22.50979325026492,
+            "maximum": 23.351171999820508,
+            "sum": 966.8373339973186
+          },
+          "pending_recovery_ms": {},
+          "pending_decision_ms": {},
+          "auto_global": 0,
+          "explicit_rebuild": 0,
+          "absorbed": 0,
+          "positive": 7923,
+          "negative": 2257,
+          "full_audits": 54,
+          "source_checks": 72,
+          "local_unchanged": 16182,
+          "local_reused": 16182,
+          "max_local_checks": 0,
+          "max_local_source_checks": 1,
+          "peak_combined": 1222283,
+          "peak_raw": 0,
+          "terminal": null
+        }
+      }
+    },
+    {
+      "seed": 22617,
+      "n": 256,
+      "regime": "mixed",
+      "complete": true,
+      "phases": 126,
+      "elapsed_s": 247.7318593480013,
+      "caps": {
+        "raw_context_initial": 127200,
+        "layout": 131296,
+        "flat_initial": 717673,
+        "context_initial": 726564,
+        "flat_peak": 854468,
+        "allowance": 17083,
+        "combined_cap": 871551
+      },
+      "preregister_sha": "29e62c19cb3e5cba877ac9662b0d550f06572282ad0bfc3ab4e49c948edac341",
+      "initial": {
+        "context": {
+          "build_ms": 1718.1539580014942,
+          "combined": 726564,
+          "raw": 127200,
+          "pages": 43,
+          "planner": {}
+        },
+        "v4": {
+          "build_ms": 4849.766138000632,
+          "combined": 724589,
+          "raw": 126990,
+          "pages": 22,
+          "planner": {
+            "peak_work": 7700096,
+            "builds": 1816,
+            "geometry_us": 2714461,
+            "work_refused": 92,
+            "evictions": 646,
+            "decision_bytes": 131040,
+            "pair": {
+              "full_fht": 24433,
+              "full_fht_ns": 821454747,
+              "peak_bytes": 262112,
+              "delta_updates": 1507,
+              "delta_rows": 4845,
+              "delta_ns": 32969429,
+              "hits": 300,
+              "hit_ns": 340122,
+              "evictions": 4666,
+              "bytes": 261960,
+              "entries": 289,
+              "budget": 262144
+            },
+            "scale": {
+              "chunks": 11,
+              "chunk_us": 2996576,
+              "peak_local_frontier": 11,
+              "peak_combine_candidates": 1,
+              "peak_global_states": 1,
+              "pruned_states": 0
+            }
+          }
+        },
+        "bounded2": {
+          "build_ms": 4601.150325999697,
+          "combined": 724589,
+          "raw": 126990,
+          "pages": 22,
+          "planner": {
+            "peak_work": 7700096,
+            "builds": 1816,
+            "geometry_us": 2649694,
+            "work_refused": 92,
+            "evictions": 646,
+            "decision_bytes": 131040,
+            "pair": {
+              "full_fht": 24433,
+              "full_fht_ns": 839358059,
+              "peak_bytes": 262112,
+              "delta_updates": 1507,
+              "delta_rows": 4845,
+              "delta_ns": 33002520,
+              "hits": 300,
+              "hit_ns": 369871,
+              "evictions": 4666,
+              "bytes": 261960,
+              "entries": 289,
+              "budget": 262144
+            },
+            "scale": {
+              "chunks": 11,
+              "chunk_us": 2931453,
+              "peak_local_frontier": 11,
+              "peak_combine_candidates": 1,
+              "peak_global_states": 1,
+              "pruned_states": 0
+            }
+          }
+        },
+        "bounded3": {
+          "build_ms": 4750.04441099918,
+          "combined": 724589,
+          "raw": 126990,
+          "pages": 22,
+          "planner": {
+            "peak_work": 7700096,
+            "builds": 1816,
+            "geometry_us": 2573787,
+            "work_refused": 92,
+            "evictions": 646,
+            "decision_bytes": 131040,
+            "pair": {
+              "full_fht": 24433,
+              "full_fht_ns": 813696990,
+              "peak_bytes": 262112,
+              "delta_updates": 1507,
+              "delta_rows": 4845,
+              "delta_ns": 35245708,
+              "hits": 300,
+              "hit_ns": 293249,
+              "evictions": 4666,
+              "bytes": 261960,
+              "entries": 289,
+              "budget": 262144
+            },
+            "scale": {
+              "chunks": 11,
+              "chunk_us": 2855010,
+              "peak_local_frontier": 11,
+              "peak_combine_candidates": 1,
+              "peak_global_states": 1,
+              "pruned_states": 0
+            }
+          }
+        },
+        "flat": {
+          "build_ms": 733.8770610003849,
+          "combined": 717673,
+          "raw": 0,
+          "pages": 257,
+          "planner": {}
+        }
+      },
+      "rows": {
+        "context": {
+          "transactions": 41,
+          "admissions": 40,
+          "source_labels": {
+            "revoke-a": 6,
+            "acquire": 6,
+            "mask-revise": 6,
+            "value-revise": 6,
+            "single-witness": 6,
+            "qualify": 6,
+            "revoke-b": 5
+          },
+          "status": {
+            "current": 33,
+            "recovered_pending": 7,
+            "terminal_pending": 1
+          },
+          "reasons": {
+            "budget: no conditioned allocation": 8
+          },
+          "terminal_reason": "budget: no conditioned allocation",
+          "normal_ms": {
+            "p50": 60.3370469998481,
+            "p95": 102.18335799982015,
+            "p99": 162.2460896007397,
+            "maximum": 176.79335200045898,
+            "sum": 2366.897535006501
+          },
+          "total_ms": {
+            "p50": 75.87319199956255,
+            "p95": 1333.1945869995252,
+            "p99": 1960.2932989979322,
+            "maximum": 2373.323742996945,
+            "sum": 12173.749826006315
+          },
+          "commit_ms": {
+            "p50": 7.572483998956159,
+            "p95": 10.843234998901607,
+            "p99": 11.585607199231163,
+            "maximum": 11.656509999738773,
+            "sum": 325.1546430037706
+          },
+          "pending_recovery_ms": {
+            "p50": 1232.1259135005675,
+            "p95": 1997.5883064490513,
+            "p99": 2285.4096732891953,
+            "maximum": 2357.365014999232,
+            "sum": 9481.697647996043
+          },
+          "pending_decision_ms": {
+            "p50": 4.668354500608984,
+            "p95": 6.681657450553757,
+            "p99": 6.778529890962091,
+            "maximum": 6.802748001064174,
+            "sum": 40.592490000562975
+          },
+          "auto_global": 0,
+          "explicit_rebuild": 7,
+          "absorbed": 0,
+          "positive": 4459,
+          "negative": 653,
+          "full_audits": 16,
+          "source_checks": 1930,
+          "local_unchanged": 1408,
+          "local_reused": 1408,
+          "max_local_checks": 0,
+          "max_local_source_checks": 6,
+          "peak_combined": 775468,
+          "peak_raw": 131296,
+          "terminal": {
+            "status": "terminal_pending",
+            "reason": "budget: no conditioned allocation",
+            "recovery_reason": "budget: no conditioned allocation",
+            "commit_ms": 6.3922580011421815,
+            "normal_ms": 5.249950001598336,
+            "recovery_ms": 7.689901000048849,
+            "total_ms": 19.332109002789366,
+            "local_checks": null,
+            "epoch": 878,
+            "root": "02af3bc1b6f7e0a186b8992af532bdc462e86c0ff2a20dc24eb3c017d73daa73",
+            "unchanged": 44,
+            "reused": 0,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        "v4": {
+          "transactions": 83,
+          "admissions": 82,
+          "source_labels": {
+            "revoke-a": 12,
+            "acquire": 12,
+            "mask-revise": 12,
+            "value-revise": 12,
+            "single-witness": 12,
+            "qualify": 12,
+            "revoke-b": 11
+          },
+          "status": {
+            "current": 82,
+            "terminal_pending": 1
+          },
+          "reasons": {
+            "structural layout budget": 1
+          },
+          "terminal_reason": "structural layout budget",
+          "normal_ms": {
+            "p50": 107.47191900009057,
+            "p95": 217.55575239931204,
+            "p99": 4155.182162240118,
+            "maximum": 5057.463396000458,
+            "sum": 20775.969230991905
+          },
+          "total_ms": {
+            "p50": 115.57754899877182,
+            "p95": 224.63721869953588,
+            "p99": 5233.301759040107,
+            "maximum": 6001.982082001632,
+            "sum": 24488.037806981083
+          },
+          "commit_ms": {
+            "p50": 7.103657999323332,
+            "p95": 10.946815799252363,
+            "p99": 17.775165620769247,
+            "maximum": 18.794556001012097,
+            "sum": 648.653051988731
+          },
+          "pending_recovery_ms": {
+            "p50": 3063.4155240004475,
+            "p95": 3063.4155240004475,
+            "p99": 3063.4155240004475,
+            "maximum": 3063.4155240004475,
+            "sum": 3063.4155240004475
+          },
+          "pending_decision_ms": {
+            "p50": 2931.8093820002105,
+            "p95": 2931.8093820002105,
+            "p99": 2931.8093820002105,
+            "maximum": 2931.8093820002105,
+            "sum": 2931.8093820002105
+          },
+          "auto_global": 2,
+          "explicit_rebuild": 0,
+          "absorbed": 18,
+          "positive": 9441,
+          "negative": 1371,
+          "full_audits": 34,
+          "source_checks": 1050,
+          "local_unchanged": 2245,
+          "local_reused": 2227,
+          "max_local_checks": 0,
+          "max_local_source_checks": 13,
+          "peak_combined": 817012,
+          "peak_raw": 131296,
+          "terminal": {
+            "status": "terminal_pending",
+            "reason": "structural layout budget",
+            "recovery_reason": "structural layout budget",
+            "commit_ms": 6.757176000974141,
+            "normal_ms": 2931.8093820002105,
+            "recovery_ms": 3063.4155240004475,
+            "total_ms": 6001.982082001632,
+            "local_checks": null,
+            "epoch": 950,
+            "root": "5b90b890016abfb76c2010de672f3c5d458f3bd47f0de9093f57ab76a2d1c861",
+            "unchanged": 32,
+            "reused": 0,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        "bounded2": {
+          "transactions": 83,
+          "admissions": 82,
+          "source_labels": {
+            "revoke-a": 12,
+            "acquire": 12,
+            "mask-revise": 12,
+            "value-revise": 12,
+            "single-witness": 12,
+            "qualify": 12,
+            "revoke-b": 11
+          },
+          "status": {
+            "current": 80,
+            "recovered_pending": 2,
+            "terminal_pending": 1
+          },
+          "reasons": {
+            "bounded local repair pending; explicit rebuild required": 3
+          },
+          "terminal_reason": "structural layout budget",
+          "normal_ms": {
+            "p50": 104.07353099981265,
+            "p95": 190.34018410002318,
+            "p99": 229.98985971978934,
+            "maximum": 282.6767900005507,
+            "sum": 8593.221884004379
+          },
+          "total_ms": {
+            "p50": 114.80177900011768,
+            "p95": 227.60003019848227,
+            "p99": 4099.716979560463,
+            "maximum": 4990.645251000387,
+            "sum": 21725.655641012054
+          },
+          "commit_ms": {
+            "p50": 7.196477001343737,
+            "p95": 10.531892400831564,
+            "p99": 18.655262520260283,
+            "maximum": 19.943986000726,
+            "sum": 651.7109880078351
+          },
+          "pending_recovery_ms": {
+            "p50": 3876.3340639998205,
+            "p95": 4852.938403699409,
+            "p99": 4939.747678339372,
+            "maximum": 4961.449996999363,
+            "sum": 12480.72276899984
+          },
+          "pending_decision_ms": {
+            "p50": 21.650954000506317,
+            "p95": 38.575428800504596,
+            "p99": 40.07982656050444,
+            "maximum": 40.455926000504405,
+            "sum": 81.91214600083185
+          },
+          "auto_global": 0,
+          "explicit_rebuild": 2,
+          "absorbed": 18,
+          "positive": 9441,
+          "negative": 1371,
+          "full_audits": 34,
+          "source_checks": 1050,
+          "local_unchanged": 2245,
+          "local_reused": 2227,
+          "max_local_checks": 37,
+          "max_local_source_checks": 13,
+          "peak_combined": 817012,
+          "peak_raw": 131296,
+          "terminal": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "structural layout budget",
+            "commit_ms": 6.675082000583643,
+            "normal_ms": 40.455926000504405,
+            "recovery_ms": 3642.9387080006563,
+            "total_ms": 3690.0697160017444,
+            "local_checks": 0,
+            "epoch": 950,
+            "root": "5b90b890016abfb76c2010de672f3c5d458f3bd47f0de9093f57ab76a2d1c861",
+            "unchanged": 32,
+            "reused": 0,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        "bounded3": {
+          "transactions": 83,
+          "admissions": 82,
+          "source_labels": {
+            "revoke-a": 12,
+            "acquire": 12,
+            "mask-revise": 12,
+            "value-revise": 12,
+            "single-witness": 12,
+            "qualify": 12,
+            "revoke-b": 11
+          },
+          "status": {
+            "current": 80,
+            "recovered_pending": 2,
+            "terminal_pending": 1
+          },
+          "reasons": {
+            "bounded local repair pending; explicit rebuild required": 3
+          },
+          "terminal_reason": "structural layout budget",
+          "normal_ms": {
+            "p50": 97.56153899979836,
+            "p95": 186.93709990038766,
+            "p99": 211.47638033977222,
+            "maximum": 269.77064199854794,
+            "sum": 8514.946520986996
+          },
+          "total_ms": {
+            "p50": 109.16370999802893,
+            "p95": 207.6802986986877,
+            "p99": 4079.816362498635,
+            "maximum": 4758.682369998496,
+            "sum": 21116.75892798121
+          },
+          "commit_ms": {
+            "p50": 7.090367000273545,
+            "p95": 10.91668429926358,
+            "p99": 22.502646179746076,
+            "maximum": 23.019288000796223,
+            "sum": 662.90788999504
+          },
+          "pending_recovery_ms": {
+            "p50": 3881.2339889991563,
+            "p95": 4655.45062079982,
+            "p99": 4724.269876959879,
+            "maximum": 4741.474690999894,
+            "sum": 11938.904516999173
+          },
+          "pending_decision_ms": {
+            "p50": 40.4793179986882,
+            "p95": 85.07183130059275,
+            "p99": 89.03561026076204,
+            "maximum": 90.02655500080436,
+            "sum": 141.90596399930655
+          },
+          "auto_global": 0,
+          "explicit_rebuild": 2,
+          "absorbed": 18,
+          "positive": 9441,
+          "negative": 1371,
+          "full_audits": 34,
+          "source_checks": 1050,
+          "local_unchanged": 2245,
+          "local_reused": 2227,
+          "max_local_checks": 37,
+          "max_local_source_checks": 13,
+          "peak_combined": 817012,
+          "peak_raw": 131296,
+          "terminal": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "structural layout budget",
+            "commit_ms": 9.554164000292076,
+            "normal_ms": 90.02655500080436,
+            "recovery_ms": 3316.195837000123,
+            "total_ms": 3415.7765560012194,
+            "local_checks": 0,
+            "epoch": 950,
+            "root": "5b90b890016abfb76c2010de672f3c5d458f3bd47f0de9093f57ab76a2d1c861",
+            "unchanged": 32,
+            "reused": 0,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        "flat": {
+          "transactions": 126,
+          "admissions": 126,
+          "source_labels": {
+            "revoke-a": 18,
+            "acquire": 18,
+            "mask-revise": 18,
+            "value-revise": 18,
+            "single-witness": 18,
+            "qualify": 18,
+            "revoke-b": 18
+          },
+          "status": {
+            "current": 126
+          },
+          "reasons": {},
+          "terminal_reason": null,
+          "normal_ms": {
+            "p50": 53.9719825001157,
+            "p95": 129.41098900091674,
+            "p99": 208.14909949876892,
+            "maximum": 258.71810899843695,
+            "sum": 8474.033249000058
+          },
+          "total_ms": {
+            "p50": 63.64077049965999,
+            "p95": 137.71509575099117,
+            "p99": 220.93958574805583,
+            "maximum": 271.2638559987681,
+            "sum": 9746.596930983287
+          },
+          "commit_ms": {
+            "p50": 9.019009499752428,
+            "p95": 15.393978500014782,
+            "p99": 19.608790501024487,
+            "maximum": 23.25997499974619,
+            "sum": 1272.563681983229
+          },
+          "pending_recovery_ms": {},
+          "pending_decision_ms": {},
+          "auto_global": 0,
+          "explicit_rebuild": 0,
+          "absorbed": 0,
+          "positive": 14935,
+          "negative": 2163,
+          "full_audits": 54,
+          "source_checks": 72,
+          "local_unchanged": 32310,
+          "local_reused": 32310,
+          "max_local_checks": 0,
+          "max_local_source_checks": 1,
+          "peak_combined": 854468,
+          "peak_raw": 0,
+          "terminal": null
+        }
+      }
+    }
+  ],
+  "triples": {
+    "triple_results": [
+      {
+        "seed": 22681,
+        "n": 128,
+        "initial": {
+          "v4": {
+            "raw": 281687,
+            "combined": 318391,
+            "pages": 128,
+            "cap": 326583
+          },
+          "bounded2": {
+            "raw": 281687,
+            "combined": 318391,
+            "pages": 128,
+            "cap": 326583
+          },
+          "bounded3": {
+            "raw": 281687,
+            "combined": 318391,
+            "pages": 128,
+            "cap": 326583
+          }
+        },
+        "rows": {
+          "v4": {
+            "status": "terminal_pending",
+            "reason": "combined hard budget exceeded",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 7.395507000182988,
+            "normal_ms": 403.797745000702,
+            "recovery_ms": 361.75742500017805,
+            "total_ms": 772.950677001063,
+            "local_checks": null,
+            "normal_candidate_wire": 336063,
+            "recovery_candidate_wire": 336063,
+            "epoch": 388,
+            "root": "b424a31575f769837c1ac9745b6120a5b36ed9c37c54fab2fb017d2c1739709a",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 326583,
+            "raw_cap": 281687
+          },
+          "bounded2": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 8.852850000039325,
+            "normal_ms": 11.38336599979084,
+            "recovery_ms": 388.4486630013271,
+            "total_ms": 408.68487900115724,
+            "local_checks": 0,
+            "normal_candidate_wire": null,
+            "recovery_candidate_wire": 336063,
+            "epoch": 388,
+            "root": "b424a31575f769837c1ac9745b6120a5b36ed9c37c54fab2fb017d2c1739709a",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 326583,
+            "raw_cap": 281687
+          },
+          "bounded3": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 7.236718000058318,
+            "build_ms": 73.40715399914188,
+            "issue_ms": 41.30255099880742,
+            "normal_ms": 126.06137300099363,
+            "recovery_ms": 0.0,
+            "total_ms": 133.29809100105194,
+            "local_checks": 10,
+            "normal_candidate_wire": 320004,
+            "recovery_candidate_wire": null,
+            "epoch": 388,
+            "root": "b424a31575f769837c1ac9745b6120a5b36ed9c37c54fab2fb017d2c1739709a",
+            "unchanged": 128,
+            "reused": 125,
+            "absorbed": 3,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 20,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 4,
+              "changed_pages": 2,
+              "reused_pages": 125,
+              "directory_nodes": 60
+            },
+            "plan": {
+              "source_checks": 4,
+              "planned": 2,
+              "reused": 125,
+              "descriptors": 129,
+              "planner_ms": 34.3569810011104,
+              "global_fallback": false,
+              "absorbed_page_seals": [
+                "20619170a6efe8c2e94e9945f4b419430125ce1297d6e10f980d4ac92a381d7e",
+                "8006efc2a36d57e465d9f2c9102d5a643f891eb4682f641e6300152bde7938fa",
+                "a4c3454983bd765a9b2b87f20ed382d14df67677b3ff42b6bc0153a977a0c051"
+              ],
+              "structural_cost": 279767,
+              "geometry_delta": {
+                "peak_work": 1720320,
+                "builds": 4,
+                "geometry_us": 10283,
+                "work_refused": 1,
+                "hits": 3
+              },
+              "chunk_delta": {
+                "chunks": 15,
+                "chunk_us": 14136,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "absorb_attempts": 7,
+                "pair_absorb_attempts": 4,
+                "triple_absorb_attempts": 1,
+                "local_geometry_checks": 10,
+                "peak_local_checks": 10,
+                "absorbed_pages": 3,
+                "absorbed_slots": 3
+              }
+            },
+            "combined": 320004,
+            "raw_cost": 279767,
+            "pages": 127,
+            "cap": 326583,
+            "raw_cap": 281687,
+            "positive": 129,
+            "negative": 0
+          }
+        }
+      },
+      {
+        "seed": 22683,
+        "n": 128,
+        "initial": {
+          "v4": {
+            "raw": 281563,
+            "combined": 318499,
+            "pages": 128,
+            "cap": 326691
+          },
+          "bounded2": {
+            "raw": 281563,
+            "combined": 318499,
+            "pages": 128,
+            "cap": 326691
+          },
+          "bounded3": {
+            "raw": 281563,
+            "combined": 318499,
+            "pages": 128,
+            "cap": 326691
+          }
+        },
+        "rows": {
+          "v4": {
+            "status": "terminal_pending",
+            "reason": "combined hard budget exceeded",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 4.919740998957423,
+            "normal_ms": 309.5407679993514,
+            "recovery_ms": 316.5943359999801,
+            "total_ms": 631.0548449982889,
+            "local_checks": null,
+            "normal_candidate_wire": 336574,
+            "recovery_candidate_wire": 336574,
+            "epoch": 388,
+            "root": "540bbd8e7d47cc73e3779c6da34ae72ad4a7f6b110d3a5e8c6c9fb9d59ec56c6",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 326691,
+            "raw_cap": 281563
+          },
+          "bounded2": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 5.03913200009265,
+            "normal_ms": 7.128274999558926,
+            "recovery_ms": 396.5459800001554,
+            "total_ms": 408.71338699980697,
+            "local_checks": 0,
+            "normal_candidate_wire": null,
+            "recovery_candidate_wire": 336574,
+            "epoch": 388,
+            "root": "540bbd8e7d47cc73e3779c6da34ae72ad4a7f6b110d3a5e8c6c9fb9d59ec56c6",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 326691,
+            "raw_cap": 281563
+          },
+          "bounded3": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 7.557219998489018,
+            "build_ms": 74.8072599999432,
+            "issue_ms": 36.82938099882449,
+            "normal_ms": 125.75094699968759,
+            "recovery_ms": 0.0,
+            "total_ms": 133.3081669981766,
+            "local_checks": 10,
+            "normal_candidate_wire": 320118,
+            "recovery_candidate_wire": null,
+            "epoch": 388,
+            "root": "540bbd8e7d47cc73e3779c6da34ae72ad4a7f6b110d3a5e8c6c9fb9d59ec56c6",
+            "unchanged": 128,
+            "reused": 125,
+            "absorbed": 3,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 20,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 4,
+              "changed_pages": 2,
+              "reused_pages": 125,
+              "directory_nodes": 60
+            },
+            "plan": {
+              "source_checks": 4,
+              "planned": 2,
+              "reused": 125,
+              "descriptors": 129,
+              "planner_ms": 22.642466999968747,
+              "global_fallback": false,
+              "absorbed_page_seals": [
+                "4ace5ba083aee92a4e8e1d6692de0324ee82169608db1cacb9b502d5d410607d",
+                "817dcd8f5b88cd6d56c555389d420f20e374c558412df1e4f6e12b07ad717113",
+                "a2fb0195a06b3da0ace18b5119698d0d7406762210f608182971fb7c7407701e"
+              ],
+              "structural_cost": 279643,
+              "geometry_delta": {
+                "peak_work": 1720320,
+                "builds": 4,
+                "geometry_us": 10801,
+                "work_refused": 1,
+                "hits": 3
+              },
+              "chunk_delta": {
+                "chunks": 15,
+                "chunk_us": 14539,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "absorb_attempts": 7,
+                "pair_absorb_attempts": 4,
+                "triple_absorb_attempts": 1,
+                "local_geometry_checks": 10,
+                "peak_local_checks": 10,
+                "absorbed_pages": 3,
+                "absorbed_slots": 3
+              }
+            },
+            "combined": 320118,
+            "raw_cost": 279643,
+            "pages": 127,
+            "cap": 326691,
+            "raw_cap": 281563,
+            "positive": 129,
+            "negative": 0
+          }
+        }
+      },
+      {
+        "seed": 22687,
+        "n": 128,
+        "initial": {
+          "v4": {
+            "raw": 281518,
+            "combined": 316658,
+            "pages": 128,
+            "cap": 324850
+          },
+          "bounded2": {
+            "raw": 281518,
+            "combined": 316658,
+            "pages": 128,
+            "cap": 324850
+          },
+          "bounded3": {
+            "raw": 281518,
+            "combined": 316658,
+            "pages": 128,
+            "cap": 324850
+          }
+        },
+        "rows": {
+          "v4": {
+            "status": "terminal_pending",
+            "reason": "combined hard budget exceeded",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 5.31138199949055,
+            "normal_ms": 364.1404850004619,
+            "recovery_ms": 286.78306199981307,
+            "total_ms": 656.2349289997655,
+            "local_checks": null,
+            "normal_candidate_wire": 336150,
+            "recovery_candidate_wire": 336150,
+            "epoch": 388,
+            "root": "56675a22c76bdddb4117457b0ba9637b1c3c9d75f890de9520091303e4c6a089",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 324850,
+            "raw_cap": 281518
+          },
+          "bounded2": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 9.681475999968825,
+            "normal_ms": 6.977618000746588,
+            "recovery_ms": 308.51205399994797,
+            "total_ms": 325.1711480006634,
+            "local_checks": 0,
+            "normal_candidate_wire": null,
+            "recovery_candidate_wire": 336150,
+            "epoch": 388,
+            "root": "56675a22c76bdddb4117457b0ba9637b1c3c9d75f890de9520091303e4c6a089",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 324850,
+            "raw_cap": 281518
+          },
+          "bounded3": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 8.366077001483063,
+            "build_ms": 58.530190000965376,
+            "issue_ms": 24.17878800042672,
+            "normal_ms": 90.4757830012386,
+            "recovery_ms": 0.0,
+            "total_ms": 98.84186000272166,
+            "local_checks": 10,
+            "normal_candidate_wire": 318253,
+            "recovery_candidate_wire": null,
+            "epoch": 388,
+            "root": "56675a22c76bdddb4117457b0ba9637b1c3c9d75f890de9520091303e4c6a089",
+            "unchanged": 128,
+            "reused": 125,
+            "absorbed": 3,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 20,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 4,
+              "changed_pages": 2,
+              "reused_pages": 125,
+              "directory_nodes": 60
+            },
+            "plan": {
+              "source_checks": 4,
+              "planned": 2,
+              "reused": 125,
+              "descriptors": 129,
+              "planner_ms": 15.478788000109489,
+              "global_fallback": false,
+              "absorbed_page_seals": [
+                "95497fdf77ab8c94e87b37de0e24847179a4ce2cf1085805a7773831bbdce50b",
+                "e757a4d4ba7a67312df89f2e66a15b740c0be4ba075eaf850ace0f276fc9375b",
+                "fbd724c6ee7bc582162bd0b7fce574c38acdcf0156292db7f08b98533aa0229f"
+              ],
+              "structural_cost": 279598,
+              "geometry_delta": {
+                "peak_work": 1720320,
+                "builds": 4,
+                "geometry_us": 8075,
+                "work_refused": 1,
+                "hits": 3
+              },
+              "chunk_delta": {
+                "chunks": 15,
+                "chunk_us": 10426,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "absorb_attempts": 7,
+                "pair_absorb_attempts": 4,
+                "triple_absorb_attempts": 1,
+                "local_geometry_checks": 10,
+                "peak_local_checks": 10,
+                "absorbed_pages": 3,
+                "absorbed_slots": 3
+              }
+            },
+            "combined": 318253,
+            "raw_cost": 279598,
+            "pages": 127,
+            "cap": 324850,
+            "raw_cap": 281518,
+            "positive": 129,
+            "negative": 0
+          }
+        }
+      }
+    ],
+    "triple_results_v1": [
+      {
+        "seed": 22681,
+        "n": 128,
+        "initial": {
+          "v4": {
+            "raw": 281687,
+            "combined": 318391,
+            "pages": 128,
+            "cap": 326583
+          },
+          "bounded2": {
+            "raw": 281687,
+            "combined": 318391,
+            "pages": 128,
+            "cap": 326583
+          },
+          "bounded3": {
+            "raw": 281687,
+            "combined": 318391,
+            "pages": 128,
+            "cap": 326583
+          }
+        },
+        "rows": {
+          "v4": {
+            "status": "terminal_pending",
+            "reason": "combined hard budget exceeded",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 8.670934999827296,
+            "normal_ms": 566.3351750008587,
+            "recovery_ms": 518.6484499990911,
+            "total_ms": 1093.6545599997771,
+            "local_checks": null,
+            "epoch": 388,
+            "root": "b424a31575f769837c1ac9745b6120a5b36ed9c37c54fab2fb017d2c1739709a",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 326583,
+            "raw_cap": 281687
+          },
+          "bounded2": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 27.512073000252713,
+            "normal_ms": 23.390691001623054,
+            "recovery_ms": 642.6628820008773,
+            "total_ms": 693.565646002753,
+            "local_checks": 0,
+            "epoch": 388,
+            "root": "b424a31575f769837c1ac9745b6120a5b36ed9c37c54fab2fb017d2c1739709a",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 326583,
+            "raw_cap": 281687
+          },
+          "bounded3": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 15.883677999227075,
+            "build_ms": 104.7020669993799,
+            "issue_ms": 47.16650299997127,
+            "normal_ms": 152.23686399986036,
+            "recovery_ms": 0.0,
+            "total_ms": 168.12054199908744,
+            "local_checks": 10,
+            "epoch": 388,
+            "root": "b424a31575f769837c1ac9745b6120a5b36ed9c37c54fab2fb017d2c1739709a",
+            "unchanged": 128,
+            "reused": 125,
+            "absorbed": 3,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 20,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 4,
+              "changed_pages": 2,
+              "reused_pages": 125,
+              "directory_nodes": 60
+            },
+            "plan": {
+              "source_checks": 4,
+              "planned": 2,
+              "reused": 125,
+              "descriptors": 129,
+              "planner_ms": 36.288336999859894,
+              "global_fallback": false,
+              "absorbed_page_seals": [
+                "20619170a6efe8c2e94e9945f4b419430125ce1297d6e10f980d4ac92a381d7e",
+                "8006efc2a36d57e465d9f2c9102d5a643f891eb4682f641e6300152bde7938fa",
+                "a4c3454983bd765a9b2b87f20ed382d14df67677b3ff42b6bc0153a977a0c051"
+              ],
+              "structural_cost": 279767,
+              "geometry_delta": {
+                "peak_work": 1720320,
+                "builds": 4,
+                "geometry_us": 20630,
+                "work_refused": 1,
+                "hits": 3
+              },
+              "chunk_delta": {
+                "chunks": 15,
+                "chunk_us": 31019,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "absorb_attempts": 7,
+                "pair_absorb_attempts": 4,
+                "triple_absorb_attempts": 1,
+                "local_geometry_checks": 10,
+                "peak_local_checks": 10,
+                "absorbed_pages": 3,
+                "absorbed_slots": 3
+              }
+            },
+            "combined": 320004,
+            "raw_cost": 279767,
+            "pages": 127,
+            "cap": 326583,
+            "raw_cap": 281687,
+            "positive": 129,
+            "negative": 0
+          }
+        }
+      },
+      {
+        "seed": 22683,
+        "n": 128,
+        "initial": {
+          "v4": {
+            "raw": 281563,
+            "combined": 318499,
+            "pages": 128,
+            "cap": 326691
+          },
+          "bounded2": {
+            "raw": 281563,
+            "combined": 318499,
+            "pages": 128,
+            "cap": 326691
+          },
+          "bounded3": {
+            "raw": 281563,
+            "combined": 318499,
+            "pages": 128,
+            "cap": 326691
+          }
+        },
+        "rows": {
+          "v4": {
+            "status": "terminal_pending",
+            "reason": "combined hard budget exceeded",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 14.989912999226362,
+            "normal_ms": 717.9578129998845,
+            "recovery_ms": 556.3111299998127,
+            "total_ms": 1289.2588559989235,
+            "local_checks": null,
+            "epoch": 388,
+            "root": "540bbd8e7d47cc73e3779c6da34ae72ad4a7f6b110d3a5e8c6c9fb9d59ec56c6",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 326691,
+            "raw_cap": 281563
+          },
+          "bounded2": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 14.291901999968104,
+            "normal_ms": 15.660390999983065,
+            "recovery_ms": 593.2710369997949,
+            "total_ms": 623.223329999746,
+            "local_checks": 0,
+            "epoch": 388,
+            "root": "540bbd8e7d47cc73e3779c6da34ae72ad4a7f6b110d3a5e8c6c9fb9d59ec56c6",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 326691,
+            "raw_cap": 281563
+          },
+          "bounded3": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 9.092130001590704,
+            "build_ms": 131.164861999423,
+            "issue_ms": 74.19925999965926,
+            "normal_ms": 205.99965800101927,
+            "recovery_ms": 0.0,
+            "total_ms": 215.09178800260997,
+            "local_checks": 10,
+            "epoch": 388,
+            "root": "540bbd8e7d47cc73e3779c6da34ae72ad4a7f6b110d3a5e8c6c9fb9d59ec56c6",
+            "unchanged": 128,
+            "reused": 125,
+            "absorbed": 3,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 20,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 4,
+              "changed_pages": 2,
+              "reused_pages": 125,
+              "directory_nodes": 60
+            },
+            "plan": {
+              "source_checks": 4,
+              "planned": 2,
+              "reused": 125,
+              "descriptors": 129,
+              "planner_ms": 37.538708000283805,
+              "global_fallback": false,
+              "absorbed_page_seals": [
+                "4ace5ba083aee92a4e8e1d6692de0324ee82169608db1cacb9b502d5d410607d",
+                "817dcd8f5b88cd6d56c555389d420f20e374c558412df1e4f6e12b07ad717113",
+                "a2fb0195a06b3da0ace18b5119698d0d7406762210f608182971fb7c7407701e"
+              ],
+              "structural_cost": 279643,
+              "geometry_delta": {
+                "peak_work": 1720320,
+                "builds": 4,
+                "geometry_us": 17197,
+                "work_refused": 1,
+                "hits": 3
+              },
+              "chunk_delta": {
+                "chunks": 15,
+                "chunk_us": 27801,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "absorb_attempts": 7,
+                "pair_absorb_attempts": 4,
+                "triple_absorb_attempts": 1,
+                "local_geometry_checks": 10,
+                "peak_local_checks": 10,
+                "absorbed_pages": 3,
+                "absorbed_slots": 3
+              }
+            },
+            "combined": 320118,
+            "raw_cost": 279643,
+            "pages": 127,
+            "cap": 326691,
+            "raw_cap": 281563,
+            "positive": 129,
+            "negative": 0
+          }
+        }
+      },
+      {
+        "seed": 22687,
+        "n": 128,
+        "initial": {
+          "v4": {
+            "raw": 281518,
+            "combined": 316658,
+            "pages": 128,
+            "cap": 324850
+          },
+          "bounded2": {
+            "raw": 281518,
+            "combined": 316658,
+            "pages": 128,
+            "cap": 324850
+          },
+          "bounded3": {
+            "raw": 281518,
+            "combined": 316658,
+            "pages": 128,
+            "cap": 324850
+          }
+        },
+        "rows": {
+          "v4": {
+            "status": "terminal_pending",
+            "reason": "combined hard budget exceeded",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 16.785142999651725,
+            "normal_ms": 705.6091030008247,
+            "recovery_ms": 874.733777000074,
+            "total_ms": 1597.1280230005505,
+            "local_checks": null,
+            "epoch": 388,
+            "root": "56675a22c76bdddb4117457b0ba9637b1c3c9d75f890de9520091303e4c6a089",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 324850,
+            "raw_cap": 281518
+          },
+          "bounded2": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "combined hard budget exceeded",
+            "commit_ms": 17.37773500099138,
+            "normal_ms": 22.477755999716464,
+            "recovery_ms": 609.7798899991176,
+            "total_ms": 649.6353809998254,
+            "local_checks": 0,
+            "epoch": 388,
+            "root": "56675a22c76bdddb4117457b0ba9637b1c3c9d75f890de9520091303e4c6a089",
+            "unchanged": 128,
+            "reused": 0,
+            "cap": 324850,
+            "raw_cap": 281518
+          },
+          "bounded3": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 15.58026900056575,
+            "build_ms": 117.46533800032921,
+            "issue_ms": 66.38471900078002,
+            "normal_ms": 184.2463740013045,
+            "recovery_ms": 0.0,
+            "total_ms": 199.82664300187025,
+            "local_checks": 10,
+            "epoch": 388,
+            "root": "56675a22c76bdddb4117457b0ba9637b1c3c9d75f890de9520091303e4c6a089",
+            "unchanged": 128,
+            "reused": 125,
+            "absorbed": 3,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 20,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 4,
+              "changed_pages": 2,
+              "reused_pages": 125,
+              "directory_nodes": 60
+            },
+            "plan": {
+              "source_checks": 4,
+              "planned": 2,
+              "reused": 125,
+              "descriptors": 129,
+              "planner_ms": 38.858739999341196,
+              "global_fallback": false,
+              "absorbed_page_seals": [
+                "95497fdf77ab8c94e87b37de0e24847179a4ce2cf1085805a7773831bbdce50b",
+                "e757a4d4ba7a67312df89f2e66a15b740c0be4ba075eaf850ace0f276fc9375b",
+                "fbd724c6ee7bc582162bd0b7fce574c38acdcf0156292db7f08b98533aa0229f"
+              ],
+              "structural_cost": 279598,
+              "geometry_delta": {
+                "peak_work": 1720320,
+                "builds": 4,
+                "geometry_us": 12307,
+                "work_refused": 1,
+                "hits": 3
+              },
+              "chunk_delta": {
+                "chunks": 15,
+                "chunk_us": 23288,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "absorb_attempts": 7,
+                "pair_absorb_attempts": 4,
+                "triple_absorb_attempts": 1,
+                "local_geometry_checks": 10,
+                "peak_local_checks": 10,
+                "absorbed_pages": 3,
+                "absorbed_slots": 3
+              }
+            },
+            "combined": 318253,
+            "raw_cost": 279598,
+            "pages": 127,
+            "cap": 324850,
+            "raw_cap": 281518,
+            "positive": 129,
+            "negative": 0
+          }
+        }
+      }
+    ]
+  },
+  "terminal_diagnostics": [
+    {
+      "seed": 22611,
+      "n": 128,
+      "regime": "dense",
+      "terminal_index": 117,
+      "terminal_label": "16-qualify",
+      "raw_cap": 200566,
+      "combined_cap": 1267699,
+      "facet_count": 4463,
+      "slots": 130,
+      "necessary_raw_lower_bound": 161920,
+      "terminal_root": "793906e3ddf31c5e234f1c6bfc86e29666e6cbce49639534ef1e7008af395379",
+      "terminal_reason": "structural layout budget",
+      "replay_s": 31.94076793900058,
+      "attempts": [
+        {
+          "mode": "wider-neighborhood",
+          "status": "admitted",
+          "raw": 198800,
+          "combined_need": 1237860,
+          "elapsed_ms": 3112.662786999863,
+          "pages": 87,
+          "positive": 130,
+          "negative": 36
+        }
+      ],
+      "continued": [
+        {
+          "index": 118,
+          "label": "16-revoke-b",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 3.7848639985895716,
+            "build_ms": 6.6476709998823935,
+            "issue_ms": 65.4219190000731,
+            "normal_ms": 121.08685100065486,
+            "recovery_ms": 0.0,
+            "total_ms": 124.87171499924443,
+            "local_checks": 0,
+            "normal_candidate_wire": 1236500,
+            "recovery_candidate_wire": null,
+            "epoch": 628,
+            "root": "9f8cd75008dc61aba47507c067062c85609ad5dcef6c06dc64c9c47052ce98bf",
+            "unchanged": 86,
+            "reused": 86,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 1,
+              "changed_addresses": 2,
+              "witness_nodes": 20,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 0,
+              "changed_pages": 0,
+              "reused_pages": 86,
+              "directory_nodes": 11
+            },
+            "plan": {
+              "source_checks": 0,
+              "planned": 0,
+              "reused": 86,
+              "descriptors": 129,
+              "planner_ms": 1.9680910008901265,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 196589,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 0,
+                "geometry_us": 0,
+                "work_refused": 0,
+                "condition_refused": 0,
+                "hits": 0,
+                "evictions": 0
+              },
+              "chunk_delta": {
+                "chunks": 0,
+                "chunk_us": 0,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 0,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 1236500,
+            "raw_cost": 196589,
+            "pages": 86,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        {
+          "index": 119,
+          "label": "17-revoke-a",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 4.306128001189791,
+            "build_ms": 22.25644300051499,
+            "issue_ms": 107.44011000133469,
+            "normal_ms": 195.38712500070687,
+            "recovery_ms": 0.0,
+            "total_ms": 199.69325300189666,
+            "local_checks": 4,
+            "normal_candidate_wire": 1235928,
+            "recovery_candidate_wire": null,
+            "epoch": 630,
+            "root": "26f5f2e6684dc4126c4ed0036e43f7df81be7e5a8debe49f7feb06a8fec92dea",
+            "unchanged": 85,
+            "reused": 85,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 1,
+              "changed_addresses": 2,
+              "witness_nodes": 19,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 5,
+              "changed_pages": 1,
+              "reused_pages": 85,
+              "directory_nodes": 97
+            },
+            "plan": {
+              "source_checks": 5,
+              "planned": 1,
+              "reused": 85,
+              "descriptors": 128,
+              "planner_ms": 9.19236800109502,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 196439,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 3,
+                "geometry_us": 5939,
+                "work_refused": 0,
+                "condition_refused": 0,
+                "hits": 1,
+                "evictions": 3
+              },
+              "chunk_delta": {
+                "chunks": 1,
+                "chunk_us": 5131,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 4,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 1235928,
+            "raw_cost": 196439,
+            "pages": 86,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        {
+          "index": 120,
+          "label": "17-acquire",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 7.130477999453433,
+            "build_ms": 11.424236001403187,
+            "issue_ms": 98.3197690002271,
+            "normal_ms": 169.52784299974155,
+            "recovery_ms": 0.0,
+            "total_ms": 176.65832099919498,
+            "local_checks": 1,
+            "normal_candidate_wire": 1238312,
+            "recovery_candidate_wire": null,
+            "epoch": 632,
+            "root": "5ba3e255d9ca6be72658accaa35bfdf2d68b5502c45562fa43ae9b6c2c349c1a",
+            "unchanged": 86,
+            "reused": 86,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 18,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 1,
+              "changed_pages": 1,
+              "reused_pages": 86,
+              "directory_nodes": 11
+            },
+            "plan": {
+              "source_checks": 1,
+              "planned": 1,
+              "reused": 86,
+              "descriptors": 129,
+              "planner_ms": 3.763802000321448,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 198642,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 1,
+                "geometry_us": 428,
+                "work_refused": 0,
+                "condition_refused": 0,
+                "hits": 0,
+                "evictions": 1
+              },
+              "chunk_delta": {
+                "chunks": 1,
+                "chunk_us": 718,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 1,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 1238312,
+            "raw_cost": 198642,
+            "pages": 87,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        {
+          "index": 121,
+          "label": "17-mask-revise",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 4.931909001243184,
+            "build_ms": 14.440483999351272,
+            "issue_ms": 78.00408199909725,
+            "normal_ms": 151.67427000051248,
+            "recovery_ms": 0.0,
+            "total_ms": 156.60617900175566,
+            "local_checks": 4,
+            "normal_candidate_wire": 1240716,
+            "recovery_candidate_wire": null,
+            "epoch": 634,
+            "root": "c589d0a37bddeea68fda7134fc4655f938aeb5f66a2ee2d5625403126b98cd09",
+            "unchanged": 86,
+            "reused": 86,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 20,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 2,
+              "changed_pages": 1,
+              "reused_pages": 86,
+              "directory_nodes": 42
+            },
+            "plan": {
+              "source_checks": 2,
+              "planned": 1,
+              "reused": 86,
+              "descriptors": 129,
+              "planner_ms": 5.8324749988969415,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 198642,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 3,
+                "geometry_us": 3523,
+                "work_refused": 0,
+                "condition_refused": 0,
+                "hits": 1,
+                "evictions": 3
+              },
+              "chunk_delta": {
+                "chunks": 1,
+                "chunk_us": 2732,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 4,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 1240716,
+            "raw_cost": 198642,
+            "pages": 87,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        {
+          "index": 122,
+          "label": "17-value-revise",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 7.2326600002270425,
+            "build_ms": 10.637172999850009,
+            "issue_ms": 53.25167999944824,
+            "normal_ms": 110.68946900013543,
+            "recovery_ms": 0.0,
+            "total_ms": 117.92212900036247,
+            "local_checks": 0,
+            "normal_candidate_wire": 1245639,
+            "recovery_candidate_wire": null,
+            "epoch": 636,
+            "root": "ad06af1a9ce426935c243153cb65991722ca9913f306ca82b1c9bf24095729ff",
+            "unchanged": 86,
+            "reused": 86,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 21,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 1,
+              "changed_pages": 1,
+              "reused_pages": 86,
+              "directory_nodes": 22
+            },
+            "plan": {
+              "source_checks": 1,
+              "planned": 1,
+              "reused": 86,
+              "descriptors": 129,
+              "planner_ms": 2.1689129989681533,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 198642,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 0,
+                "geometry_us": 0,
+                "work_refused": 0,
+                "condition_refused": 0,
+                "hits": 0,
+                "evictions": 0
+              },
+              "chunk_delta": {
+                "chunks": 0,
+                "chunk_us": 0,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 0,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 1245639,
+            "raw_cost": 198642,
+            "pages": 87,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        {
+          "index": 123,
+          "label": "17-single-witness",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 5.065610001111054,
+            "build_ms": 5.812023000544286,
+            "issue_ms": 49.63223499908054,
+            "normal_ms": 115.43110099955811,
+            "recovery_ms": 0.0,
+            "total_ms": 120.49671100066917,
+            "local_checks": 0,
+            "normal_candidate_wire": 1247779,
+            "recovery_candidate_wire": null,
+            "epoch": 637,
+            "root": "ad06af1a9ce426935c243153cb65991722ca9913f306ca82b1c9bf24095729ff",
+            "unchanged": 87,
+            "reused": 87,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 21,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 0,
+              "changed_pages": 0,
+              "reused_pages": 87,
+              "directory_nodes": 0
+            },
+            "plan": {
+              "source_checks": 0,
+              "planned": 0,
+              "reused": 87,
+              "descriptors": 129,
+              "planner_ms": 2.0851869994658045,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 198642,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 0,
+                "geometry_us": 0,
+                "work_refused": 0,
+                "condition_refused": 0,
+                "hits": 0,
+                "evictions": 0
+              },
+              "chunk_delta": {
+                "chunks": 0,
+                "chunk_us": 0,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 0,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 1247779,
+            "raw_cost": 198642,
+            "pages": 87,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        {
+          "index": 124,
+          "label": "17-qualify",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 4.941433000567486,
+            "build_ms": 13.212576999649173,
+            "issue_ms": 79.41641199977312,
+            "normal_ms": 155.3650869991543,
+            "recovery_ms": 0.0,
+            "total_ms": 160.3065199997218,
+            "local_checks": 2,
+            "normal_candidate_wire": 1250627,
+            "recovery_candidate_wire": null,
+            "epoch": 638,
+            "root": "4e813545837c28af3ad9a719a9a165ecc9fd06492c09eb321374c49d721c222d",
+            "unchanged": 87,
+            "reused": 86,
+            "absorbed": 1,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 21,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 2,
+              "changed_pages": 1,
+              "reused_pages": 86,
+              "directory_nodes": 32
+            },
+            "plan": {
+              "source_checks": 2,
+              "planned": 1,
+              "reused": 86,
+              "descriptors": 130,
+              "planner_ms": 4.009501999462373,
+              "global_fallback": false,
+              "absorbed_page_seals": [
+                "da6bb61a2e84e9aa9cae90bd12403de98b2be1bb7fcee1663271c019556a782b"
+              ],
+              "structural_cost": 198791,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 2,
+                "geometry_us": 1092,
+                "work_refused": 0,
+                "condition_refused": 0,
+                "hits": 0,
+                "evictions": 2
+              },
+              "chunk_delta": {
+                "chunks": 3,
+                "chunk_us": 1592,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 2,
+                "peak_local_checks": 0,
+                "absorb_attempts": 1,
+                "absorbed_pages": 1,
+                "absorbed_slots": 1,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 1250627,
+            "raw_cost": 198791,
+            "pages": 87,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        },
+        {
+          "index": 125,
+          "label": "17-revoke-b",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 5.819844000143348,
+            "build_ms": 20.23360900057014,
+            "issue_ms": 78.12989600097353,
+            "normal_ms": 164.5191480001813,
+            "recovery_ms": 0.0,
+            "total_ms": 170.33899200032465,
+            "local_checks": 1,
+            "normal_candidate_wire": 1250101,
+            "recovery_candidate_wire": null,
+            "epoch": 640,
+            "root": "d2f6807e470989ee7dd5f7300b169d0046c768e392cdc11286b87270fe9d746c",
+            "unchanged": 86,
+            "reused": 86,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 1,
+              "changed_addresses": 2,
+              "witness_nodes": 19,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 2,
+              "changed_pages": 1,
+              "reused_pages": 86,
+              "directory_nodes": 44
+            },
+            "plan": {
+              "source_checks": 2,
+              "planned": 1,
+              "reused": 86,
+              "descriptors": 129,
+              "planner_ms": 4.160839998803567,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 198638,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 1,
+                "geometry_us": 964,
+                "work_refused": 0,
+                "condition_refused": 0,
+                "hits": 0,
+                "evictions": 1
+              },
+              "chunk_delta": {
+                "chunks": 0,
+                "chunk_us": 0,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 1,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 1250101,
+            "raw_cost": 198638,
+            "pages": 87,
+            "cap": 1267699,
+            "raw_cap": 200566
+          }
+        }
+      ]
+    },
+    {
+      "seed": 22617,
+      "n": 256,
+      "regime": "mixed",
+      "terminal_index": 82,
+      "terminal_label": "11-qualify",
+      "raw_cap": 131296,
+      "combined_cap": 871551,
+      "facet_count": 2097,
+      "slots": 258,
+      "necessary_raw_lower_bound": 104594,
+      "terminal_root": "5b90b890016abfb76c2010de672f3c5d458f3bd47f0de9093f57ab76a2d1c861",
+      "terminal_reason": "structural layout budget",
+      "replay_s": 25.147323885999867,
+      "attempts": [
+        {
+          "mode": "wider-neighborhood",
+          "status": "admitted",
+          "raw": 129332,
+          "combined_need": 819102,
+          "elapsed_ms": 6666.64936000052,
+          "pages": 44,
+          "positive": 258,
+          "negative": 36
+        }
+      ],
+      "continued": [
+        {
+          "index": 83,
+          "label": "11-revoke-b",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 5.986235000818851,
+            "build_ms": 29.877977000069222,
+            "issue_ms": 40.33203200015123,
+            "normal_ms": 96.00040700024692,
+            "recovery_ms": 0.0,
+            "total_ms": 101.98664200106577,
+            "local_checks": 4,
+            "normal_candidate_wire": 818672,
+            "recovery_candidate_wire": null,
+            "epoch": 952,
+            "root": "643d99892eaac7247d1e70f9d0f420c673e76a0e76629971d6c795ec14c6a74f",
+            "unchanged": 43,
+            "reused": 43,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 1,
+              "changed_addresses": 2,
+              "witness_nodes": 19,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 10,
+              "changed_pages": 1,
+              "reused_pages": 43,
+              "directory_nodes": 160
+            },
+            "plan": {
+              "source_checks": 10,
+              "planned": 1,
+              "reused": 43,
+              "descriptors": 257,
+              "planner_ms": 13.765708999926574,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 129179,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 3,
+                "geometry_us": 9647,
+                "work_refused": 0,
+                "evictions": 3,
+                "hits": 1
+              },
+              "chunk_delta": {
+                "chunks": 1,
+                "chunk_us": 7409,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 4,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 818672,
+            "raw_cost": 129179,
+            "pages": 44,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        {
+          "index": 84,
+          "label": "12-revoke-a",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 6.44739900053537,
+            "build_ms": 25.955695999073214,
+            "issue_ms": 75.33606000106374,
+            "normal_ms": 131.31213599990588,
+            "recovery_ms": 0.0,
+            "total_ms": 137.75953500044125,
+            "local_checks": 4,
+            "normal_candidate_wire": 818213,
+            "recovery_candidate_wire": null,
+            "epoch": 954,
+            "root": "0fac1086821f7329ac0afef76ee7d83de3b9b5dfb512118ea700a1d0c35f54e6",
+            "unchanged": 43,
+            "reused": 43,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 1,
+              "changed_addresses": 2,
+              "witness_nodes": 19,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 4,
+              "changed_pages": 1,
+              "reused_pages": 43,
+              "directory_nodes": 85
+            },
+            "plan": {
+              "source_checks": 4,
+              "planned": 1,
+              "reused": 43,
+              "descriptors": 256,
+              "planner_ms": 8.013876000404707,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 129026,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 3,
+                "geometry_us": 4051,
+                "work_refused": 0,
+                "evictions": 3,
+                "hits": 1
+              },
+              "chunk_delta": {
+                "chunks": 1,
+                "chunk_us": 3348,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 4,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 818213,
+            "raw_cost": 129026,
+            "pages": 44,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        {
+          "index": 85,
+          "label": "12-acquire",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 7.494653998946887,
+            "build_ms": 11.432066999987,
+            "issue_ms": 39.35290999834251,
+            "normal_ms": 79.95978600047238,
+            "recovery_ms": 0.0,
+            "total_ms": 87.45443999941926,
+            "local_checks": 1,
+            "normal_candidate_wire": 820481,
+            "recovery_candidate_wire": null,
+            "epoch": 956,
+            "root": "4e0c65194e23c2bd3b657c461b463b7e678b6daa6a9ad20ec59d68d50ecc2727",
+            "unchanged": 44,
+            "reused": 44,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 17,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 1,
+              "changed_pages": 1,
+              "reused_pages": 44,
+              "directory_nodes": 11
+            },
+            "plan": {
+              "source_checks": 1,
+              "planned": 1,
+              "reused": 44,
+              "descriptors": 257,
+              "planner_ms": 3.656801000033738,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 131229,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 1,
+                "geometry_us": 330,
+                "work_refused": 0,
+                "evictions": 1,
+                "hits": 0
+              },
+              "chunk_delta": {
+                "chunks": 1,
+                "chunk_us": 578,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 1,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 820481,
+            "raw_cost": 131229,
+            "pages": 45,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        {
+          "index": 86,
+          "label": "12-mask-revise",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 7.692041999689536,
+            "build_ms": 29.36369300005026,
+            "issue_ms": 41.231586001231335,
+            "normal_ms": 97.56960699996853,
+            "recovery_ms": 0.0,
+            "total_ms": 105.26164899965806,
+            "local_checks": 4,
+            "normal_candidate_wire": 821748,
+            "recovery_candidate_wire": null,
+            "epoch": 958,
+            "root": "ecba30e1190b292a58968505365167b229abb5e16d2e838756ea2150e396229e",
+            "unchanged": 44,
+            "reused": 44,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 21,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 10,
+              "changed_pages": 1,
+              "reused_pages": 44,
+              "directory_nodes": 154
+            },
+            "plan": {
+              "source_checks": 10,
+              "planned": 1,
+              "reused": 44,
+              "descriptors": 257,
+              "planner_ms": 13.237422999736737,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 131229,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 3,
+                "geometry_us": 8653,
+                "work_refused": 0,
+                "evictions": 3,
+                "hits": 1
+              },
+              "chunk_delta": {
+                "chunks": 1,
+                "chunk_us": 6582,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 4,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 821748,
+            "raw_cost": 131229,
+            "pages": 45,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        {
+          "index": 87,
+          "label": "12-value-revise",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 8.413186000325368,
+            "build_ms": 23.023574000035296,
+            "issue_ms": 49.14048300088325,
+            "normal_ms": 100.84287000063341,
+            "recovery_ms": 0.0,
+            "total_ms": 109.25605600095878,
+            "local_checks": 0,
+            "normal_candidate_wire": 825110,
+            "recovery_candidate_wire": null,
+            "epoch": 960,
+            "root": "65a0bd86ccdf6d65cf5f2a514c460b44ebe26503499cb8fb780bc17e9cc917ce",
+            "unchanged": 44,
+            "reused": 44,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 21,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 6,
+              "changed_pages": 1,
+              "reused_pages": 44,
+              "directory_nodes": 102
+            },
+            "plan": {
+              "source_checks": 6,
+              "planned": 1,
+              "reused": 44,
+              "descriptors": 257,
+              "planner_ms": 2.8745039999193978,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 131229,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 0,
+                "geometry_us": 0,
+                "work_refused": 0,
+                "evictions": 0,
+                "hits": 0
+              },
+              "chunk_delta": {
+                "chunks": 0,
+                "chunk_us": 0,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 0,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 825110,
+            "raw_cost": 131229,
+            "pages": 45,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        {
+          "index": 88,
+          "label": "12-single-witness",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 5.893866000405978,
+            "build_ms": 8.340205999047612,
+            "issue_ms": 37.87004900004831,
+            "normal_ms": 73.59468100003141,
+            "recovery_ms": 0.0,
+            "total_ms": 79.48854700043739,
+            "local_checks": 0,
+            "normal_candidate_wire": 826391,
+            "recovery_candidate_wire": null,
+            "epoch": 961,
+            "root": "65a0bd86ccdf6d65cf5f2a514c460b44ebe26503499cb8fb780bc17e9cc917ce",
+            "unchanged": 45,
+            "reused": 45,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 21,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 0,
+              "changed_pages": 0,
+              "reused_pages": 45,
+              "directory_nodes": 0
+            },
+            "plan": {
+              "source_checks": 0,
+              "planned": 0,
+              "reused": 45,
+              "descriptors": 257,
+              "planner_ms": 2.726302000155556,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 131229,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 0,
+                "geometry_us": 0,
+                "work_refused": 0,
+                "evictions": 0,
+                "hits": 0
+              },
+              "chunk_delta": {
+                "chunks": 0,
+                "chunk_us": 0,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 0,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 826391,
+            "raw_cost": 131229,
+            "pages": 45,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        {
+          "index": 89,
+          "label": "12-qualify",
+          "row": {
+            "status": "recovered_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "commit_ms": 6.440638999265502,
+            "build_ms": 0.0,
+            "issue_ms": 0.0,
+            "normal_ms": 8.29832300041744,
+            "recovery_ms": 4410.639962001369,
+            "total_ms": 4425.378924001052,
+            "local_checks": 0,
+            "normal_candidate_wire": null,
+            "recovery_candidate_wire": 826538,
+            "epoch": 962,
+            "root": "977b1978184696cab90eb32c80797f0a72f5758f5119e65dba54ace4fbf70ea3",
+            "unchanged": 45,
+            "reused": 0,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": true,
+            "metrics": {
+              "writes": 1,
+              "source_fact_reads": 2,
+              "changed_addresses": 2,
+              "witness_nodes": 21,
+              "source_receipts_touched": 1,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 258,
+              "changed_pages": 25,
+              "reused_pages": 0,
+              "directory_nodes": 1676
+            },
+            "plan": {
+              "source_checks": 258,
+              "planned": 25,
+              "reused": 0,
+              "descriptors": 258,
+              "planner_ms": 3128.405251000004,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 131179,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 1897,
+                "geometry_us": 2798063,
+                "work_refused": 94,
+                "evictions": 1897,
+                "hits": 3
+              },
+              "chunk_delta": {
+                "chunks": 12,
+                "chunk_us": 3123840,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 0,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 826538,
+            "raw_cost": 131179,
+            "pages": 25,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        {
+          "index": 90,
+          "label": "12-revoke-b",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 5.029466999985743,
+            "build_ms": 82.76229500006593,
+            "issue_ms": 44.396428998879855,
+            "normal_ms": 150.8171340010449,
+            "recovery_ms": 0.0,
+            "total_ms": 155.84660100103065,
+            "local_checks": 31,
+            "normal_candidate_wire": 826192,
+            "recovery_candidate_wire": null,
+            "epoch": 964,
+            "root": "fee37326e9d652c2da59cf8ae6b1ff7bbe102ef0bb30f22668ecd97ac1fc4174",
+            "unchanged": 24,
+            "reused": 24,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 1,
+              "changed_addresses": 2,
+              "witness_nodes": 21,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 10,
+              "changed_pages": 2,
+              "reused_pages": 24,
+              "directory_nodes": 168
+            },
+            "plan": {
+              "source_checks": 10,
+              "planned": 2,
+              "reused": 24,
+              "descriptors": 257,
+              "planner_ms": 59.957999001198914,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 131036,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 28,
+                "geometry_us": 52103,
+                "work_refused": 0,
+                "evictions": 28,
+                "hits": 1
+              },
+              "chunk_delta": {
+                "chunks": 1,
+                "chunk_us": 51945,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 31,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 826192,
+            "raw_cost": 131036,
+            "pages": 26,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        {
+          "index": 91,
+          "label": "13-revoke-a",
+          "row": {
+            "status": "current",
+            "reason": null,
+            "commit_ms": 5.140252998899086,
+            "build_ms": 75.43008900029236,
+            "issue_ms": 37.38743499889097,
+            "normal_ms": 155.78261900009238,
+            "recovery_ms": 0.0,
+            "total_ms": 160.92287199899147,
+            "local_checks": 25,
+            "normal_candidate_wire": 825889,
+            "recovery_candidate_wire": null,
+            "epoch": 966,
+            "root": "a00e20d7a89a393639a29e7fc901cdc3be3a77dff0592349059ba6c3a32eeb55",
+            "unchanged": 25,
+            "reused": 25,
+            "absorbed": 0,
+            "auto_global": false,
+            "explicit_rebuild": false,
+            "metrics": {
+              "writes": 2,
+              "source_fact_reads": 1,
+              "changed_addresses": 2,
+              "witness_nodes": 20,
+              "source_receipts_touched": 2,
+              "event_memberships_checked": 1,
+              "verification_fact_reads": 9,
+              "changed_pages": 2,
+              "reused_pages": 25,
+              "directory_nodes": 158
+            },
+            "plan": {
+              "source_checks": 9,
+              "planned": 2,
+              "reused": 25,
+              "descriptors": 256,
+              "planner_ms": 48.65691800114291,
+              "global_fallback": false,
+              "absorbed_page_seals": [],
+              "structural_cost": 130893,
+              "geometry_delta": {
+                "peak_work": 0,
+                "builds": 22,
+                "geometry_us": 41958,
+                "work_refused": 0,
+                "evictions": 22,
+                "hits": 1
+              },
+              "chunk_delta": {
+                "chunks": 1,
+                "chunk_us": 41646,
+                "peak_local_frontier": 0,
+                "peak_combine_candidates": 0,
+                "peak_global_states": 0,
+                "pruned_states": 0,
+                "local_geometry_checks": 25,
+                "peak_local_checks": 0,
+                "absorb_attempts": 0,
+                "absorbed_pages": 0,
+                "absorbed_slots": 0,
+                "pair_absorb_attempts": 0,
+                "triple_absorb_attempts": 0,
+                "local_pending": 0
+              }
+            },
+            "combined": 825889,
+            "raw_cost": 130893,
+            "pages": 27,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        },
+        {
+          "index": 92,
+          "label": "13-acquire",
+          "row": {
+            "status": "terminal_pending",
+            "reason": "bounded local repair pending; explicit rebuild required",
+            "recovery_reason": "structural layout budget",
+            "commit_ms": 5.633585000396124,
+            "normal_ms": 6.763554998542531,
+            "recovery_ms": 2815.1975229993695,
+            "total_ms": 2827.594662998308,
+            "local_checks": 0,
+            "normal_candidate_wire": null,
+            "recovery_candidate_wire": null,
+            "epoch": 968,
+            "root": "f5239247b4db11cf83c15e57fd19ebc03a2b18e9d8fbb19e24b8ecac67ad84d0",
+            "unchanged": 27,
+            "reused": 0,
+            "cap": 871551,
+            "raw_cap": 131296
+          }
+        }
+      ]
+    }
+  ]
+}

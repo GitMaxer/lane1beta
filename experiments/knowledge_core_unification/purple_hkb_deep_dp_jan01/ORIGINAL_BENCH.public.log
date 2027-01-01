@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<EXPERIMENT>/bench20.py", line 5, in <module>
+    from deep import Index,graph,dp,enumerate_paths,wire,verify
+  File "<EXPERIMENT>/deep.py", line 29
+    f=full(self.owner,key);e=f.evidence;raw=tuple(sorted(self.raw.get(key,())));proof=dict(key=key,status=e.status,target=e.identity,pins=e.pins,events=e.events,groups=e.groups,raw=raw,paired_sha=sha(f.paired.rows));valid=e.status=='observed' and e.identity is not None and len(e.groups)>=2 and bool(e.pins);if valid and any(r[0]!=e.identity for r in raw):valid=False;proof['status']='unqualified_competitor'
+                                                                                                                                                                                                                                                                                                                    ^^
+SyntaxError: invalid syntax

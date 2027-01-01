@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "<EXPERIMENT>/bench19.py", line 61, in <module>
+    tr=[create(s,'train') for s in SPLITS['train']];ca=[create(s,'cal') for s in SPLITS['cal']];cap=CompactCapability(tr,ca,lock());out=[run(s,cap) for s in TRIALS];Path('summary.json').write_bytes(encode(out))
+                                                                                                                                         ^^^^^^^^^^
+  File "<EXPERIMENT>/bench19.py", line 47, in run
+    batch,batch_pack=prof(lambda:pin_table_pack(full));unpacked,batch_unpack=prof(lambda:pin_table_unpack(batch));require(unpacked==full,'batch pin exact reconstruction');n=0;r=rows[n];raw=full[n];ref=refs[n];pinwire=pin_table_pack([raw]);heap={}
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<EXPERIMENT>/bench19.py", line 18, in prof
+    def prof(fn):t=time.perf_counter_ns();a=fn();return a,time.perf_counter_ns()-t
+                                            ^^^^
+  File "<EXPERIMENT>/bench19.py", line 47, in <lambda>
+    batch,batch_pack=prof(lambda:pin_table_pack(full));unpacked,batch_unpack=prof(lambda:pin_table_unpack(batch));require(unpacked==full,'batch pin exact reconstruction');n=0;r=rows[n];raw=full[n];ref=refs[n];pinwire=pin_table_pack([raw]);heap={}
+                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<EXPERIMENT>/snapshot.py", line 124, in pin_table_unpack
+    x=parse(raw,MAX);require(set(x)=={'version','frames','pin_table','canonical_sha','source_authority','execution_permitted'} and x['version']==PINS and x['source_authority']is False and x['execution_permitted']is False,'pin table schema');table=x['pin_table'];require(type(table)is list and len(table)<=MAX_REFS and len(set(encode(pin(p)) for p in table))==len(table),'duplicate pin');out=[]
+      ^^^^^^^^^^^^^^
+  File "<EXPERIMENT>/snapshot.py", line 14, in parse
+    require(type(raw)is bytes and 0<len(raw)<=limit,'wire byte budget');x=decode(raw);require(type(x)is dict and encode(x)==raw,'canonical wire');return x
+                                                                          ^^^^^^^^^^^
+  File "<REPO>/experiments/knowledge_core_unification/hkb/contract.py", line 73, in decode
+    require(type(raw) is bytes and 0 < len(raw) <= limit, "invalid packet length")
+  File "<REPO>/experiments/knowledge_core_unification/hkb/contract.py", line 28, in require
+    raise ValueError(why)
+ValueError: invalid packet length

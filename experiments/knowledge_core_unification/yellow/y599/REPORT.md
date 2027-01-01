@@ -1,0 +1,16 @@
+# Y599 — actual contemporaneous ABBA adjacent full-boundary reuse
+
+Fixed repeated Y592 owner28471, one standard 60-tick neutral preparation, controlled zone0 blockade, original frozen geometry. All four preregistered arms in one process, same exact perturbed full native owner/RNG/clock/h/weights restored between A1/B1/B2/A2. Same actual physical stock ticks, empty frontier skip proof, factual refusal and candidate guards. Only B reuses exact actual post full owner/RNG/h/weight and native snapshot captured at previous adjacent empty group through private synchronous single-use token; no external callback, mutation, yield, stale cache or owner switch. Snapshot moved, not omitted; independent full final precommit boundary measured and compared on every group. All 54 adjacent handoffs per B validated exact actual post→next pre/root; last post captured independently. Normal full native rollback exact. This experiment applied only to the frozen negative control with 55 legal empty frontier omissions; not an acquisition improvement claim.
+
+| Arm | Full owner hashes | Root snapshot export/hash | RNG / learned / source pins | Actual / speculative | Loop seconds | Full arm seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 |183|147/147|202/174/174|64/19|304.681|311.144|
+| B1 |129|147/147|148/120/120|64/19|249.658|255.513|
+| B2 |129|147/147|148/120/120|64/19|246.847|253.248|
+| A2 |183|147/147|202/174/174|64/19|380.663|388.129|
+
+**Actual count saving:** 54/183 complete owner hashes per B (−29.51%), 54 fewer each RNG/learned/source guard pin; native snapshot count unchanged; 108 exact one-use handoffs total. 316 actual physical ticks including60 prep +256 routes, 76 full speculative, zero partial. All four arms preserve same frozen horizon refusal with identical physical receipt/cursor/chain/branch inverse and no extra source acquisition. 256/256 committed actual raw physical receipts exact against prior Y592 and within same-owner ABBA, 76/76 retained native speculative receipts exact; all 220 zero-drive stock commits actual, zero factual custody/branch/tonic, no physical ticks skipped. Independent audit replayed all Y592 current/native receipt guards. Raw model, source and physical arrays remain local.
+
+**Contemporaneous timing on this single repeated owner:** paired loop savings A1→B1 55.023s (18.06%), A2→B2 133.816s (35.15%); full arm savings55.630s (17.88%) and134.881s (34.75%). Median-of-two loop342.672→248.253s (−27.55%,1.380×), whole arm349.637→254.381s (−27.24%,1.374×). Measured owner-hash portion median321.427→231.001s. Same hash count in A1/A2 yet their elapsed times differ substantially; cloud contention and concurrent other agent workloads were not eliminated, so pair imbalance explicitly retained. Both counterbalanced directions support a measured local speedup on this fixture, not a universal or production system speed claim. No other owner, physical route policy, learned g, source readout or speech claim. Optimize further only with fresh independent guard qualification, no default change.
+
+Compact `28471_audited.json` carries exact raw/prior archive pins, per-arm boundary counts/seconds, pair diffs and all denominators. Staged code `zap_feedback_stage/y599`, independent audit and 3/3 guard tests. No raw bytes published.

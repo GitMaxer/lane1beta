@@ -1,0 +1,2 @@
+# Y538 — Retrospective preview compute prior
+Two previously observed owners, 89 raw speculative action-conditioned labels (36 positive). Fixed cross-owner logistic fits use actual past committed event history, planned action and optional chemistry. At threshold .2 history plus action kept 70/89, all 36 positives; chemistry plus action missed 12 positives. At .5 history plus action missed five. A posteriori known outcomes, small sample, not a prospective or native efficacy result; zero new physical ticks. Never grant delivery authority from a learned score.

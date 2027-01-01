@@ -1,0 +1,16 @@
+# Y574 — bounded native signed edge and branch/tonic co-control
+
+All preregistered fresh owners 28451/28453/28457 ran unchanged protocol, sorted held-1, full 20 training +8 warmup +32 extra source-free neutral prep. Three independently restored arms per owner (stock g=1 joint, adaptive g=1 or real g=1.5 joint, same-support reversed joint diagnostic). Exact immutable source/weights, rollback/selected raw parity, connector replay, top2, branch and Y559 comparators independently audited. No native guard bypass. 298 actual committed (180 prep,118 arms),266 speculative, 9/9 attempts, 118/118 selected actual exact. 120 branch inverse checks (35+47+38). 36 same-root local stock/boost pairs matched exact branch receipt and local chemistry, none unmatched.
+
+| Owner | Stock route/tonic | Adaptive route/tonic | Edge incremental L1 | Correct inverse max error | Sham route/tonic | Sham error |
+|---|---:|---:|---:|---:|---:|---:|
+|28451|3/299|3/299|0|1.51105e-5|30/223|1.7981|
+|28453|19/832|19/831|7.55427337018773|1.30926e-5|19/828|1.77215|
+|28457|6/1397|6/1397|0|2.52036e-5|13/211|7.15196|
+|Total|28/2528|28/2527|7.55427|2.52036e-5|62/1262|all refused|
+
+Both correct arms acquired 46/46 factual coordinates, 3/3 each, exact same realized branch mass on each owner and identical inverse errors. 11 exact matched correct local g comparisons: six both qualify, five both refuse, zero new qualification/losses. Eleven other feasible subset opportunities had no admissible current safe nonzero budget edge. Only one actual correct boost was committed (28453 second tick, edge 3→1 into requested zone1), reducing tonic385→384 with represented edge cost exactly16222678535/2147483648. Independent inspection of both actual tonic candidate previews confirms identical branch delivery digest `e752e6fb2d412bb7e2308bec8b55be4babff1f27d94ab9a74d7d4f08f8476d83`, local chemistry, same actual readback, same qualified zone, zero spike and Mesh winner differences; stock-comparator gap does change by max.00160217285. Separate scope and actual same-action stock comparator for both. One saved dyadic tonic unit (1/256) is a real effect but tiny, not a net cost or routing benefit; extra speculative work 57→71 (24.6%) and independent added edge cost. No comparable units for treating edge vs tonic as common biological energy.
+
+Reversed sham all 46/46 diagnostic support, all factual inverses refused; 25 exact matched sham g pairs (four both local qualified,21 both refused; one lower tonic385→384),20 no eligible edge decisions. Sham and adaptive correct total branch mass and edge cost match per owner, but duration matches only one of three and tonic does not match; explicit non-factual diagnostic. No sham factual custody permitted. No general autonomous learning, native speech, energy benefit or improved routing demonstrated; no default activation. Future work should assess independently cost-normalized edge usage near observed threshold, with prospective fixed caps rather than retrospective tuning.
+
+Compact `summary.py` reproducibly aggregates independent audits. Individual `*_audited.json`, `summary.json` retain all per-owner counts, raw digests, controls, mass, local comparison outcomes. Raw source/connector/branch arrays and journals remain local, no weight publication.

@@ -1,0 +1,587 @@
+[
+  {
+    "seed": 22071,
+    "n": 24,
+    "regime": "mixed",
+    "layout": [
+      "84d2ff3f3ac36f2bf013c6dfcd1d889ccc0d7f3c6b3213619589095934080a1c",
+      256,
+      206,
+      150,
+      100,
+      7,
+      494512,
+      43132,
+      3421696,
+      1687456
+    ],
+    "rows": {
+      "dense": {
+        "ms": 5.159942999853229,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 393216,
+          "peak_plan_states": 5,
+          "plan_switches": 0,
+          "plan_ns": 191668,
+          "peak_total_bytes": 1355,
+          "peak_factor_work_model": 3421696,
+          "fallbacks": 1,
+          "fallback_ns": 4198046,
+          "metadata_bytes": 1355,
+          "factor_bytes": 0,
+          "total_bytes": 1355,
+          "budget": 2097152,
+          "work_budget": 33554432,
+          "assigned": {
+            "walsh": 3,
+            "dense": 1
+          },
+          "retained": {},
+          "backends": {
+            "dense": {
+              "decodes": 1,
+              "misses": 1,
+              "builds": 1,
+              "build_ns": 35083,
+              "fallback": 1
+            },
+            "walsh": {},
+            "walsh_transient": {},
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "recovered"
+      },
+      "walsh": {
+        "ms": 5.184068999369629,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 393216,
+          "peak_plan_states": 5,
+          "plan_switches": 0,
+          "plan_ns": 135644,
+          "peak_total_bytes": 1355,
+          "peak_factor_work_model": 1687456,
+          "fallbacks": 1,
+          "fallback_ns": 4126618,
+          "metadata_bytes": 1355,
+          "factor_bytes": 0,
+          "total_bytes": 1355,
+          "budget": 2097152,
+          "work_budget": 33554432,
+          "assigned": {
+            "walsh": 4
+          },
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {
+              "decodes": 1,
+              "misses": 1,
+              "builds": 1,
+              "build_ns": 113711,
+              "fallback": 1
+            },
+            "walsh_transient": {},
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "recovered"
+      },
+      "walsh_transient": {
+        "ms": 5.069826999715588,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 393216,
+          "peak_plan_states": 5,
+          "plan_switches": 0,
+          "plan_ns": 135574,
+          "peak_total_bytes": 1355,
+          "peak_factor_work_model": 1687456,
+          "fallbacks": 1,
+          "fallback_ns": 4189062,
+          "metadata_bytes": 1355,
+          "factor_bytes": 0,
+          "total_bytes": 1355,
+          "budget": 2097152,
+          "work_budget": 33554432,
+          "assigned": {
+            "walsh": 3,
+            "walsh_transient": 1
+          },
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {},
+            "walsh_transient": {
+              "decodes": 1,
+              "builds": 1,
+              "build_ns": 116015,
+              "fallback": 1
+            },
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "recovered"
+      },
+      "strict_work": {
+        "ms": 0.44576100026461063,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 49152,
+          "plan_work_refused": 1,
+          "plan_ns": 9284,
+          "refused": 1,
+          "metadata_bytes": 1355,
+          "factor_bytes": 0,
+          "total_bytes": 1355,
+          "budget": 262144,
+          "work_budget": 1,
+          "assigned": {
+            "exact": 4
+          },
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {},
+            "walsh_transient": {},
+            "exact": {
+              "decodes": 1
+            },
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "interference"
+      },
+      "metadata_fallback": {
+        "ms": 5.457620999550272,
+        "accounting": {
+          "metadata_fallback": 1,
+          "peak_factor_work_model": 1687456,
+          "metadata_bytes": 0,
+          "factor_bytes": 0,
+          "total_bytes": 0,
+          "budget": 1,
+          "work_budget": 33554432,
+          "assigned": {},
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {},
+            "walsh_transient": {
+              "decodes": 1,
+              "builds": 1,
+              "build_ns": 4423865
+            },
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": true
+        },
+        "status": "recovered"
+      }
+    }
+  },
+  {
+    "seed": 22073,
+    "n": 18,
+    "regime": "dense",
+    "layout": [
+      "74ca73ee6fcd519181762f61524a573e9b5c24912fc78cf2d0e2f47d25dbfa7b",
+      512,
+      424,
+      264,
+      176,
+      4,
+      1791088,
+      129162,
+      11628544,
+      4938240
+    ],
+    "rows": {
+      "dense": {
+        "ms": 13.288281000313873,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 884736,
+          "peak_plan_states": 27,
+          "plan_switches": 0,
+          "plan_ns": 448735,
+          "peak_total_bytes": 2348,
+          "peak_factor_work_model": 11628544,
+          "fallbacks": 1,
+          "fallback_ns": 12442429,
+          "metadata_bytes": 2348,
+          "factor_bytes": 0,
+          "total_bytes": 2348,
+          "budget": 2097152,
+          "work_budget": 33554432,
+          "assigned": {
+            "walsh": 8,
+            "dense": 1
+          },
+          "retained": {},
+          "backends": {
+            "dense": {
+              "decodes": 1,
+              "misses": 1,
+              "builds": 1,
+              "build_ns": 30796,
+              "fallback": 1
+            },
+            "walsh": {},
+            "walsh_transient": {},
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "recovered"
+      },
+      "walsh": {
+        "ms": 12.985284000023967,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 884736,
+          "peak_plan_states": 27,
+          "plan_switches": 0,
+          "plan_ns": 346531,
+          "peak_total_bytes": 2348,
+          "peak_factor_work_model": 4938240,
+          "fallbacks": 1,
+          "fallback_ns": 11927554,
+          "metadata_bytes": 2348,
+          "factor_bytes": 0,
+          "total_bytes": 2348,
+          "budget": 2097152,
+          "work_budget": 33554432,
+          "assigned": {
+            "walsh": 9
+          },
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {
+              "decodes": 1,
+              "misses": 1,
+              "builds": 1,
+              "build_ns": 110546,
+              "fallback": 1
+            },
+            "walsh_transient": {},
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "recovered"
+      },
+      "walsh_transient": {
+        "ms": 13.892660000237811,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 884736,
+          "peak_plan_states": 27,
+          "plan_switches": 0,
+          "plan_ns": 318660,
+          "peak_total_bytes": 2348,
+          "peak_factor_work_model": 4938240,
+          "fallbacks": 1,
+          "fallback_ns": 12738654,
+          "metadata_bytes": 2348,
+          "factor_bytes": 0,
+          "total_bytes": 2348,
+          "budget": 2097152,
+          "work_budget": 33554432,
+          "assigned": {
+            "walsh": 8,
+            "walsh_transient": 1
+          },
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {},
+            "walsh_transient": {
+              "decodes": 1,
+              "builds": 1,
+              "build_ns": 109344,
+              "fallback": 1
+            },
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "recovered"
+      },
+      "strict_work": {
+        "ms": 0.6617459994231467,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 110592,
+          "plan_work_refused": 1,
+          "plan_ns": 9715,
+          "refused": 1,
+          "metadata_bytes": 2348,
+          "factor_bytes": 0,
+          "total_bytes": 2348,
+          "budget": 262144,
+          "work_budget": 1,
+          "assigned": {
+            "exact": 9
+          },
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {},
+            "walsh_transient": {},
+            "exact": {
+              "decodes": 1
+            },
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "interference"
+      },
+      "metadata_fallback": {
+        "ms": 5.953455999588186,
+        "accounting": {
+          "metadata_fallback": 1,
+          "peak_factor_work_model": 4938240,
+          "metadata_bytes": 0,
+          "factor_bytes": 0,
+          "total_bytes": 0,
+          "budget": 1,
+          "work_budget": 33554432,
+          "assigned": {},
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {},
+            "walsh_transient": {
+              "decodes": 1,
+              "builds": 1,
+              "build_ns": 5101786
+            },
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": true
+        },
+        "status": "recovered"
+      }
+    }
+  },
+  {
+    "seed": 22077,
+    "n": 24,
+    "regime": "skew",
+    "layout": [
+      "1c8e67f231c2ffadd6d79fc99188f4af0387ccb90ccf1ed1dba7c46964a1e789",
+      256,
+      242,
+      42,
+      28,
+      7,
+      162736,
+      6052,
+      767488,
+      268192
+    ],
+    "rows": {
+      "dense": {
+        "ms": 2.253440000458795,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 393216,
+          "peak_plan_states": 14,
+          "plan_switches": 0,
+          "plan_ns": 158478,
+          "peak_total_bytes": 1338,
+          "peak_factor_work_model": 767488,
+          "fallbacks": 1,
+          "fallback_ns": 1204942,
+          "metadata_bytes": 1338,
+          "factor_bytes": 0,
+          "total_bytes": 1338,
+          "budget": 2097152,
+          "work_budget": 33554432,
+          "assigned": {
+            "dense": 4
+          },
+          "retained": {},
+          "backends": {
+            "dense": {
+              "decodes": 1,
+              "misses": 1,
+              "builds": 1,
+              "build_ns": 34872,
+              "fallback": 1
+            },
+            "walsh": {},
+            "walsh_transient": {},
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "recovered"
+      },
+      "walsh": {
+        "ms": 1.8440550002196687,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 393216,
+          "peak_plan_states": 14,
+          "plan_switches": 0,
+          "plan_ns": 162965,
+          "peak_total_bytes": 1338,
+          "peak_factor_work_model": 268192,
+          "fallbacks": 1,
+          "fallback_ns": 1019424,
+          "metadata_bytes": 1338,
+          "factor_bytes": 0,
+          "total_bytes": 1338,
+          "budget": 2097152,
+          "work_budget": 33554432,
+          "assigned": {
+            "walsh": 1,
+            "dense": 3
+          },
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {
+              "decodes": 1,
+              "misses": 1,
+              "builds": 1,
+              "build_ns": 137547,
+              "fallback": 1
+            },
+            "walsh_transient": {},
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "recovered"
+      },
+      "walsh_transient": {
+        "ms": 1.9039339995288174,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 393216,
+          "peak_plan_states": 14,
+          "plan_switches": 0,
+          "plan_ns": 181423,
+          "peak_total_bytes": 1338,
+          "peak_factor_work_model": 268192,
+          "fallbacks": 1,
+          "fallback_ns": 1005142,
+          "metadata_bytes": 1338,
+          "factor_bytes": 0,
+          "total_bytes": 1338,
+          "budget": 2097152,
+          "work_budget": 33554432,
+          "assigned": {
+            "walsh_transient": 1,
+            "dense": 3
+          },
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {},
+            "walsh_transient": {
+              "decodes": 1,
+              "builds": 1,
+              "build_ns": 88373,
+              "fallback": 1
+            },
+            "exact": {},
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "recovered"
+      },
+      "strict_work": {
+        "ms": 0.47663799978181487,
+        "accounting": {
+          "plans": 1,
+          "peak_plan_work_model": 49152,
+          "plan_work_refused": 1,
+          "plan_ns": 5868,
+          "refused": 1,
+          "metadata_bytes": 1338,
+          "factor_bytes": 0,
+          "total_bytes": 1338,
+          "budget": 262144,
+          "work_budget": 1,
+          "assigned": {
+            "exact": 4
+          },
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {},
+            "walsh_transient": {},
+            "exact": {
+              "decodes": 1
+            },
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": false
+        },
+        "status": "interference"
+      },
+      "metadata_fallback": {
+        "ms": 2.5551440003255266,
+        "accounting": {
+          "metadata_fallback": 1,
+          "metadata_bytes": 0,
+          "factor_bytes": 0,
+          "total_bytes": 0,
+          "budget": 1,
+          "work_budget": 33554432,
+          "assigned": {},
+          "retained": {},
+          "backends": {
+            "dense": {},
+            "walsh": {},
+            "walsh_transient": {},
+            "exact": {
+              "decodes": 1
+            },
+            "flat": {}
+          },
+          "adapt": false,
+          "no_plan": true
+        },
+        "status": "recovered"
+      }
+    }
+  }
+]

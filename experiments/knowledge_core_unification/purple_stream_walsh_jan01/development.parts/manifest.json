@@ -1,0 +1,83 @@
+{
+  "format": "canonical-json-row-groups-v1",
+  "original": "development.json",
+  "bytes": 639494,
+  "sha256": "92bcf5f7a5397626064eb8df983214988148063db8390954ef4a4afcf077e2cf",
+  "serializer": "json.dumps(indent=2,ensure_ascii=True,allow_nan=False)+newline",
+  "max_part_bytes": 400000,
+  "parts": [
+    {
+      "file": "part_00001.json",
+      "bytes": 394710,
+      "sha256": "660c437f87671970f8711b1382b9201f2d54cbd685efc4e8da8e9fb7b7bf6c6c"
+    },
+    {
+      "file": "part_00002.json",
+      "bytes": 244429,
+      "sha256": "acd4c9386edda6766e6f1e859d49ec8e80771a426f9943d2b1fbd2ef94c9317b"
+    }
+  ],
+  "tree": {
+    "mapping": [
+      [
+        "dev",
+        {
+          "inline": [
+            [
+              26501,
+              48,
+              "repeated",
+              24
+            ],
+            [
+              26503,
+              96,
+              "correlated",
+              48
+            ],
+            [
+              26507,
+              128,
+              "unstructured",
+              64
+            ]
+          ]
+        }
+      ],
+      [
+        "criterion",
+        {
+          "inline": "fixed candidate mode and precision factorial; exact Python independent final proof always; no held outcome"
+        }
+      ],
+      [
+        "rows",
+        {
+          "sequence": [
+            {
+              "rows": "part_00001.json",
+              "start": 0,
+              "count": 21
+            },
+            {
+              "rows": "part_00002.json",
+              "start": 21,
+              "count": 13
+            }
+          ],
+          "count": 34
+        }
+      ],
+      [
+        "native",
+        {
+          "inline": {
+            "load_ns": 304348,
+            "library_bytes": 15384,
+            "library_sha256": "5aa18fac17ef201841e5f1007f51d4828e7f2f9166f755cdfaf5701370c4b747"
+          }
+        }
+      ]
+    ]
+  }
+}

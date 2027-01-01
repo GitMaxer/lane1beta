@@ -1,0 +1,3 @@
+# Transparent held evidence parts
+
+The original agent report and SHA256SUMS are unchanged. `held_compact.json` is distributed as four independent JSON world tables (`held_world_1.json`–`held_world_4.json`) plus `held_parts.json`, so each world is independently inspectable. No compression or opaque archive. From this directory use `PYTHONPATH=<repository-root> python reassemble.py` to reconstruct exact `held_compact.json` and original `held.json`, verifying both SHA256 digests and each part; then run `sha256sum -c SHA256SUMS`. The root independently reconstructed the exact 2,043,699-byte compact and 6,157,717-byte original contents before publishing. The original raw aggregate and intermediate file are deliberately not committed twice.

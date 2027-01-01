@@ -1,0 +1,1526 @@
+[
+  {
+    "seed": 27519,
+    "matrix_scope": "three_sll",
+    "training_ticks": 40,
+    "inference_ticks": 64,
+    "output_swap_exact": true,
+    "A_native": [
+      {
+        "case_id": "held-3",
+        "observed_output": "copper",
+        "completed_correct": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      },
+      {
+        "case_id": "held-11",
+        "observed_output": "copper",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      }
+    ],
+    "B_native": [
+      {
+        "case_id": "held-3",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      },
+      {
+        "case_id": "held-11",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      }
+    ],
+    "B_rest_A": [
+      {
+        "case_id": "held-3",
+        "observed_output": "copper",
+        "completed_correct": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      },
+      {
+        "case_id": "held-11",
+        "observed_output": "copper",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      }
+    ],
+    "A_rest_B": [
+      {
+        "case_id": "held-3",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      },
+      {
+        "case_id": "held-11",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      }
+    ],
+    "raw_margins": {
+      "A_native": [
+        {
+          "case_id": "held-3",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 15317,
+                "eos_rank": 2,
+                "eos_probability": 5.235770731815137e-05,
+                "eos_margin": -0.12559616565704346
+              },
+              "argmax": 15317,
+              "selected": 15317,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 6.096075230743736e-05,
+                "eos_margin": 0.24460601806640625
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                27,
+                28,
+                29,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-11",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 15317,
+                "eos_rank": 2,
+                "eos_probability": 5.235770731815137e-05,
+                "eos_margin": -0.12559616565704346
+              },
+              "argmax": 15317,
+              "selected": 15317,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 6.096075230743736e-05,
+                "eos_margin": 0.24460601806640625
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                27,
+                28,
+                29,
+                30
+              ]
+            }
+          ]
+        }
+      ],
+      "B_native": [
+        {
+          "case_id": "held-3",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012467092892620713,
+                "eos_margin": 0.768319845199585
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-11",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012467092892620713,
+                "eos_margin": 0.768319845199585
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        }
+      ],
+      "B_rest_A_sll": [
+        {
+          "case_id": "held-3",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 15317,
+                "eos_rank": 2,
+                "eos_probability": 4.252521102898754e-05,
+                "eos_margin": -0.14163517951965332
+              },
+              "argmax": 15317,
+              "selected": 15317,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 5.464048808789812e-05,
+                "eos_margin": 0.13070082664489746
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                47,
+                48,
+                49,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-11",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 15317,
+                "eos_rank": 2,
+                "eos_probability": 4.252521102898754e-05,
+                "eos_margin": -0.14163517951965332
+              },
+              "argmax": 15317,
+              "selected": 15317,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 5.464048808789812e-05,
+                "eos_margin": 0.13070082664489746
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                47,
+                48,
+                49,
+                50
+              ]
+            }
+          ]
+        }
+      ],
+      "A_rest_B_sll": [
+        {
+          "case_id": "held-3",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00013590014714282006,
+                "eos_margin": 0.8188774585723877
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-11",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00013590014714282006,
+                "eos_margin": 0.8188774585723877
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "delta_norm": {
+      "w_projector": 0.9243730306625366,
+      "mesh_vector_encoder": 0.011402826756238937,
+      "temporal_encoder": 0.009694461710751057
+    },
+    "matrix_changes": null
+  },
+  {
+    "seed": 27523,
+    "matrix_scope": "three_sll",
+    "training_ticks": 40,
+    "inference_ticks": 64,
+    "output_swap_exact": true,
+    "A_native": [
+      {
+        "case_id": "held-6",
+        "observed_output": "velvet",
+        "completed_correct": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      },
+      {
+        "case_id": "held-1",
+        "observed_output": "velvet",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      }
+    ],
+    "B_native": [
+      {
+        "case_id": "held-6",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      },
+      {
+        "case_id": "held-1",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      }
+    ],
+    "B_rest_A": [
+      {
+        "case_id": "held-6",
+        "observed_output": "velvet",
+        "completed_correct": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      },
+      {
+        "case_id": "held-1",
+        "observed_output": "velvet",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      }
+    ],
+    "A_rest_B": [
+      {
+        "case_id": "held-6",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      },
+      {
+        "case_id": "held-1",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      }
+    ],
+    "raw_margins": {
+      "A_native": [
+        {
+          "case_id": "held-6",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 47750,
+                "eos_rank": 2,
+                "eos_probability": 5.131364014232531e-05,
+                "eos_margin": -0.19787681102752686
+              },
+              "argmax": 47750,
+              "selected": 47750,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 5.8971978432964534e-05,
+                "eos_margin": 0.14358735084533691
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                27,
+                28,
+                29,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-1",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 47750,
+                "eos_rank": 2,
+                "eos_probability": 5.131364014232531e-05,
+                "eos_margin": -0.19787681102752686
+              },
+              "argmax": 47750,
+              "selected": 47750,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 5.8971978432964534e-05,
+                "eos_margin": 0.14358735084533691
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                27,
+                28,
+                29,
+                30
+              ]
+            }
+          ]
+        }
+      ],
+      "B_native": [
+        {
+          "case_id": "held-6",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012747840082738549,
+                "eos_margin": 0.7104814052581787
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-1",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012747840082738549,
+                "eos_margin": 0.7104814052581787
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        }
+      ],
+      "B_rest_A_sll": [
+        {
+          "case_id": "held-6",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 47750,
+                "eos_rank": 2,
+                "eos_probability": 4.4129363232059404e-05,
+                "eos_margin": -0.08463871479034424
+              },
+              "argmax": 47750,
+              "selected": 47750,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 4.9428341299062595e-05,
+                "eos_margin": 0.015961885452270508
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                47,
+                48,
+                49,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-1",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 47750,
+                "eos_rank": 2,
+                "eos_probability": 4.4129363232059404e-05,
+                "eos_margin": -0.08463871479034424
+              },
+              "argmax": 47750,
+              "selected": 47750,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 4.9428341299062595e-05,
+                "eos_margin": 0.015961885452270508
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                47,
+                48,
+                49,
+                50
+              ]
+            }
+          ]
+        }
+      ],
+      "A_rest_B_sll": [
+        {
+          "case_id": "held-6",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012145144864916801,
+                "eos_margin": 0.6312525272369385
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-1",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012145144864916801,
+                "eos_margin": 0.6312525272369385
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "delta_norm": {
+      "w_projector": 0.9266111254692078,
+      "mesh_vector_encoder": 0.01279416773468256,
+      "temporal_encoder": 0.010766949504613876
+    },
+    "matrix_changes": null
+  },
+  {
+    "seed": 27523,
+    "matrix_scope": "projector_only",
+    "training_ticks": 40,
+    "inference_ticks": 64,
+    "output_swap_exact": true,
+    "A_native": [
+      {
+        "case_id": "held-6",
+        "observed_output": "velvet",
+        "completed_correct": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      },
+      {
+        "case_id": "held-1",
+        "observed_output": "velvet",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      }
+    ],
+    "B_native": [
+      {
+        "case_id": "held-6",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      },
+      {
+        "case_id": "held-1",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      }
+    ],
+    "B_rest_A": [
+      {
+        "case_id": "held-6",
+        "observed_output": "velvet",
+        "completed_correct": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      },
+      {
+        "case_id": "held-1",
+        "observed_output": "velvet",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      }
+    ],
+    "A_rest_B": [
+      {
+        "case_id": "held-6",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      },
+      {
+        "case_id": "held-1",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      }
+    ],
+    "raw_margins": {
+      "A_native": [
+        {
+          "case_id": "held-6",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 47750,
+                "eos_rank": 2,
+                "eos_probability": 5.131364014232531e-05,
+                "eos_margin": -0.19787681102752686
+              },
+              "argmax": 47750,
+              "selected": 47750,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 5.8971978432964534e-05,
+                "eos_margin": 0.14358735084533691
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                27,
+                28,
+                29,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-1",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 47750,
+                "eos_rank": 2,
+                "eos_probability": 5.131364014232531e-05,
+                "eos_margin": -0.19787681102752686
+              },
+              "argmax": 47750,
+              "selected": 47750,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 5.8971978432964534e-05,
+                "eos_margin": 0.14358735084533691
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                27,
+                28,
+                29,
+                30
+              ]
+            }
+          ]
+        }
+      ],
+      "B_native": [
+        {
+          "case_id": "held-6",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012747840082738549,
+                "eos_margin": 0.7104814052581787
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-1",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012747840082738549,
+                "eos_margin": 0.7104814052581787
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        }
+      ],
+      "B_rest_A_projector": [
+        {
+          "case_id": "held-6",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 47750,
+                "eos_rank": 2,
+                "eos_probability": 4.431104025570676e-05,
+                "eos_margin": -0.0828167200088501
+              },
+              "argmax": 47750,
+              "selected": 47750,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 4.960485966876149e-05,
+                "eos_margin": 0.01740288734436035
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                47,
+                48,
+                49,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-1",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 47750,
+                "eos_rank": 2,
+                "eos_probability": 4.431104025570676e-05,
+                "eos_margin": -0.0828167200088501
+              },
+              "argmax": 47750,
+              "selected": 47750,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 4.960485966876149e-05,
+                "eos_margin": 0.01740288734436035
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                47,
+                48,
+                49,
+                50
+              ]
+            }
+          ]
+        }
+      ],
+      "A_rest_B_projector": [
+        {
+          "case_id": "held-6",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.0001212784118251875,
+                "eos_margin": 0.6332309246063232
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-1",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.0001212784118251875,
+                "eos_margin": 0.6332309246063232
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "delta_norm": null,
+    "matrix_changes": {
+      "w_projector": {
+        "shape": [
+          516,
+          50257
+        ],
+        "delta_norm": 0.9266111254692078,
+        "base_norm": 224.37704467773438,
+        "max_abs_delta": 0.193190798163414,
+        "changed_coordinates": 25860874,
+        "coordinates": 25932612,
+        "changed_token_rows": 50257,
+        "eos_delta_norm": 0.664803147315979,
+        "teacher_delta_norms": {
+          "velvet": 6.24849708401598e-05,
+          "copper": 0.6454800963401794
+        }
+      },
+      "mesh_vector_encoder": {
+        "shape": [
+          128,
+          256
+        ],
+        "delta_norm": 0.01279416773468256,
+        "base_norm": 16.103958129882812,
+        "max_abs_delta": 0.001439342275261879,
+        "changed_coordinates": 32767,
+        "coordinates": 32768
+      },
+      "temporal_encoder": {
+        "shape": [
+          256,
+          128
+        ],
+        "delta_norm": 0.010766949504613876,
+        "base_norm": 11.333634376525879,
+        "max_abs_delta": 0.0004161745309829712,
+        "changed_coordinates": 32767,
+        "coordinates": 32768
+      }
+    }
+  },
+  {
+    "seed": 27519,
+    "matrix_scope": "projector_only",
+    "training_ticks": 40,
+    "inference_ticks": 64,
+    "output_swap_exact": true,
+    "A_native": [
+      {
+        "case_id": "held-3",
+        "observed_output": "copper",
+        "completed_correct": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      },
+      {
+        "case_id": "held-11",
+        "observed_output": "copper",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      }
+    ],
+    "B_native": [
+      {
+        "case_id": "held-3",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      },
+      {
+        "case_id": "held-11",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      }
+    ],
+    "B_rest_A": [
+      {
+        "case_id": "held-3",
+        "observed_output": "copper",
+        "completed_correct": true,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      },
+      {
+        "case_id": "held-11",
+        "observed_output": "copper",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": false,
+        "empty": false
+      }
+    ],
+    "A_rest_B": [
+      {
+        "case_id": "held-3",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      },
+      {
+        "case_id": "held-11",
+        "observed_output": "",
+        "completed_correct": false,
+        "learned_eos": true,
+        "immediate_eos": true,
+        "empty": true
+      }
+    ],
+    "raw_margins": {
+      "A_native": [
+        {
+          "case_id": "held-3",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 15317,
+                "eos_rank": 2,
+                "eos_probability": 5.235770731815137e-05,
+                "eos_margin": -0.12559616565704346
+              },
+              "argmax": 15317,
+              "selected": 15317,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 6.096075230743736e-05,
+                "eos_margin": 0.24460601806640625
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                27,
+                28,
+                29,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-11",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 15317,
+                "eos_rank": 2,
+                "eos_probability": 5.235770731815137e-05,
+                "eos_margin": -0.12559616565704346
+              },
+              "argmax": 15317,
+              "selected": 15317,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 6.096075230743736e-05,
+                "eos_margin": 0.24460601806640625
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                27,
+                28,
+                29,
+                30
+              ]
+            }
+          ]
+        }
+      ],
+      "B_native": [
+        {
+          "case_id": "held-3",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012467092892620713,
+                "eos_margin": 0.768319845199585
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-11",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00012467092892620713,
+                "eos_margin": 0.768319845199585
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        }
+      ],
+      "B_rest_A_projector": [
+        {
+          "case_id": "held-3",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 15317,
+                "eos_rank": 2,
+                "eos_probability": 4.271689977031201e-05,
+                "eos_margin": -0.13921749591827393
+              },
+              "argmax": 15317,
+              "selected": 15317,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 5.5011823860695586e-05,
+                "eos_margin": 0.13482141494750977
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                47,
+                48,
+                49,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-11",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 15317,
+                "eos_rank": 2,
+                "eos_probability": 4.271689977031201e-05,
+                "eos_margin": -0.13921749591827393
+              },
+              "argmax": 15317,
+              "selected": 15317,
+              "frames": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "position": 1,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 5.5011823860695586e-05,
+                "eos_margin": 0.13482141494750977
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                47,
+                48,
+                49,
+                50
+              ]
+            }
+          ]
+        }
+      ],
+      "A_rest_B_projector": [
+        {
+          "case_id": "held-3",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00013538490748032928,
+                "eos_margin": 0.8176126480102539
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            }
+          ]
+        },
+        {
+          "case_id": "held-11",
+          "decisions": [
+            {
+              "position": 0,
+              "raw_eos": {
+                "available": true,
+                "eos_token_id": 50256,
+                "winner_token_id": 50256,
+                "eos_rank": 1,
+                "eos_probability": 0.00013538490748032928,
+                "eos_margin": 0.8176126480102539
+              },
+              "argmax": 50256,
+              "selected": 50256,
+              "frames": [
+                23,
+                24,
+                25,
+                26
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "delta_norm": null,
+    "matrix_changes": {
+      "w_projector": {
+        "shape": [
+          516,
+          50257
+        ],
+        "delta_norm": 0.9243730306625366,
+        "base_norm": 224.38040161132812,
+        "max_abs_delta": 0.11843152344226837,
+        "changed_coordinates": 25792757,
+        "coordinates": 25932612,
+        "changed_token_rows": 50257,
+        "eos_delta_norm": 0.6657251715660095,
+        "teacher_delta_norms": {
+          "copper": 6.136987212812528e-05,
+          "amber": 0.6413068771362305
+        }
+      },
+      "mesh_vector_encoder": {
+        "shape": [
+          128,
+          256
+        ],
+        "delta_norm": 0.011402826756238937,
+        "base_norm": 16.029382705688477,
+        "max_abs_delta": 0.001047263853251934,
+        "changed_coordinates": 32765,
+        "coordinates": 32768
+      },
+      "temporal_encoder": {
+        "shape": [
+          256,
+          128
+        ],
+        "delta_norm": 0.009694461710751057,
+        "base_norm": 11.288403511047363,
+        "max_abs_delta": 0.00043842941522598267,
+        "changed_coordinates": 32764,
+        "coordinates": 32768
+      }
+    }
+  }
+]

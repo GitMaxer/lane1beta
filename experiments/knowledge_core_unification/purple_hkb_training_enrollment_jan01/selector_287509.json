@@ -1,0 +1,195 @@
+{
+  "seed": 287509,
+  "rep": "compact",
+  "stress": "dominant_wrong",
+  "oldfit": 160,
+  "oldcal": 64,
+  "pool": 80,
+  "good_arm": 30,
+  "alternate_arm": 50,
+  "newcal": 24,
+  "guard_old": 24,
+  "guard_new": 16,
+  "held_old": 16,
+  "held_new": 16,
+  "arms": [
+    {
+      "policy": "uniform",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 14,
+      "meta": {
+        "status": "candidate",
+        "count": 40
+      },
+      "select_ms": 27.30892500039772,
+      "train_ms": 519.1898070006573,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 5.26260313105098e-09
+    },
+    {
+      "policy": "structural",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 15,
+      "meta": {
+        "status": "candidate",
+        "count": 40
+      },
+      "select_ms": 32.72972199920332,
+      "train_ms": 452.2124389986857,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 5.26260313105098e-09
+    },
+    {
+      "policy": "high_residual",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 0,
+      "meta": {
+        "status": "candidate",
+        "count": 40
+      },
+      "select_ms": 26.82587900198996,
+      "train_ms": 543.0995660026383,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 5.26260313105098e-09
+    },
+    {
+      "policy": "consensus",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 0,
+      "meta": {
+        "status": "diagnostic_consensus_candidate",
+        "best": 50,
+        "disjoint_rival": 30,
+        "required": 40,
+        "margin": 4
+      },
+      "select_ms": 29.346913001063513,
+      "train_ms": 705.9261059985147,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 5.26260313105098e-09
+    },
+    {
+      "policy": "all",
+      "selected": 80,
+      "budget": 80,
+      "author_good_count": 30,
+      "meta": {
+        "status": "candidate",
+        "count": 80
+      },
+      "select_ms": 29.1627350015915,
+      "train_ms": 676.5654940027162,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 5.26260313105098e-09
+    },
+    {
+      "policy": "authored_upper_bound",
+      "selected": 30,
+      "budget": 30,
+      "author_good_count": 30,
+      "meta": {
+        "status": "author_label_upper_bound_not_operational_smaller_if_needed"
+      },
+      "select_ms": null,
+      "train_ms": 630.519122001715,
+      "admitted": true,
+      "guard": {
+        "old_baseline": {
+          "available": 24,
+          "total": 24,
+          "mae": 1.3620519318894668e-09,
+          "max": 5.049097806519853e-09,
+          "qualified": true
+        },
+        "old_candidate": {
+          "available": 24,
+          "total": 24,
+          "mae": 1.2619436167334481e-09,
+          "max": 4.254499308409265e-09,
+          "qualified": true
+        },
+        "new_baseline": {
+          "available": 0,
+          "total": 16,
+          "mae": null,
+          "max": null,
+          "qualified": false
+        },
+        "new_candidate": {
+          "available": 16,
+          "total": 16,
+          "mae": 1.1378778405624068e-09,
+          "max": 3.834606299157883e-09,
+          "qualified": true
+        },
+        "protected_old": true,
+        "old_supported_grid": 1536,
+        "max_old_operator_difference": 2.897991846495529e-09,
+        "new_gain": true,
+        "guard_pass": true,
+        "fit_qualified": true
+      },
+      "old": 16,
+      "new": 16,
+      "max_error": 5.26260313105098e-09
+    },
+    {
+      "policy": "consensus_strict_precision",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 0,
+      "meta": {
+        "status": "diagnostic_consensus_candidate",
+        "best": 50,
+        "disjoint_rival": 30,
+        "required": 40,
+        "margin": 4,
+        "independent_guard_requested_precision": 0.0001
+      },
+      "select_ms": 29.346913001063513,
+      "train_ms": 678.8563619993511,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 5.26260313105098e-09
+    }
+  ]
+}

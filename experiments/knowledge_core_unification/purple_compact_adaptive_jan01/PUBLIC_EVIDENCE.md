@@ -1,0 +1,1 @@
+Root preserves both original exact JSON arrays as three each separately inspectable world JSON parts and `RESULT_PARTS.json`. `python reassemble.py` reconstructs and verifies byte-identical `results.json` and `results_v1.json` before scripts expecting those names. Other original source and evidence unchanged; no duplicate large raw arrays are committed.

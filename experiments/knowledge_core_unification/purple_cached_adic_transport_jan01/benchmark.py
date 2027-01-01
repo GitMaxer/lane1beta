@@ -1,0 +1,90 @@
+"""Actual sole transport M versus strong original and raw wrapper controls.
+Original semantic M bytes independently reconstructed outside timed scopes.
+"""
+from pathlib import Path
+from collections import Counter
+from time import perf_counter_ns,perf_counter
+import json,sys,resource,random
+from ..hkb.hybrid_benchmark import key
+from ..hkb.superposition import _probe
+from ..hkb.joint import factual
+from ..purple_hkb_complete_issuance_jan01.complete import _same_field
+from ..purple_hkb_persistent_sole_jan01.gate import PersistentCompactGate,CodecPolicy
+from ..purple_hkb_persistent_atlas_jan01.atlas import PersistentAtlas
+from ..purple_shared_basis_jan01.codec import Policy,Memory
+from ..purple_shared_basis_jan01.gate import match
+from ..purple_persistent_shared_jan01.gate import PersistentSharedGate
+from ..purple_persistent_shared_jan01.observer import Closure
+from ..purple_persistent_shared_jan01.certificate import validate_issue
+from ..purple_vector_capture_jan01.capture import revise as vector_revise
+from ..purple_vector_lattice_jan01.read import Geo,Flat
+from ..purple_integer_issued_query_jan01.world import make
+from ..purple_incremental_factor_jan01.world import schedule
+from ..purple_pooled_geometry_jan01.read import cheap_meta
+from ..purple_hkb_compact_issuance_jan01.accounting import heap
+from ..purple_compact_sole_jan01.heap_probe import retained
+from ..purple_hkb_public_interface_jan01.interface import SourceChange
+from ..purple_concrete_shared_body_jan01.body import op_proofs
+from ..purple_direct_transport_jan01.benchmark import Arm as V2Arm
+from ..purple_direct_transport_jan01.gate import inventory as inventory_v2
+from ..purple_transport_memory_jan01.gate import inventory as inventory_v1
+from ..purple_transport_memory_jan01.test_transport import raw_count,original_wire
+from .gate import TransportGate,inventory
+from .read import Reader,TOTAL
+P=Path(__file__).parent
+V3=('adic_uncached','adic_packed192','adic_zlib128','adic_zlib192','adic_zlib256')
+CONTROLS=('stock_flat','original_flat','original_geo_full','original_geo32','v2_flat_direct','v2_geo_bitset','v2_geo_bitset_full')
+MODES=CONTROLS+V3
+HELD=((27441,48,'repeated',24),(27443,96,'correlated',48),(27447,128,'unstructured',64))
+class Arm(V2Arm):
+ def __init__(self,m,seed,n,regime,c,cap=4<<20):
+  self.v3=m in V3
+  if not self.v3:super().__init__(m,seed,n,regime,c,cap);return
+  self.v2=True;self.mode=m;self.owner,self.f,self.p,self.r=make(seed,n,regime,c);self.reader=None;self.closure=None;self.stats=Counter();t=perf_counter();self.geo=True;self.transport=True
+  pol=Policy(('sense',),seed,'geo',True,lattice_bits=40);reserve=0 if m.endswith('uncached') else int(m[-3:])<<10;codec='zlib' if 'zlib'in m else'packed';mode='cached'if reserve else'bitset'
+  self.g=TransportGate(self.owner,pol,cap,'adic',cache_budget=TOTAL-reserve,pair_budget=0,share_metadata=True,read_mode=mode,basis_budget=reserve,basis_storage=codec);self.reader=Reader(self.g,32);self.build=(perf_counter()-t)*1e3
+ def allocation(self):
+  if not self.v3:return super().allocation()
+  a=self.g.allocation();r=self.reader.accounting();return dict(combined=a['combined'],source=a['total'],m_wire=a['m_wire'],slots=a['slots'],pages=a['pages'],actual_aux_heap=r['combined_aux_actual'],geometry_charge=r['combined_aux_charged'],retained=retained(self.g,self.reader,self.closure,self.stats),rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,reader=r,stats=dict(self.g.stats),m=a.get('m',{}))
+def equal(arms,outputs,keys):
+ ref=outputs['original_geo_full'];pos=0
+ for m,v in outputs.items():
+  for k,(s,f),(a,b)in zip(keys,v,ref,strict=True):
+   assert s==a,(m,k,s,a)
+   if s=='recovered':
+    if m=='stock_flat':assert _same_field(f,b)
+    else:assert f.rows==b.rows,(m,k)
+    truth=factual(arms[m].owner,_probe(k)).paired
+    if m=='stock_flat':assert _same_field(f,truth)
+    else:assert match(f,truth,arms[m].g.policy)
+  if m=='original_geo_full':pos=sum(s=='recovered'for s,_ in v)
+ return pos
+def run(seed,n,regime,c,short=False,modes=None):
+ modes=MODES if modes is None else tuple(modes);arms={m:Arm(m,seed,n,regime,c)for m in modes};ref=arms['original_geo_full'];rng=random.Random(seed);stages=[];updates=[];audit=[]
+ def parity(name):
+  assert all(q.owner.dumps()==ref.owner.dumps()and q.g.issued.source_seal==ref.g.issued.source_seal and q.g.issued.epoch==ref.g.issued.epoch for q in arms.values());base={m:arms[m].g.issued.memory.wire()for m in ('original_flat','original_geo_full')};t=perf_counter_ns();num=0
+  for m,q in arms.items():
+   if m=='stock_flat':continue
+   x=q.g.issued;other=arms['original_geo_full'if q.geo else'original_flat'].g.issued;assert x.generation==other.generation
+   if q.transport:
+    (inventory if q.v3 else inventory_v2 if q.v2 else inventory_v1)(x.memory,x.root,x.count,q.g._page_pins);assert original_wire(x)==base['original_geo_full'if q.geo else'original_flat'];num+=1
+    if q.v3:assert x.memory.wire()==arms['adic_uncached'].g.issued.memory.wire()
+   else:validate_issue(x);assert x.memory.wire()==base['original_geo_full'if q.geo else'original_flat']
+  audit.append(dict(phase=name,restored_memories=num,ms=(perf_counter_ns()-t)/1e6))
+ def query(name,groups,cold=False):
+  if cold:
+   for q in arms.values():q.cold()
+  parity(name);logs=[];times=Counter()
+  for ks in groups:
+   out={};ms={}
+   for m in rng.sample(list(modes),len(modes)):
+    t=perf_counter();out[m]=arms[m].read(ks);ms[m]=(perf_counter()-t)*1e3;times[m]+=ms[m]
+   p=equal(arms,out,ks);logs.append(dict(n=len(ks),positive=p,negative=len(ks)-p,ms=ms))
+  stages.append(dict(phase=name,queries=logs,ms=dict(times),allocation={m:q.allocation()for m,q in arms.items()}));print(seed,name,{m:round(v,1)for m,v in times.items()},flush=True)
+ x=ref.g.issued;allk=tuple(x.memory._index);hp=tuple(p.slots[0].key for p in sorted(x.pages,key=lambda p:-cheap_meta(p,x.memory.policy,()).r)[:3]);ids=list(ref.f);spare=key('spare',ref.p[ids[3]]);victim=key(ids[-1],ref.p[ids[-1]]);missing=key('spare',('lab','absent',7));query('cold16',[(k,)for k in rng.sample(allk,min(16,len(allk)))],True);query('hot1',[(hp[0],)]*32);query('hot3',[(hp[i%len(hp)],)for i in range(32)]);query('mixed16',[tuple(rng.sample(allk,min(16,len(allk))))for _ in range(4)])
+ for i,(name,warm,ops) in enumerate(schedule(ref.f,ref.p,ref.r)):
+  if short and i>3:break
+  x=ref.g.issued;pg=x.pages[x.memory._index[warm]]if warm in x.memory._index else x.pages[0];query('warm:'+name,[tuple(s.key for s in pg.slots)]);u={m:arms[m].update(ops)for m in rng.sample(list(modes),len(modes))};updates.append(dict(phase=name,arms=u));parity('write:'+name);query('post:'+name,[(warm,spare,victim,missing),tuple(rng.sample(allk,min(4,len(allk))))]);print(seed,name,'writes',{m:round(v['ms'],1)for m,v in u.items()},flush=True)
+ final=tuple(ref.g.issued.memory._index);query('complete_final',[final[i:i+128]for i in range(0,len(final),128)]);no_raw={m:raw_count(q.g)for m,q in arms.items()if q.transport};assert not any(no_raw.values());return dict(seed=seed,n=n,regime=regime,context_size=c,status='complete',short=short,modes=modes,build={m:q.build for m,q in arms.items()},stages=stages,updates=updates,independent_restored_audit=audit,no_raw_M_reachable=no_raw)
+if __name__=='__main__':
+ seed=int(sys.argv[1]);n=int(sys.argv[2]);regime=sys.argv[3];c=int(sys.argv[4]);d=run(seed,n,regime,c,bool(int(sys.argv[5]))if len(sys.argv)>5 else False,tuple(sys.argv[6:]) if len(sys.argv)>6 else None);(P/f'result_{seed}.json').write_text(json.dumps(d,indent=2)+'\n');print('done',seed,flush=True)

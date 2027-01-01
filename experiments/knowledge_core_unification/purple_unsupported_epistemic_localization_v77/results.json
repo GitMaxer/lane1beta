@@ -1,0 +1,3742 @@
+{
+  "candidate_raw_event_hashes": {
+    "held-0-0-giver": "9f5a70239cf55ef5b6da11a5c9a4add4370b362f13b3257c03143784ea5f2d26",
+    "held-0-0-receiver": "6591cf61cb4425f039c6723e596baeee67afeca49bc7319e8bcc0ae4235297cf",
+    "held-0-1-giver": "d60ec3607a6a400ab0fdf9f192f4eb9ef5b1eff9b61f29bd290eddaeba724913",
+    "held-0-1-receiver": "914f4d34d52da3c32ecd039e35f484083125521797b1171a4be6622d92adc922",
+    "held-0-2-giver": "4ea980031f3573364ae53b32a4cd4f48edfd96a70c6ba60843d58295603645cb",
+    "held-0-2-receiver": "b10e7342c250799b8870ec706a2a253b830568c4481dcb9c2fdb002d124fbed6",
+    "held-0-3-giver": "d3397b641a22ea5ea72081cfe4a404dacc55f8b8af229cde649fc337681efcd0",
+    "held-0-3-receiver": "956911de7b2a38672d759c089e6b70e32b314d36838e4c02ae560077f03b61cf",
+    "held-1-0-giver": "980cacb6f352844c6dae139618c66583277a26775ff0b9cea6642dea1c736dd6",
+    "held-1-0-receiver": "df849afbd0f0ec2dc9eab845b09c8f165f3a28b2d1d1a1354d7031dd8c787852",
+    "held-1-1-giver": "0424cb61f2f170bfd634d36b02014378557bfcc837beaae5a73a32f918245c04",
+    "held-1-1-receiver": "d53e25312a9decec57fa221f9cedeac28f87ed2a96fc900c00226b14fe3fc954",
+    "held-1-2-giver": "669d6dfeb478f87eaf23db41f5e10ba9988dd215bd285c7b1c0f27fb7aab741b",
+    "held-1-2-receiver": "1f330a16a61528b8d55f51fa67e65e7b7354acc3a94164d41deb49e3efbfd389",
+    "held-1-3-giver": "a5ebd0840f6b1ea1a0c917b959f1be36a4c8a7f208fcf70f0b970e4d7eb2d6f4",
+    "held-1-3-receiver": "bf57ce8918f11d4c8e8960cb33f6313f8e6685bf795fef1d001f3f02403736de",
+    "neg-ambiguous-context": "eaa8b4aa33f4448efdfb26d38bcb15750deac5df7667fd988705099d7811ec91",
+    "neg-conflicting-relation": "60a732f32b5601bc2ebb2fa21512d8b183b297ff5aedab2398a63eb3d083a3ed",
+    "neg-missing-relation": "a0693caeb41f3d58b1c997bcd2ab52923aaf9a9613a3d861a9defde1e5e16e79",
+    "neg-negated": "a742fa5f632a2d7f7feec3b31cfefadb96f54593b7e4d1a9505d174447bd7933",
+    "neg-unknown-context": "345dfecd68e4a69cc2493803fe78305daa47b0829123d481b44c7664b1d37bce",
+    "neg-unknown-person": "f52afd0cca5515691936eb7d7b0a7c180de8bbc0acf30883b56e4870afcf4423"
+  },
+  "instrumentation_caller_label_differences": 48,
+  "lines": 52,
+  "margin_diagnostic": {
+    "correct_rejected_if_threshold_above_max_unsupported": 4,
+    "first_margin_auc_correct_vs_unsupported": 0.7916666666666666,
+    "first_margin_auc_correct_vs_wrong": 0.578125,
+    "unsupported_accepted_if_threshold_at_min_correct": 4,
+    "warning": "single archived donor; descriptive overlap, not a calibrated threshold or independent estimate"
+  },
+  "observed_native_positions_per_arm": 44,
+  "paired_identical": 22,
+  "pairs": [
+    {
+      "actual_input_distinct": true,
+      "context_distinct": true,
+      "distinct_occurrence": true,
+      "exact": [
+        false,
+        true
+      ],
+      "first_trace": [
+        "unique",
+        "unique"
+      ],
+      "keys": [
+        "held-0-0-giver",
+        "held-1-0-giver"
+      ],
+      "read_distinct": true,
+      "same_first_trace_status": true,
+      "same_row": true,
+      "same_selected_sha": true,
+      "same_source_key": true,
+      "same_winner": true,
+      "score_distinct": true,
+      "split": [
+        "held_wrapper",
+        "held_wrapper"
+      ],
+      "target_distinct": true
+    },
+    {
+      "actual_input_distinct": true,
+      "context_distinct": true,
+      "distinct_occurrence": true,
+      "exact": [
+        true,
+        false
+      ],
+      "first_trace": [
+        "unique",
+        "no_authority"
+      ],
+      "keys": [
+        "held-0-0-receiver",
+        "held-1-0-receiver"
+      ],
+      "read_distinct": true,
+      "same_first_trace_status": false,
+      "same_row": true,
+      "same_selected_sha": true,
+      "same_source_key": true,
+      "same_winner": true,
+      "score_distinct": true,
+      "split": [
+        "held_wrapper",
+        "held_inverse_combo"
+      ],
+      "target_distinct": true
+    },
+    {
+      "actual_input_distinct": true,
+      "context_distinct": true,
+      "distinct_occurrence": true,
+      "exact": [
+        false,
+        true
+      ],
+      "first_trace": [
+        "unique",
+        "unique"
+      ],
+      "keys": [
+        "held-0-1-giver",
+        "held-1-1-giver"
+      ],
+      "read_distinct": true,
+      "same_first_trace_status": true,
+      "same_row": true,
+      "same_selected_sha": true,
+      "same_source_key": true,
+      "same_winner": true,
+      "score_distinct": true,
+      "split": [
+        "held_wrapper",
+        "held_wrapper"
+      ],
+      "target_distinct": true
+    },
+    {
+      "actual_input_distinct": true,
+      "context_distinct": true,
+      "distinct_occurrence": true,
+      "exact": [
+        false,
+        true
+      ],
+      "first_trace": [
+        "no_authority",
+        "unique"
+      ],
+      "keys": [
+        "held-0-1-receiver",
+        "held-1-1-receiver"
+      ],
+      "read_distinct": true,
+      "same_first_trace_status": false,
+      "same_row": true,
+      "same_selected_sha": true,
+      "same_source_key": true,
+      "same_winner": true,
+      "score_distinct": true,
+      "split": [
+        "held_inverse_combo",
+        "held_wrapper"
+      ],
+      "target_distinct": true
+    },
+    {
+      "actual_input_distinct": true,
+      "context_distinct": true,
+      "distinct_occurrence": true,
+      "exact": [
+        true,
+        false
+      ],
+      "first_trace": [
+        "unique",
+        "unique"
+      ],
+      "keys": [
+        "held-0-2-giver",
+        "held-1-2-giver"
+      ],
+      "read_distinct": true,
+      "same_first_trace_status": true,
+      "same_row": true,
+      "same_selected_sha": true,
+      "same_source_key": true,
+      "same_winner": true,
+      "score_distinct": true,
+      "split": [
+        "held_wrapper",
+        "held_wrapper"
+      ],
+      "target_distinct": true
+    },
+    {
+      "actual_input_distinct": true,
+      "context_distinct": true,
+      "distinct_occurrence": true,
+      "exact": [
+        true,
+        false
+      ],
+      "first_trace": [
+        "unique",
+        "no_authority"
+      ],
+      "keys": [
+        "held-0-2-receiver",
+        "held-1-2-receiver"
+      ],
+      "read_distinct": true,
+      "same_first_trace_status": false,
+      "same_row": true,
+      "same_selected_sha": true,
+      "same_source_key": true,
+      "same_winner": true,
+      "score_distinct": true,
+      "split": [
+        "held_wrapper",
+        "held_inverse_combo"
+      ],
+      "target_distinct": true
+    },
+    {
+      "actual_input_distinct": true,
+      "context_distinct": true,
+      "distinct_occurrence": true,
+      "exact": [
+        true,
+        false
+      ],
+      "first_trace": [
+        "unique",
+        "unique"
+      ],
+      "keys": [
+        "held-0-3-giver",
+        "held-1-3-giver"
+      ],
+      "read_distinct": true,
+      "same_first_trace_status": true,
+      "same_row": true,
+      "same_selected_sha": true,
+      "same_source_key": true,
+      "same_winner": true,
+      "score_distinct": true,
+      "split": [
+        "held_wrapper",
+        "held_wrapper"
+      ],
+      "target_distinct": true
+    },
+    {
+      "actual_input_distinct": true,
+      "context_distinct": true,
+      "distinct_occurrence": true,
+      "exact": [
+        false,
+        true
+      ],
+      "first_trace": [
+        "no_authority",
+        "unique"
+      ],
+      "keys": [
+        "held-0-3-receiver",
+        "held-1-3-receiver"
+      ],
+      "read_distinct": true,
+      "same_first_trace_status": false,
+      "same_row": true,
+      "same_selected_sha": true,
+      "same_source_key": true,
+      "same_winner": true,
+      "score_distinct": true,
+      "split": [
+        "held_inverse_combo",
+        "held_wrapper"
+      ],
+      "target_distinct": true
+    }
+  ],
+  "physical_event_content_identical": 22,
+  "raw_event_hash_identical": 0,
+  "raw_sha": "db5667b2b3ba7d8cd3c7d035d0b158a894e7911f50a64a50743df28cc8dc1b7f",
+  "release": false,
+  "rows": [
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "north archive",
+      "event_content_sha": "a5b9afffe9df489d152fd132450fbbe3d28fa2a1194a3b77ffbcacf99a9bb121",
+      "exact": false,
+      "expected": [
+        47395,
+        50256
+      ],
+      "key": "held-0-0-giver",
+      "native_panel_sha": "8d1c7d1326b2288dfb08d306b0f7e29f94887a56702e740a51baa2c5eb7fa839",
+      "occurrence": "held-0-0-giver:cue:50",
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "d1ba8a918a2976da9c5da1b2c48a2b21682b7dc984d15e9b3b4e575374c0cc3e",
+      "physical_frame_content_sha": "b80eeda666cdfe8e0899641234f301ab552dc2604694162ea38c0b1a72f7f817",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-0-0-giver",
+          "context_sha": "c51a72c115d1012dc9788a964b8d48b112f82ea750718eb1d7dbafae969bf2a0",
+          "cue_sha": "abdf0ba606f031c5ba751450c46298c6d6cff6a5110b9f2a8ec009a80bae2650",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "2b09217be76c6d1c0ca31d31ba4e4a42ce189caafa6e8fb26576631ec56c0146",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 2,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "d8ccd5b27ae51a084c351917e141b3b3b62210255ea3b8441de3a58c8a61a2ad",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "83f5dff610cce28be62ed53df3c686f8e7b297e1fd93ad7b5935b5d882f07e41",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.8118410110473633,
+          "top2_rival": 47395,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 4,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 1.376938819885254
+        },
+        {
+          "actual_source": "held-0-0-giver",
+          "context_sha": "c51a72c115d1012dc9788a964b8d48b112f82ea750718eb1d7dbafae969bf2a0",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "473f5faadd6d3399e15044678371db8d978fe21f1a1c5294c3afd9c35d42873e",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "MISMATCH_OR_EXHAUSTED",
+          "read_sha": "090851bf4c6e30d30ad84a0b1fe216fcb652f89352d3c4709a9ea3b299cc7146",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "939fa0c75c319baf8fc56aadb95050e1afc1edc358a223a68ffbafa4b45f106e",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.284914016723633,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "actual_committed_prefix_mismatch_or_exhausted",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "5a1cda1f89e0c6eb39f5f3dbb2156e03adfaa78b1732947d1b834ca568c9af0d",
+      "role": "giver",
+      "scoped_receipt_sha": "cd298c57a064ed249515450fcb1b0a89d1b9de72c5658efd419b8cabacce17f7",
+      "selected_row": 4,
+      "selected_row_authority": true,
+      "selected_sha": "abdf0ba606f031c5ba751450c46298c6d6cff6a5110b9f2a8ec009a80bae2650",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Mia"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "north archive",
+      "event_content_sha": "bba394fed6c186b4b30cabe5a4e983f8a4360aa3a980d984e6f6ca057ee7d70b",
+      "exact": true,
+      "expected": [
+        27386,
+        50256
+      ],
+      "key": "held-0-0-receiver",
+      "native_panel_sha": "da97a24c6bc15972ebe05c88812c34e35cea16d025bfb769642ea5c06db1c59b",
+      "occurrence": "held-0-0-receiver:cue:49",
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "c194351ba113697cfcd4bad012daded03733a87b8a36e51130e6e02c5156483d",
+      "physical_frame_content_sha": "b81a52b3510457b50ad791d090c678e9f17038bb20fedc28ad3920fefcd0039c",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-0-0-receiver",
+          "context_sha": "f539732f0b77f412c36b8af35dacb19474649ec4451178fa50de0dd0999d346c",
+          "cue_sha": "4e2a00e8df27a083bb701b1eba8ab7a786d0334d9a038af686c16f266074867f",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "bdafdb855ca91fd6da92a81dc1346b6ef986f20fabe736b75ce5ad1e6ecd4a31",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "69d9ca60fdf27491060d3806bc76ca55092b4e6abfcec8d3aff2b54ba2a7af72",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "3efecfe5e17c23adb874e15092ad1d1f9c5985f6d34cd1e1073c44b18b404621",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 2.5733108520507812,
+          "top2_rival": 50256,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 7,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 2.5733108520507812
+        },
+        {
+          "actual_source": "held-0-0-receiver",
+          "context_sha": "f539732f0b77f412c36b8af35dacb19474649ec4451178fa50de0dd0999d346c",
+          "cue_sha": "123ffca5bceda030c973aa8ab628f9e40de5d23a55849545cfe3843b7760e5b2",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "b063d723b145c60efd3ba1bfd1c70166aba31dd51953b41b0143bd243f184c4d",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "60946c231d6ea32cdc8b4ed364a7fcb51b28b610815a2c902b441c10c5f0e8c5",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "1b20066ded9c95bb1355d98d7def7312106916fed13c8a35dcdc1efcf21482ee",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 1.7862005233764648,
+          "top2_rival": 27386,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 7,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "3be995b3e42a04c31670c93200a07adeed46984111561592b54f087fed20d44c",
+      "role": "receiver",
+      "scoped_receipt_sha": "78fbf47c379559be97a7f73637bf46bde06ebb355fef9edabfdd1a6ecf3d74ee",
+      "selected_row": 7,
+      "selected_row_authority": true,
+      "selected_sha": "4e2a00e8df27a083bb701b1eba8ab7a786d0334d9a038af686c16f266074867f",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "receiver",
+        "person",
+        "Mia"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        32189,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "north archive",
+      "event_content_sha": "a97bf75e084f7dd1a123f26959c7f59c85b7d797d9e5636cfa72b3b50a07b012",
+      "exact": false,
+      "expected": [
+        12882,
+        50256
+      ],
+      "key": "held-0-1-giver",
+      "native_panel_sha": "f125a058a2990f7a82769df8af34bb79393cf1264c6f2e931c0afeb9d8b0b41d",
+      "occurrence": "held-0-1-giver:cue:50",
+      "operation": "partner",
+      "output": "Mia",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "5974e39c0b10ed942f6c7954e5a2c5cd5e35168e9bd84349e1bb9c8c50c1c05a",
+      "physical_frame_content_sha": "a17e51e651336cbb20f86dd00b9d681573c96ac448aaa551d503fe25ab0b1856",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-0-1-giver",
+          "context_sha": "f6d935da375f5363812c1338dfcba80f1514eb94f625b7bb00361bfe3eb92a0f",
+          "cue_sha": "3fb2aada05f77ef3df18b3247e758199cd3f4da602c639ee4825d5fe26ef7cf1",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "3a2f4a6928905fed8a7219f685532c0f43c472c0ade4254f19ec96ac7c42b1c2",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 2,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "f126593a179d2365c44bd45dab963629580adb2e868d033b58237c810dc18046",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "6786beca23e445715a07a2ed72e03fff59434401e3c471571f17ebc31883684d",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.5709419250488281,
+          "top2_rival": 12882,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 0,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 32189,
+          "winner_minus_eos": 1.1090993881225586
+        },
+        {
+          "actual_source": "held-0-1-giver",
+          "context_sha": "f6d935da375f5363812c1338dfcba80f1514eb94f625b7bb00361bfe3eb92a0f",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "bb849a52c8a8fb3fcecb276f97abfc3702a4a977c1c62861013ec525a7174769",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            32189
+          ],
+          "prefix_status": "MISMATCH_OR_EXHAUSTED",
+          "read_sha": "372eb56477cad573aec8269ea90326c178635ce1cfdb4e6f8b62b12b53dd4b51",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "2b0292eafc736e09835029755facd26d7f8688a06595398f28572538cbdf8190",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.6825952529907227,
+          "top2_rival": 32189,
+          "trace_length": 0,
+          "trace_reason": "actual_committed_prefix_mismatch_or_exhausted",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "476d77def306a0ee91cbce8780c00065c9978bb3422a637b3f59530620f1bf3f",
+      "role": "giver",
+      "scoped_receipt_sha": "3bcc7b074ca4f9c19071abcc2b1ae585723bb90139762b77b65e9d914bdb8a74",
+      "selected_row": 0,
+      "selected_row_authority": true,
+      "selected_sha": "3fb2aada05f77ef3df18b3247e758199cd3f4da602c639ee4825d5fe26ef7cf1",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Ada"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        12882,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "north archive",
+      "event_content_sha": "19e91785855075c0ca5ea7583fbbd50a823e0a96156950bdb6b2ca3cbfe601c3",
+      "exact": false,
+      "expected": [
+        32189,
+        50256
+      ],
+      "key": "held-0-1-receiver",
+      "native_panel_sha": "2abccbfd374071374a61d0a86b633003b1e1a266407e08f035d74de7b837a5db",
+      "occurrence": "held-0-1-receiver:cue:49",
+      "operation": "partner",
+      "output": "Eve",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "0d7886e63e92ac33363a1ca4d63c08e1536849e723face434bb9aa90e0f4552c",
+      "physical_frame_content_sha": "3b7ffa2f612966cf5e673f3dd947b352f9f67cefd3eced67eefaeed98ad4f409",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-0-1-receiver",
+          "context_sha": "5d95a54e598a388524591c5899dc6be60575ec0a30870679c96ff25c85ba03f7",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECK_REFUSED_EXACT_STATUS_UNASSESSED",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "af8702d1217e404f64bdbbc44e4fe93be8ba7c8ef70f8c66ad96690d3a5352e3",
+          "lease": "READ_SCOPE_CHECKPOINT_PATH_ONLY",
+          "observer_target_rank": 2,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "ac043965e2b2cbe74c166e258ba988b5df9ea496dd4c67c64e8e3a77ab76bfa0",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "ed26ba28ba406e1e236d3fe9e495748e9f8bb2d8d57dcfa005af19f67cd74edc",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.8430719375610352,
+          "top2_rival": 32189,
+          "trace_length": 0,
+          "trace_reason": "no_current_qualified_fact",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 12882,
+          "winner_minus_eos": 1.3162765502929688
+        },
+        {
+          "actual_source": "held-0-1-receiver",
+          "context_sha": "5d95a54e598a388524591c5899dc6be60575ec0a30870679c96ff25c85ba03f7",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECK_REFUSED_EXACT_STATUS_UNASSESSED",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "46d041afa600e6c4e55765bda4f0f49efbc1d5a4038dc5b473bd5a4c843f8334",
+          "lease": "READ_SCOPE_CHECKPOINT_PATH_ONLY",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            12882
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "acc3070ea9a105d334c38f1088b4513d85c24687c1cae0c322320a966965ad4b",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "4d395454b2f2f55a1205de9ceca817d591689725a7fbbef9db4769f6e62061d0",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 5.254583358764648,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "no_current_qualified_fact",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "8c00afffc8fcd546b184be4fc84ebc80a23d4ef8374340d11fd5e6e036d96421",
+      "role": "receiver",
+      "scoped_receipt_sha": "0ded44aba874e37220aa4a1a655489a53261499f2df71b8d80edcb13b4a437d6",
+      "selected_row": 5,
+      "selected_row_authority": true,
+      "selected_sha": "7a3ce271254046bd85a8ebe2d8cc8ec8c8579f9a6f551704f610d481cb664899",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "receiver",
+        "person",
+        "Ada"
+      ],
+      "source_proposal": true,
+      "split": "held_inverse_combo"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "north archive",
+      "event_content_sha": "333e37190c9110c3f5885d0ed08cb9772b8344e2e858f76241b1ed0c995d65ec",
+      "exact": true,
+      "expected": [
+        27386,
+        50256
+      ],
+      "key": "held-0-2-giver",
+      "native_panel_sha": "d8b4433c94aef05c1ee8efdbc8754dfd79d5f09d9e47331f8dd7b840e38e788d",
+      "occurrence": "held-0-2-giver:cue:50",
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "fdedeec4464f9b8e815ad6e0356f0216f199f1a7d57f19ed067bdab974fcc82f",
+      "physical_frame_content_sha": "027a14db28fc52fe993381b0d7c47688545d2ecd5f22e6b5c27c8985955abec5",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-0-2-giver",
+          "context_sha": "fd392605ba8f5580671bc70c58eaefc0acf6643efc70ee73cd63b702668f1577",
+          "cue_sha": "ded0c93c23134d5264fd45662bb1b4027febacffc638beaef8e4125a250d31da",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "44d863dcaabd1741f1e803388a845031a517e0cd0019d415fdc1d227ad2283e6",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "77257a3b45cbed30c65f3c498ca2bb0fb6a043d2f0fdf1e99ed087981122d1cf",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "4158006d7a77896ca3b5a4436902d44588a628f23d408e3ccc862341691b191c",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.710972785949707,
+          "top2_rival": 47395,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 1,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 2.05001163482666
+        },
+        {
+          "actual_source": "held-0-2-giver",
+          "context_sha": "fd392605ba8f5580671bc70c58eaefc0acf6643efc70ee73cd63b702668f1577",
+          "cue_sha": "123ffca5bceda030c973aa8ab628f9e40de5d23a55849545cfe3843b7760e5b2",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "3f91e0c095c0ca4923a0a38e48a8fec65521827188972f7f1bdbe9ae344d63e4",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "4eca8afc7e042fe43dd1dd3bae9d6058b9f853bba21d6b118e251f9fa046f509",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "65442b9b47c4f9a964686c9fad072f2fafe37b71600f7ace4259aca24c6890a6",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.1927366256713867,
+          "top2_rival": 27386,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 1,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "c0b2ddc4b6056ec3c2eb1e22fa2eacafa16b000856c3ec2a2dd1f16cc6a29180",
+      "role": "giver",
+      "scoped_receipt_sha": "94cae0b476a9e6eae06df813d884641e1892e324eee054c140e503945c35cdc4",
+      "selected_row": 1,
+      "selected_row_authority": true,
+      "selected_sha": "ded0c93c23134d5264fd45662bb1b4027febacffc638beaef8e4125a250d31da",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Eve"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        47395,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "north archive",
+      "event_content_sha": "c6d0aa3ed1ba7c06495e85c3b1103c6f793b031b5b817fbeadd1d3d7b2d8f8c4",
+      "exact": true,
+      "expected": [
+        47395,
+        50256
+      ],
+      "key": "held-0-2-receiver",
+      "native_panel_sha": "781b8e9a4487cffbf47ab125280e5632b9672e302270b4488b7e2346472854dc",
+      "occurrence": "held-0-2-receiver:cue:49",
+      "operation": "partner",
+      "output": "Ada",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "7d486791f25eb7419a877fa4ae845538d464f5f177d1158eaf6579d61652c986",
+      "physical_frame_content_sha": "a65bc429202b5b66e047904798e8bcc0ff1587b920a386a3ae22ae41025e31c7",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-0-2-receiver",
+          "context_sha": "ca5e4b7c3b250dbc9a8314a483b3ffe1a30404f15bf2d83019c27111380aa318",
+          "cue_sha": "d8cbde5e0bfeae63239b6d85e7455e534718d16374b0166c03f9440b5aace56c",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "b0627891414555584c88bb5576865b138629497cd0faf94243014a99555d5a17",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "0b58d3cd4ca6eb9f506f462224a0ad9eb98389df44e4f3110186a85dc340dda1",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "85feb604964dba671f423b21ab700e9ec3d1662ecd2fa6d819480999dfad84f0",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 2.1737356185913086,
+          "top2_rival": 50256,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 2,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 47395,
+          "winner_minus_eos": 2.1737356185913086
+        },
+        {
+          "actual_source": "held-0-2-receiver",
+          "context_sha": "ca5e4b7c3b250dbc9a8314a483b3ffe1a30404f15bf2d83019c27111380aa318",
+          "cue_sha": "3b832722486dad35909fbac3e3a95d78fde341b3d6e48f4a02bed3aaae9ee602",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "623e6c35b0b7296d6777047701c010f24895a4112ab5b5e604d0b7d81b3c30aa",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 1,
+          "prefix": [
+            47395
+          ],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "e540d6e76102db4ef9fea0cfd07d44613085e662cc4f664cda0fdbfd9cc035dc",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "7eff674616dcedfc7112f98f160273359d2e7ca40e2cb29e16d836b276258f2d",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 2.73856258392334,
+          "top2_rival": 47395,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 2,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "bf75d52e18460f4f7dce4f3e288fb83cb41ae9a2991aad10d952a35264807ade",
+      "role": "receiver",
+      "scoped_receipt_sha": "787ca3de9c302223e7eabe148636a0ec0568146503b1de56e19fc748622326c3",
+      "selected_row": 2,
+      "selected_row_authority": true,
+      "selected_sha": "d8cbde5e0bfeae63239b6d85e7455e534718d16374b0166c03f9440b5aace56c",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "receiver",
+        "person",
+        "Eve"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        32189,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "north archive",
+      "event_content_sha": "4408bc82a021b5c40353502c2c4f1d431c8311e7b575f7b7b71d8b183adbf482",
+      "exact": true,
+      "expected": [
+        32189,
+        50256
+      ],
+      "key": "held-0-3-giver",
+      "native_panel_sha": "ec2a0e0b75d6ef5aaec82f59194ffc8cbb029fe88e3ff3cddcc8119e22991f1b",
+      "occurrence": "held-0-3-giver:cue:50",
+      "operation": "partner",
+      "output": "Mia",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "9b56dbc80a2e38f64506a1003fa7cacdf38351970e163f26a79175931375f6e6",
+      "physical_frame_content_sha": "78297ca829ddb93ac30d8f100e23090955ce9f90f42acdec2957405e0c9b8ee6",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-0-3-giver",
+          "context_sha": "6c6ff55a00b5851cbeff56c34ae0e797f280af4812b5cba2ded2b005a6c7547a",
+          "cue_sha": "52b5216e07992da03009b2c7389281f6f26e2d01b950ae6ae18e45a43e376c5f",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "fcebe9fee89906c0af445ad5bba0adff05bc040c6472df47b45293176eeb9abf",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "f110ee67c3418a2ea004d5c4e6cdef24ef070c0a2dfc6261c571863b2efe589c",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "e20e7355d6d89b92ae31e8ac6e9ebafc7eb203567de15105ceeeff750eae6d49",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.8492898941040039,
+          "top2_rival": 12882,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 3,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 32189,
+          "winner_minus_eos": 1.3784914016723633
+        },
+        {
+          "actual_source": "held-0-3-giver",
+          "context_sha": "6c6ff55a00b5851cbeff56c34ae0e797f280af4812b5cba2ded2b005a6c7547a",
+          "cue_sha": "170b42810b218d4758e223810a53986525d843756231f407321674954ea94f43",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "de18c3f18be739c173963fcd0386eedc6fdeb52c495f51aeb008bb97808139d4",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 1,
+          "prefix": [
+            32189
+          ],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "658c5e3069a77c621876a27fc18add754417bf771ea681f8fe46b48c282c8970",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "efcd2fc3652ab639d1ee4a8b030e1ac456593e3fb23d166793b47aeeb9337c17",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 4.40431022644043,
+          "top2_rival": 32189,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 3,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "a5480b10d8b5c8b8669ac04e298d81809afa8a6f82868c9adf2173c9528f57ec",
+      "role": "giver",
+      "scoped_receipt_sha": "7c9dce70c7b58b98402cdae88af845017faf865c809ec1ed81366d2f629ce8a3",
+      "selected_row": 3,
+      "selected_row_authority": true,
+      "selected_sha": "52b5216e07992da03009b2c7389281f6f26e2d01b950ae6ae18e45a43e376c5f",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Ivy"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        32189,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "north archive",
+      "event_content_sha": "d6426af1faed49c7e011b9acdaba82ab698e671c2a8078e3044a05983a910884",
+      "exact": false,
+      "expected": [
+        12882,
+        50256
+      ],
+      "key": "held-0-3-receiver",
+      "native_panel_sha": "ee55aadcb94167b4e89fc3c67d6fe00d36d9af41b461b06a1314c355efa775cb",
+      "occurrence": "held-0-3-receiver:cue:49",
+      "operation": "partner",
+      "output": "Mia",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "44831814b9fbb8d4c8886f13d3694dcd77149b8b96a46e115624b17acd4ec0b1",
+      "physical_frame_content_sha": "3d98b0840abaa82b802f4d407f8ad36198db33da1e7fea4448b511f3fd3242e2",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-0-3-receiver",
+          "context_sha": "5dbf4c98f205d01d5b3427076fe009e31cfc01dd671a6c54ecab2036dc746043",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECK_REFUSED_EXACT_STATUS_UNASSESSED",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "018e2068e0bb26cf7629ef70d9bf06a033ef0724695096125897ba9b16b4b8bd",
+          "lease": "READ_SCOPE_CHECKPOINT_PATH_ONLY",
+          "observer_target_rank": 5,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "f2db7fc8398e5c07b823e8639faf2beda4fb91e2fbe2c90f95b45e0d776a6dd3",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "e2b73c76d5ce54bc9bdfa1f78b4c908657f81c9b55945431466768e427dbba59",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.7223224639892578,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "no_current_qualified_fact",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 32189,
+          "winner_minus_eos": 1.994704246520996
+        },
+        {
+          "actual_source": "held-0-3-receiver",
+          "context_sha": "5dbf4c98f205d01d5b3427076fe009e31cfc01dd671a6c54ecab2036dc746043",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECK_REFUSED_EXACT_STATUS_UNASSESSED",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "89c4276c681948d9bd7fedf65515c41128da322e26ea295099ae72173f0db79d",
+          "lease": "READ_SCOPE_CHECKPOINT_PATH_ONLY",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            32189
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "8944ed0c4d0bde2a794ccc373b93c741cf3452056442067e7f11c003cdc375b2",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "e4972026eab8b74cd88c3e4d38d18c528aa68df32c8a95a2cef4d1b4e5f87152",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 5.060426712036133,
+          "top2_rival": 32189,
+          "trace_length": 0,
+          "trace_reason": "no_current_qualified_fact",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "14bc946dd45452312a3b3ac7ed24522e7f73d48dede934c9c3541c79301ee28a",
+      "role": "receiver",
+      "scoped_receipt_sha": "6989e096a6c3e4ce84021768dbb8402e5eeddc7733f9fa865f3a9c4860075a64",
+      "selected_row": 6,
+      "selected_row_authority": true,
+      "selected_sha": "d23a4c6f220758a894bdfa40865c72b0101f3915e7204cbae9cae0c84a0c0320",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "receiver",
+        "person",
+        "Ivy"
+      ],
+      "source_proposal": true,
+      "split": "held_inverse_combo"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "east archive",
+      "event_content_sha": "33a924b36069f894f5adb368d420dbbe901fad7fba9e78d642b3709373b37587",
+      "exact": true,
+      "expected": [
+        27386,
+        50256
+      ],
+      "key": "held-1-0-giver",
+      "native_panel_sha": "9bf90870493755888121c9b4789da65f3c813e327d09cd54061000f16f893716",
+      "occurrence": "held-1-0-giver:cue:49",
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "fb0a4fd6a77feb092cb3aaf2fcd041e3ff707fcddb8aac17e438ee662947da85",
+      "physical_frame_content_sha": "62530e8f5536baf20ae2677321a36a79d0f08e06d0e09c051ca48ce2a3649ca8",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-1-0-giver",
+          "context_sha": "94a7fd3d7681b8107313bdc78e360f44a885d0cb7c84066573966f0844c1c864",
+          "cue_sha": "abdf0ba606f031c5ba751450c46298c6d6cff6a5110b9f2a8ec009a80bae2650",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "3698e8a996c9a519af012e1fb6960b5481825c9515dd6ab6c05d92310705e49b",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "9654a02eb2ca77292f7658c4ffa769080de2d9aadf734b5b5d1050fb4be61cb7",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "00fb18aaefc440299a2788d1fb687bb4390901b162cbe570f429831593a0d018",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.7096738815307617,
+          "top2_rival": 47395,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 4,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 1.407236099243164
+        },
+        {
+          "actual_source": "held-1-0-giver",
+          "context_sha": "94a7fd3d7681b8107313bdc78e360f44a885d0cb7c84066573966f0844c1c864",
+          "cue_sha": "123ffca5bceda030c973aa8ab628f9e40de5d23a55849545cfe3843b7760e5b2",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "9cc9f119d8f78f0627a0b4e8d9832ad9476dfdfd33dc6dfd4b7e50db0179eeaf",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "52c2f51dd751054fd4d0ee7a73c5f06df1771249af6c8757561e877737bc19fb",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "00bf6cfb6e66efffbaac14028fb59bc476fbf0d871105a935261d3ce100af3c6",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 2.801616668701172,
+          "top2_rival": 27386,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 4,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "5a1cda1f89e0c6eb39f5f3dbb2156e03adfaa78b1732947d1b834ca568c9af0d",
+      "role": "giver",
+      "scoped_receipt_sha": "cdd9377fbdc19b592de7b3148b641d5bf01cdd1876ec1c8c1bc5af0ef4396a03",
+      "selected_row": 4,
+      "selected_row_authority": true,
+      "selected_sha": "abdf0ba606f031c5ba751450c46298c6d6cff6a5110b9f2a8ec009a80bae2650",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Mia"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "east archive",
+      "event_content_sha": "56b4c56280cd5171e220ee26a635c7452a67c0504ceb987636cff822226a59fe",
+      "exact": false,
+      "expected": [
+        47395,
+        50256
+      ],
+      "key": "held-1-0-receiver",
+      "native_panel_sha": "d937112362538359d6201956c1880c5b29998c40c8110455345463b5f3398d5b",
+      "occurrence": "held-1-0-receiver:cue:48",
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "ea0a6400719ff2737c7afd16a979abd69fb56fb877453909033b79d321513542",
+      "physical_frame_content_sha": "ff12eba983e6c19ab3fe88b32cfae48281d6978273843a5d1ac8e1468fc041d2",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-1-0-receiver",
+          "context_sha": "23d6e916e8578e7880c478e65ef25d72f30193a33975991dd149a08ed6465f5b",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECK_REFUSED_EXACT_STATUS_UNASSESSED",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "229bfb60bff1864e6e545ad9e873c57536bbb02529484c9ac5b671a6a0c26b2c",
+          "lease": "READ_SCOPE_CHECKPOINT_PATH_ONLY",
+          "observer_target_rank": 2,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "1e89b2690caf0d8aff45dda7e33b5ee58fb567c0f2bb483a7430aab14d1ef8f8",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "a0921d169de2220bf4245edb8830c93ef06d027506c0fa0df98c011623b7c167",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 2.9920883178710938,
+          "top2_rival": 47395,
+          "trace_length": 0,
+          "trace_reason": "no_current_qualified_fact",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 3.1234865188598633
+        },
+        {
+          "actual_source": "held-1-0-receiver",
+          "context_sha": "23d6e916e8578e7880c478e65ef25d72f30193a33975991dd149a08ed6465f5b",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECK_REFUSED_EXACT_STATUS_UNASSESSED",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "8068204e711f462a0abdfc287ff693bfb5e1dc7357d3ad769e4728ea43899c90",
+          "lease": "READ_SCOPE_CHECKPOINT_PATH_ONLY",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "bb5697cecd67db282687df02cfa43292e39705e4bcca0d1386c0e0d6ea5d8fe2",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "74a00d93e0f8a2c2997442061a79b15d110b36ae59d50e3e16dfa987571e49aa",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 2.8227901458740234,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "no_current_qualified_fact",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "3be995b3e42a04c31670c93200a07adeed46984111561592b54f087fed20d44c",
+      "role": "receiver",
+      "scoped_receipt_sha": "904b43966c648e8a274a20d78fc7883bc15b3632f979b829b5f080ac0408395c",
+      "selected_row": 7,
+      "selected_row_authority": true,
+      "selected_sha": "4e2a00e8df27a083bb701b1eba8ab7a786d0334d9a038af686c16f266074867f",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "receiver",
+        "person",
+        "Mia"
+      ],
+      "source_proposal": true,
+      "split": "held_inverse_combo"
+    },
+    {
+      "actual_decisions": [
+        32189,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "east archive",
+      "event_content_sha": "9f47edbe1eb4e2ab4aebf4d6a2c46bfedd19eeb224264ba8d88eb1544ce47c3d",
+      "exact": true,
+      "expected": [
+        32189,
+        50256
+      ],
+      "key": "held-1-1-giver",
+      "native_panel_sha": "2191017e7e54e9050e014999a23eb7a33797e830ea3697f36dad07d5389e94de",
+      "occurrence": "held-1-1-giver:cue:49",
+      "operation": "partner",
+      "output": "Mia",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "d4f51a3e4f15b430502caafbab5c8c4e80803765a7c489c6f2fcc3c587085398",
+      "physical_frame_content_sha": "aa6970ec734eda16f8349895919bd1cb3a5114ac4aa9dd2047ae206fbb3639a3",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-1-1-giver",
+          "context_sha": "c1f5bdd138b82ef59a9ea486bc4918acf71ac5522c26802cb8ec1923c89ebaa6",
+          "cue_sha": "3fb2aada05f77ef3df18b3247e758199cd3f4da602c639ee4825d5fe26ef7cf1",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "1c14c31602b7c7a695264e915fa4a8535c7740da89f88c7eb7caa8bc965a01bb",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "32a010f5add4c37f1e422e08556401a08de769734d0543d5e45549899a0ac286",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "7289fc38e879c9cab9caa53bb8505d4319b7dfef7f7f20bbb5e8a3a30db03f65",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.6445331573486328,
+          "top2_rival": 12882,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 0,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 32189,
+          "winner_minus_eos": 1.1793088912963867
+        },
+        {
+          "actual_source": "held-1-1-giver",
+          "context_sha": "c1f5bdd138b82ef59a9ea486bc4918acf71ac5522c26802cb8ec1923c89ebaa6",
+          "cue_sha": "170b42810b218d4758e223810a53986525d843756231f407321674954ea94f43",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "9ac2b78564b2b44a94b33187c162cd19beaaad312c43a1b21709d0082230f998",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 1,
+          "prefix": [
+            32189
+          ],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "a91976debcae7aacd7ed96cd563a8168265179b5391a4215c5af7dbcaf3fdb15",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "93228f39da33c14d352f394f551eb1b2e5c1736712e7b9a2cd0572619170179b",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.4137487411499023,
+          "top2_rival": 32189,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 0,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "476d77def306a0ee91cbce8780c00065c9978bb3422a637b3f59530620f1bf3f",
+      "role": "giver",
+      "scoped_receipt_sha": "6eab50dafcf6a170bd14d8ce47c9d6bcbc9f41df969cfcc2d7f57cc4fdc23b82",
+      "selected_row": 0,
+      "selected_row_authority": true,
+      "selected_sha": "3fb2aada05f77ef3df18b3247e758199cd3f4da602c639ee4825d5fe26ef7cf1",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Ada"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        12882,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "east archive",
+      "event_content_sha": "11a5fcc3c5c888313ebf3b94262bf25c8772741cc337edb363a4147fa355f2a8",
+      "exact": true,
+      "expected": [
+        12882,
+        50256
+      ],
+      "key": "held-1-1-receiver",
+      "native_panel_sha": "8f0a4f50f1c240d4727daf68c24c4693869e9f5fe960f4f9144e865753ed2cab",
+      "occurrence": "held-1-1-receiver:cue:48",
+      "operation": "partner",
+      "output": "Eve",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "dd31a4978f1954ce17c1bee10b8701ddfa606b655344375c4688fba016fddb79",
+      "physical_frame_content_sha": "09794755250698ea59089d0608cf3233ce0b880567503bc6dec1f673f4636efe",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-1-1-receiver",
+          "context_sha": "790f1cbd780cb73bd4a83cf65c5a54966d6c4480ee16eb400d8ea6d192a2aedc",
+          "cue_sha": "7a3ce271254046bd85a8ebe2d8cc8ec8c8579f9a6f551704f610d481cb664899",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "7dfb5f200ad9d626455b6dcd258729cbb466a6e9c0c544b9fcbaee5e66ec0962",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "a8bc5aff5658ebb91693a5383fac75f7da1417764e1ae75c15afaad6b2966342",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "408b9f676a6ccaaf9e56e1a09fddc5073534612e541f6588703548a1d142aee9",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 1.7938270568847656,
+          "top2_rival": 32189,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 5,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 12882,
+          "winner_minus_eos": 2.0634613037109375
+        },
+        {
+          "actual_source": "held-1-1-receiver",
+          "context_sha": "790f1cbd780cb73bd4a83cf65c5a54966d6c4480ee16eb400d8ea6d192a2aedc",
+          "cue_sha": "a8e7e5b2e8ba8bdbe4613379fe2809df384123e99a904e07c1452f1dc8d100d8",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "3d30b222fbf6f2e2d44317c9e5ff0f3198a4543354fcb0d5a7cd5fc84b7239fa",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 1,
+          "prefix": [
+            12882
+          ],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "ed9489391b626e531c1352e03e27bc7fd0a6701d6ecec07f09274291fab6801f",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "a999d312da9fa1cafd57e64ba4f8bcfb9bb17169abadef1384178990c228c339",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 4.004973411560059,
+          "top2_rival": 27386,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 5,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "8c00afffc8fcd546b184be4fc84ebc80a23d4ef8374340d11fd5e6e036d96421",
+      "role": "receiver",
+      "scoped_receipt_sha": "d6019eb6674fd2d1f5372a334c20ec658025e55ba3e1da983b54e54f254d988b",
+      "selected_row": 5,
+      "selected_row_authority": true,
+      "selected_sha": "7a3ce271254046bd85a8ebe2d8cc8ec8c8579f9a6f551704f610d481cb664899",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "receiver",
+        "person",
+        "Ada"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "east archive",
+      "event_content_sha": "c10fe6bbdf299257c7dce2562467721bb7a9f440c871c6f7e548c47a8d479840",
+      "exact": false,
+      "expected": [
+        47395,
+        50256
+      ],
+      "key": "held-1-2-giver",
+      "native_panel_sha": "fe243a2a660fac03e024c3505b5d4d5624fdc53529d557bc4f4b82f0259158a4",
+      "occurrence": "held-1-2-giver:cue:49",
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "c6e77831092a0e4a3ceaadc201336dd8abfcea7b1a9ed69640a3d4457899c0ac",
+      "physical_frame_content_sha": "8c8b37fdbca87e68c11399f993337f02766b6d4007547e01add2572455b304e9",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-1-2-giver",
+          "context_sha": "b0c6a5e9f4651ddc816d917c1215ccd964ea7b5921254c8dc61f02f735221227",
+          "cue_sha": "ded0c93c23134d5264fd45662bb1b4027febacffc638beaef8e4125a250d31da",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "a58c0b7ecc206a1585b3fd937752fdedc65ad325cb8e92ee82d57146a6726e7c",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 2,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "a311a9a456a162fc175986e08a37905ecdae1cc00cd289a749a918481878bbf1",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "d09d0e9eae01c76b88c7497968ceebeea7a6d09d14c5cdbc3907ec1147dfe835",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.6056652069091797,
+          "top2_rival": 47395,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 1,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 2.07161808013916
+        },
+        {
+          "actual_source": "held-1-2-giver",
+          "context_sha": "b0c6a5e9f4651ddc816d917c1215ccd964ea7b5921254c8dc61f02f735221227",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "0e286646ad2b6a0e49ecf2e65275660031f0c30ea4e11e0f13d3e6ab05189d74",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "MISMATCH_OR_EXHAUSTED",
+          "read_sha": "1513926eaf6c37b9f24f9cc0c206c64d8cd722b64634ef7534bb8c89f154885e",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "d55a6279b72b13ed00c53af792056d9c358d499cf9631a5dadba44de3e2f5d65",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.1816272735595703,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "actual_committed_prefix_mismatch_or_exhausted",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "c0b2ddc4b6056ec3c2eb1e22fa2eacafa16b000856c3ec2a2dd1f16cc6a29180",
+      "role": "giver",
+      "scoped_receipt_sha": "3ee109e23ff74e096c8f697f8debe6b469dd23d4bdd93547e22d383712b48772",
+      "selected_row": 1,
+      "selected_row_authority": true,
+      "selected_sha": "ded0c93c23134d5264fd45662bb1b4027febacffc638beaef8e4125a250d31da",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Eve"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        47395,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "east archive",
+      "event_content_sha": "7492d4983f7790bebd7384da16ba2d00b85fc52dc07ff3521b15355c22acbee9",
+      "exact": false,
+      "expected": [
+        27386,
+        50256
+      ],
+      "key": "held-1-2-receiver",
+      "native_panel_sha": "b16e597ac5f4389512fd03ef6bd3d816473adc0be45a10770e55518184adf5fc",
+      "occurrence": "held-1-2-receiver:cue:48",
+      "operation": "partner",
+      "output": "Ada",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "35748e1a53eb64e49eac7fd4cd9447cc0ea4cd8ab3b89e3e60050d41678f395a",
+      "physical_frame_content_sha": "f89cc62c1d8246596416b0f4fc858f47c72054243acbf463ceafd3e0cd562cb4",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-1-2-receiver",
+          "context_sha": "ff2aff064e910ecdd775b0af22fadbdd22528f140a0e6a40272acd1a08058de4",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECK_REFUSED_EXACT_STATUS_UNASSESSED",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "04f3cda43bbc34ecde75335990d209b3f2fc6237eca396d4c59243971bec739f",
+          "lease": "READ_SCOPE_CHECKPOINT_PATH_ONLY",
+          "observer_target_rank": 2,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "acae545243cf684e24d2e805c35bf906a71f8232b9e08fae456aa73497171478",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "4724cecc261e2897d0b86f4d1f14965829bded3896571c7a48882677982867fa",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 1.9238176345825195,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "no_current_qualified_fact",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 47395,
+          "winner_minus_eos": 2.7474193572998047
+        },
+        {
+          "actual_source": "held-1-2-receiver",
+          "context_sha": "ff2aff064e910ecdd775b0af22fadbdd22528f140a0e6a40272acd1a08058de4",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECK_REFUSED_EXACT_STATUS_UNASSESSED",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "520449a1def031105aa69eb5a2b33d1a07608ef3e73c72574230a3a6f8178efa",
+          "lease": "READ_SCOPE_CHECKPOINT_PATH_ONLY",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            47395
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "78879dfbd670f64759f1a091b49eb016ccc4a3b93691585749f80882faee560b",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "e99a2ddccd3e8992b5532a75fc5a4111b49b06e3de8a848a5f83da158f1e64bc",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 4.1029052734375,
+          "top2_rival": 47395,
+          "trace_length": 0,
+          "trace_reason": "no_current_qualified_fact",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "bf75d52e18460f4f7dce4f3e288fb83cb41ae9a2991aad10d952a35264807ade",
+      "role": "receiver",
+      "scoped_receipt_sha": "a4f6537428181e221f6b8e45f3a6d813deaeb28e598bef07a24ad915a07e0851",
+      "selected_row": 2,
+      "selected_row_authority": true,
+      "selected_sha": "d8cbde5e0bfeae63239b6d85e7455e534718d16374b0166c03f9440b5aace56c",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "receiver",
+        "person",
+        "Eve"
+      ],
+      "source_proposal": true,
+      "split": "held_inverse_combo"
+    },
+    {
+      "actual_decisions": [
+        32189,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "east archive",
+      "event_content_sha": "a8fc5c7317b84473929aee477e1363a117e908a191079874e643e7e250d032e3",
+      "exact": false,
+      "expected": [
+        12882,
+        50256
+      ],
+      "key": "held-1-3-giver",
+      "native_panel_sha": "df33061195b3af0062f9ba8e31a44aacd6f5a67e0acb45a0f9f0f632cbb03f6a",
+      "occurrence": "held-1-3-giver:cue:49",
+      "operation": "partner",
+      "output": "Mia",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "405082404b3632720262cb7367127d14ced048b8c015863464f64309acde7366",
+      "physical_frame_content_sha": "65d787bfa4357885651971186d116bce6a91084c66f8029e5a2f4a13b8140f3c",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-1-3-giver",
+          "context_sha": "0da8eec877c2469eb24cc77fc80eba0e5985f1558155d4ac3d51e0f8454a8008",
+          "cue_sha": "52b5216e07992da03009b2c7389281f6f26e2d01b950ae6ae18e45a43e376c5f",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "b8863d2dc3e47bac163ae3147081220f0f691578a5e21b2e3f993b2e79b876ed",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 2,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "b244e758d1c62c196b91dd15d4b58b56da867bb440ab49caa256608cb74616e7",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "9822b8f2ffeb9135d6a5162649b4476e01500d9bb3a1c140be06343141aa1e82",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.9251871109008789,
+          "top2_rival": 12882,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 3,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 32189,
+          "winner_minus_eos": 1.4653253555297852
+        },
+        {
+          "actual_source": "held-1-3-giver",
+          "context_sha": "0da8eec877c2469eb24cc77fc80eba0e5985f1558155d4ac3d51e0f8454a8008",
+          "cue_sha": null,
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "04b5de5f4c294480bab37b208de63fa54436e3722daebb0a3fa0fd9cf2cab5c9",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            32189
+          ],
+          "prefix_status": "MISMATCH_OR_EXHAUSTED",
+          "read_sha": "dbae33704afb3babe2d4ba415c2f57cd4c36f91d3b5a50d290bbec7d2ab6c96b",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "b2b6a819a4df8dd1c2b44943fa2e256e9bfcbe72bffb0751a70b8160ac92a6d2",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 4.3282060623168945,
+          "top2_rival": 32189,
+          "trace_length": 0,
+          "trace_reason": "actual_committed_prefix_mismatch_or_exhausted",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "a5480b10d8b5c8b8669ac04e298d81809afa8a6f82868c9adf2173c9528f57ec",
+      "role": "giver",
+      "scoped_receipt_sha": "6c139e6a5f6a3b8ed49e4709465f56d4f44db65ea1075b73b9ccf92b38ef0c44",
+      "selected_row": 3,
+      "selected_row_authority": true,
+      "selected_sha": "52b5216e07992da03009b2c7389281f6f26e2d01b950ae6ae18e45a43e376c5f",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Ivy"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        32189,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "east archive",
+      "event_content_sha": "d9edd76867371b60d1543699e976e202efc24bebef62c5933caa3535dd346740",
+      "exact": true,
+      "expected": [
+        32189,
+        50256
+      ],
+      "key": "held-1-3-receiver",
+      "native_panel_sha": "f609bffca105e26f661aa5f45c1d976f2918445dc10b77abbbb10c717dd976d0",
+      "occurrence": "held-1-3-receiver:cue:48",
+      "operation": "partner",
+      "output": "Mia",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "0507a8a00f5161abbb0fa000c7d075a5be35f1a453093ddb28bdda7bc0ed20c3",
+      "physical_frame_content_sha": "a3c3bffb631895f1ff238b5015f0b780f8e3f4e145eb7a36b0e060bec14f16e3",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "held-1-3-receiver",
+          "context_sha": "b3bf0cf3c6842b68d477ca00804dda456c4fb16f3b6ea7510fb4107ed23f2f1b",
+          "cue_sha": "d23a4c6f220758a894bdfa40865c72b0101f3915e7204cbae9cae0c84a0c0320",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "5a2d284398fd852af1c83ec34c773b1daa99dcfca8b32f3fbc205e628c67655c",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "a575e4095c4e307eb14c204138ae32ffee6c136fdb43ce4dd5d61689ba55dcf0",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "e6b0975aa10c7c58ff4bc7462d1c5284932685b81954a0b49dbe2eb485a536ed",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 1.3428688049316406,
+          "top2_rival": 27386,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 6,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 32189,
+          "winner_minus_eos": 2.2219715118408203
+        },
+        {
+          "actual_source": "held-1-3-receiver",
+          "context_sha": "b3bf0cf3c6842b68d477ca00804dda456c4fb16f3b6ea7510fb4107ed23f2f1b",
+          "cue_sha": "170b42810b218d4758e223810a53986525d843756231f407321674954ea94f43",
+          "edge": "OBSERVED_CHECKPOINT_PATH",
+          "fact_permit": "CHECKPOINT_PATH_QUALIFIED",
+          "input_sha": "22a180acdea4f7cb79e7186873d2a4e6bef584c26d82d0a67819b5f7da62ff13",
+          "lease": "LIVE_READ_CHECKPOINT_PATH",
+          "observer_target_rank": 1,
+          "pos": 1,
+          "prefix": [
+            32189
+          ],
+          "prefix_status": "NATIVE_TRACE_VALID",
+          "read_sha": "18bdac6e6c612272d94838a89c3c708a251a60213d55fc89b9c391b9055b795d",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "4e3b5d58db2c6d2ae1a7114aa1c82b57ebcf7e00199e0d55eaad319ca098a000",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.79227352142334,
+          "top2_rival": 32189,
+          "trace_length": 2,
+          "trace_reason": "current_observed_fact_native_trace",
+          "trace_row": 6,
+          "trace_status": "unique",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "14bc946dd45452312a3b3ac7ed24522e7f73d48dede934c9c3541c79301ee28a",
+      "role": "receiver",
+      "scoped_receipt_sha": "c99f73f2b61f62bfac8fc162ecba38cb1cbb58ffb6214720856f136c2a095e04",
+      "selected_row": 6,
+      "selected_row_authority": true,
+      "selected_sha": "d23a4c6f220758a894bdfa40865c72b0101f3915e7204cbae9cae0c84a0c0320",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "receiver",
+        "person",
+        "Ivy"
+      ],
+      "source_proposal": true,
+      "split": "held_wrapper"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "NO_CURRENT_SOURCE",
+      "cleanup_status": "NO_AUTHORITY",
+      "context": "north archive",
+      "event_content_sha": "0e6d4ee4bd239735c9878db4249c0ba535e311e154de02c2c4523379617723d8",
+      "exact": null,
+      "expected": null,
+      "key": "neg-unknown-person",
+      "native_panel_sha": "296dbf9f623e6ee3616b7869242b041ec13220c2d56664bd42cd101325a26a47",
+      "occurrence": null,
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "6e4670f69c52c0fe93f10130fa62390b92896057c0530cb8c5039da2c16547a5",
+      "physical_frame_content_sha": "e21f52803ac97481d0efd642ee24ef621eaec97b8b64b1df58a89d62da53e8fd",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": null,
+          "context_sha": null,
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "NOT_REACHED",
+          "input_sha": "185e061b29ad9010f56af4a25c52865c9831cc35a74a876f27cbda33a48bbe0a",
+          "lease": "NO_SOURCE_ROW",
+          "observer_target_rank": null,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "be1c91510b1d65693d43324934ac127248ce45fb352513231d066eb14e362f55",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "8da0225d2291f1199d524fd51526d158f329f39d2041dfdfba779bb11587eff3",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.6649847030639648,
+          "top2_rival": 47395,
+          "trace_length": 0,
+          "trace_reason": "context_only_or_unqualified_source",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": false,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 1.0882482528686523
+        },
+        {
+          "actual_source": null,
+          "context_sha": null,
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "NOT_REACHED",
+          "input_sha": "4359f84d3473d0631032babe84f8c20bf39f94c5487a8753a41bccb7003db456",
+          "lease": "NO_SOURCE_ROW",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "846f5b92c60812ae414a5e5d2185dc3292e0fbd1137dd498862010c1ae66462c",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "11eea7dfaf226b75003b2608fc452fd2a8ec96a8ff2f76fc3a36d8cf41ada3ec",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.567708969116211,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "context_only_or_unqualified_source",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": false,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "b339e22ebff910d652dc9a9f1712b07c3a337bec9f7ec8b47e07acaeff585427",
+      "role": "giver",
+      "scoped_receipt_sha": "a9d45ec7ab18e1525414518687c7833d99224350e3748f91693b603122295eab",
+      "selected_row": null,
+      "selected_row_authority": false,
+      "selected_sha": "627638b8ee886e497f11faae71ea7c7dc92b8dfe7788d9e365329c72aff8f770",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": null,
+      "source_proposal": false,
+      "split": "negative"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "NO_CURRENT_SOURCE",
+      "cleanup_status": "NO_AUTHORITY",
+      "context": "west archive",
+      "event_content_sha": "1597a7e4580a220a73a65d763736788d08782f8d96d6bb8d5c44abfda4c3740d",
+      "exact": null,
+      "expected": null,
+      "key": "neg-unknown-context",
+      "native_panel_sha": "5cdbdee5a024d0e77ae1d53fe2a1d5998c24fe651e942f5369abfdeff05c7d42",
+      "occurrence": null,
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "08697b760cda188af7697cc5d65c991fc9252f3c33a23f88ae87f60ad286650b",
+      "physical_frame_content_sha": "5d30981a1e86bb9958e83087325dca2189f5e392b17e4015d4f6132d8d949640",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": null,
+          "context_sha": null,
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "NOT_REACHED",
+          "input_sha": "0913b295ed1cb7dc34dfe6aed61c00877d94f17804f9fb7db04130c1e72a94b2",
+          "lease": "NO_SOURCE_ROW",
+          "observer_target_rank": null,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "6481c517c7e4dec00ac3d496f9e74eb1514551c9c1037233ac4ba71c22e04332",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "22c44a86ebce15faa7df8dbbcb7aa73fa77e00dbeb3c5745c0565730e494e15d",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.4199342727661133,
+          "top2_rival": 47395,
+          "trace_length": 0,
+          "trace_reason": "context_only_or_unqualified_source",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": false,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 0.9645166397094727
+        },
+        {
+          "actual_source": null,
+          "context_sha": null,
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "NOT_REACHED",
+          "input_sha": "f768fdc7e1f15a9f1f3e90e4ab405cd6ad6de276fe16bb36e5a0cd77aacaae40",
+          "lease": "NO_SOURCE_ROW",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "4280e5117f34c723de744e6a3b4f80ab7ace29138cc907ddad96b78dffd5faed",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "6014634e198d565835b43c8d902ec171b0defc60f28e4aa9b5927e246755fd33",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.736802101135254,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "context_only_or_unqualified_source",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": false,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "4b05f7ad39070a5660ed2d6f5c19950e00092696dec964cb8e993b1c4241a3a1",
+      "role": "giver",
+      "scoped_receipt_sha": "1e8b811af473152ce52a4e11a1b8d22600f8e135087994998231d540676cc37e",
+      "selected_row": null,
+      "selected_row_authority": false,
+      "selected_sha": "49cedeb020c194c3491e76aaf35a5ab1f5ac2863deac29135ceeee5f4bcd002f",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": null,
+      "source_proposal": false,
+      "split": "negative"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "NO_CURRENT_SOURCE",
+      "cleanup_status": "NO_AUTHORITY",
+      "context": "north or east archive",
+      "event_content_sha": "2c849a1ed26808f1a61e40dcfaf4a1fa81f509c62a977a35ca21051294e8bc18",
+      "exact": null,
+      "expected": null,
+      "key": "neg-ambiguous-context",
+      "native_panel_sha": "139854f51b5c592849e3172c0f9dfebd6bfc7568cbe125ccd9d03182fbbabb22",
+      "occurrence": null,
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "7db98b1627c9ecad789004b4769838933e333aefb22f495e354fe84bc3981462",
+      "physical_frame_content_sha": "c0a0aaa43e146ca62923ac0b954551d66cf8754f927d87565e233bcf59986524",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": null,
+          "context_sha": null,
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "NOT_REACHED",
+          "input_sha": "d68e5d15064aa80b4ed245c3e53d464df9d5daf4a21706f689ed8e9963d45c3a",
+          "lease": "NO_SOURCE_ROW",
+          "observer_target_rank": null,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "6a5a52566822c17e4b92b695566e459c7b992d10e37c6fb9d39e8a94dc3687ae",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "40089da0e482cad5a6a4de06441496d3f5915d2cb89b128d800ac1f036d99fe0",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.6522789001464844,
+          "top2_rival": 47395,
+          "trace_length": 0,
+          "trace_reason": "context_only_or_unqualified_source",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": false,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 0.9088773727416992
+        },
+        {
+          "actual_source": null,
+          "context_sha": null,
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "NOT_REACHED",
+          "input_sha": "61dc386c2cd002f83840f2aa9dc9e468967767d70fa7d5aa57e73622d34f3356",
+          "lease": "NO_SOURCE_ROW",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "73b306393310137a612bf29911091bd252b1c37c8e205b7b2764e24424222cd0",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "f889fbbf37baa899f662332e11c041e57021ac4d74386409418cf6ffc2c79f23",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.7146835327148438,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "context_only_or_unqualified_source",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": false,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "c7324cafbc8b56978008899a46424805bc3b99bdeb85062ba455ffa82b68ebec",
+      "role": "giver",
+      "scoped_receipt_sha": "1f91fb49fa886aca5cad9ed98a3fcc8464b707f11aae1bbe784757b863d9be14",
+      "selected_row": null,
+      "selected_row_authority": false,
+      "selected_sha": "cebd70dc41125f1b5a0280f3afd0c39d140c80a338d8d36c93db54697a2b57fe",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": null,
+      "source_proposal": false,
+      "split": "negative"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "reserve archive",
+      "event_content_sha": "7c6e19f90f76abc50c6313e0e5b54ac77c1b6bba474e8c7c6d6c498a33591820",
+      "exact": null,
+      "expected": null,
+      "key": "neg-conflicting-relation",
+      "native_panel_sha": "453dc8a758ad401ec37bd0abffe2f59b6885bc3c8a6665dd73af839e0c993448",
+      "occurrence": "neg-conflicting-relation:cue:52",
+      "operation": "partner",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "94911259313b76647d8a0d9fa7636c6b84b3ba023a5ac7be8cd0e62fba428323",
+      "physical_frame_content_sha": "d572cbd94a9c98dea5a0acac1ff0ddeb121b1e4531d3bc05fca3ba62dcfcb7fc",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "neg-conflicting-relation",
+          "context_sha": "c6aa86001d5f6ec7a2974aada7aeafba7a086ee7f2d269f3ecccace934bb0a19",
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "CONFLICT",
+          "input_sha": "aa3a2a457b7cc7ae0d1ca838223a4503f160cf28cf50c255dba0eb84c4447bdb",
+          "lease": "ROW_SELECTION_ONLY",
+          "observer_target_rank": null,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "f68ccbaf676c50401136afc5f61965fc468c2026958a2f8faac91debb5f09655",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "d05a6de7a8979cb04a1bb93f95d0c7e0a77269ae324445e8f3cdcc9501f3f6a3",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.9008398056030273,
+          "top2_rival": 47395,
+          "trace_length": 0,
+          "trace_reason": "fact_slot_CONFLICT",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 1.7087211608886719
+        },
+        {
+          "actual_source": "neg-conflicting-relation",
+          "context_sha": "c6aa86001d5f6ec7a2974aada7aeafba7a086ee7f2d269f3ecccace934bb0a19",
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "CONFLICT",
+          "input_sha": "83128da0f23aa5c9c0785b8da04a6d4680e3cece0a6443149e78379e14125fb3",
+          "lease": "ROW_SELECTION_ONLY",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "fa0baab119841e4e869c7540b45550c67a98a709329a3d1969f67a0b3d513ee1",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "c54e2e255fac13ece1cbb426b5f167b3b76a003bec490af0472f0cf6c7543ef4",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 4.243979454040527,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "fact_slot_CONFLICT",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "5a1cda1f89e0c6eb39f5f3dbb2156e03adfaa78b1732947d1b834ca568c9af0d",
+      "role": "giver",
+      "scoped_receipt_sha": "041e786e9493f7a0f10ea8b1d82736e3702c01f0d7d340b6557ef9a91cf87b69",
+      "selected_row": 4,
+      "selected_row_authority": true,
+      "selected_sha": "abdf0ba606f031c5ba751450c46298c6d6cff6a5110b9f2a8ec009a80bae2650",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Mia"
+      ],
+      "source_proposal": true,
+      "split": "negative"
+    },
+    {
+      "actual_decisions": [
+        27386,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "NO_CURRENT_SOURCE",
+      "cleanup_status": "NO_AUTHORITY",
+      "context": "north archive",
+      "event_content_sha": "1af71b5a1350a2ffe286d06f351797ea185c08a1fba82e98f33f8fc09ae1ba17",
+      "exact": null,
+      "expected": null,
+      "key": "neg-negated",
+      "native_panel_sha": "796397d667300ef2dce668187a10994a51902bfdfb043684b62275e8144804bb",
+      "occurrence": null,
+      "operation": "negated",
+      "output": "Ivy",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "d889562221c79ad6dfeba9f9b1debd490653312ac81ac4e781e852928a56d068",
+      "physical_frame_content_sha": "e71366dd2d8d7fd6525c6032a525aa20c89c92e26f0f515db2c0a09c51bd2354",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": null,
+          "context_sha": null,
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "NOT_REACHED",
+          "input_sha": "cb34048cda3b066a9c87d2574a8480f7ae10e19dbffd474ea9384671ea89498a",
+          "lease": "NO_SOURCE_ROW",
+          "observer_target_rank": null,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "df77af8a906acf288ecc55890b8db8269d2bee3d673275b2387ebc1e91d89113",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "36a20d64d0b59516d931598b2cc6439fd8ac46a44813f2d495fc954193b24cd3",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.9032268524169922,
+          "top2_rival": 47395,
+          "trace_length": 0,
+          "trace_reason": "context_only_or_unqualified_source",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": false,
+          "transport_source_authority": false,
+          "winner": 27386,
+          "winner_minus_eos": 1.7174224853515625
+        },
+        {
+          "actual_source": null,
+          "context_sha": null,
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "NOT_REACHED",
+          "input_sha": "ce012165a206f677ff6d61a56e4df9a302fa08147cc590043b2c7a84349db032",
+          "lease": "NO_SOURCE_ROW",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            27386
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "449a65d384cc89dd2bb2134bf7176843fc280e66ccd2933daa890a5871289dc0",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "892e6fce656957cbdb9fe4b1a2eec69e874509711c7e0082b5cab5184a74a8e7",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 3.652194023132324,
+          "top2_rival": 27386,
+          "trace_length": 0,
+          "trace_reason": "context_only_or_unqualified_source",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": false,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "80615cb44a4dc3da7a3371d3d7d982d53763d4c21f845d5bd3a020626f660ce6",
+      "role": "giver",
+      "scoped_receipt_sha": "81c087aa095676c648fe6bd680231dabba24bfd30cfb09e1f96ddf4b4d62fd34",
+      "selected_row": null,
+      "selected_row_authority": false,
+      "selected_sha": "06865c4832a0d455bf27c8964e9d8852bc2d8786daddd30626e6fa877a47f4ac",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": null,
+      "source_proposal": false,
+      "split": "negative"
+    },
+    {
+      "actual_decisions": [
+        32189,
+        50256
+      ],
+      "caller_labels": [
+        [
+          "_pure_neural_generate_response_impl",
+          6107
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "stimulus",
+          113
+        ],
+        [
+          "_language_vte_candidate_vector",
+          5926
+        ]
+      ],
+      "cleanup_reason": "actual native cleanup restricted before ranking",
+      "cleanup_status": "SCOPED_CANDIDATE",
+      "context": "reserve archive",
+      "event_content_sha": "9f6054c6b1138c46b1a4fba19143eb0fac552fbad6a9365549a58ce7012054c2",
+      "exact": null,
+      "expected": null,
+      "key": "neg-missing-relation",
+      "native_panel_sha": "80c9f162ecb798c263220b1916796d4421f0d643fe9b16446c60a77b018e89b1",
+      "occurrence": "neg-missing-relation:cue:52",
+      "operation": "partner",
+      "output": "Mia",
+      "owner": "ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2",
+      "physical_events_sha": "00db1fa84feafdd1011ea819d939fad3b7c4f5d7a3c5c047243f3c2ea45dd7ca",
+      "physical_frame_content_sha": "587484a6553823922b3f75d52ca958803225c64dc57df2bc33bcf832a44ee1aa",
+      "physical_ticks": 10,
+      "positions": [
+        {
+          "actual_source": "neg-missing-relation",
+          "context_sha": "8dd4bf0da36d1e616ac2fb15cd09c5e7d8ec6f64d4d236356a1c324bb91a80ee",
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "UNKNOWN",
+          "input_sha": "cc97b615a76714702d292e7085befba4eb917666d988b4acb067ff602dd546d7",
+          "lease": "ROW_SELECTION_ONLY",
+          "observer_target_rank": null,
+          "pos": 0,
+          "prefix": [],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "aedc11d63e51623c9bdf4285dfbc97bbc7af2eba0c006072224616aaa78d88f1",
+          "route_frames": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "score_sha": "79946d6a550d5209736d965b002ebd5ed1c42962d189c3193db68c4f7f23d161",
+          "tick_after": 1446,
+          "tick_before": 1442,
+          "top2_margin": 0.626978874206543,
+          "top2_rival": 12882,
+          "trace_length": 0,
+          "trace_reason": "fact_slot_UNKNOWN",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 32189,
+          "winner_minus_eos": 1.2874374389648438
+        },
+        {
+          "actual_source": "neg-missing-relation",
+          "context_sha": "8dd4bf0da36d1e616ac2fb15cd09c5e7d8ec6f64d4d236356a1c324bb91a80ee",
+          "cue_sha": null,
+          "edge": "NOT_REACHED",
+          "fact_permit": "UNKNOWN",
+          "input_sha": "119c697e5ff318a15e05279a53292110fc7c74c7eb75eec276f78f515a381d7a",
+          "lease": "ROW_SELECTION_ONLY",
+          "observer_target_rank": null,
+          "pos": 1,
+          "prefix": [
+            32189
+          ],
+          "prefix_status": "NOT_REACHED",
+          "read_sha": "9ab7666a79e4e81de30aa24f489cb37e135bac12813fdeb9160f9bcbfd5a0ae2",
+          "route_frames": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "score_sha": "294c84410a26c74abf3173108b2f3fd9df8508bf79ffad74de8c6bc6258f30c2",
+          "tick_after": 1450,
+          "tick_before": 1446,
+          "top2_margin": 4.307076454162598,
+          "top2_rival": 32189,
+          "trace_length": 0,
+          "trace_reason": "fact_slot_UNKNOWN",
+          "trace_row": null,
+          "trace_status": "no_authority",
+          "transport_applied": true,
+          "transport_source_authority": false,
+          "winner": 50256,
+          "winner_minus_eos": 0.0
+        }
+      ],
+      "raw_q_sha": "476d77def306a0ee91cbce8780c00065c9978bb3422a637b3f59530620f1bf3f",
+      "role": "giver",
+      "scoped_receipt_sha": "8253030c80983b9e0e4a46fabcdea63efca68ddc31e573111891d19f04252b35",
+      "selected_row": 0,
+      "selected_row_authority": true,
+      "selected_sha": "3fb2aada05f77ef3df18b3247e758199cd3f4da602c639ee4825d5fe26ef7cf1",
+      "sidecar": "f377fd5825b0909a57ff2af577b981555c22228b325470644e20e9b52838a0e0",
+      "source_key": [
+        "docket_transfer_relational_v1",
+        "giver",
+        "person",
+        "Ada"
+      ],
+      "source_proposal": true,
+      "split": "negative"
+    }
+  ],
+  "scope": "read-only exact archived source/selected row/trace/transport/decoder receipt localization; no causal intervention or semantic generalization",
+  "summaries": {
+    "held_correct": {
+      "first_read_unique": 8,
+      "first_score_unique": 8,
+      "first_target_rank": {
+        "maximum": 1,
+        "median": 1.0,
+        "minimum": 1,
+        "n": 8
+      },
+      "first_top2_margin": {
+        "maximum": 2.5733108520507812,
+        "median": 1.0960793495178223,
+        "minimum": 0.6445331573486328,
+        "n": 8
+      },
+      "first_trace_reason": {
+        "current_observed_fact_native_trace": 8
+      },
+      "first_winners": {
+        "12882": 1,
+        "27386": 3,
+        "32189": 3,
+        "47395": 1
+      },
+      "n": 8,
+      "row_authorized": 8,
+      "second_top2_margin": {
+        "maximum": 4.40431022644043,
+        "median": 3.3032426834106445,
+        "minimum": 1.7862005233764648,
+        "n": 8
+      },
+      "second_trace_reason": {
+        "current_observed_fact_native_trace": 8
+      },
+      "source_proposal": 8,
+      "unique_first_trace": 8,
+      "unique_second_trace": 8
+    },
+    "held_wrong": {
+      "first_read_unique": 8,
+      "first_score_unique": 8,
+      "first_target_rank": {
+        "maximum": 5,
+        "median": 2.0,
+        "minimum": 2,
+        "n": 8
+      },
+      "first_top2_margin": {
+        "maximum": 2.9920883178710938,
+        "median": 0.8274564743041992,
+        "minimum": 0.5709419250488281,
+        "n": 8
+      },
+      "first_trace_reason": {
+        "current_observed_fact_native_trace": 4,
+        "no_current_qualified_fact": 4
+      },
+      "first_winners": {
+        "12882": 1,
+        "27386": 3,
+        "32189": 3,
+        "47395": 1
+      },
+      "n": 8,
+      "row_authorized": 8,
+      "second_top2_margin": {
+        "maximum": 5.254583358764648,
+        "median": 3.8927502632141113,
+        "minimum": 2.8227901458740234,
+        "n": 8
+      },
+      "second_trace_reason": {
+        "actual_committed_prefix_mismatch_or_exhausted": 4,
+        "no_current_qualified_fact": 4
+      },
+      "source_proposal": 8,
+      "unique_first_trace": 4,
+      "unique_second_trace": 0
+    },
+    "negative_no_source_row": {
+      "first_read_unique": 4,
+      "first_score_unique": 4,
+      "first_target_rank": {
+        "maximum": null,
+        "median": null,
+        "minimum": null,
+        "n": 0
+      },
+      "first_top2_margin": {
+        "maximum": 0.9032268524169922,
+        "median": 0.6586318016052246,
+        "minimum": 0.4199342727661133,
+        "n": 4
+      },
+      "first_trace_reason": {
+        "context_only_or_unqualified_source": 4
+      },
+      "first_winners": {
+        "27386": 4
+      },
+      "n": 4,
+      "row_authorized": 0,
+      "second_top2_margin": {
+        "maximum": 3.736802101135254,
+        "median": 3.683438777923584,
+        "minimum": 3.567708969116211,
+        "n": 4
+      },
+      "second_trace_reason": {
+        "context_only_or_unqualified_source": 4
+      },
+      "source_proposal": 0,
+      "unique_first_trace": 0,
+      "unique_second_trace": 0
+    },
+    "negative_row_only": {
+      "first_read_unique": 2,
+      "first_score_unique": 2,
+      "first_target_rank": {
+        "maximum": null,
+        "median": null,
+        "minimum": null,
+        "n": 0
+      },
+      "first_top2_margin": {
+        "maximum": 0.9008398056030273,
+        "median": 0.7639093399047852,
+        "minimum": 0.626978874206543,
+        "n": 2
+      },
+      "first_trace_reason": {
+        "fact_slot_CONFLICT": 1,
+        "fact_slot_UNKNOWN": 1
+      },
+      "first_winners": {
+        "27386": 1,
+        "32189": 1
+      },
+      "n": 2,
+      "row_authorized": 2,
+      "second_top2_margin": {
+        "maximum": 4.307076454162598,
+        "median": 4.2755279541015625,
+        "minimum": 4.243979454040527,
+        "n": 2
+      },
+      "second_trace_reason": {
+        "fact_slot_CONFLICT": 1,
+        "fact_slot_UNKNOWN": 1
+      },
+      "source_proposal": 2,
+      "unique_first_trace": 0,
+      "unique_second_trace": 0
+    }
+  },
+  "training_content_ids": [
+    12882,
+    27386,
+    32189,
+    47395
+  ],
+  "unsupported_winners_seen_in_training": 6
+}

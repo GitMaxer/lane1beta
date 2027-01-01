@@ -1,0 +1,1 @@
+Two original serialization failure logs contain local absolute paths and are retained locally. Original SHA256SUMS preserves original hashes. The corresponding .public.log files redact path prefixes only; all assertions/results and final logs are unchanged. PUBLIC_SHA256SUMS covers the published packet.

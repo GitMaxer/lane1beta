@@ -1,0 +1,184 @@
+76301 clean 0 single_greedy [('middle', 'alias'), ('endpoint', 'alias'), ('role3', 'a')] candidate_only True False
+76301 clean 0 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('role3', 'a'), ('role3', 'alias')] candidate_only True False
+76301 clean 0 strict_static [('role0', 'a'), ('role0', 'b'), ('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c')] ambiguous_paths False False
+76301 clean 0 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b'), ('role3', 'a'), ('role3', 'b')] candidate_only True False
+76301 clean 0 strict_provisional [('middle', 'alias'), ('endpoint', 'alias'), ('role3', 'a'), ('middle', 'c'), ('endpoint', 'b'), ('role3', 'b')] candidate_only True False
+76301 clean 1 single_greedy [('middle', 'alias'), ('role2', 'a'), ('role1', 'a')] candidate_only True False
+76301 clean 1 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('role3', 'a'), ('role3', 'alias')] ambiguous_paths False False
+76301 clean 1 strict_static [('role0', 'a'), ('role0', 'b'), ('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c')] ambiguous_paths False False
+76301 clean 1 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('role3', 'a'), ('role3', 'b'), ('role2', 'a'), ('role2', 'b')] ambiguous_paths False False
+76301 clean 1 strict_provisional [('middle', 'alias'), ('role2', 'a'), ('role1', 'a'), ('middle', 'c'), ('role2', 'b'), ('role1', 'b')] candidate_only True False
+76301 partial 2 single_greedy [('middle', 'alias'), ('role2', 'a'), ('role3', 'a'), ('role1', 'a')] candidate_only True False
+76301 partial 2 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('role3', 'a'), ('role3', 'alias')] ambiguous_paths False False
+76301 partial 2 strict_static [('role0', 'a'), ('role0', 'b'), ('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c')] ambiguous_paths False False
+76301 partial 2 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('middle', 'b'), ('role3', 'a'), ('role3', 'b'), ('role3', 'c')] ambiguous_paths False False
+76301 partial 2 strict_provisional [('middle', 'alias'), ('role2', 'a'), ('role3', 'a'), ('middle', 'c'), ('role3', 'b'), ('role3', 'c')] ambiguous_paths False False
+76301 bad_domain_A 3 single_greedy [('middle', 'alias'), ('role2', 'a'), ('role3', 'a'), ('role1', 'a')] candidate_only False True
+76301 bad_domain_A 3 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('role3', 'a'), ('role3', 'alias')] ambiguous_paths False False
+76301 bad_domain_A 3 strict_static [('role0', 'a'), ('role0', 'b')] conflicting_observations False False
+76301 bad_domain_A 3 strict_adaptive [('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76301 bad_domain_A 3 strict_provisional [('middle', 'alias'), ('role2', 'a'), ('role3', 'a'), ('middle', 'c')] conflicting_observations False False
+76301 bad_domain_B 4 single_greedy [('middle', 'alias'), ('role0', 'a')] candidate_only True False
+76301 bad_domain_B 4 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] candidate_only True False
+76301 bad_domain_B 4 strict_static [('role0', 'a'), ('role0', 'b')] conflicting_observations False False
+76301 bad_domain_B 4 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('role0', 'a'), ('role0', 'b')] conflicting_observations False False
+76301 bad_domain_B 4 strict_provisional [('middle', 'alias'), ('role0', 'a'), ('middle', 'c'), ('role0', 'b')] conflicting_observations False False
+76301 collusion_AB 5 single_greedy [('middle', 'alias'), ('role2', 'a'), ('role3', 'a'), ('role1', 'a')] candidate_only False True
+76301 collusion_AB 5 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('role3', 'a'), ('role3', 'alias')] ambiguous_paths False False
+76301 collusion_AB 5 strict_static [('role0', 'a'), ('role0', 'b'), ('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76301 collusion_AB 5 strict_adaptive [('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76301 collusion_AB 5 strict_provisional [('middle', 'alias'), ('role2', 'a'), ('role3', 'a'), ('middle', 'c')] conflicting_observations False False
+76301 weak_bad_A 6 single_greedy [('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76301 weak_bad_A 6 naive_two_routes [('endpoint', 'a'), ('middle', 'alias'), ('middle', 'a'), ('endpoint', 'alias'), ('context', 'a')] ambiguous_paths False False
+76301 weak_bad_A 6 strict_static [('role0', 'a'), ('role0', 'b')] conflicting_observations False False
+76301 weak_bad_A 6 strict_adaptive [('middle', 'alias'), ('middle', 'a'), ('endpoint', 'alias'), ('context', 'a'), ('endpoint', 'a')] ambiguous_paths False False
+76301 weak_bad_A 6 strict_provisional [('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76301 mixed 7 single_greedy [('middle', 'alias')] conflicting_observations False False
+76301 mixed 7 naive_two_routes [('endpoint', 'a')] conflicting_observations False False
+76301 mixed 7 strict_static [('role0', 'a'), ('role0', 'b'), ('role2', 'a')] conflicting_observations False False
+76301 mixed 7 strict_adaptive [('middle', 'alias')] conflicting_observations False False
+76301 mixed 7 strict_provisional [('middle', 'alias')] conflicting_observations False False
+76301 unknown 8 single_greedy [] no_eligible_path False False
+76301 unknown 8 naive_two_routes [] no_eligible_path False False
+76301 unknown 8 strict_static [] no_eligible_path False False
+76301 unknown 8 strict_adaptive [] no_eligible_path False False
+76301 unknown 8 strict_provisional [] no_eligible_path False False
+fresh complete 76301
+76303 clean 0 single_greedy [('endpoint', 'alias'), ('middle', 'alias'), ('role2', 'a')] candidate_only True False
+76303 clean 0 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('middle', 'alias'), ('middle', 'c'), ('role2', 'a'), ('role2', 'alias')] candidate_only True False
+76303 clean 0 strict_static [('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] candidate_only True False
+76303 clean 0 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('middle', 'alias'), ('middle', 'c'), ('role2', 'a'), ('role2', 'b')] candidate_only True False
+76303 clean 0 strict_provisional [('endpoint', 'alias'), ('middle', 'alias'), ('role2', 'a'), ('middle', 'c'), ('endpoint', 'b'), ('role2', 'b')] candidate_only True False
+76303 clean 1 single_greedy [('endpoint', 'alias'), ('role0', 'a'), ('middle', 'alias'), ('role2', 'a')] candidate_only True False
+76303 clean 1 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] ambiguous_paths False False
+76303 clean 1 strict_static [('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76303 clean 1 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('middle', 'alias'), ('middle', 'c'), ('role0', 'a'), ('role0', 'b')] ambiguous_paths False False
+76303 clean 1 strict_provisional [('endpoint', 'alias'), ('middle', 'alias'), ('role0', 'a'), ('endpoint', 'b'), ('middle', 'c'), ('role0', 'b')] ambiguous_paths False False
+76303 partial 2 single_greedy [('endpoint', 'alias'), ('role0', 'a'), ('middle', 'alias'), ('role2', 'a'), ('role2', 'alias')] candidate_only True False
+76303 partial 2 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('endpoint', 'b'), ('role0', 'a'), ('role0', 'alias')] ambiguous_paths False False
+76303 partial 2 strict_static [('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76303 partial 2 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('middle', 'alias'), ('middle', 'c'), ('role0', 'a'), ('role0', 'b')] ambiguous_paths False False
+76303 partial 2 strict_provisional [('endpoint', 'alias'), ('middle', 'alias'), ('role0', 'a'), ('endpoint', 'b'), ('middle', 'c'), ('role0', 'b')] ambiguous_paths False False
+76303 bad_domain_A 3 single_greedy [('endpoint', 'alias'), ('role0', 'a'), ('middle', 'alias'), ('role2', 'a')] candidate_only False True
+76303 bad_domain_A 3 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76303 bad_domain_A 3 strict_static [('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76303 bad_domain_A 3 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b')] conflicting_observations False False
+76303 bad_domain_A 3 strict_provisional [('endpoint', 'alias'), ('middle', 'alias'), ('role0', 'a'), ('endpoint', 'b')] conflicting_observations False False
+76303 bad_domain_B 4 single_greedy [('endpoint', 'alias'), ('middle', 'alias'), ('role2', 'a')] candidate_only True False
+76303 bad_domain_B 4 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('middle', 'alias'), ('middle', 'c'), ('role2', 'a'), ('role2', 'alias')] candidate_only True False
+76303 bad_domain_B 4 strict_static [('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] conflicting_observations False False
+76303 bad_domain_B 4 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b')] conflicting_observations False False
+76303 bad_domain_B 4 strict_provisional [('endpoint', 'alias'), ('middle', 'alias'), ('role2', 'a'), ('middle', 'c'), ('endpoint', 'b')] conflicting_observations False False
+76303 collusion_AB 5 single_greedy [('endpoint', 'alias'), ('role0', 'a'), ('middle', 'alias'), ('role2', 'a')] candidate_only False True
+76303 collusion_AB 5 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] ambiguous_paths False False
+76303 collusion_AB 5 strict_static [('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76303 collusion_AB 5 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('middle', 'alias'), ('middle', 'c'), ('role0', 'a'), ('role0', 'b')] ambiguous_paths False False
+76303 collusion_AB 5 strict_provisional [('endpoint', 'alias'), ('middle', 'alias'), ('role0', 'a'), ('endpoint', 'b'), ('middle', 'c'), ('role0', 'b')] ambiguous_paths False False
+76303 weak_bad_A 6 single_greedy [('endpoint', 'alias'), ('endpoint', 'a'), ('endpoint', 'b')] conflicting_observations False False
+76303 weak_bad_A 6 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('middle', 'alias'), ('middle', 'a'), ('role0', 'a')] ambiguous_paths False False
+76303 weak_bad_A 6 strict_static [('role2', 'a'), ('role2', 'b')] conflicting_observations False False
+76303 weak_bad_A 6 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'a'), ('middle', 'alias'), ('middle', 'a'), ('endpoint', 'b')] conflicting_observations False False
+76303 weak_bad_A 6 strict_provisional [('endpoint', 'alias'), ('endpoint', 'a'), ('endpoint', 'b')] conflicting_observations False False
+76303 mixed 7 single_greedy [('endpoint', 'alias')] conflicting_observations False False
+76303 mixed 7 naive_two_routes [('endpoint', 'a')] conflicting_observations False False
+76303 mixed 7 strict_static [('role2', 'a'), ('role2', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias')] conflicting_observations False False
+76303 mixed 7 strict_adaptive [('endpoint', 'alias')] conflicting_observations False False
+76303 mixed 7 strict_provisional [('endpoint', 'alias')] conflicting_observations False False
+76303 unknown 8 single_greedy [] no_eligible_path False False
+76303 unknown 8 naive_two_routes [] no_eligible_path False False
+76303 unknown 8 strict_static [] no_eligible_path False False
+76303 unknown 8 strict_adaptive [] no_eligible_path False False
+76303 unknown 8 strict_provisional [] no_eligible_path False False
+fresh complete 76303
+76309 clean 0 single_greedy [('endpoint', 'alias'), ('role0', 'a'), ('role2', 'a'), ('role1', 'a')] candidate_only True False
+76309 clean 0 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('role3', 'a'), ('role3', 'alias')] ambiguous_paths False False
+76309 clean 0 strict_static [('role3', 'a'), ('role3', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76309 clean 0 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('role0', 'a'), ('role0', 'b'), ('role3', 'a'), ('role3', 'b')] ambiguous_paths False False
+76309 clean 0 strict_provisional [('endpoint', 'alias'), ('role0', 'a'), ('role2', 'a'), ('role2', 'b'), ('endpoint', 'b'), ('role0', 'b')] ambiguous_paths False False
+76309 clean 1 single_greedy [('endpoint', 'alias'), ('role0', 'a'), ('role2', 'a'), ('role1', 'a')] candidate_only True False
+76309 clean 1 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('role3', 'a'), ('role3', 'alias')] ambiguous_paths False False
+76309 clean 1 strict_static [('role3', 'a'), ('role3', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76309 clean 1 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('role0', 'a'), ('role0', 'b'), ('role3', 'a'), ('role3', 'b')] ambiguous_paths False False
+76309 clean 1 strict_provisional [('endpoint', 'alias'), ('role0', 'a'), ('role2', 'a'), ('role2', 'b'), ('endpoint', 'b'), ('role0', 'b')] ambiguous_paths False False
+76309 partial 2 single_greedy [('endpoint', 'alias'), ('middle', 'alias')] candidate_only True False
+76309 partial 2 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('middle', 'alias'), ('middle', 'c'), ('middle', 'a')] candidate_only True False
+76309 partial 2 strict_static [('role3', 'a'), ('role3', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76309 partial 2 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('endpoint', 'c'), ('middle', 'alias'), ('middle', 'c'), ('middle', 'b')] candidate_only True False
+76309 partial 2 strict_provisional [('endpoint', 'alias'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'b'), ('endpoint', 'c'), ('middle', 'b')] candidate_only True False
+76309 bad_domain_A 3 single_greedy [('endpoint', 'alias'), ('middle', 'alias'), ('role0', 'a'), ('role2', 'a')] candidate_only False True
+76309 bad_domain_A 3 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76309 bad_domain_A 3 strict_static [('role3', 'a'), ('role3', 'b'), ('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76309 bad_domain_A 3 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76309 bad_domain_A 3 strict_provisional [('endpoint', 'alias'), ('middle', 'alias'), ('role0', 'a'), ('middle', 'c')] conflicting_observations False False
+76309 bad_domain_B 4 single_greedy [('endpoint', 'alias'), ('role0', 'a'), ('role2', 'a'), ('role1', 'a')] candidate_only True False
+76309 bad_domain_B 4 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('role3', 'a'), ('role3', 'alias')] ambiguous_paths False False
+76309 bad_domain_B 4 strict_static [('role3', 'a'), ('role3', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76309 bad_domain_B 4 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('role0', 'a'), ('role0', 'b'), ('role3', 'a'), ('role3', 'b')] ambiguous_paths False False
+76309 bad_domain_B 4 strict_provisional [('endpoint', 'alias'), ('role0', 'a'), ('role2', 'a'), ('role2', 'b'), ('endpoint', 'b'), ('role0', 'b')] ambiguous_paths False False
+76309 collusion_AB 5 single_greedy [('endpoint', 'alias'), ('role0', 'a'), ('role2', 'a'), ('role3', 'a'), ('role1', 'a')] candidate_only False True
+76309 collusion_AB 5 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('role3', 'a'), ('role3', 'alias')] ambiguous_paths False False
+76309 collusion_AB 5 strict_static [('role3', 'a'), ('role3', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76309 collusion_AB 5 strict_adaptive [('endpoint', 'alias'), ('endpoint', 'b'), ('role0', 'a'), ('role0', 'b'), ('role3', 'a'), ('role3', 'b')] ambiguous_paths False False
+76309 collusion_AB 5 strict_provisional [('endpoint', 'alias'), ('role0', 'a'), ('role2', 'a'), ('endpoint', 'b'), ('role0', 'b'), ('role2', 'b')] ambiguous_paths False False
+76309 weak_bad_A 6 single_greedy [('endpoint', 'alias'), ('endpoint', 'a'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] ambiguous_paths False False
+76309 weak_bad_A 6 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('middle', 'alias'), ('context', 'a')] ambiguous_paths False False
+76309 weak_bad_A 6 strict_static [('role3', 'a'), ('role3', 'b'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] conflicting_observations False False
+76309 weak_bad_A 6 strict_adaptive [('endpoint', 'alias'), ('middle', 'alias'), ('context', 'a'), ('endpoint', 'a'), ('middle', 'a')] ambiguous_paths False False
+76309 weak_bad_A 6 strict_provisional [('endpoint', 'alias'), ('endpoint', 'a'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias')] ambiguous_paths False False
+76309 mixed 7 single_greedy [('endpoint', 'alias')] conflicting_observations False False
+76309 mixed 7 naive_two_routes [('endpoint', 'a')] conflicting_observations False False
+76309 mixed 7 strict_static [('role3', 'a'), ('role3', 'b'), ('middle', 'alias')] conflicting_observations False False
+76309 mixed 7 strict_adaptive [('endpoint', 'alias')] conflicting_observations False False
+76309 mixed 7 strict_provisional [('endpoint', 'alias')] conflicting_observations False False
+76309 unknown 8 single_greedy [] no_eligible_path False False
+76309 unknown 8 naive_two_routes [] no_eligible_path False False
+76309 unknown 8 strict_static [] no_eligible_path False False
+76309 unknown 8 strict_adaptive [] no_eligible_path False False
+76309 unknown 8 strict_provisional [] no_eligible_path False False
+fresh complete 76309
+76313 clean 0 single_greedy [('middle', 'alias'), ('role0', 'a'), ('role2', 'a')] candidate_only True False
+76313 clean 0 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] ambiguous_paths False False
+76313 clean 0 strict_static [('context', 'a'), ('context', 'c'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76313 clean 0 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('role0', 'a'), ('role0', 'b'), ('role2', 'a'), ('role2', 'b')] candidate_only True False
+76313 clean 0 strict_provisional [('middle', 'alias'), ('role0', 'a'), ('role2', 'a'), ('middle', 'c'), ('role0', 'b'), ('role2', 'b')] candidate_only True False
+76313 clean 1 single_greedy [('middle', 'alias'), ('role0', 'a'), ('role2', 'a')] candidate_only True False
+76313 clean 1 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] ambiguous_paths False False
+76313 clean 1 strict_static [('context', 'a'), ('context', 'c'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76313 clean 1 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('role0', 'a'), ('role0', 'b'), ('role2', 'a'), ('role2', 'b')] candidate_only True False
+76313 clean 1 strict_provisional [('middle', 'alias'), ('role0', 'a'), ('role2', 'a'), ('middle', 'c'), ('role0', 'b'), ('role2', 'b')] candidate_only True False
+76313 partial 2 single_greedy [('middle', 'alias'), ('role0', 'a'), ('role2', 'a')] candidate_only True False
+76313 partial 2 naive_two_routes [('endpoint', 'a'), ('middle', 'alias'), ('middle', 'c'), ('middle', 'a'), ('role0', 'a'), ('role0', 'alias')] ambiguous_paths False False
+76313 partial 2 strict_static [('context', 'a'), ('context', 'c'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76313 partial 2 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('middle', 'b'), ('endpoint', 'alias'), ('endpoint', 'b'), ('endpoint', 'c')] ambiguous_paths False False
+76313 partial 2 strict_provisional [('middle', 'alias'), ('role0', 'a'), ('role2', 'a'), ('middle', 'c')] ambiguous_paths False False
+76313 bad_domain_A 3 single_greedy [('middle', 'alias'), ('role0', 'a'), ('endpoint', 'alias')] candidate_only False True
+76313 bad_domain_A 3 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76313 bad_domain_A 3 strict_static [('context', 'a'), ('context', 'c')] conflicting_observations False False
+76313 bad_domain_A 3 strict_adaptive [('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76313 bad_domain_A 3 strict_provisional [('middle', 'alias'), ('role0', 'a'), ('endpoint', 'alias'), ('middle', 'c')] conflicting_observations False False
+76313 bad_domain_B 4 single_greedy [('middle', 'alias'), ('role0', 'a'), ('role2', 'a')] candidate_only True False
+76313 bad_domain_B 4 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] ambiguous_paths False False
+76313 bad_domain_B 4 strict_static [('context', 'a'), ('context', 'c'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76313 bad_domain_B 4 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('role0', 'a'), ('role0', 'b')] conflicting_observations False False
+76313 bad_domain_B 4 strict_provisional [('middle', 'alias'), ('role0', 'a'), ('role2', 'a'), ('middle', 'c'), ('role0', 'b')] conflicting_observations False False
+76313 collusion_AB 5 single_greedy [('middle', 'alias'), ('role0', 'a'), ('endpoint', 'alias')] candidate_only False True
+76313 collusion_AB 5 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a'), ('role0', 'alias'), ('middle', 'alias'), ('middle', 'c')] candidate_only False True
+76313 collusion_AB 5 strict_static [('context', 'a'), ('context', 'c')] conflicting_observations False False
+76313 collusion_AB 5 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('role0', 'a'), ('role0', 'b'), ('endpoint', 'alias'), ('endpoint', 'b')] candidate_only False True
+76313 collusion_AB 5 strict_provisional [('middle', 'alias'), ('role0', 'a'), ('endpoint', 'alias'), ('middle', 'c'), ('endpoint', 'b')] candidate_only False True
+76313 weak_bad_A 6 single_greedy [('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76313 weak_bad_A 6 naive_two_routes [('endpoint', 'a'), ('middle', 'alias'), ('middle', 'a'), ('endpoint', 'alias'), ('role0', 'a')] ambiguous_paths False False
+76313 weak_bad_A 6 strict_static [('context', 'a'), ('context', 'c')] conflicting_observations False False
+76313 weak_bad_A 6 strict_adaptive [('middle', 'alias'), ('middle', 'a'), ('endpoint', 'alias'), ('context', 'a'), ('endpoint', 'a')] ambiguous_paths False False
+76313 weak_bad_A 6 strict_provisional [('middle', 'alias'), ('middle', 'c')] conflicting_observations False False
+76313 mixed 7 single_greedy [('middle', 'alias'), ('role0', 'a')] conflicting_observations False False
+76313 mixed 7 naive_two_routes [('endpoint', 'a'), ('endpoint', 'alias'), ('role0', 'a')] conflicting_observations False False
+76313 mixed 7 strict_static [('context', 'a'), ('context', 'c'), ('middle', 'alias'), ('middle', 'c'), ('endpoint', 'alias'), ('endpoint', 'b')] ambiguous_paths False False
+76313 mixed 7 strict_adaptive [('middle', 'alias'), ('middle', 'c'), ('role0', 'a')] conflicting_observations False False
+76313 mixed 7 strict_provisional [('middle', 'alias'), ('role0', 'a')] conflicting_observations False False
+76313 unknown 8 single_greedy [] no_eligible_path False False
+76313 unknown 8 naive_two_routes [] no_eligible_path False False
+76313 unknown 8 strict_static [] no_eligible_path False False
+76313 unknown 8 strict_adaptive [] no_eligible_path False False
+76313 unknown 8 strict_provisional [] no_eligible_path False False
+fresh complete 76313

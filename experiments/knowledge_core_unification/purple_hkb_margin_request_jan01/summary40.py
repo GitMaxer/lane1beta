@@ -1,0 +1,9 @@
+import json,statistics as st
+from collections import Counter
+from pathlib import Path
+from bench40 import WORLDS40
+from experiments.knowledge_core_unification.hkb.contract import require
+
+def vals(x):return dict(n=len(x),median=st.median(x),maximum=max(x),total=sum(x))
+if __name__=='__main__':
+ worlds=[json.loads(Path(f'world-{seed}.json').read_bytes()) for seed in WORLDS40];rows=[r for w in worlds for r in w['rows']];require(len(worlds)==3 and len(rows)==39 and all(w['source_unchanged'] for w in worlds),'all fresh read-only wrapper proof worlds');require(all(r['request']['source_proof_complete'] and not r['request']['source_authority'] and not r['request']['execution_permitted'] for r in rows),'actual full source proof/authority');out=dict(worlds=len(worlds),rows=len(rows),source_unchanged_worlds=sum(w['source_unchanged'] for w in worlds),complete_source_proofs=sum(r['request']['source_proof_complete'] for r in rows),independent_frame_verifications=len(rows),independent_complete_proof_verifications=len(rows),status_transitions={f'{a} -> {b}':n for (a,b),n in Counter((r['base_status'],r['request']['status']) for r in rows).items()},margin_status=dict(Counter(str(r['request']['margin_status']) for r in rows)),margin_refusals=sum(r['request']['status']=='certified_after_only_margin_refusal' for r in rows),selected_requests=sum(bool(r['request']['selected']) for r in rows),resource={k:vals([r[k]/1e6 for r in rows]) for k in ('issue_ns','verify_ns','proof_ns','verify_proof_ns')},wire_B=vals([r['wire_B'] for r in rows]),proof_B=vals([r['proof_B'] for r in rows]),source_proof_B=vals([r['source_proof_B'] for r in rows]),request_heap_B=vals([r['request_heap_B'] for r in rows]),local_roster_heap_B=vals([r['local_roster_heap_B'] for r in rows]));Path('aggregate.json').write_text(json.dumps(out,indent=1,sort_keys=True));print(json.dumps(out,indent=1))

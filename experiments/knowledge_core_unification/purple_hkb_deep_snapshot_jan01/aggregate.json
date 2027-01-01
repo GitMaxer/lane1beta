@@ -1,0 +1,97 @@
+{
+  "depth": [
+    {
+      "depth": 4,
+      "full_bytes": 67998.0,
+      "new_warm_ms": 1.0785235,
+      "old_warm_ms": 5.343700999999999,
+      "queries": 288,
+      "receiver_ms": 1.273847,
+      "ref_bytes": 3738.0
+    },
+    {
+      "depth": 6,
+      "full_bytes": 127976.0,
+      "new_warm_ms": 1.2910075,
+      "old_warm_ms": 8.714377,
+      "queries": 288,
+      "receiver_ms": 1.4685195,
+      "ref_bytes": 5388.0
+    },
+    {
+      "depth": 8,
+      "full_bytes": 185000.5,
+      "new_warm_ms": 1.5886405,
+      "old_warm_ms": 12.7097645,
+      "queries": 288,
+      "receiver_ms": 1.7288869999999998,
+      "ref_bytes": 6921.0
+    }
+  ],
+  "mutations": [
+    {
+      "affected": 0,
+      "name": "unrelated_scope",
+      "receiver_ms": 4.424367,
+      "refresh_edges": 0,
+      "refresh_terminals": 0,
+      "update_ms": 15.745483
+    },
+    {
+      "affected": 1,
+      "name": "weak_edge",
+      "receiver_ms": 4.720282,
+      "refresh_edges": 1,
+      "refresh_terminals": 0,
+      "update_ms": 13.772985
+    },
+    {
+      "affected": 1,
+      "name": "missing_edge",
+      "receiver_ms": 3.659397,
+      "refresh_edges": 0,
+      "refresh_terminals": 0,
+      "update_ms": 12.817079
+    },
+    {
+      "affected": 1,
+      "name": "cyclic_edge",
+      "receiver_ms": 5.30988,
+      "refresh_edges": 1,
+      "refresh_terminals": 0,
+      "update_ms": 17.766321
+    },
+    {
+      "affected": 1,
+      "name": "conflict_edge",
+      "receiver_ms": 5.529571,
+      "refresh_edges": 1,
+      "refresh_terminals": 0,
+      "update_ms": 16.086786
+    },
+    {
+      "affected": 1,
+      "name": "terminal_geometry_revision",
+      "receiver_ms": 408.874694,
+      "refresh_edges": 0,
+      "refresh_terminals": 36,
+      "update_ms": 489.130681
+    },
+    {
+      "affected": 1,
+      "name": "same_cas_aba",
+      "receiver_ms": 5.075817,
+      "refresh_edges": 1,
+      "refresh_terminals": 0,
+      "update_ms": 17.207923
+    }
+  ],
+  "rows": 864,
+  "status": {
+    "ambiguous_paths": 211,
+    "candidate_only": 65,
+    "cyclic_refusal": 144,
+    "no_eligible_path": 75,
+    "unresolved_refusal": 369
+  }
+}

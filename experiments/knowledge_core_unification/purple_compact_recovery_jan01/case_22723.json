@@ -1,0 +1,540 @@
+{
+  "seed": 22723,
+  "n": 128,
+  "regime": "mixed",
+  "case": "global",
+  "raw_cap": 282005,
+  "combined_cap": 525585,
+  "initial": {
+    "context": {
+      "build_ms": 1559.1969239994796,
+      "wire": 492817,
+      "raw": 282005,
+      "pages": 128
+    },
+    "triple": {
+      "build_ms": 2480.7146130006004,
+      "wire": 492816,
+      "raw": 282005,
+      "pages": 128
+    },
+    "staged": {
+      "build_ms": 2622.593666999819,
+      "wire": 492816,
+      "raw": 282005,
+      "pages": 128
+    },
+    "flat": {
+      "build_ms": 640.9218140015582,
+      "wire": 402406,
+      "raw": 0,
+      "pages": 128
+    },
+    "concrete": {
+      "build_ms": 2113.4503149987722,
+      "wire": 492816,
+      "raw": 282005,
+      "pages": 128
+    }
+  },
+  "rows": {
+    "context": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "budget: no conditioned allocation",
+        "ms": 2.9251410014694557,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "combined_need": 409289,
+        "elapsed_ms": 1169.4853839999269
+      },
+      "commit_ms": 4.977447999408469,
+      "source_root": "e7c18efaacf73987f07ab8d0797bd7de45b8622beb5f4f57f3b9d5a827073f79",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282005,
+      "combined_cap": 525585,
+      "positive": 129,
+      "negative": 1,
+      "reused": 0,
+      "combined": 409289,
+      "raw": 66063,
+      "pages": 23,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 129,
+        "changed_pages": 23,
+        "reused_pages": 0,
+        "directory_nodes": 1077
+      }
+    },
+    "triple": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "bounded local repair pending; explicit rebuild required",
+        "ms": 3.438722998907906,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "frame": {
+          "source_epoch": 388,
+          "generation": "0d6c26ec8e98f7a7243a2837c83477e1d5df6b9ddbf92d737ff78f60444e8ead",
+          "source_directory": "e7c18efaacf73987f07ab8d0797bd7de45b8622beb5f4f57f3b9d5a827073f79",
+          "status": "source_and_memory_current",
+          "changed_addresses": [
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "agent",
+              "new-0",
+              "patient"
+            ],
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "patient",
+              "sensor",
+              "agent"
+            ]
+          ],
+          "operations": [],
+          "reason": null,
+          "version": "hkb.source-change.v1",
+          "execution_permitted": false
+        },
+        "elapsed_ms": 421.63700200035237
+      },
+      "commit_ms": 4.9349740002071485,
+      "source_root": "e7c18efaacf73987f07ab8d0797bd7de45b8622beb5f4f57f3b9d5a827073f79",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282005,
+      "combined_cap": 525585,
+      "positive": 129,
+      "negative": 1,
+      "reused": 0,
+      "combined": 503221,
+      "raw": 238935,
+      "pages": 107,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 129,
+        "changed_pages": 107,
+        "reused_pages": 0,
+        "directory_nodes": 1077
+      }
+    },
+    "staged": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "bounded local repair pending; explicit rebuild required",
+        "ms": 3.119562999927439,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "stage": "global",
+        "bounds": {
+          "raw_lower": 52900,
+          "combined_lower": 387055,
+          "raw_signal_lower": 34816,
+          "descriptor_components_lower": 18084,
+          "min_width": 4352,
+          "min_pages": 9,
+          "source_exact": 367995,
+          "empty_header": 110,
+          "page_seals_lower": 594,
+          "generation_epoch": 72,
+          "page_pins_lower": 200,
+          "facets": 1066,
+          "domains": 1,
+          "slots": 129
+        },
+        "stages": [
+          {
+            "stage": "local",
+            "status": "bounded_family_exhausted",
+            "attempts": [
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 1,
+                "remaining_raw": 0
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 1,
+                "remaining_raw": 0
+              }
+            ],
+            "checks": 0,
+            "elapsed_ms": 0.9569800004101126,
+            "geometry": {
+              "decision_bytes": 0,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 262144
+              },
+              "scale": {
+                "chunks": 1,
+                "chunk_us": 48
+              }
+            }
+          },
+          {
+            "stage": "context",
+            "status": "bounded_family_exhausted",
+            "attempts": [
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 1,
+                "remaining_raw": 0
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 1,
+                "remaining_raw": 0
+              }
+            ],
+            "checks": 0,
+            "elapsed_ms": 0.9093080007005483,
+            "geometry": {
+              "decision_bytes": 0,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 262144
+              },
+              "scale": {
+                "chunks": 1,
+                "chunk_us": 46
+              }
+            }
+          },
+          {
+            "stage": "global",
+            "status": "issued",
+            "attempts": [
+              {
+                "status": "issued",
+                "method": "minimum",
+                "raw": 61847,
+                "combined_need": 406109,
+                "pages": 11,
+                "source_checks": 129,
+                "old_unchanged": 128,
+                "old_reused": 0,
+                "absorbed": 128,
+                "absorbed_seals": [
+                  "03480f3ced3caa0b104573086d6f93eea4d93263958998feee081594cf0c912e",
+                  "03d5bdb6459604b07f818086780958403804edc99ecdb12e2ab056aac286736a",
+                  "0520b23f3d2ea47e523af17172ebf58b6eb1ae0951166e01c5d0e26aa223fee2",
+                  "08bc0a3143e53bfd2a249f4b7e4f852d4a3e24738f2c4766b691b39a0e6dd923",
+                  "095bf6d57191d0160b9476bceaddef156755097c5bbb9355ad39a11b8d49fec3",
+                  "0dbddc39d728aa95d27ab8aada800fec31e66ee1c0401ad6bed93ce50ab654e7",
+                  "0f14430aca9254c75b645b6147769257088d3307d27adc73c32e220a73a6987f",
+                  "0fd553f58b812007e9c5a23f6aa334747bb703c714da5ae22653a899cc8f633c",
+                  "122856add41a8bcbe7013bd8ef5797855beb5f133de306b1374a2505351117df",
+                  "13af45555c8776df470a80a29adf7ed8eff83d129e7c8a3861759d569972cdbb",
+                  "15369d186fb6d9b8426d547d1eb0351305353d6dd0d6a37f9d9a1e0915ef68a1",
+                  "1619135ec303a479067e9ca11c0f47c30c5cf75142fb7fa34e2f52e90454b58b",
+                  "187a7df2102ea558896c464adc869a99f3446d4d185156bd68cf53601c378ac0",
+                  "1d377190e0a3f0679ec2d7f2a17704a30cb03d53ab88c1304cc9a08242ba4c28",
+                  "2085059f794c3ffbba32a558adfc998773cf5b9a770a769fab15dad18cc965e7",
+                  "20df35cca5372bf264555102fbcd102aa69c1c6d83b5c713f1b0518adf8d3c65",
+                  "24c877e83a8167504d8301a57f87b16704b95ed755f275ac2737306bb59071f0",
+                  "25dda172e78cb58e16468c9aa0ad451c1ad49a1c7179628d67ee5a7cc81bf819",
+                  "26bf6f47a8c6ef58aed13daa4cc678ca1fafac1a093049fd7ddbec4e9c7fed85",
+                  "284a8700c393655fa06a276901fffe862b40ab35d47b5b23145e665e7b6f6405",
+                  "296160b6303958cb3d476f54789fa7aaee4e48f2c80d9b9a923bcb08e5593ac8",
+                  "2a9933459bd71310c7d0d27d1c004a8011920529142738c267542812c931fa2c",
+                  "2b09faf648870f34ce2fd4b9732877fa5262d2132e9c649bf9a4128f31a9e574",
+                  "2d4f5e948b531eab3a8f88e0e6eb9b1cfc03159dabe0cfe2a835d7e9ed55d0f0",
+                  "2e76530c75dd469a15ab8108239d4830d0ccf7bfa8ab699876459eaab1c1e7b2",
+                  "2fcfa6c896f09f866b25fdbd5d20b1aabeea76aa6fcbca7d75ffebb2ccd30c1d",
+                  "377adcbf3d5b85bd997146affa2b8978410520b54847823988078ec55c2b2f9e",
+                  "426fc78bfcf24765eef5ad8590674690826c870fecc939aa8c5638e3b976aa6b",
+                  "42d8db8960eb8269340cb762c756858a1db4d7c4671966e2a395839725a38fda",
+                  "45dafdfed4181eb90d990c27f9cf3a7eadd3793bc6129abf4fced13f42137edf",
+                  "494a429ff93b77f75f2a450e0dd5072dae1238e40aa588058b1a27a11fbbef03",
+                  "4bde915e916217aa641f061ecd4110e42aa3b0c321bf694703786eba95a6f0b1",
+                  "500f29cee265a49dd394ee69cd34701b185f65722c68f6d51b415a17e15a87df",
+                  "505654045c772bea16fefd14cd089766a6f332f5ae6fcd9e6f5269e6196ddcfd",
+                  "57e5bea58173673a41d82a52ad0d934a8b73d39beaae9bf2dabded006404c1cc",
+                  "581d015bdc3482a7d43d9cad74bdbef43a8a6c790951d555b0f685e5ae36992c",
+                  "5924e177653672e4df2bcb28444d053bc359b60b3e1a1d5d0a75875b572dfeb9",
+                  "5967bb701e749fc313c3cfc460c0b4e0065659b724302357d60a5d9e6581e365",
+                  "59b196114cd1df185a239283fc879e7515c4789a593d538af62e6c4296029f30",
+                  "5b438bceba66658ec2ad28f84de1b50628e88a56843ec35b7eaf334d7f38de09",
+                  "5bfc0d21f5b23a85ba34580f48c0965fce69f981ee216b6102be6796490bd604",
+                  "611e48dadb00cb30cd4ee92c5055eeb4a90853343e821f4d5b257f719292874c",
+                  "6275184e5ef7e91ff5b5504b2cf96a616da4972f0ab3a8cad83316a10dc13899",
+                  "6327befe882bcd604ab49aa2a5ae57bbc44bbf91147172ad6b9fa171fe09358f",
+                  "6423e7c78bc2c2e32461bb8a1b25ed6fa9a22bf805852004a78a8904ad6c6534",
+                  "674843f9530bc8a71bcebe53efac70190f36cf4e534203089f0ea7112d939184",
+                  "687446ef9e98c8a2946278ff5bae9bf881c2b686040d63cd05d2e25878e8f743",
+                  "6bc7a0e414dbe2338542c42d9325f0abf10bdb61ec4e8fbf48dbe42a922eae21",
+                  "6de947df1cb53f91b9c18520a6741d22bb49a8423212c8b6689e80e4b02ce61a",
+                  "6efed29c3a5d9d9f45e8e5d6cb2a1d7714174f7efc524f33e33d94653dfaef41",
+                  "6f9765df18983cdf583ba2f3375f1ba3188fc447813778969585019e87a9eff8",
+                  "7380d5e05443d8c02c9f8f318dbeee8ca01da865cca4500cf9f128b55bf817f5",
+                  "75c85d2322cf8ebcb43751e3c0a5187c930148d90b14d2eb15e2c38c7c153957",
+                  "763795034a0b452c153fcce6e24457a705c8e3606cdcfd66eba835e53a98e96d",
+                  "7720462fc41e49571a3730d0a9e667a5fcf9f7d07a1b438a4bb350438fd29d2d",
+                  "79d14c1325f0db4e61d8b5768e3f32047ad45b6c4779ccb3bb3a4fea4fc86099",
+                  "79ebc8b747da27043730b49fd62c76da8282e136620b34c6e5af8b36147e84b3",
+                  "7acae3a6b71d809f3de44fe95889a9c1e3e600979022953e863e4d4c6de6dc9f",
+                  "7bc64774e2bd9b23c01af21331116097f7bb321d79942e2d5bfc3c8e29e37783",
+                  "7de01fc9db7d2bfa4f37d3f3458a40d04407e6cbde369dc5efd9ff9a67e52b03",
+                  "7ed416091b450b4051771f70ebfd2ae43d24743a91123814c9a370b41089e0d8",
+                  "8064ad233938868c5e9955a7363940e8e92359e5023035999ce4440da904fb73",
+                  "80b232d1173d48d8d3088724ca8c77bb93dd7ba45f952a40681224b133445699",
+                  "8516b36d0490917c7a6866388bb9336d71efcc9da7faab3b185fe2cd2aacf993",
+                  "8a9ea3b13b039a6747aae6bba67abbeab4cebf639924b8704d58b2a4623d8fb7",
+                  "8aa6a0e937fc5b9590496b444ef31255bf2aa37f14eacd28a1881294d62d64e1",
+                  "8acf8e8fe3998cd54390162eb965aaa12c86f788c789cf93af454c00cd961da3",
+                  "8d359c4f44f6d563e74cf17f2e741e7f08de203fcbcb364994a6dfa71c0fb549",
+                  "8d9855c499cf1c0b334ba5e8cf1bf88551348211c1684a1bd4aa7044a17b936a",
+                  "8ed37f7417b6de7c00a537db917aef051b0fa4d2495c066d43557e9030f252ba",
+                  "90c415eefcfcbdb6cc041da8bbe1fd7734a4b22cb0be8441fd792758424e194e",
+                  "910b65dfe307139fbe085122db3f94225adc4a2463ece69300be8c0e418a16fc",
+                  "99222d7efc24a5789d3dacc3f8ed308a985c0db2ff4b3f759429a3ce157025e0",
+                  "995c01cf0bf6338df143b34094581825b7ab477a1524395fa40aa72beb355345",
+                  "9a5c5e16930abbef0e1918b4ee2d2a55726c66090f0899f9cab3e662c461d629",
+                  "9bcc58fb64d9af70e9b0505b46c55811174272b27a6cd3637f68dfb6b92efaa7",
+                  "9df33f8b5d0eb3f0cd112cc395649a49dc0796fcff1ae6a685448bdacd0f398a",
+                  "9df9e764902fb37328223a3ae281ef5c2d3b37c9d9fb0bd38b9a092d0e8dbe56",
+                  "a2ced48d37443643b8c8da4ea661c6400f5956c9a2cf81b1d8ddd3fa003dd82f",
+                  "a3d486421fa4c7383b68fb34054f77c2825261422c54b5909eece6b1a2cd24d0",
+                  "a4c03b0fb088a82b548c6d751393112c86b3eed9647e5103c8f84a4d034f3e42",
+                  "a4cdcfdae5cc3e071e9f562b66aaf0f78173a802bd6bba4061ccdb579c44a030",
+                  "ae6cddd8208dec00a7ebc2ee0d7d3a01c993706433aef6420ba7303e3c767683",
+                  "afb2c1667307441eaa6dd8c4f83a37cf20a5c0130c0c21e78a027930dea7ed9c",
+                  "b0580d02b81912ed6b85f5fbc52cead5a4c6a302ad6389d827b6a2234fa1aca0",
+                  "b2f05869acce298e2d0f3c3ba433fe48e86c4389a6abe798d43eb9d8babdca61",
+                  "b437c3ea1ce4feda49c40f3a93bf8bd2b444e6ed4d78240ab66a9fecf87bf982",
+                  "b4b1f57db02b0e656afce431697032f872dafe00dfbad696dd91ecef78e89696",
+                  "b6d183fb51547c0278647a7edad8a4c0e529781e5ddf59eb21d875b3d16c96d4",
+                  "bcbe14dd8720603518c402084c32b0497462480e6b0dd452ecc330c5ff777e70",
+                  "bd12f63390b5af50674b13a38ff45c81a2ec8b1321b968bc69601fcc78bf8c6d",
+                  "be44ff79b5aeab334da5384c94eba45261f7d39f1b999596fe0fd993e9b04738",
+                  "be88f52c41ff716452ed9e53a34cfba70659b710009e31cec37e098eb3ea216c",
+                  "bfa4209f23b23a0940b46c9566647bb44f1b2954ff571a3f1285b2e26342724d",
+                  "c0bf0bf6f0276100b72d687f5972eb0155b0f83158d7f3cda92f59ec68172175",
+                  "ceffabad653ec99f1fd1857013214869e53f15b9dd1d67aa05bb27d5809fefb5",
+                  "d40d8f018f2e90dca6f985a63ddee07f5b16256465cf3f39392ce25cd907eb1e",
+                  "d7d74e80f578f4bf0efa74cbeb6e209f216541b3fa82a003b84ebd982c0f8183",
+                  "d808a25193d340c5984dc7316417721d6bebd8b9737a409ceb1211fb04fced1e",
+                  "d9039a856e8ec052907f207c02fb4ac15a2bb79b6bc611222f0ba243e6ebeaa4",
+                  "d948fbb47b8b4b871fb7b7059c08414bc80bed76d4ce5b3c73d6f5533b6d0ad3",
+                  "daa793839cd70fbcecb08549dfb277cc41c29e91c0b91f21f6870ec01ac8f5f8",
+                  "daddf37637b761ecf88a23a338198afda62f7a8238ab4ec0ba8347f34b6626c4",
+                  "dbc20198d68a7be8dca751a49628168deffe89940ef0924e1885159c730f2bb9",
+                  "de913e703ad21e7271d2ef0c5e4a54daab09afe697352de52e9bb100c7aa9bb5",
+                  "e23c7aff2e2145499c91f979591f51fa088d67d22272fee095906606f6c60df1",
+                  "e325ecd450be00e8036643ee999bea7d9558ad1aaf082e0813d0b75131ae936e",
+                  "e44d3a9c385ba1bd8e0be8a620341e7360b0f7b75dceca090f6cbc2da9c20e21",
+                  "e6a618cb19b25b4fbd3f79d579c4e910ee608da00cb5b7682802f56015fb16af",
+                  "e812439374faad06ec00bcf81c45873e086714b21e5c6c7b592ff40cc9258d7e",
+                  "e853d9077eddf22dff94a3ebfb6168e05005caa0b78162ba1e8e6d319ded861f",
+                  "e98b5bf8bd1274ea297f96bbdb3ab5a2ea06a9e44d77715b9984e418ba377ca2",
+                  "efbe1aaa6ceee9d0655f49362c77cce1f560731be4fe9365e50a9eeeda2fa92a",
+                  "f01ae3bb746a064768c98308e7606425a0e90267ddce86e0ad08f08d306679a1",
+                  "f0ed4c4fc09d3fa2a33f99cd6ccdc0420ca2dbd2ca8e5ba5e9c83fb27675b9ca",
+                  "f106e10a140a375ccc61df30b4362c0f2e87399953ba656a80927945eb6bc48d",
+                  "f329484254e9812cd264b002796f2e33df71337e48c1069fcd84505b4985d47e",
+                  "f500e36bfd6258c0f225665c3631e39ba1d8b34e3ce4ffcca5722819b6fc83d2",
+                  "f61522599ab5c1e3c36e5d25eb94a7ae2956ab3de2d2ccce975250a4edba9421",
+                  "f743b05cb055080e1b6260b1445354706ff705e64e4a11b187ccc3d3e8b7c8e0",
+                  "f75c061e5188aa40e82488e79a54084f357571d66a864228156529e6fb25e565",
+                  "f7d4e1fc2a3c1512f69d0ba5a8226164842fd26715a8de7ce6dea6f462a2ff4d",
+                  "f9f44183537307b4cfd276443f26bb5a180bb14418314d6d42264ef59a50b65a",
+                  "fd43fecc6bae15bd0863aba888e07106be1978814b6bcfbe4787e3ea9f1f4f9f",
+                  "fe724fdc26b504b70c460875176d127f6138f6d573909be344b2ea6be2db1b57",
+                  "fec959ab5fff86e5f8e125e34406b2a411ddef8238af0b639ea941c438f865b1",
+                  "fefa68f5ceaf96da142d9525e25e870eeea0e29280f91a2d2153d476feef50ed",
+                  "ff6595de95c0d0c9dc43e90c5714372bc3170875b4a3c3747270873f21ee6203"
+                ],
+                "selected": 128,
+                "slots": 129
+              }
+            ],
+            "checks": 1153,
+            "elapsed_ms": 2981.04319399863,
+            "geometry": {
+              "peak_work": 8422016,
+              "builds": 1019,
+              "geometry_us": 2093018,
+              "decision_bytes": 114128,
+              "pair": {
+                "full_fht": 19971,
+                "full_fht_ns": 650647514,
+                "peak_bytes": 262144,
+                "delta_updates": 260,
+                "delta_rows": 866,
+                "delta_ns": 5326917,
+                "hits": 140,
+                "hit_ns": 132697,
+                "evictions": 10424,
+                "bytes": 261944,
+                "entries": 239,
+                "budget": 262144
+              },
+              "scale": {}
+            }
+          }
+        ],
+        "frame": {
+          "source_epoch": 388,
+          "generation": "473116ee003ab4c177287c85b852d4ff8cffab3b80dfceecbedac5fb946600f0",
+          "source_directory": "e7c18efaacf73987f07ab8d0797bd7de45b8622beb5f4f57f3b9d5a827073f79",
+          "status": "source_and_memory_current",
+          "changed_addresses": [
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "agent",
+              "new-0",
+              "patient"
+            ],
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "patient",
+              "sensor",
+              "agent"
+            ]
+          ],
+          "operations": [],
+          "reason": null,
+          "version": "hkb.source-change.v1",
+          "execution_permitted": false
+        },
+        "elapsed_ms": 2994.854282000233,
+        "raw_cap": 282005,
+        "combined_cap": 525585
+      },
+      "commit_ms": 4.978449000191176,
+      "source_root": "e7c18efaacf73987f07ab8d0797bd7de45b8622beb5f4f57f3b9d5a827073f79",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282005,
+      "combined_cap": 525585,
+      "positive": 129,
+      "negative": 1,
+      "reused": 0,
+      "combined": 406109,
+      "raw": 61847,
+      "pages": 11,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 129,
+        "changed_pages": 11,
+        "reused_pages": 0,
+        "directory_nodes": 1077
+      }
+    },
+    "flat": {
+      "status": "issued",
+      "normal": {
+        "status": "issued",
+        "reason": null,
+        "ms": 55.2605320008297,
+        "combined_need": 406339
+      },
+      "recovery": null,
+      "commit_ms": 7.352942000579787,
+      "source_root": "e7c18efaacf73987f07ab8d0797bd7de45b8622beb5f4f57f3b9d5a827073f79",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282005,
+      "combined_cap": 525585,
+      "positive": 129,
+      "negative": 1,
+      "reused": 128,
+      "combined": 406339,
+      "raw": 0,
+      "pages": 129,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 1,
+        "changed_pages": 1,
+        "reused_pages": 128,
+        "directory_nodes": 11
+      }
+    },
+    "concrete": {
+      "status": "issued",
+      "normal": {
+        "status": "issued",
+        "reason": null,
+        "ms": 69.86912799948186,
+        "combined_need": 496892
+      },
+      "recovery": null,
+      "commit_ms": 7.742797999526374,
+      "source_root": "e7c18efaacf73987f07ab8d0797bd7de45b8622beb5f4f57f3b9d5a827073f79",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282005,
+      "combined_cap": 525585,
+      "positive": 129,
+      "negative": 1,
+      "reused": 126,
+      "combined": 496892,
+      "raw": 280095,
+      "pages": 127,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 3,
+        "changed_pages": 1,
+        "reused_pages": 126,
+        "directory_nodes": 49
+      }
+    }
+  },
+  "elapsed_s": 15.689182705998974
+}

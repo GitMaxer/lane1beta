@@ -1,0 +1,301 @@
+theta 6ee23a2bc0c5ee59bb3584989fb29332e5c124520165e1f102cc3c84811eee76
+source scale 78301 (16, 4, 192) 96 {'anchor_int8_B': 54272, 'factor_pair_object_float_B': 524288, 'manifest_B': 251755, 'cursor_metadata_B': 199268, 'active_index_B': 7206, 'full_complement_matrix_B': 25165824, 'active_only_matrix_B': 196608, 'stock_heap_B': 6759921, 'shared_adapter_heap_B': 1055363, 'factor_matrix_heap_B': 524890, 'total_factor_heap_B': 8340174, 'possible_products': 12288, 'active_routes': 96, 'qualified_routes': 96, 'unobserved_complement': 12192, 'hypothetical_materialized_flat_B': 25165824}
+78301 initial old candidate_only True False omitted 11837 of 12288 work 2541216 vs 3145728 ms 1.27 1.78 10.51
+78301 initial old_revised content_mismatch False False omitted 11837 of 12288 work 2541216 vs 3145728 ms 0.92 2.1 11.36
+78301 initial distant candidate_only True False omitted 11491 of 12288 work 2752512 vs 3145728 ms 0.54 2.34 5.1
+78301 initial missing_combo unobserved_product False False omitted 11491 of 12288 work 2665056 vs 3145728 ms 0.62 1.71 10.22
+78301 initial missing_mix unobserved_product False False omitted 12272 of 12288 work 795840 vs 3145728 ms 0.58 1.74 3.55
+78301 initial new_identity cue_abstain False False omitted 11368 of 12288 work 2623136 vs 3145728 ms 0.59 1.8 10.9
+78301 initial new_role cue_abstain False False omitted 11554 of 12288 work 2645184 vs 3145728 ms 0.61 1.75 10.98
+78301 initial new_context cue_abstain False False omitted 11141 of 12288 work 2762848 vs 3145728 ms 1.05 2.25 8.02
+78301 initial alias_no_bound cue_abstain False False omitted 0 of 12288 work 0 vs 0 ms 0.18 0.95 1.82
+78301 initial unknown cue_abstain False False omitted 11645 of 12288 work 1247520 vs 1572864 ms 0.44 1.35 7.32
+78301 initial noisy_distant candidate_only True False omitted 11898 of 12288 work 1640461 vs 2039808 ms 0.5 1.61 9.13
+78301 initial partial_distant candidate_only True False omitted 12182 of 12288 work 509632 vs 786432 ms 0.33 1.33 7.71
+78301 initial mixed_existing ambiguous False False omitted 12272 of 12288 work 395200 vs 1523712 ms 0.45 1.4 2.14
+phase complete 78301 initial 12288 96
+78301 new_combo distant candidate_only True False omitted 11491 of 12288 work 2752512 vs 3145728 ms 0.57 1.28 4.92
+78301 new_combo missing_combo candidate_only True False omitted 11491 of 12288 work 2665056 vs 3145728 ms 0.53 1.28 7.3
+78301 new_combo missing_mix candidate_only True False omitted 12272 of 12288 work 795840 vs 3145728 ms 0.57 1.28 2.67
+78301 new_combo old candidate_only True False omitted 11837 of 12288 work 2541216 vs 3145728 ms 0.57 1.71 7.66
+78301 new_combo new_identity cue_abstain False False omitted 11368 of 12288 work 2623136 vs 3145728 ms 0.53 1.52 8.09
+78301 new_combo unknown cue_abstain False False omitted 11645 of 12288 work 1247520 vs 1572864 ms 0.34 1.12 5.19
+phase complete 78301 new_combo 12288 97
+78301 new_identity distant candidate_only True False omitted 11552 of 12352 work 2766464 vs 3162112 ms 0.73 1.87 6.74
+78301 new_identity missing_mix candidate_only True False omitted 12336 of 12352 work 799936 vs 3162112 ms 0.48 1.49 3.07
+78301 new_identity new_identity candidate_only True False omitted 11665 of 12352 work 2600064 vs 3162112 ms 0.46 1.72 7.72
+78301 new_identity new_role cue_abstain False False omitted 11617 of 12352 work 2658720 vs 3162112 ms 0.55 2.08 9.18
+78301 new_identity old candidate_only True False omitted 11901 of 12352 work 2554304 vs 3162112 ms 0.53 1.46 7.34
+78301 new_identity partial_distant candidate_only True False omitted 12246 of 12352 work 512064 vs 790528 ms 0.27 1.19 5.65
+phase complete 78301 new_identity 12352 98
+78301 new_role distant candidate_only True False omitted 14560 of 15440 work 3428672 vs 3952640 ms 0.85 1.82 7.8
+78301 new_role missing_mix candidate_only True False omitted 15424 of 15440 work 998272 vs 3952640 ms 0.53 1.83 3.49
+78301 new_role new_role candidate_only True False omitted 14799 of 15440 work 3266240 vs 3952640 ms 0.61 1.81 9.58
+78301 new_role new_context cue_abstain False False omitted 14044 of 15440 work 3461088 vs 3952640 ms 0.61 1.86 7.62
+78301 new_role old candidate_only True False omitted 14964 of 15440 work 3179104 vs 3952640 ms 0.55 2.05 15.28
+78301 new_role unknown cue_abstain False False omitted 14774 of 15440 work 1563312 vs 1976320 ms 0.78 2.29 7.25
+phase complete 78301 new_role 15440 99
+78301 new_context distant candidate_only True False omitted 15502 of 16405 work 3629728 vs 4199680 ms 0.63 2.2 9.76
+78301 new_context missing_mix candidate_only True False omitted 16389 of 16405 work 1060224 vs 4199680 ms 0.6 2.15 4.27
+78301 new_context new_context candidate_only True False omitted 15609 of 16405 work 3589024 vs 4199680 ms 0.6 2.17 9.37
+78301 new_context new_identity candidate_only True False omitted 15685 of 16405 work 3426080 vs 4199680 ms 0.57 3.46 16.53
+78301 new_context new_role candidate_only True False omitted 15755 of 16405 work 3464032 vs 4199680 ms 1.13 20.21 51.67
+78301 new_context mixed_existing ambiguous False False omitted 16389 of 16405 work 526944 vs 2034220 ms 0.48 1.66 2.38
+phase complete 78301 new_context 16405 100
+78301 source_only_note distant candidate_only True False omitted 15502 of 16405 work 3629728 vs 4199680 ms 0.57 2.16 8.91
+78301 source_only_note missing_mix candidate_only True False omitted 16389 of 16405 work 1060224 vs 4199680 ms 0.68 2.29 4.08
+78301 source_only_note old candidate_only True False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.64 2.23 11.01
+78301 source_only_note new_context candidate_only True False omitted 15609 of 16405 work 3589024 vs 4199680 ms 0.64 2.28 9.0
+78301 source_only_note alias_no_bound cue_abstain False False omitted 0 of 16405 work 0 vs 0 ms 0.16 1.15 2.32
+78301 source_only_note unknown cue_abstain False False omitted 15722 of 16405 work 1659136 vs 2099840 ms 0.43 2.08 8.45
+phase complete 78301 source_only_note 16405 100
+78301 source_only_revoke distant candidate_only True False omitted 15502 of 16405 work 3629728 vs 4199680 ms 0.62 2.7 15.28
+78301 source_only_revoke missing_mix candidate_only True False omitted 16389 of 16405 work 1060224 vs 4199680 ms 0.61 2.71 4.35
+78301 source_only_revoke old candidate_only True False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.66 3.23 16.19
+78301 source_only_revoke new_context candidate_only True False omitted 15609 of 16405 work 3589024 vs 4199680 ms 0.68 2.16 8.85
+78301 source_only_revoke alias_no_bound cue_abstain False False omitted 0 of 16405 work 0 vs 0 ms 0.23 1.86 3.64
+78301 source_only_revoke unknown cue_abstain False False omitted 15722 of 16405 work 1659136 vs 2099840 ms 0.49 2.26 10.44
+phase complete 78301 source_only_revoke 16405 100
+78301 local_revision distant candidate_only True False omitted 15502 of 16405 work 3629728 vs 4199680 ms 0.59 2.19 8.85
+78301 local_revision old content_mismatch False False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.57 2.27 10.17
+78301 local_revision old_revised candidate_only True False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.7 2.1 11.56
+78301 local_revision missing_mix candidate_only True False omitted 16389 of 16405 work 1060224 vs 4199680 ms 0.74 2.54 4.39
+78301 local_revision new_context candidate_only True False omitted 15609 of 16405 work 3589024 vs 4199680 ms 0.63 2.56 9.21
+78301 local_revision mixed_existing ambiguous False False omitted 16389 of 16405 work 526944 vs 2034220 ms 0.52 1.64 2.66
+phase complete 78301 local_revision 16405 100
+78301 weak_competitor distant candidate_only True False omitted 15502 of 16405 work 3629728 vs 4199680 ms 0.8 2.19 9.25
+78301 weak_competitor old unqualified_product False False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.58 2.21 10.64
+78301 weak_competitor old_revised unqualified_product False False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.67 2.93 14.91
+78301 weak_competitor missing_mix candidate_only True False omitted 16389 of 16405 work 1060224 vs 4199680 ms 0.81 3.64 9.14
+78301 weak_competitor mixed_existing ambiguous False False omitted 16389 of 16405 work 526944 vs 2034220 ms 0.42 1.71 2.4
+78301 weak_competitor unknown cue_abstain False False omitted 15722 of 16405 work 1659136 vs 2099840 ms 0.43 1.65 7.6
+phase complete 78301 weak_competitor 16405 99
+78301 revoke_competitor distant candidate_only True False omitted 15502 of 16405 work 3629728 vs 4199680 ms 0.62 2.21 9.97
+78301 revoke_competitor old content_mismatch False False omitted 15926 of 16405 work 3373056 vs 4199680 ms 1.01 3.4 57.44
+78301 revoke_competitor old_revised candidate_only True False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.7 2.15 10.02
+78301 revoke_competitor missing_mix candidate_only True False omitted 16389 of 16405 work 1060224 vs 4199680 ms 0.74 3.16 6.42
+78301 revoke_competitor mixed_existing ambiguous False False omitted 16389 of 16405 work 526944 vs 2034220 ms 0.56 1.94 2.53
+78301 revoke_competitor partial_distant candidate_only True False omitted 16292 of 16405 work 666240 vs 1049920 ms 0.32 1.57 7.9
+phase complete 78301 revoke_competitor 16405 100
+78301 revoke_combo distant candidate_only True False omitted 15502 of 16405 work 3629728 vs 4199680 ms 0.84 2.17 9.24
+78301 revoke_combo old_revised candidate_only True False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.71 3.06 15.12
+78301 revoke_combo missing_combo unobserved_product False False omitted 15497 of 16405 work 3526784 vs 4199680 ms 0.87 3.07 15.74
+78301 revoke_combo missing_mix unobserved_product False False omitted 16389 of 16405 work 1060224 vs 4199680 ms 0.64 2.15 4.27
+78301 revoke_combo new_context candidate_only True False omitted 15609 of 16405 work 3589024 vs 4199680 ms 0.69 2.37 9.3
+78301 revoke_combo unknown cue_abstain False False omitted 15722 of 16405 work 1659136 vs 2099840 ms 0.43 1.85 8.34
+phase complete 78301 revoke_combo 16405 99
+78301 same_cas_aba old content_mismatch False False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.71 3.03 15.43
+78301 same_cas_aba old_revised candidate_only True False omitted 15926 of 16405 work 3373056 vs 4199680 ms 0.67 2.15 13.1
+78301 same_cas_aba distant candidate_only True False omitted 15502 of 16405 work 3629728 vs 4199680 ms 0.67 2.97 13.28
+78301 same_cas_aba missing_combo unobserved_product False False omitted 15497 of 16405 work 3526784 vs 4199680 ms 0.82 2.33 16.96
+78301 same_cas_aba missing_mix unobserved_product False False omitted 16389 of 16405 work 1060224 vs 4199680 ms 0.57 2.14 4.18
+78301 same_cas_aba new_identity candidate_only True False omitted 15685 of 16405 work 3426080 vs 4199680 ms 0.72 2.63 11.89
+78301 same_cas_aba new_role candidate_only True False omitted 15755 of 16405 work 3464032 vs 4199680 ms 0.79 2.19 11.55
+78301 same_cas_aba new_context candidate_only True False omitted 15609 of 16405 work 3589024 vs 4199680 ms 0.63 2.35 8.61
+78301 same_cas_aba alias_no_bound cue_abstain False False omitted 0 of 16405 work 0 vs 0 ms 0.18 3.36 5.5
+78301 same_cas_aba unknown cue_abstain False False omitted 15722 of 16405 work 1659136 vs 2099840 ms 0.4 2.03 8.15
+78301 same_cas_aba noisy_distant candidate_only True False omitted 15968 of 16405 work 2175182 vs 2723230 ms 0.48 1.8 9.28
+78301 same_cas_aba partial_distant candidate_only True False omitted 16292 of 16405 work 666240 vs 1049920 ms 0.34 1.48 7.69
+78301 same_cas_aba mixed_existing ambiguous False False omitted 16389 of 16405 work 526944 vs 2034220 ms 0.42 2.0 2.97
+phase complete 78301 same_cas_aba 16405 99
+complete 78301
+source scale 78303 (32, 4, 384) 192 {'anchor_int8_B': 215040, 'factor_pair_object_float_B': 2097152, 'manifest_B': 499587, 'cursor_metadata_B': 396324, 'active_index_B': 14535, 'full_complement_matrix_B': 201326592, 'active_only_matrix_B': 786432, 'stock_heap_B': 13251098, 'shared_adapter_heap_B': 2305571, 'factor_matrix_heap_B': 2097754, 'total_factor_heap_B': 17654423, 'possible_products': 49152, 'active_routes': 192, 'qualified_routes': 192, 'unobserved_complement': 48960, 'hypothetical_materialized_flat_B': 201326592}
+78303 initial old candidate_only True False omitted 47167 of 49152 work 22154304 vs 25165824 ms 3.06 11.49 21.54
+78303 initial old_revised content_mismatch False False omitted 47167 of 49152 work 22154304 vs 25165824 ms 2.82 11.63 22.76
+78303 initial distant candidate_only True False omitted 45372 of 49152 work 22269184 vs 25165824 ms 2.43 11.78 26.37
+78303 initial missing_combo unobserved_product False False omitted 46341 of 49152 work 22207168 vs 25165824 ms 2.34 10.4 23.14
+78303 initial missing_mix unobserved_product False False omitted 49136 of 49152 work 12591104 vs 25165824 ms 2.35 10.08 11.72
+78303 initial new_identity cue_abstain False False omitted 41532 of 49152 work 22532480 vs 25165824 ms 2.32 10.21 27.23
+78303 initial new_role cue_abstain False False omitted 44151 of 49152 work 22372352 vs 25165824 ms 2.5 11.53 23.66
+78303 initial new_context cue_abstain False False omitted 42979 of 49152 work 22439872 vs 25165824 ms 2.68 10.34 26.95
+78303 initial alias_no_bound cue_abstain False False omitted 0 of 49152 work 0 vs 0 ms 0.34 2.66 4.51
+78303 initial unknown cue_abstain False False omitted 47449 of 49152 work 10448544 vs 12582912 ms 1.56 5.9 28.4
+78303 initial noisy_distant candidate_only True False omitted 47264 of 49152 work 14131950 vs 16367616 ms 1.81 6.73 21.84
+78303 initial partial_distant candidate_only True False omitted 48793 of 49152 work 4810640 vs 6291456 ms 0.95 4.2 15.16
+78303 initial mixed_existing ambiguous False False omitted 47769 of 49152 work 10062976 vs 12582912 ms 1.62 7.91 25.42
+phase complete 78303 initial 49152 192
+78303 new_combo distant candidate_only True False omitted 45372 of 49152 work 22269184 vs 25165824 ms 2.65 9.89 21.94
+78303 new_combo missing_combo candidate_only True False omitted 46341 of 49152 work 22207168 vs 25165824 ms 2.43 10.21 22.63
+78303 new_combo missing_mix candidate_only True False omitted 49136 of 49152 work 12591104 vs 25165824 ms 2.61 12.22 15.62
+78303 new_combo old candidate_only True False omitted 47167 of 49152 work 22154304 vs 25165824 ms 2.83 13.35 33.4
+78303 new_combo new_identity cue_abstain False False omitted 41532 of 49152 work 22532480 vs 25165824 ms 2.72 12.0 34.91
+78303 new_combo unknown cue_abstain False False omitted 47449 of 49152 work 10448544 vs 12582912 ms 1.49 5.83 29.57
+phase complete 78303 new_combo 49152 193
+78303 new_identity distant candidate_only True False omitted 45495 of 49280 work 22326400 vs 25231360 ms 2.88 10.48 23.4
+78303 new_identity missing_mix candidate_only True False omitted 49264 of 49280 work 12623872 vs 25231360 ms 2.34 10.15 12.5
+78303 new_identity new_identity candidate_only True False omitted 42148 of 49280 work 22561408 vs 25231360 ms 2.29 9.84 26.52
+78303 new_identity new_role cue_abstain False False omitted 44267 of 49280 work 22430464 vs 25231360 ms 3.22 13.61 38.83
+78303 new_identity old candidate_only True False omitted 47293 of 49280 work 22211328 vs 25231360 ms 2.78 12.93 32.22
+78303 new_identity partial_distant candidate_only True False omitted 48921 of 49280 work 4823200 vs 6307840 ms 1.52 5.34 28.59
+phase complete 78303 new_identity 49280 194
+78303 new_role distant candidate_only True False omitted 56817 of 61600 work 27910080 vs 31539200 ms 3.36 15.64 42.07
+78303 new_role missing_mix candidate_only True False omitted 61584 of 61600 work 15777792 vs 31539200 ms 3.37 15.95 20.83
+78303 new_role new_role candidate_only True False omitted 58871 of 61600 work 27778624 vs 31539200 ms 3.01 22.01 34.02
+78303 new_role new_context cue_abstain False False omitted 54859 of 61600 work 28055360 vs 31539200 ms 2.75 12.37 30.91
+78303 new_role old candidate_only True False omitted 59540 of 61600 work 27708288 vs 31539200 ms 2.79 13.1 26.91
+78303 new_role unknown cue_abstain False False omitted 59639 of 61600 work 13032896 vs 15769600 ms 1.71 7.7 35.64
+phase complete 78303 new_role 61600 195
+78303 new_context distant candidate_only True False omitted 58670 of 63525 work 28777088 vs 32524800 ms 18.01 13.26 42.07
+78303 new_context missing_mix candidate_only True False omitted 63509 of 63525 work 16270592 vs 32524800 ms 2.7 15.5 19.57
+78303 new_context new_context candidate_only True False omitted 57912 of 63525 work 28850112 vs 32524800 ms 2.92 13.32 32.91
+78303 new_context new_identity candidate_only True False omitted 55449 of 63525 work 29005376 vs 32524800 ms 6.11 13.87 36.17
+78303 new_context new_role candidate_only True False omitted 60727 of 63525 work 28645440 vs 32524800 ms 4.82 15.71 33.77
+78303 new_context mixed_existing ambiguous False False omitted 62053 of 63525 work 12579200 vs 16262400 ms 1.94 9.65 35.32
+phase complete 78303 new_context 63525 196
+78303 source_only_note distant candidate_only True False omitted 58670 of 63525 work 28777088 vs 32524800 ms 2.76 25.85 32.29
+78303 source_only_note missing_mix candidate_only True False omitted 63509 of 63525 work 16270592 vs 32524800 ms 2.83 13.05 16.68
+78303 source_only_note old candidate_only True False omitted 61418 of 63525 work 28573696 vs 32524800 ms 2.78 13.64 29.8
+78303 source_only_note new_context candidate_only True False omitted 57912 of 63525 work 28850112 vs 32524800 ms 2.87 13.11 32.68
+78303 source_only_note alias_no_bound cue_abstain False False omitted 0 of 63525 work 0 vs 0 ms 0.4 3.44 7.68
+78303 source_only_note unknown cue_abstain False False omitted 61506 of 63525 work 13442688 vs 16262400 ms 1.63 8.68 41.99
+phase complete 78303 source_only_note 63525 196
+78303 source_only_revoke distant candidate_only True False omitted 58670 of 63525 work 28777088 vs 32524800 ms 3.02 14.19 31.67
+78303 source_only_revoke missing_mix candidate_only True False omitted 63509 of 63525 work 16270592 vs 32524800 ms 2.83 14.0 22.03
+78303 source_only_revoke old candidate_only True False omitted 61418 of 63525 work 28573696 vs 32524800 ms 3.11 14.28 31.73
+78303 source_only_revoke new_context candidate_only True False omitted 57912 of 63525 work 28850112 vs 32524800 ms 2.66 13.29 33.25
+78303 source_only_revoke alias_no_bound cue_abstain False False omitted 0 of 63525 work 0 vs 0 ms 0.37 3.44 7.12
+78303 source_only_revoke unknown cue_abstain False False omitted 61506 of 63525 work 13442688 vs 16262400 ms 1.92 11.38 51.28
+phase complete 78303 source_only_revoke 63525 196
+78303 local_revision distant candidate_only True False omitted 58670 of 63525 work 28777088 vs 32524800 ms 2.82 13.79 33.2
+78303 local_revision old content_mismatch False False omitted 61418 of 63525 work 28573696 vs 32524800 ms 3.2 14.61 29.51
+78303 local_revision old_revised candidate_only True False omitted 61418 of 63525 work 28573696 vs 32524800 ms 2.79 13.12 30.67
+78303 local_revision missing_mix candidate_only True False omitted 63509 of 63525 work 16270592 vs 32524800 ms 3.02 13.23 16.25
+78303 local_revision new_context candidate_only True False omitted 57912 of 63525 work 28850112 vs 32524800 ms 3.3 16.69 42.37
+78303 local_revision mixed_existing ambiguous False False omitted 62053 of 63525 work 12579200 vs 16262400 ms 1.65 8.78 33.97
+phase complete 78303 local_revision 63525 196
+78303 weak_competitor distant candidate_only True False omitted 58670 of 63525 work 28777088 vs 32524800 ms 2.94 13.35 37.96
+78303 weak_competitor old unqualified_product False False omitted 61418 of 63525 work 28573696 vs 32524800 ms 2.7 14.16 32.4
+78303 weak_competitor old_revised unqualified_product False False omitted 61418 of 63525 work 28573696 vs 32524800 ms 3.19 13.95 29.97
+78303 weak_competitor missing_mix candidate_only True False omitted 63509 of 63525 work 16270592 vs 32524800 ms 2.75 13.21 15.97
+78303 weak_competitor mixed_existing ambiguous False False omitted 62053 of 63525 work 12579200 vs 16262400 ms 1.62 10.08 51.94
+78303 weak_competitor unknown cue_abstain False False omitted 61506 of 63525 work 13442688 vs 16262400 ms 1.62 8.63 40.75
+phase complete 78303 weak_competitor 63525 195
+78303 revoke_competitor distant candidate_only True False omitted 58670 of 63525 work 28777088 vs 32524800 ms 6.47 15.58 37.84
+78303 revoke_competitor old content_mismatch False False omitted 61418 of 63525 work 28573696 vs 32524800 ms 2.7 12.8 51.99
+78303 revoke_competitor old_revised candidate_only True False omitted 61418 of 63525 work 28573696 vs 32524800 ms 2.69 12.94 31.48
+78303 revoke_competitor missing_mix candidate_only True False omitted 63509 of 63525 work 16270592 vs 32524800 ms 2.78 13.31 18.1
+78303 revoke_competitor mixed_existing ambiguous False False omitted 62053 of 63525 work 12579200 vs 16262400 ms 1.59 8.25 31.34
+78303 revoke_competitor partial_distant candidate_only True False omitted 63110 of 63525 work 6211520 vs 8131200 ms 1.41 6.32 21.79
+phase complete 78303 revoke_competitor 63525 196
+78303 revoke_combo distant candidate_only True False omitted 58670 of 63525 work 28777088 vs 32524800 ms 2.85 13.03 31.23
+78303 revoke_combo old_revised candidate_only True False omitted 61418 of 63525 work 28573696 vs 32524800 ms 2.76 13.44 29.16
+78303 revoke_combo missing_combo unobserved_product False False omitted 60449 of 63525 work 28663232 vs 32524800 ms 2.69 13.1 30.91
+78303 revoke_combo missing_mix unobserved_product False False omitted 63509 of 63525 work 16270592 vs 32524800 ms 2.73 13.47 16.7
+78303 revoke_combo new_context candidate_only True False omitted 57912 of 63525 work 28850112 vs 32524800 ms 2.93 13.89 31.82
+78303 revoke_combo unknown cue_abstain False False omitted 61506 of 63525 work 13442688 vs 16262400 ms 1.58 9.24 38.91
+phase complete 78303 revoke_combo 63525 195
+78303 same_cas_aba old content_mismatch False False omitted 61418 of 63525 work 28573696 vs 32524800 ms 2.68 13.85 30.05
+78303 same_cas_aba old_revised candidate_only True False omitted 61418 of 63525 work 28573696 vs 32524800 ms 2.72 14.99 34.59
+78303 same_cas_aba distant candidate_only True False omitted 58670 of 63525 work 28777088 vs 32524800 ms 3.42 19.46 52.73
+78303 same_cas_aba missing_combo unobserved_product False False omitted 60449 of 63525 work 28663232 vs 32524800 ms 2.89 15.82 33.32
+78303 same_cas_aba missing_mix unobserved_product False False omitted 63509 of 63525 work 16270592 vs 32524800 ms 2.91 14.16 19.32
+78303 same_cas_aba new_identity candidate_only True False omitted 55449 of 63525 work 29005376 vs 32524800 ms 3.04 15.97 47.62
+78303 same_cas_aba new_role candidate_only True False omitted 60727 of 63525 work 28645440 vs 32524800 ms 3.17 18.99 47.73
+78303 same_cas_aba new_context candidate_only True False omitted 57912 of 63525 work 28850112 vs 32524800 ms 3.26 19.25 50.68
+78303 same_cas_aba alias_no_bound cue_abstain False False omitted 0 of 63525 work 0 vs 0 ms 0.49 6.09 11.6
+78303 same_cas_aba unknown cue_abstain False False omitted 61506 of 63525 work 13442688 vs 16262400 ms 1.91 12.62 94.22
+78303 same_cas_aba noisy_distant candidate_only True False omitted 61358 of 63525 work 18368631 vs 21153825 ms 2.86 14.62 47.32
+78303 same_cas_aba partial_distant candidate_only True False omitted 63110 of 63525 work 6211520 vs 8131200 ms 1.68 10.72 35.4
+78303 same_cas_aba mixed_existing ambiguous False False omitted 62053 of 63525 work 12579200 vs 16262400 ms 2.09 12.72 51.3
+phase complete 78303 same_cas_aba 63525 195
+complete 78303
+source scale 78309 (48, 4, 640) 320 {'anchor_int8_B': 354304, 'factor_pair_object_float_B': 3407872, 'manifest_B': 824810, 'cursor_metadata_B': 655748, 'active_index_B': 24338, 'full_complement_matrix_B': 503316480, 'active_only_matrix_B': 1310720, 'stock_heap_B': 21817620, 'shared_adapter_heap_B': 3823978, 'factor_matrix_heap_B': 3408474, 'total_factor_heap_B': 29050072, 'possible_products': 122880, 'active_routes': 320, 'qualified_routes': 320, 'unobserved_complement': 122560, 'hypothetical_materialized_flat_B': 503316480}
+78309 initial old candidate_only True False omitted 118760 of 122880 work 55321088 vs 62914560 ms 5.68 31.75 78.6
+78309 initial old_revised content_mismatch False False omitted 118760 of 122880 work 55321088 vs 62914560 ms 5.6 33.17 79.97
+78309 initial distant candidate_only True False omitted 118209 of 122880 work 54420160 vs 62914560 ms 5.49 33.45 59.58
+78309 initial missing_combo unobserved_product False False omitted 117700 of 122880 work 55388928 vs 62914560 ms 4.81 23.59 51.05
+78309 initial missing_mix unobserved_product False False omitted 122864 of 122880 work 31465472 vs 62914560 ms 7.25 28.37 38.02
+78309 initial new_identity cue_abstain False False omitted 117473 of 122880 work 55403456 vs 62914560 ms 5.2 26.47 57.14
+78309 initial new_role cue_abstain False False omitted 112989 of 122880 work 55690432 vs 62914560 ms 4.96 24.06 60.71
+78309 initial new_context cue_abstain False False omitted 111676 of 122880 work 55774464 vs 62914560 ms 4.7 25.39 58.16
+78309 initial alias_no_bound cue_abstain False False omitted 0 of 122880 work 0 vs 0 ms 0.84 10.03 18.99
+78309 initial unknown cue_abstain False False omitted 119845 of 122880 work 25617984 vs 31457280 ms 2.8 16.46 82.92
+78309 initial noisy_distant candidate_only True False omitted 121010 of 122880 work 33018834 vs 40919040 ms 3.47 17.72 93.01
+78309 initial partial_distant candidate_only True False omitted 122463 of 122880 work 11959616 vs 15728640 ms 2.45 12.1 42.37
+78309 initial mixed_existing ambiguous False False omitted 120822 of 122880 work 25513274 vs 31703040 ms 3.79 18.18 80.06
+phase complete 78309 initial 122880 320
+78309 new_combo distant candidate_only True False omitted 118209 of 122880 work 54420160 vs 62914560 ms 4.8 22.76 65.88
+78309 new_combo missing_combo candidate_only True False omitted 117700 of 122880 work 55388928 vs 62914560 ms 5.35 31.03 76.91
+78309 new_combo missing_mix candidate_only True False omitted 122864 of 122880 work 31465472 vs 62914560 ms 4.66 25.25 37.56
+78309 new_combo old candidate_only True False omitted 118760 of 122880 work 55321088 vs 62914560 ms 5.44 32.55 84.17
+78309 new_combo new_identity cue_abstain False False omitted 117473 of 122880 work 55403456 vs 62914560 ms 5.15 23.94 53.84
+78309 new_combo unknown cue_abstain False False omitted 119845 of 122880 work 25617984 vs 31457280 ms 3.17 19.5 110.05
+phase complete 78309 new_combo 122880 321
+78309 new_identity distant candidate_only True False omitted 118397 of 123072 work 54504704 vs 63012864 ms 4.88 24.79 88.71
+78309 new_identity missing_mix candidate_only True False omitted 123056 of 123072 work 31511744 vs 63012864 ms 4.51 24.98 28.89
+78309 new_identity new_identity candidate_only True False omitted 118266 of 123072 work 55451008 vs 63012864 ms 4.94 25.33 60.36
+78309 new_identity new_role cue_abstain False False omitted 113175 of 123072 work 55776832 vs 63012864 ms 4.93 24.66 56.36
+78309 new_identity old candidate_only True False omitted 118951 of 123072 work 55405248 vs 63012864 ms 5.87 28.05 56.52
+78309 new_identity partial_distant candidate_only True False omitted 122655 of 123072 work 11978176 vs 15753216 ms 2.16 11.76 41.92
+phase complete 78309 new_identity 123072 322
+78309 new_role distant candidate_only True False omitted 148177 of 153840 work 68040064 vs 78766080 ms 5.88 30.59 150.41
+78309 new_role missing_mix candidate_only True False omitted 153824 of 153840 work 39385664 vs 78766080 ms 6.28 31.52 34.4
+78309 new_role new_role candidate_only True False omitted 144544 of 153840 work 69522432 vs 78766080 ms 5.62 30.37 73.7
+78309 new_role new_context cue_abstain False False omitted 141167 of 153840 work 69738560 vs 78766080 ms 6.08 36.94 102.58
+78309 new_role old candidate_only True False omitted 149473 of 153840 work 69149824 vs 78766080 ms 5.88 33.47 70.73
+78309 new_role unknown cue_abstain False False omitted 150162 of 153840 work 32044768 vs 39383040 ms 4.66 18.4 93.86
+phase complete 78309 new_role 153840 323
+78309 new_context distant candidate_only True False omitted 151376 of 157045 work 69355328 vs 80407040 ms 5.71 30.8 89.52
+78309 new_context missing_mix candidate_only True False omitted 157029 of 157045 work 40206144 vs 80407040 ms 5.89 31.92 36.83
+78309 new_context new_context candidate_only True False omitted 146027 of 157045 work 71068480 vs 80407040 ms 5.9 33.18 76.17
+78309 new_context new_identity candidate_only True False omitted 151781 of 157045 work 70700224 vs 80407040 ms 5.66 39.0 109.22
+78309 new_context new_role candidate_only True False omitted 147683 of 157045 work 70962496 vs 80407040 ms 5.99 32.1 93.32
+78309 new_context mixed_existing ambiguous False False omitted 154593 of 157045 work 32034596 vs 40517610 ms 3.55 20.12 104.64
+phase complete 78309 new_context 157045 324
+78309 source_only_note distant candidate_only True False omitted 151376 of 157045 work 69355328 vs 80407040 ms 5.79 31.76 82.18
+78309 source_only_note missing_mix candidate_only True False omitted 157029 of 157045 work 40206144 vs 80407040 ms 9.15 42.69 38.79
+78309 source_only_note old candidate_only True False omitted 152650 of 157045 work 70562176 vs 80407040 ms 6.26 33.14 99.78
+78309 source_only_note new_context candidate_only True False omitted 146027 of 157045 work 71068480 vs 80407040 ms 6.0 36.06 114.45
+78309 source_only_note alias_no_bound cue_abstain False False omitted 0 of 157045 work 0 vs 0 ms 0.85 7.78 15.09
+78309 source_only_note unknown cue_abstain False False omitted 153355 of 157045 work 32691072 vs 40203520 ms 4.04 20.3 139.99
+phase complete 78309 source_only_note 157045 324
+78309 source_only_revoke distant candidate_only True False omitted 151376 of 157045 work 69355328 vs 80407040 ms 5.98 31.63 81.46
+78309 source_only_revoke missing_mix candidate_only True False omitted 157029 of 157045 work 40206144 vs 80407040 ms 5.86 31.53 36.8
+78309 source_only_revoke old candidate_only True False omitted 152650 of 157045 work 70562176 vs 80407040 ms 5.8 31.22 66.12
+78309 source_only_revoke new_context candidate_only True False omitted 146027 of 157045 work 71068480 vs 80407040 ms 5.96 31.46 71.88
+78309 source_only_revoke alias_no_bound cue_abstain False False omitted 0 of 157045 work 0 vs 0 ms 0.92 9.37 18.73
+78309 source_only_revoke unknown cue_abstain False False omitted 153355 of 157045 work 32691072 vs 40203520 ms 4.08 27.75 104.89
+phase complete 78309 source_only_revoke 157045 324
+78309 local_revision distant candidate_only True False omitted 151376 of 157045 work 69355328 vs 80407040 ms 5.68 31.55 83.35
+78309 local_revision old content_mismatch False False omitted 152650 of 157045 work 70562176 vs 80407040 ms 5.5 31.66 71.41
+78309 local_revision old_revised candidate_only True False omitted 152650 of 157045 work 70562176 vs 80407040 ms 5.65 31.56 88.82
+78309 local_revision missing_mix candidate_only True False omitted 157029 of 157045 work 40206144 vs 80407040 ms 5.56 30.96 35.44
+78309 local_revision new_context candidate_only True False omitted 146027 of 157045 work 71068480 vs 80407040 ms 6.71 41.35 103.21
+78309 local_revision mixed_existing ambiguous False False omitted 154593 of 157045 work 32034596 vs 40517610 ms 3.56 23.97 153.53
+phase complete 78309 local_revision 157045 324
+78309 weak_competitor distant candidate_only True False omitted 151376 of 157045 work 69355328 vs 80407040 ms 5.87 31.53 116.84
+78309 weak_competitor old unqualified_product False False omitted 152650 of 157045 work 70562176 vs 80407040 ms 5.77 33.16 68.26
+78309 weak_competitor old_revised unqualified_product False False omitted 152650 of 157045 work 70562176 vs 80407040 ms 10.67 32.53 69.5
+78309 weak_competitor missing_mix candidate_only True False omitted 157029 of 157045 work 40206144 vs 80407040 ms 5.7 30.95 40.42
+78309 weak_competitor mixed_existing ambiguous False False omitted 154593 of 157045 work 32034596 vs 40517610 ms 3.45 19.58 91.34
+78309 weak_competitor unknown cue_abstain False False omitted 153355 of 157045 work 32691072 vs 40203520 ms 3.88 22.25 100.5
+phase complete 78309 weak_competitor 157045 323
+78309 revoke_competitor distant candidate_only True False omitted 151376 of 157045 work 69355328 vs 80407040 ms 5.74 33.39 86.3
+78309 revoke_competitor old content_mismatch False False omitted 152650 of 157045 work 70562176 vs 80407040 ms 5.63 32.16 68.74
+78309 revoke_competitor old_revised candidate_only True False omitted 152650 of 157045 work 70562176 vs 80407040 ms 6.32 41.05 76.26
+78309 revoke_competitor missing_mix candidate_only True False omitted 157029 of 157045 work 40206144 vs 80407040 ms 5.87 30.92 36.92
+78309 revoke_competitor mixed_existing ambiguous False False omitted 154593 of 157045 work 32034596 vs 40517610 ms 4.06 27.38 128.71
+78309 revoke_competitor partial_distant candidate_only True False omitted 156557 of 157045 work 15278704 vs 20101760 ms 2.65 14.46 71.82
+phase complete 78309 revoke_competitor 157045 324
+78309 revoke_combo distant candidate_only True False omitted 151376 of 157045 work 69355328 vs 80407040 ms 5.82 31.66 107.57
+78309 revoke_combo old_revised candidate_only True False omitted 152650 of 157045 work 70562176 vs 80407040 ms 7.83 53.88 96.54
+78309 revoke_combo missing_combo unobserved_product False False omitted 151277 of 157045 work 70731392 vs 80407040 ms 11.94 41.37 79.71
+78309 revoke_combo missing_mix unobserved_product False False omitted 157029 of 157045 work 40206144 vs 80407040 ms 5.86 43.38 37.64
+78309 revoke_combo new_context candidate_only True False omitted 146027 of 157045 work 71068480 vs 80407040 ms 6.74 47.86 76.96
+78309 revoke_combo unknown cue_abstain False False omitted 153355 of 157045 work 32691072 vs 40203520 ms 3.94 21.58 116.82
+phase complete 78309 revoke_combo 157045 323
+78309 same_cas_aba old content_mismatch False False omitted 152650 of 157045 work 70562176 vs 80407040 ms 6.51 50.29 104.32
+78309 same_cas_aba old_revised candidate_only True False omitted 152650 of 157045 work 70562176 vs 80407040 ms 5.58 31.32 104.32
+78309 same_cas_aba distant candidate_only True False omitted 151376 of 157045 work 69355328 vs 80407040 ms 5.62 30.65 108.02
+78309 same_cas_aba missing_combo unobserved_product False False omitted 151277 of 157045 work 70731392 vs 80407040 ms 5.9 32.63 105.15
+78309 same_cas_aba missing_mix unobserved_product False False omitted 157029 of 157045 work 40206144 vs 80407040 ms 5.96 58.59 67.77
+78309 same_cas_aba new_identity candidate_only True False omitted 151781 of 157045 work 70700224 vs 80407040 ms 5.85 40.17 113.43
+78309 same_cas_aba new_role candidate_only True False omitted 147683 of 157045 work 70962496 vs 80407040 ms 5.67 46.93 108.65
+78309 same_cas_aba new_context candidate_only True False omitted 146027 of 157045 work 71068480 vs 80407040 ms 5.94 35.37 125.92
+78309 same_cas_aba alias_no_bound cue_abstain False False omitted 0 of 157045 work 0 vs 0 ms 0.82 8.62 16.32
+78309 same_cas_aba unknown cue_abstain False False omitted 153355 of 157045 work 32691072 vs 40203520 ms 3.35 19.91 119.41
+78309 same_cas_aba noisy_distant candidate_only True False omitted 154871 of 157045 work 42197877 vs 52295985 ms 4.1 24.01 113.79
+78309 same_cas_aba partial_distant candidate_only True False omitted 156557 of 157045 work 15278704 vs 20101760 ms 2.42 15.15 47.59
+78309 same_cas_aba mixed_existing ambiguous False False omitted 154593 of 157045 work 32034596 vs 40517610 ms 3.33 20.11 121.83
+phase complete 78309 same_cas_aba 157045 323
+complete 78309

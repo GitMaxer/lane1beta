@@ -1,0 +1,3 @@
+# HDC82 — terminal strict detached native SBC transaction reference
+
+Four fresh seeds 9541/9543/9547/9549 × capacities128/512. Terminal 8/8 panels: 3,584 exact native state decisions vs original reference retention, 552 demotions, 384 exact query receipts, 40 injected rollback/retries. Full strict source/owner/graph revalidation, bounded sidecar, current proof, original root restore on failures. Strict deep-reference CPU cost 26.08–35.58× original unprotected stock whole measured transaction. Correctness reference only; do not enable as default or claim a speed win. HDC83/85 exact COW/binary optimization is separate same-contract comparison, HDC90/93 outer Hippo replay lifecycle separate. No live full-owner/concurrency/energy claim.

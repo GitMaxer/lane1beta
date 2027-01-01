@@ -1,0 +1,213 @@
+"""Experimental native four-zone staged joint tonic pilot. Default-off.
+Execute only after a fixed pilot seed/cap protocol is authorized. No real
+speech, source h changes or raw model-weight archive.
+"""
+import argparse,json,random,time
+from pathlib import Path
+from hashlib import sha256
+from fractions import Fraction as F
+from dataclasses import asdict
+from contextlib import ExitStack
+import numpy as np,torch
+from experiments.knowledge_core_unification.hmce.vsa2_projector.role_orientation import ASSETS
+from experiments.knowledge_core_unification.hkb.bound_world import world,HOME
+from experiments.knowledge_core_unification.hkb.superposition import Memory
+from experiments.knowledge_core_unification.yellow.y427.authority import QualifiedPacket
+from experiments.knowledge_core_unification.yellow.y427.native_adapter import scoped,packed
+from experiments.knowledge_core_unification.yellow.y434.calibration import state_hash,clocks,rng_pin,predict
+from experiments.knowledge_core_unification.yellow.y440.exact import allocate
+from experiments.knowledge_core_unification.yellow.y448.run import frame,learned
+from experiments.knowledge_core_unification.yellow.y451.event import branch_increment
+from experiments.knowledge_core_unification.yellow.y473.sparse_codec import valid
+from experiments.knowledge_core_unification.yellow.y485.online import deliver,unpack,digest,pair
+from experiments.knowledge_core_unification.yellow.y508.capture import warm,freeze
+from experiments.knowledge_core_unification.yellow.y556.map import choose,bind,inverse_numeric
+from experiments.knowledge_core_unification.yellow.y557.plan import build,verify_current,start,pending,choices,propose,events,transition
+from experiments.knowledge_core_unification.yellow.y558.run import chemistry,safety,trial as stock_trial,stock_control,PROMPT
+from experiments.knowledge_core_unification.yellow.y387.local import arr
+from ziwago.organism.trainer_handoff import data_sha256
+from ziwago.cortex.spiking_language import require_quiescent_prediction_credit
+from ziwago.organism.flat import ZiwagoPureSynapticDialogueOrganismV14 as Flat
+from ziwago.app.data import TokenizedDialogPair
+from experiments.knowledge_core_unification.yellow.y561.staged import Scope,LocalLimits,SharedLimits,pre_receipt,stock_receipt,prepare,verify_prepared,before_apply,after_apply,actual_local_group,exact_lazy
+
+from experiments.knowledge_core_unification.yellow.y574.edge import action_sha,select,check_action,paired,TOTAL_CAP
+from experiments.knowledge_core_unification.yellow.y574.native_edge import edge_scope
+from experiments.knowledge_core_unification.yellow.y578.lazy import select as lazy_select,ident
+N=4
+LL=tuple(LocalLimits() for _ in range(N))
+BASE=1.5
+
+def call_pin(a,kw):
+ # Pins only; no raw model weight arrays are archived.
+ def val(v):
+  if isinstance(v,torch.Tensor):return dict(tensor_sha=data_sha256(v),shape=list(v.shape),dtype=str(v.dtype))
+  if v is None or isinstance(v,(bool,int,float,str)):return v
+  return dict(type=type(v).__name__,sha=data_sha256(v))
+ return digest(dict(args=[val(v) for v in a],kwargs={k:val(v) for k,v in kw.items()}))
+
+def joint_trial(core,q,m,g,cs,p,mode,counter,checkpoint,tick_units,cumulative_units,allow_boost):
+ assert mode in ('correct','sham') and len(cs)==N and p.active_cap==2 and core.moe_cortex.top_k_active==2
+ columns=tuple(core.moe_cortex.columns);trees=tuple(c.dendrite for c in columns)
+ before=q.validate(m).payload;assert verify_current(q,m,g,trees,cs,p)
+ baseline=core.export_runtime_state();pin=state_hash(core);rp=rng_pin();wt=learned(core);clock=clocks(core);s=start(p,clock[0]);life=core.life
+ x=core.compute_stimulus_vec64(core.encode_text(PROMPT));rows=[];terminal=None;spent=0;edge_spent=F(0);wall=time.perf_counter()
+ def execute(decision,scope,phase,prepared=None,probe=False,action=None):
+  assert scope.action_sha==action_sha(decision,action) and scope.tick==decision['tick'] and scope.n_zones==N
+  if prepared is not None:
+   assert verify_prepared(prepared) and prepared['scope']==asdict(scope) and prepared['requested']==list(decision['subset']) and prepared['status']=='prepared_full_conditional'
+  deliveries={};branches={};locals_={};stock_rows=[None]*N;after_rows=[None]*N
+  st=clocks(core);assert st[0]==st[1]==decision['tick']-1
+  def dstep(z,tree,orig,c,*a,**kw):
+   if c is None:
+    assert not np.any(unpack(decision['targets'][z])>0)
+    return orig(*a,**kw)
+   assert z not in branches;c.verify(tree);q.validate(m)
+   base=a[0] if a else kw['x_in'];ch=chemistry(core);assert ch['tick']==decision['tick']
+   row=dict(raw_input=packed(base),prior_v=packed(tree.branch_v),dt=float(kw.get('dt',1.)),tick=clocks(core),chemistry=ch,tree_sha=c.tree_sha);branches[z]=row
+   target=unpack(decision['targets'][z])
+   if np.any(target>0) and not safety(ch)[z]:
+    row['refused_current_chemistry']=True;o=orig(*a,**kw)
+   else:
+    dd=deliver(decision['targets'][z],base.detach().cpu().contiguous().numpy(),adjust=allocate)
+    u=base.new_tensor(unpack(dd['configured']).copy()).reshape(base.shape);y=base+u;assert torch.equal(y-base,u)
+    deliveries[z]=dd;o=orig(y,*a[1:],**kw) if a else orig(**dict(kw,x_in=y))
+   row['branch_v']=packed(tree.branch_v);return o
+  def pstep(z,pool,call,*a,**kw):
+   assert z not in locals_;st=clocks(core);assert st[0]==st[1]==decision['tick']
+   assert isinstance(a[3],torch.Tensor) and a[3].dtype==torch.float32 and a[3].device.type=='cpu','supported actual FP32 local tonic';ch=chemistry(core);dd=deliveries.get(z);positive=bool(z in decision['subset'] and dd is not None and dd['status']=='exact' and np.any(unpack(dd['realized'])>0))
+   row=dict(tick=st,chemistry=ch,stock_tonic=packed(a[3]),pre=None,approval=None,after=None,positive_branch_witness=positive)
+   # Snapshot of the *actual* local comparator before applying any proposed
+   # tonic to this pool. A peer's earlier intervention may change it.
+   if positive and (probe or prepared is not None):
+    try:
+     inp=digest([call_pin(a,kw),dd,branches[z]]);poolpin=data_sha256({k:v for k,v in vars(pool).items() if isinstance(v,torch.Tensor)})
+     gap,slope,e,sp=predict(pool,a,kw)
+     row['pre']=pre_receipt(scope,z,inp,poolpin,ch,gap,slope,e,sp)
+    except ValueError as ex:row['comparator_refusal']=str(ex)
+   applied=a[3]
+   if prepared is not None and z in decision['subset']:
+    approval=before_apply(prepared,scope,z,row['pre']);row['approval']=approval
+    if approval['status']=='conditional_tonic_for_current_native_preview':
+     applied=a[3].new_tensor(unpack(approval['tonic']).copy()).reshape(a[3].shape)
+     o=call(*(*a[:3],applied,*a[4:]),**kw)
+    else:o=call(*a,**kw)
+   else:o=call(*a,**kw)
+   assert applied.dtype==torch.float32 and o.v_s_pre_reset.dtype==torch.float32 and o.theta_eff.dtype==torch.float32,'supported actual FP32 local outputs';ag=arr(o.v_s_pre_reset)-arr(o.theta_eff);spike=arr(o.s)>0;u=arr(applied)
+   row.update(native_s=packed(o.s),native_v_s_pre_reset=packed(o.v_s_pre_reset),native_theta_eff=packed(o.theta_eff),actual_tonic=packed(applied))
+   if probe and row['pre'] is not None:
+    stock_rows[z]=stock_receipt(row['pre'],u,spike,ag,positive_branch_witness=positive)
+   if prepared is not None and row['approval'] is not None and row['approval']['status']=='conditional_tonic_for_current_native_preview':
+    after=after_apply(prepared,row['approval'],u,spike,ag);after_rows[z]=after;row['after']=after
+   # A missing/current-drifted zone always used original native stock tonic.
+   if row['approval'] is None or row['approval']['status']!='conditional_tonic_for_current_native_preview':assert np.all(u==BASE),'unapproved tonic intervention'
+   locals_[z]=row;return o
+  with ExitStack() as inner:
+   for z,col in enumerate(columns):
+    pool=col.pyr;call=pool.step;tree=col.dendrite;orig=tree.step;c=cs[z]
+    def pi(*a,_z=z,_p=pool,_call=call,**kw):return pstep(_z,_p,_call,*a,**kw)
+    def di(*a,_z=z,_t=tree,_orig=orig,_c=c,**kw):return dstep(_z,_t,_orig,_c,*a,**kw)
+    inner.enter_context(scoped(pool,'step',pi));inner.enter_context(scoped(tree,'step',di))
+   with edge_scope(core,action) as edge_observed:
+    o=life.tick(core,x,hippocampal_learning_override=False)
+  end=clocks(core);ff=[frame(f) for f in o.zone_event_frames];assert len(ff)==1 and end==(st[0]+1,st[1]+1) and ff[0]['tick']==end[0];counter[phase]+=1
+  f=ff[0];sp=unpack(f['spikes']);assert set(locals_)==set(f['active'])
+  for z,l in locals_.items():assert np.array_equal(unpack(l['native_s']),sp[z]) and np.array_equal(unpack(edge_observed['columns'][z]['spikes']),sp[z])
+  ev=events(f,end[0],N,p.active_cap);measured=[];readback=[]
+  group=actual_local_group(prepared,after_rows) if prepared is not None else None
+  for z in range(N):
+   dd=deliveries.get(z);row=branches.get(z);c=cs[z];raw=None
+   if dd is not None and np.any(unpack(dd['realized'])>0):
+    assert row is not None and c is not None and safety(row['chemistry'])[z] and z in locals_
+    try:raw=branch_increment(trees[z],row)[list(c.actual_branches)].tolist()
+    except ValueError as ex:row['readback_refusal']=str(ex)
+   measured.append(raw)
+   # Local verification is necessary for staged tonic but never sufficient.
+   # The native actual same-column spike/Mesh and measured tree inverse
+   # are independent Y557 physical conditions.
+   readback.append(raw if ev[z] and (group is None or group['verified']) else None)
+  ns,r=transition(p,s,decision,[deliveries.get(z) for z in range(N)],f,readback)
+  charge=sum(((F(float(v))-F(float(BASE)))*256 for l in locals_.values() for v in unpack(l['actual_tonic']).ravel()),F(0));units=int(charge) if charge.denominator==1 else None
+  if group is not None and group['verified']:assert units==group['actual_units']
+  if prepared is None:assert units==0
+  return ns,dict(receipt=r,branch_rows=[branches.get(z) for z in range(N)],local_rows=[locals_.get(z) for z in range(N)],measured_branch=measured,stock_rows=stock_rows,joint_local_group=group,actual_tonic_units=units,stage_sha=prepared['sha'] if prepared else None,edge=edge_observed)
+ try:
+  for i in range(64):
+   if s.status!='running':break
+   limit=pending(p,s)
+   if limit['terminal']:terminal=limit;break
+   ch=chemistry(core);safe=safety(ch);assert ch['tick']==s.next_tick-1
+   assert getattr(core,'external_sleep_phase_fn',None) is None;require_quiescent_prediction_credit(core.spiking_language_loop,'Y561 current preview group')
+   st=clocks(core);prepin=state_hash(core);prerng=rng_pin();snap=life.export_tick_snapshot(core);assert snap['runtime_version']==2 and set(snap['roots'])=={'life','chemistry','son_column','moe_cortex'}
+   root=data_sha256(snap);candidates=[];shared=SharedLimits(tick_units,cumulative_units,spent,'local')
+   def observe_action(d,phase,prepared=None,probe=False,action=None):
+    scope=Scope(prepin,root,action_sha(d,action),d['tick'],N,'observed_current')
+    try:ns,raw=execute(d,scope,phase,prepared,probe,action)
+    finally:life.restore_tick_snapshot(core,snap)
+    restored=dict(snapshot_sha=data_sha256(life.export_tick_snapshot(core)),rng=rng_pin(),clock=clocks(core),same_life=core.life is life)
+    receipt=dict(scope=asdict(scope),raw=raw,sha=digest(raw),restored=restored,physical_authority=False)
+    checkpoint(dict(index=i,phase=phase,receipt=receipt,pre_sha=prepin,pre_rng=prerng,snapshot_sha=root))
+    assert restored==dict(snapshot_sha=root,rng=prerng,clock=st,same_life=True),'exact same-current native root rollback';return receipt
+   # Native top2 shadow never authorizes positive branch delivery.
+   shadow_d=propose(p,s,safe,(),mode);shadow=observe_action(shadow_d,'shadow')
+   active=tuple(shadow['raw']['receipt']['frame']['active'])
+   specs=[x for x in choices(p,s,safe) if set(x['subset'])<=set(active)]
+   candidate_specs=[];remaining=TOTAL_CAP-edge_spent;cmap={}
+   for spec in specs:
+    ss=spec['subset'];action=select(shadow['raw']['edge'],ss,remaining) if allow_boost else None
+    candidate_specs.append(dict(subset=ss,mass=spec['mass'],edge=(),edge_cost=(0,1),action=None))
+    if action is not None:
+     assert check_action(action,shadow['raw']['edge'],ss,remaining)
+     candidate_specs.append(dict(subset=ss,mass=spec['mass'],edge=action['edge'],edge_cost=action['cost'],action=action))
+   def outcome(spec,c,candidate,kind):
+    raw=candidate['raw'];rec=raw['receipt'];local_ok=(raw['joint_local_group']['verified'] if kind=='joint' else True)
+    ok=local_ok and all(rec['qualified'][z] for z in spec['subset']) and raw['actual_tonic_units']==c['prepared']['joint']['selected_units']
+    mass=sum((F(*v['mass']) for v in rec['deliveries'] if v is not None),F(0));c.update(status='qualified' if ok else 'refused',execution_kind=kind,raw=raw,sha=candidate['sha'],cost_branch=pair(mass),cost_tonic=raw['actual_tonic_units'])
+    return dict(subset=spec['subset'],edge=spec['edge'],edge_cost=spec['edge_cost'],status=c['status'],cost_branch=c['cost_branch'],cost_tonic=c['cost_tonic'],raw_sha=c['sha'])
+   def stock_probe(spec):
+    ss=spec['subset'];action=spec['action'];d=propose(p,s,safe,ss,mode);stock=observe_action(d,'stock_probe',probe=True,action=action)
+    assert tuple(stock['raw']['receipt']['frame']['active'])==active
+    scope=Scope(**stock['scope']);prepared=prepare(scope,stock['raw']['stock_rows'],ss,LL,shared)
+    c=dict(subset=ss,edge_action=action,status='refused',stock_probe=stock,prepared=prepared,active_preview=None,execution_kind=None,raw=stock['raw'],sha=stock['sha'],cost_branch=(0,1),cost_tonic=0,physical_authority=False)
+    candidates.append(c);cmap[ident(spec)]=c
+    if prepared['status']!='prepared_full_conditional':return dict(status=prepared['status'])
+    n=prepared['joint']['selected_units']
+    if n==0:return dict(status=prepared['status'],minimum_units=0,zero_result=outcome(spec,c,stock,'stock'))
+    c['status']='pruned_active'
+    return dict(status=prepared['status'],minimum_units=n,zero_result=None)
+   def active_probe(spec,pr):
+    c=cmap[ident(spec)];prepared=c['prepared'];assert pr['minimum_units']==prepared['joint']['selected_units']
+    d=propose(p,s,safe,spec['subset'],mode);candidate=observe_action(d,'active_preview',prepared=prepared,action=spec['action']);c['active_preview']=candidate
+    assert tuple(candidate['raw']['receipt']['frame']['active'])==active
+    return outcome(spec,c,candidate,'joint')
+   winner,proof=lazy_select(candidate_specs,stock_probe,active_probe);chosen=cmap[ident(winner)] if winner else None
+   for c in candidates:checkpoint(dict(index=i,staged_candidate=c))
+   assert getattr(core,'external_sleep_phase_fn',None) is None;require_quiescent_prediction_credit(core.spiking_language_loop,'Y561 full group before actual commit')
+   group=dict(sha=state_hash(core),weight=learned(core),rng=rng_pin(),clock=clocks(core),snapshot_sha=data_sha256(life.export_tick_snapshot(core)),source_unchanged=q.validate(m).payload==before,same_life=core.life is life)
+   checkpoint(dict(index=i,full_group=group))
+   assert group==dict(sha=prepin,weight=wt,rng=prerng,clock=st,snapshot_sha=root,source_unchanged=True,same_life=True),'full owner boundary before actual'
+   group_scope=dict(native_snapshot_contract='integrated.native_tick_snapshot.v2',no_external_callback=True,quiescent_credit=True,root_per_candidate_count=1+len(candidates)+sum(c['active_preview'] is not None for c in candidates),full_per_candidate_count=0,intermediate_full_scope='not_fully_observed',full_group_boundary=True,physical_authority=False)
+   d=propose(p,s,safe,chosen['subset'] if chosen else (),mode);action=chosen['edge_action'] if chosen else None;scope=Scope(prepin,root,action_sha(d,action),d['tick'],N,'observed_current')
+   prepared=chosen['prepared'] if chosen and chosen['execution_kind']=='joint' else None;probe=bool(chosen and chosen['execution_kind']=='stock')
+   ns,actual=execute(d,scope,'committed',prepared=prepared,probe=probe,action=action)
+   row=dict(pre_chemistry=ch,safe=safe,pre_sha=prepin,pre_rng=prerng,snapshot_sha=root,shadow=shadow,candidates=candidates,lazy=proof,group_verified=group,group_scope=group_scope,selected=chosen['subset'] if chosen else None,selected_edge=action,edge_spent_before=pair(edge_spent),shared=asdict(shared),**actual);rows.append(row);checkpoint(dict(index=i,committed=row))
+   assert tuple(actual['receipt']['frame']['active'])==active and digest(actual)==(chosen or shadow)['sha'],'actual selected native raw parity'
+   assert type(actual['actual_tonic_units']) is int and 0<=actual['actual_tonic_units']<=shared.remaining;spent+=actual['actual_tonic_units'];assert spent<=cumulative_units;edge_spent+=F(*actual['edge']['cost']);assert edge_spent<=TOTAL_CAP
+   s=ns
+  assert s.status!='running' or terminal is not None
+  xfield=bind(q,m,g);v=np.zeros_like(xfield);seen=np.zeros(xfield.shape,bool)
+  for row in rows:
+   r=row['receipt']
+   for z,j in enumerate(r['decision']['batches']):
+    if j is None or not r['qualified'][z]:continue
+    b=p.batches[z][j]
+    for i,k in zip(b.positions,b.branches,strict=True):assert not seen[z,i];seen[z,i]=True;v[z,i]=r['readback'][z][k]/p.scale
+  err=float(np.max(abs(v-xfield)));numeric_ok=bool(s.status=='support_complete' and np.array_equal(seen,xfield>0) and err<=1e-4);ok=bool(numeric_ok and mode=='correct')
+  if ok:assert inverse_numeric(q,m,g,v,seen)['status']=='detached_numeric_only'
+  assert q.validate(m).payload==before and learned(core)==wt
+  counts=dict(shadow=sum(1 for r in rows),stock_probe=sum(len(r['candidates']) for r in rows),active_preview=sum(c['active_preview'] is not None for r in rows for c in r['candidates']),committed=s.index)
+  assert counter==counts
+  return dict(mode=mode,start=clock,baseline=pin,records=rows,status='terminal_budget_refusal' if terminal is not None else s.status,terminal=terminal,route_ticks=s.index,preview_ticks=counts['shadow']+counts['stock_probe']+counts['active_preview'],counts=counts,spent=s.spent,tonic_spent_units=spent,edge_spent=pair(edge_spent),allow_boost=allow_boost,cursor=s.cursor,chain=s.chain,h_unchanged=True,field=dict(status='qualified_support_assisted' if ok else 'refused',diagnostic_numeric_match=numeric_ok,physical_factual_custody=ok,observed=int(seen.sum()),required=int((xfield>0).sum()),max_error=err,values=v.tolist() if ok else None),wall=time.perf_counter()-wall)
+ finally:
+  core.load_runtime_state(baseline,remove_missing_attributes=True,_transactional=False)
+  assert state_hash(core)==pin and rng_pin()==rp and clocks(core)==clock and learned(core)==wt

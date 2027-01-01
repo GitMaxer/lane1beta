@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y54/native_full.py", line 150, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y54/native_full.py", line 148, in main
+    with rb.scope()as pin:a.observer_pin=pin;run(a,emit)
+                                             ^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/yellow/y54/native_full.py", line 106, in run
+    emit(dict(stage="full_projector_chunk",left=left,right=right,weight=tensor(chunk),execution_permitted=False))
+                                                                        ^^^^^^^^^^^^^
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/next_native/fresh_source_alias_capture.py", line 18, in tensor
+    req(isinstance(x,torch.Tensor)and x.numel()<=4096,"unexpected capture tensor")
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/next_native/fresh_source_alias_capture.py", line 13, in req
+    if not x:raise RuntimeError(m)
+             ^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: unexpected capture tensor

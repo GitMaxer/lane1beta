@@ -1,0 +1,5 @@
+# HDC33 mechanical native peer preflight — refused, asset adapter corrected
+
+The predeclared adaptive queue attempted HDC33 seed9153 near the deadline. The pinned peer acquired_position_runner refused before native owner admission: exact BPE files were supplied in the Orange flat directory, while the peer requires `data/gpt2/vocab.json` and `merges.txt` nested under its root. Original terminal FAIL record preserved ([raw](HDC33_MECHANICAL_9153.jsonl)); no actual native behavior, no mechanical/semantic success.
+
+Correction in experimental wrapper: verify the same original SHA-256 BPE asset pins, accept the verified existing nested layout or copy the exact verified flat files into an isolated temporary nested directory, verify again, clean on exit. Malformed existing nested layout refuses, no silent fallback or substituted tokenizer. Two adapter tests PASS (actual exact assets, cleanup, wrong/missing/nested malformed); wrapper Python syntax compiled. The actual peer mechanical experiment was not rerun near the cutoff; no production/peer engine code touched. [Test log](HDC33_ASSET_ADAPTER_TESTS.txt).

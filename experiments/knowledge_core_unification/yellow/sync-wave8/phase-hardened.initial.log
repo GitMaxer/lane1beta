@@ -1,0 +1,25 @@
+test_verification_hardened (unittest.loader._FailedTest.test_verification_hardened) ... ERROR
+
+======================================================================
+ERROR: test_verification_hardened (unittest.loader._FailedTest.test_verification_hardened)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_verification_hardened
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/phase_release/test_verification_hardened.py", line 4, in <module>
+    from analyze import decision, matched_pairs, metrics
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/phase_release/analyze.py", line 10, in <module>
+    import inventory
+  File "/workspace/scratch/b29c63c93a9b/lane1beta-yellow/experiments/knowledge_core_unification/phase_release/inventory.py", line 4, in <module>
+    import design
+ModuleNotFoundError: No module named 'design'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

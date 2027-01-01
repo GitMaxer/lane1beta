@@ -1,0 +1,2127 @@
+{
+  "seed": 22523,
+  "n": 512,
+  "regime": "skew",
+  "cap": 1338273,
+  "layout_budget": 274432,
+  "policy": {
+    "plan": {
+      "reserve": 0.15,
+      "mix_penalty": 0.75,
+      "condition_penalty": 0.2,
+      "update_penalty": 0.1,
+      "max_slots": 12,
+      "headroom": 0.15,
+      "repair_condition": 4.0,
+      "max_domain_slots": 256,
+      "max_options": 4096,
+      "max_states": 2048,
+      "pair_budget": 262144,
+      "decision_budget": 131072,
+      "work_budget": 4194304
+    },
+    "chunk_slots": 24,
+    "global_states": 256,
+    "max_slots": 4096
+  },
+  "modes": [
+    "sticky",
+    "flat"
+  ],
+  "builds": {
+    "sticky": {
+      "ms": 153238.7576609999,
+      "layout": {
+        "pages": 10,
+        "counts": {
+          "512:hybrid": 10
+        },
+        "cross_context_sum": 81,
+        "condition_max": 22.286323782481116,
+        "condition_median": 19.285449132729774,
+        "raw_structural_bytes": 111279,
+        "allocation": {
+          "source_journal": 487295,
+          "source_directory": 109454,
+          "incidence": 257363,
+          "total": 854112,
+          "m_wire": 88135,
+          "m_payload": 16885,
+          "m_directory": 71178,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 208,
+          "combined": 942455,
+          "pages": 10,
+          "slots": 513
+        },
+        "cache": {
+          "factor_bytes": 0,
+          "factor_entries": 0,
+          "factor_budget": 1703936,
+          "pair": {
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 0,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "planner": {},
+        "occupancy": {
+          "min": 0.859375,
+          "median": 0.8671875,
+          "max": 0.8828125,
+          "mean": 0.865625,
+          "slots_min": 50,
+          "slots_median": 52.0,
+          "slots_max": 53
+        }
+      },
+      "stats": {
+        "source_checks": 513,
+        "planned": 10,
+        "reused": 0,
+        "descriptors": 513
+      }
+    },
+    "flat": {
+      "ms": 1291.1851809994914,
+      "layout": {
+        "pages": 513,
+        "counts": {
+          "256:flat": 513
+        },
+        "cross_context_sum": 0,
+        "condition_max": 1.0,
+        "condition_median": 1.0,
+        "raw_structural_bytes": 0,
+        "allocation": {
+          "source_journal": 487295,
+          "source_directory": 109454,
+          "incidence": 257363,
+          "total": 854112,
+          "m_wire": 113795,
+          "m_payload": 8011,
+          "m_directory": 105712,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 4232,
+          "combined": 972139,
+          "pages": 513,
+          "slots": 513
+        },
+        "cache": {},
+        "planner": {},
+        "occupancy": {
+          "min": 0.015625,
+          "median": 0.03125,
+          "max": 0.0625,
+          "mean": 0.03374756335282651,
+          "slots_min": 1,
+          "slots_median": 1,
+          "slots_max": 1
+        }
+      },
+      "stats": {
+        "source_checks": 513,
+        "planned": 513,
+        "reused": 0,
+        "descriptors": 513
+      }
+    }
+  },
+  "phases": [
+    {
+      "phase": "initial",
+      "updates": {},
+      "rows": {
+        "sticky": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 1934.1014080018795,
+          "positive": 77,
+          "negative": 7,
+          "read_ms": 3117.305658999612,
+          "proposal_ms": 85.19315400008054,
+          "batch_times": {
+            "1": [
+              212.1100189997378,
+              32.00360600021668,
+              35.0941149999926,
+              31.780280999555544
+            ],
+            "4": [
+              42.50972299996647,
+              377.95811599971785,
+              34.30271500019444,
+              207.7270720001252
+            ],
+            "16": [
+              1339.0144320001127,
+              39.34482000022399,
+              726.4570839997759,
+              39.00367599999299
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 5.01491292936862e-10
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 5.01491292936862e-10
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 10,
+            "counts": {
+              "512:hybrid": 10
+            },
+            "cross_context_sum": 81,
+            "condition_max": 22.286323782481116,
+            "condition_median": 19.285449132729774,
+            "raw_structural_bytes": 111279,
+            "allocation": {
+              "source_journal": 487295,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 854112,
+              "m_wire": 88135,
+              "m_payload": 16885,
+              "m_directory": 71178,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 208,
+              "combined": 942455,
+              "pages": 10,
+              "slots": 513
+            },
+            "cache": {
+              "misses": 16,
+              "peak_work_model": 9999720,
+              "peak_accepted_work": 9999720,
+              "factor_build_ns": 2436071848,
+              "factor_builds": 16,
+              "peak_factor_bytes": 1667844,
+              "solve_calls": 35,
+              "solve_ns": 292728943,
+              "hits": 19,
+              "evictions": 8,
+              "factor_bytes": 1653832,
+              "factor_entries": 8,
+              "factor_budget": 1703936,
+              "pair": {
+                "full_fht": 21483,
+                "full_fht_ns": 1715352860,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 1653832,
+              "combined_budget": 1703936,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "planner": {},
+            "occupancy": {
+              "min": 0.859375,
+              "median": 0.8671875,
+              "max": 0.8828125,
+              "mean": 0.865625,
+              "slots_min": 50,
+              "slots_median": 52.0,
+              "slots_max": 53
+            }
+          }
+        },
+        "flat": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 904.7157700033495,
+          "positive": 77,
+          "negative": 7,
+          "read_ms": 411.0900500008938,
+          "proposal_ms": 101.20818700033851,
+          "batch_times": {
+            "1": [
+              36.283536000155436,
+              33.53962700020929,
+              25.111097000262816,
+              30.372752000403125
+            ],
+            "4": [
+              39.26944700015156,
+              26.139323000279546,
+              29.7807320002903,
+              48.178288999224606
+            ],
+            "16": [
+              37.09918200001994,
+              30.510288999721524,
+              41.118987999652745,
+              33.68678800052294
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 513,
+            "counts": {
+              "256:flat": 513
+            },
+            "cross_context_sum": 0,
+            "condition_max": 1.0,
+            "condition_median": 1.0,
+            "raw_structural_bytes": 0,
+            "allocation": {
+              "source_journal": 487295,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 854112,
+              "m_wire": 113795,
+              "m_payload": 8011,
+              "m_directory": 105712,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 4232,
+              "combined": 972139,
+              "pages": 513,
+              "slots": 513
+            },
+            "cache": {},
+            "planner": {},
+            "occupancy": {
+              "min": 0.015625,
+              "median": 0.03125,
+              "max": 0.0625,
+              "mean": 0.03374756335282651,
+              "slots_min": 1,
+              "slots_median": 1,
+              "slots_max": 1
+            }
+          }
+        }
+      },
+      "epoch": 1541,
+      "source_root": "18d5dfb415b9d6d3c56cac492042c29c09c3afd2e5d3713068002eee9c945e56",
+      "rss_kib": 76992
+    },
+    {
+      "phase": "00-revise-datum-0000",
+      "updates": {
+        "sticky": {
+          "commit_ms": 18.387801999779185,
+          "build_ms": 191.5995319996,
+          "issue_ms": 146.2631300000794,
+          "total_ms": 356.2504639994586,
+          "unchanged": 9,
+          "reused": 9,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 20,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 53,
+            "changed_pages": 1,
+            "reused_pages": 9,
+            "directory_nodes": 560
+          },
+          "plan": {
+            "source_checks": 53,
+            "planned": 1,
+            "reused": 9,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        },
+        "flat": {
+          "commit_ms": 33.29108500020084,
+          "build_ms": 58.60482499974751,
+          "issue_ms": 111.72553300002619,
+          "total_ms": 203.62144299997453,
+          "unchanged": 512,
+          "reused": 512,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 20,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 1,
+            "changed_pages": 1,
+            "reused_pages": 512,
+            "directory_nodes": 22
+          },
+          "plan": {
+            "source_checks": 1,
+            "planned": 1,
+            "reused": 512,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        }
+      },
+      "rows": {
+        "sticky": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 2211.3520900002186,
+          "positive": 78,
+          "negative": 6,
+          "read_ms": 2433.919243001583,
+          "proposal_ms": 176.26919299982546,
+          "batch_times": {
+            "1": [
+              48.49840699989727,
+              53.98619800052984,
+              32.87433600053191,
+              31.579038000018045
+            ],
+            "4": [
+              270.8638169997357,
+              366.84200199943007,
+              59.06662699999288,
+              251.2593380006365
+            ],
+            "16": [
+              610.0477040008627,
+              53.91205100022489,
+              627.7880130000995,
+              27.201711999623512
+            ]
+          },
+          "semantic": [
+            {
+              "status": "candidate_only",
+              "eligible": 7,
+              "error": 6.724478751607421e-10
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 6.724478751607421e-10
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 10,
+            "counts": {
+              "512:hybrid": 10
+            },
+            "cross_context_sum": 81,
+            "condition_max": 22.286323782481116,
+            "condition_median": 19.285449132729774,
+            "raw_structural_bytes": 111279,
+            "allocation": {
+              "source_journal": 488107,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 854924,
+              "m_wire": 88131,
+              "m_payload": 16881,
+              "m_directory": 71178,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 208,
+              "combined": 943263,
+              "pages": 10,
+              "slots": 513
+            },
+            "cache": {
+              "misses": 25,
+              "peak_work_model": 9999720,
+              "peak_accepted_work": 9999720,
+              "factor_build_ns": 4018463434,
+              "factor_builds": 25,
+              "peak_factor_bytes": 1668492,
+              "solve_calls": 71,
+              "solve_ns": 680145607,
+              "hits": 46,
+              "evictions": 17,
+              "factor_bytes": 1668122,
+              "factor_entries": 8,
+              "factor_budget": 1703936,
+              "pair": {
+                "full_fht": 33526,
+                "full_fht_ns": 2833568488,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 1668122,
+              "combined_budget": 1703936,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "planner": {},
+            "occupancy": {
+              "min": 0.859375,
+              "median": 0.8671875,
+              "max": 0.8828125,
+              "mean": 0.86640625,
+              "slots_min": 50,
+              "slots_median": 52.0,
+              "slots_max": 53
+            }
+          }
+        },
+        "flat": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 1169.110114000432,
+          "positive": 78,
+          "negative": 6,
+          "read_ms": 514.1346589998648,
+          "proposal_ms": 189.4189450003978,
+          "batch_times": {
+            "1": [
+              31.252926999513875,
+              48.052400999949896,
+              29.384446000221942,
+              43.335964999641874
+            ],
+            "4": [
+              30.929239000215603,
+              60.02227899989521,
+              42.00542400030827,
+              30.510730000059993
+            ],
+            "16": [
+              33.11372699954518,
+              48.63791100069648,
+              67.76441500005603,
+              49.125194999760424
+            ]
+          },
+          "semantic": [
+            {
+              "status": "candidate_only",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 513,
+            "counts": {
+              "256:flat": 513
+            },
+            "cross_context_sum": 0,
+            "condition_max": 1.0,
+            "condition_median": 1.0,
+            "raw_structural_bytes": 0,
+            "allocation": {
+              "source_journal": 488107,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 854924,
+              "m_wire": 113807,
+              "m_payload": 8023,
+              "m_directory": 105712,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 4232,
+              "combined": 972963,
+              "pages": 513,
+              "slots": 513
+            },
+            "cache": {},
+            "planner": {},
+            "occupancy": {
+              "min": 0.015625,
+              "median": 0.03125,
+              "max": 0.0625,
+              "mean": 0.03377802144249513,
+              "slots_min": 1,
+              "slots_median": 1,
+              "slots_max": 1
+            }
+          }
+        }
+      },
+      "epoch": 1543,
+      "source_root": "9f59a599a836bed703a2fa3a74d4283dcd9a91567c34e9565af98ce461816f90",
+      "rss_kib": 76992
+    },
+    {
+      "phase": "01-revise-datum-0000",
+      "updates": {
+        "sticky": {
+          "commit_ms": 45.40760100007901,
+          "build_ms": 229.55381399970065,
+          "issue_ms": 277.0115260000239,
+          "total_ms": 551.9729409998035,
+          "unchanged": 9,
+          "reused": 9,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 20,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 53,
+            "changed_pages": 1,
+            "reused_pages": 9,
+            "directory_nodes": 560
+          },
+          "plan": {
+            "source_checks": 53,
+            "planned": 1,
+            "reused": 9,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        },
+        "flat": {
+          "commit_ms": 33.603052999751526,
+          "build_ms": 67.1042829999351,
+          "issue_ms": 109.21683699962159,
+          "total_ms": 209.9241729993082,
+          "unchanged": 512,
+          "reused": 512,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 20,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 1,
+            "changed_pages": 1,
+            "reused_pages": 512,
+            "directory_nodes": 22
+          },
+          "plan": {
+            "source_checks": 1,
+            "planned": 1,
+            "reused": 512,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        }
+      },
+      "rows": {
+        "sticky": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 1960.4254089990718,
+          "positive": 79,
+          "negative": 5,
+          "read_ms": 2296.9639170005394,
+          "proposal_ms": 121.31351500102028,
+          "batch_times": {
+            "1": [
+              31.376310999803536,
+              49.025291000361904,
+              60.79594199945859,
+              43.80785500052298
+            ],
+            "4": [
+              43.529151000257116,
+              306.2041310004133,
+              59.86777500038443,
+              507.9788050006755
+            ],
+            "16": [
+              423.35003100015456,
+              67.46383299923764,
+              657.8173990001233,
+              45.74739299914654
+            ]
+          },
+          "semantic": [
+            {
+              "status": "candidate_only",
+              "eligible": 7,
+              "error": 1.3119239028469565e-10
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 1.3119239028469565e-10
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 10,
+            "counts": {
+              "512:hybrid": 10
+            },
+            "cross_context_sum": 81,
+            "condition_max": 22.286323782481116,
+            "condition_median": 19.285449132729774,
+            "raw_structural_bytes": 111279,
+            "allocation": {
+              "source_journal": 488919,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 855736,
+              "m_wire": 88131,
+              "m_payload": 16881,
+              "m_directory": 71178,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 208,
+              "combined": 944075,
+              "pages": 10,
+              "slots": 513
+            },
+            "cache": {
+              "misses": 33,
+              "peak_work_model": 9999720,
+              "peak_accepted_work": 9999720,
+              "factor_build_ns": 5494473386,
+              "factor_builds": 33,
+              "peak_factor_bytes": 1671418,
+              "solve_calls": 103,
+              "solve_ns": 990726049,
+              "hits": 70,
+              "evictions": 25,
+              "factor_bytes": 1668128,
+              "factor_entries": 8,
+              "factor_budget": 1703936,
+              "pair": {
+                "full_fht": 44138,
+                "full_fht_ns": 3827214622,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 1668128,
+              "combined_budget": 1703936,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "planner": {},
+            "occupancy": {
+              "min": 0.859375,
+              "median": 0.8671875,
+              "max": 0.8828125,
+              "mean": 0.86640625,
+              "slots_min": 50,
+              "slots_median": 52.0,
+              "slots_max": 53
+            }
+          }
+        },
+        "flat": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 822.80380100201,
+          "positive": 79,
+          "negative": 5,
+          "read_ms": 574.6769560000757,
+          "proposal_ms": 122.57467400013411,
+          "batch_times": {
+            "1": [
+              23.934123999424628,
+              59.11690099947009,
+              40.10826900048414,
+              29.590365999865753
+            ],
+            "4": [
+              24.983875000543776,
+              42.61480999957712,
+              48.074554000777425,
+              53.70709699946019
+            ],
+            "16": [
+              75.15789300032338,
+              76.75066599949787,
+              67.71990800007188,
+              32.918493000579474
+            ]
+          },
+          "semantic": [
+            {
+              "status": "candidate_only",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 513,
+            "counts": {
+              "256:flat": 513
+            },
+            "cross_context_sum": 0,
+            "condition_max": 1.0,
+            "condition_median": 1.0,
+            "raw_structural_bytes": 0,
+            "allocation": {
+              "source_journal": 488919,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 855736,
+              "m_wire": 113807,
+              "m_payload": 8023,
+              "m_directory": 105712,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 4232,
+              "combined": 973775,
+              "pages": 513,
+              "slots": 513
+            },
+            "cache": {},
+            "planner": {},
+            "occupancy": {
+              "min": 0.015625,
+              "median": 0.03125,
+              "max": 0.0625,
+              "mean": 0.03377802144249513,
+              "slots_min": 1,
+              "slots_median": 1,
+              "slots_max": 1
+            }
+          }
+        }
+      },
+      "epoch": 1545,
+      "source_root": "16d35f7a813f90592ae2a48fbec5ea0121a86bdbab0670cdb178daace4ab8413",
+      "rss_kib": 76992
+    },
+    {
+      "phase": "02-revise-datum-0000",
+      "updates": {
+        "sticky": {
+          "commit_ms": 25.062001000151213,
+          "build_ms": 201.32836700031476,
+          "issue_ms": 154.11529100038024,
+          "total_ms": 380.5056590008462,
+          "unchanged": 9,
+          "reused": 9,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 20,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 53,
+            "changed_pages": 1,
+            "reused_pages": 9,
+            "directory_nodes": 560
+          },
+          "plan": {
+            "source_checks": 53,
+            "planned": 1,
+            "reused": 9,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        },
+        "flat": {
+          "commit_ms": 31.751704999805952,
+          "build_ms": 57.72897400038346,
+          "issue_ms": 202.9999599999428,
+          "total_ms": 292.4806390001322,
+          "unchanged": 512,
+          "reused": 512,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 20,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 1,
+            "changed_pages": 1,
+            "reused_pages": 512,
+            "directory_nodes": 22
+          },
+          "plan": {
+            "source_checks": 1,
+            "planned": 1,
+            "reused": 512,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        }
+      },
+      "rows": {
+        "sticky": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 2403.4755880002194,
+          "positive": 77,
+          "negative": 7,
+          "read_ms": 1730.2597189982407,
+          "proposal_ms": 146.9405679999909,
+          "batch_times": {
+            "1": [
+              31.501489000220317,
+              65.70097099938721,
+              41.97748100068566,
+              71.94009599970741
+            ],
+            "4": [
+              187.79728099980275,
+              359.0352660003191,
+              39.741557999150245,
+              77.98212699981377
+            ],
+            "16": [
+              403.0109770001218,
+              66.02259499959473,
+              330.7935829998314,
+              54.756294999606325
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 4.942706244293049e-10
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 4.942706244293049e-10
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 10,
+            "counts": {
+              "512:hybrid": 10
+            },
+            "cross_context_sum": 81,
+            "condition_max": 22.286323782481116,
+            "condition_median": 19.285449132729774,
+            "raw_structural_bytes": 111279,
+            "allocation": {
+              "source_journal": 489675,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 856492,
+              "m_wire": 88135,
+              "m_payload": 16885,
+              "m_directory": 71178,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 208,
+              "combined": 944835,
+              "pages": 10,
+              "slots": 513
+            },
+            "cache": {
+              "misses": 38,
+              "peak_work_model": 9999720,
+              "peak_accepted_work": 9999720,
+              "factor_build_ns": 6398346103,
+              "factor_builds": 38,
+              "peak_factor_bytes": 1671418,
+              "solve_calls": 133,
+              "solve_ns": 1301216540,
+              "hits": 95,
+              "evictions": 30,
+              "factor_bytes": 1664554,
+              "factor_entries": 8,
+              "factor_budget": 1703936,
+              "pair": {
+                "full_fht": 50772,
+                "full_fht_ns": 4450783344,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 1664554,
+              "combined_budget": 1703936,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "planner": {},
+            "occupancy": {
+              "min": 0.859375,
+              "median": 0.8671875,
+              "max": 0.8828125,
+              "mean": 0.865625,
+              "slots_min": 50,
+              "slots_median": 52.0,
+              "slots_max": 53
+            }
+          }
+        },
+        "flat": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 1021.879416001866,
+          "positive": 77,
+          "negative": 7,
+          "read_ms": 559.1347210011008,
+          "proposal_ms": 125.63537699952576,
+          "batch_times": {
+            "1": [
+              25.376254000548215,
+              47.95702700084803,
+              30.01039800074068,
+              52.32637100016291
+            ],
+            "4": [
+              41.35238799972285,
+              45.23560299912788,
+              48.48207699978957,
+              59.78423900069174
+            ],
+            "16": [
+              37.495055999897886,
+              58.71704499986663,
+              50.475445999836666,
+              61.92281699986779
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 513,
+            "counts": {
+              "256:flat": 513
+            },
+            "cross_context_sum": 0,
+            "condition_max": 1.0,
+            "condition_median": 1.0,
+            "raw_structural_bytes": 0,
+            "allocation": {
+              "source_journal": 489675,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 856492,
+              "m_wire": 113795,
+              "m_payload": 8011,
+              "m_directory": 105712,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 4232,
+              "combined": 974519,
+              "pages": 513,
+              "slots": 513
+            },
+            "cache": {},
+            "planner": {},
+            "occupancy": {
+              "min": 0.015625,
+              "median": 0.03125,
+              "max": 0.0625,
+              "mean": 0.03374756335282651,
+              "slots_min": 1,
+              "slots_median": 1,
+              "slots_max": 1
+            }
+          }
+        }
+      },
+      "epoch": 1547,
+      "source_root": "e864065272bbc90586c396e0bcdccc2c67bc2ce058ea91a8ff4362b52bbbf9e7",
+      "rss_kib": 76992
+    },
+    {
+      "phase": "03-revise-datum-0064",
+      "updates": {
+        "sticky": {
+          "commit_ms": 26.831764000235125,
+          "build_ms": 241.36808299954282,
+          "issue_ms": 235.85268100032408,
+          "total_ms": 504.05252800010203,
+          "unchanged": 9,
+          "reused": 9,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 21,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 53,
+            "changed_pages": 1,
+            "reused_pages": 9,
+            "directory_nodes": 560
+          },
+          "plan": {
+            "source_checks": 53,
+            "planned": 1,
+            "reused": 9,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        },
+        "flat": {
+          "commit_ms": 67.67536799998197,
+          "build_ms": 78.24014099969645,
+          "issue_ms": 176.52313300004607,
+          "total_ms": 322.4386419997245,
+          "unchanged": 512,
+          "reused": 512,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 21,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 1,
+            "changed_pages": 1,
+            "reused_pages": 512,
+            "directory_nodes": 22
+          },
+          "plan": {
+            "source_checks": 1,
+            "planned": 1,
+            "reused": 512,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        }
+      },
+      "rows": {
+        "sticky": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 2052.129664999484,
+          "positive": 84,
+          "negative": 0,
+          "read_ms": 3192.7303149986983,
+          "proposal_ms": 95.56886200061854,
+          "batch_times": {
+            "1": [
+              41.743314000086684,
+              233.8600690000021,
+              32.50016200036043,
+              38.9181569998982
+            ],
+            "4": [
+              240.98870199941302,
+              60.708466999130906,
+              40.22853800051962,
+              70.78960699982417
+            ],
+            "16": [
+              1675.7372859992756,
+              44.22816500027693,
+              668.193070999223,
+              44.83477700068761
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 1.2654761682995286e-09
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 1.2654761682995286e-09
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 10,
+            "counts": {
+              "512:hybrid": 10
+            },
+            "cross_context_sum": 81,
+            "condition_max": 22.286323782481116,
+            "condition_median": 19.285449132729774,
+            "raw_structural_bytes": 111279,
+            "allocation": {
+              "source_journal": 490621,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 857438,
+              "m_wire": 88131,
+              "m_payload": 16881,
+              "m_directory": 71178,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 208,
+              "combined": 945777,
+              "pages": 10,
+              "slots": 513
+            },
+            "cache": {
+              "misses": 50,
+              "peak_work_model": 9999720,
+              "peak_accepted_work": 9999720,
+              "factor_build_ns": 8807546721,
+              "factor_builds": 50,
+              "peak_factor_bytes": 1671788,
+              "solve_calls": 168,
+              "solve_ns": 1660295338,
+              "hits": 118,
+              "evictions": 42,
+              "factor_bytes": 1668128,
+              "factor_entries": 8,
+              "factor_budget": 1703936,
+              "pair": {
+                "full_fht": 67002,
+                "full_fht_ns": 6218868619,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 1668128,
+              "combined_budget": 1703936,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "planner": {},
+            "occupancy": {
+              "min": 0.859375,
+              "median": 0.8671875,
+              "max": 0.8828125,
+              "mean": 0.86640625,
+              "slots_min": 50,
+              "slots_median": 52.0,
+              "slots_max": 53
+            }
+          }
+        },
+        "flat": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 1047.0609579997472,
+          "positive": 84,
+          "negative": 0,
+          "read_ms": 471.81915900091553,
+          "proposal_ms": 117.70844399961788,
+          "batch_times": {
+            "1": [
+              57.14897000052588,
+              58.27276299987716,
+              28.01155899942387,
+              29.55561199996737
+            ],
+            "4": [
+              39.26951699941128,
+              40.425080000204616,
+              30.601635000493843,
+              58.599343999958364
+            ],
+            "16": [
+              34.70904599998903,
+              31.09546800078533,
+              32.7762070000972,
+              31.353958000181592
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 513,
+            "counts": {
+              "256:flat": 513
+            },
+            "cross_context_sum": 0,
+            "condition_max": 1.0,
+            "condition_median": 1.0,
+            "raw_structural_bytes": 0,
+            "allocation": {
+              "source_journal": 490621,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 857438,
+              "m_wire": 113812,
+              "m_payload": 8028,
+              "m_directory": 105712,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 4232,
+              "combined": 975482,
+              "pages": 513,
+              "slots": 513
+            },
+            "cache": {},
+            "planner": {},
+            "occupancy": {
+              "min": 0.015625,
+              "median": 0.03125,
+              "max": 0.0625,
+              "mean": 0.03377802144249513,
+              "slots_min": 1,
+              "slots_median": 1,
+              "slots_max": 1
+            }
+          }
+        }
+      },
+      "epoch": 1549,
+      "source_root": "f6dd3bd8e9e6dae5e12cd3a3bfa115ef3313117308565add2e7c41851f47ab50",
+      "rss_kib": 76992
+    },
+    {
+      "phase": "04-revise-datum-0064",
+      "updates": {
+        "sticky": {
+          "commit_ms": 36.58778099998017,
+          "build_ms": 174.3091429998458,
+          "issue_ms": 146.63587300037761,
+          "total_ms": 357.5327970002036,
+          "unchanged": 9,
+          "reused": 9,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 21,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 53,
+            "changed_pages": 1,
+            "reused_pages": 9,
+            "directory_nodes": 560
+          },
+          "plan": {
+            "source_checks": 53,
+            "planned": 1,
+            "reused": 9,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        },
+        "flat": {
+          "commit_ms": 63.758669999515405,
+          "build_ms": 52.26175099960528,
+          "issue_ms": 302.8719430003548,
+          "total_ms": 418.8923639994755,
+          "unchanged": 512,
+          "reused": 512,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 21,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 1,
+            "changed_pages": 1,
+            "reused_pages": 512,
+            "directory_nodes": 22
+          },
+          "plan": {
+            "source_checks": 1,
+            "planned": 1,
+            "reused": 512,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        }
+      },
+      "rows": {
+        "sticky": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 1881.3434300000154,
+          "positive": 84,
+          "negative": 0,
+          "read_ms": 966.9705049991535,
+          "proposal_ms": 63.03506900076172,
+          "batch_times": {
+            "1": [
+              13.806569999360363,
+              13.787171000331,
+              13.711037000575743,
+              25.69848999974056
+            ],
+            "4": [
+              25.421043999813264,
+              92.99712400024873,
+              14.746324000043387,
+              143.86119400023745
+            ],
+            "16": [
+              249.6885709997514,
+              14.920115999302652,
+              327.53830699948594,
+              30.794557000263012
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 1.631367707588538e-09
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 1.631367707588538e-09
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 10,
+            "counts": {
+              "512:hybrid": 10
+            },
+            "cross_context_sum": 81,
+            "condition_max": 22.286323782481116,
+            "condition_median": 19.285449132729774,
+            "raw_structural_bytes": 111279,
+            "allocation": {
+              "source_journal": 491567,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 858384,
+              "m_wire": 88131,
+              "m_payload": 16881,
+              "m_directory": 71178,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 208,
+              "combined": 946723,
+              "pages": 10,
+              "slots": 513
+            },
+            "cache": {
+              "misses": 59,
+              "peak_work_model": 9999720,
+              "peak_accepted_work": 9999720,
+              "factor_build_ns": 9442821273,
+              "factor_builds": 59,
+              "peak_factor_bytes": 1671788,
+              "solve_calls": 201,
+              "solve_ns": 1821362680,
+              "hits": 142,
+              "evictions": 51,
+              "factor_bytes": 1668116,
+              "factor_entries": 8,
+              "factor_budget": 1703936,
+              "pair": {
+                "full_fht": 79095,
+                "full_fht_ns": 6656127839,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 1668116,
+              "combined_budget": 1703936,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "planner": {},
+            "occupancy": {
+              "min": 0.859375,
+              "median": 0.8671875,
+              "max": 0.8828125,
+              "mean": 0.86640625,
+              "slots_min": 50,
+              "slots_median": 52.0,
+              "slots_max": 53
+            }
+          }
+        },
+        "flat": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 475.9138469999016,
+          "positive": 84,
+          "negative": 0,
+          "read_ms": 200.9881129988571,
+          "proposal_ms": 102.64158199970552,
+          "batch_times": {
+            "1": [
+              12.591411999892443,
+              12.251702000867226,
+              12.116648999835888,
+              12.377279999782331
+            ],
+            "4": [
+              29.68791199964471,
+              13.27247700010048,
+              24.39508899988141,
+              21.998094000082347
+            ],
+            "16": [
+              16.547272999559937,
+              13.033636999352893,
+              16.327041999829817,
+              16.38954600002762
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 513,
+            "counts": {
+              "256:flat": 513
+            },
+            "cross_context_sum": 0,
+            "condition_max": 1.0,
+            "condition_median": 1.0,
+            "raw_structural_bytes": 0,
+            "allocation": {
+              "source_journal": 491567,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 858384,
+              "m_wire": 113809,
+              "m_payload": 8025,
+              "m_directory": 105712,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 4232,
+              "combined": 976425,
+              "pages": 513,
+              "slots": 513
+            },
+            "cache": {},
+            "planner": {},
+            "occupancy": {
+              "min": 0.015625,
+              "median": 0.03125,
+              "max": 0.0625,
+              "mean": 0.03377802144249513,
+              "slots_min": 1,
+              "slots_median": 1,
+              "slots_max": 1
+            }
+          }
+        }
+      },
+      "epoch": 1551,
+      "source_root": "7a7cf1c2b4e2a3b18396b4fe919fc8365c6a1fdcdcbd19487ef6266c37bd5faf",
+      "rss_kib": 76992
+    },
+    {
+      "phase": "05-revise-datum-0064",
+      "updates": {
+        "sticky": {
+          "commit_ms": 9.734022999509762,
+          "build_ms": 81.55119500042929,
+          "issue_ms": 75.96908699997584,
+          "total_ms": 167.2543049999149,
+          "unchanged": 9,
+          "reused": 9,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 21,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 53,
+            "changed_pages": 1,
+            "reused_pages": 9,
+            "directory_nodes": 560
+          },
+          "plan": {
+            "source_checks": 53,
+            "planned": 1,
+            "reused": 9,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        },
+        "flat": {
+          "commit_ms": 16.99933300005796,
+          "build_ms": 26.365883999460493,
+          "issue_ms": 51.44649599969853,
+          "total_ms": 94.81171299921698,
+          "unchanged": 512,
+          "reused": 512,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 21,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 1,
+            "changed_pages": 1,
+            "reused_pages": 512,
+            "directory_nodes": 22
+          },
+          "plan": {
+            "source_checks": 1,
+            "planned": 1,
+            "reused": 512,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        }
+      },
+      "rows": {
+        "sticky": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 1764.9120079995555,
+          "positive": 84,
+          "negative": 0,
+          "read_ms": 1452.4341419992197,
+          "proposal_ms": 81.71641300032206,
+          "batch_times": {
+            "1": [
+              201.0269030006384,
+              29.57299999980023,
+              35.1501389995974,
+              44.33946399967681
+            ],
+            "4": [
+              227.59769700041943,
+              66.69354299992847,
+              50.95845199957694,
+              214.4730410000193
+            ],
+            "16": [
+              112.01194000022952,
+              50.636467000003904,
+              371.51537499994447,
+              48.458120999384846
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 6.439722088913413e-10
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 6.439722088913413e-10
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 10,
+            "counts": {
+              "512:hybrid": 10
+            },
+            "cross_context_sum": 81,
+            "condition_max": 22.286323782481116,
+            "condition_median": 19.285449132729774,
+            "raw_structural_bytes": 111279,
+            "allocation": {
+              "source_journal": 492451,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 859268,
+              "m_wire": 88135,
+              "m_payload": 16885,
+              "m_directory": 71178,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 208,
+              "combined": 947611,
+              "pages": 10,
+              "slots": 513
+            },
+            "cache": {
+              "misses": 64,
+              "peak_work_model": 9999720,
+              "peak_accepted_work": 9999720,
+              "factor_build_ns": 10194478640,
+              "factor_builds": 64,
+              "peak_factor_bytes": 1671788,
+              "solve_calls": 232,
+              "solve_ns": 2119437205,
+              "hits": 168,
+              "evictions": 56,
+              "factor_bytes": 1664554,
+              "factor_entries": 8,
+              "factor_budget": 1703936,
+              "pair": {
+                "full_fht": 85832,
+                "full_fht_ns": 7216300790,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 1664554,
+              "combined_budget": 1703936,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "planner": {},
+            "occupancy": {
+              "min": 0.859375,
+              "median": 0.8671875,
+              "max": 0.8828125,
+              "mean": 0.865625,
+              "slots_min": 50,
+              "slots_median": 52.0,
+              "slots_max": 53
+            }
+          }
+        },
+        "flat": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 1329.5032480000373,
+          "positive": 84,
+          "negative": 0,
+          "read_ms": 428.6127960012891,
+          "proposal_ms": 87.74299900142069,
+          "batch_times": {
+            "1": [
+              37.151109000660654,
+              25.164608000523003,
+              25.009855999996944,
+              26.0692290003135
+            ],
+            "4": [
+              30.444541000179015,
+              32.072380000499834,
+              26.944274999550544,
+              31.747771000482317
+            ],
+            "16": [
+              46.02504000013141,
+              26.93887699933839,
+              61.75010599963571,
+              59.29500399997778
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 513,
+            "counts": {
+              "256:flat": 513
+            },
+            "cross_context_sum": 0,
+            "condition_max": 1.0,
+            "condition_median": 1.0,
+            "raw_structural_bytes": 0,
+            "allocation": {
+              "source_journal": 492451,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 859268,
+              "m_wire": 113795,
+              "m_payload": 8011,
+              "m_directory": 105712,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 4232,
+              "combined": 977295,
+              "pages": 513,
+              "slots": 513
+            },
+            "cache": {},
+            "planner": {},
+            "occupancy": {
+              "min": 0.015625,
+              "median": 0.03125,
+              "max": 0.0625,
+              "mean": 0.03374756335282651,
+              "slots_min": 1,
+              "slots_median": 1,
+              "slots_max": 1
+            }
+          }
+        }
+      },
+      "epoch": 1553,
+      "source_root": "b5cecaced5f536a3bef5f9632bbb32eb3497503f66e9e0367b6ca4db92972f0b",
+      "rss_kib": 76992
+    },
+    {
+      "phase": "06-revise-datum-0128",
+      "updates": {
+        "sticky": {
+          "commit_ms": 23.994130000573932,
+          "build_ms": 191.03571499999816,
+          "issue_ms": 141.26373199997033,
+          "total_ms": 356.2935770005424,
+          "unchanged": 9,
+          "reused": 9,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 19,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 50,
+            "changed_pages": 1,
+            "reused_pages": 9,
+            "directory_nodes": 534
+          },
+          "plan": {
+            "source_checks": 50,
+            "planned": 1,
+            "reused": 9,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        },
+        "flat": {
+          "commit_ms": 32.66799899938633,
+          "build_ms": 58.31311299971276,
+          "issue_ms": 278.0715600001713,
+          "total_ms": 369.0526719992704,
+          "unchanged": 512,
+          "reused": 512,
+          "metrics": {
+            "writes": 2,
+            "source_fact_reads": 2,
+            "changed_addresses": 2,
+            "witness_nodes": 19,
+            "source_receipts_touched": 2,
+            "event_memberships_checked": 1,
+            "verification_fact_reads": 1,
+            "changed_pages": 1,
+            "reused_pages": 512,
+            "directory_nodes": 22
+          },
+          "plan": {
+            "source_checks": 1,
+            "planned": 1,
+            "reused": 512,
+            "descriptors": 513
+          },
+          "cap_probe": null
+        }
+      },
+      "rows": {
+        "sticky": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 1885.8082719998492,
+          "positive": 84,
+          "negative": 0,
+          "read_ms": 1232.139555001595,
+          "proposal_ms": 95.7262100009757,
+          "batch_times": {
+            "1": [
+              32.66589300073974,
+              38.336782999977004,
+              51.881490000596386,
+              38.85544400054641
+            ],
+            "4": [
+              48.25743899982626,
+              56.84562799979176,
+              47.09725199973036,
+              209.23608399971272
+            ],
+            "16": [
+              513.6422510004195,
+              48.259432000122615,
+              105.81084200020996,
+              41.251016999922285
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 6.439722088913413e-10
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 6.439722088913413e-10
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 10,
+            "counts": {
+              "512:hybrid": 10
+            },
+            "cross_context_sum": 81,
+            "condition_max": 22.286323782481116,
+            "condition_median": 19.43284141805375,
+            "raw_structural_bytes": 111279,
+            "allocation": {
+              "source_journal": 493335,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 860152,
+              "m_wire": 88131,
+              "m_payload": 16881,
+              "m_directory": 71178,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 208,
+              "combined": 948491,
+              "pages": 10,
+              "slots": 513
+            },
+            "cache": {
+              "misses": 68,
+              "peak_work_model": 9999720,
+              "peak_accepted_work": 9999720,
+              "factor_build_ns": 10712134298,
+              "factor_builds": 68,
+              "peak_factor_bytes": 1671788,
+              "solve_calls": 263,
+              "solve_ns": 2397810608,
+              "hits": 195,
+              "evictions": 60,
+              "factor_bytes": 1668122,
+              "factor_entries": 8,
+              "factor_budget": 1703936,
+              "pair": {
+                "full_fht": 91035,
+                "full_fht_ns": 7553319992,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 1668122,
+              "combined_budget": 1703936,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "planner": {},
+            "occupancy": {
+              "min": 0.859375,
+              "median": 0.8671875,
+              "max": 0.8828125,
+              "mean": 0.86640625,
+              "slots_min": 50,
+              "slots_median": 52.0,
+              "slots_max": 53
+            }
+          }
+        },
+        "flat": {
+          "audit_positive": 513,
+          "audit_negative": 2,
+          "audit_ms": 842.1122989984724,
+          "positive": 84,
+          "negative": 0,
+          "read_ms": 418.1604170007631,
+          "proposal_ms": 88.83282800070447,
+          "batch_times": {
+            "1": [
+              24.261269000817265,
+              44.81382799986022,
+              32.9653730004793,
+              39.95988499991654
+            ],
+            "4": [
+              25.56716300023254,
+              37.28264799974568,
+              32.409245999588165,
+              34.05845599991153
+            ],
+            "16": [
+              32.995968999784964,
+              42.81543100023555,
+              40.64050899978611,
+              30.390640000405256
+            ]
+          },
+          "semantic": [
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "ambiguous",
+              "eligible": 7,
+              "error": 0.0
+            },
+            {
+              "status": "unknown",
+              "eligible": 0,
+              "error": 0.0
+            }
+          ],
+          "layout": {
+            "pages": 513,
+            "counts": {
+              "256:flat": 513
+            },
+            "cross_context_sum": 0,
+            "condition_max": 1.0,
+            "condition_median": 1.0,
+            "raw_structural_bytes": 0,
+            "allocation": {
+              "source_journal": 493335,
+              "source_directory": 109454,
+              "incidence": 257363,
+              "total": 860152,
+              "m_wire": 113811,
+              "m_payload": 8027,
+              "m_directory": 105712,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 4232,
+              "combined": 978195,
+              "pages": 513,
+              "slots": 513
+            },
+            "cache": {},
+            "planner": {},
+            "occupancy": {
+              "min": 0.015625,
+              "median": 0.03125,
+              "max": 0.0625,
+              "mean": 0.03377802144249513,
+              "slots_min": 1,
+              "slots_median": 1,
+              "slots_max": 1
+            }
+          }
+        }
+      },
+      "epoch": 1555,
+      "source_root": "5e5cfb2ece26cf7f7d403760c3a2c4c93846e5df210d6e568d8dcc9d0712c0a4",
+      "rss_kib": 76992
+    }
+  ],
+  "elapsed_s": 228.61583277299997,
+  "complete": false
+}

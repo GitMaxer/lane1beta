@@ -1,0 +1,33 @@
+# Y503 — Actual prospective proactive minimum local tonic + branch carrier
+
+**Actual local causal effect in one owner, no whole-field support superiority.** Independent fresh seeds28041/28043/28047, neutral-trained28043 (20 actual ticks), no answer/held speech/decoder. Four source packets per owner, four independent rollback-matched arms: no-drive stock shadow, correct branch carrier with stock tonic, same carrier with Y501 minimal active tonic, same carrier with eligible-only tonic permutation sham. Fixed source-neutral always-propose carrier at safe pre-tick state (NOT passive threshold), Y485 fixed positive coordinate batches, .9 nominal branch dose, cumulative2×, max64 physical/8-tick host window. Tonic only after actual delivered own branch, actual P.step current Y434 comparator/ATP+ADO, BASE1.5/Q256/CAP6, per-call extra6/cumulative24, min1/max3. Local model no source/answer. Same current input exact own-base independent ULP allocation. Actual own-frame spike+Mesh current event, local mask+margin and measured nonzero branch inverse required. Current chemical refusal conservative route refusal. Actual h current packet pin/field bytes unchanged, frozen native weights and rollback checked. No protocol change after outcomes.
+
+## Independent actual verification
+
+All three owners complete, 48 arms/12 source packets. 1772 actual physical ticks verified:1626 route +102 trailing host frame ticks +24 warmup +20 prior neutral teaching. 172 delivered own-zone local comparator calls with exact deterministic Y501 receipt and actual applied P.step tonic/native output replay (58 stock,56 active,58 sham). No predictor refusal or actual mask mismatch. Exact native tree w_syn/mask/cascade pin reconstructed; independently recomputed branch inverse from archived actual raw prior/post/base tensors, zero numerical mismatch for all recorded readbacks; no configured q imagined as measured. Current raw P.step args and pool tensors captured, actual mid-tick chem separately; actual native v_s_pre_reset/theta_eff/spikes and applied tonic checked. Independent HKB world/source regeneration, exact source/h/plan SHA, actual positive field support and reconstructed field payload/error exact. 7/7 actual archive tamper controls refused (changed local actual spike, raw branch post, current chemistry, actual tonic, current Mesh source, field error, strict pair outcome).
+
+## Actual results
+
+| Owner | No-drive shadow virtual complete | Branch stock correct field | Active tonic correct field | Tonic sham (correct branch map) field |
+|---|---:|---:|---:|---:|
+|28041 untrained|4/4|0/4|0/4|0/4|
+|28043 neutral-trained|4/4|4/4|4/4|4/4|
+|28047 untrained|4/4|0/4|0/4|0/4|
+
+Each correct-mapped branch arm4/12 qualified, max field error1.6080519538386184e−5. No field claim for no-drive shadow. Active vs sham strict whole-attempt base/dose/schedule match10/12, all ten no actual tonic contrast; two divergent pairs detailed below. Active vs branch stock strict branch-only match10/12. No selected matched-subset whole policy efficacy or cross-owner support advantage.
+
+On actual active local calls, 38 insufficient reachable eligible (CAP6),16 existing stock spikes,2 exact minimum plans. Untrained28041/47 each434 zone-tick cumulative branch-dose refusals (868 total): fixed early carrier spent available budget before later stock events. Honest horizon64 refusals preserved rather than changing branch timing, increasing budget, relaxing cap or postselecting. Branch stock/active/sham all horizon refuse in both untrained owners; no-drive actual neutral shadow can complete3/6 route slots because virtual no dose spend, not field reading. Conditional prior Y434 A0/B4 reachability correctly predicted non-universality.
+
+## Exact matched local causal evidence (not whole route)
+
+Neutral-trained28043 sources1 &3 both common same-current local tick32 zone1 under exact rollback. Active local disposable stock comparator0 eligible spikes; exact minimum nonnegative tonic819 grid units=3.19921875 added (each call); actual guarded native P.step one spike and same-column current Mesh winner, true measured branch inverse vs realized expected residual1.0619541019676881e−6, actual batch qualified. Fixed eligible permutation sham independently chooses same current minimum cost, identical actual current local gap/slope/eligibility/stock mask/chem, exact branch current base SHA and rational dose, equal tonic mass/multiset819 units, different eligible cell placement. **Actual sham produces 0 spikes and no own current event**, identical branch measured residual; batch explicitly refuses. These two individual matched contrasting physical calls are on one owner with repeated rollback; not independent multi-owner replication.
+
+Active completes full field route4 vs stock and sham route5 on these two sources. Whole active/sham strict false: ensuing schedule/local base differs, no same-dose whole-route advantage. All arms stay within same real8-tick host window, so **no physical-tick latency reduction** despite route decision count improvement. Both active/sham eventually field qualify, no completion gain. Total actual active tonic1638/256=6.3984375 units over two calls, sham same total, stock0; all actual local mask predictions verified. Do not equate event count or local targeted excitation with native semantic speech.
+
+## Recommendation
+
+Positive mechanism proof at exact current local call: targeted minimal small nonnegative tonic can turn stock-zero into actual guarded spike and own Mesh event, preserving branch geometry under this one trained owner. Negative full prospective outcome: always-carrier wastes branch budget in untrained early states and local reachability absent; no broad support advantage and no default promotion. Investigate prospectively source-free timing/availability of *reachable* bounded tonic or combine fixed passive opportunity route with actual current local activation; no forced inaccessible cells, no future/cross-arm selection. A terminal budget refusal proof can stop future protocols when every pending batch costs more than remaining exact branch budget, rather than physically spend empty 64-window ticks (not applied retroactively here).
+
+Artifacts scratch run.py, audit.py, three compact audit JSONs, negative.py/negative.json and report. Raw native archives local /tmp/zap-y503, not repository. Parent counts physical ticks once. No repository write by stage agent.
+
+Repository includes compact all-owner summaries and raw archive SHA manifest rather than full audit check arrays; raw archives and exact audits remain in experiment workspace.

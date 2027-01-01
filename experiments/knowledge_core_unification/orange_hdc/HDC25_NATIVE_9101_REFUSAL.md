@@ -1,0 +1,7 @@
+# HDC25 mixed-length native phase seed9101 — initial runtime failure, repaired component
+
+The predeclared adaptive queue admitted seed9101 near the deadline. Actual baseline evaluation aborted at the native decoder's phase inverse assertion: missing `import torch`. The original diagnostic report has zero teacher lessons and no completed evaluation; its active arm records NameError and exact root restore. The outer `in_progress` label is stale, queue returned code1; do not treat as acquisition or a live candidate. [Raw diagnostic](HDC25_NATIVE_9101.json).
+
+Fixed the missing import in the experimental native phase MAP. Added actual current source/BPE/physical fixture regression: position0 native predict over 50,257 tokens and real local teacher credit; position1 uses the preceding observed native winner as the fixture's received prefix, executes a second real physical predict and local credit, verifies distinct phase masks and actual admitted source receipts. No forced answer or EOS. Both the new real test and original mask-only test passed, plus three imported source-bank fixture tests, 5/5 PASS. [Log](HDC25_RUNTIME_REPAIR_TESTS.txt).
+
+The full fresh multi-token phase acquisition/retention probe was not rerun with less than ten minutes remaining. This fixes the reached runtime exception and validates a real component with supplied observed prefix, not temporal semantic acquisition or general language. Independent same-hop/lifecycle controls remain necessary before default enablement.

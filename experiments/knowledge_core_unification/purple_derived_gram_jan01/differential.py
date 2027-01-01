@@ -1,0 +1,40 @@
+"""Independent development exact old-Gram digest / changed cross comparison."""
+from pathlib import Path
+from dataclasses import replace
+from time import perf_counter
+from collections import Counter
+import json,random
+import numpy as np
+from ..purple_integer_issued_query_jan01.world import make
+from ..purple_persistent_shared_jan01.body import Body
+from ..purple_shared_basis_jan01.codec import Policy,shape
+from ..purple_integer_residual_jan01.decoder import Layout,Inverse,IntegerCache,Q
+from ..purple_compact_walsh_jan01.walsh import PairCache
+from ..purple_incremental_factor_jan01.factor import full,overlap
+from .gram import issue,derive
+P=Path(__file__).parent
+DEV=((26111,48,'repeated',24),(26113,96,'correlated',48),(26117,128,'unstructured',64))
+def timed(fn):t=perf_counter();x=fn();return x,(perf_counter()-t)*1e3
+def run():
+ out=[]
+ for seed,n,regime,c in DEV:
+  o,*_=make(seed,n,regime,c);b=Body.open(o,Policy(('sense',),seed,'geo',True,lattice_bits=40),4<<20,cache_budget=448<<10,pair_budget=96<<10);rng=random.Random(seed);nr=np.random.default_rng(seed)
+  for p in b.gate.issued.pages:
+   _,_,bits=p.metadata(b.gate.policy);ss=list(shape(p.slots,bits))
+   if len(ss)<2 or sum(s.mask.bit_count()for s in ss)<16:continue
+   old=Layout.from_slots(tuple(ss),p.width,b.gate.policy.seed);G0=old.gram(PairCache(0));f0,b0=full(old,G0);z0=issue(f0,b0,G0);j=next((i for i,s in enumerate(ss)if s.mask.bit_count()>2),None)
+   if j is None:continue
+   s=ss[j];ss[j]=replace(s,mask=s.mask^(1<<s.indices()[1]));new=Layout.from_slots(tuple(ss),p.width,b.gate.policy.seed);G1=new.gram(PairCache(0))
+   for name,prev,proof,z,layout,expected in [('delete',f0,b0,z0,new,G1),('restore',None,None,None,old,G0)]:
+    if name=='restore':prev,proof,z=last
+    m=overlap(prev.layout,layout,16);assert m is not None;times={k:[]for k in('full','derived')};info=None;G=None
+    for _ in range(3):
+     for k in rng.sample(['full','derived'],2):
+      if k=='full':g,ms=timed(lambda:layout.gram(PairCache(0)));assert np.array_equal(g,expected)
+      else:(G,info),ms=timed(lambda:derive(prev,proof,z,layout,m,PairCache(0)));assert np.array_equal(G,expected)
+      times[k].append(ms)
+    f,bnd=full(layout,G);cert=issue(f,bnd,G,'derived',z.gram_sha);x=nr.integers(-Q//4,Q//4,size=layout.r,dtype=np.int64);y=layout.forward_int(x);raw=y.astype(float)/(Q*np.sqrt(layout.width));cache=IntegerCache(0,0);assert np.array_equal(np.rint((Inverse(f,cache)@raw)*Q).astype(np.int64),x)
+    if name=='delete':last=(f,bnd,cert)
+    out.append(dict(seed=seed,width=layout.width,rank=layout.r,phase=name,times=times,info=info,exact=True));print(seed,layout.width,layout.r,name,round(np.median(times['full']),3),round(np.median(times['derived']),3),info['changed_words'],flush=True)
+ (P/'numeric_differential.json').write_text(json.dumps(out,indent=2)+'\n')
+if __name__=='__main__':run()

@@ -1,0 +1,279 @@
+{
+  "schema": "blue.cpu_latency_prior.v1",
+  "train_seed": 12161,
+  "held_seed": 12163,
+  "source_sha256": "251e1884e0ae77bc4409be6c3a580fff418ce342262285aad7287732b74f5e62",
+  "prior_median_us": {
+    "original": 428.519,
+    "tensor": 455.5345,
+    "phasor": 541.338,
+    "hybrid": 553.4005
+  },
+  "normalized_costs": {
+    "original": 0.774337934280869,
+    "tensor": 0.8231552013415239,
+    "phasor": 0.978202947051909,
+    "hybrid": 1.0
+  },
+  "declared_use": "future CPU native arms only, no default change",
+  "empirical_count_proxy_median": {
+    "original": 1809.0,
+    "tensor": 5923.0,
+    "phasor": 1713.0,
+    "hybrid": 5975.0
+  },
+  "count_proxy_rank": [
+    "phasor",
+    "original",
+    "tensor",
+    "hybrid"
+  ],
+  "held_actual_rank": [
+    "original",
+    "phasor",
+    "tensor",
+    "hybrid"
+  ],
+  "count_proxy_spearman": 0.8,
+  "controls": {
+    "plan_median": {
+      "n": 384,
+      "mean_abs_us": 177.072,
+      "median_abs_us": 82.42024999999998,
+      "median_relative_abs": 0.16598147367342836,
+      "observed_plan_median_us": {
+        "original": 440.6975,
+        "tensor": 563.095,
+        "phasor": 538.3534999999999,
+        "hybrid": 815.9275
+      },
+      "predicted_plan_median_us": {
+        "original": 428.519,
+        "tensor": 455.5345,
+        "phasor": 541.338,
+        "hybrid": 553.4005
+      },
+      "observed_rank": [
+        "original",
+        "phasor",
+        "tensor",
+        "hybrid"
+      ],
+      "predicted_rank": [
+        "original",
+        "tensor",
+        "phasor",
+        "hybrid"
+      ],
+      "spearman_plan_rank": 0.8
+    },
+    "primitive_only_nnls": {
+      "weights": [
+        467.60388884430654,
+        1.9167948944162487,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.00032154301257842347,
+        0.0,
+        0.000917737348400917,
+        0.0018354746967995765,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "features": [
+        "intercept",
+        "phase_channels",
+        "hash_terms",
+        "products",
+        "fft_bins",
+        "fold_additions",
+        "memory_macs",
+        "weight_muls",
+        "normalization_terms",
+        "reindex_terms",
+        "source_sign_terms",
+        "pair_address_terms",
+        "diagnostic_count_terms",
+        "support_scan_terms",
+        "complex_products",
+        "complex_additions"
+      ],
+      "fit": {
+        "n": 384,
+        "mean_abs_us": 77.32527461106581,
+        "median_abs_us": 57.961226145806506,
+        "median_relative_abs": 0.1189218971903529,
+        "observed_plan_median_us": {
+          "original": 428.519,
+          "tensor": 455.5345,
+          "phasor": 541.338,
+          "hybrid": 553.4005
+        },
+        "predicted_plan_median_us": {
+          "original": 468.661122269664,
+          "tensor": 468.661122269664,
+          "phasor": 529.998558890984,
+          "hybrid": 568.334456779309
+        },
+        "observed_rank": [
+          "original",
+          "tensor",
+          "phasor",
+          "hybrid"
+        ],
+        "predicted_rank": [
+          "original",
+          "tensor",
+          "phasor",
+          "hybrid"
+        ],
+        "spearman_plan_rank": 1.0
+      },
+      "held": {
+        "n": 384,
+        "mean_abs_us": 171.66104395038823,
+        "median_abs_us": 84.63499551230393,
+        "median_relative_abs": 0.16539727073181704,
+        "observed_plan_median_us": {
+          "original": 440.6975,
+          "tensor": 563.095,
+          "phasor": 538.3534999999999,
+          "hybrid": 815.9275
+        },
+        "predicted_plan_median_us": {
+          "original": 468.661122269664,
+          "tensor": 468.661122269664,
+          "phasor": 529.998558890984,
+          "hybrid": 568.334456779309
+        },
+        "observed_rank": [
+          "original",
+          "phasor",
+          "tensor",
+          "hybrid"
+        ],
+        "predicted_rank": [
+          "original",
+          "tensor",
+          "phasor",
+          "hybrid"
+        ],
+        "spearman_plan_rank": 0.8
+      }
+    },
+    "primitive_plus_plan_nnls": {
+      "weights": [
+        440.6420300630387,
+        1.894338099701289,
+        41.27052939891781,
+        72.7120341669426,
+        46.63252306994635,
+        1.4168690980098166,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0002136277313798419,
+        0.0,
+        0.0006097291499802347,
+        0.0012194582999609288,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "features": [
+        "intercept",
+        "plan:original",
+        "plan:tensor",
+        "plan:phasor",
+        "plan:hybrid",
+        "phase_channels",
+        "hash_terms",
+        "products",
+        "fft_bins",
+        "fold_additions",
+        "memory_macs",
+        "weight_muls",
+        "normalization_terms",
+        "reindex_terms",
+        "source_sign_terms",
+        "pair_address_terms",
+        "diagnostic_count_terms",
+        "support_scan_terms",
+        "complex_products",
+        "complex_additions"
+      ],
+      "fit": {
+        "n": 384,
+        "mean_abs_us": 76.33744770948289,
+        "median_abs_us": 59.7067761435172,
+        "median_relative_abs": 0.12024473061536284,
+        "observed_plan_median_us": {
+          "original": 428.519,
+          "tensor": 455.5345,
+          "phasor": 541.338,
+          "hybrid": 553.4005
+        },
+        "predicted_plan_median_us": {
+          "original": 443.2387761435172,
+          "tensor": 482.6149674427337,
+          "phasor": 559.3962833470727,
+          "hybrid": 561.6541542102727
+        },
+        "observed_rank": [
+          "original",
+          "tensor",
+          "phasor",
+          "hybrid"
+        ],
+        "predicted_rank": [
+          "original",
+          "tensor",
+          "phasor",
+          "hybrid"
+        ],
+        "spearman_plan_rank": 1.0
+      },
+      "held": {
+        "n": 384,
+        "mean_abs_us": 170.43670520649098,
+        "median_abs_us": 83.42127614351722,
+        "median_relative_abs": 0.16365043102045376,
+        "observed_plan_median_us": {
+          "original": 440.6975,
+          "tensor": 563.095,
+          "phasor": 538.3534999999999,
+          "hybrid": 815.9275
+        },
+        "predicted_plan_median_us": {
+          "original": 443.2387761435172,
+          "tensor": 482.6149674427337,
+          "phasor": 559.3962833470727,
+          "hybrid": 561.6541542102727
+        },
+        "observed_rank": [
+          "original",
+          "phasor",
+          "tensor",
+          "hybrid"
+        ],
+        "predicted_rank": [
+          "original",
+          "tensor",
+          "phasor",
+          "hybrid"
+        ],
+        "spearman_plan_rank": 0.8
+      }
+    }
+  }
+}

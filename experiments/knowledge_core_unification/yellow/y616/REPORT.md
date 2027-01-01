@@ -1,0 +1,11 @@
+# Y616 — prospective actual paired presealed alternative, strict cohort PASS
+All three fixed independent new owners 28681/28683/28687 completed the eight preregistered source-current panels after actual neutral source-free history; 24 independently audited same-root paired actual decisions, Markov top nominations sealed strictly before current shadow. Both arms physically executed one actual selected qualifying read or actual no-drive refusal per panel, entire source-free owner exactly restored after each arm. Every candidate or alternate is from the original presealed shortlist, actual native branch/tonic/own-spike+Mesh qualification and independent separately committed parity required. No new nominee from observed current outcome, no source h/learned native weight change.
+
+| Owner | single actual read | presealed pair | extra causal alternate |
+|---|---:|---:|---:|
+|28681|5/8|6/8|1|
+|28683|5/8|8/8|3|
+|28687|8/8|8/8|0|
+|Total|18/24|22/24|4|
+
+Strict prospective bar (at least2/3 positive owners, no regression and ≥2 additional successes) **passes**: +4/24, 2/3 owners and third exact ceiling. Primary same-root exact24/24, shared actual raw parity20/24 (18 both-qualified,2 actual neutral refusals), four genuinely different committed alternate reads after A actual no-drive refusal. All18 matched actual positive primary selections kept exact factual values and equal branch/tonic mass. Single read59 actual literal coords, double74, four additional actual source reads. Both accepted/native actual neutral refusals retained:6→2. Extra qualification requires actual physical resources: aggregate selected branch Q22 9,288,409→12,329,861 and tonic Q8 2,002→3,062 (different success denominators; no cost/energy saving claim). Actual stock probes18→23 and speculative full computations54→62, examined presealed nominees24→30. One actual commit each arm per panel; costs not silently matched when A refused. 1,188 actual incl84 teach/warm+1,056 source-free history+48 physically committed selected/no-drive;116 speculative; all native physical clocks continuous and h/learned exact. The result qualifies bounded current-fact alternative choice on this locked independent cohort, **not** whole-route improvement, adaptive learning g, general runtime, or production activation. No output/source tensor/weight publication. Compact exact audit summary.

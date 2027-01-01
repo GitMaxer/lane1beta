@@ -1,0 +1,8 @@
+# P390 — первый prospective pair из трёх: независимый допуск на P262 fallback
+Перед результатами зафиксированы seed12623/12629/12637 на exact start-common HMT12 и detached P262 fallback, 32 fixed fit-only waves, primary gate old6 + monitorA6 natural free EOS. Первая пара завершена, остальные четыре arm ещё выполняются; не выбирать ответ по B и не прекращать cohort после положительного результата.
+ 
+**12623 start-common:** 512 train +268 eval =780 physical CPU ticks. Wave16 old/A/B correct1/2/1. Wave32 correct0/0/0, но **content exact6/4/2**: 12/18 правильных content потеряли следующий физический event natural EOS, пять onset no_mesh_event, один premature EOS. 
+   
+**12623 detached HMT12+P262 fallback:** 512 train +279 eval =791 physical CPU ticks. Wave16 old/A/B6/4/2 incomplete qualification. Wave32 **old6/6+A6/6 natural free EOS**, independently held B3/6. Gate TRUE, genuinely fresh seed distinct from exposed12047. Same raw initial state pin between packages; training receipts differ, 5/18 exact free trajectories at16 and 0/18 at32. Causal source package difference observed with same seed/fixed schedule; do not infer general superiority or hardwire P262 fallback before broader controls. Private qualified checkpoint only; no public checkpoint paths/link/bytes.
+ 
+This completes 2/6 preregistered arms and 1/3 seeds: 1 qualified source arm so far, not cohort-wide qualification claim. 1 571 distinct additional physical ticks, P390 cumulative 7 319 ticks (5 748 prior +1 571). Independently preregistered unchanged HKB transfer (FRESH_HKB_PREREG) now requires exact current source/raw state and complete wave32 old/A/B replay before actual memory intervention. Results not yet available. No core activation. 

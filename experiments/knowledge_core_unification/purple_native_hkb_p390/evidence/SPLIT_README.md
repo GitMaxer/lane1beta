@@ -1,0 +1,3 @@
+# Transparent large JSON receipts
+For publication, any raw JSON receipt >500,000 bytes can be omitted if its evidence/split/<stem>/ directory is included. Each chunk is ordinary readable JSON contiguous list/dict row groups with exact path, offsets, content and SHA manifest, never gzip/base64. Template and manifests reconstruct exact original canonical JSON bytes including final newline. No private checkpoints or paths. 
+Run from the research directory: python3 split_evidence.py verify evidence. To recover an original raw receipt, python3 split_evidence.py restore evidence/split/<stem>/manifest.json --out <new-file>. Ledger automatically loads verified split receipt if original raw JSON omitted. Keep original smaller summaries and source/verification files. 

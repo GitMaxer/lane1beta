@@ -1,0 +1,3 @@
+# HDC200 — secondary label-free winner-gap shadow
+
+Two unit tests pass: full score L2 can choose a zero-margin tie (native first-index argmax still reference winner), whereas shadow lowest dose preserving all earlier observed strict winner margins selects harmless common-offset row. Original full-score SHA checked, source TRAIN only, all 50,257 rivals including EOS in actual extension. Record reference/current argmax, tie, min rival margin and strongest non-EOS rival. HDC190 unchanged primary score-L2 choice; shadow only, not a held fit or actual alternate intervention. Independent actual saved report verifier recomputes both.

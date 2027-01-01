@@ -1,0 +1,37 @@
+test_actual_balanced_three_context_current_proof_and_weak_scope (testpair34.Tests.test_actual_balanced_three_context_current_proof_and_weak_scope) ... ok
+test_nontransitive_direct_evidence_refuses_global_order (testpair34.Tests.test_nontransitive_direct_evidence_refuses_global_order) ... FAIL
+test_pairwise_support_without_global_intersection (testpair34.Tests.test_pairwise_support_without_global_intersection) ... FAIL
+test_same_type_has_no_pairwise_permission (testpair34.Tests.test_same_type_has_no_pairwise_permission) ... ok
+
+======================================================================
+FAIL: test_nontransitive_direct_evidence_refuses_global_order (testpair34.Tests.test_nontransitive_direct_evidence_refuses_global_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-research>/testpair34.py", line 27, in test_nontransitive_direct_evidence_refuses_global_order
+    r=compare(cal,'sparse',i,j,ps[i],ps[j],f,f);self.assertEqual(r['status'],'direct_winner')
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_pair_support' != 'direct_winner'
+- insufficient_pair_support
++ direct_winner
+
+
+======================================================================
+FAIL: test_pairwise_support_without_global_intersection (testpair34.Tests.test_pairwise_support_without_global_intersection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-research>/testpair34.py", line 23, in test_pairwise_support_without_global_intersection
+    self.assertIsNone(residuals(tuple(ps),f,f)['costs']);a=compare(cal,'sparse',0,1,ps[0],ps[1],f,f);b=compare(cal,'sparse',0,2,ps[0],ps[2],f,f);self.assertEqual((a['winner'],b['winner']),(0,0));self.assertEqual(len(a['residual']['common']),4);self.assertEqual(len(b['residual']['common']),4)
+                                                                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (None, 0) != (0, 0)
+
+First differing element 0:
+None
+0
+
+- (None, 0)
++ (0, 0)
+
+----------------------------------------------------------------------
+Ran 4 tests in 15.512s
+
+FAILED (failures=2)

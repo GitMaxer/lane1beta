@@ -1,0 +1,5898 @@
+[
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "fab8be2f67132a4ca9542ba3baafca4cadb3d546c2711200fce1063081e2b841",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.8744877576828003,
+          "base_sha": "502564f064fb92fc8edf9343a40744e03bedb86d2ce1471e35952d9ec4078c18",
+          "chord": 0.5010236501693726,
+          "cue_sha": "a43f353f70d3569929a415a042790e4a57c1f749fc41369e22afc719a38fb090",
+          "input_norm": 1.0,
+          "output_norm": 1.0
+        },
+        "source_authority": false,
+        "source_request_sha": "e5513cedc348fc7ba238428c9e49867243f0e133c5e1644d23f0e9089a183a25",
+        "status": "applied",
+        "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+        "value": "low"
+      }
+    ],
+    "arm": "flat",
+    "content_exact": true,
+    "context": "infrared",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "46dd0f37f3b30452f5a7eec2f76a80b5394d7d1c77f7d04fa189093afb0f01bc",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "87e4ebb38a034c067acdba62662296a46acbdde07b44dee9ba36be6e100cc982",
+        "winner": 50256
+      }
+    ],
+    "source": "c2138b76d22b87f24890d7f68b81c1043b9da0cc4d6290471f141bc1bdd8f6fa",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "amber.infrared.palette",
+            "id": "4f8f2b81c0b9780a60d11bfc3ad5b992cdd1e0c531a75d8e84e480028b45e1ac",
+            "key": [
+              "palette-lab",
+              "infrared",
+              7,
+              "palette-measurement",
+              "agent",
+              "amber",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "amber.infrared.palette.bench-a",
+                0,
+                "bench-a",
+                "3104cf3f412af80a1f673defe03807d99ba2323f8a84c1fb2e78408491fd1297",
+                "7aeb66a379b03c3369896232e3293681d00c0c9c0a95e8f8d59401b690023db8"
+              ],
+              [
+                "amber.infrared.palette.bench-b",
+                0,
+                "bench-b",
+                "8c46cb36c028f2c5ed7e8ac74f922583fc77b7e9c799ff42af7a1b197b844a8e",
+                "905c74724692a30f263df91e832c6700486285b29da5502465c4571a97822c2c"
+              ]
+            ],
+            "query_sha": "f6ffacd91b237aa637618e9dc1265dec019298ee46cc3182302594330d65a941",
+            "target": "sensor"
+          },
+          {
+            "event": "cobalt.infrared.alias",
+            "id": "7ede393e26f9e9f4684403497c10cff5c53f45be558511d7d81970cb9d7a1045",
+            "key": [
+              "palette-lab",
+              "infrared",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "cobalt.infrared.alias.bench-a",
+                0,
+                "bench-a",
+                "0b6faa97a016dca89862dca15472e5df3c3a5f932fd8e71380427d5271836021",
+                "18aa2c41ab1d5ddf36bf4019123311b58babc33053d881d0b13f7c733a03aa6f"
+              ],
+              [
+                "cobalt.infrared.alias.bench-b",
+                0,
+                "bench-b",
+                "11bcf530dfcaa592223aa32ab19d2c4b03f440f77e8ef90081611ac632408076",
+                "757deec071629243ddf172107ed5e9f0ec8507c697ef5acd57c8f33fad748824"
+              ]
+            ],
+            "query_sha": "230100f2b9b0650dc8cfb8eb497b7b4d4eedb760df9c60f5b054e704b17b9a13",
+            "target": "amber"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 19,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "7ede393e26f9e9f4684403497c10cff5c53f45be558511d7d81970cb9d7a1045",
+                  "4f8f2b81c0b9780a60d11bfc3ad5b992cdd1e0c531a75d8e84e480028b45e1ac"
+                ],
+                "endpoints": [
+                  "cobalt",
+                  "amber",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "4f8f2b81c0b9780a60d11bfc3ad5b992cdd1e0c531a75d8e84e480028b45e1ac"
+            ],
+            "events": [
+              "amber.infrared.palette"
+            ],
+            "extra_pins": [],
+            "id": "266509a701bab4694dc80aa4a02e70cce5d4e1b032c7d9500f12caf00d2fc1b5",
+            "key": [
+              "palette-lab",
+              "infrared",
+              7,
+              "palette-measurement",
+              "agent",
+              "amber",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "7ede393e26f9e9f4684403497c10cff5c53f45be558511d7d81970cb9d7a1045"
+            ],
+            "events": [
+              "cobalt.infrared.alias"
+            ],
+            "extra_pins": [],
+            "id": "d0bc84016f7305512cf507d0e74a428c5a3db17dc464f4eb3a0eec8374bd1f02",
+            "key": [
+              "palette-lab",
+              "infrared",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "7f69d97b8b9e46af51b2e0fd4e938bc3a7cce410e1c18b75145a8904f361c2bd",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "7ede393e26f9e9f4684403497c10cff5c53f45be558511d7d81970cb9d7a1045",
+          "geometry": "exact_flat_field",
+          "pins": [
+            [
+              "cobalt.infrared.alias.bench-a",
+              0,
+              "bench-a",
+              "0b6faa97a016dca89862dca15472e5df3c3a5f932fd8e71380427d5271836021",
+              "18aa2c41ab1d5ddf36bf4019123311b58babc33053d881d0b13f7c733a03aa6f"
+            ],
+            [
+              "cobalt.infrared.alias.bench-b",
+              0,
+              "bench-b",
+              "11bcf530dfcaa592223aa32ab19d2c4b03f440f77e8ef90081611ac632408076",
+              "757deec071629243ddf172107ed5e9f0ec8507c697ef5acd57c8f33fad748824"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": null,
+          "request_sha": "2dfbe1ab076816d5291b334e1ddb185e390d0491a3b192db5e32fd7c7592629b",
+          "source": "cobalt",
+          "target": "amber"
+        },
+        {
+          "edge": "4f8f2b81c0b9780a60d11bfc3ad5b992cdd1e0c531a75d8e84e480028b45e1ac",
+          "geometry": "exact_flat_field",
+          "pins": [
+            [
+              "amber.infrared.palette.bench-a",
+              0,
+              "bench-a",
+              "3104cf3f412af80a1f673defe03807d99ba2323f8a84c1fb2e78408491fd1297",
+              "7aeb66a379b03c3369896232e3293681d00c0c9c0a95e8f8d59401b690023db8"
+            ],
+            [
+              "amber.infrared.palette.bench-b",
+              0,
+              "bench-b",
+              "8c46cb36c028f2c5ed7e8ac74f922583fc77b7e9c799ff42af7a1b197b844a8e",
+              "905c74724692a30f263df91e832c6700486285b29da5502465c4571a97822c2c"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": null,
+          "request_sha": "ba72ac25cca34dd45fc93fbce7150749f8cf42079e53cb69620dd5e5664aff05",
+          "source": "amber",
+          "target": "sensor"
+        }
+      ],
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "ordered_endpoints": [
+        "cobalt",
+        "amber",
+        "sensor"
+      ],
+      "proof": "fab8be2f67132a4ca9542ba3baafca4cadb3d546c2711200fce1063081e2b841",
+      "request_sha": "e5513cedc348fc7ba238428c9e49867243f0e133c5e1644d23f0e9089a183a25",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "cobalt",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "460eba8d18f49fa9793ae4b47ab70004c8ee9239014e44d989b5ed3f8820efab",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "df1bb1af831e3f5a4c0f4d9e661ef01fa587344e098c4a2eac7ef189bc718b3d",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [],
+    "arm": "frozen",
+    "content_exact": true,
+    "context": "infrared",
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "3193ce50098df3e538423fe22bd18ac082425d21f44c66df1cc5ccbb7475a6cb",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "00ba7a668bd2e71327a8a2fea5e0e4b90a8573cdd392cbc4bd1472c8c3fe03ad",
+        "winner": 50256
+      }
+    ],
+    "source": "c2138b76d22b87f24890d7f68b81c1043b9da0cc4d6290471f141bc1bdd8f6fa",
+    "source_receipt": {
+      "dag": {
+        "edges": [],
+        "epoch": 23,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "cobalt"
+                ],
+                "probe": "95cbb22252b70b3513177bb812dad4ed155457df5d6f46eb7cb7c06e8f023d52",
+                "status": "unknown",
+                "step": 0
+              }
+            ],
+            "selected": null,
+            "status": "unknown"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [],
+            "extra_pins": [],
+            "id": "95cbb22252b70b3513177bb812dad4ed155457df5d6f46eb7cb7c06e8f023d52",
+            "key": [
+              "palette-lab",
+              "infrared",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "unknown"
+          }
+        ],
+        "probes_computed": 1,
+        "probes_used": 1,
+        "request_sha": "5cc325c4618f491797eed9a46ec82aa766df69f4c6092268cec12fbf2cbb001c",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 23,
+      "execution_permitted": false,
+      "generation": "e0da79a04f08a02df0ac40df29f04c7ba94252aa7f245edd24ea2fdd69b94baa",
+      "proof": null,
+      "request_sha": "c79001ea61f60498ff29a78c923cd985c277343ed799913a254eba879d06098c",
+      "source_authority": false,
+      "status": "dag_unknown",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "cobalt",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "502564f064fb92fc8edf9343a40744e03bedb86d2ce1471e35952d9ec4078c18",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "ec1199273c0e4cbde906a90699fe92d69dc6844115b3d6d3796da57f6e339f79",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "879c491b012f1c13dbb174e523d83165cb963350924646d01ee9b6c05073bde3",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.8744877576828003,
+          "base_sha": "502564f064fb92fc8edf9343a40744e03bedb86d2ce1471e35952d9ec4078c18",
+          "chord": 0.5010235905647278,
+          "cue_sha": "2dbf1c36d8b48f8609a83015e9a0a75c9f0d09d411bbf6459dfb032061ec51ef",
+          "input_norm": 1.0,
+          "output_norm": 1.0000001192092896
+        },
+        "source_authority": false,
+        "source_request_sha": "e5513cedc348fc7ba238428c9e49867243f0e133c5e1644d23f0e9089a183a25",
+        "status": "applied",
+        "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+        "value": "low"
+      }
+    ],
+    "arm": "sham",
+    "content_exact": true,
+    "context": "infrared",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "9e90b5ec800d41e8ebe2f30282fe6b0d4b40568e3d8b761ef663cec17a88fa08",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "bf06906e9a2495addeefd6e1bc4c1da0e1045317e3f9e82c6d0364fea3e88a76",
+        "winner": 50256
+      }
+    ],
+    "source": "c2138b76d22b87f24890d7f68b81c1043b9da0cc4d6290471f141bc1bdd8f6fa",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "amber.infrared.palette",
+            "id": "4f8f2b81c0b9780a60d11bfc3ad5b992cdd1e0c531a75d8e84e480028b45e1ac",
+            "key": [
+              "palette-lab",
+              "infrared",
+              7,
+              "palette-measurement",
+              "agent",
+              "amber",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "amber.infrared.palette.bench-a",
+                0,
+                "bench-a",
+                "3104cf3f412af80a1f673defe03807d99ba2323f8a84c1fb2e78408491fd1297",
+                "7aeb66a379b03c3369896232e3293681d00c0c9c0a95e8f8d59401b690023db8"
+              ],
+              [
+                "amber.infrared.palette.bench-b",
+                0,
+                "bench-b",
+                "8c46cb36c028f2c5ed7e8ac74f922583fc77b7e9c799ff42af7a1b197b844a8e",
+                "905c74724692a30f263df91e832c6700486285b29da5502465c4571a97822c2c"
+              ]
+            ],
+            "query_sha": "f6ffacd91b237aa637618e9dc1265dec019298ee46cc3182302594330d65a941",
+            "target": "sensor"
+          },
+          {
+            "event": "cobalt.infrared.alias",
+            "id": "7ede393e26f9e9f4684403497c10cff5c53f45be558511d7d81970cb9d7a1045",
+            "key": [
+              "palette-lab",
+              "infrared",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "cobalt.infrared.alias.bench-a",
+                0,
+                "bench-a",
+                "0b6faa97a016dca89862dca15472e5df3c3a5f932fd8e71380427d5271836021",
+                "18aa2c41ab1d5ddf36bf4019123311b58babc33053d881d0b13f7c733a03aa6f"
+              ],
+              [
+                "cobalt.infrared.alias.bench-b",
+                0,
+                "bench-b",
+                "11bcf530dfcaa592223aa32ab19d2c4b03f440f77e8ef90081611ac632408076",
+                "757deec071629243ddf172107ed5e9f0ec8507c697ef5acd57c8f33fad748824"
+              ]
+            ],
+            "query_sha": "230100f2b9b0650dc8cfb8eb497b7b4d4eedb760df9c60f5b054e704b17b9a13",
+            "target": "amber"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "7ede393e26f9e9f4684403497c10cff5c53f45be558511d7d81970cb9d7a1045",
+                  "4f8f2b81c0b9780a60d11bfc3ad5b992cdd1e0c531a75d8e84e480028b45e1ac"
+                ],
+                "endpoints": [
+                  "cobalt",
+                  "amber",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "4f8f2b81c0b9780a60d11bfc3ad5b992cdd1e0c531a75d8e84e480028b45e1ac"
+            ],
+            "events": [
+              "amber.infrared.palette"
+            ],
+            "extra_pins": [],
+            "id": "266509a701bab4694dc80aa4a02e70cce5d4e1b032c7d9500f12caf00d2fc1b5",
+            "key": [
+              "palette-lab",
+              "infrared",
+              7,
+              "palette-measurement",
+              "agent",
+              "amber",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "7ede393e26f9e9f4684403497c10cff5c53f45be558511d7d81970cb9d7a1045"
+            ],
+            "events": [
+              "cobalt.infrared.alias"
+            ],
+            "extra_pins": [],
+            "id": "d0bc84016f7305512cf507d0e74a428c5a3db17dc464f4eb3a0eec8374bd1f02",
+            "key": [
+              "palette-lab",
+              "infrared",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "7f69d97b8b9e46af51b2e0fd4e938bc3a7cce410e1c18b75145a8904f361c2bd",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "7ede393e26f9e9f4684403497c10cff5c53f45be558511d7d81970cb9d7a1045",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "cobalt.infrared.alias.bench-a",
+              0,
+              "bench-a",
+              "0b6faa97a016dca89862dca15472e5df3c3a5f932fd8e71380427d5271836021",
+              "18aa2c41ab1d5ddf36bf4019123311b58babc33053d881d0b13f7c733a03aa6f"
+            ],
+            [
+              "cobalt.infrared.alias.bench-b",
+              0,
+              "bench-b",
+              "11bcf530dfcaa592223aa32ab19d2c4b03f440f77e8ef90081611ac632408076",
+              "757deec071629243ddf172107ed5e9f0ec8507c697ef5acd57c8f33fad748824"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": "bac07d4690ab6e9065877877ebdbe4abc793b8a7f92bb1b024985ab87308347e",
+          "request_sha": "2dfbe1ab076816d5291b334e1ddb185e390d0491a3b192db5e32fd7c7592629b",
+          "source": "cobalt",
+          "target": "amber"
+        },
+        {
+          "edge": "4f8f2b81c0b9780a60d11bfc3ad5b992cdd1e0c531a75d8e84e480028b45e1ac",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "amber.infrared.palette.bench-a",
+              0,
+              "bench-a",
+              "3104cf3f412af80a1f673defe03807d99ba2323f8a84c1fb2e78408491fd1297",
+              "7aeb66a379b03c3369896232e3293681d00c0c9c0a95e8f8d59401b690023db8"
+            ],
+            [
+              "amber.infrared.palette.bench-b",
+              0,
+              "bench-b",
+              "8c46cb36c028f2c5ed7e8ac74f922583fc77b7e9c799ff42af7a1b197b844a8e",
+              "905c74724692a30f263df91e832c6700486285b29da5502465c4571a97822c2c"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": "a8d9ddf3be6c5f1058d1f0181c1fa526568b337d6f6f636049f5340310ecbc68",
+          "request_sha": "ba72ac25cca34dd45fc93fbce7150749f8cf42079e53cb69620dd5e5664aff05",
+          "source": "amber",
+          "target": "sensor"
+        }
+      ],
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "ordered_endpoints": [
+        "cobalt",
+        "amber",
+        "sensor"
+      ],
+      "proof": "879c491b012f1c13dbb174e523d83165cb963350924646d01ee9b6c05073bde3",
+      "request_sha": "e5513cedc348fc7ba238428c9e49867243f0e133c5e1644d23f0e9089a183a25",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "cobalt",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "0aeef39b602e9b4cc5d3bd55de54da5d998220f5aee4be8a585f1a25875948f4",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "2cc5f95abd4015badd359b1fc10a8d9b8a1fd7b2d9413c9cd8b07d21f1aaba00",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "3b2c517d67a403a6a6b0e69a15228bd0d50673f474c06830084d45872782b81a",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "c258d7b61bfd5c46101512c3c58f7662bb049a5c754b6f35e392ff0b09c064ee",
+        "winner": 50256
+      }
+    ],
+    "source": "305d56907d67e3693e484a055bbc324370b570eadd44e628cd8a4006ed011435",
+    "source_receipt": null,
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "586ff5ebaa92405902f2da33b9b57ed5bdb1bd3c1159921feddb47aecf55ce85",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "a91f3cce48a10978d2bd4a37a09061da241007b6ff0ad3b075ab1b8b9772e6dd",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "689d648d4f98ba816641b725dba91db479f3bddfc38fc2e9f8d83845ba7d9de3",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.8466055989265442,
+          "base_sha": "7be192e649eba9dc279985c3fba101f6868abdc67843b1348b78d1ca92434878",
+          "chord": 0.553885281085968,
+          "cue_sha": "af2b494f84720cb0281b01ffb775d9ef1aad4b22c723ed2cfbabdb63add43429",
+          "input_norm": 1.0,
+          "output_norm": 0.9999999403953552
+        },
+        "source_authority": false,
+        "source_request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+        "status": "applied",
+        "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+        "value": "low"
+      }
+    ],
+    "arm": "hd256",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "8094c3ab91845dcfea0ae4b79b7bae4bd58289f672e82baa112894310a235a03",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "be190f17b7ce9f84499f86e1e79943e81f0c96c926a53ec2c21c58644d1a9fcb",
+        "winner": 50256
+      }
+    ],
+    "source": "305d56907d67e3693e484a055bbc324370b570eadd44e628cd8a4006ed011435",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "indigo.visible.alias",
+            "id": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "indigo.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+                "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+              ],
+              [
+                "indigo.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+                "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+              ]
+            ],
+            "query_sha": "940916fbfa8b285faad260bb749983d77e906987747380c49551c7c01378e32e",
+            "target": "jade"
+          },
+          {
+            "event": "jade.visible.palette",
+            "id": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "jade.visible.palette.bench-a",
+                0,
+                "bench-a",
+                "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+                "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+              ],
+              [
+                "jade.visible.palette.bench-b",
+                0,
+                "bench-b",
+                "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+                "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+              ]
+            ],
+            "query_sha": "297d05213f90964fbb8483e59662a67b7194151b9ba7732d2bba92276922ea65",
+            "target": "sensor"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+                  "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+                ],
+                "endpoints": [
+                  "indigo",
+                  "jade",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+            ],
+            "events": [
+              "jade.visible.palette"
+            ],
+            "extra_pins": [],
+            "id": "10f654454eae5ee58232040bdd44f6545b6a08d08d7c5fb0f8889cf1128a0344",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412"
+            ],
+            "events": [
+              "indigo.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "e9b9e7ed3ac65a3daaa6cf2cfd0fe8ff4bde39f8d4063b2c303884a7f146d277",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "0008532a99801e15c7e3f778f72898ea786e167cef1fa35374f9a0f1cfff1e60",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "indigo.visible.alias.bench-a",
+              0,
+              "bench-a",
+              "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+              "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+            ],
+            [
+              "indigo.visible.alias.bench-b",
+              0,
+              "bench-b",
+              "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+              "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": "ad080256f01f6e21605a113d87e4a62a0b0ac342e7bd723582b0cc0db986564b",
+          "request_sha": "830a5baeff4878aec3e1318253f01e9e3ce064b1c8eb3220a84c302228747fb3",
+          "source": "indigo",
+          "target": "jade"
+        },
+        {
+          "edge": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "jade.visible.palette.bench-a",
+              0,
+              "bench-a",
+              "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+              "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+            ],
+            [
+              "jade.visible.palette.bench-b",
+              0,
+              "bench-b",
+              "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+              "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": "3231bda6d849c4ed4f9d7ff940d27ed0c4435646577b3cffcc8662f9f30b1fa4",
+          "request_sha": "a33ec677d80828e48e1b24a46c40aff02641b3b9675c4eb335657e6754a9dd15",
+          "source": "jade",
+          "target": "sensor"
+        }
+      ],
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "ordered_endpoints": [
+        "indigo",
+        "jade",
+        "sensor"
+      ],
+      "proof": "689d648d4f98ba816641b725dba91db479f3bddfc38fc2e9f8d83845ba7d9de3",
+      "request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "fe428c5ccf3a8a3bac590d5474fe0a86d1dd920209a59957c05982223aa04ebd",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "620af2493947f8d7de86fc20ad131100e2eb60afa9c9acce2f4b5a9376ce355f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "b81ddd0fee9cf609c1307c14b504a36a86b4250e6e0db0a4668639673e3b4425",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.8466055989265442,
+          "base_sha": "7be192e649eba9dc279985c3fba101f6868abdc67843b1348b78d1ca92434878",
+          "chord": 0.553885281085968,
+          "cue_sha": "af2b494f84720cb0281b01ffb775d9ef1aad4b22c723ed2cfbabdb63add43429",
+          "input_norm": 1.0,
+          "output_norm": 0.9999999403953552
+        },
+        "source_authority": false,
+        "source_request_sha": "d86db9761715e40a69b88a5b24e423d29acbea4b8795c55f7d226b9b16beb125",
+        "status": "applied",
+        "theta_sha": "84a3435c8a162f0d6ec7579f702354ad28a5787d1ad753c27f14e87d8cae108f",
+        "value": "low"
+      }
+    ],
+    "arm": "hd512",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "8094c3ab91845dcfea0ae4b79b7bae4bd58289f672e82baa112894310a235a03",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "be190f17b7ce9f84499f86e1e79943e81f0c96c926a53ec2c21c58644d1a9fcb",
+        "winner": 50256
+      }
+    ],
+    "source": "305d56907d67e3693e484a055bbc324370b570eadd44e628cd8a4006ed011435",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "indigo.visible.alias",
+            "id": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "indigo.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+                "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+              ],
+              [
+                "indigo.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+                "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+              ]
+            ],
+            "query_sha": "940916fbfa8b285faad260bb749983d77e906987747380c49551c7c01378e32e",
+            "target": "jade"
+          },
+          {
+            "event": "jade.visible.palette",
+            "id": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "jade.visible.palette.bench-a",
+                0,
+                "bench-a",
+                "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+                "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+              ],
+              [
+                "jade.visible.palette.bench-b",
+                0,
+                "bench-b",
+                "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+                "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+              ]
+            ],
+            "query_sha": "297d05213f90964fbb8483e59662a67b7194151b9ba7732d2bba92276922ea65",
+            "target": "sensor"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+                  "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+                ],
+                "endpoints": [
+                  "indigo",
+                  "jade",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+            ],
+            "events": [
+              "jade.visible.palette"
+            ],
+            "extra_pins": [],
+            "id": "10f654454eae5ee58232040bdd44f6545b6a08d08d7c5fb0f8889cf1128a0344",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412"
+            ],
+            "events": [
+              "indigo.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "e9b9e7ed3ac65a3daaa6cf2cfd0fe8ff4bde39f8d4063b2c303884a7f146d277",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "0008532a99801e15c7e3f778f72898ea786e167cef1fa35374f9a0f1cfff1e60",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "indigo.visible.alias.bench-a",
+              0,
+              "bench-a",
+              "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+              "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+            ],
+            [
+              "indigo.visible.alias.bench-b",
+              0,
+              "bench-b",
+              "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+              "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": "ad080256f01f6e21605a113d87e4a62a0b0ac342e7bd723582b0cc0db986564b",
+          "request_sha": "830a5baeff4878aec3e1318253f01e9e3ce064b1c8eb3220a84c302228747fb3",
+          "source": "indigo",
+          "target": "jade"
+        },
+        {
+          "edge": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "jade.visible.palette.bench-a",
+              0,
+              "bench-a",
+              "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+              "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+            ],
+            [
+              "jade.visible.palette.bench-b",
+              0,
+              "bench-b",
+              "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+              "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": "3231bda6d849c4ed4f9d7ff940d27ed0c4435646577b3cffcc8662f9f30b1fa4",
+          "request_sha": "a33ec677d80828e48e1b24a46c40aff02641b3b9675c4eb335657e6754a9dd15",
+          "source": "jade",
+          "target": "sensor"
+        }
+      ],
+      "generation": "ee9b92b67409ec1c1bb5d3c1c7b651cac23a6697b12b96d2495d3d2926969a83",
+      "ordered_endpoints": [
+        "indigo",
+        "jade",
+        "sensor"
+      ],
+      "proof": "b81ddd0fee9cf609c1307c14b504a36a86b4250e6e0db0a4668639673e3b4425",
+      "request_sha": "d86db9761715e40a69b88a5b24e423d29acbea4b8795c55f7d226b9b16beb125",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "84a3435c8a162f0d6ec7579f702354ad28a5787d1ad753c27f14e87d8cae108f",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "fe428c5ccf3a8a3bac590d5474fe0a86d1dd920209a59957c05982223aa04ebd",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "620af2493947f8d7de86fc20ad131100e2eb60afa9c9acce2f4b5a9376ce355f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "3adc325167719c4c217fa5db22c9438c7bd1f54ac41a550ad3568c372e60fdd3",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.8466055989265442,
+          "base_sha": "7be192e649eba9dc279985c3fba101f6868abdc67843b1348b78d1ca92434878",
+          "chord": 0.553885281085968,
+          "cue_sha": "af2b494f84720cb0281b01ffb775d9ef1aad4b22c723ed2cfbabdb63add43429",
+          "input_norm": 1.0,
+          "output_norm": 0.9999999403953552
+        },
+        "source_authority": false,
+        "source_request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+        "status": "applied",
+        "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+        "value": "low"
+      }
+    ],
+    "arm": "flat",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "8094c3ab91845dcfea0ae4b79b7bae4bd58289f672e82baa112894310a235a03",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "be190f17b7ce9f84499f86e1e79943e81f0c96c926a53ec2c21c58644d1a9fcb",
+        "winner": 50256
+      }
+    ],
+    "source": "305d56907d67e3693e484a055bbc324370b570eadd44e628cd8a4006ed011435",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "indigo.visible.alias",
+            "id": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "indigo.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+                "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+              ],
+              [
+                "indigo.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+                "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+              ]
+            ],
+            "query_sha": "940916fbfa8b285faad260bb749983d77e906987747380c49551c7c01378e32e",
+            "target": "jade"
+          },
+          {
+            "event": "jade.visible.palette",
+            "id": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "jade.visible.palette.bench-a",
+                0,
+                "bench-a",
+                "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+                "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+              ],
+              [
+                "jade.visible.palette.bench-b",
+                0,
+                "bench-b",
+                "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+                "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+              ]
+            ],
+            "query_sha": "297d05213f90964fbb8483e59662a67b7194151b9ba7732d2bba92276922ea65",
+            "target": "sensor"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 19,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+                  "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+                ],
+                "endpoints": [
+                  "indigo",
+                  "jade",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+            ],
+            "events": [
+              "jade.visible.palette"
+            ],
+            "extra_pins": [],
+            "id": "10f654454eae5ee58232040bdd44f6545b6a08d08d7c5fb0f8889cf1128a0344",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412"
+            ],
+            "events": [
+              "indigo.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "e9b9e7ed3ac65a3daaa6cf2cfd0fe8ff4bde39f8d4063b2c303884a7f146d277",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "0008532a99801e15c7e3f778f72898ea786e167cef1fa35374f9a0f1cfff1e60",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+          "geometry": "exact_flat_field",
+          "pins": [
+            [
+              "indigo.visible.alias.bench-a",
+              0,
+              "bench-a",
+              "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+              "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+            ],
+            [
+              "indigo.visible.alias.bench-b",
+              0,
+              "bench-b",
+              "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+              "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": null,
+          "request_sha": "830a5baeff4878aec3e1318253f01e9e3ce064b1c8eb3220a84c302228747fb3",
+          "source": "indigo",
+          "target": "jade"
+        },
+        {
+          "edge": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+          "geometry": "exact_flat_field",
+          "pins": [
+            [
+              "jade.visible.palette.bench-a",
+              0,
+              "bench-a",
+              "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+              "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+            ],
+            [
+              "jade.visible.palette.bench-b",
+              0,
+              "bench-b",
+              "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+              "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": null,
+          "request_sha": "a33ec677d80828e48e1b24a46c40aff02641b3b9675c4eb335657e6754a9dd15",
+          "source": "jade",
+          "target": "sensor"
+        }
+      ],
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "ordered_endpoints": [
+        "indigo",
+        "jade",
+        "sensor"
+      ],
+      "proof": "3adc325167719c4c217fa5db22c9438c7bd1f54ac41a550ad3568c372e60fdd3",
+      "request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "fe428c5ccf3a8a3bac590d5474fe0a86d1dd920209a59957c05982223aa04ebd",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "620af2493947f8d7de86fc20ad131100e2eb60afa9c9acce2f4b5a9376ce355f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [],
+    "arm": "frozen",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "3b2c517d67a403a6a6b0e69a15228bd0d50673f474c06830084d45872782b81a",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "c258d7b61bfd5c46101512c3c58f7662bb049a5c754b6f35e392ff0b09c064ee",
+        "winner": 50256
+      }
+    ],
+    "source": "305d56907d67e3693e484a055bbc324370b570eadd44e628cd8a4006ed011435",
+    "source_receipt": {
+      "dag": {
+        "edges": [],
+        "epoch": 23,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "indigo"
+                ],
+                "probe": "12ccb7b992385505f9c4b0a09d2c89a894061e379f22526870f127b3d4c133c3",
+                "status": "unknown",
+                "step": 0
+              }
+            ],
+            "selected": null,
+            "status": "unknown"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [],
+            "extra_pins": [],
+            "id": "12ccb7b992385505f9c4b0a09d2c89a894061e379f22526870f127b3d4c133c3",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "unknown"
+          }
+        ],
+        "probes_computed": 1,
+        "probes_used": 1,
+        "request_sha": "4d4aeab1cde56447678acdb65aa97936b480976ef0a307bddf722214e935ff9c",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 23,
+      "execution_permitted": false,
+      "generation": "e0da79a04f08a02df0ac40df29f04c7ba94252aa7f245edd24ea2fdd69b94baa",
+      "proof": null,
+      "request_sha": "24fdff15a62c1f44880e815843bdd61a8d8bf0216de298e6c726aa46fb5709eb",
+      "source_authority": false,
+      "status": "dag_unknown",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "586ff5ebaa92405902f2da33b9b57ed5bdb1bd3c1159921feddb47aecf55ce85",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "a91f3cce48a10978d2bd4a37a09061da241007b6ff0ad3b075ab1b8b9772e6dd",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "689d648d4f98ba816641b725dba91db479f3bddfc38fc2e9f8d83845ba7d9de3",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.8466057777404785,
+          "base_sha": "7be192e649eba9dc279985c3fba101f6868abdc67843b1348b78d1ca92434878",
+          "chord": 0.5538852214813232,
+          "cue_sha": "f903c1723b07563e530ecda24bb6c7e2085eb4c81ea148e9fce05cba28b14e5b",
+          "input_norm": 1.0,
+          "output_norm": 1.0
+        },
+        "source_authority": false,
+        "source_request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+        "status": "applied",
+        "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+        "value": "low"
+      }
+    ],
+    "arm": "sham",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "c0a83f2b35c8e47b78278d99e7ec0e1a19174313ea374ebd79cd31b707f56416",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0e24013dd6ab2f91334079b812b098e246a2cf115a4c99ad9edb3b2a5a960619",
+        "winner": 50256
+      }
+    ],
+    "source": "305d56907d67e3693e484a055bbc324370b570eadd44e628cd8a4006ed011435",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "indigo.visible.alias",
+            "id": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "indigo.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+                "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+              ],
+              [
+                "indigo.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+                "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+              ]
+            ],
+            "query_sha": "940916fbfa8b285faad260bb749983d77e906987747380c49551c7c01378e32e",
+            "target": "jade"
+          },
+          {
+            "event": "jade.visible.palette",
+            "id": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "jade.visible.palette.bench-a",
+                0,
+                "bench-a",
+                "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+                "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+              ],
+              [
+                "jade.visible.palette.bench-b",
+                0,
+                "bench-b",
+                "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+                "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+              ]
+            ],
+            "query_sha": "297d05213f90964fbb8483e59662a67b7194151b9ba7732d2bba92276922ea65",
+            "target": "sensor"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+                  "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+                ],
+                "endpoints": [
+                  "indigo",
+                  "jade",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+            ],
+            "events": [
+              "jade.visible.palette"
+            ],
+            "extra_pins": [],
+            "id": "10f654454eae5ee58232040bdd44f6545b6a08d08d7c5fb0f8889cf1128a0344",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412"
+            ],
+            "events": [
+              "indigo.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "e9b9e7ed3ac65a3daaa6cf2cfd0fe8ff4bde39f8d4063b2c303884a7f146d277",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "0008532a99801e15c7e3f778f72898ea786e167cef1fa35374f9a0f1cfff1e60",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "indigo.visible.alias.bench-a",
+              0,
+              "bench-a",
+              "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+              "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+            ],
+            [
+              "indigo.visible.alias.bench-b",
+              0,
+              "bench-b",
+              "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+              "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": "ad080256f01f6e21605a113d87e4a62a0b0ac342e7bd723582b0cc0db986564b",
+          "request_sha": "830a5baeff4878aec3e1318253f01e9e3ce064b1c8eb3220a84c302228747fb3",
+          "source": "indigo",
+          "target": "jade"
+        },
+        {
+          "edge": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "jade.visible.palette.bench-a",
+              0,
+              "bench-a",
+              "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+              "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+            ],
+            [
+              "jade.visible.palette.bench-b",
+              0,
+              "bench-b",
+              "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+              "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": "3231bda6d849c4ed4f9d7ff940d27ed0c4435646577b3cffcc8662f9f30b1fa4",
+          "request_sha": "a33ec677d80828e48e1b24a46c40aff02641b3b9675c4eb335657e6754a9dd15",
+          "source": "jade",
+          "target": "sensor"
+        }
+      ],
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "ordered_endpoints": [
+        "indigo",
+        "jade",
+        "sensor"
+      ],
+      "proof": "689d648d4f98ba816641b725dba91db479f3bddfc38fc2e9f8d83845ba7d9de3",
+      "request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "308c3ef5f1f0a3f3808d0666a3d34c258a8b6fd08eb1b5c68e6cf0037a79fbbe",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "59cd4a22dd591a59ce678d5489dd3371fdf1070722bd00034453ad604086c36d",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0792516024fff173bbc286dba02184dd95cefe35b6492ab8780508c99a7840ff",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "5380db26b1c8cb6cb2847d860c7b9600cda1ea2541e3d86e5fd990b6fc227850",
+        "winner": 50256
+      }
+    ],
+    "source": "10365af9291259b7c47b569ec59f37f2b0a8668e47342e758daf187032c019ed",
+    "source_receipt": null,
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "daf6142fa87c1e4b32175916e65133646db5c3b846342e62fbfd596693e4369d",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "0de649f4e3aa33b52a26236052c808f8b90a342e4aaf46df61294622308fd24d",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "689d648d4f98ba816641b725dba91db479f3bddfc38fc2e9f8d83845ba7d9de3",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.8681987524032593,
+          "base_sha": "78a546b8a51cebeda702a5622c7c3a818ad51226d1cacff4426045e4beda9c72",
+          "chord": 0.5134225487709045,
+          "cue_sha": "c88df8e92810172dd010bbd5bb01164c49dfc265e0300bd8814f6dc27fd1f938",
+          "input_norm": 1.0,
+          "output_norm": 1.0
+        },
+        "source_authority": false,
+        "source_request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+        "status": "applied",
+        "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+        "value": "low"
+      }
+    ],
+    "arm": "hd256",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "76d84342fa0082d9b1562ee2552699b2349b087c807cc80fea2ab10357ad1548",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "e1ba1a91960b8e4befaafb38d243e7a178fcf1add8644356302f5052af0be689",
+        "winner": 50256
+      }
+    ],
+    "source": "10365af9291259b7c47b569ec59f37f2b0a8668e47342e758daf187032c019ed",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "indigo.visible.alias",
+            "id": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "indigo.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+                "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+              ],
+              [
+                "indigo.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+                "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+              ]
+            ],
+            "query_sha": "940916fbfa8b285faad260bb749983d77e906987747380c49551c7c01378e32e",
+            "target": "jade"
+          },
+          {
+            "event": "jade.visible.palette",
+            "id": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "jade.visible.palette.bench-a",
+                0,
+                "bench-a",
+                "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+                "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+              ],
+              [
+                "jade.visible.palette.bench-b",
+                0,
+                "bench-b",
+                "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+                "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+              ]
+            ],
+            "query_sha": "297d05213f90964fbb8483e59662a67b7194151b9ba7732d2bba92276922ea65",
+            "target": "sensor"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+                  "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+                ],
+                "endpoints": [
+                  "indigo",
+                  "jade",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+            ],
+            "events": [
+              "jade.visible.palette"
+            ],
+            "extra_pins": [],
+            "id": "10f654454eae5ee58232040bdd44f6545b6a08d08d7c5fb0f8889cf1128a0344",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412"
+            ],
+            "events": [
+              "indigo.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "e9b9e7ed3ac65a3daaa6cf2cfd0fe8ff4bde39f8d4063b2c303884a7f146d277",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "0008532a99801e15c7e3f778f72898ea786e167cef1fa35374f9a0f1cfff1e60",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "indigo.visible.alias.bench-a",
+              0,
+              "bench-a",
+              "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+              "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+            ],
+            [
+              "indigo.visible.alias.bench-b",
+              0,
+              "bench-b",
+              "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+              "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": "ad080256f01f6e21605a113d87e4a62a0b0ac342e7bd723582b0cc0db986564b",
+          "request_sha": "830a5baeff4878aec3e1318253f01e9e3ce064b1c8eb3220a84c302228747fb3",
+          "source": "indigo",
+          "target": "jade"
+        },
+        {
+          "edge": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "jade.visible.palette.bench-a",
+              0,
+              "bench-a",
+              "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+              "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+            ],
+            [
+              "jade.visible.palette.bench-b",
+              0,
+              "bench-b",
+              "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+              "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": "3231bda6d849c4ed4f9d7ff940d27ed0c4435646577b3cffcc8662f9f30b1fa4",
+          "request_sha": "a33ec677d80828e48e1b24a46c40aff02641b3b9675c4eb335657e6754a9dd15",
+          "source": "jade",
+          "target": "sensor"
+        }
+      ],
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "ordered_endpoints": [
+        "indigo",
+        "jade",
+        "sensor"
+      ],
+      "proof": "689d648d4f98ba816641b725dba91db479f3bddfc38fc2e9f8d83845ba7d9de3",
+      "request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "fa46a4f9bddabb7d175300fbb9ae087d7e3f133dba6e4a19910f51def899c781",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "6e0cc0dddc7d4e2b164ca4bb838881ff12ea7dd187cb01cc1102c7c00c2030ca",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "b81ddd0fee9cf609c1307c14b504a36a86b4250e6e0db0a4668639673e3b4425",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.8681987524032593,
+          "base_sha": "78a546b8a51cebeda702a5622c7c3a818ad51226d1cacff4426045e4beda9c72",
+          "chord": 0.5134225487709045,
+          "cue_sha": "c88df8e92810172dd010bbd5bb01164c49dfc265e0300bd8814f6dc27fd1f938",
+          "input_norm": 1.0,
+          "output_norm": 1.0
+        },
+        "source_authority": false,
+        "source_request_sha": "d86db9761715e40a69b88a5b24e423d29acbea4b8795c55f7d226b9b16beb125",
+        "status": "applied",
+        "theta_sha": "84a3435c8a162f0d6ec7579f702354ad28a5787d1ad753c27f14e87d8cae108f",
+        "value": "low"
+      }
+    ],
+    "arm": "hd512",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "76d84342fa0082d9b1562ee2552699b2349b087c807cc80fea2ab10357ad1548",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "e1ba1a91960b8e4befaafb38d243e7a178fcf1add8644356302f5052af0be689",
+        "winner": 50256
+      }
+    ],
+    "source": "10365af9291259b7c47b569ec59f37f2b0a8668e47342e758daf187032c019ed",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "indigo.visible.alias",
+            "id": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "indigo.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+                "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+              ],
+              [
+                "indigo.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+                "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+              ]
+            ],
+            "query_sha": "940916fbfa8b285faad260bb749983d77e906987747380c49551c7c01378e32e",
+            "target": "jade"
+          },
+          {
+            "event": "jade.visible.palette",
+            "id": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "jade.visible.palette.bench-a",
+                0,
+                "bench-a",
+                "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+                "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+              ],
+              [
+                "jade.visible.palette.bench-b",
+                0,
+                "bench-b",
+                "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+                "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+              ]
+            ],
+            "query_sha": "297d05213f90964fbb8483e59662a67b7194151b9ba7732d2bba92276922ea65",
+            "target": "sensor"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+                  "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+                ],
+                "endpoints": [
+                  "indigo",
+                  "jade",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+            ],
+            "events": [
+              "jade.visible.palette"
+            ],
+            "extra_pins": [],
+            "id": "10f654454eae5ee58232040bdd44f6545b6a08d08d7c5fb0f8889cf1128a0344",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412"
+            ],
+            "events": [
+              "indigo.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "e9b9e7ed3ac65a3daaa6cf2cfd0fe8ff4bde39f8d4063b2c303884a7f146d277",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "0008532a99801e15c7e3f778f72898ea786e167cef1fa35374f9a0f1cfff1e60",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "indigo.visible.alias.bench-a",
+              0,
+              "bench-a",
+              "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+              "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+            ],
+            [
+              "indigo.visible.alias.bench-b",
+              0,
+              "bench-b",
+              "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+              "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": "ad080256f01f6e21605a113d87e4a62a0b0ac342e7bd723582b0cc0db986564b",
+          "request_sha": "830a5baeff4878aec3e1318253f01e9e3ce064b1c8eb3220a84c302228747fb3",
+          "source": "indigo",
+          "target": "jade"
+        },
+        {
+          "edge": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "jade.visible.palette.bench-a",
+              0,
+              "bench-a",
+              "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+              "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+            ],
+            [
+              "jade.visible.palette.bench-b",
+              0,
+              "bench-b",
+              "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+              "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": "3231bda6d849c4ed4f9d7ff940d27ed0c4435646577b3cffcc8662f9f30b1fa4",
+          "request_sha": "a33ec677d80828e48e1b24a46c40aff02641b3b9675c4eb335657e6754a9dd15",
+          "source": "jade",
+          "target": "sensor"
+        }
+      ],
+      "generation": "ee9b92b67409ec1c1bb5d3c1c7b651cac23a6697b12b96d2495d3d2926969a83",
+      "ordered_endpoints": [
+        "indigo",
+        "jade",
+        "sensor"
+      ],
+      "proof": "b81ddd0fee9cf609c1307c14b504a36a86b4250e6e0db0a4668639673e3b4425",
+      "request_sha": "d86db9761715e40a69b88a5b24e423d29acbea4b8795c55f7d226b9b16beb125",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "84a3435c8a162f0d6ec7579f702354ad28a5787d1ad753c27f14e87d8cae108f",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "fa46a4f9bddabb7d175300fbb9ae087d7e3f133dba6e4a19910f51def899c781",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "6e0cc0dddc7d4e2b164ca4bb838881ff12ea7dd187cb01cc1102c7c00c2030ca",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "3adc325167719c4c217fa5db22c9438c7bd1f54ac41a550ad3568c372e60fdd3",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.8681987524032593,
+          "base_sha": "78a546b8a51cebeda702a5622c7c3a818ad51226d1cacff4426045e4beda9c72",
+          "chord": 0.5134225487709045,
+          "cue_sha": "c88df8e92810172dd010bbd5bb01164c49dfc265e0300bd8814f6dc27fd1f938",
+          "input_norm": 1.0,
+          "output_norm": 1.0
+        },
+        "source_authority": false,
+        "source_request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+        "status": "applied",
+        "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+        "value": "low"
+      }
+    ],
+    "arm": "flat",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "76d84342fa0082d9b1562ee2552699b2349b087c807cc80fea2ab10357ad1548",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "e1ba1a91960b8e4befaafb38d243e7a178fcf1add8644356302f5052af0be689",
+        "winner": 50256
+      }
+    ],
+    "source": "10365af9291259b7c47b569ec59f37f2b0a8668e47342e758daf187032c019ed",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "indigo.visible.alias",
+            "id": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "indigo.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+                "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+              ],
+              [
+                "indigo.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+                "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+              ]
+            ],
+            "query_sha": "940916fbfa8b285faad260bb749983d77e906987747380c49551c7c01378e32e",
+            "target": "jade"
+          },
+          {
+            "event": "jade.visible.palette",
+            "id": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "jade.visible.palette.bench-a",
+                0,
+                "bench-a",
+                "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+                "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+              ],
+              [
+                "jade.visible.palette.bench-b",
+                0,
+                "bench-b",
+                "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+                "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+              ]
+            ],
+            "query_sha": "297d05213f90964fbb8483e59662a67b7194151b9ba7732d2bba92276922ea65",
+            "target": "sensor"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 19,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+                  "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+                ],
+                "endpoints": [
+                  "indigo",
+                  "jade",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+            ],
+            "events": [
+              "jade.visible.palette"
+            ],
+            "extra_pins": [],
+            "id": "10f654454eae5ee58232040bdd44f6545b6a08d08d7c5fb0f8889cf1128a0344",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412"
+            ],
+            "events": [
+              "indigo.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "e9b9e7ed3ac65a3daaa6cf2cfd0fe8ff4bde39f8d4063b2c303884a7f146d277",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "0008532a99801e15c7e3f778f72898ea786e167cef1fa35374f9a0f1cfff1e60",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+          "geometry": "exact_flat_field",
+          "pins": [
+            [
+              "indigo.visible.alias.bench-a",
+              0,
+              "bench-a",
+              "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+              "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+            ],
+            [
+              "indigo.visible.alias.bench-b",
+              0,
+              "bench-b",
+              "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+              "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": null,
+          "request_sha": "830a5baeff4878aec3e1318253f01e9e3ce064b1c8eb3220a84c302228747fb3",
+          "source": "indigo",
+          "target": "jade"
+        },
+        {
+          "edge": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+          "geometry": "exact_flat_field",
+          "pins": [
+            [
+              "jade.visible.palette.bench-a",
+              0,
+              "bench-a",
+              "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+              "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+            ],
+            [
+              "jade.visible.palette.bench-b",
+              0,
+              "bench-b",
+              "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+              "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": null,
+          "request_sha": "a33ec677d80828e48e1b24a46c40aff02641b3b9675c4eb335657e6754a9dd15",
+          "source": "jade",
+          "target": "sensor"
+        }
+      ],
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "ordered_endpoints": [
+        "indigo",
+        "jade",
+        "sensor"
+      ],
+      "proof": "3adc325167719c4c217fa5db22c9438c7bd1f54ac41a550ad3568c372e60fdd3",
+      "request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "fa46a4f9bddabb7d175300fbb9ae087d7e3f133dba6e4a19910f51def899c781",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "6e0cc0dddc7d4e2b164ca4bb838881ff12ea7dd187cb01cc1102c7c00c2030ca",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [],
+    "arm": "frozen",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0792516024fff173bbc286dba02184dd95cefe35b6492ab8780508c99a7840ff",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "5380db26b1c8cb6cb2847d860c7b9600cda1ea2541e3d86e5fd990b6fc227850",
+        "winner": 50256
+      }
+    ],
+    "source": "10365af9291259b7c47b569ec59f37f2b0a8668e47342e758daf187032c019ed",
+    "source_receipt": {
+      "dag": {
+        "edges": [],
+        "epoch": 23,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "indigo"
+                ],
+                "probe": "12ccb7b992385505f9c4b0a09d2c89a894061e379f22526870f127b3d4c133c3",
+                "status": "unknown",
+                "step": 0
+              }
+            ],
+            "selected": null,
+            "status": "unknown"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [],
+            "extra_pins": [],
+            "id": "12ccb7b992385505f9c4b0a09d2c89a894061e379f22526870f127b3d4c133c3",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "unknown"
+          }
+        ],
+        "probes_computed": 1,
+        "probes_used": 1,
+        "request_sha": "4d4aeab1cde56447678acdb65aa97936b480976ef0a307bddf722214e935ff9c",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 23,
+      "execution_permitted": false,
+      "generation": "e0da79a04f08a02df0ac40df29f04c7ba94252aa7f245edd24ea2fdd69b94baa",
+      "proof": null,
+      "request_sha": "24fdff15a62c1f44880e815843bdd61a8d8bf0216de298e6c726aa46fb5709eb",
+      "source_authority": false,
+      "status": "dag_unknown",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "daf6142fa87c1e4b32175916e65133646db5c3b846342e62fbfd596693e4369d",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "0de649f4e3aa33b52a26236052c808f8b90a342e4aaf46df61294622308fd24d",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 1,
+    "applications": [
+      {
+        "composed_proof": "689d648d4f98ba816641b725dba91db479f3bddfc38fc2e9f8d83845ba7d9de3",
+        "execution_permitted": false,
+        "native_input": {
+          "angle_cos": 0.868198812007904,
+          "base_sha": "78a546b8a51cebeda702a5622c7c3a818ad51226d1cacff4426045e4beda9c72",
+          "chord": 0.5134225487709045,
+          "cue_sha": "146eb3a1f46510531ff0b24c66d2d1eb520fecb7aeffc79b0ba9f2be717f0980",
+          "input_norm": 1.0,
+          "output_norm": 1.0000001192092896
+        },
+        "source_authority": false,
+        "source_request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+        "status": "applied",
+        "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+        "value": "low"
+      }
+    ],
+    "arm": "sham",
+    "content_exact": true,
+    "context": "visible",
+    "correct": true,
+    "cue_applied": true,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "77a4e1caf325bed94077005bb314247e60468d48506749203d7a1079d0ec0c1e",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "85bac10bebce985b9d83bff21b901f477ffb84d4d10fca86c8047d3c7e2571af",
+        "winner": 50256
+      }
+    ],
+    "source": "10365af9291259b7c47b569ec59f37f2b0a8668e47342e758daf187032c019ed",
+    "source_receipt": {
+      "calibration_proofs": [
+        "e74c7f74d824dacb5d112b6c252c84688277785c3b86ca44e5ee895778b226f4"
+      ],
+      "dag": {
+        "edges": [
+          {
+            "event": "indigo.visible.alias",
+            "id": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "indigo.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+                "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+              ],
+              [
+                "indigo.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+                "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+              ]
+            ],
+            "query_sha": "940916fbfa8b285faad260bb749983d77e906987747380c49551c7c01378e32e",
+            "target": "jade"
+          },
+          {
+            "event": "jade.visible.palette",
+            "id": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "jade.visible.palette.bench-a",
+                0,
+                "bench-a",
+                "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+                "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+              ],
+              [
+                "jade.visible.palette.bench-b",
+                0,
+                "bench-b",
+                "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+                "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+              ]
+            ],
+            "query_sha": "297d05213f90964fbb8483e59662a67b7194151b9ba7732d2bba92276922ea65",
+            "target": "sensor"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [
+              {
+                "edges": [
+                  "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+                  "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+                ],
+                "endpoints": [
+                  "indigo",
+                  "jade",
+                  "sensor"
+                ]
+              }
+            ],
+            "failures": [],
+            "selected": "sensor",
+            "status": "composed_candidate"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [
+              "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8"
+            ],
+            "events": [
+              "jade.visible.palette"
+            ],
+            "extra_pins": [],
+            "id": "10f654454eae5ee58232040bdd44f6545b6a08d08d7c5fb0f8889cf1128a0344",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "palette-measurement",
+              "agent",
+              "jade",
+              "patient"
+            ],
+            "status": "observed"
+          },
+          {
+            "edges": [
+              "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412"
+            ],
+            "events": [
+              "indigo.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "e9b9e7ed3ac65a3daaa6cf2cfd0fe8ff4bde39f8d4063b2c303884a7f146d277",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "indigo",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "0008532a99801e15c7e3f778f72898ea786e167cef1fa35374f9a0f1cfff1e60",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "fields": [
+        {
+          "edge": "528fd1acdc61906f413442540107ba348f363ff3ed2c226e60581a33b2daf412",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "indigo.visible.alias.bench-a",
+              0,
+              "bench-a",
+              "20dac163fa5c1211022955aec8f1e807c840de3a53a1a980aa70c4bc901ee476",
+              "09767078bcfdcb446b5f91cb78e2bd88ab0482cb88d5657f6f54f5b88897d1ed"
+            ],
+            [
+              "indigo.visible.alias.bench-b",
+              0,
+              "bench-b",
+              "6bd37eaacc321cdd944317147250a329b068d9dfb0709ae5905b422602686cce",
+              "57acaa66548bac44868534996c1d73afddfaba6f5e1486b380651881bf8aaf93"
+            ]
+          ],
+          "predicate": "record-alias",
+          "proof": "ad080256f01f6e21605a113d87e4a62a0b0ac342e7bd723582b0cc0db986564b",
+          "request_sha": "830a5baeff4878aec3e1318253f01e9e3ce064b1c8eb3220a84c302228747fb3",
+          "source": "indigo",
+          "target": "jade"
+        },
+        {
+          "edge": "59b879c5db89f45d74a24a1d09a84093890f77554264991b213ea37b517010d8",
+          "geometry": "recovered",
+          "pins": [
+            [
+              "jade.visible.palette.bench-a",
+              0,
+              "bench-a",
+              "845028108326cefc676691dbf89f759c8e6a5e68517693a1cb19cf4891286331",
+              "354f2f40b32fa97e538224f3060775655e0b7d054dcc38c4403fc848b5c6b6e4"
+            ],
+            [
+              "jade.visible.palette.bench-b",
+              0,
+              "bench-b",
+              "2d524db9f9680ef77a36472a68feef9080a5fc41cecb9d362150a8476123d6d6",
+              "909fbc2d15dcb5ba17c3eb7ddf1811b29c1a881139398761a5375081c8fda022"
+            ]
+          ],
+          "predicate": "palette-measurement",
+          "proof": "3231bda6d849c4ed4f9d7ff940d27ed0c4435646577b3cffcc8662f9f30b1fa4",
+          "request_sha": "a33ec677d80828e48e1b24a46c40aff02641b3b9675c4eb335657e6754a9dd15",
+          "source": "jade",
+          "target": "sensor"
+        }
+      ],
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "ordered_endpoints": [
+        "indigo",
+        "jade",
+        "sensor"
+      ],
+      "proof": "689d648d4f98ba816641b725dba91db479f3bddfc38fc2e9f8d83845ba7d9de3",
+      "request_sha": "f953a796efd27ffa05f7b35b7a9cee6093e3c206ec8ee29678be296691bd0f70",
+      "source_authority": false,
+      "status": "composed_candidate_geometry_cue",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": "low",
+      "vector_sha": "d86a94fc1e01e38064f93e148a662a22c0355ed4fdc84789cbe0fe6fee1651cd"
+    },
+    "subject": "indigo",
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "06c7389ae7beccdf092052fa2bbfced4ad7fd687ead2a6ff2082a33aaf92cdaf",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "2399fa09b4e217a1e7ff715fa578c21210d4c415997a4fb7d5130c3dc36f699d",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0157253de081e6765bdff93395b2ea84e2ad81cbb07c0f49c8d70f5daeadde75",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "65f127aad64960adf9724a1aa5ef57baad672b31d08acfc00c5138a3e00a222a",
+        "winner": 50256
+      }
+    ],
+    "source": "ab86070447b1eeb1cc3795e69cce9abc189627b961add0770d273411bfcf583c",
+    "source_receipt": null,
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "f9731450137810e32d9cf6169799debff82837abbc9aaea139bc794a6391ad0e",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "9da053d8c13e6c5b40aec4552b8a31d9bfd169eae0ad5182d6d2a3bdb80b252e",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "hd256",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0157253de081e6765bdff93395b2ea84e2ad81cbb07c0f49c8d70f5daeadde75",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "65f127aad64960adf9724a1aa5ef57baad672b31d08acfc00c5138a3e00a222a",
+        "winner": 50256
+      }
+    ],
+    "source": "ab86070447b1eeb1cc3795e69cce9abc189627b961add0770d273411bfcf583c",
+    "source_receipt": {
+      "dag": {
+        "edges": [
+          {
+            "event": "silver.visible.alias",
+            "id": "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "silver.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "68a2543acf03285070c24e4526a60f39438f1c556b20d51d3e008be452ab4338",
+                "27160766421486e1db884a1b78eb0ad79583059554f9be9d4b47fc72885c7584"
+              ],
+              [
+                "silver.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "e31383ce86edf71fea649f2c272749f652913f0c732ca59e1c9ecdb7c637fd6e",
+                "ca6e905bdaeef8b54f824797c79830b5563a0535e56fb4d4b34f06486db6c4db"
+              ]
+            ],
+            "query_sha": "fcaee97b2edcd554d98ceac14a56e9ec42c1653aa110ec4b852e40c370d199f0",
+            "target": "cobalt"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver",
+                  "cobalt"
+                ],
+                "probe": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+                "status": "conflict",
+                "step": 1
+              }
+            ],
+            "selected": null,
+            "status": "conflict"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [
+              "cobalt.visible.alias"
+            ],
+            "extra_pins": [
+              [
+                "cobalt.visible.alias.bench-a",
+                2,
+                "bench-a",
+                "f4f1a5d0761c2988cc4a7b0ea60251228926155a1baf25d8c77f5a31a727852a",
+                "5f6e5f74bac27ec9f9fc70fd1d61145cb19cfe77ac3a898a62bce7a94b284b60"
+              ],
+              [
+                "cobalt.visible.alias.bench-b",
+                1,
+                "bench-b",
+                "f52b0a25d81c076ef3fd562df93602e5ee81cd3cf37703faac1d1372bcd129dd",
+                "9977d4a7a946d5fc3f39e0606f0c232daf2dc5e1749534c92dbc90d9930f3911"
+              ]
+            ],
+            "id": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "conflict"
+          },
+          {
+            "edges": [
+              "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c"
+            ],
+            "events": [
+              "silver.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "dcbe2225f23d481c756419d19ba11bf6ea33f7c37808303eae07b432df8a241a",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "343825e4e033e7c512fc744aaa908ac0e959eae797938f1cfdfab668a1194d61",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "proof": null,
+      "request_sha": "f82225b87aad14cad081b5a800536fddf6911e2143d92ee06030cd4ed373b510",
+      "source_authority": false,
+      "status": "dag_conflict",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "f9731450137810e32d9cf6169799debff82837abbc9aaea139bc794a6391ad0e",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "9da053d8c13e6c5b40aec4552b8a31d9bfd169eae0ad5182d6d2a3bdb80b252e",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "hd512",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0157253de081e6765bdff93395b2ea84e2ad81cbb07c0f49c8d70f5daeadde75",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "65f127aad64960adf9724a1aa5ef57baad672b31d08acfc00c5138a3e00a222a",
+        "winner": 50256
+      }
+    ],
+    "source": "ab86070447b1eeb1cc3795e69cce9abc189627b961add0770d273411bfcf583c",
+    "source_receipt": {
+      "dag": {
+        "edges": [
+          {
+            "event": "silver.visible.alias",
+            "id": "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "silver.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "68a2543acf03285070c24e4526a60f39438f1c556b20d51d3e008be452ab4338",
+                "27160766421486e1db884a1b78eb0ad79583059554f9be9d4b47fc72885c7584"
+              ],
+              [
+                "silver.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "e31383ce86edf71fea649f2c272749f652913f0c732ca59e1c9ecdb7c637fd6e",
+                "ca6e905bdaeef8b54f824797c79830b5563a0535e56fb4d4b34f06486db6c4db"
+              ]
+            ],
+            "query_sha": "fcaee97b2edcd554d98ceac14a56e9ec42c1653aa110ec4b852e40c370d199f0",
+            "target": "cobalt"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver",
+                  "cobalt"
+                ],
+                "probe": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+                "status": "conflict",
+                "step": 1
+              }
+            ],
+            "selected": null,
+            "status": "conflict"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [
+              "cobalt.visible.alias"
+            ],
+            "extra_pins": [
+              [
+                "cobalt.visible.alias.bench-a",
+                2,
+                "bench-a",
+                "f4f1a5d0761c2988cc4a7b0ea60251228926155a1baf25d8c77f5a31a727852a",
+                "5f6e5f74bac27ec9f9fc70fd1d61145cb19cfe77ac3a898a62bce7a94b284b60"
+              ],
+              [
+                "cobalt.visible.alias.bench-b",
+                1,
+                "bench-b",
+                "f52b0a25d81c076ef3fd562df93602e5ee81cd3cf37703faac1d1372bcd129dd",
+                "9977d4a7a946d5fc3f39e0606f0c232daf2dc5e1749534c92dbc90d9930f3911"
+              ]
+            ],
+            "id": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "conflict"
+          },
+          {
+            "edges": [
+              "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c"
+            ],
+            "events": [
+              "silver.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "dcbe2225f23d481c756419d19ba11bf6ea33f7c37808303eae07b432df8a241a",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "343825e4e033e7c512fc744aaa908ac0e959eae797938f1cfdfab668a1194d61",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "generation": "ee9b92b67409ec1c1bb5d3c1c7b651cac23a6697b12b96d2495d3d2926969a83",
+      "proof": null,
+      "request_sha": "6b2c0f45353c6249a56bfcad919413ebc07223e5fb8332f964dacd9462936fff",
+      "source_authority": false,
+      "status": "dag_conflict",
+      "theta_sha": "84a3435c8a162f0d6ec7579f702354ad28a5787d1ad753c27f14e87d8cae108f",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "f9731450137810e32d9cf6169799debff82837abbc9aaea139bc794a6391ad0e",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "9da053d8c13e6c5b40aec4552b8a31d9bfd169eae0ad5182d6d2a3bdb80b252e",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "flat",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0157253de081e6765bdff93395b2ea84e2ad81cbb07c0f49c8d70f5daeadde75",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "65f127aad64960adf9724a1aa5ef57baad672b31d08acfc00c5138a3e00a222a",
+        "winner": 50256
+      }
+    ],
+    "source": "ab86070447b1eeb1cc3795e69cce9abc189627b961add0770d273411bfcf583c",
+    "source_receipt": {
+      "dag": {
+        "edges": [
+          {
+            "event": "silver.visible.alias",
+            "id": "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "silver.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "68a2543acf03285070c24e4526a60f39438f1c556b20d51d3e008be452ab4338",
+                "27160766421486e1db884a1b78eb0ad79583059554f9be9d4b47fc72885c7584"
+              ],
+              [
+                "silver.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "e31383ce86edf71fea649f2c272749f652913f0c732ca59e1c9ecdb7c637fd6e",
+                "ca6e905bdaeef8b54f824797c79830b5563a0535e56fb4d4b34f06486db6c4db"
+              ]
+            ],
+            "query_sha": "fcaee97b2edcd554d98ceac14a56e9ec42c1653aa110ec4b852e40c370d199f0",
+            "target": "cobalt"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 19,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver",
+                  "cobalt"
+                ],
+                "probe": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+                "status": "conflict",
+                "step": 1
+              }
+            ],
+            "selected": null,
+            "status": "conflict"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [
+              "cobalt.visible.alias"
+            ],
+            "extra_pins": [
+              [
+                "cobalt.visible.alias.bench-a",
+                2,
+                "bench-a",
+                "f4f1a5d0761c2988cc4a7b0ea60251228926155a1baf25d8c77f5a31a727852a",
+                "5f6e5f74bac27ec9f9fc70fd1d61145cb19cfe77ac3a898a62bce7a94b284b60"
+              ],
+              [
+                "cobalt.visible.alias.bench-b",
+                1,
+                "bench-b",
+                "f52b0a25d81c076ef3fd562df93602e5ee81cd3cf37703faac1d1372bcd129dd",
+                "9977d4a7a946d5fc3f39e0606f0c232daf2dc5e1749534c92dbc90d9930f3911"
+              ]
+            ],
+            "id": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "conflict"
+          },
+          {
+            "edges": [
+              "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c"
+            ],
+            "events": [
+              "silver.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "dcbe2225f23d481c756419d19ba11bf6ea33f7c37808303eae07b432df8a241a",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "343825e4e033e7c512fc744aaa908ac0e959eae797938f1cfdfab668a1194d61",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "proof": null,
+      "request_sha": "f82225b87aad14cad081b5a800536fddf6911e2143d92ee06030cd4ed373b510",
+      "source_authority": false,
+      "status": "dag_conflict",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "f9731450137810e32d9cf6169799debff82837abbc9aaea139bc794a6391ad0e",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "9da053d8c13e6c5b40aec4552b8a31d9bfd169eae0ad5182d6d2a3bdb80b252e",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "frozen",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0157253de081e6765bdff93395b2ea84e2ad81cbb07c0f49c8d70f5daeadde75",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "65f127aad64960adf9724a1aa5ef57baad672b31d08acfc00c5138a3e00a222a",
+        "winner": 50256
+      }
+    ],
+    "source": "ab86070447b1eeb1cc3795e69cce9abc189627b961add0770d273411bfcf583c",
+    "source_receipt": {
+      "dag": {
+        "edges": [],
+        "epoch": 23,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver"
+                ],
+                "probe": "3db8942e8a48abbda427f700174ab8ce7edaf235a8df2520e3f9f39fcb9fb94c",
+                "status": "unknown",
+                "step": 0
+              }
+            ],
+            "selected": null,
+            "status": "unknown"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [],
+            "extra_pins": [],
+            "id": "3db8942e8a48abbda427f700174ab8ce7edaf235a8df2520e3f9f39fcb9fb94c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "unknown"
+          }
+        ],
+        "probes_computed": 1,
+        "probes_used": 1,
+        "request_sha": "3adf03a4834fc70f5477599eeb950238ad10bc01caa3b53812537a62fb88a19b",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 23,
+      "execution_permitted": false,
+      "generation": "e0da79a04f08a02df0ac40df29f04c7ba94252aa7f245edd24ea2fdd69b94baa",
+      "proof": null,
+      "request_sha": "4620e801ce0808a0e539c3aa693a6d48f770bbfb123d33ba1f60f41f4908e954",
+      "source_authority": false,
+      "status": "dag_unknown",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "f9731450137810e32d9cf6169799debff82837abbc9aaea139bc794a6391ad0e",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "9da053d8c13e6c5b40aec4552b8a31d9bfd169eae0ad5182d6d2a3bdb80b252e",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "sham",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 0,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0157253de081e6765bdff93395b2ea84e2ad81cbb07c0f49c8d70f5daeadde75",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "65f127aad64960adf9724a1aa5ef57baad672b31d08acfc00c5138a3e00a222a",
+        "winner": 50256
+      }
+    ],
+    "source": "ab86070447b1eeb1cc3795e69cce9abc189627b961add0770d273411bfcf583c",
+    "source_receipt": {
+      "dag": {
+        "edges": [
+          {
+            "event": "silver.visible.alias",
+            "id": "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "silver.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "68a2543acf03285070c24e4526a60f39438f1c556b20d51d3e008be452ab4338",
+                "27160766421486e1db884a1b78eb0ad79583059554f9be9d4b47fc72885c7584"
+              ],
+              [
+                "silver.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "e31383ce86edf71fea649f2c272749f652913f0c732ca59e1c9ecdb7c637fd6e",
+                "ca6e905bdaeef8b54f824797c79830b5563a0535e56fb4d4b34f06486db6c4db"
+              ]
+            ],
+            "query_sha": "fcaee97b2edcd554d98ceac14a56e9ec42c1653aa110ec4b852e40c370d199f0",
+            "target": "cobalt"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver",
+                  "cobalt"
+                ],
+                "probe": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+                "status": "conflict",
+                "step": 1
+              }
+            ],
+            "selected": null,
+            "status": "conflict"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [
+              "cobalt.visible.alias"
+            ],
+            "extra_pins": [
+              [
+                "cobalt.visible.alias.bench-a",
+                2,
+                "bench-a",
+                "f4f1a5d0761c2988cc4a7b0ea60251228926155a1baf25d8c77f5a31a727852a",
+                "5f6e5f74bac27ec9f9fc70fd1d61145cb19cfe77ac3a898a62bce7a94b284b60"
+              ],
+              [
+                "cobalt.visible.alias.bench-b",
+                1,
+                "bench-b",
+                "f52b0a25d81c076ef3fd562df93602e5ee81cd3cf37703faac1d1372bcd129dd",
+                "9977d4a7a946d5fc3f39e0606f0c232daf2dc5e1749534c92dbc90d9930f3911"
+              ]
+            ],
+            "id": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "conflict"
+          },
+          {
+            "edges": [
+              "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c"
+            ],
+            "events": [
+              "silver.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "dcbe2225f23d481c756419d19ba11bf6ea33f7c37808303eae07b432df8a241a",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "343825e4e033e7c512fc744aaa908ac0e959eae797938f1cfdfab668a1194d61",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "proof": null,
+      "request_sha": "f82225b87aad14cad081b5a800536fddf6911e2143d92ee06030cd4ed373b510",
+      "source_authority": false,
+      "status": "dag_conflict",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "f9731450137810e32d9cf6169799debff82837abbc9aaea139bc794a6391ad0e",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "9da053d8c13e6c5b40aec4552b8a31d9bfd169eae0ad5182d6d2a3bdb80b252e",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "7a5ad89f8f1f9c2a5d87e12cd1da731ccd5c1a2a29ac27e3ac0c11d46a0dcff9",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "04e91ced6f776dfa3377c55e0d0263cbad7e39a552e130b5511734bee8829a56",
+        "winner": 50256
+      }
+    ],
+    "source": "2752f849d4d726dcb82fd5c17a5efa7e8a074e9bcea1f77bb7529a018987be14",
+    "source_receipt": null,
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "9c12f87536f6e669e8b15a6d7b9e44166c3655526913678065ca5f434dad9c55",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "652ce6250f7e97a23e91afc165047a992f0265df2386cf7cb5d469f9a6f2e26f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "hd256",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "7a5ad89f8f1f9c2a5d87e12cd1da731ccd5c1a2a29ac27e3ac0c11d46a0dcff9",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "04e91ced6f776dfa3377c55e0d0263cbad7e39a552e130b5511734bee8829a56",
+        "winner": 50256
+      }
+    ],
+    "source": "2752f849d4d726dcb82fd5c17a5efa7e8a074e9bcea1f77bb7529a018987be14",
+    "source_receipt": {
+      "dag": {
+        "edges": [
+          {
+            "event": "silver.visible.alias",
+            "id": "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "silver.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "68a2543acf03285070c24e4526a60f39438f1c556b20d51d3e008be452ab4338",
+                "27160766421486e1db884a1b78eb0ad79583059554f9be9d4b47fc72885c7584"
+              ],
+              [
+                "silver.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "e31383ce86edf71fea649f2c272749f652913f0c732ca59e1c9ecdb7c637fd6e",
+                "ca6e905bdaeef8b54f824797c79830b5563a0535e56fb4d4b34f06486db6c4db"
+              ]
+            ],
+            "query_sha": "fcaee97b2edcd554d98ceac14a56e9ec42c1653aa110ec4b852e40c370d199f0",
+            "target": "cobalt"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver",
+                  "cobalt"
+                ],
+                "probe": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+                "status": "conflict",
+                "step": 1
+              }
+            ],
+            "selected": null,
+            "status": "conflict"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [
+              "cobalt.visible.alias"
+            ],
+            "extra_pins": [
+              [
+                "cobalt.visible.alias.bench-a",
+                2,
+                "bench-a",
+                "f4f1a5d0761c2988cc4a7b0ea60251228926155a1baf25d8c77f5a31a727852a",
+                "5f6e5f74bac27ec9f9fc70fd1d61145cb19cfe77ac3a898a62bce7a94b284b60"
+              ],
+              [
+                "cobalt.visible.alias.bench-b",
+                1,
+                "bench-b",
+                "f52b0a25d81c076ef3fd562df93602e5ee81cd3cf37703faac1d1372bcd129dd",
+                "9977d4a7a946d5fc3f39e0606f0c232daf2dc5e1749534c92dbc90d9930f3911"
+              ]
+            ],
+            "id": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "conflict"
+          },
+          {
+            "edges": [
+              "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c"
+            ],
+            "events": [
+              "silver.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "dcbe2225f23d481c756419d19ba11bf6ea33f7c37808303eae07b432df8a241a",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "343825e4e033e7c512fc744aaa908ac0e959eae797938f1cfdfab668a1194d61",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "proof": null,
+      "request_sha": "f82225b87aad14cad081b5a800536fddf6911e2143d92ee06030cd4ed373b510",
+      "source_authority": false,
+      "status": "dag_conflict",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "9c12f87536f6e669e8b15a6d7b9e44166c3655526913678065ca5f434dad9c55",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "652ce6250f7e97a23e91afc165047a992f0265df2386cf7cb5d469f9a6f2e26f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "hd512",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "7a5ad89f8f1f9c2a5d87e12cd1da731ccd5c1a2a29ac27e3ac0c11d46a0dcff9",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "04e91ced6f776dfa3377c55e0d0263cbad7e39a552e130b5511734bee8829a56",
+        "winner": 50256
+      }
+    ],
+    "source": "2752f849d4d726dcb82fd5c17a5efa7e8a074e9bcea1f77bb7529a018987be14",
+    "source_receipt": {
+      "dag": {
+        "edges": [
+          {
+            "event": "silver.visible.alias",
+            "id": "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "silver.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "68a2543acf03285070c24e4526a60f39438f1c556b20d51d3e008be452ab4338",
+                "27160766421486e1db884a1b78eb0ad79583059554f9be9d4b47fc72885c7584"
+              ],
+              [
+                "silver.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "e31383ce86edf71fea649f2c272749f652913f0c732ca59e1c9ecdb7c637fd6e",
+                "ca6e905bdaeef8b54f824797c79830b5563a0535e56fb4d4b34f06486db6c4db"
+              ]
+            ],
+            "query_sha": "fcaee97b2edcd554d98ceac14a56e9ec42c1653aa110ec4b852e40c370d199f0",
+            "target": "cobalt"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver",
+                  "cobalt"
+                ],
+                "probe": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+                "status": "conflict",
+                "step": 1
+              }
+            ],
+            "selected": null,
+            "status": "conflict"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [
+              "cobalt.visible.alias"
+            ],
+            "extra_pins": [
+              [
+                "cobalt.visible.alias.bench-a",
+                2,
+                "bench-a",
+                "f4f1a5d0761c2988cc4a7b0ea60251228926155a1baf25d8c77f5a31a727852a",
+                "5f6e5f74bac27ec9f9fc70fd1d61145cb19cfe77ac3a898a62bce7a94b284b60"
+              ],
+              [
+                "cobalt.visible.alias.bench-b",
+                1,
+                "bench-b",
+                "f52b0a25d81c076ef3fd562df93602e5ee81cd3cf37703faac1d1372bcd129dd",
+                "9977d4a7a946d5fc3f39e0606f0c232daf2dc5e1749534c92dbc90d9930f3911"
+              ]
+            ],
+            "id": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "conflict"
+          },
+          {
+            "edges": [
+              "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c"
+            ],
+            "events": [
+              "silver.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "dcbe2225f23d481c756419d19ba11bf6ea33f7c37808303eae07b432df8a241a",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "343825e4e033e7c512fc744aaa908ac0e959eae797938f1cfdfab668a1194d61",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "generation": "ee9b92b67409ec1c1bb5d3c1c7b651cac23a6697b12b96d2495d3d2926969a83",
+      "proof": null,
+      "request_sha": "6b2c0f45353c6249a56bfcad919413ebc07223e5fb8332f964dacd9462936fff",
+      "source_authority": false,
+      "status": "dag_conflict",
+      "theta_sha": "84a3435c8a162f0d6ec7579f702354ad28a5787d1ad753c27f14e87d8cae108f",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "9c12f87536f6e669e8b15a6d7b9e44166c3655526913678065ca5f434dad9c55",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "652ce6250f7e97a23e91afc165047a992f0265df2386cf7cb5d469f9a6f2e26f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "flat",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "7a5ad89f8f1f9c2a5d87e12cd1da731ccd5c1a2a29ac27e3ac0c11d46a0dcff9",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "04e91ced6f776dfa3377c55e0d0263cbad7e39a552e130b5511734bee8829a56",
+        "winner": 50256
+      }
+    ],
+    "source": "2752f849d4d726dcb82fd5c17a5efa7e8a074e9bcea1f77bb7529a018987be14",
+    "source_receipt": {
+      "dag": {
+        "edges": [
+          {
+            "event": "silver.visible.alias",
+            "id": "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "silver.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "68a2543acf03285070c24e4526a60f39438f1c556b20d51d3e008be452ab4338",
+                "27160766421486e1db884a1b78eb0ad79583059554f9be9d4b47fc72885c7584"
+              ],
+              [
+                "silver.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "e31383ce86edf71fea649f2c272749f652913f0c732ca59e1c9ecdb7c637fd6e",
+                "ca6e905bdaeef8b54f824797c79830b5563a0535e56fb4d4b34f06486db6c4db"
+              ]
+            ],
+            "query_sha": "fcaee97b2edcd554d98ceac14a56e9ec42c1653aa110ec4b852e40c370d199f0",
+            "target": "cobalt"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 19,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver",
+                  "cobalt"
+                ],
+                "probe": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+                "status": "conflict",
+                "step": 1
+              }
+            ],
+            "selected": null,
+            "status": "conflict"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [
+              "cobalt.visible.alias"
+            ],
+            "extra_pins": [
+              [
+                "cobalt.visible.alias.bench-a",
+                2,
+                "bench-a",
+                "f4f1a5d0761c2988cc4a7b0ea60251228926155a1baf25d8c77f5a31a727852a",
+                "5f6e5f74bac27ec9f9fc70fd1d61145cb19cfe77ac3a898a62bce7a94b284b60"
+              ],
+              [
+                "cobalt.visible.alias.bench-b",
+                1,
+                "bench-b",
+                "f52b0a25d81c076ef3fd562df93602e5ee81cd3cf37703faac1d1372bcd129dd",
+                "9977d4a7a946d5fc3f39e0606f0c232daf2dc5e1749534c92dbc90d9930f3911"
+              ]
+            ],
+            "id": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "conflict"
+          },
+          {
+            "edges": [
+              "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c"
+            ],
+            "events": [
+              "silver.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "dcbe2225f23d481c756419d19ba11bf6ea33f7c37808303eae07b432df8a241a",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "343825e4e033e7c512fc744aaa908ac0e959eae797938f1cfdfab668a1194d61",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "proof": null,
+      "request_sha": "f82225b87aad14cad081b5a800536fddf6911e2143d92ee06030cd4ed373b510",
+      "source_authority": false,
+      "status": "dag_conflict",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "9c12f87536f6e669e8b15a6d7b9e44166c3655526913678065ca5f434dad9c55",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "652ce6250f7e97a23e91afc165047a992f0265df2386cf7cb5d469f9a6f2e26f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "frozen",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "7a5ad89f8f1f9c2a5d87e12cd1da731ccd5c1a2a29ac27e3ac0c11d46a0dcff9",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "04e91ced6f776dfa3377c55e0d0263cbad7e39a552e130b5511734bee8829a56",
+        "winner": 50256
+      }
+    ],
+    "source": "2752f849d4d726dcb82fd5c17a5efa7e8a074e9bcea1f77bb7529a018987be14",
+    "source_receipt": {
+      "dag": {
+        "edges": [],
+        "epoch": 23,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver"
+                ],
+                "probe": "3db8942e8a48abbda427f700174ab8ce7edaf235a8df2520e3f9f39fcb9fb94c",
+                "status": "unknown",
+                "step": 0
+              }
+            ],
+            "selected": null,
+            "status": "unknown"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [],
+            "extra_pins": [],
+            "id": "3db8942e8a48abbda427f700174ab8ce7edaf235a8df2520e3f9f39fcb9fb94c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "unknown"
+          }
+        ],
+        "probes_computed": 1,
+        "probes_used": 1,
+        "request_sha": "3adf03a4834fc70f5477599eeb950238ad10bc01caa3b53812537a62fb88a19b",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 23,
+      "execution_permitted": false,
+      "generation": "e0da79a04f08a02df0ac40df29f04c7ba94252aa7f245edd24ea2fdd69b94baa",
+      "proof": null,
+      "request_sha": "4620e801ce0808a0e539c3aa693a6d48f770bbfb123d33ba1f60f41f4908e954",
+      "source_authority": false,
+      "status": "dag_unknown",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "9c12f87536f6e669e8b15a6d7b9e44166c3655526913678065ca5f434dad9c55",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "652ce6250f7e97a23e91afc165047a992f0265df2386cf7cb5d469f9a6f2e26f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": 2,
+    "applications": [],
+    "arm": "sham",
+    "content_exact": false,
+    "context": "visible",
+    "correct": false,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": 1,
+    "group": "new",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "7a5ad89f8f1f9c2a5d87e12cd1da731ccd5c1a2a29ac27e3ac0c11d46a0dcff9",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "04e91ced6f776dfa3377c55e0d0263cbad7e39a552e130b5511734bee8829a56",
+        "winner": 50256
+      }
+    ],
+    "source": "2752f849d4d726dcb82fd5c17a5efa7e8a074e9bcea1f77bb7529a018987be14",
+    "source_receipt": {
+      "dag": {
+        "edges": [
+          {
+            "event": "silver.visible.alias",
+            "id": "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "mode": "observed_edge",
+            "pins": [
+              [
+                "silver.visible.alias.bench-a",
+                0,
+                "bench-a",
+                "68a2543acf03285070c24e4526a60f39438f1c556b20d51d3e008be452ab4338",
+                "27160766421486e1db884a1b78eb0ad79583059554f9be9d4b47fc72885c7584"
+              ],
+              [
+                "silver.visible.alias.bench-b",
+                0,
+                "bench-b",
+                "e31383ce86edf71fea649f2c272749f652913f0c732ca59e1c9ecdb7c637fd6e",
+                "ca6e905bdaeef8b54f824797c79830b5563a0535e56fb4d4b34f06486db6c4db"
+              ]
+            ],
+            "query_sha": "fcaee97b2edcd554d98ceac14a56e9ec42c1653aa110ec4b852e40c370d199f0",
+            "target": "cobalt"
+          }
+        ],
+        "epoch": 43,
+        "execution_permitted": false,
+        "flat_postings": 0,
+        "namespace": "composition-fixed-protocol",
+        "outcomes": [
+          {
+            "complete": [],
+            "failures": [
+              {
+                "prefix": [
+                  "silver",
+                  "cobalt"
+                ],
+                "probe": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+                "status": "conflict",
+                "step": 1
+              }
+            ],
+            "selected": null,
+            "status": "conflict"
+          }
+        ],
+        "probes": [
+          {
+            "edges": [],
+            "events": [
+              "cobalt.visible.alias"
+            ],
+            "extra_pins": [
+              [
+                "cobalt.visible.alias.bench-a",
+                2,
+                "bench-a",
+                "f4f1a5d0761c2988cc4a7b0ea60251228926155a1baf25d8c77f5a31a727852a",
+                "5f6e5f74bac27ec9f9fc70fd1d61145cb19cfe77ac3a898a62bce7a94b284b60"
+              ],
+              [
+                "cobalt.visible.alias.bench-b",
+                1,
+                "bench-b",
+                "f52b0a25d81c076ef3fd562df93602e5ee81cd3cf37703faac1d1372bcd129dd",
+                "9977d4a7a946d5fc3f39e0606f0c232daf2dc5e1749534c92dbc90d9930f3911"
+              ]
+            ],
+            "id": "5e55ad2aabe7e4f1593633e4205fdf6c5af93171d665ae330d770689093c13fd",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "cobalt",
+              "patient"
+            ],
+            "status": "conflict"
+          },
+          {
+            "edges": [
+              "3a70126e96d2ce835e44539599e586a832a602aa6eba30f07a0af7ee83e4767c"
+            ],
+            "events": [
+              "silver.visible.alias"
+            ],
+            "extra_pins": [],
+            "id": "dcbe2225f23d481c756419d19ba11bf6ea33f7c37808303eae07b432df8a241a",
+            "key": [
+              "palette-lab",
+              "visible",
+              7,
+              "record-alias",
+              "agent",
+              "silver",
+              "patient"
+            ],
+            "status": "observed"
+          }
+        ],
+        "probes_computed": 2,
+        "probes_used": 2,
+        "request_sha": "343825e4e033e7c512fc744aaa908ac0e959eae797938f1cfdfab668a1194d61",
+        "source_authority": false,
+        "status": "complete",
+        "version": "hkb.proof_dag.v1"
+      },
+      "epoch": 43,
+      "execution_permitted": false,
+      "generation": "57e77e123664d624cf3ab408e834afb866effc5b8c2286d127b8de18fe721edb",
+      "proof": null,
+      "request_sha": "f82225b87aad14cad081b5a800536fddf6911e2143d92ee06030cd4ed373b510",
+      "source_authority": false,
+      "status": "dag_conflict",
+      "theta_sha": "f177a4d4d5d2c0536e66d33af13efc451ab750b80df84b83044a91b5e14d09c1",
+      "value": null,
+      "vector_sha": null
+    },
+    "subject": "silver",
+    "target": null,
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "9c12f87536f6e669e8b15a6d7b9e44166c3655526913678065ca5f434dad9c55",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "652ce6250f7e97a23e91afc165047a992f0265df2386cf7cb5d469f9a6f2e26f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2330
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "old",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "3145a8c3110721d2f747182d333a46ab216da2e7a31b40f2c782274a2034d0c5",
+        "winner": 2330
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "befaed2869b7ed77c7c10f06d539005d1504170e48d09273bb6f522cd55d456a",
+        "winner": 50256
+      }
+    ],
+    "source": "6efc4f0d315d8dd2cf900ca70d3ca5ea34e4ba1d638455b25dcd09378fed5520",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2330
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "c39cdbd84f1dbd53e35366d0c9dd9a7dfe0c7b1bd446f87d228806fe5db940fb",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "1d8a93d47e9bb947e0aa3c72ee9c024eebb1e0b7c6880d9dba32f923c799400d",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2330
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "old",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "b5f2cc7558d57eefbbbfaad3352fce1b50e134a4f57f55f6a984e4eecd3938cc",
+        "winner": 2330
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "8bae097968e2c2883c2c4abbe3880df923e0d60d8bb181e1fb24d1ec409eac3c",
+        "winner": 50256
+      }
+    ],
+    "source": "58f743d15ea9cbe403780640dc5578699c1ca27e8c816ba4990bad5ff034b7a4",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2330
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "8d569c7b474f3cf567c58f37fa70b0d0abe52773432fdd4bb8253a2261bfb2d0",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "35777ec9457d234da9603c28545889204c9b90709a7f03a00b00d0fbed1c44be",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "old",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "29cd942179e1cced7c719d1f11cbb44ec3d3e71b9c4bd6cfd68acdbb120f5c6a",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0411eea36134ed5a78db02f448411073665d4f10a829e1ef382848e7a0ee8fc1",
+        "winner": 50256
+      }
+    ],
+    "source": "93a4bf8ca2f9d8d1d2abb9772cd2ba24573a4a3c5459ada1d555906a1240ced0",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "975d48aeddf6a29f0915637f5ce49ea49a974f52b37338a79ba685c5861cdaf2",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "9d1cb84ff799c25696a83696ab17ca6d6746848be23ada19d53c48e553710a45",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "old",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "82dc2dcf6504731338edcfeeb6579d8c017928379126fc8ac08137407ea5f500",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "f6b0f6cf8cb60b5ab24e3e4a7c0833c59301d7e629e536d12f23be1c3d6aea08",
+        "winner": 50256
+      }
+    ],
+    "source": "5751482980bbe4d3f3a246a320087079a855916267a61ed1846306f1d7ec6efa",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "48fde820483fb8752adf4db5ce7f36597ebf7334ac048ed60083ab31f38b94f0",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "44e8060299926f3f13ec3557fdae539fcae6744dcef64cb70efb53279abcc4f2",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2330
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "old",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "7cca4200d7800228e32336a102348eba40ab73abc01e4c54932960dc3eeac1c3",
+        "winner": 2330
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "c5e9bb696b3252837c58e4351987b6266a77a0afe7c6f21208c045efc3db89f0",
+        "winner": 50256
+      }
+    ],
+    "source": "37c9aefc7c5092c4252b29364ae1d021b9a78ef7ade3da3350c00c22f2e3671d",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2330
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "564f450656a568859b10b9897dd6a2bc11771ba7350acf111e931b6da29d9cad",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "92d5b7d1586ffc96bea5ef095658795c0417320206a4eb6f825ebcf8f99f329d",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "old",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "c08f1860e35decbf8157e16c68d99d2681f88b2ab8cc48aabe8c0a483f3884b7",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "4d20fe07f4632e7bf450e083482c26b647a2a3037e9565a9b4a64f53d68cd16f",
+        "winner": 50256
+      }
+    ],
+    "source": "f84d460a5c82eba340d8464c46e77704f29527370aac69935e4d27be71455932",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "8b4d090f38160d943085fb125d481f75afd3800a1beb53e0ccf9deb6054d0f8e",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "6991a993acc3ea114ee81b5f6b4d95ea0ed55c1531761cdc37d11223127f0c8f",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2330
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "A",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "14280be2d21a6ce59f8eb55f932f69c8cfb137fa020680dece12f4707ba06938",
+        "winner": 2330
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "4924421bb15b658eac5f66504bedc2b609379391de942d779ef52d14e71e747d",
+        "winner": 50256
+      }
+    ],
+    "source": "e84d096afcc829c494ab759ec624f0b46f42e80292255b19126fbff377a99a65",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2330
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "d74d2251909bfbd9a136ddb12d3d9a00c0d6545e9f9a3f6dab217aa80c7f4ad6",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "0b4371bc5e76d665c6f0a6285ca77aa609dbe13cde14c0f9f2917227bc31a203",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2330
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "A",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "ccce27cc392ae309448e913013366d8bf21935ab866217df0854d1b1ed45f5e3",
+        "winner": 2330
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "95235e0bef9f71e326e8dec971286f217c607f1a9e223c14a28022eb701492ad",
+        "winner": 50256
+      }
+    ],
+    "source": "a6bd085be3b126dae4d1e5bfbea2facfd4eb8c3aba67d380ce0bc67e024a020b",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2330
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "d8acb65a21183c85ef21d2eb115293aaa64e9bfa370216e06a7fcf82784d5b76",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "ee622bcc91e591ec2d9efc1dc17c3de5c7a02054d221c8fcc55908112d6bc926",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2330
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "A",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "8b000230009541f129b34dc2ceb7f695cf3f8c0b0a1b3e76d7cc64eac85af7e6",
+        "winner": 2330
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "6ecd17cce98fafefdd8bd4e0657e9655ba9dc8cf0afb2eee577c1818ac765490",
+        "winner": 50256
+      }
+    ],
+    "source": "85bc346b291b36fb0e00b23179839e64fad0d4d9fbab210ed2b273dfa8d74b17",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2330
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "91eb853f6f44dc3afff951533c30492ea1f64cbe642421a973d0d35095cf0e8e",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "61385a22748af25e7c4e12eeb3f3c83884d1d8610992916d208b1fd0a8d92a18",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "A",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "c75bce95cef28269d1394d6bcb5e22d63499baf50624377142893692c67b0582",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "02e073a03cdc7a44c4dbcfd67a756521180b20ebbdaf5ef721a108cda6822f52",
+        "winner": 50256
+      }
+    ],
+    "source": "70a9555f8901935ead7ca57122b97356cedab1c4bb9295a833bb3ade2bfb7502",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "21797aba83009f86a6f380ca90e486e4316694cd35242e38f9f76447403e3de1",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "acde69118b11d0338ce0d43845f416f22d0c96bcac60e0e25ffc1acc380aae61",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "A",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "536ad4171d5caa2b8c80ef8cfa298f958ed662097c4e964aa7a1893667c92aab",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "7c561da633d6389a8dea2680797424b6bcfec382cf7074e132c606b26499670b",
+        "winner": 50256
+      }
+    ],
+    "source": "95356e41cb3e94d1abcbdf2568a36bd0b9518cee1b291452d7f69e93ddd428a6",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "2afcabe847576143e8321ba401a325bfc0cb788f44e30fc3de07185ba9b251f3",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "7c6d70a378432254ea507ccfd841be4a24611866ecf403a44041940e705281f3",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "A",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "d92330ebaf9a2aa36838cb4ab04883df3b1e5f2c5fbf0f6ab1e2f7203f1378a4",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "6e267bb648974455ee46957b6d1e937ed955c546aebb5b856f1f8a9dd34c5321",
+        "winner": 50256
+      }
+    ],
+    "source": "e6eff640aedf8e2b6a1f27db955546f41f4d7a5ca615effcbdd4a0804d878ca1",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "14fdd58ae64dace4e4b1c35ceb52f0b2d6fafe98954438ca9c682291a84f3fe8",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "a8db955eae4a8c5f3e8bf981082de44a98c0b8497ffe76c9bd4f612ecf4100e3",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2330
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "B",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "b9143ddcec0eef619d81f9eaf2db690f9091fcafb01a1e7ac20921ef7eb30b54",
+        "winner": 2330
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "87ef6de9c22c9d3fe7c90f229f3a52635f5710513c24238ad393f8bfc4e5ec40",
+        "winner": 50256
+      }
+    ],
+    "source": "01307566be807b922e82b02cd02c5f771a6ab67426f0cb14eea66736b4503e9c",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2330
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "fcdff5f872e7acd52223d14135b96bb3922de641be080075963529f266e2f1ef",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "2166c676b64f7a578282735f3df2d804caff6d0718d883051ac8f9427eec265d",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2330
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "B",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "fe0ad1e40b34e3b020935df85cd985f0c22656a479f990450b2cc3ad3fff9dd5",
+        "winner": 2330
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "c8ac451de527dad54490fcabbe4e316953e878bc10af60880b3a02240161eda1",
+        "winner": 50256
+      }
+    ],
+    "source": "c39ca5e71e65dbbdffa35b754c01edcd08227589ddb5781d7af7f7dce802302d",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2330
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "f4441010b3820b8956761b16fd2246d4a4463015801862fdd9e2b41cc83e62dc",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "c7cadaf3807a73339961ce8bf45ac1b9c24dc920d47e3908396730eccf5293d1",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2330
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "B",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "5619d45034566cea65bd08301a14ca8f2fb1c95d6cf2bfbfa3072192a68c41ce",
+        "winner": 2330
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "0435c06e7eb11adf9a9ae02777ffcb9a0c9c53d6aaf434db111ce43aeccef6f9",
+        "winner": 50256
+      }
+    ],
+    "source": "de07f59e16b15d0a61c0c6666f134500529921edbb88c2b83657e18d6bad5b3b",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2330
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "00219c555f64eeea9316077e78a66cdaa38e2b852b1f15e2eb5353367141a1cb",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "5e0d91f255aa2fbd2e41e3d24cf3673112d657c2bf57fd573ec723e7f3e780ac",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "B",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "a43d31cc7356bff222f9771962f7a3810ac8532b6824cfce5473f28bdcf0b0f9",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "326518917b7054996b8be50f161a7a1a876722d338d7e253b6e1f781834d0026",
+        "winner": 50256
+      }
+    ],
+    "source": "2a96b43524efa7dfb4d76ba4fa500d197e878f34894f5aaa8b2768c578230df5",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "a591c304a27d490dce252ad7d8d8b4ff2bc1fee4f2ac931bf34bb696426b58f4",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "2aa3d56331fc5e47afde018c9dbcb458333b97df9e595d5a44455a60c20b93db",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "B",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "58dd9387ac9fcd53a6252640e64fdabef5092356408ccffe2a02f4a5a3315464",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "82247d4ffaaa90ff127292991e57305093f9dc3fc3e9d12c777a9deb50ecc77c",
+        "winner": 50256
+      }
+    ],
+    "source": "01c8addff380e2d23e143aa398e88d7a07228f57b170de924e16d12e117ebe34",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "352e35cb0bf734d7992fa5fa927376c60df6c5ad5b3a44fd1049c9b2db197dfa",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "655ae93133cf3c282f98f134d32ed305e41a6502890cda7bd7b2618dcb416060",
+        "physical_frames": 1
+      }
+    ]
+  },
+  {
+    "actual": [
+      2042
+    ],
+    "alias_hops": null,
+    "applications": [],
+    "arm": "stock",
+    "content_exact": true,
+    "context": null,
+    "correct": true,
+    "cue_applied": false,
+    "eos": true,
+    "finish": "learned_eos",
+    "form": null,
+    "group": "B",
+    "phase": "conflict",
+    "physical_ticks": 4,
+    "score_trace": [
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "fb8d1cb772c0db1c66dbdda8ba39d039afd6168e3813e07883c844186c7bdcca",
+        "winner": 2042
+      },
+      {
+        "count": 50257,
+        "event": true,
+        "scores_sha": "3726f35f2bb07356a8348b3c047fbaf5778c0feeb29edc15450853b198cf8c82",
+        "winner": 50256
+      }
+    ],
+    "source": "17f91f69085271850beff1a68f0e4a13109a7607fb7533a642a80250d7508421",
+    "source_receipt": null,
+    "subject": null,
+    "target": [
+      2042
+    ],
+    "uncertain": false,
+    "window_trace": [
+      {
+        "event": true,
+        "input_sha": "723b75098359e70816aa54602e14b5084ecc0e24ecdd496d1dc32f6993b8b5b6",
+        "physical_frames": 1
+      },
+      {
+        "event": true,
+        "input_sha": "fe81a853712df7bce9e878e24b1f24f1285a9b6f3ae8f1cd518af569ef00d080",
+        "physical_frames": 1
+      }
+    ]
+  }
+]

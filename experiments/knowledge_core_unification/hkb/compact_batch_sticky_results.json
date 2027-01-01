@@ -1,0 +1,1056 @@
+[
+  {
+    "seed": 21623,
+    "n": 120,
+    "initial": {
+      "sticky": {
+        "ms": 19766.58935000023,
+        "trace_peak": null,
+        "rss_kib": 72008,
+        "stats": {
+          "scanned": 140,
+          "source_checks": 260,
+          "planned": 3,
+          "reused": 0,
+          "affected": 1
+        },
+        "allocation": {
+          "total": 29468,
+          "payload": 4276,
+          "page_bytes": 16929,
+          "manifest_bytes": 402,
+          "index_bytes": 7861,
+          "pages": 3,
+          "slots": 120
+        },
+        "planner": {
+          "decision_misses": 15540,
+          "column_misses": 240,
+          "peak_column_bytes": 6406240,
+          "peak_prefix_arrays_modelled": 11841496,
+          "gram_extensions": 7770,
+          "gershgorin_accept": 1395,
+          "peak_decision_bytes": 621600,
+          "peak_prefix_live_bytes": 7409232,
+          "chol_attempts": 14145,
+          "peak_chol_arrays_modelled": 6528640,
+          "chol_accept": 12899,
+          "eigen_solves": 1246,
+          "peak_eigen_arrays_modelled": 3392960,
+          "eigen_accept": 1191,
+          "max_prefix_frontier_states": 117,
+          "max_pending_states": 5381,
+          "column_hits": 7530,
+          "eigen_reject": 55,
+          "column_bytes": 6406240,
+          "decision_bytes": 621600,
+          "column_budget": 8388608,
+          "decision_budget": 1048576,
+          "digest_keys": true,
+          "column_entries": 240,
+          "decision_entries": 15540
+        }
+      },
+      "context": {
+        "ms": 319.13820699992357,
+        "trace_peak": null,
+        "rss_kib": 72008,
+        "stats": {
+          "scanned": 140,
+          "source_checks": 260,
+          "planned": 20,
+          "reused": 0,
+          "affected": 20
+        },
+        "allocation": {
+          "total": 49330,
+          "payload": 19640,
+          "page_bytes": 20040,
+          "manifest_bytes": 1729,
+          "index_bytes": 7921,
+          "pages": 20,
+          "slots": 120
+        },
+        "planner": {
+          "decision_misses": 1680,
+          "column_misses": 240,
+          "peak_column_bytes": 6406240,
+          "peak_prefix_arrays_modelled": 796336,
+          "gram_extensions": 840,
+          "gershgorin_accept": 1192,
+          "peak_decision_bytes": 67200,
+          "peak_prefix_live_bytes": 626704,
+          "chol_attempts": 488,
+          "peak_chol_arrays_modelled": 108160,
+          "chol_accept": 488,
+          "max_prefix_frontier_states": 5,
+          "max_pending_states": 24,
+          "column_hits": 600,
+          "column_bytes": 6406240,
+          "decision_bytes": 67200,
+          "column_budget": 8388608,
+          "decision_budget": 1048576,
+          "digest_keys": true,
+          "column_entries": 240,
+          "decision_entries": 1680
+        }
+      },
+      "flat": {
+        "ms": 68.96798300022056,
+        "trace_peak": null,
+        "rss_kib": 72008,
+        "stats": {
+          "scanned": 140,
+          "source_checks": 260
+        },
+        "allocation": 34698
+      }
+    },
+    "phases": [
+      {
+        "step": 0,
+        "who": "datum-0001",
+        "results": {
+          "sticky": {
+            "ms": 61.409579000155645,
+            "trace_peak": null,
+            "rss_kib": 72008,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 52,
+              "planned": 1,
+              "reused": 2,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 29271,
+              "payload": 4280,
+              "page_bytes": 16793,
+              "manifest_bytes": 402,
+              "index_bytes": 7796,
+              "pages": 3,
+              "slots": 119
+            },
+            "audit": [
+              119,
+              1
+            ],
+            "read": {
+              "ms": 103.66134900004909,
+              "trace_peak": null,
+              "rss_kib": 72728
+            },
+            "factors": {
+              "misses": 3,
+              "peak_bytes": 4529376,
+              "hits": 9,
+              "bytes": 4529376,
+              "entries": 3,
+              "budget": 8388608
+            }
+          },
+          "context": {
+            "ms": 8.017104000373365,
+            "trace_peak": null,
+            "rss_kib": 72008,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 11,
+              "planned": 1,
+              "reused": 19,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 49132,
+              "payload": 19643,
+              "page_bytes": 19904,
+              "manifest_bytes": 1729,
+              "index_bytes": 7856,
+              "pages": 20,
+              "slots": 119
+            },
+            "audit": [
+              119,
+              1
+            ],
+            "read": {
+              "ms": 50.338168000052974,
+              "trace_peak": null,
+              "rss_kib": 72728
+            },
+            "factors": {
+              "misses": 20,
+              "peak_bytes": 3023152,
+              "hits": 5,
+              "bytes": 3023152,
+              "entries": 20,
+              "budget": 8388608
+            }
+          },
+          "flat": {
+            "ms": 0.8209130000977893,
+            "trace_peak": null,
+            "rss_kib": 72008,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 6,
+              "reused": 119
+            },
+            "allocation": 34417,
+            "audit": [
+              119,
+              1
+            ],
+            "read": {
+              "ms": 28.30642099979741,
+              "trace_peak": null,
+              "rss_kib": 72728
+            },
+            "factors": {}
+          }
+        }
+      },
+      {
+        "step": 1,
+        "who": "datum-0060",
+        "results": {
+          "sticky": {
+            "ms": 87.96159500025169,
+            "trace_peak": null,
+            "rss_kib": 72728,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 51,
+              "planned": 1,
+              "reused": 2,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 29071,
+              "payload": 4283,
+              "page_bytes": 16656,
+              "manifest_bytes": 402,
+              "index_bytes": 7730,
+              "pages": 3,
+              "slots": 118
+            },
+            "audit": [
+              118,
+              2
+            ],
+            "read": {
+              "ms": 66.13731000015832,
+              "trace_peak": null,
+              "rss_kib": 75396
+            },
+            "factors": {
+              "misses": 4,
+              "peak_bytes": 6476912,
+              "hits": 20,
+              "bytes": 6476912,
+              "entries": 4,
+              "budget": 8388608
+            }
+          },
+          "context": {
+            "ms": 10.34391900020637,
+            "trace_peak": null,
+            "rss_kib": 72728,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 11,
+              "planned": 1,
+              "reused": 19,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 48932,
+              "payload": 19646,
+              "page_bytes": 19767,
+              "manifest_bytes": 1729,
+              "index_bytes": 7790,
+              "pages": 20,
+              "slots": 118
+            },
+            "audit": [
+              118,
+              2
+            ],
+            "read": {
+              "ms": 25.078942999698484,
+              "trace_peak": null,
+              "rss_kib": 75396
+            },
+            "factors": {
+              "misses": 21,
+              "peak_bytes": 3163776,
+              "hits": 29,
+              "bytes": 3163776,
+              "entries": 21,
+              "budget": 8388608
+            }
+          },
+          "flat": {
+            "ms": 1.4068340001358592,
+            "trace_peak": null,
+            "rss_kib": 72728,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 6,
+              "reused": 118
+            },
+            "allocation": 34138,
+            "audit": [
+              118,
+              2
+            ],
+            "read": {
+              "ms": 28.825851999954466,
+              "trace_peak": null,
+              "rss_kib": 75396
+            },
+            "factors": {}
+          }
+        }
+      },
+      {
+        "step": 2,
+        "who": "datum-0119",
+        "results": {
+          "sticky": {
+            "ms": 21.87160599987692,
+            "trace_peak": null,
+            "rss_kib": 75396,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 31,
+              "planned": 1,
+              "reused": 2,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 28881,
+              "payload": 4296,
+              "page_bytes": 16519,
+              "manifest_bytes": 402,
+              "index_bytes": 7664,
+              "pages": 3,
+              "slots": 117
+            },
+            "audit": [
+              117,
+              3
+            ],
+            "read": {
+              "ms": 40.66346400031762,
+              "trace_peak": null,
+              "rss_kib": 75396
+            },
+            "factors": {
+              "misses": 5,
+              "peak_bytes": 6993424,
+              "hits": 31,
+              "bytes": 6993424,
+              "entries": 5,
+              "budget": 8388608
+            }
+          },
+          "context": {
+            "ms": 6.584019999991142,
+            "trace_peak": null,
+            "rss_kib": 75396,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 11,
+              "planned": 1,
+              "reused": 19,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 48741,
+              "payload": 19659,
+              "page_bytes": 19630,
+              "manifest_bytes": 1729,
+              "index_bytes": 7723,
+              "pages": 20,
+              "slots": 117
+            },
+            "audit": [
+              117,
+              3
+            ],
+            "read": {
+              "ms": 23.832651000248006,
+              "trace_peak": null,
+              "rss_kib": 75396
+            },
+            "factors": {
+              "misses": 22,
+              "peak_bytes": 3270560,
+              "hits": 53,
+              "bytes": 3270560,
+              "entries": 22,
+              "budget": 8388608
+            }
+          },
+          "flat": {
+            "ms": 0.8455800002593605,
+            "trace_peak": null,
+            "rss_kib": 75396,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 6,
+              "reused": 117
+            },
+            "allocation": 33830,
+            "audit": [
+              117,
+              3
+            ],
+            "read": {
+              "ms": 27.810786999907577,
+              "trace_peak": null,
+              "rss_kib": 75396
+            },
+            "factors": {}
+          }
+        }
+      },
+      {
+        "step": 3,
+        "who": "datum-0040",
+        "results": {
+          "sticky": {
+            "ms": 67.44907099982811,
+            "trace_peak": null,
+            "rss_kib": 75396,
+            "stats": {
+              "scanned": 7,
+              "source_checks": 54,
+              "planned": 1,
+              "reused": 2,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 28887,
+              "payload": 4292,
+              "page_bytes": 16529,
+              "manifest_bytes": 402,
+              "index_bytes": 7664,
+              "pages": 3,
+              "slots": 117
+            },
+            "audit": [
+              117,
+              3
+            ],
+            "read": {
+              "ms": 74.508736000098,
+              "trace_peak": null,
+              "rss_kib": 80260
+            },
+            "factors": {
+              "misses": 6,
+              "peak_bytes": 7067584,
+              "hits": 42,
+              "evictions": 1,
+              "bytes": 7067584,
+              "entries": 5,
+              "budget": 8388608
+            }
+          },
+          "context": {
+            "ms": 13.583074000052875,
+            "trace_peak": null,
+            "rss_kib": 75396,
+            "stats": {
+              "scanned": 7,
+              "source_checks": 13,
+              "planned": 1,
+              "reused": 19,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 48748,
+              "payload": 19656,
+              "page_bytes": 19640,
+              "manifest_bytes": 1729,
+              "index_bytes": 7723,
+              "pages": 20,
+              "slots": 117
+            },
+            "audit": [
+              117,
+              3
+            ],
+            "read": {
+              "ms": 27.527952999662375,
+              "trace_peak": null,
+              "rss_kib": 80260
+            },
+            "factors": {
+              "misses": 23,
+              "peak_bytes": 3433264,
+              "hits": 77,
+              "bytes": 3433264,
+              "entries": 23,
+              "budget": 8388608
+            }
+          },
+          "flat": {
+            "ms": 1.6880659995877068,
+            "trace_peak": null,
+            "rss_kib": 75396,
+            "stats": {
+              "scanned": 7,
+              "source_checks": 8,
+              "reused": 116
+            },
+            "allocation": 33857,
+            "audit": [
+              117,
+              3
+            ],
+            "read": {
+              "ms": 26.79891800016776,
+              "trace_peak": null,
+              "rss_kib": 80260
+            },
+            "factors": {}
+          }
+        }
+      }
+    ],
+    "journal_bytes": 116202
+  },
+  {
+    "seed": 21631,
+    "n": 300,
+    "initial": {
+      "sticky": {
+        "ms": 62682.75646599977,
+        "trace_peak": null,
+        "rss_kib": 90100,
+        "stats": {
+          "scanned": 350,
+          "source_checks": 650,
+          "planned": 6,
+          "reused": 0,
+          "affected": 1
+        },
+        "allocation": {
+          "total": 72692,
+          "payload": 10176,
+          "page_bytes": 42138,
+          "manifest_bytes": 637,
+          "index_bytes": 19741,
+          "pages": 6,
+          "slots": 300
+        },
+        "planner": {
+          "decision_misses": 43920,
+          "column_misses": 600,
+          "peak_column_bytes": 8385473,
+          "peak_prefix_arrays_modelled": 11841496,
+          "gram_extensions": 21960,
+          "gershgorin_accept": 3489,
+          "peak_decision_bytes": 1048560,
+          "peak_prefix_live_bytes": 7409232,
+          "chol_attempts": 40431,
+          "peak_chol_arrays_modelled": 6528640,
+          "chol_accept": 36295,
+          "eigen_solves": 4136,
+          "peak_eigen_arrays_modelled": 3392960,
+          "eigen_accept": 3913,
+          "max_prefix_frontier_states": 294,
+          "max_pending_states": 19549,
+          "column_hits": 21360,
+          "eigen_reject": 223,
+          "column_evictions": 288,
+          "decision_evictions": 17706,
+          "column_bytes": 8328196,
+          "decision_bytes": 1048560,
+          "column_budget": 8388608,
+          "decision_budget": 1048576,
+          "digest_keys": true,
+          "column_entries": 312,
+          "decision_entries": 26214
+        }
+      },
+      "context": {
+        "ms": 638.8071699998363,
+        "trace_peak": null,
+        "rss_kib": 90100,
+        "stats": {
+          "scanned": 350,
+          "source_checks": 650,
+          "planned": 50,
+          "reused": 0,
+          "affected": 50
+        },
+        "allocation": {
+          "total": 123341,
+          "payload": 49100,
+          "page_bytes": 50190,
+          "manifest_bytes": 4070,
+          "index_bytes": 19981,
+          "pages": 50,
+          "slots": 300
+        },
+        "planner": {
+          "decision_misses": 4200,
+          "column_misses": 600,
+          "peak_column_bytes": 8385864,
+          "peak_prefix_arrays_modelled": 796336,
+          "gram_extensions": 2100,
+          "gershgorin_accept": 2979,
+          "peak_decision_bytes": 168000,
+          "peak_prefix_live_bytes": 626704,
+          "chol_attempts": 1221,
+          "peak_chol_arrays_modelled": 108160,
+          "chol_accept": 1221,
+          "max_prefix_frontier_states": 5,
+          "max_pending_states": 24,
+          "column_hits": 1500,
+          "column_evictions": 288,
+          "column_bytes": 8328196,
+          "decision_bytes": 168000,
+          "column_budget": 8388608,
+          "decision_budget": 1048576,
+          "digest_keys": true,
+          "column_entries": 312,
+          "decision_entries": 4200
+        }
+      },
+      "flat": {
+        "ms": 164.86985100027596,
+        "trace_peak": null,
+        "rss_kib": 90100,
+        "stats": {
+          "scanned": 350,
+          "source_checks": 650
+        },
+        "allocation": 86658
+      }
+    },
+    "phases": [
+      {
+        "step": 0,
+        "who": "datum-0001",
+        "results": {
+          "sticky": {
+            "ms": 70.05906299991693,
+            "trace_peak": null,
+            "rss_kib": 90100,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 56,
+              "planned": 1,
+              "reused": 5,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 72495,
+              "payload": 10180,
+              "page_bytes": 42002,
+              "manifest_bytes": 637,
+              "index_bytes": 19676,
+              "pages": 6,
+              "slots": 299
+            },
+            "audit": [
+              299,
+              1
+            ],
+            "read": {
+              "ms": 405.69498900003964,
+              "trace_peak": null,
+              "rss_kib": 98880
+            },
+            "factors": {
+              "misses": 11,
+              "peak_bytes": 8377568,
+              "hits": 18,
+              "evictions": 8,
+              "bytes": 6297408,
+              "entries": 3,
+              "budget": 8388608
+            }
+          },
+          "context": {
+            "ms": 10.752797000350256,
+            "trace_peak": null,
+            "rss_kib": 90100,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 11,
+              "planned": 1,
+              "reused": 49,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 123143,
+              "payload": 49103,
+              "page_bytes": 50054,
+              "manifest_bytes": 4070,
+              "index_bytes": 19916,
+              "pages": 50,
+              "slots": 299
+            },
+            "audit": [
+              299,
+              1
+            ],
+            "read": {
+              "ms": 104.75322599995707,
+              "trace_peak": null,
+              "rss_kib": 98880
+            },
+            "factors": {
+              "misses": 50,
+              "peak_bytes": 7574512,
+              "hits": 12,
+              "bytes": 7574512,
+              "entries": 50,
+              "budget": 8388608
+            }
+          },
+          "flat": {
+            "ms": 0.9444400002394104,
+            "trace_peak": null,
+            "rss_kib": 90100,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 6,
+              "reused": 299
+            },
+            "allocation": 86377,
+            "audit": [
+              299,
+              1
+            ],
+            "read": {
+              "ms": 67.99469999987195,
+              "trace_peak": null,
+              "rss_kib": 98880
+            },
+            "factors": {}
+          }
+        }
+      },
+      {
+        "step": 1,
+        "who": "datum-0150",
+        "results": {
+          "sticky": {
+            "ms": 66.50283700037107,
+            "trace_peak": null,
+            "rss_kib": 98880,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 54,
+              "planned": 1,
+              "reused": 5,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 72296,
+              "payload": 10184,
+              "page_bytes": 41865,
+              "manifest_bytes": 637,
+              "index_bytes": 19610,
+              "pages": 6,
+              "slots": 298
+            },
+            "audit": [
+              298,
+              2
+            ],
+            "read": {
+              "ms": 400.3762980000829,
+              "trace_peak": null,
+              "rss_kib": 106932
+            },
+            "factors": {
+              "misses": 22,
+              "peak_bytes": 8377568,
+              "hits": 36,
+              "evictions": 18,
+              "bytes": 8377568,
+              "entries": 4,
+              "budget": 8388608
+            }
+          },
+          "context": {
+            "ms": 7.497112000237394,
+            "trace_peak": null,
+            "rss_kib": 98880,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 11,
+              "planned": 1,
+              "reused": 49,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 122942,
+              "payload": 49106,
+              "page_bytes": 49917,
+              "manifest_bytes": 4070,
+              "index_bytes": 19849,
+              "pages": 50,
+              "slots": 298
+            },
+            "audit": [
+              298,
+              2
+            ],
+            "read": {
+              "ms": 60.34045100022922,
+              "trace_peak": null,
+              "rss_kib": 106932
+            },
+            "factors": {
+              "misses": 51,
+              "peak_bytes": 7715136,
+              "hits": 73,
+              "bytes": 7715136,
+              "entries": 51,
+              "budget": 8388608
+            }
+          },
+          "flat": {
+            "ms": 0.8248999997704232,
+            "trace_peak": null,
+            "rss_kib": 98880,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 6,
+              "reused": 298
+            },
+            "allocation": 86098,
+            "audit": [
+              298,
+              2
+            ],
+            "read": {
+              "ms": 65.50605899974471,
+              "trace_peak": null,
+              "rss_kib": 106932
+            },
+            "factors": {}
+          }
+        }
+      },
+      {
+        "step": 2,
+        "who": "datum-0299",
+        "results": {
+          "sticky": {
+            "ms": 66.32626100008565,
+            "trace_peak": null,
+            "rss_kib": 106932,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 54,
+              "planned": 1,
+              "reused": 5,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 72106,
+              "payload": 10197,
+              "page_bytes": 41728,
+              "manifest_bytes": 637,
+              "index_bytes": 19544,
+              "pages": 6,
+              "slots": 297
+            },
+            "audit": [
+              297,
+              3
+            ],
+            "read": {
+              "ms": 418.02689999985887,
+              "trace_peak": null,
+              "rss_kib": 108040
+            },
+            "factors": {
+              "misses": 33,
+              "peak_bytes": 8377568,
+              "hits": 54,
+              "evictions": 29,
+              "bytes": 8319968,
+              "entries": 4,
+              "budget": 8388608
+            }
+          },
+          "context": {
+            "ms": 7.027065999864135,
+            "trace_peak": null,
+            "rss_kib": 106932,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 11,
+              "planned": 1,
+              "reused": 49,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 122751,
+              "payload": 49119,
+              "page_bytes": 49780,
+              "manifest_bytes": 4070,
+              "index_bytes": 19782,
+              "pages": 50,
+              "slots": 297
+            },
+            "audit": [
+              297,
+              3
+            ],
+            "read": {
+              "ms": 66.11958000030427,
+              "trace_peak": null,
+              "rss_kib": 108040
+            },
+            "factors": {
+              "misses": 52,
+              "peak_bytes": 7821920,
+              "hits": 134,
+              "bytes": 7821920,
+              "entries": 52,
+              "budget": 8388608
+            }
+          },
+          "flat": {
+            "ms": 0.8466330000374,
+            "trace_peak": null,
+            "rss_kib": 106932,
+            "stats": {
+              "scanned": 6,
+              "source_checks": 6,
+              "reused": 297
+            },
+            "allocation": 85790,
+            "audit": [
+              297,
+              3
+            ],
+            "read": {
+              "ms": 88.98426699988704,
+              "trace_peak": null,
+              "rss_kib": 108040
+            },
+            "factors": {}
+          }
+        }
+      },
+      {
+        "step": 3,
+        "who": "datum-0100",
+        "results": {
+          "sticky": {
+            "ms": 73.04638499999783,
+            "trace_peak": null,
+            "rss_kib": 108040,
+            "stats": {
+              "scanned": 7,
+              "source_checks": 57,
+              "planned": 1,
+              "reused": 5,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 72113,
+              "payload": 10194,
+              "page_bytes": 41738,
+              "manifest_bytes": 637,
+              "index_bytes": 19544,
+              "pages": 6,
+              "slots": 297
+            },
+            "audit": [
+              297,
+              3
+            ],
+            "read": {
+              "ms": 410.4312170002231,
+              "trace_peak": null,
+              "rss_kib": 108040
+            },
+            "factors": {
+              "misses": 44,
+              "peak_bytes": 8377568,
+              "hits": 72,
+              "evictions": 40,
+              "bytes": 8319968,
+              "entries": 4,
+              "budget": 8388608
+            }
+          },
+          "context": {
+            "ms": 15.336648999891622,
+            "trace_peak": null,
+            "rss_kib": 108040,
+            "stats": {
+              "scanned": 7,
+              "source_checks": 13,
+              "planned": 1,
+              "reused": 49,
+              "affected": 1
+            },
+            "allocation": {
+              "total": 122758,
+              "payload": 49116,
+              "page_bytes": 49790,
+              "manifest_bytes": 4070,
+              "index_bytes": 19782,
+              "pages": 50,
+              "slots": 297
+            },
+            "audit": [
+              297,
+              3
+            ],
+            "read": {
+              "ms": 70.52889500027959,
+              "trace_peak": null,
+              "rss_kib": 108040
+            },
+            "factors": {
+              "misses": 53,
+              "peak_bytes": 7984624,
+              "hits": 195,
+              "bytes": 7984624,
+              "entries": 53,
+              "budget": 8388608
+            }
+          },
+          "flat": {
+            "ms": 1.6361099997084239,
+            "trace_peak": null,
+            "rss_kib": 108040,
+            "stats": {
+              "scanned": 7,
+              "source_checks": 8,
+              "reused": 296
+            },
+            "allocation": 85817,
+            "audit": [
+              297,
+              3
+            ],
+            "read": {
+              "ms": 77.25015900041399,
+              "trace_peak": null,
+              "rss_kib": 108040
+            },
+            "factors": {}
+          }
+        }
+      }
+    ],
+    "journal_bytes": 287310
+  }
+]

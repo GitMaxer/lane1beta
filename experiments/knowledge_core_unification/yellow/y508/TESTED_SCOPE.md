@@ -1,0 +1,1 @@
+Trained and neutral original immutable JSON artifacts are now both losslessly materializable from repository base64/gzip parts with exact full SHA. All per-owner raw manifests include trained admission refusal separately and engineering original instrumentation refusal, not qualified reachability evidence.

@@ -1,0 +1,214 @@
+{
+ "proof_rows": 429,
+ "initial": {
+  "unguarded": {
+   "n": 90,
+   "expected": 54,
+   "correct": 46,
+   "false": 0,
+   "proposed": 46,
+   "status": {
+    "proposal_only": 46,
+    "insufficient_common_support": 17,
+    "residual_abstain": 18,
+    "ambiguous_transfer": 9
+   },
+   "median_score_us": 374.539
+  },
+  "absolute": {
+   "n": 90,
+   "expected": 54,
+   "correct": 46,
+   "false": 0,
+   "proposed": 46,
+   "status": {
+    "proposal_only": 46,
+    "insufficient_common_support": 17,
+    "residual_abstain": 18,
+    "ambiguous_transfer": 9
+   },
+   "median_score_us": 15682.831
+  },
+  "discriminative": {
+   "n": 90,
+   "expected": 54,
+   "correct": 46,
+   "false": 0,
+   "proposed": 46,
+   "status": {
+    "proposal_only": 46,
+    "insufficient_common_support": 17,
+    "residual_abstain": 18,
+    "ambiguous_transfer": 9
+   },
+   "median_score_us": 16293.074499999999
+  },
+  "pertype_local_permutation": {
+   "n": 90,
+   "expected": 54,
+   "correct": 28,
+   "false": 1,
+   "proposed": 29,
+   "status": {
+    "proposal_only": 29,
+    "residual_abstain": 39,
+    "insufficient_common_support": 13,
+    "ambiguous_transfer": 9
+   },
+   "median_score_us": 5530.627
+  }
+ },
+ "drift": {
+  "swap_drift": {
+   "unguarded": {
+    "n": 18,
+    "expected": 18,
+    "correct": 0,
+    "false": 8,
+    "proposed": 8,
+    "status": {
+     "proposal_only": 8,
+     "residual_abstain": 7,
+     "insufficient_common_support": 3
+    },
+    "median_score_us": 378.144
+   },
+   "absolute": {
+    "n": 18,
+    "expected": 18,
+    "correct": 0,
+    "false": 0,
+    "proposed": 0,
+    "status": {
+     "current_exemplar_guard_abstain": 18
+    },
+    "median_score_us": 15015.194500000001
+   },
+   "discriminative": {
+    "n": 18,
+    "expected": 18,
+    "correct": 0,
+    "false": 0,
+    "proposed": 0,
+    "status": {
+     "current_exemplar_guard_abstain": 18
+    },
+    "median_score_us": 15260.317
+   }
+  },
+  "uniform_drift": {
+   "unguarded": {
+    "n": 18,
+    "expected": 18,
+    "correct": 0,
+    "false": 8,
+    "proposed": 8,
+    "status": {
+     "proposal_only": 8,
+     "residual_abstain": 7,
+     "insufficient_common_support": 3
+    },
+    "median_score_us": 392.16499999999996
+   },
+   "absolute": {
+    "n": 18,
+    "expected": 18,
+    "correct": 0,
+    "false": 8,
+    "proposed": 8,
+    "status": {
+     "proposal_only": 8,
+     "residual_abstain": 7,
+     "insufficient_common_support": 3
+    },
+    "median_score_us": 15481.851999999999
+   },
+   "discriminative": {
+    "n": 18,
+    "expected": 18,
+    "correct": 0,
+    "false": 0,
+    "proposed": 0,
+    "status": {
+     "current_exemplar_guard_abstain": 18
+    },
+    "median_score_us": 16217.814
+   }
+  }
+ },
+ "coherent_wrong": {
+  "unguarded": {
+   "n": 18,
+   "expected": 18,
+   "correct": 0,
+   "false": 8,
+   "proposed": 8,
+   "status": {
+    "proposal_only": 8,
+    "residual_abstain": 7,
+    "insufficient_common_support": 3
+   },
+   "median_score_us": 385.6955
+  },
+  "absolute": {
+   "n": 18,
+   "expected": 18,
+   "correct": 0,
+   "false": 8,
+   "proposed": 8,
+   "status": {
+    "proposal_only": 8,
+    "residual_abstain": 7,
+    "insufficient_common_support": 3
+   },
+   "median_score_us": 15682.26
+  },
+  "discriminative": {
+   "n": 18,
+   "expected": 18,
+   "correct": 0,
+   "false": 8,
+   "proposed": 8,
+   "status": {
+    "proposal_only": 8,
+    "residual_abstain": 7,
+    "insufficient_common_support": 3
+   },
+   "median_score_us": 16032.5365
+  }
+ },
+ "source_updates": {
+  "persistent": {
+   "n": 11,
+   "all_explicit_rebind": true,
+   "all_external_once": true,
+   "median_commit_ms": 197.663217,
+   "median_bridge_sync_ms": 25.706347,
+   "median_guard_rebind_ms": 110.884872
+  },
+  "flat": {
+   "n": 11,
+   "all_explicit_rebind": true,
+   "all_external_once": true,
+   "median_commit_ms": 64.18852,
+   "median_bridge_sync_ms": 35.341491,
+   "median_guard_rebind_ms": 153.499559
+  },
+  "raw": {
+   "n": 11,
+   "all_explicit_rebind": true,
+   "all_external_once": true,
+   "median_commit_ms": 246.917634,
+   "median_bridge_sync_ms": 33.788455,
+   "median_guard_rebind_ms": 290.003827
+  }
+ },
+ "resource": {
+  "median_path_prep_ms": 523.397537,
+  "median_receiver_ms": 601.496408,
+  "median_wire_B": 109079,
+  "max_wire_B": 116996,
+  "median_guard_manifest_B": 2760.0,
+  "median_guard_heap_B": 9850.0
+ }
+}

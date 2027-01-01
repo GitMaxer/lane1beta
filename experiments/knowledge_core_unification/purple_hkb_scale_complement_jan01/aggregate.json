@@ -1,0 +1,3293 @@
+{
+  "active_false_cases": [
+    {
+      "candidate": [
+        "scale-78301-context-000",
+        "knowledge-0",
+        "scale-78301-object-0000"
+      ],
+      "kind": "missing_mix",
+      "phase": "initial",
+      "seed": 78301
+    },
+    {
+      "candidate": [
+        "scale-78303-context-000",
+        "knowledge-0",
+        "scale-78303-object-0000"
+      ],
+      "kind": "missing_mix",
+      "phase": "initial",
+      "seed": 78303
+    },
+    {
+      "candidate": [
+        "scale-78309-context-000",
+        "knowledge-0",
+        "scale-78309-object-0000"
+      ],
+      "kind": "missing_mix",
+      "phase": "initial",
+      "seed": 78309
+    },
+    {
+      "candidate": [
+        "scale-78309-context-047",
+        "knowledge-3",
+        "scale-78309-object-0639"
+      ],
+      "kind": "mixed_existing",
+      "phase": "weak_competitor",
+      "seed": 78309
+    }
+  ],
+  "correct": 150,
+  "expected": 150,
+  "false": 0,
+  "hardened_packed_replay": 258,
+  "original_queries": 258,
+  "proof_only_count": 12,
+  "rowstripe_control_count": 39,
+  "worlds": [
+    {
+      "active_false": 1,
+      "correct": 50,
+      "expected": 50,
+      "false": 0,
+      "final_active": 99,
+      "final_memory": {
+        "active_index_B": 7443,
+        "active_only_matrix_B": 202752,
+        "active_routes": 99,
+        "anchor_int8_B": 55040,
+        "cursor_metadata_B": 203195,
+        "factor_matrix_heap_B": 569946,
+        "factor_pair_object_float_B": 569344,
+        "full_complement_matrix_B": 33597440,
+        "hypothetical_materialized_flat_B": 33597440,
+        "manifest_B": 256037,
+        "possible_products": 16405,
+        "qualified_routes": 99,
+        "shared_adapter_heap_B": 1078260,
+        "stock_heap_B": 6995519,
+        "total_factor_heap_B": 8643725,
+        "unobserved_complement": 16306
+      },
+      "final_products": 16405,
+      "initial_products": 12288,
+      "max_cert_B": 12881,
+      "median_bnb_work_ratio": 0.8031697653154526,
+      "median_cert_B": 9703.0,
+      "median_follow_ns": 26963654,
+      "median_full_ns": 766127887,
+      "median_omitted_ratio": 0.9584254038402926,
+      "median_peak": {
+        "active": 170144.0,
+        "bnb": 92241.5,
+        "dense": 574704.0,
+        "tiled": 149520.0
+      },
+      "median_times": {
+        "bnb_ns": 8531094.0,
+        "certificate_verify_ns": 4791834.0,
+        "dense_ns": 597464.0,
+        "prepare_ns": 28851819.0,
+        "source_adjudicate_ns": 16557159.0,
+        "tiled_ns": 2119268.5
+      },
+      "packed": {
+        "fallbacks": 0,
+        "final_memory": {
+          "active_index_B": 7443,
+          "active_only_matrix_B": 202752,
+          "active_routes": 99,
+          "anchor_int8_B": 55040,
+          "cursor_metadata_B": 203195,
+          "factor_matrix_heap_B": 569946,
+          "factor_pair_object_float_B": 569344,
+          "full_complement_matrix_B": 33597440,
+          "hypothetical_materialized_flat_B": 33597440,
+          "manifest_B": 256037,
+          "packed_index_B": 8896,
+          "packed_index_required_heap_B": 26012,
+          "packed_total_component_heap_B": 8083277,
+          "possible_products": 16405,
+          "qualified_routes": 99,
+          "shared_adapter_heap_B": 1078260,
+          "stock_heap_B": 6995519,
+          "total_factor_heap_B": 8643725,
+          "unobserved_complement": 16306
+        },
+        "median_ns": 4987643.0,
+        "median_word_ops": 65620.0,
+        "peak": 180731.0,
+        "same_replay_dense_ns": 2555204.0
+      },
+      "phases": [
+        {
+          "delta": null,
+          "follow": null,
+          "full_source_ns": 908750235,
+          "memory": {
+            "active_index_B": 7206,
+            "active_only_matrix_B": 196608,
+            "active_routes": 96,
+            "anchor_int8_B": 54272,
+            "cursor_metadata_B": 199268,
+            "factor_matrix_heap_B": 524890,
+            "factor_pair_object_float_B": 524288,
+            "full_complement_matrix_B": 25165824,
+            "hypothetical_materialized_flat_B": 25165824,
+            "manifest_B": 251755,
+            "possible_products": 12288,
+            "qualified_routes": 96,
+            "shared_adapter_heap_B": 1055363,
+            "stock_heap_B": 6759921,
+            "total_factor_heap_B": 8340174,
+            "unobserved_complement": 12192
+          },
+          "packed_reuse": [
+            false,
+            false
+          ],
+          "phase": "initial",
+          "source_follow_ns": null,
+          "source_update_ns": null,
+          "state": [
+            1026,
+            "b7dbc560f7aafe49eed6e846b8e0ce4d86230bee6542b04adf480faa949c598e",
+            "cf94b24169d56d4a6c7ad76359b0d0d0c79b402d3399a7676dbf52584bc9ede1"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1028,
+              "6c8ce8bf2c853644bd5db26a9903193974d3f7e598916a692d34cfee94b79add",
+              "cd12cab71db19dc47ae31f148846a1c6d1ed8b2fdcc47fe084d1f5b3d8dd6a90"
+            ],
+            "before": [
+              1026,
+              "b7dbc560f7aafe49eed6e846b8e0ce4d86230bee6542b04adf480faa949c598e",
+              "cf94b24169d56d4a6c7ad76359b0d0d0c79b402d3399a7676dbf52584bc9ede1"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1028,
+              "6c8ce8bf2c853644bd5db26a9903193974d3f7e598916a692d34cfee94b79add",
+              "cd12cab71db19dc47ae31f148846a1c6d1ed8b2fdcc47fe084d1f5b3d8dd6a90"
+            ],
+            "before": [
+              1026,
+              "b7dbc560f7aafe49eed6e846b8e0ce4d86230bee6542b04adf480faa949c598e",
+              "cf94b24169d56d4a6c7ad76359b0d0d0c79b402d3399a7676dbf52584bc9ede1"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 881466056,
+          "memory": {
+            "active_index_B": 7278,
+            "active_only_matrix_B": 198656,
+            "active_routes": 97,
+            "anchor_int8_B": 54272,
+            "cursor_metadata_B": 199979,
+            "factor_matrix_heap_B": 524890,
+            "factor_pair_object_float_B": 524288,
+            "full_complement_matrix_B": 25165824,
+            "hypothetical_materialized_flat_B": 25165824,
+            "manifest_B": 252198,
+            "possible_products": 12288,
+            "qualified_routes": 97,
+            "shared_adapter_heap_B": 1058074,
+            "stock_heap_B": 6793262,
+            "total_factor_heap_B": 8376226,
+            "unobserved_complement": 12191
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "new_combo",
+          "source_follow_ns": 28707618,
+          "source_update_ns": 249647187,
+          "state": [
+            1028,
+            "6c8ce8bf2c853644bd5db26a9903193974d3f7e598916a692d34cfee94b79add",
+            "cd12cab71db19dc47ae31f148846a1c6d1ed8b2fdcc47fe084d1f5b3d8dd6a90"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              1032,
+              "fac383008c2985130166d0091eb627f9b3f51b66bb383275dc141afe53fc3a78",
+              "80d4ec01e698182381103831106d52694d2c2a12d28f7c95a7ea9d595bf45e2d"
+            ],
+            "before": [
+              1028,
+              "6c8ce8bf2c853644bd5db26a9903193974d3f7e598916a692d34cfee94b79add",
+              "cd12cab71db19dc47ae31f148846a1c6d1ed8b2fdcc47fe084d1f5b3d8dd6a90"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": false,
+              "object_matrix": false,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              1032,
+              "fac383008c2985130166d0091eb627f9b3f51b66bb383275dc141afe53fc3a78",
+              "80d4ec01e698182381103831106d52694d2c2a12d28f7c95a7ea9d595bf45e2d"
+            ],
+            "before": [
+              1028,
+              "6c8ce8bf2c853644bd5db26a9903193974d3f7e598916a692d34cfee94b79add",
+              "cd12cab71db19dc47ae31f148846a1c6d1ed8b2fdcc47fe084d1f5b3d8dd6a90"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": false,
+              "object_matrix": false,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 985906906,
+          "memory": {
+            "active_index_B": 7353,
+            "active_only_matrix_B": 200704,
+            "active_routes": 98,
+            "anchor_int8_B": 54528,
+            "cursor_metadata_B": 201309,
+            "factor_matrix_heap_B": 526938,
+            "factor_pair_object_float_B": 526336,
+            "full_complement_matrix_B": 25296896,
+            "hypothetical_materialized_flat_B": 25296896,
+            "manifest_B": 253630,
+            "possible_products": 12352,
+            "qualified_routes": 98,
+            "shared_adapter_heap_B": 1065304,
+            "stock_heap_B": 6858269,
+            "total_factor_heap_B": 8450511,
+            "unobserved_complement": 12254
+          },
+          "packed_reuse": [
+            true,
+            false
+          ],
+          "phase": "new_identity",
+          "source_follow_ns": 31465517,
+          "source_update_ns": 467022176,
+          "state": [
+            1032,
+            "fac383008c2985130166d0091eb627f9b3f51b66bb383275dc141afe53fc3a78",
+            "80d4ec01e698182381103831106d52694d2c2a12d28f7c95a7ea9d595bf45e2d"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              1036,
+              "a94544db1c791b0176131065e8811f9562dbfb48d6d12b18e2ff854f5e05f506",
+              "d5456e62ced02659ea2e5db0b964666f9b81b64861b57c043a75d51e8b01753b"
+            ],
+            "before": [
+              1032,
+              "fac383008c2985130166d0091eb627f9b3f51b66bb383275dc141afe53fc3a78",
+              "80d4ec01e698182381103831106d52694d2c2a12d28f7c95a7ea9d595bf45e2d"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": false
+            }
+          },
+          "follow": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              1036,
+              "a94544db1c791b0176131065e8811f9562dbfb48d6d12b18e2ff854f5e05f506",
+              "d5456e62ced02659ea2e5db0b964666f9b81b64861b57c043a75d51e8b01753b"
+            ],
+            "before": [
+              1032,
+              "fac383008c2985130166d0091eb627f9b3f51b66bb383275dc141afe53fc3a78",
+              "80d4ec01e698182381103831106d52694d2c2a12d28f7c95a7ea9d595bf45e2d"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": false
+            }
+          },
+          "full_source_ns": 724027956,
+          "memory": {
+            "active_index_B": 7439,
+            "active_only_matrix_B": 202752,
+            "active_routes": 99,
+            "anchor_int8_B": 54784,
+            "cursor_metadata_B": 202573,
+            "factor_matrix_heap_B": 559706,
+            "factor_pair_object_float_B": 559104,
+            "full_complement_matrix_B": 31621120,
+            "hypothetical_materialized_flat_B": 31621120,
+            "manifest_B": 255044,
+            "possible_products": 15440,
+            "qualified_routes": 99,
+            "shared_adapter_heap_B": 1072436,
+            "stock_heap_B": 6918765,
+            "total_factor_heap_B": 8550907,
+            "unobserved_complement": 15341
+          },
+          "packed_reuse": [
+            false,
+            true
+          ],
+          "phase": "new_role",
+          "source_follow_ns": 27394242,
+          "source_update_ns": 735628567,
+          "state": [
+            1036,
+            "a94544db1c791b0176131065e8811f9562dbfb48d6d12b18e2ff854f5e05f506",
+            "d5456e62ced02659ea2e5db0b964666f9b81b64861b57c043a75d51e8b01753b"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              1040,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "before": [
+              1036,
+              "a94544db1c791b0176131065e8811f9562dbfb48d6d12b18e2ff854f5e05f506",
+              "d5456e62ced02659ea2e5db0b964666f9b81b64861b57c043a75d51e8b01753b"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": false,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              1040,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "before": [
+              1036,
+              "a94544db1c791b0176131065e8811f9562dbfb48d6d12b18e2ff854f5e05f506",
+              "d5456e62ced02659ea2e5db0b964666f9b81b64861b57c043a75d51e8b01753b"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": false,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": true
+            }
+          },
+          "full_source_ns": 691741089,
+          "memory": {
+            "active_index_B": 7515,
+            "active_only_matrix_B": 204800,
+            "active_routes": 100,
+            "anchor_int8_B": 55040,
+            "cursor_metadata_B": 203906,
+            "factor_matrix_heap_B": 569946,
+            "factor_pair_object_float_B": 569344,
+            "full_complement_matrix_B": 33597440,
+            "hypothetical_materialized_flat_B": 33597440,
+            "manifest_B": 256480,
+            "possible_products": 16405,
+            "qualified_routes": 100,
+            "shared_adapter_heap_B": 1079854,
+            "stock_heap_B": 6968041,
+            "total_factor_heap_B": 8617841,
+            "unobserved_complement": 16305
+          },
+          "packed_reuse": [
+            false,
+            true
+          ],
+          "phase": "new_context",
+          "source_follow_ns": 26963654,
+          "source_update_ns": 770556153,
+          "state": [
+            1040,
+            "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+            "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              1042,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "before": [
+              1040,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              1042,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "before": [
+              1040,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 793511031,
+          "memory": {
+            "active_index_B": 7515,
+            "active_only_matrix_B": 204800,
+            "active_routes": 100,
+            "anchor_int8_B": 55040,
+            "cursor_metadata_B": 204128,
+            "factor_matrix_heap_B": 569946,
+            "factor_pair_object_float_B": 569344,
+            "full_complement_matrix_B": 33597440,
+            "hypothetical_materialized_flat_B": 33597440,
+            "manifest_B": 256480,
+            "possible_products": 16405,
+            "qualified_routes": 100,
+            "shared_adapter_heap_B": 1080312,
+            "stock_heap_B": 6987517,
+            "total_factor_heap_B": 8637775,
+            "unobserved_complement": 16305
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "source_only_note",
+          "source_follow_ns": 15127939,
+          "source_update_ns": 82170127,
+          "state": [
+            1042,
+            "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+            "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              1044,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "before": [
+              1042,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              1044,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "before": [
+              1042,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 821434531,
+          "memory": {
+            "active_index_B": 7515,
+            "active_only_matrix_B": 204800,
+            "active_routes": 100,
+            "anchor_int8_B": 55040,
+            "cursor_metadata_B": 203906,
+            "factor_matrix_heap_B": 569946,
+            "factor_pair_object_float_B": 569344,
+            "full_complement_matrix_B": 33597440,
+            "hypothetical_materialized_flat_B": 33597440,
+            "manifest_B": 256480,
+            "possible_products": 16405,
+            "qualified_routes": 100,
+            "shared_adapter_heap_B": 1079826,
+            "stock_heap_B": 6979065,
+            "total_factor_heap_B": 8628837,
+            "unobserved_complement": 16305
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "source_only_revoke",
+          "source_follow_ns": 13196413,
+          "source_update_ns": 75023275,
+          "state": [
+            1044,
+            "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+            "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1046,
+              "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+              "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+            ],
+            "before": [
+              1044,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1046,
+              "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+              "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+            ],
+            "before": [
+              1044,
+              "d2d72a34f9066f7a742f525eee5504e92ca65260297fd91d3589602de834186d",
+              "7316ba010ab1c09f7b3e4990e9b8665157053daa00a9078b118e7e19e5e0c015"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 787709275,
+          "memory": {
+            "active_index_B": 7515,
+            "active_only_matrix_B": 204800,
+            "active_routes": 100,
+            "anchor_int8_B": 55040,
+            "cursor_metadata_B": 203906,
+            "factor_matrix_heap_B": 569946,
+            "factor_pair_object_float_B": 569344,
+            "full_complement_matrix_B": 33597440,
+            "hypothetical_materialized_flat_B": 33597440,
+            "manifest_B": 256480,
+            "possible_products": 16405,
+            "qualified_routes": 100,
+            "shared_adapter_heap_B": 1080739,
+            "stock_heap_B": 6989929,
+            "total_factor_heap_B": 8640614,
+            "unobserved_complement": 16305
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "local_revision",
+          "source_follow_ns": 27133290,
+          "source_update_ns": 108973062,
+          "state": [
+            1046,
+            "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+            "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1047,
+              "4e01980506e86acd7e11678d9796b02cd26f964130425938650aacdc938dfe42",
+              "735b0a183da7f5b025d32483d9c13e50075ac83c6ae2c21d8ca964668f26e5ca"
+            ],
+            "before": [
+              1046,
+              "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+              "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1047,
+              "4e01980506e86acd7e11678d9796b02cd26f964130425938650aacdc938dfe42",
+              "735b0a183da7f5b025d32483d9c13e50075ac83c6ae2c21d8ca964668f26e5ca"
+            ],
+            "before": [
+              1046,
+              "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+              "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 752288653,
+          "memory": {
+            "active_index_B": 7443,
+            "active_only_matrix_B": 202752,
+            "active_routes": 100,
+            "anchor_int8_B": 55040,
+            "cursor_metadata_B": 204300,
+            "factor_matrix_heap_B": 569946,
+            "factor_pair_object_float_B": 569344,
+            "full_complement_matrix_B": 33597440,
+            "hypothetical_materialized_flat_B": 33597440,
+            "manifest_B": 256327,
+            "possible_products": 16405,
+            "qualified_routes": 99,
+            "shared_adapter_heap_B": 1081397,
+            "stock_heap_B": 6999015,
+            "total_factor_heap_B": 8650358,
+            "unobserved_complement": 16305
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "weak_competitor",
+          "source_follow_ns": 15547710,
+          "source_update_ns": 120750700,
+          "state": [
+            1047,
+            "4e01980506e86acd7e11678d9796b02cd26f964130425938650aacdc938dfe42",
+            "735b0a183da7f5b025d32483d9c13e50075ac83c6ae2c21d8ca964668f26e5ca"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1048,
+              "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+              "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+            ],
+            "before": [
+              1047,
+              "4e01980506e86acd7e11678d9796b02cd26f964130425938650aacdc938dfe42",
+              "735b0a183da7f5b025d32483d9c13e50075ac83c6ae2c21d8ca964668f26e5ca"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1048,
+              "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+              "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+            ],
+            "before": [
+              1047,
+              "4e01980506e86acd7e11678d9796b02cd26f964130425938650aacdc938dfe42",
+              "735b0a183da7f5b025d32483d9c13e50075ac83c6ae2c21d8ca964668f26e5ca"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 766127887,
+          "memory": {
+            "active_index_B": 7515,
+            "active_only_matrix_B": 204800,
+            "active_routes": 100,
+            "anchor_int8_B": 55040,
+            "cursor_metadata_B": 203906,
+            "factor_matrix_heap_B": 569946,
+            "factor_pair_object_float_B": 569344,
+            "full_complement_matrix_B": 33597440,
+            "hypothetical_materialized_flat_B": 33597440,
+            "manifest_B": 256480,
+            "possible_products": 16405,
+            "qualified_routes": 100,
+            "shared_adapter_heap_B": 1080971,
+            "stock_heap_B": 6995628,
+            "total_factor_heap_B": 8646545,
+            "unobserved_complement": 16305
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "revoke_competitor",
+          "source_follow_ns": 30956091,
+          "source_update_ns": 192565056,
+          "state": [
+            1048,
+            "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+            "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1050,
+              "54c0253e0bb872d64ccf927cb2f25b901c4ad657c0d98de9be5881c44d6c9e8e",
+              "e65dce1eb9118ea6770def43345fc6f90e19078bdcf3dbaabf269b813f845263"
+            ],
+            "before": [
+              1048,
+              "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+              "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              1050,
+              "54c0253e0bb872d64ccf927cb2f25b901c4ad657c0d98de9be5881c44d6c9e8e",
+              "e65dce1eb9118ea6770def43345fc6f90e19078bdcf3dbaabf269b813f845263"
+            ],
+            "before": [
+              1048,
+              "a98244fa2ca0cc3ce627300d55b88c2e3fe715e1cd38556f73293a9397364085",
+              "ded37a0eed9b25a3e63b11cf86620d1e0cddaaea121c2cc2f19b60ba0a6d9765"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 653458085,
+          "memory": {
+            "active_index_B": 7443,
+            "active_only_matrix_B": 202752,
+            "active_routes": 99,
+            "anchor_int8_B": 55040,
+            "cursor_metadata_B": 203195,
+            "factor_matrix_heap_B": 569946,
+            "factor_pair_object_float_B": 569344,
+            "full_complement_matrix_B": 33597440,
+            "hypothetical_materialized_flat_B": 33597440,
+            "manifest_B": 256037,
+            "possible_products": 16405,
+            "qualified_routes": 99,
+            "shared_adapter_heap_B": 1078260,
+            "stock_heap_B": 6985053,
+            "total_factor_heap_B": 8633259,
+            "unobserved_complement": 16306
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "revoke_combo",
+          "source_follow_ns": 17363271,
+          "source_update_ns": 146163869,
+          "state": [
+            1050,
+            "54c0253e0bb872d64ccf927cb2f25b901c4ad657c0d98de9be5881c44d6c9e8e",
+            "e65dce1eb9118ea6770def43345fc6f90e19078bdcf3dbaabf269b813f845263"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              1054,
+              "54c0253e0bb872d64ccf927cb2f25b901c4ad657c0d98de9be5881c44d6c9e8e",
+              "e65dce1eb9118ea6770def43345fc6f90e19078bdcf3dbaabf269b813f845263"
+            ],
+            "before": [
+              1050,
+              "54c0253e0bb872d64ccf927cb2f25b901c4ad657c0d98de9be5881c44d6c9e8e",
+              "e65dce1eb9118ea6770def43345fc6f90e19078bdcf3dbaabf269b813f845263"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              1054,
+              "54c0253e0bb872d64ccf927cb2f25b901c4ad657c0d98de9be5881c44d6c9e8e",
+              "e65dce1eb9118ea6770def43345fc6f90e19078bdcf3dbaabf269b813f845263"
+            ],
+            "before": [
+              1050,
+              "54c0253e0bb872d64ccf927cb2f25b901c4ad657c0d98de9be5881c44d6c9e8e",
+              "e65dce1eb9118ea6770def43345fc6f90e19078bdcf3dbaabf269b813f845263"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 690781236,
+          "memory": {
+            "active_index_B": 7443,
+            "active_only_matrix_B": 202752,
+            "active_routes": 99,
+            "anchor_int8_B": 55040,
+            "cursor_metadata_B": 203195,
+            "factor_matrix_heap_B": 569946,
+            "factor_pair_object_float_B": 569344,
+            "full_complement_matrix_B": 33597440,
+            "hypothetical_materialized_flat_B": 33597440,
+            "manifest_B": 256037,
+            "possible_products": 16405,
+            "qualified_routes": 99,
+            "shared_adapter_heap_B": 1078260,
+            "stock_heap_B": 6995519,
+            "total_factor_heap_B": 8643725,
+            "unobserved_complement": 16306
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "same_cas_aba",
+          "source_follow_ns": 22089693,
+          "source_update_ns": 86897361,
+          "state": [
+            1054,
+            "54c0253e0bb872d64ccf927cb2f25b901c4ad657c0d98de9be5881c44d6c9e8e",
+            "e65dce1eb9118ea6770def43345fc6f90e19078bdcf3dbaabf269b813f845263"
+          ]
+        }
+      ],
+      "proof_only": {
+        "median_ns": 19150694.5,
+        "median_peak": 192590.5,
+        "n": 4,
+        "rows": [
+          {
+            "cert_B": 7475,
+            "frame_sha": "d7fd7f3c5f6c2748ce545896c0ece7e78e2d2d3c83130a8f18b3945574a38a85",
+            "kind": "missing_mix",
+            "ns": 115361258,
+            "peak": 173467,
+            "phase": "initial",
+            "seed": 78301,
+            "stats": {
+              "coords": 2756608,
+              "exact_count": 16,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.6208746126949571,
+              "omitted_count": 12272,
+              "prune_records": 36,
+              "source_authority": false
+            }
+          },
+          {
+            "cert_B": 7019,
+            "frame_sha": "3b1a6d552467391ba809d216912497dd9e97f958d14ac1fd4bd90c69f108e505",
+            "kind": "unknown",
+            "ns": 26605835,
+            "peak": 214433,
+            "phase": "initial",
+            "seed": 78301,
+            "stats": {
+              "coords": 3228032,
+              "exact_count": 643,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.22403282719223197,
+              "omitted_count": 11645,
+              "prune_records": 33,
+              "source_authority": false
+            }
+          },
+          {
+            "cert_B": 5389,
+            "frame_sha": "8551945a2a3098b7987e28ce10eb2bc8aa7d38aecd03f190c5fa783d9dea3841",
+            "kind": "mixed_existing",
+            "ns": 4662244,
+            "peak": 157795,
+            "phase": "weak_competitor",
+            "seed": 78301,
+            "stats": {
+              "coords": 526944,
+              "exact_count": 16,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.848154280542767,
+              "omitted_count": 16389,
+              "prune_records": 24,
+              "source_authority": false
+            }
+          },
+          {
+            "cert_B": 9735,
+            "frame_sha": "6fc1e674f3a7269a4ae6d933f7369f552873925a2e5323ebbb22e76e091edfc2",
+            "kind": "distant",
+            "ns": 11695554,
+            "peak": 211714,
+            "phase": "same_cas_aba",
+            "seed": 78301,
+            "stats": {
+              "coords": 7055648,
+              "exact_count": 903,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.15407302206756593,
+              "omitted_count": 15502,
+              "prune_records": 48,
+              "source_authority": false
+            }
+          }
+        ]
+      },
+      "queries": 86,
+      "rowstripe_profile": {
+        "dense": {
+          "ns": 1868311,
+          "peak": 623440
+        },
+        "packed": {
+          "ns": 4193018,
+          "peak": 204710
+        },
+        "rowstripe": {
+          "ns": 2304757,
+          "peak": 261304
+        },
+        "tiled": {
+          "ns": 2898500,
+          "peak": 190416
+        }
+      },
+      "seed": 78301
+    },
+    {
+      "active_false": 1,
+      "correct": 50,
+      "expected": 50,
+      "false": 0,
+      "final_active": 195,
+      "final_memory": {
+        "active_index_B": 14762,
+        "active_only_matrix_B": 798720,
+        "active_routes": 195,
+        "anchor_int8_B": 216576,
+        "cursor_metadata_B": 400251,
+        "factor_matrix_heap_B": 2253402,
+        "factor_pair_object_float_B": 2252800,
+        "full_complement_matrix_B": 260198400,
+        "hypothetical_materialized_flat_B": 260198400,
+        "manifest_B": 503856,
+        "possible_products": 63525,
+        "qualified_routes": 195,
+        "shared_adapter_heap_B": 2329991,
+        "stock_heap_B": 13547946,
+        "total_factor_heap_B": 18131339,
+        "unobserved_complement": 63330
+      },
+      "final_products": 63525,
+      "initial_products": 49152,
+      "max_cert_B": 40314,
+      "median_bnb_work_ratio": 0.8785202676111767,
+      "median_cert_B": 28185.0,
+      "median_follow_ns": 48947699,
+      "median_full_ns": 2593750104,
+      "median_omitted_ratio": 0.963470458984375,
+      "median_peak": {
+        "active": 171776.0,
+        "bnb": 192046.0,
+        "dense": 2262480.0,
+        "tiled": 272520.0
+      },
+      "median_times": {
+        "bnb_ns": 31072126.0,
+        "certificate_verify_ns": 23783235.0,
+        "dense_ns": 2726078.0,
+        "prepare_ns": 57861817.0,
+        "source_adjudicate_ns": 56066767.5,
+        "tiled_ns": 13042169.5
+      },
+      "packed": {
+        "fallbacks": 0,
+        "final_memory": {
+          "active_index_B": 14762,
+          "active_only_matrix_B": 798720,
+          "active_routes": 195,
+          "anchor_int8_B": 216576,
+          "cursor_metadata_B": 400251,
+          "factor_matrix_heap_B": 2253402,
+          "factor_pair_object_float_B": 2252800,
+          "full_complement_matrix_B": 260198400,
+          "hypothetical_materialized_flat_B": 260198400,
+          "manifest_B": 503856,
+          "packed_index_B": 35200,
+          "packed_index_required_heap_B": 67292,
+          "packed_total_component_heap_B": 15913739,
+          "possible_products": 63525,
+          "qualified_routes": 195,
+          "shared_adapter_heap_B": 2329991,
+          "stock_heap_B": 13547946,
+          "total_factor_heap_B": 18131339,
+          "unobserved_complement": 63330
+        },
+        "median_ns": 15118379.0,
+        "median_word_ops": 508200.0,
+        "peak": 346373.0,
+        "same_replay_dense_ns": 7039470.5
+      },
+      "phases": [
+        {
+          "delta": null,
+          "follow": null,
+          "full_source_ns": 2732352915,
+          "memory": {
+            "active_index_B": 14535,
+            "active_only_matrix_B": 786432,
+            "active_routes": 192,
+            "anchor_int8_B": 215040,
+            "cursor_metadata_B": 396324,
+            "factor_matrix_heap_B": 2097754,
+            "factor_pair_object_float_B": 2097152,
+            "full_complement_matrix_B": 201326592,
+            "hypothetical_materialized_flat_B": 201326592,
+            "manifest_B": 499587,
+            "possible_products": 49152,
+            "qualified_routes": 192,
+            "shared_adapter_heap_B": 2305571,
+            "stock_heap_B": 13251098,
+            "total_factor_heap_B": 17654423,
+            "unobserved_complement": 48960
+          },
+          "packed_reuse": [
+            false,
+            false
+          ],
+          "phase": "initial",
+          "source_follow_ns": null,
+          "source_update_ns": null,
+          "state": [
+            2034,
+            "dc9294307bd95a92480354d348ce3479548984693c1e946c5a6ed57bb2418305",
+            "11fea54d474736aae619453c65e37df26adb1797c141320da93210c98c59a7b5"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2036,
+              "6f6364c9cb40ebf55ac6c6ced2af76414bed2aac0001a0007512d2d8559b2d36",
+              "dbcfa5bec2b01a1fa36e7e6e62adc9a2a9737ac8609599f3d1af0d9179f09509"
+            ],
+            "before": [
+              2034,
+              "dc9294307bd95a92480354d348ce3479548984693c1e946c5a6ed57bb2418305",
+              "11fea54d474736aae619453c65e37df26adb1797c141320da93210c98c59a7b5"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2036,
+              "6f6364c9cb40ebf55ac6c6ced2af76414bed2aac0001a0007512d2d8559b2d36",
+              "dbcfa5bec2b01a1fa36e7e6e62adc9a2a9737ac8609599f3d1af0d9179f09509"
+            ],
+            "before": [
+              2034,
+              "dc9294307bd95a92480354d348ce3479548984693c1e946c5a6ed57bb2418305",
+              "11fea54d474736aae619453c65e37df26adb1797c141320da93210c98c59a7b5"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 2599300764,
+          "memory": {
+            "active_index_B": 14607,
+            "active_only_matrix_B": 790528,
+            "active_routes": 193,
+            "anchor_int8_B": 215040,
+            "cursor_metadata_B": 397035,
+            "factor_matrix_heap_B": 2097754,
+            "factor_pair_object_float_B": 2097152,
+            "full_complement_matrix_B": 201326592,
+            "hypothetical_materialized_flat_B": 201326592,
+            "manifest_B": 500030,
+            "possible_products": 49152,
+            "qualified_routes": 193,
+            "shared_adapter_heap_B": 2308282,
+            "stock_heap_B": 13296762,
+            "total_factor_heap_B": 17702798,
+            "unobserved_complement": 48959
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "new_combo",
+          "source_follow_ns": 48947699,
+          "source_update_ns": 644554987,
+          "state": [
+            2036,
+            "6f6364c9cb40ebf55ac6c6ced2af76414bed2aac0001a0007512d2d8559b2d36",
+            "dbcfa5bec2b01a1fa36e7e6e62adc9a2a9737ac8609599f3d1af0d9179f09509"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              2040,
+              "86eaf1f689b663c9bb4b2bb0912bee53844582eabb780b9343425d32614df922",
+              "69e36706df2a67f3d1c1fbbfb4593513e72b90be641c380de512a4c08aabad12"
+            ],
+            "before": [
+              2036,
+              "6f6364c9cb40ebf55ac6c6ced2af76414bed2aac0001a0007512d2d8559b2d36",
+              "dbcfa5bec2b01a1fa36e7e6e62adc9a2a9737ac8609599f3d1af0d9179f09509"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": false,
+              "object_matrix": false,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              2040,
+              "86eaf1f689b663c9bb4b2bb0912bee53844582eabb780b9343425d32614df922",
+              "69e36706df2a67f3d1c1fbbfb4593513e72b90be641c380de512a4c08aabad12"
+            ],
+            "before": [
+              2036,
+              "6f6364c9cb40ebf55ac6c6ced2af76414bed2aac0001a0007512d2d8559b2d36",
+              "dbcfa5bec2b01a1fa36e7e6e62adc9a2a9737ac8609599f3d1af0d9179f09509"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": false,
+              "object_matrix": false,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 2550622895,
+          "memory": {
+            "active_index_B": 14681,
+            "active_only_matrix_B": 794624,
+            "active_routes": 194,
+            "anchor_int8_B": 215552,
+            "cursor_metadata_B": 398365,
+            "factor_matrix_heap_B": 2101850,
+            "factor_pair_object_float_B": 2101248,
+            "full_complement_matrix_B": 201850880,
+            "hypothetical_materialized_flat_B": 201850880,
+            "manifest_B": 501460,
+            "possible_products": 49280,
+            "qualified_routes": 194,
+            "shared_adapter_heap_B": 2316022,
+            "stock_heap_B": 13381358,
+            "total_factor_heap_B": 17799230,
+            "unobserved_complement": 49086
+          },
+          "packed_reuse": [
+            true,
+            false
+          ],
+          "phase": "new_identity",
+          "source_follow_ns": 85590662,
+          "source_update_ns": 1403206429,
+          "state": [
+            2040,
+            "86eaf1f689b663c9bb4b2bb0912bee53844582eabb780b9343425d32614df922",
+            "69e36706df2a67f3d1c1fbbfb4593513e72b90be641c380de512a4c08aabad12"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              2044,
+              "ffd4efa5d9f8c5e55b296de5d4dc35af0e9f3865335349321201747f6f256548",
+              "4a7b6083d20cb8f6a94db72f28cfde0ada285e115402ea7e7c4b9fb4a5ee0493"
+            ],
+            "before": [
+              2040,
+              "86eaf1f689b663c9bb4b2bb0912bee53844582eabb780b9343425d32614df922",
+              "69e36706df2a67f3d1c1fbbfb4593513e72b90be641c380de512a4c08aabad12"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": false
+            }
+          },
+          "follow": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              2044,
+              "ffd4efa5d9f8c5e55b296de5d4dc35af0e9f3865335349321201747f6f256548",
+              "4a7b6083d20cb8f6a94db72f28cfde0ada285e115402ea7e7c4b9fb4a5ee0493"
+            ],
+            "before": [
+              2040,
+              "86eaf1f689b663c9bb4b2bb0912bee53844582eabb780b9343425d32614df922",
+              "69e36706df2a67f3d1c1fbbfb4593513e72b90be641c380de512a4c08aabad12"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": false
+            }
+          },
+          "full_source_ns": 2893273981,
+          "memory": {
+            "active_index_B": 14758,
+            "active_only_matrix_B": 798720,
+            "active_routes": 195,
+            "anchor_int8_B": 216064,
+            "cursor_metadata_B": 399629,
+            "factor_matrix_heap_B": 2232922,
+            "factor_pair_object_float_B": 2232320,
+            "full_complement_matrix_B": 252313600,
+            "hypothetical_materialized_flat_B": 252313600,
+            "manifest_B": 502865,
+            "possible_products": 61600,
+            "qualified_routes": 195,
+            "shared_adapter_heap_B": 2323657,
+            "stock_heap_B": 13462663,
+            "total_factor_heap_B": 18019242,
+            "unobserved_complement": 61405
+          },
+          "packed_reuse": [
+            false,
+            true
+          ],
+          "phase": "new_role",
+          "source_follow_ns": 76211484,
+          "source_update_ns": 2617875222,
+          "state": [
+            2044,
+            "ffd4efa5d9f8c5e55b296de5d4dc35af0e9f3865335349321201747f6f256548",
+            "4a7b6083d20cb8f6a94db72f28cfde0ada285e115402ea7e7c4b9fb4a5ee0493"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              2048,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "before": [
+              2044,
+              "ffd4efa5d9f8c5e55b296de5d4dc35af0e9f3865335349321201747f6f256548",
+              "4a7b6083d20cb8f6a94db72f28cfde0ada285e115402ea7e7c4b9fb4a5ee0493"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": false,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              2048,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "before": [
+              2044,
+              "ffd4efa5d9f8c5e55b296de5d4dc35af0e9f3865335349321201747f6f256548",
+              "4a7b6083d20cb8f6a94db72f28cfde0ada285e115402ea7e7c4b9fb4a5ee0493"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": false,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": true
+            }
+          },
+          "full_source_ns": 2750238975,
+          "memory": {
+            "active_index_B": 14834,
+            "active_only_matrix_B": 802816,
+            "active_routes": 196,
+            "anchor_int8_B": 216576,
+            "cursor_metadata_B": 400962,
+            "factor_matrix_heap_B": 2253402,
+            "factor_pair_object_float_B": 2252800,
+            "full_complement_matrix_B": 260198400,
+            "hypothetical_materialized_flat_B": 260198400,
+            "manifest_B": 504299,
+            "possible_products": 63525,
+            "qualified_routes": 196,
+            "shared_adapter_heap_B": 2331585,
+            "stock_heap_B": 13519518,
+            "total_factor_heap_B": 18104505,
+            "unobserved_complement": 63329
+          },
+          "packed_reuse": [
+            false,
+            true
+          ],
+          "phase": "new_context",
+          "source_follow_ns": 82645932,
+          "source_update_ns": 2568411921,
+          "state": [
+            2048,
+            "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+            "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              2050,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "before": [
+              2048,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              2050,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "before": [
+              2048,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 2586535477,
+          "memory": {
+            "active_index_B": 14834,
+            "active_only_matrix_B": 802816,
+            "active_routes": 196,
+            "anchor_int8_B": 216576,
+            "cursor_metadata_B": 401184,
+            "factor_matrix_heap_B": 2253402,
+            "factor_pair_object_float_B": 2252800,
+            "full_complement_matrix_B": 260198400,
+            "hypothetical_materialized_flat_B": 260198400,
+            "manifest_B": 504299,
+            "possible_products": 63525,
+            "qualified_routes": 196,
+            "shared_adapter_heap_B": 2332043,
+            "stock_heap_B": 13538988,
+            "total_factor_heap_B": 18124433,
+            "unobserved_complement": 63329
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "source_only_note",
+          "source_follow_ns": 27639787,
+          "source_update_ns": 148678899,
+          "state": [
+            2050,
+            "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+            "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              2052,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "before": [
+              2050,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              2052,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "before": [
+              2050,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 2547645768,
+          "memory": {
+            "active_index_B": 14834,
+            "active_only_matrix_B": 802816,
+            "active_routes": 196,
+            "anchor_int8_B": 216576,
+            "cursor_metadata_B": 400962,
+            "factor_matrix_heap_B": 2253402,
+            "factor_pair_object_float_B": 2252800,
+            "full_complement_matrix_B": 260198400,
+            "hypothetical_materialized_flat_B": 260198400,
+            "manifest_B": 504299,
+            "possible_products": 63525,
+            "qualified_routes": 196,
+            "shared_adapter_heap_B": 2331557,
+            "stock_heap_B": 13530536,
+            "total_factor_heap_B": 18115495,
+            "unobserved_complement": 63329
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "source_only_revoke",
+          "source_follow_ns": 28257950,
+          "source_update_ns": 181217300,
+          "state": [
+            2052,
+            "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+            "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2054,
+              "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+              "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+            ],
+            "before": [
+              2052,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2054,
+              "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+              "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+            ],
+            "before": [
+              2052,
+              "da02d51c84ee5fbed878682f34836895e0db4f37a142eabba34952bb8538b0a1",
+              "47f822599c8c427710ee8429f8354ea23881e25d7380a807c2033d09c43a8b05"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 2509956994,
+          "memory": {
+            "active_index_B": 14834,
+            "active_only_matrix_B": 802816,
+            "active_routes": 196,
+            "anchor_int8_B": 216576,
+            "cursor_metadata_B": 400962,
+            "factor_matrix_heap_B": 2253402,
+            "factor_pair_object_float_B": 2252800,
+            "full_complement_matrix_B": 260198400,
+            "hypothetical_materialized_flat_B": 260198400,
+            "manifest_B": 504299,
+            "possible_products": 63525,
+            "qualified_routes": 196,
+            "shared_adapter_heap_B": 2332470,
+            "stock_heap_B": 13541404,
+            "total_factor_heap_B": 18127276,
+            "unobserved_complement": 63329
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "local_revision",
+          "source_follow_ns": 56904307,
+          "source_update_ns": 235487702,
+          "state": [
+            2054,
+            "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+            "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2055,
+              "9ea3314be685df6231d2595722804484591a54bea2c13e06f6ef6669f3358d5c",
+              "eb92aa13f143f996f6c743b75d7099135828213f2046c4e402e1d8d5a011266b"
+            ],
+            "before": [
+              2054,
+              "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+              "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2055,
+              "9ea3314be685df6231d2595722804484591a54bea2c13e06f6ef6669f3358d5c",
+              "eb92aa13f143f996f6c743b75d7099135828213f2046c4e402e1d8d5a011266b"
+            ],
+            "before": [
+              2054,
+              "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+              "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 2593750104,
+          "memory": {
+            "active_index_B": 14762,
+            "active_only_matrix_B": 798720,
+            "active_routes": 196,
+            "anchor_int8_B": 216576,
+            "cursor_metadata_B": 401356,
+            "factor_matrix_heap_B": 2253402,
+            "factor_pair_object_float_B": 2252800,
+            "full_complement_matrix_B": 260198400,
+            "hypothetical_materialized_flat_B": 260198400,
+            "manifest_B": 504146,
+            "possible_products": 63525,
+            "qualified_routes": 195,
+            "shared_adapter_heap_B": 2333128,
+            "stock_heap_B": 13550892,
+            "total_factor_heap_B": 18137422,
+            "unobserved_complement": 63329
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "weak_competitor",
+          "source_follow_ns": 30742575,
+          "source_update_ns": 248978112,
+          "state": [
+            2055,
+            "9ea3314be685df6231d2595722804484591a54bea2c13e06f6ef6669f3358d5c",
+            "eb92aa13f143f996f6c743b75d7099135828213f2046c4e402e1d8d5a011266b"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2056,
+              "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+              "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+            ],
+            "before": [
+              2055,
+              "9ea3314be685df6231d2595722804484591a54bea2c13e06f6ef6669f3358d5c",
+              "eb92aa13f143f996f6c743b75d7099135828213f2046c4e402e1d8d5a011266b"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2056,
+              "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+              "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+            ],
+            "before": [
+              2055,
+              "9ea3314be685df6231d2595722804484591a54bea2c13e06f6ef6669f3358d5c",
+              "eb92aa13f143f996f6c743b75d7099135828213f2046c4e402e1d8d5a011266b"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 2891362573,
+          "memory": {
+            "active_index_B": 14834,
+            "active_only_matrix_B": 802816,
+            "active_routes": 196,
+            "anchor_int8_B": 216576,
+            "cursor_metadata_B": 400962,
+            "factor_matrix_heap_B": 2253402,
+            "factor_pair_object_float_B": 2252800,
+            "full_complement_matrix_B": 260198400,
+            "hypothetical_materialized_flat_B": 260198400,
+            "manifest_B": 504299,
+            "possible_products": 63525,
+            "qualified_routes": 196,
+            "shared_adapter_heap_B": 2332702,
+            "stock_heap_B": 13547096,
+            "total_factor_heap_B": 18133200,
+            "unobserved_complement": 63329
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "revoke_competitor",
+          "source_follow_ns": 52887804,
+          "source_update_ns": 281789753,
+          "state": [
+            2056,
+            "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+            "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2058,
+              "da79f7fddb0f9a9f0468eec3ee181dd84adf484538a9425f2be7cb8f9a9278b3",
+              "4e00ff2005e23704ca584f9310002466e0f6948806b7a124955f56af77288af3"
+            ],
+            "before": [
+              2056,
+              "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+              "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              2058,
+              "da79f7fddb0f9a9f0468eec3ee181dd84adf484538a9425f2be7cb8f9a9278b3",
+              "4e00ff2005e23704ca584f9310002466e0f6948806b7a124955f56af77288af3"
+            ],
+            "before": [
+              2056,
+              "d4ae813296e7e0a4dd3fedf60f531dddc2a2d6162fef87258936cffabc6e06f7",
+              "340ae826d5a2112aba1cc1c9f6663350a0f82573304b47be117b21220d810867"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 2445010671,
+          "memory": {
+            "active_index_B": 14762,
+            "active_only_matrix_B": 798720,
+            "active_routes": 195,
+            "anchor_int8_B": 216576,
+            "cursor_metadata_B": 400251,
+            "factor_matrix_heap_B": 2253402,
+            "factor_pair_object_float_B": 2252800,
+            "full_complement_matrix_B": 260198400,
+            "hypothetical_materialized_flat_B": 260198400,
+            "manifest_B": 503856,
+            "possible_products": 63525,
+            "qualified_routes": 195,
+            "shared_adapter_heap_B": 2329991,
+            "stock_heap_B": 13536822,
+            "total_factor_heap_B": 18120215,
+            "unobserved_complement": 63330
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "revoke_combo",
+          "source_follow_ns": 30552728,
+          "source_update_ns": 311696921,
+          "state": [
+            2058,
+            "da79f7fddb0f9a9f0468eec3ee181dd84adf484538a9425f2be7cb8f9a9278b3",
+            "4e00ff2005e23704ca584f9310002466e0f6948806b7a124955f56af77288af3"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              2062,
+              "da79f7fddb0f9a9f0468eec3ee181dd84adf484538a9425f2be7cb8f9a9278b3",
+              "4e00ff2005e23704ca584f9310002466e0f6948806b7a124955f56af77288af3"
+            ],
+            "before": [
+              2058,
+              "da79f7fddb0f9a9f0468eec3ee181dd84adf484538a9425f2be7cb8f9a9278b3",
+              "4e00ff2005e23704ca584f9310002466e0f6948806b7a124955f56af77288af3"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              2062,
+              "da79f7fddb0f9a9f0468eec3ee181dd84adf484538a9425f2be7cb8f9a9278b3",
+              "4e00ff2005e23704ca584f9310002466e0f6948806b7a124955f56af77288af3"
+            ],
+            "before": [
+              2058,
+              "da79f7fddb0f9a9f0468eec3ee181dd84adf484538a9425f2be7cb8f9a9278b3",
+              "4e00ff2005e23704ca584f9310002466e0f6948806b7a124955f56af77288af3"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 3138593311,
+          "memory": {
+            "active_index_B": 14762,
+            "active_only_matrix_B": 798720,
+            "active_routes": 195,
+            "anchor_int8_B": 216576,
+            "cursor_metadata_B": 400251,
+            "factor_matrix_heap_B": 2253402,
+            "factor_pair_object_float_B": 2252800,
+            "full_complement_matrix_B": 260198400,
+            "hypothetical_materialized_flat_B": 260198400,
+            "manifest_B": 503856,
+            "possible_products": 63525,
+            "qualified_routes": 195,
+            "shared_adapter_heap_B": 2329991,
+            "stock_heap_B": 13547946,
+            "total_factor_heap_B": 18131339,
+            "unobserved_complement": 63330
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "same_cas_aba",
+          "source_follow_ns": 43531218,
+          "source_update_ns": 194299144,
+          "state": [
+            2062,
+            "da79f7fddb0f9a9f0468eec3ee181dd84adf484538a9425f2be7cb8f9a9278b3",
+            "4e00ff2005e23704ca584f9310002466e0f6948806b7a124955f56af77288af3"
+          ]
+        }
+      ],
+      "proof_only": {
+        "median_ns": 31955859.0,
+        "median_peak": 337749.5,
+        "n": 4,
+        "rows": [
+          {
+            "cert_B": 18389,
+            "frame_sha": "2dc4d2d6060b709bf77a6525539da286e3eaea0066c83593760ba90fc344757f",
+            "kind": "missing_mix",
+            "ns": 14726845,
+            "peak": 342270,
+            "phase": "initial",
+            "seed": 78303,
+            "stats": {
+              "coords": 15736832,
+              "exact_count": 16,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.6666657064629338,
+              "omitted_count": 49136,
+              "prune_records": 96,
+              "source_authority": false
+            }
+          },
+          {
+            "cert_B": 18520,
+            "frame_sha": "dc05cc87126b55b2cdc27ac9ca7d3d1825382432f5f421f5ac9f5fdea309b5cf",
+            "kind": "unknown",
+            "ns": 23591310,
+            "peak": 333229,
+            "phase": "initial",
+            "seed": 78303,
+            "stats": {
+              "coords": 20883200,
+              "exact_count": 1703,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.1604514524520997,
+              "omitted_count": 47449,
+              "prune_records": 96,
+              "source_authority": false
+            }
+          },
+          {
+            "cert_B": 27440,
+            "frame_sha": "a25bfe03a7e7ca6395a7c2018071134143bd4a7cc33635e22c8f915d421b10dc",
+            "kind": "mixed_existing",
+            "ns": 40320408,
+            "peak": 311748,
+            "phase": "weak_competitor",
+            "seed": 78303,
+            "stats": {
+              "coords": 25861280,
+              "exact_count": 1472,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.901435537950364,
+              "omitted_count": 62053,
+              "prune_records": 145,
+              "source_authority": false
+            }
+          },
+          {
+            "cert_B": 28705,
+            "frame_sha": "7fa632c446e18b1e47c9d42bd9aea41140caf1e8095e106a2c0f6e7cda7fec08",
+            "kind": "distant",
+            "ns": 70845534,
+            "peak": 353963,
+            "phase": "same_cas_aba",
+            "seed": 78303,
+            "stats": {
+              "coords": 54939200,
+              "exact_count": 4855,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.12701632751880096,
+              "omitted_count": 58670,
+              "prune_records": 152,
+              "source_authority": false
+            }
+          }
+        ]
+      },
+      "queries": 86,
+      "rowstripe_profile": {
+        "dense": {
+          "ns": 5470570,
+          "peak": 2491216
+        },
+        "packed": {
+          "ns": 11947553,
+          "peak": 386738
+        },
+        "rowstripe": {
+          "ns": 6257574,
+          "peak": 328952
+        },
+        "tiled": {
+          "ns": 13711157,
+          "peak": 354408
+        }
+      },
+      "seed": 78303
+    },
+    {
+      "active_false": 2,
+      "correct": 50,
+      "expected": 50,
+      "false": 0,
+      "final_active": 323,
+      "final_memory": {
+        "active_index_B": 24637,
+        "active_only_matrix_B": 1323008,
+        "active_routes": 323,
+        "anchor_int8_B": 355840,
+        "cursor_metadata_B": 659675,
+        "factor_matrix_heap_B": 3629658,
+        "factor_pair_object_float_B": 3629056,
+        "full_complement_matrix_B": 643256320,
+        "hypothetical_materialized_flat_B": 643256320,
+        "manifest_B": 829142,
+        "possible_products": 157045,
+        "qualified_routes": 323,
+        "shared_adapter_heap_B": 3848461,
+        "stock_heap_B": 22189411,
+        "total_factor_heap_B": 29667530,
+        "unobserved_complement": 156722
+      },
+      "final_products": 157045,
+      "initial_products": 122880,
+      "max_cert_B": 93162,
+      "median_bnb_work_ratio": 0.8644009197867915,
+      "median_cert_B": 64755.0,
+      "median_follow_ns": 88433407,
+      "median_full_ns": 4972764227,
+      "median_omitted_ratio": 0.9718138776571471,
+      "median_peak": {
+        "active": 173856.0,
+        "bnb": 290452.0,
+        "dense": 4709072.0,
+        "tiled": 273144.0
+      },
+      "median_times": {
+        "bnb_ns": 79155795.0,
+        "certificate_verify_ns": 60262371.5,
+        "dense_ns": 5617525.5,
+        "prepare_ns": 94851274.0,
+        "source_adjudicate_ns": 52490269.5,
+        "tiled_ns": 30952992.0
+      },
+      "packed": {
+        "fallbacks": 0,
+        "final_memory": {
+          "active_index_B": 24637,
+          "active_only_matrix_B": 1323008,
+          "active_routes": 323,
+          "anchor_int8_B": 355840,
+          "cursor_metadata_B": 659675,
+          "factor_matrix_heap_B": 3629658,
+          "factor_pair_object_float_B": 3629056,
+          "full_complement_matrix_B": 643256320,
+          "hypothetical_materialized_flat_B": 643256320,
+          "manifest_B": 829142,
+          "packed_index_B": 56704,
+          "packed_index_required_heap_B": 108380,
+          "packed_total_component_heap_B": 26096378,
+          "possible_products": 157045,
+          "qualified_routes": 323,
+          "shared_adapter_heap_B": 3848461,
+          "stock_heap_B": 22190611,
+          "total_factor_heap_B": 29668730,
+          "unobserved_complement": 156722
+        },
+        "median_ns": 40766467.5,
+        "median_word_ops": 1256360.0,
+        "peak": 541757.0,
+        "same_replay_dense_ns": 15710464.5
+      },
+      "phases": [
+        {
+          "delta": null,
+          "follow": null,
+          "full_source_ns": 5682391985,
+          "memory": {
+            "active_index_B": 24338,
+            "active_only_matrix_B": 1310720,
+            "active_routes": 320,
+            "anchor_int8_B": 354304,
+            "cursor_metadata_B": 655748,
+            "factor_matrix_heap_B": 3408474,
+            "factor_pair_object_float_B": 3407872,
+            "full_complement_matrix_B": 503316480,
+            "hypothetical_materialized_flat_B": 503316480,
+            "manifest_B": 824810,
+            "possible_products": 122880,
+            "qualified_routes": 320,
+            "shared_adapter_heap_B": 3823978,
+            "stock_heap_B": 21817620,
+            "total_factor_heap_B": 29050072,
+            "unobserved_complement": 122560
+          },
+          "packed_reuse": [
+            false,
+            false
+          ],
+          "phase": "initial",
+          "source_follow_ns": null,
+          "source_update_ns": null,
+          "state": [
+            3362,
+            "46b41660f5d66fe3a36e86cf2612c14e858993a17379c73bf3324f39cbd0ebcc",
+            "76671d062073bcf7dd1726b827ecbaf12c05dd1e87bbe3aeb00512820c4c757a"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3364,
+              "cd24ac1006ac6bc9690565def29765e0632ba08799e283c7859662beaeb90670",
+              "6a3124e38360ea4ed605694998ed78f763e369d474f515ba837026047113ba40"
+            ],
+            "before": [
+              3362,
+              "46b41660f5d66fe3a36e86cf2612c14e858993a17379c73bf3324f39cbd0ebcc",
+              "76671d062073bcf7dd1726b827ecbaf12c05dd1e87bbe3aeb00512820c4c757a"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3364,
+              "cd24ac1006ac6bc9690565def29765e0632ba08799e283c7859662beaeb90670",
+              "6a3124e38360ea4ed605694998ed78f763e369d474f515ba837026047113ba40"
+            ],
+            "before": [
+              3362,
+              "46b41660f5d66fe3a36e86cf2612c14e858993a17379c73bf3324f39cbd0ebcc",
+              "76671d062073bcf7dd1726b827ecbaf12c05dd1e87bbe3aeb00512820c4c757a"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 7310996934,
+          "memory": {
+            "active_index_B": 24410,
+            "active_only_matrix_B": 1314816,
+            "active_routes": 321,
+            "anchor_int8_B": 354304,
+            "cursor_metadata_B": 656459,
+            "factor_matrix_heap_B": 3408474,
+            "factor_pair_object_float_B": 3407872,
+            "full_complement_matrix_B": 503316480,
+            "hypothetical_materialized_flat_B": 503316480,
+            "manifest_B": 825253,
+            "possible_products": 122880,
+            "qualified_routes": 321,
+            "shared_adapter_heap_B": 3826689,
+            "stock_heap_B": 21870573,
+            "total_factor_heap_B": 29105736,
+            "unobserved_complement": 122559
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "new_combo",
+          "source_follow_ns": 94572397,
+          "source_update_ns": 1007085402,
+          "state": [
+            3364,
+            "cd24ac1006ac6bc9690565def29765e0632ba08799e283c7859662beaeb90670",
+            "6a3124e38360ea4ed605694998ed78f763e369d474f515ba837026047113ba40"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              3368,
+              "d1277bfe950cdd4ab81aa5097e06fb595e95f2c26b551219a25191ddbbb9dd89",
+              "1d0d2a7325361eee2a69d2e302232778af87d4f57a11122bf0f170b12417d75a"
+            ],
+            "before": [
+              3364,
+              "cd24ac1006ac6bc9690565def29765e0632ba08799e283c7859662beaeb90670",
+              "6a3124e38360ea4ed605694998ed78f763e369d474f515ba837026047113ba40"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": false,
+              "object_matrix": false,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              3368,
+              "d1277bfe950cdd4ab81aa5097e06fb595e95f2c26b551219a25191ddbbb9dd89",
+              "1d0d2a7325361eee2a69d2e302232778af87d4f57a11122bf0f170b12417d75a"
+            ],
+            "before": [
+              3364,
+              "cd24ac1006ac6bc9690565def29765e0632ba08799e283c7859662beaeb90670",
+              "6a3124e38360ea4ed605694998ed78f763e369d474f515ba837026047113ba40"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": false,
+              "object_matrix": false,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 5505123244,
+          "memory": {
+            "active_index_B": 24484,
+            "active_only_matrix_B": 1318912,
+            "active_routes": 322,
+            "anchor_int8_B": 354816,
+            "cursor_metadata_B": 657789,
+            "factor_matrix_heap_B": 3412570,
+            "factor_pair_object_float_B": 3411968,
+            "full_complement_matrix_B": 504102912,
+            "hypothetical_materialized_flat_B": 504102912,
+            "manifest_B": 826685,
+            "possible_products": 123072,
+            "qualified_routes": 322,
+            "shared_adapter_heap_B": 3834431,
+            "stock_heap_B": 21986861,
+            "total_factor_heap_B": 29233862,
+            "unobserved_complement": 122750
+          },
+          "packed_reuse": [
+            true,
+            false
+          ],
+          "phase": "new_identity",
+          "source_follow_ns": 88433407,
+          "source_update_ns": 2116793013,
+          "state": [
+            3368,
+            "d1277bfe950cdd4ab81aa5097e06fb595e95f2c26b551219a25191ddbbb9dd89",
+            "1d0d2a7325361eee2a69d2e302232778af87d4f57a11122bf0f170b12417d75a"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              3372,
+              "3bbe94912582122e7c409f33ccd7c932f593563dd7d0ce79eb01797d75faf4b6",
+              "c49f0c352e33d4c42e7106f9d4906044fbfb3e01db75b34d924c32af4e29ee11"
+            ],
+            "before": [
+              3368,
+              "d1277bfe950cdd4ab81aa5097e06fb595e95f2c26b551219a25191ddbbb9dd89",
+              "1d0d2a7325361eee2a69d2e302232778af87d4f57a11122bf0f170b12417d75a"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": false
+            }
+          },
+          "follow": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              3372,
+              "3bbe94912582122e7c409f33ccd7c932f593563dd7d0ce79eb01797d75faf4b6",
+              "c49f0c352e33d4c42e7106f9d4906044fbfb3e01db75b34d924c32af4e29ee11"
+            ],
+            "before": [
+              3368,
+              "d1277bfe950cdd4ab81aa5097e06fb595e95f2c26b551219a25191ddbbb9dd89",
+              "1d0d2a7325361eee2a69d2e302232778af87d4f57a11122bf0f170b12417d75a"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": false
+            }
+          },
+          "full_source_ns": 5062382819,
+          "memory": {
+            "active_index_B": 24632,
+            "active_only_matrix_B": 1323008,
+            "active_routes": 323,
+            "anchor_int8_B": 355328,
+            "cursor_metadata_B": 659053,
+            "factor_matrix_heap_B": 3609178,
+            "factor_pair_object_float_B": 3608576,
+            "full_complement_matrix_B": 630128640,
+            "hypothetical_materialized_flat_B": 630128640,
+            "manifest_B": 828158,
+            "possible_products": 153840,
+            "qualified_routes": 323,
+            "shared_adapter_heap_B": 3842239,
+            "stock_heap_B": 22091334,
+            "total_factor_heap_B": 29542751,
+            "unobserved_complement": 153517
+          },
+          "packed_reuse": [
+            false,
+            true
+          ],
+          "phase": "new_role",
+          "source_follow_ns": 97680171,
+          "source_update_ns": 3767705111,
+          "state": [
+            3372,
+            "3bbe94912582122e7c409f33ccd7c932f593563dd7d0ce79eb01797d75faf4b6",
+            "c49f0c352e33d4c42e7106f9d4906044fbfb3e01db75b34d924c32af4e29ee11"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              3376,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "before": [
+              3372,
+              "3bbe94912582122e7c409f33ccd7c932f593563dd7d0ce79eb01797d75faf4b6",
+              "c49f0c352e33d4c42e7106f9d4906044fbfb3e01db75b34d924c32af4e29ee11"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": false,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 1,
+            "affected_routes": 1,
+            "after": [
+              3376,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "before": [
+              3372,
+              "3bbe94912582122e7c409f33ccd7c932f593563dd7d0ce79eb01797d75faf4b6",
+              "c49f0c352e33d4c42e7106f9d4906044fbfb3e01db75b34d924c32af4e29ee11"
+            ],
+            "decoded_pages": 2,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": false,
+              "object": true,
+              "object_matrix": true,
+              "pair": false,
+              "role": true
+            }
+          },
+          "full_source_ns": 4657867832,
+          "memory": {
+            "active_index_B": 24709,
+            "active_only_matrix_B": 1327104,
+            "active_routes": 324,
+            "anchor_int8_B": 355840,
+            "cursor_metadata_B": 660386,
+            "factor_matrix_heap_B": 3629658,
+            "factor_pair_object_float_B": 3629056,
+            "full_complement_matrix_B": 643256320,
+            "hypothetical_materialized_flat_B": 643256320,
+            "manifest_B": 829585,
+            "possible_products": 157045,
+            "qualified_routes": 324,
+            "shared_adapter_heap_B": 3850055,
+            "stock_heap_B": 22159908,
+            "total_factor_heap_B": 29639621,
+            "unobserved_complement": 156721
+          },
+          "packed_reuse": [
+            false,
+            true
+          ],
+          "phase": "new_context",
+          "source_follow_ns": 85610055,
+          "source_update_ns": 3247116138,
+          "state": [
+            3376,
+            "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+            "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              3378,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "before": [
+              3376,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              3378,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "before": [
+              3376,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 5562593098,
+          "memory": {
+            "active_index_B": 24709,
+            "active_only_matrix_B": 1327104,
+            "active_routes": 324,
+            "anchor_int8_B": 355840,
+            "cursor_metadata_B": 660608,
+            "factor_matrix_heap_B": 3629658,
+            "factor_pair_object_float_B": 3629056,
+            "full_complement_matrix_B": 643256320,
+            "hypothetical_materialized_flat_B": 643256320,
+            "manifest_B": 829585,
+            "possible_products": 157045,
+            "qualified_routes": 324,
+            "shared_adapter_heap_B": 3850513,
+            "stock_heap_B": 22179404,
+            "total_factor_heap_B": 29659575,
+            "unobserved_complement": 156721
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "source_only_note",
+          "source_follow_ns": 190723465,
+          "source_update_ns": 290297676,
+          "state": [
+            3378,
+            "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+            "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              3380,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "before": [
+              3378,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              3380,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "before": [
+              3378,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 4698652845,
+          "memory": {
+            "active_index_B": 24709,
+            "active_only_matrix_B": 1327104,
+            "active_routes": 324,
+            "anchor_int8_B": 355840,
+            "cursor_metadata_B": 660386,
+            "factor_matrix_heap_B": 3629658,
+            "factor_pair_object_float_B": 3629056,
+            "full_complement_matrix_B": 643256320,
+            "hypothetical_materialized_flat_B": 643256320,
+            "manifest_B": 829585,
+            "possible_products": 157045,
+            "qualified_routes": 324,
+            "shared_adapter_heap_B": 3850027,
+            "stock_heap_B": 22170968,
+            "total_factor_heap_B": 29650653,
+            "unobserved_complement": 156721
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "source_only_revoke",
+          "source_follow_ns": 46686623,
+          "source_update_ns": 264965431,
+          "state": [
+            3380,
+            "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+            "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3382,
+              "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+              "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+            ],
+            "before": [
+              3380,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3382,
+              "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+              "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+            ],
+            "before": [
+              3380,
+              "248119684e0706f174c74e706c91af1172bb70bcf5d5b887a0dbf4cf49c6446b",
+              "950af9b8e7ddcf4eeacc2e43805766b8e4f12f54c1534fd9cc340f6c8abf3104"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 4796596712,
+          "memory": {
+            "active_index_B": 24709,
+            "active_only_matrix_B": 1327104,
+            "active_routes": 324,
+            "anchor_int8_B": 355840,
+            "cursor_metadata_B": 660386,
+            "factor_matrix_heap_B": 3629658,
+            "factor_pair_object_float_B": 3629056,
+            "full_complement_matrix_B": 643256320,
+            "hypothetical_materialized_flat_B": 643256320,
+            "manifest_B": 829585,
+            "possible_products": 157045,
+            "qualified_routes": 324,
+            "shared_adapter_heap_B": 3850940,
+            "stock_heap_B": 22181816,
+            "total_factor_heap_B": 29662414,
+            "unobserved_complement": 156721
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "local_revision",
+          "source_follow_ns": 157412714,
+          "source_update_ns": 377392972,
+          "state": [
+            3382,
+            "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+            "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3383,
+              "5023917958d8753ed20abec132bd479fd5e52412b7e5c0abbca4763ba98f96db",
+              "898615c6b45fbc7b2aa47b8639d192237a6e4b9bcc3233d474b2a63ee823cfc4"
+            ],
+            "before": [
+              3382,
+              "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+              "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3383,
+              "5023917958d8753ed20abec132bd479fd5e52412b7e5c0abbca4763ba98f96db",
+              "898615c6b45fbc7b2aa47b8639d192237a6e4b9bcc3233d474b2a63ee823cfc4"
+            ],
+            "before": [
+              3382,
+              "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+              "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 4705334555,
+          "memory": {
+            "active_index_B": 24637,
+            "active_only_matrix_B": 1323008,
+            "active_routes": 324,
+            "anchor_int8_B": 355840,
+            "cursor_metadata_B": 660780,
+            "factor_matrix_heap_B": 3629658,
+            "factor_pair_object_float_B": 3629056,
+            "full_complement_matrix_B": 643256320,
+            "hypothetical_materialized_flat_B": 643256320,
+            "manifest_B": 829432,
+            "possible_products": 157045,
+            "qualified_routes": 323,
+            "shared_adapter_heap_B": 3851598,
+            "stock_heap_B": 22191373,
+            "total_factor_heap_B": 29672629,
+            "unobserved_complement": 156721
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "weak_competitor",
+          "source_follow_ns": 54809547,
+          "source_update_ns": 669811141,
+          "state": [
+            3383,
+            "5023917958d8753ed20abec132bd479fd5e52412b7e5c0abbca4763ba98f96db",
+            "898615c6b45fbc7b2aa47b8639d192237a6e4b9bcc3233d474b2a63ee823cfc4"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3384,
+              "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+              "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+            ],
+            "before": [
+              3383,
+              "5023917958d8753ed20abec132bd479fd5e52412b7e5c0abbca4763ba98f96db",
+              "898615c6b45fbc7b2aa47b8639d192237a6e4b9bcc3233d474b2a63ee823cfc4"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3384,
+              "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+              "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+            ],
+            "before": [
+              3383,
+              "5023917958d8753ed20abec132bd479fd5e52412b7e5c0abbca4763ba98f96db",
+              "898615c6b45fbc7b2aa47b8639d192237a6e4b9bcc3233d474b2a63ee823cfc4"
+            ],
+            "decoded_pages": 1,
+            "journal_ops": 1,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 4843901961,
+          "memory": {
+            "active_index_B": 24709,
+            "active_only_matrix_B": 1327104,
+            "active_routes": 324,
+            "anchor_int8_B": 355840,
+            "cursor_metadata_B": 660386,
+            "factor_matrix_heap_B": 3629658,
+            "factor_pair_object_float_B": 3629056,
+            "full_complement_matrix_B": 643256320,
+            "hypothetical_materialized_flat_B": 643256320,
+            "manifest_B": 829585,
+            "possible_products": 157045,
+            "qualified_routes": 324,
+            "shared_adapter_heap_B": 3851172,
+            "stock_heap_B": 22187549,
+            "total_factor_heap_B": 29668379,
+            "unobserved_complement": 156721
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "revoke_competitor",
+          "source_follow_ns": 65915517,
+          "source_update_ns": 686395495,
+          "state": [
+            3384,
+            "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+            "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3386,
+              "2b2428ef3801d7e1d5d1c487a9b04f37e6c1edcd6637cf377b851d6eb1edba7b",
+              "b5106d70db29dd4cfee5513f3a60c7d4aba77e24724c253fb0cba88f881cc1fd"
+            ],
+            "before": [
+              3384,
+              "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+              "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 1,
+            "after": [
+              3386,
+              "2b2428ef3801d7e1d5d1c487a9b04f37e6c1edcd6637cf377b851d6eb1edba7b",
+              "b5106d70db29dd4cfee5513f3a60c7d4aba77e24724c253fb0cba88f881cc1fd"
+            ],
+            "before": [
+              3384,
+              "778d82d3a447240d4a0e1a66ed66bad4a96b92b83b44564375a84b23255a2d30",
+              "5e96f4876bfcb74b3243277c88538bff97ca55641ec91bfc407b34089eec987e"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 2,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 4972764227,
+          "memory": {
+            "active_index_B": 24637,
+            "active_only_matrix_B": 1323008,
+            "active_routes": 323,
+            "anchor_int8_B": 355840,
+            "cursor_metadata_B": 659675,
+            "factor_matrix_heap_B": 3629658,
+            "factor_pair_object_float_B": 3629056,
+            "full_complement_matrix_B": 643256320,
+            "hypothetical_materialized_flat_B": 643256320,
+            "manifest_B": 829142,
+            "possible_products": 157045,
+            "qualified_routes": 323,
+            "shared_adapter_heap_B": 3848461,
+            "stock_heap_B": 22178305,
+            "total_factor_heap_B": 29656424,
+            "unobserved_complement": 156722
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "revoke_combo",
+          "source_follow_ns": 51542736,
+          "source_update_ns": 535123629,
+          "state": [
+            3386,
+            "2b2428ef3801d7e1d5d1c487a9b04f37e6c1edcd6637cf377b851d6eb1edba7b",
+            "b5106d70db29dd4cfee5513f3a60c7d4aba77e24724c253fb0cba88f881cc1fd"
+          ]
+        },
+        {
+          "delta": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              3390,
+              "2b2428ef3801d7e1d5d1c487a9b04f37e6c1edcd6637cf377b851d6eb1edba7b",
+              "b5106d70db29dd4cfee5513f3a60c7d4aba77e24724c253fb0cba88f881cc1fd"
+            ],
+            "before": [
+              3386,
+              "2b2428ef3801d7e1d5d1c487a9b04f37e6c1edcd6637cf377b851d6eb1edba7b",
+              "b5106d70db29dd4cfee5513f3a60c7d4aba77e24724c253fb0cba88f881cc1fd"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "follow": {
+            "affected_anchors": 0,
+            "affected_routes": 0,
+            "after": [
+              3390,
+              "2b2428ef3801d7e1d5d1c487a9b04f37e6c1edcd6637cf377b851d6eb1edba7b",
+              "b5106d70db29dd4cfee5513f3a60c7d4aba77e24724c253fb0cba88f881cc1fd"
+            ],
+            "before": [
+              3386,
+              "2b2428ef3801d7e1d5d1c487a9b04f37e6c1edcd6637cf377b851d6eb1edba7b",
+              "b5106d70db29dd4cfee5513f3a60c7d4aba77e24724c253fb0cba88f881cc1fd"
+            ],
+            "decoded_pages": 0,
+            "journal_ops": 4,
+            "numeric_reuse": {
+              "context": true,
+              "object": true,
+              "object_matrix": true,
+              "pair": true,
+              "role": true
+            }
+          },
+          "full_source_ns": 6773311894,
+          "memory": {
+            "active_index_B": 24637,
+            "active_only_matrix_B": 1323008,
+            "active_routes": 323,
+            "anchor_int8_B": 355840,
+            "cursor_metadata_B": 659675,
+            "factor_matrix_heap_B": 3629658,
+            "factor_pair_object_float_B": 3629056,
+            "full_complement_matrix_B": 643256320,
+            "hypothetical_materialized_flat_B": 643256320,
+            "manifest_B": 829142,
+            "possible_products": 157045,
+            "qualified_routes": 323,
+            "shared_adapter_heap_B": 3848461,
+            "stock_heap_B": 22189411,
+            "total_factor_heap_B": 29667530,
+            "unobserved_complement": 156722
+          },
+          "packed_reuse": [
+            true,
+            true
+          ],
+          "phase": "same_cas_aba",
+          "source_follow_ns": 90974257,
+          "source_update_ns": 352759473,
+          "state": [
+            3390,
+            "2b2428ef3801d7e1d5d1c487a9b04f37e6c1edcd6637cf377b851d6eb1edba7b",
+            "b5106d70db29dd4cfee5513f3a60c7d4aba77e24724c253fb0cba88f881cc1fd"
+          ]
+        }
+      ],
+      "proof_only": {
+        "median_ns": 81681179.0,
+        "median_peak": 527542.5,
+        "n": 4,
+        "rows": [
+          {
+            "cert_B": 44750,
+            "frame_sha": "b38cf517524a748ac0415ad0a33f7be8d4c99f837d34553e1e28a0e376af7af7",
+            "kind": "missing_mix",
+            "ns": 49910593,
+            "peak": 540505,
+            "phase": "initial",
+            "seed": 78309,
+            "stats": {
+              "coords": 39362560,
+              "exact_count": 16,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.6709842388296282,
+              "omitted_count": 122864,
+              "prune_records": 241,
+              "source_authority": false
+            }
+          },
+          {
+            "cert_B": 44862,
+            "frame_sha": "fe78adecfc0dd2cf3faaec2310ede60ca70188122685f6a69ef6973f4fda8894",
+            "kind": "unknown",
+            "ns": 52322942,
+            "peak": 530342,
+            "phase": "initial",
+            "seed": 78309,
+            "stats": {
+              "coords": 51895040,
+              "exact_count": 3035,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.1370163486449852,
+              "omitted_count": 119845,
+              "prune_records": 240,
+              "source_authority": false
+            }
+          },
+          {
+            "cert_B": 62759,
+            "frame_sha": "ba04660e41c1ee3971ca85cc0c68be7be3447565f8bc7d52d82f1de226d1913c",
+            "kind": "mixed_existing",
+            "ns": 111039416,
+            "peak": 512192,
+            "phase": "weak_competitor",
+            "seed": 78309,
+            "stats": {
+              "coords": 65034120,
+              "exact_count": 2452,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.8801195804083835,
+              "omitted_count": 154593,
+              "prune_records": 340,
+              "source_authority": false
+            }
+          },
+          {
+            "cert_B": 64755,
+            "frame_sha": "3b0feff861467e07ed7bfaaa40a3c464f949963d1c99cc469ea8775e1c8f2514",
+            "kind": "distant",
+            "ns": 119997372,
+            "peak": 524743,
+            "phase": "same_cas_aba",
+            "seed": 78309,
+            "stats": {
+              "coords": 133555584,
+              "exact_count": 5669,
+              "execution_permitted": false,
+              "max_omitted_upper": 0.14773323549206221,
+              "omitted_count": 151376,
+              "prune_records": 350,
+              "source_authority": false
+            }
+          }
+        ]
+      },
+      "queries": 86,
+      "rowstripe_profile": {
+        "dense": {
+          "ns": 10426576,
+          "peak": 4394504
+        },
+        "packed": {
+          "ns": 29335101,
+          "peak": 582122
+        },
+        "rowstripe": {
+          "ns": 13555663,
+          "peak": 617398
+        },
+        "tiled": {
+          "ns": 32146901,
+          "peak": 506762
+        }
+      },
+      "seed": 78309
+    }
+  ]
+}

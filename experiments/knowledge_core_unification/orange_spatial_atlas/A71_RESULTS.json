@@ -1,0 +1,2558 @@
+{
+  "archive": "4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09",
+  "complete": true,
+  "mode": "phase_split",
+  "panels": [
+    {
+      "acquisition": {
+        "assimilation_claimed": false,
+        "case_count": 7,
+        "cases_sha256": "cece8b6001523c16f5e986c950e66f02e87c399db84e5ce003852acf2ebd106b",
+        "completed_correct": 4,
+        "content_exact": 4,
+        "empty": 0,
+        "immediate_eos": 0,
+        "learned_eos": 7,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "physical_ticks": 70,
+        "registered_vocab_count": 50257,
+        "release_permitted": false,
+        "rows": [
+          {
+            "case_id": "generic",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              5055,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "standing",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "e6f3bfb187e0284a44a088c1691b799c018b9bd4cd9e8e6cccf2dbc867db4317",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5055,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -2.698823928833008,
+                  "eos_probability": 1.9138151401421055e-05,
+                  "eos_rank": 45314,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5055
+                },
+                "selected": 5055,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 10.556272506713867,
+                  "eos_probability": 0.47896474599838257,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5055
+            ]
+          },
+          {
+            "case_id": "7",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              5586,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "sitting",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "dac4dfe06dcd7148fa22d01e6f219ca88b38afb3c998cfbc9b1dda98c72ff784",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5586,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -4.586259841918945,
+                  "eos_probability": 1.8635719243320636e-05,
+                  "eos_rank": 48796,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5586
+                },
+                "selected": 5586,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 12.12783145904541,
+                  "eos_probability": 0.8312619924545288,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5586
+            ]
+          },
+          {
+            "case_id": "8",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              5055,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "standing",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "d303a071f3aa9db95e6b30456466525321fe3d5836cd9fd6404cdfb465293596",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5055,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -4.456404209136963,
+                  "eos_probability": 1.9083912775386125e-05,
+                  "eos_rank": 45112,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5055
+                },
+                "selected": 5055,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.687414169311523,
+                  "eos_probability": 0.7519584894180298,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5055
+            ]
+          },
+          {
+            "case_id": "9",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              5586,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "sitting",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "9df077bcf66997c5b1342b98ebd3edcee5cb365e1183cadba689a66175729b8a",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5586,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -4.32486629486084,
+                  "eos_probability": 1.85669596248772e-05,
+                  "eos_rank": 48443,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5586
+                },
+                "selected": 5586,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.572356224060059,
+                  "eos_probability": 0.7300065755844116,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5586
+            ]
+          },
+          {
+            "case_id": "10",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              5586,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "sitting",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "2e1d28e108116d8b62fd919a66cb4951fa46ae6fe0de1965bb703bcbb030e7d7",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5586,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -4.25979471206665,
+                  "eos_probability": 1.904765667859465e-05,
+                  "eos_rank": 43068,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5586
+                },
+                "selected": 5586,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.178311347961426,
+                  "eos_probability": 0.6437684893608093,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5586
+            ]
+          },
+          {
+            "case_id": "11",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              5586,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "sitting",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "dac4dfe06dcd7148fa22d01e6f219ca88b38afb3c998cfbc9b1dda98c72ff784",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5586,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -4.586259841918945,
+                  "eos_probability": 1.8635719243320636e-05,
+                  "eos_rank": 48796,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5586
+                },
+                "selected": 5586,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 12.12783145904541,
+                  "eos_probability": 0.8312619924545288,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5586
+            ]
+          },
+          {
+            "case_id": "12",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              5055,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "standing",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "4a8be63dad3f7d28cbf620be35ff4bc4746e6e62497ca0fe8b4b85319df41fa2",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5055,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -4.392592906951904,
+                  "eos_probability": 1.9266009985585697e-05,
+                  "eos_rank": 39868,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5055
+                },
+                "selected": 5055,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.295154571533203,
+                  "eos_probability": 0.669918954372406,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5055
+            ]
+          }
+        ],
+        "seconds": 10.180931453000085,
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED"
+      },
+      "active_context": {
+        "ca3_cue_available": true,
+        "ca3_match_resonance": 1.0,
+        "ca3_norm": 1.0,
+        "ca3_pole_idx": 3,
+        "ca3_resonance": 1.0,
+        "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+        "ca3_trace_status": "unique"
+      },
+      "adapter_info": {
+        "flat": {
+          "cal_mse": 0.0007850137509926369,
+          "held_cue_mse": 0.0007532052998554412,
+          "lambda_": 0.01,
+          "matrix_bytes": 33792
+        },
+        "source_sham": {
+          "cal_mse": 0.002006990173086519,
+          "held_cue_mse": 0.0022754553128067653,
+          "lambda_": 10.0,
+          "matrix_bytes": 33792
+        },
+        "weighted": {
+          "cal_mse": 0.0005267823876368186,
+          "held_cue_mse": 0.0003666221150721239,
+          "lambda_": 0.1,
+          "matrix_bytes": 33792
+        }
+      },
+      "all_rollback_exact": true,
+      "angle": 0.95,
+      "baseline_replay_exact": true,
+      "cal_count": 6,
+      "cal_stats": {
+        "0.0": {
+          "flat": {
+            "exact": 2,
+            "margin": -0.08085624128580093,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.08085624128580093,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "weighted": {
+            "exact": 2,
+            "margin": -0.08085624128580093,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          }
+        },
+        "0.25": {
+          "flat": {
+            "exact": 2,
+            "margin": -0.0221277866512537,
+            "mean_rank": 1.8333333333333333,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.07061827182769775,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "weighted": {
+            "exact": 2,
+            "margin": -0.019084453582763672,
+            "mean_rank": 1.6666666666666667,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          }
+        },
+        "0.55": {
+          "flat": {
+            "exact": 4,
+            "margin": 0.05748132988810539,
+            "mean_rank": 1.5,
+            "qualified_categories_exact": 3,
+            "qualified_categories_n": 4
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.06172621250152588,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "weighted": {
+            "exact": 4,
+            "margin": 0.06475424766540527,
+            "mean_rank": 1.5,
+            "qualified_categories_exact": 4,
+            "qualified_categories_n": 4
+          }
+        },
+        "0.95": {
+          "flat": {
+            "exact": 3,
+            "margin": 0.063059963285923,
+            "mean_rank": 1.5,
+            "qualified_categories_exact": 3,
+            "qualified_categories_n": 4
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.09003225713968277,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "weighted": {
+            "exact": 3,
+            "margin": 0.08996041864156723,
+            "mean_rank": 1.5,
+            "qualified_categories_exact": 3,
+            "qualified_categories_n": 4
+          }
+        }
+      },
+      "capture_ticks": 42,
+      "contexts": {
+        "recorded movement lie down from sitting": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 0,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "recorded movement lie down from standing": {
+          "ca3_cue_available": false,
+          "ca3_match_resonance": 1.0000001192092896,
+          "ca3_norm": 0.0,
+          "ca3_pole_idx": 1,
+          "ca3_resonance": 0.0,
+          "ca3_swr_status": "inactive",
+          "ca3_trace_status": "ambiguous",
+          "poles": 1
+        },
+        "recorded movement sit down from standing": {
+          "ca3_cue_available": false,
+          "ca3_match_resonance": 1.0000001192092896,
+          "ca3_norm": 0.0,
+          "ca3_pole_idx": 1,
+          "ca3_resonance": 0.0,
+          "ca3_swr_status": "inactive",
+          "ca3_trace_status": "ambiguous",
+          "poles": 1
+        },
+        "recorded movement sit up from lying": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 4,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "recorded movement stand up from lying": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 5,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "recorded movement stand up from sitting": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 2,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "summarize the sensor record": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 3,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        }
+      },
+      "decision_ticks": 320,
+      "full_vocab": 50257,
+      "held": {
+        "base": {
+          "exact": 4,
+          "margin": -0.007560670375823975,
+          "mean_rank": 1.75,
+          "qualified_categories_exact": 4,
+          "qualified_categories_n": 6
+        },
+        "flat": {
+          "exact": 6,
+          "margin": 0.12810319662094116,
+          "mean_rank": 1.25,
+          "qualified_categories_exact": 6,
+          "qualified_categories_n": 6,
+          "spike_count_changed": 8
+        },
+        "source_sham": {
+          "exact": 2,
+          "margin": -0.11456567049026489,
+          "mean_rank": 2.0,
+          "qualified_categories_exact": 2,
+          "qualified_categories_n": 6,
+          "spike_count_changed": 8
+        },
+        "weighted": {
+          "exact": 5,
+          "margin": 0.12067317962646484,
+          "mean_rank": 1.375,
+          "qualified_categories_exact": 5,
+          "qualified_categories_n": 6,
+          "spike_count_changed": 6
+        }
+      },
+      "held_count": 8,
+      "mode": "phase_split",
+      "phase_receipts": 186,
+      "qualified_categories": [
+        7,
+        8,
+        10,
+        12
+      ],
+      "seed": 11901,
+      "status": "complete",
+      "training_ticks": 420
+    },
+    {
+      "acquisition": {
+        "assimilation_claimed": false,
+        "case_count": 7,
+        "cases_sha256": "cece8b6001523c16f5e986c950e66f02e87c399db84e5ce003852acf2ebd106b",
+        "completed_correct": 4,
+        "content_exact": 4,
+        "empty": 0,
+        "immediate_eos": 0,
+        "learned_eos": 7,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "physical_ticks": 70,
+        "registered_vocab_count": 50257,
+        "release_permitted": false,
+        "rows": [
+          {
+            "case_id": "generic",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "f242307a3f5671a027e25406cd938889c443ebbbd201c596080de7cdad893255",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -2.4906609058380127,
+                  "eos_probability": 2.0629984646802768e-05,
+                  "eos_rank": 8064,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 9.059976577758789,
+                  "eos_probability": 0.17474587261676788,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "7",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "6af70104a9a9b12fda14049bac2c53d78882c2541998026f3ee58041d0b74640",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -2.933781385421753,
+                  "eos_probability": 1.8560143871582113e-05,
+                  "eos_rank": 49721,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 12.241354942321777,
+                  "eos_probability": 0.8425977230072021,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "8",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              5055,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "standing",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "32cc6a179097573effa802cc1385b9a824a4eec6bdb3f763f4a490a48b73223f",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5055,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -2.8644421100616455,
+                  "eos_probability": 1.8308695871382952e-05,
+                  "eos_rank": 50153,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5055
+                },
+                "selected": 5055,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 12.026016235351562,
+                  "eos_probability": 0.8067178726196289,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5055
+            ]
+          },
+          {
+            "case_id": "9",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "7706488c807f4d625977d2f124b4bb3d8d56a4480a3020a2c84659d1028ef74d",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -2.9217286109924316,
+                  "eos_probability": 1.8815495423041284e-05,
+                  "eos_rank": 47998,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.494468688964844,
+                  "eos_probability": 0.7195068597793579,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "10",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "843a459adda6d366093025d9962835cf578db17f368df3507912575e3576a508",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -2.865635633468628,
+                  "eos_probability": 1.9148776118527167e-05,
+                  "eos_rank": 42361,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.646576881408691,
+                  "eos_probability": 0.7505419254302979,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "11",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "6af70104a9a9b12fda14049bac2c53d78882c2541998026f3ee58041d0b74640",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -2.933781385421753,
+                  "eos_probability": 1.8560143871582113e-05,
+                  "eos_rank": 49721,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 12.241354942321777,
+                  "eos_probability": 0.8425977230072021,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "12",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              5055,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "standing",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "05ab6b793c74d8b78b670bc6d2d81f0527bc024e5a71cb44db105ab210fd274d",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5055,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -2.908198356628418,
+                  "eos_probability": 1.8970627934322692e-05,
+                  "eos_rank": 45810,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5055
+                },
+                "selected": 5055,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.594511032104492,
+                  "eos_probability": 0.7323614954948425,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5055
+            ]
+          }
+        ],
+        "seconds": 10.1347051620005,
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED"
+      },
+      "active_context": {
+        "ca3_cue_available": true,
+        "ca3_match_resonance": 1.0000001192092896,
+        "ca3_norm": 1.0,
+        "ca3_pole_idx": 2,
+        "ca3_resonance": 1.0,
+        "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+        "ca3_trace_status": "unique"
+      },
+      "adapter_info": {
+        "flat": {
+          "cal_mse": 0.0008500753304773753,
+          "held_cue_mse": 0.000672758461143234,
+          "lambda_": 0.1,
+          "matrix_bytes": 33792
+        },
+        "source_sham": {
+          "cal_mse": 0.0018331545457394036,
+          "held_cue_mse": 0.0019328867657682582,
+          "lambda_": 1.0,
+          "matrix_bytes": 33792
+        },
+        "weighted": {
+          "cal_mse": 0.0006841550273495872,
+          "held_cue_mse": 0.0007923120010929362,
+          "lambda_": 0.01,
+          "matrix_bytes": 33792
+        }
+      },
+      "all_rollback_exact": true,
+      "angle": 0.95,
+      "baseline_replay_exact": true,
+      "cal_count": 6,
+      "cal_stats": {
+        "0.0": {
+          "flat": {
+            "exact": 2,
+            "margin": -0.08844415098428726,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.08844415098428726,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "weighted": {
+            "exact": 2,
+            "margin": -0.08844415098428726,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          }
+        },
+        "0.25": {
+          "flat": {
+            "exact": 2,
+            "margin": -0.05571739003062248,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.09576217085123062,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "weighted": {
+            "exact": 2,
+            "margin": -0.0598570890724659,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          }
+        },
+        "0.55": {
+          "flat": {
+            "exact": 2,
+            "margin": 0.0024788379669189453,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.08342194557189941,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "weighted": {
+            "exact": 2,
+            "margin": -0.00978116225451231,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          }
+        },
+        "0.95": {
+          "flat": {
+            "exact": 4,
+            "margin": 0.075559101998806,
+            "mean_rank": 1.6666666666666667,
+            "qualified_categories_exact": 4,
+            "qualified_categories_n": 4
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.04438602924346924,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 4
+          },
+          "weighted": {
+            "exact": 3,
+            "margin": 0.06397461891174316,
+            "mean_rank": 1.6666666666666667,
+            "qualified_categories_exact": 3,
+            "qualified_categories_n": 4
+          }
+        }
+      },
+      "capture_ticks": 42,
+      "contexts": {
+        "recorded movement lie down from sitting": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 5,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "recorded movement lie down from standing": {
+          "ca3_cue_available": false,
+          "ca3_match_resonance": 1.0000001192092896,
+          "ca3_norm": 0.0,
+          "ca3_pole_idx": 0,
+          "ca3_resonance": 0.0,
+          "ca3_swr_status": "inactive",
+          "ca3_trace_status": "ambiguous",
+          "poles": 1
+        },
+        "recorded movement sit down from standing": {
+          "ca3_cue_available": false,
+          "ca3_match_resonance": 1.0000001192092896,
+          "ca3_norm": 0.0,
+          "ca3_pole_idx": 0,
+          "ca3_resonance": 0.0,
+          "ca3_swr_status": "inactive",
+          "ca3_trace_status": "ambiguous",
+          "poles": 1
+        },
+        "recorded movement sit up from lying": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 3,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "recorded movement stand up from lying": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0000001192092896,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 1,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "recorded movement stand up from sitting": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 4,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "summarize the sensor record": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0000001192092896,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 2,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        }
+      },
+      "decision_ticks": 320,
+      "full_vocab": 50257,
+      "held": {
+        "base": {
+          "exact": 2,
+          "margin": -0.12329280376434326,
+          "mean_rank": 2.125,
+          "qualified_categories_exact": 2,
+          "qualified_categories_n": 5
+        },
+        "flat": {
+          "exact": 5,
+          "margin": 0.03175756335258484,
+          "mean_rank": 1.5,
+          "qualified_categories_exact": 5,
+          "qualified_categories_n": 5,
+          "spike_count_changed": 8
+        },
+        "source_sham": {
+          "exact": 2,
+          "margin": -0.07903304696083069,
+          "mean_rank": 2.125,
+          "qualified_categories_exact": 2,
+          "qualified_categories_n": 5,
+          "spike_count_changed": 8
+        },
+        "weighted": {
+          "exact": 4,
+          "margin": 0.03094443678855896,
+          "mean_rank": 1.75,
+          "qualified_categories_exact": 4,
+          "qualified_categories_n": 5,
+          "spike_count_changed": 8
+        }
+      },
+      "held_count": 8,
+      "mode": "phase_split",
+      "phase_receipts": 186,
+      "qualified_categories": [
+        8,
+        9,
+        11,
+        12
+      ],
+      "seed": 11902,
+      "status": "complete",
+      "training_ticks": 420
+    },
+    {
+      "acquisition": {
+        "assimilation_claimed": false,
+        "case_count": 7,
+        "cases_sha256": "cece8b6001523c16f5e986c950e66f02e87c399db84e5ce003852acf2ebd106b",
+        "completed_correct": 3,
+        "content_exact": 3,
+        "empty": 0,
+        "immediate_eos": 0,
+        "learned_eos": 7,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "physical_ticks": 70,
+        "registered_vocab_count": 50257,
+        "release_permitted": false,
+        "rows": [
+          {
+            "case_id": "generic",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "c460f89fa7ec66ffca4d55ecd4ab4237e1c84ebe2acd61c4ea0fd7860e247460",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -2.5735599994659424,
+                  "eos_probability": 1.9253739083069377e-05,
+                  "eos_rank": 40557,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 10.006275177001953,
+                  "eos_probability": 0.3566882610321045,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "7",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "c26ad9a33d6ed326dccfa4a7e6c124705ecad8b059bb3804027fb1eada442227",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -3.8411707878112793,
+                  "eos_probability": 1.9361050362931564e-05,
+                  "eos_rank": 34333,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.978048324584961,
+                  "eos_probability": 0.803592324256897,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "8",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "ef2095e1b165b5597ea4cc66ea547caf8edd299d3467d235e69c4ec99cb7cc29",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -3.4568347930908203,
+                  "eos_probability": 1.935292675625533e-05,
+                  "eos_rank": 36655,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 12.189200401306152,
+                  "eos_probability": 0.8340083956718445,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "9",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "de0e487128af7565f60526eeb7be9675c2255c49a60c81d0c268d862422a6aac",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -3.750718116760254,
+                  "eos_probability": 1.9300821804790758e-05,
+                  "eos_rank": 35948,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.649879455566406,
+                  "eos_probability": 0.7491573691368103,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "10",
+            "completed_correct": false,
+            "content_exact": false,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "6bc54763f0852bd0c9ada37ad6263bedf36bcb96b7fd5d8e4bb443150edfa678",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -3.546445846557617,
+                  "eos_probability": 1.9445058569544926e-05,
+                  "eos_rank": 33640,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.489399909973145,
+                  "eos_probability": 0.723750114440918,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "11",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              9105,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "lying",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "c26ad9a33d6ed326dccfa4a7e6c124705ecad8b059bb3804027fb1eada442227",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 9105,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -3.8411707878112793,
+                  "eos_probability": 1.9361050362931564e-05,
+                  "eos_rank": 34333,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 9105
+                },
+                "selected": 9105,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 11.978048324584961,
+                  "eos_probability": 0.803592324256897,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              9105
+            ]
+          },
+          {
+            "case_id": "12",
+            "completed_correct": true,
+            "content_exact": true,
+            "decision_count": 2,
+            "decision_ids": [
+              5055,
+              50256
+            ],
+            "distinct_2": null,
+            "empty": false,
+            "eventless_decisions": 0,
+            "family_id": "stock_acquisition",
+            "finish_reason": "learned_eos",
+            "immediate_eos": false,
+            "learned_eos": true,
+            "native_surface_verified": true,
+            "observed_between_distribution_ticks": 0,
+            "observed_distribution_ticks": 8,
+            "observed_output": "standing",
+            "observed_post_distribution_ticks": 0,
+            "observed_prefill_ticks": 2,
+            "observed_receipt_sha256": "12e8dff8ea30da834293f5f062eb24ba0d892dfb8e7f361ecdd79fba4f4e1af7",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "physical_ticks": 10,
+            "raw_decisions": [
+              {
+                "argmax": 5055,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    423,
+                    424,
+                    425,
+                    426
+                  ],
+                  "tick_after": 426,
+                  "tick_before": 422
+                },
+                "position": 0,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": -3.440049409866333,
+                  "eos_probability": 1.9414428606978618e-05,
+                  "eos_rank": 34339,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 5055
+                },
+                "selected": 5055,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              },
+              {
+                "argmax": 50256,
+                "eventful": true,
+                "physical_observation": {
+                  "frame_ticks": [
+                    427,
+                    428,
+                    429,
+                    430
+                  ],
+                  "tick_after": 430,
+                  "tick_before": 426
+                },
+                "position": 1,
+                "raw_eos": {
+                  "available": true,
+                  "eos_margin": 10.948512077331543,
+                  "eos_probability": 0.5929164290428162,
+                  "eos_rank": 1,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256
+                },
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257
+              }
+            ],
+            "surface_ids": [
+              5055
+            ]
+          }
+        ],
+        "seconds": 10.175062046000676,
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED"
+      },
+      "active_context": {
+        "ca3_cue_available": true,
+        "ca3_match_resonance": 1.0,
+        "ca3_norm": 1.0,
+        "ca3_pole_idx": 4,
+        "ca3_resonance": 1.0,
+        "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+        "ca3_trace_status": "unique"
+      },
+      "adapter_info": {
+        "flat": {
+          "cal_mse": 0.0007396340983777917,
+          "held_cue_mse": 0.00077237641174923,
+          "lambda_": 0.1,
+          "matrix_bytes": 33792
+        },
+        "source_sham": {
+          "cal_mse": 0.00172827565943287,
+          "held_cue_mse": 0.001602710345720355,
+          "lambda_": 10.0,
+          "matrix_bytes": 33792
+        },
+        "weighted": {
+          "cal_mse": 0.0005133435181426399,
+          "held_cue_mse": 0.00048032897610684165,
+          "lambda_": 0.001,
+          "matrix_bytes": 33792
+        }
+      },
+      "all_rollback_exact": true,
+      "angle": 0.95,
+      "baseline_replay_exact": true,
+      "cal_count": 6,
+      "cal_stats": {
+        "0.0": {
+          "flat": {
+            "exact": 2,
+            "margin": -0.06945109367370605,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.06945109367370605,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          },
+          "weighted": {
+            "exact": 2,
+            "margin": -0.06945109367370605,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          }
+        },
+        "0.25": {
+          "flat": {
+            "exact": 2,
+            "margin": -0.04958530142903328,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.07122516632080078,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          },
+          "weighted": {
+            "exact": 2,
+            "margin": -0.045883338898420334,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          }
+        },
+        "0.55": {
+          "flat": {
+            "exact": 2,
+            "margin": -0.030076146125793457,
+            "mean_rank": 1.8333333333333333,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.07818488031625748,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          },
+          "weighted": {
+            "exact": 2,
+            "margin": -0.018993457779288292,
+            "mean_rank": 1.6666666666666667,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          }
+        },
+        "0.95": {
+          "flat": {
+            "exact": 2,
+            "margin": -0.004389683250337839,
+            "mean_rank": 1.8333333333333333,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          },
+          "source_sham": {
+            "exact": 2,
+            "margin": -0.08719412237405777,
+            "mean_rank": 2.0,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          },
+          "weighted": {
+            "exact": 2,
+            "margin": 0.015309135429561138,
+            "mean_rank": 1.6666666666666667,
+            "qualified_categories_exact": 2,
+            "qualified_categories_n": 3
+          }
+        }
+      },
+      "capture_ticks": 42,
+      "contexts": {
+        "recorded movement lie down from sitting": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 2,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "recorded movement lie down from standing": {
+          "ca3_cue_available": false,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 0.0,
+          "ca3_pole_idx": 1,
+          "ca3_resonance": 0.0,
+          "ca3_swr_status": "inactive",
+          "ca3_trace_status": "ambiguous",
+          "poles": 1
+        },
+        "recorded movement sit down from standing": {
+          "ca3_cue_available": false,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 0.0,
+          "ca3_pole_idx": 1,
+          "ca3_resonance": 0.0,
+          "ca3_swr_status": "inactive",
+          "ca3_trace_status": "ambiguous",
+          "poles": 1
+        },
+        "recorded movement sit up from lying": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0000001192092896,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 3,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "recorded movement stand up from lying": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0000001192092896,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 0,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "recorded movement stand up from sitting": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 5,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        },
+        "summarize the sensor record": {
+          "ca3_cue_available": true,
+          "ca3_match_resonance": 1.0,
+          "ca3_norm": 1.0,
+          "ca3_pole_idx": 4,
+          "ca3_resonance": 1.0,
+          "ca3_swr_status": "trace_fallback_no_discriminative_scores",
+          "ca3_trace_status": "unique",
+          "poles": 1
+        }
+      },
+      "decision_ticks": 320,
+      "full_vocab": 50257,
+      "held": {
+        "base": {
+          "exact": 3,
+          "margin": -0.05208832025527954,
+          "mean_rank": 1.875,
+          "qualified_categories_exact": 3,
+          "qualified_categories_n": 5
+        },
+        "flat": {
+          "exact": 3,
+          "margin": -0.0029681622982025146,
+          "mean_rank": 1.875,
+          "qualified_categories_exact": 3,
+          "qualified_categories_n": 5,
+          "spike_count_changed": 0
+        },
+        "source_sham": {
+          "exact": 3,
+          "margin": -0.06532761454582214,
+          "mean_rank": 1.625,
+          "qualified_categories_exact": 3,
+          "qualified_categories_n": 5,
+          "spike_count_changed": 0
+        },
+        "weighted": {
+          "exact": 3,
+          "margin": -0.006667822599411011,
+          "mean_rank": 1.75,
+          "qualified_categories_exact": 3,
+          "qualified_categories_n": 5,
+          "spike_count_changed": 0
+        }
+      },
+      "held_count": 8,
+      "mode": "phase_split",
+      "phase_receipts": 186,
+      "qualified_categories": [
+        9,
+        11,
+        12
+      ],
+      "seed": 11903,
+      "status": "complete",
+      "training_ticks": 420
+    }
+  ],
+  "runtime": [
+    "c552b51f72cddeea9dc138a78330bb80e9d08592b31a163bc1280a269c83d743",
+    255
+  ],
+  "scope": "native stock acquisition gate and common CAL norm-preserving angular dose, held fixed-anchor first-token only; no runtime edit"
+}

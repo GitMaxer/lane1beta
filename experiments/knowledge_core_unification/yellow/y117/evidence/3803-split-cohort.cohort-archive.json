@@ -1,0 +1,72 @@
+{
+  "cohort_manifest": {
+    "catalog_rows": 2738,
+    "format": "yellow-native-cohort-v1",
+    "runs": [
+      {
+        "name": "3803-split_frozen.jsonl",
+        "raw_bytes": 372765956,
+        "raw_sha256": "10567c862729afe598f7eb353d94c843fa8ecc0f41ebd808e2705cd94d700c6c",
+        "refs": 20467,
+        "rows": 2894,
+        "unique_blobs": 8584
+      },
+      {
+        "name": "3803-split_refresh.jsonl",
+        "raw_bytes": 372765332,
+        "raw_sha256": "a3583714a454309ccf5a4931ef9730e30be485c0f40b9e4b857ddb64a0aa62aa",
+        "refs": 20467,
+        "rows": 2894,
+        "unique_blobs": 8580
+      }
+    ],
+    "total_refs": 40934,
+    "unique_blobs": 9222
+  },
+  "execution_permitted": false,
+  "joined_zip_materialized": false,
+  "manifest": "3803-split-cohort.native.parts.json",
+  "packed_bytes": 187606792,
+  "packed_sha256": "fa59c8318362aa5e9c1ba103841036361c28ccfeb8e9d705a9c7750f2758d717",
+  "protocol": "y117",
+  "run_receipts": [
+    {
+      "independent_audits": [
+        {
+          "file": "3803-split_frozen.chain.json",
+          "sha256": "5c28bd137a573af76ebc182695ecbb92600eb1f596257d835c10310cd970d01d",
+          "status": "INDEPENDENT_Y117_SPLIT_REFRESH_CHAIN_PASS"
+        },
+        {
+          "file": "3803-split_frozen.receipts.json",
+          "sha256": "2a84b9c4106f1a3348399f0158f2fdfdc2f0018c7ef670efdbdf8292e0e6004f",
+          "status": "INDEPENDENT_Y117_FULL_REHEARSAL_AUDIT_PASS"
+        }
+      ],
+      "raw_bytes": 372765956,
+      "raw_name": "3803-split_frozen.jsonl",
+      "raw_sha256": "10567c862729afe598f7eb353d94c843fa8ecc0f41ebd808e2705cd94d700c6c",
+      "receipt": "3803-split_frozen.archive.json"
+    },
+    {
+      "independent_audits": [
+        {
+          "file": "3803-split_refresh.chain.json",
+          "sha256": "091fc2713b156b045abf877194fceb2208e2452e814dfabd88bf87886f276a1c",
+          "status": "INDEPENDENT_Y117_SPLIT_REFRESH_CHAIN_PASS"
+        },
+        {
+          "file": "3803-split_refresh.receipts.json",
+          "sha256": "38e3c225d9385907429839e94df50b6fe1b0f91cb41493589ddf704cb416058e",
+          "status": "INDEPENDENT_Y117_FULL_REHEARSAL_AUDIT_PASS"
+        }
+      ],
+      "raw_bytes": 372765332,
+      "raw_name": "3803-split_refresh.jsonl",
+      "raw_sha256": "a3583714a454309ccf5a4931ef9730e30be485c0f40b9e4b857ddb64a0aa62aa",
+      "receipt": "3803-split_refresh.archive.json"
+    }
+  ],
+  "status": "EXACT_AUDITED_MATCHED_COHORT_ARCHIVE",
+  "total_raw_bytes": 745531288
+}

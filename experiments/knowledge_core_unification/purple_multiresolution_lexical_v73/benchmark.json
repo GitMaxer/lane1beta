@@ -1,0 +1,78 @@
+{
+  "bounded_stress": {
+    "bytes": 4096,
+    "canonical_packet_bytes": 12834,
+    "compact_packet_bytes": 8313,
+    "grapheme_spans": 4096,
+    "lexemes": 1,
+    "scalar_spans": 4096,
+    "scope": "synthetic fixed ASCII 4096-token row; Python tracked allocations only, no full RSS",
+    "tokens": 4096,
+    "tracemalloc_python_peak_bytes": {
+      "build": 2209057,
+      "compact_restore": 2416263
+    }
+  },
+  "cases_per_rep": 1236,
+  "repetitions_per_arm": 7,
+  "scope": "descriptive standalone source build/serialization/restore (shared codec already initialized); no native runtime timing; compact is transport not resident-state savings",
+  "seconds": {
+    "build_and_pack_compact": {
+      "all": [
+        0.17247435,
+        0.12930953,
+        0.208767856,
+        0.20938089,
+        0.220650461,
+        0.20255059,
+        0.227859225
+      ],
+      "max": 0.227859225,
+      "median": 0.208767856,
+      "min": 0.12930953
+    },
+    "build_canonical": {
+      "all": [
+        0.202579016,
+        0.12694816,
+        0.202589471,
+        0.169531171,
+        0.202287188,
+        0.197659898,
+        0.238488014
+      ],
+      "max": 0.238488014,
+      "median": 0.202287188,
+      "min": 0.12694816
+    },
+    "restore_canonical": {
+      "all": [
+        0.183003707,
+        0.142605965,
+        0.224161288,
+        0.212876834,
+        0.189126276,
+        0.209003765,
+        0.273983115
+      ],
+      "max": 0.273983115,
+      "median": 0.209003765,
+      "min": 0.142605965
+    },
+    "restore_compact": {
+      "all": [
+        0.221920918,
+        0.163643758,
+        0.246767812,
+        0.204942469,
+        0.241991159,
+        0.223054445,
+        0.277799952
+      ],
+      "max": 0.277799952,
+      "median": 0.223054445,
+      "min": 0.163643758
+    }
+  },
+  "warmups_per_arm": 3
+}

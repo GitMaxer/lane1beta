@@ -1,0 +1,108 @@
+[
+  {
+    "seed": 22591,
+    "n": 128,
+    "regime": "dense",
+    "admitted": true,
+    "build_ms": 4652.397157999985,
+    "elapsed_s": 6.231602476999797,
+    "positive": 129,
+    "negative": 0,
+    "layout": {
+      "pages": 85,
+      "counts": {
+        "256:hybrid": 85
+      },
+      "cross_context_sum": 0,
+      "condition_max": 18.460146841322047,
+      "condition_median": 2.000000000000005,
+      "raw_structural_bytes": 194438,
+      "allocation": {
+        "source_journal": 657686,
+        "source_directory": 36791,
+        "incidence": 64595,
+        "total": 759072,
+        "m_wire": 85774,
+        "m_payload": 58784,
+        "m_directory": 26918,
+        "m_generation_epoch": 72,
+        "authority_page_pins": 808,
+        "combined": 845654,
+        "pages": 85,
+        "slots": 129
+      },
+      "cache": {
+        "factor_bytes": 0,
+        "factor_entries": 0,
+        "factor_budget": 1703936,
+        "pair": {
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 0,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "planner": {
+        "peak_work": 8196096,
+        "builds": 372,
+        "geometry_us": 1594522,
+        "work_refused": 64,
+        "condition_refused": 1,
+        "hits": 10,
+        "decision_bytes": 41664,
+        "pair": {
+          "full_fht": 1817,
+          "full_fht_ns": 179006582,
+          "peak_bytes": 262144,
+          "evictions": 986,
+          "hits": 61,
+          "hit_ns": 92430,
+          "bytes": 261944,
+          "entries": 239,
+          "budget": 262144
+        }
+      },
+      "occupancy": {
+        "min": 0.375,
+        "median": 0.875,
+        "max": 1.0,
+        "mean": 0.8088235294117647,
+        "slots_min": 1,
+        "slots_median": 1,
+        "slots_max": 4
+      }
+    },
+    "stats": {
+      "source_checks": 129,
+      "planned": 85,
+      "reused": 0,
+      "descriptors": 129,
+      "planner_ms": 1837.2834619995047,
+      "global_fallback": false,
+      "structural_cost": 194438
+    }
+  },
+  {
+    "seed": 22593,
+    "n": 256,
+    "regime": "mixed",
+    "admitted": false,
+    "error": "structural domain work limit",
+    "elapsed_s": 0.6403110450000895
+  },
+  {
+    "seed": 22597,
+    "n": 512,
+    "regime": "skew",
+    "admitted": false,
+    "error": "structural domain work limit",
+    "elapsed_s": 1.3797012879995236
+  }
+]

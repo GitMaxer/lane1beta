@@ -1,0 +1,17 @@
+test_actual_detached_receipt_shape_foreign_and_single_writer (test38.Tests.test_actual_detached_receipt_shape_foreign_and_single_writer) ... ok
+test_actual_pending_cap_and_external_reissue (test38.Tests.test_actual_pending_cap_and_external_reissue) ... FAIL
+test_actual_same_M_ABA_and_revoke (test38.Tests.test_actual_same_M_ABA_and_revoke) ... ok
+
+======================================================================
+FAIL: test_actual_pending_cap_and_external_reissue (test38.Tests.test_actual_pending_cap_and_external_reissue)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[private-path]", line 32, in test_actual_pending_cap_and_external_reissue
+    w,o,r,c=self.make(81104);row,cue,offer,item,d,res=self.find(w,o,r,c);gate=w['body'].gate;generous=gate.combined_budget;gate.combined_budget=1;delta=c.apply(item,d,res,cue);self.assertEqual(delta['status'],'pending_memory');self.assertFalse(c.broker.verify(item.wire,cue,offer,5,batch=True));self.assertEqual(json.loads(c.broker.issue(cue,None,5,batch=True).wire)['status'],'pending_memory');c.resume(generous);self.assertFalse(c.broker.verify(item.wire,cue,offer,5,batch=True));p,g,ans,now,wire=r.check(cue);self.assertEqual(p['status'],'current');self.assertEqual(len(w['body'].owner._journal),w['body']._state()[0]);self.assertEqual(reachable_numeric((r.a.body.gate,r.a.m)),{'raw':0,'compact':1})
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 121 != 159
+
+----------------------------------------------------------------------
+Ran 3 tests in 70.365s
+
+FAILED (failures=1)

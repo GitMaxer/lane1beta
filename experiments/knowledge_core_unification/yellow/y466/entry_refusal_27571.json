@@ -1,0 +1,36 @@
+{
+  "seed": 27571,
+  "native_entry_refusals": [
+    {
+      "test": "native_generate_unknown_literal",
+      "refused": true,
+      "reason": "unknown or ambiguous reserved literal source span",
+      "zero_physical_ticks": true,
+      "owner_rollback_exact": true
+    },
+    {
+      "test": "native_generate_ambiguous_literal",
+      "refused": true,
+      "reason": "unknown or ambiguous reserved literal source span",
+      "zero_physical_ticks": true,
+      "owner_rollback_exact": true
+    },
+    {
+      "test": "native_generate_stale_chart",
+      "refused": true,
+      "reason": "stale or unregistered typed source",
+      "zero_physical_ticks": true,
+      "owner_rollback_exact": true
+    },
+    {
+      "test": "native_generate_stale_memory",
+      "refused": true,
+      "reason": "stale/interfered HKB memory",
+      "zero_physical_ticks": true,
+      "owner_rollback_exact": true
+    }
+  ],
+  "zero_physical_ticks": true,
+  "no_transport_calls": true,
+  "rollback_exact": true
+}

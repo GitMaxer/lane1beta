@@ -1,0 +1,202 @@
+{
+  "rosters": [
+    {
+      "batch_median": {
+        "full_bytes": 428066,
+        "pin_batch_bytes": 154828,
+        "pin_batch_pack_ns": 15678729,
+        "pin_batch_unpack_ns": 22610297,
+        "pin_single_bytes": 446128,
+        "refs_bytes": 10276,
+        "snapshot_plus_refs_bytes": 48282
+      },
+      "cold_receiver_verify_ns": [
+        96790078,
+        53488643,
+        66966588
+      ],
+      "cold_snapshot_issue_ns": [
+        2014741,
+        1271973,
+        1359436
+      ],
+      "heap_median_bytes": {
+        "direct_receive": 58514,
+        "full_issue": 41818,
+        "full_receive": 41596,
+        "pin_issue": 108057,
+        "pin_receive": 179720,
+        "reconstruct": 173832,
+        "ref_issue": 16504,
+        "ref_receive": 18329
+      },
+      "queries": 66,
+      "size": 32,
+      "snapshot_median_bytes": 38006,
+      "warm_median_ms": {
+        "direct_receive": 37.341349,
+        "full_issue": 2.3315374999999996,
+        "full_receive": 2.972617,
+        "pin_issue": 0.800384,
+        "pin_receive": 4.785855,
+        "reconstruct": 1.6120705000000002,
+        "ref_issue": 2.2524085,
+        "ref_receive": 2.314467
+      }
+    },
+    {
+      "batch_median": {
+        "full_bytes": 840442,
+        "pin_batch_bytes": 288684,
+        "pin_batch_pack_ns": 47271625,
+        "pin_batch_unpack_ns": 79030901,
+        "pin_single_bytes": 872540,
+        "refs_bytes": 10236,
+        "snapshot_plus_refs_bytes": 86130
+      },
+      "cold_receiver_verify_ns": [
+        169052116,
+        175923537,
+        125881643
+      ],
+      "cold_snapshot_issue_ns": [
+        1934812,
+        1854260,
+        1355890
+      ],
+      "heap_median_bytes": {
+        "direct_receive": 116472,
+        "full_issue": 79658,
+        "full_receive": 79766,
+        "pin_issue": 214349,
+        "pin_receive": 352699,
+        "reconstruct": 348133,
+        "ref_issue": 28792,
+        "ref_receive": 30727
+      },
+      "queries": 66,
+      "size": 64,
+      "snapshot_median_bytes": 75894,
+      "warm_median_ms": {
+        "direct_receive": 75.0651705,
+        "full_issue": 2.687734,
+        "full_receive": 3.0731335,
+        "pin_issue": 1.4333865000000001,
+        "pin_receive": 6.2075245,
+        "reconstruct": 2.96466,
+        "ref_issue": 2.3479025,
+        "ref_receive": 2.2138109999999998
+      }
+    },
+    {
+      "batch_median": {
+        "full_bytes": 1668948,
+        "pin_batch_bytes": 557286,
+        "pin_batch_pack_ns": 93796666,
+        "pin_batch_unpack_ns": 131074030,
+        "pin_single_bytes": 1730614,
+        "refs_bytes": 10236,
+        "snapshot_plus_refs_bytes": 162242
+      },
+      "cold_receiver_verify_ns": [
+        317852769,
+        312671864,
+        309697084
+      ],
+      "cold_snapshot_issue_ns": [
+        2331938,
+        1831035,
+        1769021
+      ],
+      "heap_median_bytes": {
+        "direct_receive": 234921,
+        "full_issue": 155866,
+        "full_receive": 156024,
+        "pin_issue": 436705,
+        "pin_receive": 708759,
+        "reconstruct": 698153,
+        "ref_issue": 53428,
+        "ref_receive": 55405
+      },
+      "queries": 66,
+      "size": 128,
+      "snapshot_median_bytes": 152006,
+      "warm_median_ms": {
+        "direct_receive": 192.147477,
+        "full_issue": 3.739311,
+        "full_receive": 4.102983,
+        "pin_issue": 2.935141,
+        "pin_receive": 10.364626999999999,
+        "reconstruct": 6.138154,
+        "ref_issue": 2.9704135000000003,
+        "ref_receive": 2.780018
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "delta_bytes": 846,
+      "full_bytes": 152006,
+      "median_ms": {
+        "delta_issue_ns": 11.390889,
+        "delta_verify_ns": 502.913365,
+        "full_issue_ns": 1.417332,
+        "full_verify_ns": 512.145001
+      },
+      "name": "unrelated_graph_only",
+      "status": [
+        "candidate_only",
+        "candidate_only",
+        "candidate_only"
+      ]
+    },
+    {
+      "delta_bytes": 1364,
+      "full_bytes": 152525,
+      "median_ms": {
+        "delta_issue_ns": 12.195127,
+        "delta_verify_ns": 405.035757,
+        "full_issue_ns": 1.749933,
+        "full_verify_ns": 449.430416
+      },
+      "name": "hidden_duplicate",
+      "status": [
+        "no_qualified_expert",
+        "no_qualified_expert",
+        "no_qualified_expert"
+      ]
+    },
+    {
+      "delta_bytes": 1365,
+      "full_bytes": 152526,
+      "median_ms": {
+        "delta_issue_ns": 21.268028,
+        "delta_verify_ns": 354.044623,
+        "full_issue_ns": 2.756357,
+        "full_verify_ns": 432.73626
+      },
+      "name": "descriptor_conflict",
+      "status": [
+        "unbounded_descriptor_competitor",
+        "unbounded_descriptor_competitor",
+        "unbounded_descriptor_competitor"
+      ]
+    },
+    {
+      "delta_bytes": 869,
+      "full_bytes": 152006,
+      "median_ms": {
+        "delta_issue_ns": 11.037606,
+        "delta_verify_ns": 420.407826,
+        "full_issue_ns": 1.506747,
+        "full_verify_ns": 421.072445
+      },
+      "name": "duplicate_revoke",
+      "status": [
+        "candidate_only",
+        "candidate_only",
+        "candidate_only"
+      ]
+    }
+  ]
+}

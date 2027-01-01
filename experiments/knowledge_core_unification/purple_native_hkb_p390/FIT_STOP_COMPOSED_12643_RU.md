@@ -1,0 +1,6 @@
+# Independent composed HKB native replication: fresh12643
+Strict source owner fit-stop24, earlier direct HKB qualified, exact state and source Θ hashes unchanged; composition prereg did not select by direct outcome. **360 actual native responses, 1440 Flat ticks, 720 full-vocab score windows**.
+* Composed path read 2/3 steps: acquisition10/10 HD/flat vs stock5/10/sham6/10; revise8/8 vs7/8 both controls; conflict unaffected4/4. Total22/22 vs16/22 stock,17/22 sham.
+* All 4 actual dependent query forms (cobalt/silver) switch token and remain correct after source correction; 4 unrelated exact trajectories unchanged, no cues on conflicting route. Source complete proof DAG for all 88 cue rows and 48/48 HD/flat exact full trajectories/vector/proof; 22/22 equal physical dose and angle/base, 5 HD wins/0 reverse, 104/104 no-authority exact stock.
+* All 18/18 prior old/A/B correct responses remain exactly same physical trajectories at all four old panels. Global matrices frozen; native still emits token in 96/96 negative rows, not authorized.
+This is second independent prospective owner for composed authored route transfer (after12623), separate from direct; scientific claim limited to exact externally bound source DAG proposal and native decoded response, not automatically observed fact or act authority. No runtime activation. 

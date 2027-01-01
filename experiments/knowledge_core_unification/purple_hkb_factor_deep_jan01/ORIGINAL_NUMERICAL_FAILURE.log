@@ -1,0 +1,11 @@
+boot 80201 persistent (3, 3, 10)
+Traceback (most recent call last):
+  File "<local-research>/bench30strict.py", line 80, in <module>
+    seed=int(sys.argv[1]);mode=sys.argv[2];run(seed,mode)
+                                           ^^^^^^^^^^^^^^
+  File "<local-research>/bench30strict.py", line 55, in run
+    fg,fgn=prof(lambda:graph_strict(full,qq,flat.full,direct.route));exf,fen=prof(lambda:enum_strict(fg));fw,fwn=prof(lambda:frame_strict(full,qq,fg,exf[0]));require(fw==wire,'independent flat exact source path proof mismatch')
+                                                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-research>/repo/experiments/knowledge_core_unification/hkb/contract.py", line 28, in require
+    raise ValueError(why)
+ValueError: independent flat exact source path proof mismatch

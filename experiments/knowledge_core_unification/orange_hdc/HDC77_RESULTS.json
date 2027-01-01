@@ -1,0 +1,686 @@
+{
+  "status": "complete",
+  "rows": [
+    {
+      "source": "HDC06_NATIVE_8921.json",
+      "source_sha": "3513939ca27de3ce46a9ce4163198024995b73ce04327fc5f516a66d02c9bad0",
+      "seed": 8921,
+      "arms": [
+        {
+          "arm": "raw",
+          "rows": 161,
+          "d": 516,
+          "raw_bytes": 332304,
+          "lzma_payload": 258352,
+          "lzma_s": 0.05389401499996893,
+          "results": {
+            "raw": {
+              "frame": 351481,
+              "header": 19124,
+              "payload": 332304,
+              "encode_s": 0.007311351997486781,
+              "decode_s": 0.007038013995043002,
+              "pin": "dd2e814d35540805923465b1c2b29e88f1b19473e4afc55e7e32fb94e27977c2"
+            },
+            "zlib": {
+              "frame": 302352,
+              "header": 19125,
+              "payload": 283174,
+              "encode_s": 0.019528823999280576,
+              "decode_s": 0.03497505099949194,
+              "pin": "b38d4441ccbd240e31ad1725619a1b169e390758de03a2de22b71db4f9f7386d"
+            },
+            "shuffle": {
+              "frame": 253553,
+              "header": 19128,
+              "payload": 234372,
+              "encode_s": 0.01888977400085423,
+              "decode_s": 0.024782740998489317,
+              "pin": "14a82655e3f415a7fd4e0d189d7907367d025a2308179a8422a3f88670af9913"
+            },
+            "xor_first": {
+              "frame": 302876,
+              "header": 19130,
+              "payload": 283693,
+              "encode_s": 0.0216044589978992,
+              "decode_s": 0.024262386999907903,
+              "pin": "7895d7efe08fbf682c17827e37619ac6c6502113e698779d583a64dcff4f63d3"
+            },
+            "xor_prev": {
+              "frame": 309036,
+              "header": 19129,
+              "payload": 289854,
+              "encode_s": 0.02431341000192333,
+              "decode_s": 0.023688345005211886,
+              "pin": "6bfe2e5243e5e8c4a8a5d8f97ebfacd37b6a7f72dc5ea419af4447b0ae6566e9"
+            },
+            "xor_first_shuffle": {
+              "frame": 254380,
+              "header": 19138,
+              "payload": 235189,
+              "encode_s": 0.018643111005076207,
+              "decode_s": 0.025023148002219386,
+              "pin": "9dcdbc527a7e5e5a01483eb96b3c8855d30a8e0fb8bbc9aa90fe19e30077578d"
+            },
+            "xor_prev_shuffle": {
+              "frame": 270723,
+              "header": 19137,
+              "payload": 251533,
+              "encode_s": 0.020331097002781462,
+              "decode_s": 0.026194061996648088,
+              "pin": "08e8e905dec8bbc2e506699c47298b24f48979ca9182a9374438b1306d8ac975"
+            }
+          }
+        },
+        {
+          "arm": "shared",
+          "rows": 152,
+          "d": 516,
+          "raw_bytes": 313728,
+          "lzma_payload": 247932,
+          "lzma_s": 0.04747163000138244,
+          "results": {
+            "raw": {
+              "frame": 331852,
+              "header": 18071,
+              "payload": 313728,
+              "encode_s": 0.005671924001944717,
+              "decode_s": 0.0055555389990331605,
+              "pin": "07137ad126e1e94de214fcefd2003af030e575be2e4b8670f0307814bc889ff1"
+            },
+            "zlib": {
+              "frame": 292226,
+              "header": 18072,
+              "payload": 274101,
+              "encode_s": 0.019402860998525284,
+              "decode_s": 0.020027881000714842,
+              "pin": "13a2890a46bc8daeb7b1fdc607d77d087e22f9b084a4375a06fa98f7e4a3e59a"
+            },
+            "shuffle": {
+              "frame": 239938,
+              "header": 18075,
+              "payload": 221810,
+              "encode_s": 0.024850769994372968,
+              "decode_s": 0.025777866001590155,
+              "pin": "c09b41ea01f44d5f0c4dd92f8ab675936f1e3c7d4a353fa1abaa0050fc87ef6f"
+            },
+            "xor_first": {
+              "frame": 284442,
+              "header": 18077,
+              "payload": 266312,
+              "encode_s": 0.017729597006109543,
+              "decode_s": 0.02119565500470344,
+              "pin": "664ebce7c8e5aace355b7693377eb5c5c4e109219bee9c9a69335cc14430e4da"
+            },
+            "xor_prev": {
+              "frame": 286689,
+              "header": 18076,
+              "payload": 268560,
+              "encode_s": 0.020830671004659962,
+              "decode_s": 0.02436397600104101,
+              "pin": "27a0ffbda5106211a5d15894758004bf65182ae19dde2480b8db282c8e093e96"
+            },
+            "xor_first_shuffle": {
+              "frame": 238702,
+              "header": 18085,
+              "payload": 220564,
+              "encode_s": 0.017690709995804355,
+              "decode_s": 0.019314420998853166,
+              "pin": "c93240e048602e1b91633b46a8d1353f2776ddd521ab8bac9baa88f83a099660"
+            },
+            "xor_prev_shuffle": {
+              "frame": 251539,
+              "header": 18084,
+              "payload": 233402,
+              "encode_s": 0.020452487005968578,
+              "decode_s": 0.03268470499460818,
+              "pin": "5791c63931e8ae33538c740da8ce5972bf18f0f9c48ef07b2137ad1aee6c3495"
+            }
+          }
+        },
+        {
+          "arm": "typed",
+          "rows": 172,
+          "d": 516,
+          "raw_bytes": 355008,
+          "lzma_payload": 285500,
+          "lzma_s": 0.046566119002818596,
+          "results": {
+            "raw": {
+              "frame": 375469,
+              "header": 20408,
+              "payload": 355008,
+              "encode_s": 0.006120045996794943,
+              "decode_s": 0.008434634997684043,
+              "pin": "53dccf9f89021c38658c79c084608fa80a864806a678df45ac9446607ae53ec3"
+            },
+            "zlib": {
+              "frame": 336777,
+              "header": 20409,
+              "payload": 316315,
+              "encode_s": 0.025233571999706328,
+              "decode_s": 0.02696587800164707,
+              "pin": "7b0d21642618763b463213e9f28d8a3a2edd39e1a9fb5f22d34c5d2b01e5f2fd"
+            },
+            "shuffle": {
+              "frame": 276975,
+              "header": 20412,
+              "payload": 256510,
+              "encode_s": 0.021079910999105778,
+              "decode_s": 0.03369845300039742,
+              "pin": "b1dbd718c272508a4d5e895d09d9f0782073506d44247a5cfd939f04c2736a61"
+            },
+            "xor_first": {
+              "frame": 335572,
+              "header": 20414,
+              "payload": 315105,
+              "encode_s": 0.024561688005633187,
+              "decode_s": 0.0242254549957579,
+              "pin": "81771b6a37db53f647d8afdda580843071f6f134c01bfe2ae8af173ac1a214db"
+            },
+            "xor_prev": {
+              "frame": 341320,
+              "header": 20413,
+              "payload": 320854,
+              "encode_s": 0.023230016995512415,
+              "decode_s": 0.03265370000008261,
+              "pin": "b27a2e230797b1a727e5d40d31fa1a139d1ac0578c4174a3b8d9da1230a5859b"
+            },
+            "xor_first_shuffle": {
+              "frame": 277185,
+              "header": 20422,
+              "payload": 256710,
+              "encode_s": 0.022698312997817993,
+              "decode_s": 0.02551712100103032,
+              "pin": "12c9dfdf6a4c400957d2761fe784e3aa02928ca067a46e25b8ce978389ed237f"
+            },
+            "xor_prev_shuffle": {
+              "frame": 295406,
+              "header": 20421,
+              "payload": 274932,
+              "encode_s": 0.022244569998292718,
+              "decode_s": 0.028077475995814893,
+              "pin": "996142ee9741a833c8250eba56ac0c49141dbec222ececf5a189b821131162c4"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "HDC06_NATIVE_8923.json",
+      "source_sha": "4cecaa137b526f9a4be8e3620cec01499504cd9303c9bb1ccc13915b4c9beda5",
+      "seed": 8923,
+      "arms": [
+        {
+          "arm": "raw",
+          "rows": 158,
+          "d": 516,
+          "raw_bytes": 326112,
+          "lzma_payload": 257904,
+          "lzma_s": 0.051231816003564745,
+          "results": {
+            "raw": {
+              "frame": 344947,
+              "header": 18782,
+              "payload": 326112,
+              "encode_s": 0.005229968002822716,
+              "decode_s": 0.10678763000032632,
+              "pin": "2eb47eefb8e4c3410081f50280f2a8d5e8519218abd66a2401a0875e279785d9"
+            },
+            "zlib": {
+              "frame": 296721,
+              "header": 18783,
+              "payload": 277885,
+              "encode_s": 0.0204156330000842,
+              "decode_s": 0.023624221998034045,
+              "pin": "021868fca6c28d4c2df239c3b05d87a857b2730842fe8739a474338f57a73286"
+            },
+            "shuffle": {
+              "frame": 252671,
+              "header": 18786,
+              "payload": 233832,
+              "encode_s": 0.021657461998984218,
+              "decode_s": 0.02499736000027042,
+              "pin": "a489f44a2ee487ddf728b013d2cb5ff5cc266e6b25d67da3d6eca478b1683459"
+            },
+            "xor_first": {
+              "frame": 298111,
+              "header": 18788,
+              "payload": 279270,
+              "encode_s": 0.01838221700018039,
+              "decode_s": 0.022766305999539327,
+              "pin": "d18215f96d8cbe0e89a0a8263587f7dd2c9264b5fa8b4b838f86fdcaa97ba3ab"
+            },
+            "xor_prev": {
+              "frame": 299094,
+              "header": 18787,
+              "payload": 280254,
+              "encode_s": 0.022167335999256466,
+              "decode_s": 0.024045983998803422,
+              "pin": "5c1e26ea453166f71af55e5b3412fd8678fa7dda704409f9f015464768c82901"
+            },
+            "xor_first_shuffle": {
+              "frame": 253719,
+              "header": 18796,
+              "payload": 234870,
+              "encode_s": 0.01850718200148549,
+              "decode_s": 0.020841282996116206,
+              "pin": "05b2e79dcf9dd11d95f69bb194eb90e2c25d9ec0e8a827a4d9a7623bc5168321"
+            },
+            "xor_prev_shuffle": {
+              "frame": 265971,
+              "header": 18795,
+              "payload": 247123,
+              "encode_s": 0.021426582999993116,
+              "decode_s": 0.025645442998211365,
+              "pin": "a19ab2d73b9b70d881f023b10f9407541e1e9b11e7e574d34b5505bd962d88b3"
+            }
+          }
+        },
+        {
+          "arm": "shared",
+          "rows": 164,
+          "d": 516,
+          "raw_bytes": 338496,
+          "lzma_payload": 275532,
+          "lzma_s": 0.060833370000182185,
+          "results": {
+            "raw": {
+              "frame": 358033,
+              "header": 19484,
+              "payload": 338496,
+              "encode_s": 0.021499870003026444,
+              "decode_s": 0.017079707999073435,
+              "pin": "3b1733423e09708956270a424df9fecdf0ab25842627216672653a874bbe1e17"
+            },
+            "zlib": {
+              "frame": 318849,
+              "header": 19485,
+              "payload": 299311,
+              "encode_s": 0.02085305099899415,
+              "decode_s": 0.021384776999184396,
+              "pin": "932ec8c9da6ad881e65fdfce2f005ac47571fa3e5874422903947ddddf37d17b"
+            },
+            "shuffle": {
+              "frame": 266417,
+              "header": 19488,
+              "payload": 246876,
+              "encode_s": 0.020019875002617482,
+              "decode_s": 0.02502959500270663,
+              "pin": "051c7c4d488d64dfd4bd580c15dbe95b44a0b8687880ba3f5f0e790d8218f1b4"
+            },
+            "xor_first": {
+              "frame": 311297,
+              "header": 19490,
+              "payload": 291754,
+              "encode_s": 0.020291912005632184,
+              "decode_s": 0.020500195998465642,
+              "pin": "bf1531ad0217646aaf149f8a4ac1bdf135465b771309eba495677a5b02c722c9"
+            },
+            "xor_prev": {
+              "frame": 313575,
+              "header": 19489,
+              "payload": 294033,
+              "encode_s": 0.02207128300506156,
+              "decode_s": 0.029719090001890436,
+              "pin": "3f6f50f2a0d4890bc640efb6b07526d4880e22a2da53329e5d49037f89e6a153"
+            },
+            "xor_first_shuffle": {
+              "frame": 265308,
+              "header": 19498,
+              "payload": 245757,
+              "encode_s": 0.026219845000014175,
+              "decode_s": 0.023151517001679167,
+              "pin": "d6da24a3e16be6d95c971a4dbef14e587b09a6523540ed37d0de43cc99490d01"
+            },
+            "xor_prev_shuffle": {
+              "frame": 277740,
+              "header": 19497,
+              "payload": 258190,
+              "encode_s": 0.028011369999148883,
+              "decode_s": 0.03192403700086288,
+              "pin": "4fa279784653b51a7370296416c422577f95e602589256095010643a599edc94"
+            }
+          }
+        },
+        {
+          "arm": "typed",
+          "rows": 176,
+          "d": 516,
+          "raw_bytes": 363264,
+          "lzma_payload": 299160,
+          "lzma_s": 0.0527190669963602,
+          "results": {
+            "raw": {
+              "frame": 384205,
+              "header": 20888,
+              "payload": 363264,
+              "encode_s": 0.009570128000632394,
+              "decode_s": 0.0074310600030003116,
+              "pin": "3b3105f43864bcec1ad01e44197666e76c67e607017ed300baebfe45217a5ccc"
+            },
+            "zlib": {
+              "frame": 344543,
+              "header": 20889,
+              "payload": 323601,
+              "encode_s": 0.024560079000366386,
+              "decode_s": 0.024247193003247958,
+              "pin": "128d05de56268c2f117d24883630b1408b311480c8e19425267aed6bc2d8f405"
+            },
+            "shuffle": {
+              "frame": 289908,
+              "header": 20892,
+              "payload": 268963,
+              "encode_s": 0.025541606002661865,
+              "decode_s": 0.036341278995678294,
+              "pin": "cbc44d65191884df124a927908ab80d2b1bdc3b238f082eaae1df7794b67da96"
+            },
+            "xor_first": {
+              "frame": 343858,
+              "header": 20894,
+              "payload": 322911,
+              "encode_s": 0.023614424004335888,
+              "decode_s": 0.024143934999301564,
+              "pin": "bc9f6895211bbb8a1cbea9b2d2b9ffec0c99861b56c49daa6d3601aa93ae2cd4"
+            },
+            "xor_prev": {
+              "frame": 349725,
+              "header": 20893,
+              "payload": 328779,
+              "encode_s": 0.023826044001907576,
+              "decode_s": 0.028830711999034975,
+              "pin": "dbf8dfd639ae92ab7925d770c1b38e4a82aae372424f604287f58be886116567"
+            },
+            "xor_first_shuffle": {
+              "frame": 290458,
+              "header": 20902,
+              "payload": 269503,
+              "encode_s": 0.022593442001380026,
+              "decode_s": 0.03639599000598537,
+              "pin": "29ca77e74120d73cf87914029bfb7dfe3934b387212f2f1acba25d6e804b2e6d"
+            },
+            "xor_prev_shuffle": {
+              "frame": 309204,
+              "header": 20901,
+              "payload": 288250,
+              "encode_s": 0.029280306996952277,
+              "decode_s": 0.030612382004619576,
+              "pin": "d791db2f3f14c6cad419ccff607112046696445854a9917482644bc919239d67"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "HDC12_NATIVE_8981.json",
+      "source_sha": "27a1bd9da77a7dce79adf0526a58c32c4676a9c94682b57ac14904decca14b63",
+      "seed": 8981,
+      "arms": [
+        {
+          "arm": "raw",
+          "rows": 158,
+          "d": 516,
+          "raw_bytes": 326112,
+          "lzma_payload": 260920,
+          "lzma_s": 0.12011444000381744,
+          "results": {
+            "raw": {
+              "frame": 344947,
+              "header": 18782,
+              "payload": 326112,
+              "encode_s": 0.005534511001314968,
+              "decode_s": 0.006605960996239446,
+              "pin": "aa46081ba9e9a389c6eace703fe324d7776b3086cc871a142f5266ddfa02e3e4"
+            },
+            "zlib": {
+              "frame": 301157,
+              "header": 18783,
+              "payload": 282321,
+              "encode_s": 0.03505314499489032,
+              "decode_s": 0.019301959000586066,
+              "pin": "1f0e7cb2f2d855c6497872853608455fb05119364b5f03ed4925bf17c10f1fde"
+            },
+            "shuffle": {
+              "frame": 255066,
+              "header": 18786,
+              "payload": 236227,
+              "encode_s": 0.02075888600666076,
+              "decode_s": 0.0223932259978028,
+              "pin": "d911f9ee51575580fde02cafb63e3afc943ea72007ab60ae7b16675999161a4c"
+            },
+            "xor_first": {
+              "frame": 302321,
+              "header": 18788,
+              "payload": 283480,
+              "encode_s": 0.019294436999189202,
+              "decode_s": 0.02106793699931586,
+              "pin": "3c5b97a2d8358fed673676bf854ba7a62f1ff017eba6b156a4ddd407f52a8bd2"
+            },
+            "xor_prev": {
+              "frame": 306299,
+              "header": 18787,
+              "payload": 287459,
+              "encode_s": 0.02204272499511717,
+              "decode_s": 0.025308666998171248,
+              "pin": "d133d4eaf0400bf412e1a0a78af08302bd96318bb96d76f2bbbbe3f103152f7e"
+            },
+            "xor_first_shuffle": {
+              "frame": 256045,
+              "header": 18796,
+              "payload": 237196,
+              "encode_s": 0.021914193996053655,
+              "decode_s": 0.022331874999508727,
+              "pin": "2a192b09f3f6ac02132dc33cada85f0819a13f4ab295a7be69d2269d0c7a48a6"
+            },
+            "xor_prev_shuffle": {
+              "frame": 271445,
+              "header": 18795,
+              "payload": 252597,
+              "encode_s": 0.021336679004889447,
+              "decode_s": 0.0291811709976173,
+              "pin": "72a25c8bf2ee7386ea985110ac1d0aff26944dabf4ba671b50f3d2c258640bc1"
+            }
+          }
+        },
+        {
+          "arm": "typed_sign",
+          "rows": 175,
+          "d": 516,
+          "raw_bytes": 361200,
+          "lzma_payload": 293156,
+          "lzma_s": 0.05370778300130041,
+          "results": {
+            "raw": {
+              "frame": 382012,
+              "header": 20759,
+              "payload": 361200,
+              "encode_s": 0.016134207995492034,
+              "decode_s": 0.007517446996644139,
+              "pin": "1835d97feb09c0a9bee83d4474ea680a5f5427506bcd6efaab17315a4764ba8d"
+            },
+            "zlib": {
+              "frame": 340237,
+              "header": 20760,
+              "payload": 319424,
+              "encode_s": 0.020395989005919546,
+              "decode_s": 0.023548741002741735,
+              "pin": "46eec2fc461e166cc56c943a4f4a7c60eba59b0b053c46406fd0563486e1ee60"
+            },
+            "shuffle": {
+              "frame": 286092,
+              "header": 20763,
+              "payload": 265276,
+              "encode_s": 0.023892140998214018,
+              "decode_s": 0.02843455399852246,
+              "pin": "71a9b3e23c344ace5114ce52a21e329a645902c8e5924d00367fc52d508ee1b2"
+            },
+            "xor_first": {
+              "frame": 342576,
+              "header": 20765,
+              "payload": 321758,
+              "encode_s": 0.020102975999179762,
+              "decode_s": 0.024060725001618266,
+              "pin": "2dff0bc63987d0fcf9aa6acdcb6070ebca64245b2d5c41ead795826c95f2c28b"
+            },
+            "xor_prev": {
+              "frame": 352803,
+              "header": 20764,
+              "payload": 331986,
+              "encode_s": 0.028440412002964877,
+              "decode_s": 0.02813385199988261,
+              "pin": "095a76ac72f56ce9be1243262aaee3c1f0f70bacd4bf7acc3adc19e8028d363c"
+            },
+            "xor_first_shuffle": {
+              "frame": 287380,
+              "header": 20773,
+              "payload": 266554,
+              "encode_s": 0.02317980299994815,
+              "decode_s": 0.026277657998434734,
+              "pin": "7985bba8acd354e3551530286c122a2d6887cc4ee0a6e74f9d81fcb6416eabd8"
+            },
+            "xor_prev_shuffle": {
+              "frame": 307658,
+              "header": 20772,
+              "payload": 286833,
+              "encode_s": 0.03138993799802847,
+              "decode_s": 0.02869467499840539,
+              "pin": "46ba0db04f0cd90844464b915502e8b71e8a1456c8aff73f2856091f180d736f"
+            }
+          }
+        },
+        {
+          "arm": "inv_shared",
+          "rows": 158,
+          "d": 516,
+          "raw_bytes": 326112,
+          "lzma_payload": 278936,
+          "lzma_s": 0.04712222299713176,
+          "results": {
+            "raw": {
+              "frame": 344947,
+              "header": 18782,
+              "payload": 326112,
+              "encode_s": 0.00514876300439937,
+              "decode_s": 0.026292819995433092,
+              "pin": "2f9f523bb9a0b43741ce02803a4eeca77eeb816a696eefabe046862b3dfb42a6"
+            },
+            "zlib": {
+              "frame": 316727,
+              "header": 18783,
+              "payload": 297891,
+              "encode_s": 0.061868129996582866,
+              "decode_s": 0.0233528809985728,
+              "pin": "0306df121f53ecf9af528a65ee3809c4c39a44e8780714578313dceb2977049a"
+            },
+            "shuffle": {
+              "frame": 283107,
+              "header": 18786,
+              "payload": 264268,
+              "encode_s": 0.02554454300116049,
+              "decode_s": 0.033975632999499794,
+              "pin": "510a3cf32826d8e62c7a3ef78d3376bb697d275186f77e95b55bb8e4eb576f44"
+            },
+            "xor_first": {
+              "frame": 313778,
+              "header": 18788,
+              "payload": 294937,
+              "encode_s": 0.022413895996578503,
+              "decode_s": 0.021863196001504548,
+              "pin": "8977f3d5bc1494dd994db5a11dbf36a4a4f3aeecf296c147e72d2b07ae3c9a1f"
+            },
+            "xor_prev": {
+              "frame": 311437,
+              "header": 18787,
+              "payload": 292597,
+              "encode_s": 0.02225997299683513,
+              "decode_s": 0.024658315000124276,
+              "pin": "e49519cf3b7734c1d691f45dacf3c250c7479ef4805d55f5ecbe4ac08d5f6be7"
+            },
+            "xor_first_shuffle": {
+              "frame": 283621,
+              "header": 18796,
+              "payload": 264772,
+              "encode_s": 0.020844327002123464,
+              "decode_s": 0.025965055996493902,
+              "pin": "6ad580809170676ca98fcd4713f2e1a4690fb3edd4de1672761fd3f524b16f01"
+            },
+            "xor_prev_shuffle": {
+              "frame": 285480,
+              "header": 18795,
+              "payload": 266632,
+              "encode_s": 0.02406766000058269,
+              "decode_s": 0.02585111300140852,
+              "pin": "d116d912fce81b7be8e31b5af90b760a049824f7ad1e00087face0d312ff6993"
+            }
+          }
+        },
+        {
+          "arm": "inv_typed",
+          "rows": 174,
+          "d": 516,
+          "raw_bytes": 359136,
+          "lzma_payload": 299720,
+          "lzma_s": 0.04837922099977732,
+          "results": {
+            "raw": {
+              "frame": 379837,
+              "header": 20648,
+              "payload": 359136,
+              "encode_s": 0.007225083994853776,
+              "decode_s": 0.00583961300435476,
+              "pin": "d26e87cedb9c919d1876830fcefb71b8a3a83e93e3b8adc36b5b4192db7dcca0"
+            },
+            "zlib": {
+              "frame": 343413,
+              "header": 20649,
+              "payload": 322711,
+              "encode_s": 0.022534529001859482,
+              "decode_s": 0.024580210003477987,
+              "pin": "9f9b9eac6a69fa30df909ff0e879828c6ca0fc0fcf52c53d7fb97e9823953a3a"
+            },
+            "shuffle": {
+              "frame": 298921,
+              "header": 20652,
+              "payload": 278216,
+              "encode_s": 0.025125154003035277,
+              "decode_s": 0.029368410003371537,
+              "pin": "c0f488330073134e09a39febbdd0d2dab89cbc7efa43e43036704b5b0bc3a6ba"
+            },
+            "xor_first": {
+              "frame": 349402,
+              "header": 20654,
+              "payload": 328695,
+              "encode_s": 0.021071013004984707,
+              "decode_s": 0.023464356003387365,
+              "pin": "1d241913d5520b14f3461924be80a94baa89b39d2f6d9e0a14a9f3596516100f"
+            },
+            "xor_prev": {
+              "frame": 361116,
+              "header": 20653,
+              "payload": 340410,
+              "encode_s": 0.022401371999876574,
+              "decode_s": 0.022180047999427188,
+              "pin": "0186386c7aa68f791e96869c1b4e57126001505069418f7ed8a5f9de11c897c1"
+            },
+            "xor_first_shuffle": {
+              "frame": 301140,
+              "header": 20662,
+              "payload": 280425,
+              "encode_s": 0.022132170000986662,
+              "decode_s": 0.028082591001293622,
+              "pin": "adf3b5573a1933255415893cde94c4c753142da74eaa0f72da54221c174ffc37"
+            },
+            "xor_prev_shuffle": {
+              "frame": 321154,
+              "header": 20661,
+              "payload": 300440,
+              "encode_s": 0.025818205998803023,
+              "decode_s": 0.048277945003064815,
+              "pin": "3e27a5cf05ff07f70c9cbc570a7a78ab280bcdeb38eaa0fac7a99642306c9fde"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

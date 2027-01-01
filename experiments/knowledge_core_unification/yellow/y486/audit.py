@@ -1,0 +1,59 @@
+"""Independent exact reload, raw score and native Mesh/subset evidence audit."""
+import argparse,json,gc
+from pathlib import Path
+from hashlib import sha256
+import torch,numpy as np
+from experiments.knowledge_core_unification.yellow.y434.calibration import state_hash,clocks,rng_pin
+from experiments.knowledge_core_unification.yellow.y442.physio_cover import unpack
+from experiments.knowledge_core_unification.yellow.y450.run import set_projector
+from experiments.knowledge_core_unification.yellow.y470.audit import raw_margins
+from experiments.knowledge_core_unification.yellow.y467.audit import audit_read
+from experiments.knowledge_core_unification.yellow.y443.state import paths,capture,_get
+from ziwago.organism.trainer_handoff import data_sha256
+from experiments.knowledge_core_unification.yellow.y459.capture import fixture,make_core
+from experiments.knowledge_core_unification.yellow.y486.run import MODES,measured,MESH
+
+def main():
+ p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--native-dir',type=Path,required=True);p.add_argument('--math-dir',type=Path,required=True);p.add_argument('--input',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();raw=a.input.read_bytes();x=json.loads(raw);seed=27561
+ capfile=a.native_dir/f'capture_{seed}_chart.json';cap=json.loads(capfile.read_text());ev=json.loads((a.native_dir/f'eval_{seed}_chart.json').read_text());w,m,sources,fits,_=fixture(seed);core,lex,chart=make_core(seed,a.assets,w,m);assert x['status']=='complete' and x['fit']==fits
+ out=dict(raw_sha=sha256(raw).hexdigest(),seed=seed,physical_ticks=0,rewound_physical_ticks=0,score_rows=0,baselines=[],results=[])
+ try:
+  core.spiking_language_loop.ensure_tokens(list(range(50257)));core.configure_online_learning(enabled=False);snap=torch.load(capfile.with_suffix('.B_rest_local.pt'),weights_only=False,map_location='cpu');core.load_runtime_state(snap,remove_missing_attributes=True);del snap;gc.collect()
+  pair=torch.load(capfile.with_suffix('.ABP_local.pt'),weights_only=False,map_location='cpu');A,B=pair['A'],pair['B'];cand=torch.load(a.math_dir/f'candidate_{seed}_local.pt',weights_only=False,map_location='cpu');D=A.clone();D[:,cand['columns']]=cand['candidate_columns'];assert state_hash(core)==cap['B_rest_sha'] and data_sha256(D)==ev['seal']['direct_sha'];set_projector(core,D);pin=state_hash(core);assert x['D_rest_sha']==pin and x['D_rng_sha']==rng_pin() and x['D_clock']==list(clocks(core));del A,D,pair,cand;gc.collect();base=capture(core);base_hashes={p:data_sha256(v) for p,v in zip(base.paths,base.values)};meshbase=data_sha256(_get(core,MESH));d0=json.loads(json.dumps(measured(core)))
+  with core.evaluation_context(): eval_pin=state_hash(core)
+  assert state_hash(core)==pin;out['evaluation_scope_pin']=eval_pin
+  def audit(v):
+   case=v['case'];r=audit_read(v['read'],pin);r.update(raw_margins(v['read'],core,case));assert all(r[k]==vv for k,vv in v['margins'].items());out['physical_ticks']+=r['ticks'];out['score_rows']+=len(v['read']['rows']);return dict(id=case['id'],phase=case['phase'],**r)
+  for v,c in zip(x['baselines'],fits,strict=True):assert v['case']==c;out['baselines'].append(audit(v))
+  first=None
+  for mode,rr in zip(MODES,x['results'],strict=True):
+   assert mode==rr['mode'];result=dict(mode=mode,reads=[],changed_temporal=set())
+   for v,c in zip(rr['fit_reads'],fits,strict=True):
+    assert v['case']==c;result['reads'].append(audit(v));f=v['physical'][0];assert f['pre_phys_sha']==base.digest and f['start']==x['D_clock'] and f['carrier_end']==[z+24 for z in f['start']] and f['physical_ticks']==24
+    assert f['diagnostic_before']==d0;d1=f['diagnostic_after_carrier'];d2=f['diagnostic_after_swap']
+    for key in d0:
+     p0,p1=d0[key],d1[key]
+     if p0['sha']!=p1['sha']:result['changed_temporal'].add(key)
+     if isinstance(p1['value'],dict) and {'dtype','data','shape'}<=p1['value'].keys():assert data_sha256(torch.from_numpy(unpack(p1['value'])))==p1['sha']
+    if mode=='full_rewind_upper':
+     assert f['after']==f['start'] and d2==d0 and f['swaps'][0]['owner_sha']==eval_pin and f['swaps'][0]['rng']==x['D_rng_sha'];out['rewound_physical_ticks']+=24;out['physical_ticks']+=24
+     continue
+    assert f['after']==f['carrier_end'] and all(d1[k]==d2[k] for k in d1 if k!='.'.join(MESH))
+    if mode=='stock':assert not f['swaps'] and d1==d2;continue
+    r=f['swaps'][0];assert r['kind']=='mesh' and r['exact'] and r['clock']==f['after'] and data_sha256(torch.from_numpy(unpack(r['source'])))==r['source_sha']==r['after_value_sha'] and data_sha256(torch.from_numpy(unpack(r['before_value'])))==r['before_value_sha']==d1['.'.join(MESH)]['sha']
+    if mode=='current_mesh_placebo':assert r['source_sha']==r['before_value_sha'] and r['before']==r['after'] and d1==d2
+    else:assert r['source_sha']==meshbase and d2['.'.join(MESH)]==d0['.'.join(MESH)]
+    if mode=='mesh_plus_all':
+     r2=f['swaps'][1];assert r2['kind']=='instantaneous' and r2['before']==r['after'] and r2['exact'] and r2['clock']==r['clock'] and r2['rng']==r['rng'] and [z['path'] for z in r2['selected']]==[list(p) for p in base.paths]
+     for row in r2['selected']:
+      def val(k):return torch.from_numpy(unpack(row[k])) if isinstance(row[k],dict) else row[k]
+      assert data_sha256(val('before'))==row['before_sha'] and data_sha256(val('source'))==row['source_sha']==row['after_sha']==base_hashes[tuple(row['path'])]
+   old=sum(v['correct'] for v in result['reads'] if v['phase']=='A');new=sum(v['correct'] for v in result['reads'] if v['phase']=='B');admit=mode in ('mesh','mesh_plus_all') and old==new==2;assert (old,new,admit)==(rr['old_correct'],rr['new_correct'],rr['admitted']);
+   if first is None and admit:first=mode
+   result.update(old=old,new=new,admitted=admit,changed_temporal=sorted(result['changed_temporal']));out['results'].append(result)
+  assert first==x['selected'];out['selected']=first;
+  assert all([v['scores_sha'] for v in aa['read']['rows']]==[v['scores_sha'] for v in bb['read']['rows']] for aa,bb in zip(x['baselines'],x['results'][-1]['fit_reads'],strict=True));out['rewind_scores_equal_baseline']=True
+  assert all([v['scores_sha'] for v in aa['read']['rows']]==[v['scores_sha'] for v in bb['read']['rows']] for aa,bb in zip(x['results'][0]['fit_reads'],x['results'][3]['fit_reads'],strict=True));out['placebo_scores_equal_stock']=True
+  a.out.write_text(json.dumps(out,indent=2,allow_nan=False))
+ finally:core.close()
+if __name__=='__main__':main()

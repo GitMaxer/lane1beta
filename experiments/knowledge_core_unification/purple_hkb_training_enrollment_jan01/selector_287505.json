@@ -1,0 +1,203 @@
+{
+  "seed": 287505,
+  "rep": "compact",
+  "coherent_tie": false,
+  "oldfit": 160,
+  "oldcal": 64,
+  "pool": 80,
+  "good_arm": 40,
+  "alternate_arm": 40,
+  "newcal": 24,
+  "guard_old": 24,
+  "guard_new": 16,
+  "held_old": 16,
+  "held_new": 16,
+  "arms": [
+    {
+      "policy": "uniform",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 22,
+      "meta": {
+        "status": "candidate",
+        "count": 40
+      },
+      "select_ms": 33.12427600030787,
+      "train_ms": 565.5040759993426,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 3.6168978923001305e-09
+    },
+    {
+      "policy": "structural",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 18,
+      "meta": {
+        "status": "candidate",
+        "count": 40
+      },
+      "select_ms": 32.02540300117107,
+      "train_ms": 577.1237230001134,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 3.6168978923001305e-09
+    },
+    {
+      "policy": "high_residual",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 0,
+      "meta": {
+        "status": "candidate",
+        "count": 40
+      },
+      "select_ms": 26.739540000562556,
+      "train_ms": 499.72974699994666,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 3.6168978923001305e-09
+    },
+    {
+      "policy": "consensus",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 40,
+      "meta": {
+        "status": "diagnostic_consensus_candidate",
+        "best": 40,
+        "disjoint_rival": 4,
+        "required": 40,
+        "margin": 4
+      },
+      "select_ms": 41.8724579976697,
+      "train_ms": 926.6033149979194,
+      "admitted": true,
+      "guard": {
+        "old_baseline": {
+          "available": 24,
+          "total": 24,
+          "mae": 3.7210672899449606e-09,
+          "max": 1.3329933601369248e-08,
+          "qualified": true
+        },
+        "old_candidate": {
+          "available": 24,
+          "total": 24,
+          "mae": 1.590181229749188e-09,
+          "max": 7.83448955710142e-09,
+          "qualified": true
+        },
+        "new_baseline": {
+          "available": 0,
+          "total": 16,
+          "mae": null,
+          "max": null,
+          "qualified": false
+        },
+        "new_candidate": {
+          "available": 16,
+          "total": 16,
+          "mae": 8.737534896996468e-10,
+          "max": 2.34094976736543e-09,
+          "qualified": true
+        },
+        "protected_old": true,
+        "old_supported_grid": 1536,
+        "max_old_operator_difference": 1.0382027904043412e-08,
+        "new_gain": true,
+        "guard_pass": true,
+        "fit_qualified": true
+      },
+      "old": 16,
+      "new": 16,
+      "max_error": 3.6168978923001305e-09
+    },
+    {
+      "policy": "all",
+      "selected": 80,
+      "budget": 80,
+      "author_good_count": 40,
+      "meta": {
+        "status": "candidate",
+        "count": 80
+      },
+      "select_ms": 26.38244400077383,
+      "train_ms": 594.9478919974354,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 3.6168978923001305e-09
+    },
+    {
+      "policy": "authored_upper_bound",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 40,
+      "meta": {
+        "status": "author_label_upper_bound_not_operational"
+      },
+      "select_ms": null,
+      "train_ms": 767.3155910015339,
+      "admitted": true,
+      "guard": {
+        "old_baseline": {
+          "available": 24,
+          "total": 24,
+          "mae": 3.7210672899449606e-09,
+          "max": 1.3329933601369248e-08,
+          "qualified": true
+        },
+        "old_candidate": {
+          "available": 24,
+          "total": 24,
+          "mae": 1.590181229749188e-09,
+          "max": 7.83448955710142e-09,
+          "qualified": true
+        },
+        "new_baseline": {
+          "available": 0,
+          "total": 16,
+          "mae": null,
+          "max": null,
+          "qualified": false
+        },
+        "new_candidate": {
+          "available": 16,
+          "total": 16,
+          "mae": 8.737534896996468e-10,
+          "max": 2.34094976736543e-09,
+          "qualified": true
+        },
+        "protected_old": true,
+        "old_supported_grid": 1536,
+        "max_old_operator_difference": 1.0382027904043412e-08,
+        "new_gain": true,
+        "guard_pass": true,
+        "fit_qualified": true
+      },
+      "old": 16,
+      "new": 16,
+      "max_error": 3.6168978923001305e-09
+    }
+  ]
+}

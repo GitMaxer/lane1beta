@@ -1,0 +1,5 @@
+# HDC161 — digest-identical strict source pin memo result
+
+126/126 actual shared + synthetic source status/slot/digest comparisons exact, complete old and memo pin triple bit-identical at each fixture; two unit methods PASS, including original public revoke and six direct same-epoch mutation cases refused with identical old vs new digest. Full before/after fresh traversal retained. Memo stores only per-pin-pass object identity and immutable raw byte digest; no cross-call cache.
+
+Measured strict old→memo whole scoped read ratios actual20 1.06×, synthetic64 1.40/1.01×,256 1.06/1.54×,512 .88/1.11×. Mixed and small aggregate benefit, including one slowdown; not a mandatory optimization. Relative to original nested source _qualify, actual panel remains slower (0.58× including build), synthetic 2.67–24.44× including build. No digest migration, skipped integrity, source authorization, live owner performance or ABA claim. Keep optional exact comparator; prioritize real whole transition HDC162 instead of further microoptimization absent profiling.
