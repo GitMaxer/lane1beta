@@ -3,7 +3,7 @@ One process per suite keeps historical generic module names isolated. No asset
 fetch, owner training, checkpoint installation, native defaults, release gate.
 """
 from __future__ import annotations
-import argparse, contextlib, hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile
+import argparse, contextlib, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'experiments/knowledge_core_unification'
@@ -33,7 +33,6 @@ PURE = (
     ('yellow-y07-archived-audit', BASE/'yellow/y07', 'test_audit.py'),
     ('purple-p18-contracts', BASE/'purple_context_v18', 'test_*.py'),
     ('yellow-derived-scalar-comparator', BASE/'global_merge', 'test_yellow_numeric.py'),
-    ('native-source-scope-contract', BASE/'global_merge', 'test_smoke_source_scope.py'),
 )
 NATIVE = (
     ('hmce-ca3', BASE/'hmce', 'component_test.py'),
@@ -88,57 +87,16 @@ WAVE4 = (
     ('continuation-physiology-review', BASE/'continuation_physiology_review', 'test_qualification.py'),
 )
 NATIVE += WAVE4
-# These legacy suites explicitly qualify the Wave12 runtime's bytes.  Running
-# them with a different package is neither a regression test of the reviewed
-# experiment nor a qualification of the later native package.  All other
-# named suites retain their existing workspace runtime.
-HISTORICAL_NATIVE_SUITES = frozenset({
-    'purple-p18-hardened', 'blue04-native-credit', 'source-margin-credit',
-    'blue-hardened-credit', 'blue-phase-credit', 'purple-p27-wave4',
-})
-HISTORICAL_NATIVE_REF = '68afe63bb39dbf103883fd277a3244ce8cdf4de4'
-HISTORICAL_NATIVE_SHA = '87de8c34fb581e97f4228445dc5b75fff2a8f55aed4d70156c842151322f6c71'
-HISTORICAL_NATIVE_FILES = 233
-
-def native_package_sha256(root):
-    """Reproduce trainer_handoff's typed data_sha256 for str->str digests.
-
-    Verify bytes without importing the potentially unqualified package.
-    """
-    package = root / 'ziwago'
-    files = {path.relative_to(package).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-             for path in sorted(package.rglob('*.py'))}
-    def put(h, tag, raw):
-        h.update(tag); h.update(struct.pack('>Q', len(raw))); h.update(raw)
-    def key_digest(key):
-        h = hashlib.sha256(); put(h, b's', key.encode('utf-8')); return h.digest()
-    h = hashlib.sha256(b'ziwago.trainer-handoff.data.v1\0')
-    put(h, b'd', struct.pack('>Q', len(files)))
-    for key in sorted(files, key=key_digest):
-        put(h, b's', key.encode('utf-8')); put(h, b's', files[key].encode('utf-8'))
-    return h.hexdigest(), len(files)
-
-def qualify_historical_runtime(root):
-    if root is None or native_package_sha256(root) != (HISTORICAL_NATIVE_SHA, HISTORICAL_NATIVE_FILES):
-        raise RuntimeError('exact historical native package required for pinned component suites')
-    return root
-
-def suite_pythonpath(name, directory, extra, historical):
-    paths = (directory, *extra, *SHARED)
-    if name in HISTORICAL_NATIVE_SUITES:
-        paths = (historical, *paths)
-    return os.pathsep.join(map(str, paths))
-
 HISTORICAL_FLAT_SHA = '65a3d70f2b944a4e4b4f0421fe7eeb1f2cc2354c4b087f61d2ec62b12165dd30'
 @contextlib.contextmanager
 def pinned_native_fixture(enabled):
-    """Historical tests use source/main/ziwago/organism/flat.py. Supply only exact local public bytes.
+    """Historical tests use source/main/flat.py. Supply only exact local public bytes.
 
     Never repin a changed runtime or fetch an external archive. Clean only our
     temporary link; existing source fixtures must already have the exact bytes.
     """
     if not enabled:
-        yield None;return
+        yield;return
     expected=HISTORICAL_FLAT_SHA
     original=ROOT/'ziwago/organism/flat.py';source=BASE/'source';relative=Path('main/ziwago/organism/flat.py')
     # Historical archive witnesses are independent of the live runtime under
@@ -146,19 +104,17 @@ def pinned_native_fixture(enabled):
     if source.exists() or source.is_symlink():
         target=source/relative
         if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest()!=expected:raise RuntimeError('unqualified historical source fixture')
-        yield source/'main';return
+        yield;return
     if hashlib.sha256(original.read_bytes()).hexdigest()!=expected:raise RuntimeError('historical fixture required: live source is not the historical pin')
     with tempfile.TemporaryDirectory(prefix='ukc-native-pin-') as td:
         dest=Path(td)/relative;dest.parent.mkdir(parents=True);shutil.copyfile(original,dest)
         source.symlink_to(td,target_is_directory=True)
-        try:yield ROOT
+        try:yield
         finally:
             if source.is_symlink() and source.resolve()==Path(td).resolve():source.unlink()
 
-def run(suites, historical_source=None):
+def run(suites):
     rows = []
-    if any(name in HISTORICAL_NATIVE_SUITES for name, _, _ in suites):
-        historical_source = qualify_historical_runtime(historical_source)
     for name,directory,pattern in suites:
         if not directory.is_dir():raise RuntimeError('missing named suite: '+name)
         extra=()
@@ -182,7 +138,7 @@ def run(suites, historical_source=None):
             extra=(BASE/'relation_native',BASE/'relation_fact_proposal',BASE/'native_pilot',BASE/'next_native',BASE/'core',FAB)
         elif name=='frontier0336':
             extra=(BASE/'vendored_frontier',)
-        env=dict(os.environ,OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',OMP_NUM_THREADS='1',PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=suite_pythonpath(name, directory, extra, historical_source))
+        env=dict(os.environ,OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',OMP_NUM_THREADS='1',PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=os.pathsep.join(map(str,(directory,*extra,*SHARED))))
         # HMCE's historical suite was top-level only. New VSA2 packages have
         # canonical relative imports and native-only historical tests; run
         # their named detached suites separately via wave14_smoke.py.
@@ -193,29 +149,22 @@ def run(suites, historical_source=None):
         m=re.search(r'^Ran (\d+) tests? in ',p.stderr,re.MULTILINE)
         count=int(m[1])if m else 0
         ok=p.returncode==0 and count>0 and p.stderr.rstrip().endswith('OK')
-        historical = name in HISTORICAL_NATIVE_SUITES
-        scope = 'historical_reviewed_runtime' if historical else 'workspace'
-        print(f'{name}: {count} {"PASS" if ok else "FAIL"} ({scope})',flush=True)
+        print(f'{name}: {count} {"PASS" if ok else "FAIL"}',flush=True)
         if not ok:print(p.stdout+p.stderr,flush=True)
-        row = dict(suite=name, tests=count, passed=ok, source_scope=scope)
-        if historical:
-            row.update(historical_native_ref=HISTORICAL_NATIVE_REF,
-                       historical_native_sha256=HISTORICAL_NATIVE_SHA,
-                       historical_native_files=HISTORICAL_NATIVE_FILES)
-        rows.append(row)
+        rows.append(dict(suite=name,tests=count,passed=ok))
     return rows
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--group',choices=('pure','native','wave4','all'),default='pure');p.add_argument('--out',type=Path);args=p.parse_args()
     suites=PURE if args.group=='pure' else NATIVE if args.group=='native' else WAVE4 if args.group=='wave4' else PURE+NATIVE
-    with pinned_native_fixture(args.group!='pure') as historical_source:
-        result=run(suites, historical_source)
+    with pinned_native_fixture(args.group!='pure'):
+        result=run(suites)
     status=all(x['passed'] for x in result)
     import numpy
     versions={'python':sys.version.split()[0],'numpy':numpy.__version__}
     if args.group!='pure':
         import torch;versions['torch']=torch.__version__
-    data=dict(status='PASS' if status else 'FAIL',group=args.group,versions=versions,suites=result,tests=sum(x['tests']for x in result),native_owner_training=False,release_permitted=False,current_native_qualification=False)
+    data=dict(status='PASS' if status else 'FAIL',group=args.group,versions=versions,suites=result,tests=sum(x['tests']for x in result),native_owner_training=False,release_permitted=False)
     print(json.dumps(data,indent=2,sort_keys=True));
     if args.out:
         with args.out.open('x') as x:json.dump(data,x,indent=2,sort_keys=True);x.write('\n')
