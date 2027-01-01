@@ -1,0 +1,5 @@
+# Y417 — durable per-attempt physical experiment progress (detached utility)
+
+Long native cohorts currently write capture files only after all matched arms complete, making time-limited runs hard to resume or inspect without losing partial physical evidence. Implement an atomic, single-writer per-attempt journal with fixed owner/runtime/protocol/planned keys, hash chain, `fsync`, no replacement of committed record, strict clock delta, and idempotent exact retry. Conflicting retry, changed manifest, out-of-order attempt, altered payload/chain and snapshot mismatch refuse. Explicit archive replay provenance never increments new physical tick count; native provenance is only a declaration and still requires independent engine receipts. A future runner must restore and verify the actual frozen owner separately before resuming; journal does not assert engine equivalence, grant permission, or modify already-running Y404/Y405/Y411. Two exact synthetic recovery/refusal tests pass. No new native ticks.
+
+Implementation is a POSIX local-filesystem single-writer utility, tested on Linux; cross-platform crash durability and network filesystem semantics are not established.

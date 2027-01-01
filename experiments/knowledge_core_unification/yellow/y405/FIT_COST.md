@@ -1,0 +1,3 @@
+# Expanded fit cost (measured separately)
+
+Extra 32 fit-only prototype trajectories ×8 = 256 ticks per owner, total 768 physical ticks and 2,173 emitted spikes (755/727/691). Broad calibration saves two additional held spikes versus narrow on the 12 tested queries, while repairing one +2 individual overage. Therefore this cycle does **not** show net energy savings after acquiring the added fit observations; the benefit is robustness at equal identity. A sustainable implementation should amortize or reuse already physically attested source training observations, not repeat all 32 fit probes per request. Y418/Y419 cache exact schedules but do not remove the need for real observation receipts. No extrapolated universal break-even.

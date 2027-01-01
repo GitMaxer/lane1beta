@@ -75,6 +75,7 @@ def route_diagnostic(level,zone):
 
 
 def inspect_record(row,target,origin="native"):
+    if not __debug__: raise RuntimeError("receipt verification requires Python assertions enabled")
     p=plan(row["plan"]);obs=observation(row["observation"]);ev=row["evaluation"];b=row["boundary"]
     assert p.identity==obs.plan_sha and obs.origin==origin and ev["target"]==target and p.status=="ready"
     assert tuple(q.pulses for q in obs.phases)==g.PULSES and p.work_ticks==g.WORK
@@ -150,21 +151,39 @@ def inspect_record(row,target,origin="native"):
 
 
 def verify(payload):
+    """Verify the complete registered HMT12 campaign, not an arbitrary subset."""
+    if not __debug__: raise RuntimeError("receipt verification requires Python assertions enabled")
     assert payload["origin"]=="native" and payload["horizon"]==g.HORIZON and payload["pulse_schedules"]==t._json_data(g.PULSES)
+    assert payload["target"]==7
+    full=payload["full_excludes_first_three_hmt11_ready_boundaries"]
+    assert type(full) is bool
+    rotations=(3,97) if full else (3,)
+    forms=[(i%8,(i*3+1+i//8)%8) for i in range(24 if full else 3)]
+    groups=payload["raw_records"]; campaigns=payload["campaigns"]
+    assert tuple(gp["rotation"] for gp in groups)==rotations
+    assert tuple(c["rotation"] for c in campaigns)==rotations
     out=[]
-    for group,campaign in zip(payload["raw_records"],payload["campaigns"]):
-        assert campaign["rotation"]==group["rotation"] and len(group["records"])==len(campaign["attempts"])
+    for group,campaign in zip(groups,campaigns,strict=True):
+        assert len(group["records"])==len(campaign["attempts"])==len(forms)
         rows=[]
-        for raw,summary in zip(group["records"],campaign["attempts"]):
-            assert raw["boundary"]["post"]["tick"]==summary["tick"]
+        for raw,summary,form in zip(group["records"],campaign["attempts"],forms,strict=True):
+            b=raw["boundary"]
+            assert b["post"]["tick"]==summary["tick"]
+            assert tuple(summary["form"])==form==(b["previous"]["token"],b["initial"]["token"])
             if raw["observation"] is None:
-                assert summary["work_ticks"]==0 and raw["evaluation"] is None;continue
-            v=inspect_record(raw,payload["target"]);assert summary["evaluation"]==v["evaluation"]
+                assert summary["work_ticks"]==0 and raw["evaluation"] is None and summary["status"]!="observed"
+                continue
+            assert summary["status"]=="observed" and raw["evaluation"] is not None
+            v=inspect_record(raw,payload["target"])
+            assert summary["evaluation"]==v["evaluation"] and summary["work_ticks"]==v["verified_frames"]==g.WORK
+            assert summary["address"]==v["plane"] and summary["locked"]==v["locked"]
             rows.append(v)
         assert len(rows)==campaign["observed"] and sum(v["verified_frames"] for v in rows)==campaign["probe_ticks"]
         out.append(dict(rotation=group["rotation"],raw_verified=rows,summary=campaign))
-    return dict(origin="native",target=payload["target"],campaigns=out,verified_frames=sum(v["verified_frames"] for c in out for v in c["raw_verified"]),
-                verified_boundaries=sum(len(c["raw_verified"]) for c in out))
+    count=sum(v["verified_frames"] for c in out for v in c["raw_verified"])
+    boundaries=sum(len(c["raw_verified"]) for c in out)
+    assert count==sum(c["probe_ticks"] for c in campaigns) and boundaries==sum(c["observed"] for c in campaigns)
+    return dict(origin="native",target=payload["target"],campaigns=out,verified_frames=count,verified_boundaries=boundaries)
 
 
 if __name__=="__main__":

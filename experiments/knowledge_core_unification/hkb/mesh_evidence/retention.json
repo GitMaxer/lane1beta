@@ -1,0 +1,1307 @@
+{
+  "effect_goal": false,
+  "pass": false,
+  "records": [
+    {
+      "admissions": {
+        "revisit": {
+          "admitted": 0,
+          "base_statuses": {
+            "sustain.calibration_refusal": 8,
+            "withdraw.inferred": 8
+          },
+          "count": 8,
+          "low_pending": 8,
+          "mean_blocks": 16.0,
+          "old_admitted": 0,
+          "old_mean_blocks": 12.0,
+          "proposals": 0,
+          "statuses": {
+            "base_refusal": 8
+          }
+        },
+        "transfer": {
+          "admitted": 0,
+          "base_statuses": {
+            "sustain.calibration_refusal": 12,
+            "withdraw.inferred": 12
+          },
+          "count": 12,
+          "low_pending": 12,
+          "mean_blocks": 16.0,
+          "old_admitted": 0,
+          "old_mean_blocks": 14.0,
+          "proposals": 0,
+          "statuses": {
+            "base_refusal": 12
+          }
+        }
+      },
+      "checks": {
+        "direction": true,
+        "exact": true,
+        "revisit_admission": false,
+        "trajectory": true,
+        "transfer_admission": false,
+        "vs_first": true,
+        "vs_original": true
+      },
+      "effect_goal": false,
+      "exact_restarts": 4,
+      "gain_vs_hkb12": -0.21006066135243562,
+      "mesh_sha": "f28b72c3133a13612aecda9bfc21a0e06415da0904ca43704fa8c234b9ba737d",
+      "numpy": "2.3.5",
+      "pass": false,
+      "profile": {
+        "action": "variance",
+        "blocks": 16,
+        "cal": {
+          "effect": {
+            "control": 1.752112557398648,
+            "mean": 1.6622239649439374,
+            "model": 0.3481258007672495,
+            "passed": true
+          },
+          "sustain": {
+            "control": 0.028317685161737303,
+            "mean": 0.025990728951745663,
+            "model": 0.005990903009890168,
+            "passed": true
+          },
+          "withdraw": {
+            "control": 0.0032410762473403594,
+            "mean": 0.005235037639174649,
+            "model": 0.002730370725941932,
+            "passed": true
+          }
+        },
+        "channel_status": {
+          "sustain": "calibration_refusal",
+          "withdraw": "qualified"
+        },
+        "comparisons": [
+          {
+            "action": "stop",
+            "blocks": 8,
+            "ratios": [
+              0.24838187649595792,
+              0.9222131949359619,
+              0.22448359941211032
+            ]
+          },
+          {
+            "action": "global",
+            "blocks": 16,
+            "ratios": [
+              0.24905911539372683,
+              0.8645463804230634,
+              0.2166336247305251
+            ]
+          },
+          {
+            "action": "variance",
+            "blocks": 16,
+            "ratios": [
+              0.23050153849139313,
+              0.842427180842316,
+              0.2094337514734309
+            ]
+          },
+          {
+            "action": "global",
+            "blocks": 12,
+            "ratios": [
+              0.23851733251654875,
+              0.8920616590594639,
+              0.21154367507019783
+            ]
+          },
+          {
+            "action": "variance",
+            "blocks": 12,
+            "ratios": [
+              0.2420476156962273,
+              0.8845259799879944,
+              0.21811581038231612
+            ]
+          }
+        ],
+        "verify": {
+          "effect": {
+            "control": 0.4034667707476878,
+            "mean": 0.4124828741465583,
+            "model": 0.09357704821726678,
+            "passed": true
+          },
+          "sustain": {
+            "control": 0.009350209856714378,
+            "mean": 0.010427229523052124,
+            "model": 0.002832184750122074,
+            "passed": true
+          },
+          "withdraw": {
+            "control": 0.0025228963906824622,
+            "mean": 0.005476223364523142,
+            "model": 0.001998187816151402,
+            "passed": true
+          }
+        }
+      },
+      "proposal_coverage": false,
+      "retention": {
+        "count": 6,
+        "final": {
+          "by_mode": [
+            0.004689562179662272,
+            0.004259539627086895
+          ],
+          "correct": 6,
+          "effect_error": 0.11569131385020445,
+          "last": 0.0019787157105834994,
+          "refused": 0,
+          "roll": 0.004479978820731819,
+          "wrong": 0
+        },
+        "gained": 0,
+        "immediate": {
+          "by_mode": [
+            0.004712027069881076,
+            0.004259539627086895
+          ],
+          "correct": 6,
+          "effect_error": 0.11877760944155526,
+          "last": 0.0020369284062423457,
+          "refused": 0,
+          "roll": 0.004491763951232309,
+          "wrong": 0
+        },
+        "lost": 0,
+        "original": {
+          "by_mode": [
+            0.00676609497985166,
+            0.0043259650509648966
+          ],
+          "correct": 6,
+          "effect_error": 0.30515170610428777,
+          "last": 0.005117194770659006,
+          "refused": 0,
+          "roll": 0.005680115186583353,
+          "wrong": 0
+        }
+      },
+      "revision": {
+        "remaining_max_error": 1.1102230246251565e-16,
+        "removed_changed": 2,
+        "restored_exact": true,
+        "stale_sessions": 20
+      },
+      "revisit": {
+        "admitted_scores": null,
+        "local_changed": 4,
+        "local_mass": [
+          0.44940170417107467,
+          0.0,
+          0.4291453954338421,
+          0.0,
+          0.47030785324581487,
+          0.0,
+          0.19985110817844398,
+          0.0
+        ],
+        "methods": {
+          "fixed": {
+            "by_mode": [
+              0.007278650804266075,
+              0.004678616457601503
+            ],
+            "correct": 8,
+            "effect_error": 0.3182714170277938,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 4,
+            "last": 0.005455110447650026,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.006119927395067886,
+            "unchanged": 4,
+            "wrong": 0
+          },
+          "hkb09": {
+            "by_mode": [
+              0.007348809075320244,
+              0.004738359670432144
+            ],
+            "correct": 8,
+            "effect_error": 0.3206346331068441,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 0,
+            "last": 0.00548872878843655,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.006184514498691941,
+            "unchanged": 8,
+            "wrong": 0
+          },
+          "hkb12": {
+            "by_mode": [
+              0.004946029795082252,
+              0.004738359670432144
+            ],
+            "correct": 8,
+            "effect_error": 0.08194132898362899,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 8,
+            "last": 0.0014959629286819545,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.004843437514418558,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "matched12": {
+            "by_mode": [
+              0.004781745624868891,
+              0.004678616457601503
+            ],
+            "correct": 8,
+            "effect_error": 0.05787891845583364,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 8,
+            "last": 0.001110907908695387,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.004730526461507504,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "prior": {
+            "by_mode": [
+              0.005357458518516991,
+              0.004678616457601503
+            ],
+            "correct": 8,
+            "effect_error": 0.14958227659300705,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 8,
+            "last": 0.0025949082247977667,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.005029926403476967,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "retained": {
+            "by_mode": [
+              0.005308460113561724,
+              0.004678616457601503
+            ],
+            "correct": 8,
+            "effect_error": 0.14380325354700393,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 8,
+            "last": 0.0024811943134357465,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.005003851206675791,
+            "unchanged": 0,
+            "wrong": 0
+          }
+        }
+      },
+      "rollback_exact": true,
+      "seed": 13701,
+      "silent_mesh": 144,
+      "silent_ticks": 720,
+      "stages": [
+        {
+          "arrays_bytes": 125024,
+          "checkpoint_bytes": 22354,
+          "correction_gates": {
+            "effect": {
+              "control": 0.4034667707476878,
+              "mean": 0.4124828741465583,
+              "model": 0.05228216303084401,
+              "passed": true
+            },
+            "sustain": {
+              "control": 0.009350209856714378,
+              "mean": 0.010427229523052124,
+              "model": 0.0022854050561102856,
+              "passed": true
+            }
+          },
+          "correction_passed": true,
+          "old_support_error": 0.0,
+          "pairs": 2,
+          "prediction_sha": "ba128a8a3bd2d06ba3f667ed97d8f761d0df59a0fa6531d32271deec535bcb01",
+          "prior_sha": "df2874fee44b8e38b8c7cd93017f52f51b364a230e7babe8a18a0d4d2bb9477e",
+          "reader_sha": "7d38987bf3f1e193b06051f5e245008f07b2fb0ab1f7ce1ee7a851e00178d012",
+          "revisit": {
+            "by_mode": [
+              0.005335287592564099,
+              0.004678616457601503
+            ],
+            "correct": 8,
+            "effect_error": 0.14698653901585151,
+            "last": 0.0025439358426285925,
+            "refused": 0,
+            "roll": 0.005018114944931414,
+            "wrong": 0
+          },
+          "support_error": 1.1102230246251565e-16,
+          "transfer": {
+            "by_mode": [
+              0.004296358667133542,
+              0.003912719357698768
+            ],
+            "correct": 12,
+            "effect_error": 0.12113464325596299,
+            "last": 0.0017493911759552437,
+            "refused": 0,
+            "roll": 0.004109210247151071,
+            "wrong": 0
+          }
+        },
+        {
+          "arrays_bytes": 125088,
+          "checkpoint_bytes": 44604,
+          "correction_gates": {
+            "effect": {
+              "control": 0.4034667707476878,
+              "mean": 0.4124828741465583,
+              "model": 0.05228216303084401,
+              "passed": true
+            },
+            "sustain": {
+              "control": 0.009350209856714378,
+              "mean": 0.010427229523052124,
+              "model": 0.0022854050561102856,
+              "passed": true
+            }
+          },
+          "correction_passed": true,
+          "old_support_error": 1.1102230246251565e-16,
+          "pairs": 4,
+          "prediction_sha": "361e7494b50711b3c0d98ad8d8f458e71c1fbd24fb7277387b21c4d04924df03",
+          "prior_sha": "df2874fee44b8e38b8c7cd93017f52f51b364a230e7babe8a18a0d4d2bb9477e",
+          "reader_sha": "064205837404e4883bd2500c692f269baad4699599ce14a708dc7f21629201dd",
+          "revisit": {
+            "by_mode": [
+              0.005327616755329516,
+              0.004678616457601503
+            ],
+            "correct": 8,
+            "effect_error": 0.14608221338661756,
+            "last": 0.002526474035965159,
+            "refused": 0,
+            "roll": 0.005014033290833553,
+            "wrong": 0
+          },
+          "support_error": 1.1102230246251565e-16,
+          "transfer": {
+            "by_mode": [
+              0.0042940061194459275,
+              0.003912719357698768
+            ],
+            "correct": 12,
+            "effect_error": 0.12075197537163791,
+            "last": 0.0017431023156637318,
+            "refused": 0,
+            "roll": 0.004107979325199625,
+            "wrong": 0
+          }
+        },
+        {
+          "arrays_bytes": 125152,
+          "checkpoint_bytes": 66916,
+          "correction_gates": {
+            "effect": {
+              "control": 0.4034667707476878,
+              "mean": 0.4124828741465583,
+              "model": 0.05228219959233424,
+              "passed": true
+            },
+            "sustain": {
+              "control": 0.009350209856714378,
+              "mean": 0.010427229523052124,
+              "model": 0.0022854054408354254,
+              "passed": true
+            }
+          },
+          "correction_passed": true,
+          "old_support_error": 1.1102230246251565e-16,
+          "pairs": 6,
+          "prediction_sha": "6dedd61a3b9d363deea7b84494a753f23bf12e0ab4a8cf924dbb8a9ed9f947a8",
+          "prior_sha": "df2874fee44b8e38b8c7cd93017f52f51b364a230e7babe8a18a0d4d2bb9477e",
+          "reader_sha": "a6c856c3baeea3e5de658a257257302e40274804beb426b7bee87e7a162a2dcc",
+          "revisit": {
+            "by_mode": [
+              0.005320670152506499,
+              0.004678616457601503
+            ],
+            "correct": 8,
+            "effect_error": 0.14525966761310644,
+            "last": 0.0025103438905278034,
+            "refused": 0,
+            "roll": 0.005010339205924414,
+            "wrong": 0
+          },
+          "support_error": 1.1102230246251565e-16,
+          "transfer": {
+            "by_mode": [
+              0.004292014685650571,
+              0.003912719357698768
+            ],
+            "correct": 12,
+            "effect_error": 0.12042748646061743,
+            "last": 0.0017376390465111578,
+            "refused": 0,
+            "roll": 0.004106937587418235,
+            "wrong": 0
+          }
+        },
+        {
+          "arrays_bytes": 125216,
+          "checkpoint_bytes": 89298,
+          "correction_gates": {
+            "effect": {
+              "control": 0.4034667707476878,
+              "mean": 0.4124828741465583,
+              "model": 0.05228219959233424,
+              "passed": true
+            },
+            "sustain": {
+              "control": 0.009350209856714378,
+              "mean": 0.010427229523052124,
+              "model": 0.0022854054408354254,
+              "passed": true
+            }
+          },
+          "correction_passed": true,
+          "old_support_error": 1.1102230246251565e-16,
+          "pairs": 8,
+          "prediction_sha": "db0f2f91f1845b50f8d7348f2203ed778499fa14b6a42a7477a85f76b267f1ea",
+          "prior_sha": "df2874fee44b8e38b8c7cd93017f52f51b364a230e7babe8a18a0d4d2bb9477e",
+          "reader_sha": "d57c3f1aebe7086a01a6d612485075998505ffeb3a3f4ee0f7df84d6a7c9b147",
+          "revisit": {
+            "by_mode": [
+              0.005308460113561724,
+              0.004678616457601503
+            ],
+            "correct": 8,
+            "effect_error": 0.14380325354700393,
+            "last": 0.0024811943134357465,
+            "refused": 0,
+            "roll": 0.005003851206675791,
+            "wrong": 0
+          },
+          "support_error": 1.1102230246251565e-16,
+          "transfer": {
+            "by_mode": [
+              0.004287592115500735,
+              0.003912719357698768
+            ],
+            "correct": 12,
+            "effect_error": 0.11970163073098214,
+            "last": 0.001725818779517105,
+            "refused": 0,
+            "roll": 0.004104624883186784,
+            "wrong": 0
+          }
+        }
+      ],
+      "ticks": 1152,
+      "torch": "2.14.1+cpu",
+      "transfer": {
+        "admitted_scores": null,
+        "local_changed": 7,
+        "local_mass": [
+          8.612541464972658e-05,
+          0.0,
+          0.4827829329603109,
+          0.0,
+          1.2111494401461095e-05,
+          0.0,
+          0.09505705288406543,
+          0.0004566764883664235,
+          0.4008932971726242,
+          0.0,
+          1.1680019110433755e-05,
+          0.0
+        ],
+        "methods": {
+          "fixed": {
+            "by_mode": [
+              0.0062388096756407566,
+              0.003912719357698768
+            ],
+            "correct": 12,
+            "effect_error": 0.32986718780416685,
+            "gained": 0,
+            "harmed": 1,
+            "helped": 2,
+            "last": 0.004781444672519234,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.005208441030907519,
+            "unchanged": 9,
+            "wrong": 0
+          },
+          "hkb09": {
+            "by_mode": [
+              0.006272207728516456,
+              0.003947569604888566
+            ],
+            "correct": 12,
+            "effect_error": 0.330872919274376,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 0,
+            "last": 0.004792533206244277,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.0052415473092326725,
+            "unchanged": 12,
+            "wrong": 0
+          },
+          "hkb12": {
+            "by_mode": [
+              0.004205192658494228,
+              0.003947569604888566
+            ],
+            "correct": 12,
+            "effect_error": 0.09892200825469072,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 12,
+            "last": 0.0014874197585503944,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.00407854446855649,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "matched12": {
+            "by_mode": [
+              0.004064440246175862,
+              0.003912719357698768
+            ],
+            "correct": 12,
+            "effect_error": 0.07554318295697092,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 12,
+            "last": 0.0011181584408330363,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.003989376940674453,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "prior": {
+            "by_mode": [
+              0.00430626508405503,
+              0.003912719357698768
+            ],
+            "correct": 12,
+            "effect_error": 0.12274194117870284,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 12,
+            "last": 0.001775396118691245,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.004114396921189078,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "retained": {
+            "by_mode": [
+              0.004287592115500735,
+              0.003912719357698768
+            ],
+            "correct": 12,
+            "effect_error": 0.11970163073098214,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 12,
+            "last": 0.001725818779517105,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.004104624883186784,
+            "unchanged": 0,
+            "wrong": 0
+          }
+        }
+      },
+      "usable_pass": false
+    },
+    {
+      "admissions": {
+        "revisit": {
+          "admitted": 8,
+          "base_statuses": {
+            "sustain.inferred": 8,
+            "withdraw.inferred": 8
+          },
+          "count": 8,
+          "low_pending": 8,
+          "mean_blocks": 16.0,
+          "old_admitted": 8,
+          "old_mean_blocks": 13.0,
+          "proposals": 8,
+          "statuses": {
+            "diagnostic": 8
+          }
+        },
+        "transfer": {
+          "admitted": 12,
+          "base_statuses": {
+            "sustain.inferred": 12,
+            "withdraw.inferred": 12
+          },
+          "count": 12,
+          "low_pending": 12,
+          "mean_blocks": 16.0,
+          "old_admitted": 12,
+          "old_mean_blocks": 13.333333333333334,
+          "proposals": 12,
+          "statuses": {
+            "diagnostic": 12
+          }
+        }
+      },
+      "checks": {
+        "direction": true,
+        "exact": true,
+        "revisit_admission": true,
+        "trajectory": false,
+        "transfer_admission": true,
+        "vs_first": true,
+        "vs_original": false
+      },
+      "effect_goal": false,
+      "exact_restarts": 4,
+      "gain_vs_hkb12": -0.491768771006146,
+      "mesh_sha": "3b587b708c54f911b56d8223352934de8245321591456b61ac010c25504ef489",
+      "numpy": "2.3.5",
+      "pass": false,
+      "profile": {
+        "action": "global",
+        "blocks": 16,
+        "cal": {
+          "effect": {
+            "control": 1.5063281383255491,
+            "mean": 1.5447246576159337,
+            "model": 0.6613907036224951,
+            "passed": true
+          },
+          "sustain": {
+            "control": 0.014322633308421612,
+            "mean": 0.014618320639617243,
+            "model": 0.006167125940112755,
+            "passed": true
+          },
+          "withdraw": {
+            "control": 0.0012601051073042398,
+            "mean": 0.003472596191060081,
+            "model": 0.0010272525098235573,
+            "passed": true
+          }
+        },
+        "channel_status": {
+          "sustain": "qualified",
+          "withdraw": "qualified"
+        },
+        "comparisons": [
+          {
+            "action": "stop",
+            "blocks": 8,
+            "ratios": [
+              0.45378215709456987,
+              0.9040587454036147,
+              0.45660757184052136
+            ]
+          },
+          {
+            "action": "global",
+            "blocks": 16,
+            "ratios": [
+              0.43058603870606155,
+              0.8152117659622639,
+              0.43907478509808906
+            ]
+          },
+          {
+            "action": "variance",
+            "blocks": 16,
+            "ratios": [
+              0.4505536778418734,
+              0.8289239538155737,
+              0.45846102217187074
+            ]
+          },
+          {
+            "action": "global",
+            "blocks": 12,
+            "ratios": [
+              0.46066380679902935,
+              0.8738981870860545,
+              0.4652989392485221
+            ]
+          },
+          {
+            "action": "variance",
+            "blocks": 12,
+            "ratios": [
+              0.446575602739755,
+              0.8697321883405895,
+              0.45157412661066343
+            ]
+          }
+        ],
+        "verify": {
+          "effect": {
+            "control": 0.8514213001910611,
+            "mean": 0.7219172663496003,
+            "model": 0.18054961962288155,
+            "passed": true
+          },
+          "sustain": {
+            "control": 0.015521688870023665,
+            "mean": 0.01298612093244153,
+            "model": 0.00425371953480689,
+            "passed": true
+          },
+          "withdraw": {
+            "control": 0.004168742892020773,
+            "mean": 0.004967995130024548,
+            "model": 0.0030168750364455827,
+            "passed": true
+          }
+        }
+      },
+      "proposal_coverage": true,
+      "retention": {
+        "count": 6,
+        "final": {
+          "by_mode": [
+            0.0044526367406269255,
+            0.003153469903222963
+          ],
+          "correct": 6,
+          "effect_error": 0.3094814973332919,
+          "last": 0.003331812630095611,
+          "refused": 0,
+          "roll": 0.0038585946413061843,
+          "wrong": 0
+        },
+        "gained": 0,
+        "immediate": {
+          "by_mode": [
+            0.004461000940189958,
+            0.003153469903222963
+          ],
+          "correct": 6,
+          "effect_error": 0.31064372279244273,
+          "last": 0.0033434989871489063,
+          "refused": 0,
+          "roll": 0.003863425595812509,
+          "wrong": 0
+        },
+        "lost": 0,
+        "original": {
+          "by_mode": [
+            0.0035867938228380425,
+            0.0032315497982655446
+          ],
+          "correct": 6,
+          "effect_error": 0.15363361714632656,
+          "last": 0.0016781269799946892,
+          "refused": 0,
+          "roll": 0.00341392434001781,
+          "wrong": 0
+        }
+      },
+      "revision": {
+        "remaining_max_error": 1.1102230246251565e-16,
+        "removed_changed": 2,
+        "restored_exact": true,
+        "stale_sessions": 20
+      },
+      "revisit": {
+        "admitted_scores": {
+          "by_mode": [
+            0.004705483485178114,
+            0.003629478860784036
+          ],
+          "correct": 8,
+          "effect_error": 0.3051943214074225,
+          "last": 0.003183232424546058,
+          "refused": 0,
+          "roll": 0.004202426251647076,
+          "wrong": 0
+        },
+        "local_changed": 5,
+        "local_mass": [
+          0.9230631753380597,
+          0.0,
+          0.9620282745694637,
+          0.0,
+          0.981338119311155,
+          0.0,
+          0.8477987123964761,
+          0.9795391854559002
+        ],
+        "methods": {
+          "fixed": {
+            "by_mode": [
+              0.003999836451931779,
+              0.003629478860784036
+            ],
+            "correct": 8,
+            "effect_error": 0.1716448053865655,
+            "gained": 0,
+            "harmed": 4,
+            "helped": 4,
+            "last": 0.001805699751074998,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.003819275085543574,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "hkb09": {
+            "by_mode": [
+              0.004092303136795623,
+              0.0037876012474046305
+            ],
+            "correct": 8,
+            "effect_error": 0.15834102599125593,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 0,
+            "last": 0.0016804413575162724,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.003942999886790857,
+            "unchanged": 8,
+            "wrong": 0
+          },
+          "hkb12": {
+            "by_mode": [
+              0.0044500099374733555,
+              0.0037876012474046305
+            ],
+            "correct": 8,
+            "effect_error": 0.238071704336072,
+            "gained": 0,
+            "harmed": 8,
+            "helped": 0,
+            "last": 0.0024800696806237376,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.0041323245038650215,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "matched12": {
+            "by_mode": [
+              0.004366940388169579,
+              0.003629478860784036
+            ],
+            "correct": 8,
+            "effect_error": 0.24745772222217707,
+            "gained": 0,
+            "harmed": 8,
+            "helped": 0,
+            "last": 0.0025618778500852367,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.004015425489377321,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "prior": {
+            "by_mode": [
+              0.004995301331911761,
+              0.003629478860784036
+            ],
+            "correct": 8,
+            "effect_error": 0.3495076770168021,
+            "gained": 0,
+            "harmed": 8,
+            "helped": 0,
+            "last": 0.0036747112204690204,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.004366585606229107,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "retained": {
+            "by_mode": [
+              0.004705483485178114,
+              0.003629478860784036
+            ],
+            "correct": 8,
+            "effect_error": 0.3051943214074225,
+            "gained": 0,
+            "harmed": 6,
+            "helped": 2,
+            "last": 0.003183232424546058,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.004202426251647076,
+            "unchanged": 0,
+            "wrong": 0
+          }
+        }
+      },
+      "rollback_exact": true,
+      "seed": 13717,
+      "silent_mesh": 144,
+      "silent_ticks": 720,
+      "stages": [
+        {
+          "arrays_bytes": 125024,
+          "checkpoint_bytes": 22353,
+          "correction_gates": {
+            "effect": {
+              "control": 0.8514213001910611,
+              "mean": 0.7219172663496003,
+              "model": 0.07951498593680079,
+              "passed": true
+            },
+            "sustain": {
+              "control": 0.015521688870023665,
+              "mean": 0.01298612093244153,
+              "model": 0.003289882521827961,
+              "passed": true
+            }
+          },
+          "correction_passed": true,
+          "old_support_error": 0.0,
+          "pairs": 2,
+          "prediction_sha": "8c176119d5fa6d3bcb2431899bbb4a1a2ed589f56dce08f957496ff2d5904412",
+          "prior_sha": "adb0d5ce292ac0cfcb898b5badf822b1bd3ee6d335bf4c91962322198135aadc",
+          "reader_sha": "c84da1d004796f2c5f53ad29d4acb7ac1db823538fdc06f221f70da4fa33b2a6",
+          "revisit": {
+            "by_mode": [
+              0.004721863164408718,
+              0.003629478860784036
+            ],
+            "correct": 8,
+            "effect_error": 0.3077974187659146,
+            "last": 0.0032088566521885934,
+            "refused": 0,
+            "roll": 0.0042116086249453415,
+            "wrong": 0
+          },
+          "support_error": 1.1102230246251565e-16,
+          "transfer": {
+            "by_mode": [
+              0.0042812228254927144,
+              0.0030952249500252275
+            ],
+            "correct": 12,
+            "effect_error": 0.22231933420862326,
+            "last": 0.0031477693441420407,
+            "refused": 0,
+            "roll": 0.0037361355549102976,
+            "wrong": 0
+          }
+        },
+        {
+          "arrays_bytes": 125088,
+          "checkpoint_bytes": 44603,
+          "correction_gates": {
+            "effect": {
+              "control": 0.8514213001910611,
+              "mean": 0.7219172663496003,
+              "model": 0.08041704944494903,
+              "passed": true
+            },
+            "sustain": {
+              "control": 0.015521688870023665,
+              "mean": 0.01298612093244153,
+              "model": 0.00329618134581196,
+              "passed": true
+            }
+          },
+          "correction_passed": true,
+          "old_support_error": 1.1102230246251565e-16,
+          "pairs": 4,
+          "prediction_sha": "70f2890d48e6325232e09d42a41da9595a3e950fe94619dd7c46683a9de37e41",
+          "prior_sha": "adb0d5ce292ac0cfcb898b5badf822b1bd3ee6d335bf4c91962322198135aadc",
+          "reader_sha": "16ea6d5780bed9fa88a686cf067bf8b0821df7a0cdfa8abbe21eea1743107eb9",
+          "revisit": {
+            "by_mode": [
+              0.004714055469119153,
+              0.003629478860784036
+            ],
+            "correct": 8,
+            "effect_error": 0.30656302224647225,
+            "last": 0.003196688064161398,
+            "refused": 0,
+            "roll": 0.004207230186669541,
+            "wrong": 0
+          },
+          "support_error": 1.1102230246251565e-16,
+          "transfer": {
+            "by_mode": [
+              0.004245837184977095,
+              0.0030952249500252275
+            ],
+            "correct": 12,
+            "effect_error": 0.21846869498508484,
+            "last": 0.003089683292777597,
+            "refused": 0,
+            "roll": 0.0037158714883579833,
+            "wrong": 0
+          }
+        },
+        {
+          "arrays_bytes": 125152,
+          "checkpoint_bytes": 66916,
+          "correction_gates": {
+            "effect": {
+              "control": 0.8514213001910611,
+              "mean": 0.7219172663496003,
+              "model": 0.0825404670317067,
+              "passed": true
+            },
+            "sustain": {
+              "control": 0.015521688870023665,
+              "mean": 0.01298612093244153,
+              "model": 0.0033107511790533358,
+              "passed": true
+            }
+          },
+          "correction_passed": true,
+          "old_support_error": 1.1102230246251565e-16,
+          "pairs": 6,
+          "prediction_sha": "b4c0228acee7baf88e48b7d65c521be07f8aa36bac809ee77619c81be355d759",
+          "prior_sha": "adb0d5ce292ac0cfcb898b5badf822b1bd3ee6d335bf4c91962322198135aadc",
+          "reader_sha": "fd0156d3b8ded1cf54acc7801624f1b8307c4b51effaba664fbb532f3b9ffb98",
+          "revisit": {
+            "by_mode": [
+              0.004711576960762323,
+              0.003629478860784036
+            ],
+            "correct": 8,
+            "effect_error": 0.30616939235095614,
+            "last": 0.003192731106151906,
+            "refused": 0,
+            "roll": 0.004205840839710224,
+            "wrong": 0
+          },
+          "support_error": 1.1102230246251565e-16,
+          "transfer": {
+            "by_mode": [
+              0.00422388531984859,
+              0.0030952249500252275
+            ],
+            "correct": 12,
+            "effect_error": 0.216060421193912,
+            "last": 0.003053545625093189,
+            "refused": 0,
+            "roll": 0.00370332977316465,
+            "wrong": 0
+          }
+        },
+        {
+          "arrays_bytes": 125216,
+          "checkpoint_bytes": 89300,
+          "correction_gates": {
+            "effect": {
+              "control": 0.8514213001910611,
+              "mean": 0.7219172663496003,
+              "model": 0.085780200461391,
+              "passed": true
+            },
+            "sustain": {
+              "control": 0.015521688870023665,
+              "mean": 0.01298612093244153,
+              "model": 0.003333386858465662,
+              "passed": true
+            }
+          },
+          "correction_passed": true,
+          "old_support_error": 1.1102230246251565e-16,
+          "pairs": 8,
+          "prediction_sha": "af32081a83a69e0ebb20e80a084d07e4d3b0bd729ebf2eee8d98c31d7f880ce9",
+          "prior_sha": "adb0d5ce292ac0cfcb898b5badf822b1bd3ee6d335bf4c91962322198135aadc",
+          "reader_sha": "29dbbd511d5008728e1a68969b790dddd5f823d2f87060f33ada6da4ba7cb1a2",
+          "revisit": {
+            "by_mode": [
+              0.004705483485178114,
+              0.003629478860784036
+            ],
+            "correct": 8,
+            "effect_error": 0.3051943214074225,
+            "last": 0.003183232424546058,
+            "refused": 0,
+            "roll": 0.004202426251647076,
+            "wrong": 0
+          },
+          "support_error": 1.1102230246251565e-16,
+          "transfer": {
+            "by_mode": [
+              0.004212361884982917,
+              0.0030952249500252275
+            ],
+            "correct": 12,
+            "effect_error": 0.2147901119287996,
+            "last": 0.0030345149490019993,
+            "refused": 0,
+            "roll": 0.0036967551930532105,
+            "wrong": 0
+          }
+        }
+      ],
+      "ticks": 1152,
+      "torch": "2.14.1+cpu",
+      "transfer": {
+        "admitted_scores": {
+          "by_mode": [
+            0.004212361884982917,
+            0.0030952249500252275
+          ],
+          "correct": 12,
+          "effect_error": 0.2147901119287996,
+          "last": 0.0030345149490019993,
+          "refused": 0,
+          "roll": 0.0036967551930532105,
+          "wrong": 0
+        },
+        "local_changed": 7,
+        "local_mass": [
+          0.7592030038623416,
+          0.0,
+          0.980853616876599,
+          0.0,
+          0.9695830541434862,
+          0.0,
+          0.7175905394906781,
+          0.0,
+          0.888527968486641,
+          0.0,
+          0.7483299168915444,
+          0.40709259386361235
+        ],
+        "methods": {
+          "fixed": {
+            "by_mode": [
+              0.0034365527447403426,
+              0.0030952249500252275
+            ],
+            "correct": 12,
+            "effect_error": 0.11259222109213884,
+            "gained": 0,
+            "harmed": 4,
+            "helped": 8,
+            "last": 0.0015765588534311598,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.0032705033621841504,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "hkb09": {
+            "by_mode": [
+              0.0034722503196667523,
+              0.003138891169481753
+            ],
+            "correct": 12,
+            "effect_error": 0.11193059007241925,
+            "gained": 0,
+            "harmed": 0,
+            "helped": 0,
+            "last": 0.0015737894295410775,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.00330992511200171,
+            "unchanged": 12,
+            "wrong": 0
+          },
+          "hkb12": {
+            "by_mode": [
+              0.003675632851565017,
+              0.003138891169481753
+            ],
+            "correct": 12,
+            "effect_error": 0.14398351547735588,
+            "gained": 0,
+            "harmed": 7,
+            "helped": 5,
+            "last": 0.002023335369813224,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.0034180633616164857,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "matched12": {
+            "by_mode": [
+              0.0036607268521165175,
+              0.0030952249500252275
+            ],
+            "correct": 12,
+            "effect_error": 0.14714297584677494,
+            "gained": 0,
+            "harmed": 7,
+            "helped": 5,
+            "last": 0.002055687215626137,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.003390050855735178,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "prior": {
+            "by_mode": [
+              0.00445276636480239,
+              0.0030952249500252275
+            ],
+            "correct": 12,
+            "effect_error": 0.24050709309087062,
+            "gained": 0,
+            "harmed": 12,
+            "helped": 0,
+            "last": 0.0034237798197787037,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.0038351707765077164,
+            "unchanged": 0,
+            "wrong": 0
+          },
+          "retained": {
+            "by_mode": [
+              0.004212361884982917,
+              0.0030952249500252275
+            ],
+            "correct": 12,
+            "effect_error": 0.2147901119287996,
+            "gained": 0,
+            "harmed": 9,
+            "helped": 3,
+            "last": 0.0030345149490019993,
+            "lost": 0,
+            "refused": 0,
+            "roll": 0.0036967551930532105,
+            "unchanged": 0,
+            "wrong": 0
+          }
+        }
+      },
+      "usable_pass": false
+    }
+  ],
+  "usable_pass": false
+}
