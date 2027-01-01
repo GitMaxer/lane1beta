@@ -72,7 +72,7 @@ def revoke_aba(key,b,g,saved,axis,k,mem,q):
     packet=paired(s.tag+'-event-2',prefix+'-'+grp,s.partition,s.ids[2],s.target_pred,s.ids[3],s.states[2],new,place=('lab',s.context,s.time),revision=row.revision+1);a,t,_=g.transact('guard',[Write(packet,row.revision)]);assert not a and t==[k];rr=g.admit(k);outside_and_siblings(g,axis,k,pre,old);retained(before,basis(key,state(key,g)),k);assert (old[k]is None or not old[k].current());actual,ms=scope_read(b,mem,q,g)
     return dict(refusal=r,reissue=rr,old_stale=True,all_unaffected_exact=True,bases_exact=True,all_outputs_exact=bool(np.array_equal(g.predictions(ALL),pre,equal_nan=True)),actual=actual,read_ms=ms)
 
-def run(rep,pair=(2,3),pattern='rare'):
+def run(rep,pair=(2,3),pattern='rare',retire_limit=3):
     sa,sb=rep+1,rep+11;fa=family(sa);fb=family(sb);ba=[prior_build(sa,fa,'related','anchor'),prior_build(sa+2,fa,'related','validation'),prior_build(sa+6,fa,'related','validation')];bb=[prior_build(sb,fb,'related','anchor'),prior_build(sb+2,fb,'related','validation'),prior_build(sb+6,fb,'related','validation')];pa,la,ra=learn(ba,sa);pb,lb,rb=learn(bb,sb);lib=make((pa,pb))
     arms={};initial={};first={};v0=None
     for k,cls in [('raw',RawGate),('eager',SingleGate),('deferred',DeferredSingle),('two',Gate)]:
@@ -84,7 +84,7 @@ def run(rep,pair=(2,3),pattern='rare'):
         if v0 is None:v0=z.copy()
         else:np.testing.assert_array_equal(z,v0)
         m=HybridMemory.acquire(b.w.prefix,tuple(SCHEMA),width=512,seed=b.w.seed);_,_,q,_,_=law_facts(b.w,m);initial[k]=dict(model=r,actual=measured(b,m,q,g),allocation=b.allocation);arms[k]=[b,g,m,q];first[k]=handles(g,axis)
-    out=dict(rep=rep,pair=pair,pattern=pattern,initial=initial,source_a=source_summary(ba,pa,ra),source_b=source_summary(bb,pb,rb),stages=[],aba=[]);saved_all={};raw_cap=None
+    out=dict(rep=rep,pair=pair,pattern=pattern,retire_limit=retire_limit,initial=initial,source_a=source_summary(ba,pa,ra),source_b=source_summary(bb,pb,rb),stages=[],aba=[]);saved_all={};raw_cap=None
     modes=([(0,'scalar')]+[(k,'B'if k<=2 else'A')for k in range(1,14)]+[(14,'C'),(15,'nonstationary')])if pattern=='rare'else([(0,'scalar')]+[(k,'B'if k%2 else'A')for k in range(1,14)]+[(14,'C'),(15,'nonstationary')])
     def stage(k,mode):
         record=dict(category=k,mode=mode)
@@ -111,7 +111,7 @@ def run(rep,pair=(2,3),pattern='rare'):
     # only if at most three categories; basis cannot be dropped otherwise.
     if pattern=='rare':
         bs=basis('two',state('two',arms['two'][1]));deps=sorted(bs[0][1])if 0 in bs else[]
-        if 0<len(deps)<=3:
+        if 0<len(deps)<=retire_limit:
             retire=[];other=bs.get(1)
             for k in deps:retire.append(stage(k,'restore'))
             after=basis('two',state('two',arms['two'][1]));assert 0 not in after and (other is None or after[1][0]==other[0]);out['retire_basis']=dict(categories=deps,stages=retire,retired=True,other_exact=True)
@@ -121,4 +121,4 @@ def run(rep,pair=(2,3),pattern='rare'):
     out['final']={}
     for key,(b,g,m,q)in arms.items():out['final'][key]=dict(actual=measured(b,m,q,g),heap=g.size(),source=exact_tape(g.tape,True),guard=exact_tape(g.guard,True),target_authority=tape_memory(b.gate),guard_authority=tape_memory(b.guard),basis={str(j):dict(bytes=v.hex(),dependents=sorted(ds))for j,(v,ds)in basis(key,state(key,g)).items()})
     return out
-if __name__=='__main__':print(json.dumps(clean(run(int(sys.argv[1]),tuple(map(int,sys.argv[2]))if len(sys.argv)>2 else(2,3),sys.argv[3]if len(sys.argv)>3 else'rare')),allow_nan=False),flush=True)
+if __name__=='__main__':print(json.dumps(clean(run(int(sys.argv[1]),tuple(map(int,sys.argv[2]))if len(sys.argv)>2 else(2,3),sys.argv[3]if len(sys.argv)>3 else'rare',int(sys.argv[4])if len(sys.argv)>4 else 3)),allow_nan=False),flush=True)
