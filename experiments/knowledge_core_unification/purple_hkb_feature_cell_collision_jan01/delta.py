@@ -50,3 +50,11 @@ def update(prior,transition):
     require(g.guard.current()and transition.current()and o._atlas._state is state and g._state()==cut and len(o._journal)==n,'actual current source changed during local collision update')
     out=object.__new__(View);out._publish(g,o,state,cut,n,*maps[:5],maps[5],tuple(bs),tuple(roots),tuple(collisions),tuple(stamps),prior.mode);require(out.current(),'new feature-cell view not current')
     return out,dict(changed_events=len(changed),affected_targets=len(targets),dirty_cells=tuple(map(len,dirty)),new_proof_nodes=nodes,transient=transient,elapsed_ms=(perf_counter()-start)*1000)
+
+def resume_geometry(prior):
+    """No new source transition: only pending numerical geometry resumed.
+    Reuse exact immutable source-derived proofs, never restore retired law.
+    """
+    require(type(prior)is View and prior.intact()and prior.cut[1]is None,'explicit prior pending geometry view');g=prior.body;o=prior.owner;st=g._state()
+    require(g.guard.current()and o._atlas._state is prior.state and len(o._journal)==prior.journal_len and st[0]==prior.cut[0]and st[2]==prior.cut[2]and st[1]is not None,'resume must preserve exact authoritative source cut')
+    new=object.__new__(View);new.body=g;new.owner=o;new.state=prior.state;new.cut=st;new.journal_len=prior.journal_len;new.events=prior.events;new.prefixes=prior.prefixes;new.needs=prior.needs;new.entities=prior.entities;new.groups=prior.groups;new.chains=prior.chains;new.buckets=prior.buckets;new.roots=prior.roots;new.collisions=prior.collisions;new.stamps=prior.stamps;new.mode=prior.mode;new._seal=new._refs();require(new.current(),'current resumed actual feature proof');return new
