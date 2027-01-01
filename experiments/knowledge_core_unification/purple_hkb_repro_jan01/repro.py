@@ -1,0 +1,38 @@
+"""Reproducible locked research experiments in original source layouts.
+
+No edits to locked sources, published result tables or original dependencies.
+No external data fetch. Copy exact explicit known sibling source modules and
+small pinned policy files into a temporary local experiment directory. The
+caller chooses a new output directory to retain regenerated data.
+"""
+from pathlib import Path
+import argparse,os,shutil,subprocess,sys,tempfile
+FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot')
+TARGETS={
+ 'matrix':('expert_matrix',['-O','-m','unittest','-v','test_matrix'],['bench18.py'],['expert_compact','expert_lineage','expert_bank','factor_access']),
+ 'snapshot':('expert_snapshot',['-O','-m','unittest','-v','test_snapshot'],['bench19.py'],['expert_matrix','expert_compact','expert_lineage','expert_bank','factor_access']),
+}
+def main():
+ p=argparse.ArgumentParser();p.add_argument('experiment',choices=tuple(TARGETS));p.add_argument('stage',choices=('test','bench','heap'));p.add_argument('--output',type=Path);a=p.parse_args();here=Path(__file__).resolve().parent;ukc=here.parent;root=ukc.parent.parent;target,tests,bench,deps=TARGETS[a.experiment];out=a.output.resolve()if a.output else None
+ if out is not None and out.exists():raise ValueError('output must be new')
+ if a.stage=='heap'and target!='expert_snapshot':raise ValueError('heap only supported for snapshot')
+ # Only explicitly named local experiment paths; no caller-driven arbitrary
+ # module or executable discovery and no writes outside chosen temp/output.
+ with tempfile.TemporaryDirectory(prefix='hkb-repro-') as name:
+  base=Path(name);aliases={}
+  for k in FOLDERS:
+   s=ukc/('purple_hkb_'+k+'_jan01')
+   if not s.is_dir():raise FileNotFoundError(s)
+   d=base/('purple-hkb-'+k.replace('_','-')+'-jan01');d.mkdir();aliases[k]=d
+   for f in s.glob('*.py'):
+    if f.name!='run_repro.py':shutil.copy2(f,d/f.name)
+   for f in ('locked.json','policy.json','CODE_SHA256','DEPENDENCIES.sha256'):
+    if (s/f).is_file():shutil.copy2(s/f,d/f)
+  cwd=aliases[target];s=ukc/('purple_hkb_'+target+'_jan01')
+  for f in s.glob('world-*.json'):shutil.copy2(f,cwd/f.name)
+  env=os.environ.copy();env['PYTHONPATH']=os.pathsep.join(map(str,[*(aliases[k]for k in deps),root]));env['PYTHONDONTWRITEBYTECODE']='1';env['OPENBLAS_NUM_THREADS']='1'
+  cmd=tests if a.stage=='test'else bench if a.stage=='bench'else['cold_heap.py'];subprocess.run([sys.executable,*cmd],cwd=cwd,env=env,check=True)
+  if out is not None:
+   out.mkdir(parents=True,exist_ok=False)
+   for f in cwd.glob('*.json'):shutil.copy2(f,out/f.name)
+if __name__=='__main__':main()

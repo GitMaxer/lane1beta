@@ -1,0 +1,15 @@
+test_partial_prefix_and_near_duplicate (test_snapshot.Tests.test_partial_prefix_and_near_duplicate) ... ERROR
+
+======================================================================
+ERROR: test_partial_prefix_and_near_duplicate (test_snapshot.Tests.test_partial_prefix_and_near_duplicate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<EXPERIMENT>/test_snapshot.py", line 53, in test_partial_prefix_and_near_duplicate
+    q=np.asarray(weights).copy();hi=int(np.argmax(q));lo=int(np.argmin(q));delta=min(1e-12,q[hi]/2);q[hi]-=delta;q[lo]+=delta;rows.append((i,l,tuple(map(float,q))))
+      ^^
+NameError: name 'np' is not defined
+
+----------------------------------------------------------------------
+Ran 1 test in 16.444s
+
+FAILED (errors=1)

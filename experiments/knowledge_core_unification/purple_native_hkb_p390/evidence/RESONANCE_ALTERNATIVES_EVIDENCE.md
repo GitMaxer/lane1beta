@@ -1,0 +1,1 @@
+Root split the exact original 578,890-byte transparent JSON into four independently readable row tables (52 actual source rows) plus metadata and SHA manifest, without duplicating raw arrays. `python reassemble-resonance-alternatives.py` in this directory reconstructs and verifies byte-identical `resonance-alternatives-detached.json`. No opaque archive or private native state.

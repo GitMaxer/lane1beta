@@ -1,0 +1,443 @@
+{
+  "mode": "scale",
+  "regime": "mixed",
+  "scale_policy": {
+    "plan": {
+      "reserve": 0.15,
+      "mix_penalty": 0.75,
+      "condition_penalty": 0.2,
+      "update_penalty": 0.1,
+      "max_slots": 12,
+      "headroom": 0.15,
+      "repair_condition": 4.0,
+      "max_domain_slots": 256,
+      "max_options": 4096,
+      "max_states": 2048,
+      "pair_budget": 262144,
+      "decision_budget": 131072,
+      "work_budget": 4194304
+    },
+    "chunk_slots": 24,
+    "global_states": 256,
+    "max_slots": 4096,
+    "absorb_candidates": 8,
+    "reserve_pages": 2
+  },
+  "base": {
+    "rss_kib": 35756,
+    "high_kib": 35648,
+    "trace_current": 3234,
+    "trace_peak": 11737
+  },
+  "cold": {
+    "rss_kib": 64808,
+    "high_kib": 64740,
+    "trace_current": 7325213,
+    "trace_peak": 11045306,
+    "heap": {
+      "model_bytes": 6370286,
+      "objects": 86641,
+      "raw_pages": 0,
+      "raw_m": 0,
+      "compact_pages": 47,
+      "compact_m": 1,
+      "raw_signal_bytes": 0,
+      "compact_payload_bytes": 41382,
+      "array_count": 0,
+      "array_nbytes_sum": 0
+    },
+    "allocation": {
+      "source_journal": 449324,
+      "source_directory": 65178,
+      "incidence": 128833,
+      "total": 643335,
+      "m_wire": 83955,
+      "m_payload": 41382,
+      "m_directory": 42501,
+      "m_generation_epoch": 72,
+      "authority_page_pins": 504,
+      "combined": 727794,
+      "pages": 47,
+      "slots": 257
+    },
+    "cache": {
+      "factor_bytes": 0,
+      "factor_entries": 0,
+      "factor_budget": 1703936,
+      "pair": {
+        "bytes": 0,
+        "entries": 0,
+        "budget": 0
+      },
+      "combined_bytes": 0,
+      "combined_budget": 1703936,
+      "work_budget": 33554432,
+      "affine": true,
+      "backend": "numpy",
+      "replacement": "lru",
+      "rank_entries": 0,
+      "scipy_loaded": false
+    },
+    "planner": {
+      "peak_work": 7700096,
+      "builds": 1818,
+      "geometry_us": 23454294,
+      "work_refused": 92,
+      "evictions": 648,
+      "decision_bytes": 131040,
+      "pair": {
+        "full_fht": 24515,
+        "full_fht_ns": 9911354288,
+        "peak_bytes": 262112,
+        "delta_updates": 1499,
+        "delta_rows": 4907,
+        "delta_ns": 497184765,
+        "hits": 300,
+        "hit_ns": 2176995,
+        "evictions": 4659,
+        "bytes": 261152,
+        "entries": 292,
+        "budget": 262144
+      },
+      "scale": {
+        "chunks": 11,
+        "chunk_us": 27585412,
+        "peak_local_frontier": 11,
+        "peak_combine_candidates": 66,
+        "peak_global_states": 26,
+        "pruned_states": 221
+      }
+    },
+    "ms": 36358.66504099977
+  },
+  "warm": {
+    "rss_kib": 71796,
+    "high_kib": 74980,
+    "trace_current": 10146407,
+    "trace_peak": 11253326,
+    "heap": {
+      "model_bytes": 8095035,
+      "objects": 87532,
+      "raw_pages": 0,
+      "raw_m": 0,
+      "compact_pages": 47,
+      "compact_m": 1,
+      "raw_signal_bytes": 0,
+      "compact_payload_bytes": 41382,
+      "array_count": 0,
+      "array_nbytes_sum": 0
+    },
+    "allocation": {
+      "source_journal": 449324,
+      "source_directory": 65178,
+      "incidence": 128833,
+      "total": 643335,
+      "m_wire": 83955,
+      "m_payload": 41382,
+      "m_directory": 42501,
+      "m_generation_epoch": 72,
+      "authority_page_pins": 504,
+      "combined": 727794,
+      "pages": 47,
+      "slots": 257
+    },
+    "cache": {
+      "misses": 47,
+      "peak_work_model": 1687456,
+      "peak_accepted_work": 1687456,
+      "factor_build_ns": 479849621,
+      "factor_builds": 47,
+      "peak_factor_bytes": 1692996,
+      "solve_calls": 53,
+      "solve_ns": 421968483,
+      "hits": 6,
+      "factor_bytes": 1692996,
+      "factor_entries": 47,
+      "factor_budget": 1703936,
+      "pair": {
+        "full_fht": 879,
+        "full_fht_ns": 190611101,
+        "bytes": 0,
+        "entries": 0,
+        "budget": 0
+      },
+      "combined_bytes": 1692996,
+      "combined_budget": 1703936,
+      "work_budget": 33554432,
+      "affine": true,
+      "backend": "numpy",
+      "replacement": "lru",
+      "rank_entries": 0,
+      "scipy_loaded": false
+    },
+    "planner": {
+      "peak_work": 7700096,
+      "builds": 1818,
+      "geometry_us": 23454294,
+      "work_refused": 92,
+      "evictions": 648,
+      "decision_bytes": 131040,
+      "pair": {
+        "full_fht": 24515,
+        "full_fht_ns": 9911354288,
+        "peak_bytes": 262112,
+        "delta_updates": 1499,
+        "delta_rows": 4907,
+        "delta_ns": 497184765,
+        "hits": 300,
+        "hit_ns": 2176995,
+        "evictions": 4659,
+        "bytes": 261152,
+        "entries": 292,
+        "budget": 262144
+      },
+      "scale": {
+        "chunks": 11,
+        "chunk_us": 27585412,
+        "peak_local_frontier": 11,
+        "peak_combine_candidates": 66,
+        "peak_global_states": 26,
+        "pruned_states": 221
+      }
+    },
+    "ms": 2035.7589830000506
+  },
+  "refresh": {
+    "rss_kib": 78448,
+    "high_kib": 78364,
+    "trace_current": 10230321,
+    "trace_peak": 13720638,
+    "heap": {
+      "model_bytes": 8128663,
+      "objects": 87967,
+      "raw_pages": 0,
+      "raw_m": 0,
+      "compact_pages": 47,
+      "compact_m": 1,
+      "raw_signal_bytes": 0,
+      "compact_payload_bytes": 41382,
+      "array_count": 0,
+      "array_nbytes_sum": 0
+    },
+    "allocation": {
+      "source_journal": 451756,
+      "source_directory": 65168,
+      "incidence": 128833,
+      "total": 645757,
+      "m_wire": 83945,
+      "m_payload": 41382,
+      "m_directory": 42491,
+      "m_generation_epoch": 72,
+      "authority_page_pins": 504,
+      "combined": 730206,
+      "pages": 47,
+      "slots": 257
+    },
+    "cache": {
+      "misses": 94,
+      "peak_work_model": 1687456,
+      "peak_accepted_work": 1687456,
+      "factor_build_ns": 1438241531,
+      "factor_builds": 94,
+      "peak_factor_bytes": 1702918,
+      "solve_calls": 106,
+      "solve_ns": 1327122992,
+      "hits": 12,
+      "evictions": 47,
+      "factor_bytes": 1692996,
+      "factor_entries": 47,
+      "factor_budget": 1703936,
+      "pair": {
+        "full_fht": 1758,
+        "full_fht_ns": 607906818,
+        "bytes": 0,
+        "entries": 0,
+        "budget": 0
+      },
+      "combined_bytes": 1692996,
+      "combined_budget": 1703936,
+      "work_budget": 33554432,
+      "affine": true,
+      "backend": "numpy",
+      "replacement": "lru",
+      "rank_entries": 0,
+      "scipy_loaded": false
+    },
+    "planner": {
+      "peak_work": 7700096,
+      "builds": 1824,
+      "geometry_us": 23664778,
+      "work_refused": 92,
+      "evictions": 654,
+      "hits": 2,
+      "decision_bytes": 131040,
+      "pair": {
+        "full_fht": 24655,
+        "full_fht_ns": 9976223818,
+        "peak_bytes": 262112,
+        "delta_updates": 1527,
+        "delta_rows": 4935,
+        "delta_ns": 504346057,
+        "hits": 300,
+        "hit_ns": 2176995,
+        "evictions": 4702,
+        "bytes": 261064,
+        "entries": 305,
+        "budget": 262144
+      },
+      "scale": {
+        "chunks": 13,
+        "chunk_us": 27785553,
+        "peak_local_frontier": 11,
+        "peak_combine_candidates": 66,
+        "peak_global_states": 26,
+        "pruned_states": 221
+      }
+    },
+    "ms": 4395.620666000468,
+    "reload_ms": 4097.376052000072,
+    "updates": [
+      {
+        "commit_ms": 85.10671500062017,
+        "build_ms": 480.2390620006918,
+        "issue_ms": 513.8149439999324,
+        "total_ms": 1079.1607210012444,
+        "unchanged": 46,
+        "reused": 46,
+        "metrics": {
+          "writes": 2,
+          "source_fact_reads": 2,
+          "changed_addresses": 2,
+          "witness_nodes": 20,
+          "source_receipts_touched": 2,
+          "event_memberships_checked": 1,
+          "verification_fact_reads": 7,
+          "changed_pages": 1,
+          "reused_pages": 46,
+          "directory_nodes": 120
+        },
+        "plan": {
+          "source_checks": 7,
+          "planned": 1,
+          "reused": 46,
+          "descriptors": 257,
+          "planner_ms": 198.2571629996528,
+          "global_fallback": false,
+          "absorbed_page_seals": [],
+          "structural_cost": 135085,
+          "geometry_delta": {
+            "peak_work": 0,
+            "builds": 3,
+            "geometry_us": 88755,
+            "work_refused": 0,
+            "evictions": 3,
+            "hits": 1
+          },
+          "chunk_delta": {
+            "chunks": 1,
+            "chunk_us": 98262,
+            "peak_local_frontier": 0,
+            "peak_combine_candidates": 0,
+            "peak_global_states": 0,
+            "pruned_states": 0
+          }
+        },
+        "cap_probe": null
+      },
+      {
+        "commit_ms": 77.34582900047826,
+        "build_ms": 183.43550999998115,
+        "issue_ms": 591.9891539997479,
+        "total_ms": 852.7704930002074,
+        "unchanged": 46,
+        "reused": 46,
+        "metrics": {
+          "writes": 2,
+          "source_fact_reads": 2,
+          "changed_addresses": 2,
+          "witness_nodes": 20,
+          "source_receipts_touched": 2,
+          "event_memberships_checked": 1,
+          "verification_fact_reads": 7,
+          "changed_pages": 1,
+          "reused_pages": 46,
+          "directory_nodes": 120
+        },
+        "plan": {
+          "source_checks": 7,
+          "planned": 1,
+          "reused": 46,
+          "descriptors": 257,
+          "planner_ms": 44.72299200006091,
+          "global_fallback": false,
+          "absorbed_page_seals": [],
+          "structural_cost": 135085,
+          "geometry_delta": {
+            "peak_work": 0,
+            "builds": 0,
+            "geometry_us": 0,
+            "work_refused": 0,
+            "evictions": 0,
+            "hits": 0
+          },
+          "chunk_delta": {
+            "chunks": 0,
+            "chunk_us": 0,
+            "peak_local_frontier": 0,
+            "peak_combine_candidates": 0,
+            "peak_global_states": 0,
+            "pruned_states": 0
+          }
+        },
+        "cap_probe": null
+      },
+      {
+        "commit_ms": 144.44645599996875,
+        "build_ms": 485.1548279993949,
+        "issue_ms": 520.9302880002724,
+        "total_ms": 1150.531571999636,
+        "unchanged": 46,
+        "reused": 46,
+        "metrics": {
+          "writes": 2,
+          "source_fact_reads": 2,
+          "changed_addresses": 2,
+          "witness_nodes": 20,
+          "source_receipts_touched": 2,
+          "event_memberships_checked": 1,
+          "verification_fact_reads": 7,
+          "changed_pages": 1,
+          "reused_pages": 46,
+          "directory_nodes": 120
+        },
+        "plan": {
+          "source_checks": 7,
+          "planned": 1,
+          "reused": 46,
+          "descriptors": 257,
+          "planner_ms": 224.99137699924177,
+          "global_fallback": false,
+          "absorbed_page_seals": [],
+          "structural_cost": 135075,
+          "geometry_delta": {
+            "peak_work": 0,
+            "builds": 3,
+            "geometry_us": 121729,
+            "work_refused": 0,
+            "evictions": 3,
+            "hits": 1
+          },
+          "chunk_delta": {
+            "chunks": 1,
+            "chunk_us": 101879,
+            "peak_local_frontier": 0,
+            "peak_combine_candidates": 0,
+            "peak_global_states": 0,
+            "pruned_states": 0
+          }
+        },
+        "cap_probe": null
+      }
+    ]
+  }
+}

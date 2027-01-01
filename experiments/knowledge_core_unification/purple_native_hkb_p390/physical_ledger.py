@@ -1,0 +1,29 @@
+"""Non-overlap actual Flat physical tick ledger, only atomically sealed receipts."""
+import argparse,json
+from pathlib import Path
+def load(root,name):return json.loads((root/name).read_text())
+def ledger(root):
+ rows=[]
+ def add(name,path,keys):
+  x=load(root,path)
+  for k in keys:x=x[k]
+  assert type(x)is int and x>=0
+  rows.append(dict(experiment=name,receipt=path,physical_ticks=x))
+ add('cycle-start common prospective birth','common-cohort.json',('total_current_physical_ticks',))
+ add('separate historical matched source control','common-cohort.json',('historical_matched_control_ticks',))
+ add('fresh prospective recovery incl birth','fresh-recovery-cohort.json',('total_ticks',))
+ add('exposed fallback requalification12047','exposed-fallback-12047.json',('physical_ticks',))
+ add('exposed current sparse local PA replay','exposed-pa-12047.json',('result','physical_ticks'))
+ add('exposed new-state continuation incl exact measured birth','continuation-newstate-12607.json',('physical_ticks_including_birth',))
+ add('exposed HKB direct native bridge12047','hkb-native-12047.json',('physical_ticks',))
+ add('historical second-owner read-only requalification11867','second-owner-historical-11867.json',('physical_ticks',))
+ add('detached current second-owner requalification11867','second-owner-current-11867.json',('physical_ticks',))
+ add('all six fixed32 fresh source-paired arms','prospective32-final.json',('physical_ticks',))
+ add('fresh12623 exact requalification before HKB','fresh-hkb-hmt12-fallback-12623.requalification.json',('qualification_ticks',))
+ add('fresh12623 direct HKB actual native bridge','fresh-hkb-hmt12-fallback-12623.json',('physical_ticks',))
+ for name,path in [('fresh12623 composed native bridge','composed-native-hmt12-fallback-12623.json'),('all fit-only stopping cohort arms','fitstop-final.json')]:
+  if (root/path).is_file():add(name,path,('physical_ticks',))
+ return dict(scope='sealed distinct actual Flat native physical CPU ticks only',components=rows,total_physical_ticks=sum(r['physical_ticks']for r in rows),excludes='unsealed exact-pin refusal, unit/engineering checks, detached HKB/graph/synthetic evidence and zero-tick native prototype calibration; no double counting confirmation receipts or prior replay comparisons')
+def main():
+ p=argparse.ArgumentParser();p.add_argument('evidence',type=Path);a=p.parse_args();print(json.dumps(ledger(a.evidence),indent=2,sort_keys=True))
+if __name__=='__main__':main()

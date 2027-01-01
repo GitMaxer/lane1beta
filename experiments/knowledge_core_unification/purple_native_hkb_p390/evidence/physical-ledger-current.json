@@ -1,0 +1,67 @@
+{
+  "components": [
+    {
+      "experiment": "cycle-start common prospective birth",
+      "physical_ticks": 1572,
+      "receipt": "common-cohort.json"
+    },
+    {
+      "experiment": "separate historical matched source control",
+      "physical_ticks": 518,
+      "receipt": "common-cohort.json"
+    },
+    {
+      "experiment": "fresh prospective recovery incl birth",
+      "physical_ticks": 1202,
+      "receipt": "fresh-recovery-cohort.json"
+    },
+    {
+      "experiment": "exposed fallback requalification12047",
+      "physical_ticks": 143,
+      "receipt": "exposed-fallback-12047.json"
+    },
+    {
+      "experiment": "exposed current sparse local PA replay",
+      "physical_ticks": 551,
+      "receipt": "exposed-pa-12047.json"
+    },
+    {
+      "experiment": "exposed new-state continuation incl exact measured birth",
+      "physical_ticks": 651,
+      "receipt": "continuation-newstate-12607.json"
+    },
+    {
+      "experiment": "exposed HKB direct native bridge12047",
+      "physical_ticks": 837,
+      "receipt": "hkb-native-12047.json"
+    },
+    {
+      "experiment": "historical second-owner read-only requalification11867",
+      "physical_ticks": 137,
+      "receipt": "second-owner-historical-11867.json"
+    },
+    {
+      "experiment": "detached current second-owner requalification11867",
+      "physical_ticks": 137,
+      "receipt": "second-owner-current-11867.json"
+    },
+    {
+      "experiment": "all six fixed32 fresh source-paired arms",
+      "physical_ticks": 4693,
+      "receipt": "prospective32-final.json"
+    },
+    {
+      "experiment": "fresh12623 exact requalification before HKB",
+      "physical_ticks": 141,
+      "receipt": "fresh-hkb-hmt12-fallback-12623.requalification.json"
+    },
+    {
+      "experiment": "fresh12623 direct HKB actual native bridge",
+      "physical_ticks": 829,
+      "receipt": "fresh-hkb-hmt12-fallback-12623.json"
+    }
+  ],
+  "excludes": "unsealed exact-pin refusal, unit/engineering checks, detached HKB/graph/synthetic evidence and zero-tick native prototype calibration; no double counting confirmation receipts or prior replay comparisons",
+  "scope": "sealed distinct actual Flat native physical CPU ticks only",
+  "total_physical_ticks": 11411
+}
