@@ -1,0 +1,7 @@
+# A68 — обязательная квалификация приобретения native content перед переносом C
+
+A61 показал реальный обученный active CA3, но 0/24 правильных first tokens и no geometric semantic gain. A68 повторяет owner seeds11901–3, тот же stock HMT14 runtime digest, exact same FIT source lesson schedule, 420 native training ticks/owner. **Перед** CAL dose экспериментом проверяется фактическая штатная free-generation каждого из 7 самих acquired prompts. Полный vocabulary 50 257, raw argmax, learned EOS only, no target injection/score mask, exact checkpoint rollback. 
+
+Результат: **0/21 completed correct**, все 21 пустая строка с immediately learned EOS, ни одной из шести category lessons на каждом owner не квалифицировано. Следовательно 3/3 acquisition gates refuse CAL/HELD spherical-dose experiment. Не скрываем gate failure и не выдаём подготовленную нормосохраняющую tangent/angle функцию за нативно квалифицированную. Unit test verifies exact angular/norm geometry and degenerate tangent refusal, но **никаких новых dose trials** не было разрешено на owner без приобретённого содержательного навыка.
+
+Граница локализована раньше receiver C: active CA3 source cue не означает, что stock decoder приобрёл требуемый языковой ответ. A69 сравнивает существующий detached Blue phase separation и same-budget shared-half на текущем HMT14, без изменения production runtime и без принудительного EOS. Не следует достигать «улучшения» подавлением EOS или токенной подстановкой.
