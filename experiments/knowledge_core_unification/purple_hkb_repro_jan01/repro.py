@@ -7,11 +7,12 @@ caller chooses a new output directory to retain regenerated data.
 """
 from pathlib import Path
 import argparse,os,shutil,subprocess,sys,tempfile
-FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot','terminal_delta','sole_deep','active_disambiguation','source_corroboration','event_resonator','partial_factor_adapter')
+FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot','terminal_delta','sole_deep','active_disambiguation','source_corroboration','event_resonator','partial_factor_adapter','scale_complement')
 TARGETS={
  'matrix':('expert_matrix',['-O','-m','unittest','-v','test_matrix'],['bench18.py'],['expert_compact','expert_lineage','expert_bank','factor_access']),
  'deep-dp':('deep_dp',['-O','-m','unittest','-v','test_deep'],['bench20.py'],['expert_lineage','factor_access']),
  'deep-snapshot':('deep_snapshot',['-O','-m','unittest','-v','test_snapshot'],['bench21.py'],['deep_dp','expert_lineage','factor_access']),
+ 'scale-complement':('scale_complement',['-O','-m','unittest','-v','test28'],['bench28.py'],['partial_factor_adapter','expert_lineage','factor_access']),
  'partial-factor-adapter':('partial_factor_adapter',['-O','-m','unittest','-v','test27'],['bench27.py'],['expert_lineage','factor_access']),
  'event-resonator':('event_resonator',['-O','-m','unittest','-v','test26'],['bench26.py'],['expert_lineage','factor_access']),
  'source-corroboration':('source_corroboration',['-O','-m','unittest','-v','test_corroboration'],['bench25.py'],['active_disambiguation','deep_snapshot','deep_dp','expert_lineage','factor_access']),
@@ -34,7 +35,7 @@ def main():
    d=base/('purple-hkb-'+k.replace('_','-')+'-jan01');d.mkdir();aliases[k]=d
    for f in s.glob('*.py'):
     if f.name!='run_repro.py':shutil.copy2(f,d/f.name)
-   for f in ('locked.json','policy.json','CODE_SHA256','DEPENDENCIES.sha256'):
+   for f in ('locked.json','policy.json','theta.json','CODE_SHA256','DEPENDENCIES.sha256'):
     if (s/f).is_file():shutil.copy2(s/f,d/f)
   cwd=aliases[target];s=ukc/('purple_hkb_'+target+'_jan01')
   for f in s.glob('world-*.json'):shutil.copy2(f,cwd/f.name)
