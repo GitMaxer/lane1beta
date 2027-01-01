@@ -7,6 +7,7 @@ Fixed generic post-query anchor, identical angle/norm across geometries.
 No token injection or deployment. HELD first-token outcome only.
 """
 import argparse,json,random
+from contextlib import nullcontext
 from pathlib import Path
 import numpy as np
 import torch
@@ -35,7 +36,7 @@ def geodesic(raw,point,angle):
     t=t.to(raw);actual=float(torch.acos(torch.clamp((t.double()@u)/t.double().norm(),-1,1)))
     assert abs(float(t.double().norm()-length))<1e-6 and abs(actual-angle)<1e-5
     return t,actual
-def run(seed,assets,events,users):
+def run(seed,assets,events,users,mode="stock"):
     assert runtime_digest(Path.cwd())==RUNTIME
     random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);rng=np.random.default_rng(seed)
     records=[(u,a,*descriptor(events[u,a]))for u in users for a in PHRASES]
@@ -47,7 +48,14 @@ def run(seed,assets,events,users):
     g=make_geometry(seed+10000,'local');w,_=calibrate_retentive(g,X[f[0]],X[f[1]],obs(f),X[c[0]],X[c[1]],obs(c),packed=True,repaired=True)
     weighted=w.encode(X);flat=np.pad(np.c_[X[:,:4],np.cos(X[:,4]),np.sin(X[:,4])],((0,0),(0,58)))
     core=Flat(assets,workers=1,cpu_threads=1,seed=seed,integration_config=IntegrationConfig(language_full_window=True),cortical_shape=(2,128),speech_representation='coincidence',collect_telemetry=False)
+    receipts=[]
+    if mode=="stock":scope=nullcontext()
+    elif mode=="phase_split":
+        from ..blue_wave17_phase_isolation.projection import scoped
+        scope=scoped(mode,seed+291,receipts)
+    else:raise ValueError("known detached phase receiver")
     try:
+      with scope:
         lessons=[(GENERIC,'motion')]+[(specific(a),DEST[a])for a in PHRASES]
         core.spiking_language_loop.ensure_tokens(list(range(50257)));vocab=tuple(core.spiking_language_loop.token_ids);assert vocab==tuple(range(50257))
         core.configure_online_learning(enabled=False);targets={a:core.encode_text(DEST[a])[0]for a in DEST}
@@ -67,7 +75,7 @@ def run(seed,assets,events,users):
         get={r['case_id']:r for r in acquired['rows']};qualified=[a for a in PHRASES if get[str(a)]['completed_correct']and get[str(a)]['native_surface_verified']]
         print('acquired',seed,qualified,[(r['case_id'],r['observed_output'],r['finish_reason'])for r in acquired['rows']],flush=True)
         if len(qualified)<2:
-            return dict(seed=seed,status='acquisition_gate_refused',training_ticks=training_ticks,acquisition=acquired,qualified_categories=qualified,rollback=True)
+            return dict(seed=seed,mode=mode,status='acquisition_gate_refused',training_ticks=training_ticks,acquisition=acquired,qualified_categories=qualified,rollback=True)
         capture={};meta={};capture_ticks=0
         for prompt,_ in lessons:
             with core.evaluation_context(strict_content=True):
@@ -75,7 +83,7 @@ def run(seed,assets,events,users):
                 capture[prompt]=raw.detach().cpu().double().numpy().copy();meta[prompt]=dict(poles=npoles,**s);capture_ticks+=ticks
             assert capture_native_checkpoint(core)==owner
         if not (meta[GENERIC]['ca3_norm']>0 and meta[GENERIC]['ca3_trace_status']=='unique'):
-            return dict(seed=seed,status='active_ca3_refused',training_ticks=training_ticks,acquisition=acquired,qualified_categories=qualified,contexts=meta,rollback=True)
+            return dict(seed=seed,mode=mode,status='active_ca3_refused',training_ticks=training_ticks,acquisition=acquired,qualified_categories=qualified,contexts=meta,rollback=True)
         R=np.stack([capture[specific(a)]-capture[GENERIC]for _,a,_,_ in records])
         # Exact preplanned CAL observed participants: one transition each,
         # categories span six source annotations. No HELD outcome.
@@ -124,13 +132,13 @@ def run(seed,assets,events,users):
                 scores.append(s);changed+=int(not np.array_equal(v,sp))
             out[name]=dict(**summary(scores,h),spike_count_changed=changed)
         print('HELD',seed,chosen,out,flush=True)
-        return dict(seed=seed,status='complete',training_ticks=training_ticks,acquisition=acquired,qualified_categories=qualified,contexts=meta,active_context=m,
-                    capture_ticks=capture_ticks,decision_ticks=trials*duration,cal_count=len(j),held_count=len(h),angle=chosen,cal_stats=cal_stats,held=out,adapter_info=info,baseline_replay_exact=True,all_rollback_exact=True,full_vocab=len(vocab))
+        return dict(seed=seed,mode=mode,status='complete',training_ticks=training_ticks,acquisition=acquired,qualified_categories=qualified,contexts=meta,active_context=m,
+                    capture_ticks=capture_ticks,decision_ticks=trials*duration,cal_count=len(j),held_count=len(h),angle=chosen,cal_stats=cal_stats,held=out,adapter_info=info,baseline_replay_exact=True,all_rollback_exact=True,full_vocab=len(vocab),phase_receipts=len(receipts))
     finally:core.close()
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seeds',type=int,nargs='+',default=[11901,11902,11903]);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seeds',type=int,nargs='+',default=[11901,11902,11903]);p.add_argument('--mode',choices=('stock','phase_split'),default='stock');a=p.parse_args()
     assets=a.assets.resolve();verify(assets/'data/gpt2/vocab.json',VOCAB_SHA);verify(assets/'data/gpt2/merges.txt',MERGES_SHA);torch.set_num_threads(1)
     events,users=load(assets/'hapt/uci341.zip');panels=[]
     for seed in a.seeds:
-        r=run(seed,assets,events,users);panels.append(r);obj=dict(scope='native stock acquisition gate and common CAL norm-preserving angular dose, held fixed-anchor first-token only; no runtime edit',runtime=list(RUNTIME),archive=HAPT_SHA,panels=panels,complete=len(panels)==len(a.seeds))
+        r=run(seed,assets,events,users,a.mode);panels.append(r);obj=dict(mode=a.mode,scope='native stock acquisition gate and common CAL norm-preserving angular dose, held fixed-anchor first-token only; no runtime edit',runtime=list(RUNTIME),archive=HAPT_SHA,panels=panels,complete=len(panels)==len(a.seeds))
         t=a.out.with_suffix('.tmp');t.write_text(json.dumps(obj,indent=2,sort_keys=True,allow_nan=False)+'\n');t.replace(a.out)
