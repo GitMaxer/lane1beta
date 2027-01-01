@@ -54,10 +54,13 @@ class Enrollment:
     fit_count:int
     cal_count:int
 
+def immutable_spec(spec):
+    return type(spec)is Spec and type(spec.family)is str and spec.family in ("rule","memo","tt","cp","matrix") and type(spec.shape)is tuple and all(type(n)is int and n>0 for n in spec.shape) and type(spec.rank)is int and spec.rank>=0 and type(spec.blobs)is tuple and all(type(b)is bytes for b in spec.blobs)
+
 def mask_for(view,f):require(type(view)in(View,ScopedAccess)and view.current()and f in FEATURES,'actual current feature');return Cells.make(c.cell for c in leaves(view.roots[FEATURES.index(f)]))
 
 def selected(view,feature,mask):
-    require(type(view)in(View,ScopedAccess)and view.current()and feature in FEATURES and type(mask)is Cells and len(mask.raw)==256,'bounded exact cell membership');fi=FEATURES.index(feature);expected=sum(b.bit_count()for b in mask.raw);u={};groups=set();ents=set();rows={'fit':[],'validate':[]};collision=[]
+    require(type(view)in(View,ScopedAccess)and view.current()and feature in FEATURES and type(mask)is Cells and type(mask.raw)is bytes and len(mask.raw)==256,'bounded exact cell membership');fi=FEATURES.index(feature);expected=sum(b.bit_count()for b in mask.raw);u={};groups=set();ents=set();rows={'fit':[],'validate':[]};collision=[]
     for c in leaves(view.roots[fi]):
         if c.cell not in mask:continue
         require(flat(c.cell)not in u,'ambiguous actual selected cell');u[flat(c.cell)]=c;rows[c.part].append((c.cell,c.alphas[fi]));groups.update(c.groups)
@@ -71,9 +74,9 @@ class EnrolledLaw:
     def train(cls,view,feature,guard,family,seed,*,mask=None):
         mask=mask_for(view,feature)if mask is None else mask;q,d=selected(view,feature,mask);x,y=d['fit'];a,b=d['validate'];spec,p=select(family,x,y,a,b,seed,byte_cap=BYTE_CAP);require(spec is not None and p['admitted'],'actual selected feature law fit/cal refused');return cls(view,feature,mask,spec,guard),p
     def __init__(self,view,feature,mask,spec,guard,serial=0):
-        require(type(spec)is Spec and spec_bytes(spec)<=BYTE_CAP and type(guard)is Guard and guard.feature==feature,'bounded actual explicitly enrolled operator');q,d=selected(view,feature,mask)
+        require(immutable_spec(spec) and spec_bytes(spec)<=BYTE_CAP and type(guard)is Guard and guard.feature==feature,'bounded actual explicitly enrolled operator');q,d=selected(view,feature,mask)
         if type(view)is ScopedAccess:require(guard.current()and all(guard.observer.tape.events[k].row.scope==view.scope for k in guard.members),'actual independent guard scope mismatch')
-        mae,worst=cal(spec,d);x,y,*_=guard.panel(view,q);proof=evaluate(spec,q.support,x,y);require(proof['qualified'] and view.current()and guard.current(),'independent actual selected guard refused');self.view=view;self.feature=feature;self.spec=spec;self.selection=q;self.stamp=q.stamp;self.serial=serial;self.support=q.support;self.cal_mae=mae;self.cal_max=worst;self.fit_count=q.fit_count;self.cal_count=q.cal_count;self.guard=GuardLease.issue(guard);self.guard_metrics=proof;self.digest=H(encode([feature,getattr(view,'scope',None),mask.raw.hex(),q.stamp.semantic.hex(),q.stamp.provenance.hex(),q.stamp.collision_sha,serial,mae,worst,H(spec.packed()),self.guard.digest]));self.retired=False;self.reason=None;self._seal()
+        mae,worst=cal(spec,d);x,y,_,_,guard_cells=guard.panel(view,q);require(not (guard_cells & set(view.collisions[FEATURES.index(feature)])),'independent guard cell quarantined in actual view');proof=evaluate(spec,q.support,x,y);require(proof['qualified'] and view.current()and guard.current(),'independent actual selected guard refused');self.view=view;self.feature=feature;self.spec=spec;self.selection=q;self.stamp=q.stamp;self.serial=serial;self.support=q.support;self.cal_mae=mae;self.cal_max=worst;self.fit_count=q.fit_count;self.cal_count=q.cal_count;self.guard=GuardLease.issue(guard);self.guard_metrics=proof;self.digest=H(encode([feature,getattr(view,'scope',None),mask.raw.hex(),q.stamp.semantic.hex(),q.stamp.provenance.hex(),q.stamp.collision_sha,serial,mae,worst,H(spec.packed()),self.guard.digest]));self.retired=False;self.reason=None;self._seal()
     def _seal(self):self._issued=(self.view,self.spec,self.selection,self.guard,self.stamp,self.feature,self.serial,self.support,self.cal_mae,self.cal_max,self.fit_count,self.cal_count,self.digest)
     def intact(self):
         a=(self.view,self.spec,self.selection,self.guard,self.stamp);return all(x is y for x,y in zip(a,self._issued[:5],strict=True))and self._issued[5:]==(self.feature,self.serial,self.support,self.cal_mae,self.cal_max,self.fit_count,self.cal_count,self.digest)

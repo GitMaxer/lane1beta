@@ -22,7 +22,7 @@ class ScopedAccess:
             require(all(parent.events[e].row.scope==scope for e in c.events),'actual cross-scope chain cannot qualify');chains[k]=c
             for fi,a in enumerate(c.alphas):
                 if a is not None:b[fi][c.cell].append(c)
-        require(chains,'no actual qualified chains in requested scope');roots=[];stamps=[];collisions=[];buckets=[]
+        roots=[];stamps=[];collisions=[];buckets=[]  # Empty actual scope remains a current zero-root refusal view; no model admission.
         for fi,x in enumerate(b):
             u={};col={};v={}
             for k,cs in sorted(x.items()):

@@ -16,25 +16,25 @@ from ..purple_hkb_persistent_sole_jan01.transition import Transition
 from .view import View
 from .scoped import ScopedAccess
 from .dormant import DormantFeature
-from .enrolled import EnrolledLaw
+from .enrolled import EnrolledLaw,immutable_spec,GuardLease
 
 class Law:
     @classmethod
     def train(cls,view,feature,guard,family,seed):
         data,_=view.arrays(feature);x,y=data['fit'];a,b=data['validate'];spec,report=select(family,x,y,a,b,seed,byte_cap=BYTE_CAP);require(spec is not None and report['admitted'],'actual feature-local fit/cal refused');return cls(view,feature,spec,guard),report
     def __init__(self,view,feature,spec,guard,serial=0):
-        require(type(view)in(View,ScopedAccess) and view.current()and feature in FEATURES and type(spec)is Spec and spec_bytes(spec)<=BYTE_CAP and type(guard)is Guard and guard.feature==feature,'bounded actual collision-local operator')
+        require(type(view)in(View,ScopedAccess) and view.current()and feature in FEATURES and immutable_spec(spec) and spec_bytes(spec)<=BYTE_CAP and type(guard)is Guard and guard.feature==feature,'bounded actual collision-local operator')
         data,q=view.arrays(feature);fi=FEATURES.index(feature);x,y=data['fit'];a,b=data['validate'];require(len(x)>=24 and len(a)>=12,'actual source feature support')
         # Guard cannot overlap any quarantined same-feature training cell.
         q.cells=q.cells|frozenset(view.collisions[fi])
         if type(view)is ScopedAccess:
             require(guard.current()and all(guard.observer.tape.events[k].row.scope==view.scope for k in guard.members),'actual independent guard scope mismatch')
         mae,worst=cal(spec,data);gx,gy,*_=guard.panel(view,q);proof=evaluate(spec,q.support,gx,gy);require(proof['qualified']and view.current()and guard.current(),'independent actual noncolliding guard refused')
-        self.view=view;self.feature=feature;self.spec=spec;self.stamp=view.stamps[fi];self.serial=serial;self.support=q.support;self.cal_mae=mae;self.cal_max=worst;self.fit_count=len(x);self.cal_count=len(a);self.guard=proof;self.digest=H(encode([feature,self.stamp.semantic.hex(),self.stamp.provenance.hex(),self.stamp.collision_sha,serial,mae,worst,H(spec.packed())]));self.retired=False;self.reason=None;self._seal()
-    def _seal(self):self._issued=(self.view,self.feature,self.spec,self.stamp,self.serial,self.support,self.cal_mae,self.cal_max,self.fit_count,self.cal_count,self.digest)
+        self.view=view;self.feature=feature;self.spec=spec;self.stamp=view.stamps[fi];self.serial=serial;self.support=q.support;self.cal_mae=mae;self.cal_max=worst;self.fit_count=len(x);self.cal_count=len(a);self.guard=proof;self.guard_lease=GuardLease.issue(guard);self.digest=H(encode([feature,self.stamp.semantic.hex(),self.stamp.provenance.hex(),self.stamp.collision_sha,serial,mae,worst,H(spec.packed()),self.guard_lease.digest]));self.retired=False;self.reason=None;self._seal()
+    def _seal(self):self._issued=(self.view,self.feature,self.spec,self.stamp,self.serial,self.support,self.cal_mae,self.cal_max,self.fit_count,self.cal_count,self.digest,self.guard_lease)
     def intact(self):
-        a,f,b,c,*z=self._issued;return a is self.view and b is self.spec and c is self.stamp and f==self.feature and tuple(z)==(self.serial,self.support,self.cal_mae,self.cal_max,self.fit_count,self.cal_count,self.digest)
-    def current(self):return not self.retired and self.intact()and self.view.current()and self.view.cut[1]is not None and self.view.stamps[FEATURES.index(self.feature)]==self.stamp
+        a,f,b,c,*z=self._issued;return a is self.view and b is self.spec and c is self.stamp and f==self.feature and tuple(z)==(self.serial,self.support,self.cal_mae,self.cal_max,self.fit_count,self.cal_count,self.digest,self.guard_lease)
+    def current(self):return not self.retired and self.intact()and self.guard_lease.current()and self.view.current()and self.view.cut[1]is not None and self.view.stamps[FEATURES.index(self.feature)]==self.stamp
     def retire(self,reason):self.retired=True;self.reason=str(reason);return dict(status='retired_explicit_requalification',reason=self.reason)
     def advance(self,new,transition):
         if self.retired:return dict(status='retired_explicit_requalification',reason=self.reason)
@@ -81,5 +81,7 @@ def issue(view,law,queries):
                 else:
                     alpha=float(law.spec.predict(np.array([cell]))[0]);require(np.isfinite(alpha)and 0<=alpha<=1,'law outside domain');p=np.asarray(geom[kb][0][f][1]);v=tuple(map(float,(1-alpha)*p+alpha*np.roll(p,1)));r=Result('hypothesis',f,v,None,tuple(sorted(a.pins+b.pins)),law.stamp.provenance.hex(),law.cal_max,alpha);proofs=((ka,geom[ka][1]),(kb,geom[kb][1]));model=dict(digest=law.digest,feature=f,semantic=law.stamp.semantic.hex(),provenance=law.stamp.provenance.hex(),collision_sha=law.stamp.collision_sha,fit_count=law.fit_count,cal_count=law.cal_count,cal_max=law.cal_max,serial=law.serial)
                     if type(law)is EnrolledLaw:model['independent_guard_provenance']=law.guard.digest
+                    elif type(law)is Law:model['independent_guard_provenance']=law.guard_lease.digest
         rows.append(dict(result=asdict(r),factual=asdict(fact.evidence),model=model,collision=collision,blue=dict(origin='observed_geometry'if r.status=='observed_fact'else'hypothetical_geometry'if r.status=='hypothesis'else'unavailable',weights=r.weights,ordinal=r.level,feature=f,confidence=None,source_authority=False,execution_permitted=False),yellow=dict(status=r.status,typed_target=target,prefix_proofs=proofs,token_id=None,logit=None,physical_state=None,source_authority=False,execution_permitted=False)))
-    require(view.current()and binding(g)==prior and history.current()and(issued is None or issued.current()),'changed current actual collision proof');return encode(dict(type='purple.feature-local-cell-collision.v1',binding=prior,request_sha=H(encode([(k,f)for k,(_,f)in zip(reqkeys,queries,strict=True)])),results=rows,source_authority=False,execution_permitted=False))
+    wire=encode(dict(type='purple.feature-local-cell-collision.v1',binding=prior,request_sha=H(encode([(k,f)for k,(_,f)in zip(reqkeys,queries,strict=True)])),results=rows,source_authority=False,execution_permitted=False))
+    require(view.current()and binding(g)==prior and history.current()and(issued is None or issued.current())and(not active or law.current()),'changed current actual collision proof or independent guard');return wire

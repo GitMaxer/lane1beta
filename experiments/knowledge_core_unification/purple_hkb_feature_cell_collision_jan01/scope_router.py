@@ -38,7 +38,7 @@ def routes(parent,first,second,predicate,*,expected_scope=None):
 
 def read(parent,laws,first,second,predicate,feature=17,*,expected_scope=None):
     require(type(laws)is tuple and 1<=len(laws)<=8 and all(type(l)in(Law,DormantFeature,EnrolledLaw) and type(l.view)is ScopedAccess and l.view.body is parent.body and l.feature==feature for l in laws)and len({l.view.scope for l in laws})==len(laws),'explicit actual scoped access roster')
-    r=routes(parent,first,second,predicate,expected_scope=expected_scope);by_scope={l.view.scope:l for l in laws};out=[];chosen=None
+    initial=tuple(l.current()for l in laws);r=routes(parent,first,second,predicate,expected_scope=expected_scope);by_scope={l.view.scope:l for l in laws};out=[];chosen=None
     # An asserted scope never resolves several actual source occurrence pairs.
     if r['status'] in ('unique_actual_source_route','ambiguous_actual_prefixes'):
         for c in r['candidates']:
@@ -47,7 +47,7 @@ def read(parent,laws,first,second,predicate,feature=17,*,expected_scope=None):
                 q=Request(tuple(c['first']),tuple(c['second']),tuple(c['target']),tuple(c['cell']),'actual-receipt-router');v=l.view if l.view.parent is parent and l.view.current()else ScopedAccess(parent,c['scope']);d=json.loads(issue(v,l,((q,feature),)));require(d['binding']==r['binding'],'mixed current source cuts');v=d['results'][0]
             out.append(dict(route=c,evidence=v,status=v['result']['status']if v is not None else'no_local_access'))
         if r['status']=='unique_actual_source_route' and out[0]['evidence']is not None and out[0]['status'] in ('observed_fact','hypothesis'):chosen=out[0]
-    require(parent.current()and binding(parent.body)==r['binding'],'changed actual scoped route read');wire=encode(dict(type='purple.actual-scope-receipt-router.v1',binding=r['binding'],route_status=r['status'],route_proof=r,candidates=out,chosen=chosen,uncertainty=dict(status=r['status'],probability=None),source_authority=False,execution_permitted=False));require(len(wire)<=8<<20,'bounded actual typed route proof');return wire
+    require(parent.current()and binding(parent.body)==r['binding'] and all(not a or l.current()for a,l in zip(initial,laws,strict=True)),'changed actual scoped route or independent guard');wire=encode(dict(type='purple.actual-scope-receipt-router.v1',binding=r['binding'],route_status=r['status'],route_proof=r,candidates=out,chosen=chosen,uncertainty=dict(status=r['status'],probability=None),source_authority=False,execution_permitted=False));require(len(wire)<=8<<20 and parent.current()and binding(parent.body)==r['binding'] and all(not a or l.current()for a,l in zip(initial,laws,strict=True)),'bounded current actual typed route proof');return wire
 def verify(raw,parent,laws,first,second,predicate,feature=17,*,expected_scope=None):
     try:return type(raw)is bytes and raw==read(parent,laws,first,second,predicate,feature,expected_scope=expected_scope)
     except (ValueError,TypeError,AttributeError,KeyError,IndexError,OverflowError):return False
@@ -60,7 +60,7 @@ def read_batch(parent,laws,inputs,feature=17):
     """
     require(type(parent)is View and parent.current()and type(inputs)is tuple and 1<=len(inputs)<=64 and all(type(x)is tuple and len(x)==4 and type(x[0])is tuple and type(x[1])is tuple for x in inputs)and sum(len(x[0])*len(x[1])for x in inputs)<=4096,'bounded actual scope input batch')
     require(type(laws)is tuple and 1<=len(laws)<=8 and all(type(l)in(Law,DormantFeature,EnrolledLaw) and type(l.view)is ScopedAccess and l.view.body is parent.body and l.feature==feature for l in laws)and len({l.view.scope for l in laws})==len(laws),'explicit actual scoped access roster')
-    before=binding(parent.body);rs=tuple(_route(parent,a,b,p,e,before)for a,b,p,e in inputs);require(sum(len(v['candidates'])for v in rs)<=512,'bounded actual route occurrences');by={l.view.scope:l for l in laws};groups={k:{}for k in by}
+    initial=tuple(l.current()for l in laws);before=binding(parent.body);rs=tuple(_route(parent,a,b,p,e,before)for a,b,p,e in inputs);require(sum(len(v['candidates'])for v in rs)<=512,'bounded actual route occurrences');by={l.view.scope:l for l in laws};groups={k:{}for k in by}
     def key(c):return (c['first_event'],c['second_event'],tuple(c['target']))
     for r in rs:
         if r['status']not in ('unique_actual_source_route','ambiguous_actual_prefixes'):continue
@@ -79,7 +79,7 @@ def read_batch(parent,laws,inputs,feature=17):
                 x=results.get((c['scope'],key(c)));cs.append(dict(route=c,evidence=x,status=x['result']['status']if x is not None else'no_local_access'))
             if r['status']=='unique_actual_source_route' and cs[0]['evidence']is not None and cs[0]['status'] in ('observed_fact','hypothesis'):chosen=cs[0]
         out.append(dict(type='purple.actual-scope-receipt-router.v1',binding=before,route_status=r['status'],route_proof=r,candidates=cs,chosen=chosen,uncertainty=dict(status=r['status'],probability=None),source_authority=False,execution_permitted=False))
-    require(parent.current()and binding(parent.body)==before,'changed actual batched scope source');wire=encode(dict(type='purple.actual-scope-receipt-router-batch.v1',binding=before,rows=out,unique_scope_routes={s:len(x)for s,x in groups.items()},source_authority=False,execution_permitted=False));require(len(wire)<=32<<20,'bounded aggregate exact context proof');return wire
+    require(parent.current()and binding(parent.body)==before and all(not a or l.current()for a,l in zip(initial,laws,strict=True)),'changed actual batched scope source or independent guard');wire=encode(dict(type='purple.actual-scope-receipt-router-batch.v1',binding=before,rows=out,unique_scope_routes={s:len(x)for s,x in groups.items()},source_authority=False,execution_permitted=False));require(len(wire)<=32<<20 and parent.current()and binding(parent.body)==before and all(not a or l.current()for a,l in zip(initial,laws,strict=True)),'bounded current aggregate exact context proof');return wire
 
 def verify_batch(raw,parent,laws,inputs,feature=17):
     try:return type(raw)is bytes and raw==read_batch(parent,laws,inputs,feature)

@@ -24,7 +24,7 @@ class Guard:
         p=pin(observer);actual_reconstruct(observer,members);require(pin(observer)==p,'actual guard changed')
         return cls(observer,members,feature,p)
     def current(self):
-        try:return pin(self.observer)==self.source
+        try:return type(self.members)is tuple and 12<=len(self.members)<=128 and all(type(k)is str for k in self.members) and tuple(sorted(set(self.members)))==self.members and type(self.feature)is int and self.feature in FEATURES and pin(self.observer)==self.source
         except (ValueError,TypeError,AttributeError):return False
     def panel(self,fit_observer,selection):
         require(self.current()and self.observer.owner._owner is not fit_observer.owner._owner and self.observer.owner._owner.namespace!=fit_observer.owner._owner.namespace,'independent guard source authority')
