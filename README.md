@@ -6,6 +6,7 @@
   <a href="https://lane.digital-spik-1411.chatgpt.site/#lab/42"><strong>Explore the recording</strong></a> &nbsp;·&nbsp;
   <a href="https://lane.digital-spik-1411.chatgpt.site/#architecture/answer">Architecture</a> &nbsp;·&nbsp;
   <a href="docs/STATUS.md">Results</a> &nbsp;·&nbsp;
+  <a href="docs/wiki/Home.md"><strong>Research Wiki</strong></a> &nbsp;·&nbsp;
   <a href="https://lane.digital-spik-1411.chatgpt.site/#partnership">Collaborate</a>
 </p>
 

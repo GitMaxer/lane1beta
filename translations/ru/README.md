@@ -6,6 +6,7 @@
   <a href="https://lane.digital-spik-1411.chatgpt.site/#lab/42"><strong>Открыть запись</strong></a> &nbsp;·&nbsp;
   <a href="https://lane.digital-spik-1411.chatgpt.site/#architecture/answer">Архитектура</a> &nbsp;·&nbsp;
   <a href="../../docs/STATUS.md">Результаты</a> &nbsp;·&nbsp;
+  <a href="../../docs/wiki/Russian-Overview.md"><strong>Научная Wiki</strong></a> &nbsp;·&nbsp;
   <a href="https://lane.digital-spik-1411.chatgpt.site/#partnership">Сотрудничество</a>
 </p>
 

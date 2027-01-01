@@ -1,6 +1,6 @@
 # Wiki publishing notes
 
-These Markdown files are the initial wiki content, staged under `docs/wiki/` on a documentation-only branch. The repository code and default branch are not changed.
+These Markdown files form the repository-native Research Wiki under `docs/wiki/` on the default branch. The English and Russian README links are the primary entry points. Documentation changes do not activate any experimental mechanism. A separate GitHub Wiki tab is optional.
 
 The repository owner needs to enable Wikis in [repository settings](https://github.com/GitMaxer/lane1beta/settings), retaining collaborator-only edits. Create the initial Wiki Home if none exists. GitHub then exposes the separate `lane1beta.wiki.git` repository. See [GitHub wiki documentation](https://docs.github.com/en/communities/documenting-your-project-with-wikis/adding-or-editing-wiki-pages).
 
