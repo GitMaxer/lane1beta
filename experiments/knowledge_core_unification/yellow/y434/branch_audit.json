@@ -1,0 +1,400 @@
+{
+  "seed": 27511,
+  "training_ticks": 40,
+  "arms": {
+    "stock3": {
+      "attempts": 2,
+      "native_ticks": 14,
+      "correct": 0,
+      "immediate_eos": 2,
+      "spikes": 4,
+      "events": 14,
+      "plateau_steps": 0,
+      "max_forensic_error": 1.0000104307843827,
+      "branch_mass": [
+        0.0,
+        0.0
+      ],
+      "post_mass": [
+        0.0,
+        0.0
+      ]
+    },
+    "tree_temporal": {
+      "attempts": 2,
+      "native_ticks": 14,
+      "correct": 0,
+      "immediate_eos": 2,
+      "spikes": 4,
+      "events": 14,
+      "plateau_steps": 0,
+      "max_forensic_error": 1.4929343277213354e-05,
+      "branch_mass": [
+        0.899999987334013,
+        0.8999999836087227
+      ],
+      "post_mass": [
+        0.0,
+        0.0
+      ]
+    },
+    "tree_sham": {
+      "attempts": 2,
+      "native_ticks": 14,
+      "correct": 0,
+      "immediate_eos": 2,
+      "spikes": 4,
+      "events": 14,
+      "plateau_steps": 0,
+      "max_forensic_error": 1.0000052793414154,
+      "branch_mass": [
+        0.899999987334013,
+        0.8999999836087227
+      ],
+      "post_mass": [
+        0.0,
+        0.0
+      ]
+    },
+    "tree_collapsed": {
+      "attempts": 2,
+      "native_ticks": 14,
+      "correct": 0,
+      "immediate_eos": 2,
+      "spikes": 4,
+      "events": 14,
+      "plateau_steps": 0,
+      "max_forensic_error": 0.6666765662304746,
+      "branch_mass": [
+        0.9000000022351742,
+        0.9000000357627869
+      ],
+      "post_mass": [
+        0.0,
+        0.0
+      ]
+    },
+    "post3": {
+      "attempts": 2,
+      "native_ticks": 14,
+      "correct": 0,
+      "immediate_eos": 2,
+      "spikes": 4,
+      "events": 14,
+      "plateau_steps": 0,
+      "max_forensic_error": 1.0000104307843827,
+      "branch_mass": [
+        0.0,
+        0.0
+      ],
+      "post_mass": [
+        0.9000000357627869,
+        0.8999999910593033
+      ]
+    },
+    "post_sham3": {
+      "attempts": 2,
+      "native_ticks": 14,
+      "correct": 0,
+      "immediate_eos": 2,
+      "spikes": 4,
+      "events": 14,
+      "plateau_steps": 0,
+      "max_forensic_error": 1.0000104307843827,
+      "branch_mass": [
+        0.0,
+        0.0
+      ],
+      "post_mass": [
+        0.9000000357627869,
+        0.8999999910593033
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "arm": "stock3",
+      "source_pair": [
+        "held-1",
+        "held-6"
+      ],
+      "cleanup_equal": true,
+      "h_distinct": true,
+      "ticks": [
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 0
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 0
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": 0.0,
+          "distinct_branch_zones": 0
+        }
+      ]
+    },
+    {
+      "arm": "tree_temporal",
+      "source_pair": [
+        "held-1",
+        "held-6"
+      ],
+      "cleanup_equal": true,
+      "h_distinct": true,
+      "ticks": [
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 1
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 2
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": false,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 8.940696716308594e-08,
+          "max_current_mesh_delta": 8.940696716308594e-08,
+          "distinct_branch_zones": 2
+        }
+      ]
+    },
+    {
+      "arm": "tree_sham",
+      "source_pair": [
+        "held-1",
+        "held-6"
+      ],
+      "cleanup_equal": true,
+      "h_distinct": true,
+      "ticks": [
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 2
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 2
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": 0.0,
+          "distinct_branch_zones": 2
+        }
+      ]
+    },
+    {
+      "arm": "tree_collapsed",
+      "source_pair": [
+        "held-1",
+        "held-6"
+      ],
+      "cleanup_equal": true,
+      "h_distinct": true,
+      "ticks": [
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 2
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 2
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": false,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 2.9802322387695312e-08,
+          "max_current_mesh_delta": 2.9802322387695312e-08,
+          "distinct_branch_zones": 2
+        }
+      ]
+    },
+    {
+      "arm": "post3",
+      "source_pair": [
+        "held-1",
+        "held-6"
+      ],
+      "cleanup_equal": true,
+      "h_distinct": true,
+      "ticks": [
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 0
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 0
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": 0.0,
+          "distinct_branch_zones": 0
+        }
+      ]
+    },
+    {
+      "arm": "post_sham3",
+      "source_pair": [
+        "held-1",
+        "held-6"
+      ],
+      "cleanup_equal": true,
+      "h_distinct": true,
+      "ticks": [
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 0
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": null,
+          "distinct_branch_zones": 0
+        },
+        {
+          "spike_equal": true,
+          "mesh_equal": true,
+          "source_event_indices_equal": true,
+          "max_mesh_delta": 0.0,
+          "max_current_mesh_delta": 0.0,
+          "distinct_branch_zones": 0
+        }
+      ]
+    }
+  ],
+  "same_seam_dose": [
+    {
+      "source": "held-1",
+      "arms": [
+        "tree_temporal",
+        "tree_sham"
+      ],
+      "mass": [
+        0.899999987334013,
+        0.899999987334013
+      ],
+      "same_cumulative_dose": true
+    },
+    {
+      "source": "held-1",
+      "arms": [
+        "tree_temporal",
+        "tree_collapsed"
+      ],
+      "mass": [
+        0.899999987334013,
+        0.9000000022351742
+      ],
+      "same_cumulative_dose": true
+    },
+    {
+      "source": "held-1",
+      "arms": [
+        "post3",
+        "post_sham3"
+      ],
+      "mass": [
+        0.9000000357627869,
+        0.9000000357627869
+      ],
+      "same_cumulative_dose": true
+    },
+    {
+      "source": "held-6",
+      "arms": [
+        "tree_temporal",
+        "tree_sham"
+      ],
+      "mass": [
+        0.8999999836087227,
+        0.8999999836087227
+      ],
+      "same_cumulative_dose": true
+    },
+    {
+      "source": "held-6",
+      "arms": [
+        "tree_temporal",
+        "tree_collapsed"
+      ],
+      "mass": [
+        0.8999999836087227,
+        0.9000000357627869
+      ],
+      "same_cumulative_dose": true
+    },
+    {
+      "source": "held-6",
+      "arms": [
+        "post3",
+        "post_sham3"
+      ],
+      "mass": [
+        0.8999999910593033,
+        0.8999999910593033
+      ],
+      "same_cumulative_dose": true
+    }
+  ]
+}
