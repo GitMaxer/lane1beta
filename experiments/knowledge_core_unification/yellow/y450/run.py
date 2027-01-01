@@ -20,7 +20,7 @@ from ziwago.organism.trainer_handoff import data_sha256
 from ziwago.cortex.spiking_language import require_quiescent_prediction_credit
 from .protect import basis,project,errors
 SEEDS=(27527,27529,27531)
-def read(core,cases,*,fit=False):
+def read(core,cases,*,fit=False,recovery=0):
  loop=core.spiking_language_loop;L=type(loop);predict=L.predict;rows=[];pin=state_hash(core);rp=rng_pin();clock=clocks(core)
  @wraps(predict)
  def pw(self,out,ids,*a,**kw):
@@ -32,7 +32,7 @@ def read(core,cases,*,fit=False):
       rows.append(dict(x=packed(x),event=bool(self.last_spike_nonzero),winner=int(raw.argmax()),eos=float(raw[core.eos_token_id]),winner_score=float(raw.max()),scores_sha=data_sha256(raw),mesh_events=int(self.last_mesh_winner_count)))
     return score
  with scoped(L,'predict',pw):
-  report=run_native_generation_probe(core,[GenerationCase(c['id'],c['phase'],c['train'] if fit else c['test'],(c['answer'],)) for c in cases],max_tokens=3,max_physical_ticks=500,max_seconds=180.,release_adaptation=False)
+  report=run_native_generation_probe(core,[GenerationCase(c['id'],c['phase'],c['train'] if fit else c['test'],(c['answer'],)) for c in cases],max_tokens=3,max_physical_ticks=500,max_seconds=180.,release_adaptation=False,mesh_recovery_extra_windows=recovery)
  assert state_hash(core)==pin and rng_pin()==rp and clocks(core)==clock and report['registered_vocab_count']==50257
  ds=[(r,d) for r in report['rows'] for d in r['raw_decisions']];assert len(ds)==len(rows)
  for row,(r,d) in zip(rows,ds):
