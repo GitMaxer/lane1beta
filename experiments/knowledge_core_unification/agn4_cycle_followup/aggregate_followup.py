@@ -7,7 +7,18 @@ import argparse,json,lzma
 from collections import defaultdict,Counter
 from pathlib import Path
 import numpy as np
-from aggregate import aggregate as core_aggregate,partition
+# Resolve the published sibling explicitly: AGN-3 also has an aggregate.py.
+# This avoids silently choosing the older module via PYTHONPATH order.
+from importlib.util import spec_from_file_location,module_from_spec
+_core_path=Path(__file__).resolve().parent.parent/'agn4_local_causal'/'aggregate.py'
+if _core_path.is_file():
+    _spec=spec_from_file_location('agn4_core_receipt_aggregate',_core_path)
+    if _spec is None or _spec.loader is None:raise ImportError('AGN-4A receipt aggregator unavailable')
+    _core=module_from_spec(_spec);_spec.loader.exec_module(_core)
+    core_aggregate,partition=_core.aggregate,_core.partition
+else:
+    # Standalone local reproduction: AGN-4A first on PYTHONPATH.
+    from aggregate import aggregate as core_aggregate,partition
 
 def load(p):return json.loads(lzma.open(p,'rt').read() if p.suffix=='.xz' else p.read_text())
 def pair_out(phase,pair,m):

@@ -95,7 +95,7 @@ Final two owners18621/18623, same two entities A/B in first two logical roles, f
 
 ## Evidence and reproduction
 
-**AGN-4B 39,594 verified real integrated CPU ticks**, plus AGN-4A 36,412 = **76,006** actual physical ticks across the cycle, including all common histories, exact paired counterfactual forks and real test calls; not a count of consecutive training steps. Separate 648 detached native MESH component replay steps; batched predictor and gradient arithmetic not counted as physical ticks. 10/10 core +6/6 followup focused regressions pass. Failed/quick initialization trials excluded. Ask to Test #22 remains open, 91 comments, no new request at the final check. No GPU runtime was allocated without completed OAuth. Main and native tree unchanged.
+**AGN-4B 39,594 verified real integrated CPU ticks**, plus AGN-4A 36,412 = **76,006** actual physical ticks across the cycle, including all common histories, exact paired counterfactual forks and real test calls; not a count of consecutive training steps. Separate 648 detached native MESH component replay steps; batched predictor and gradient arithmetic not counted as physical ticks. 10/10 core +6/6 followup focused regressions pass. Independent clean reproduction found and corrected the ambiguous AGN-3/AGN-4A `aggregate.py` import order; all receipt aggregates and manifests verified again. Failed/quick initialization trials excluded. Ask to Test #22 remains open, 91 comments, no new request at the final check. No GPU runtime was allocated without completed OAuth. Main and native tree unchanged.
 
 Core code and tests in `../agn4_local_causal/`. Followup source includes all standalone experiments, compact aggregate receipts, forecast model coefficients (derived only from synthetic FIT probe data, not native weights) and deterministic recurrence/component verifier. No raw physiological arrays or private checkpoint/auth material in publication. All data needed to recompute result aggregates, plus code to rerun actual native campaigns. Native physical state digests, clocks, actual contact doses, source IDs, event/mesh outcome metrics and failure cases recorded. The atlas initial output serialization failure was fixed and rerun; the incomplete initial attempt does not count in verified ticks. Scope unchanged: no HKB / main / runtime default edits, no trained language/EOS claim.
 
@@ -109,7 +109,7 @@ mkdir -p "$WORK/blue_contact_native/upstream" "$WORK/agn2_native"
 cp "$P/adaptive_geometric_neurodynamics/"*.py "$WORK/blue_contact_native/upstream/"
 cp "$P/agn2_contact_conditioned/support/native_contact.py" "$WORK/blue_contact_native/"
 cp "$P/agn2_contact_conditioned/agn2_native/"*.py "$WORK/agn2_native/"
-export PYTHONPATH="$PWD:$WORK:$PWD/$P/agn3_phase_contrast:$PWD/$P/agn4_local_causal:$PWD/$Q"
+export PYTHONPATH="$PWD:$WORK:$PWD/$P/agn4_local_causal:$PWD/$P/agn3_phase_contrast:$PWD/$Q"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m unittest discover -s "$Q" -p 'test_*.py' -v
 python "$Q/aggregate_followup.py" "$Q/receipts/"*.json.xz --output "$WORK/followup.json"
