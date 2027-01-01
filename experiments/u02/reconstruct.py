@@ -1,5 +1,4 @@
 """Blind ranking of missing first steps. Outcomes are opened in evaluate only."""
-from dataclasses import replace
 from collections import Counter
 import json
 from pathlib import Path
@@ -25,8 +24,8 @@ def predictions(w, seed):
         profiles = [{x for row in panel.targets for x in row} for panel in (train,cal,test)]
         assert all(not (a & b) for i,a in enumerate(profiles) for b in profiles[i+1:])
     # Input intervention only. No recalibration on the degraded test subset.
-    damaged = replace(test, records=tuple(tuple(None if rng.random()<.30 else x for x in row)
-                                         for row in test.records))
+    masks = [tuple(j for j in range(len(row)) if rng.random() < .30) for row in test.records]
+    damaged = w.view.extract(w.world, w.test, hide=masks)
     before = w.world.version
     scores, adaptive = {}, {}
     for method in ("prior","neighbors","linear","uniform","permuted","adaptive"):

@@ -51,15 +51,20 @@ class View:
         if bool(self.outputs) == bool(self.classes) or len(set(self.classes)) != len(self.classes):
             raise ValueError("provide target paths or distinct classes")
 
-    def extract(self, world, queries, *, training=False):
+    def extract(self, world: Map, queries, *, training=False, hide=None):
+        """Suppress specified input paths before lookup, keeping honest evidence lists."""
         queries = tuple(queries)
         if not queries or len({(q.scope, q.subject) for q in queries}) != len(queries):
             raise ValueError("empty sample or duplicated question")
+        hide = ((),)*len(queries) if hide is None else tuple(hide)
+        if len(hide)!=len(queries) or any(type(i) is not int or not 0<=i<len(self.inputs)
+                                           for row in hide for i in row):
+            raise ValueError("invalid input masks")
         rel = world.schema[self.relation]
         if not rel.functional:
             raise ValueError("one target per question required")
         records, targets, keys, dependencies = [], [], [], []
-        for q in queries:
+        for q, masked in zip(queries, hide):
             if world.entities[q.subject] != rel.domain or any(
                     world.entities[k] != rel.target for k in q.candidates):
                 raise ValueError("entity type mismatch")
@@ -76,7 +81,8 @@ class View:
                 val, refs = _follow(world, q.scope, start, path)
                 used.update(refs)
                 return val
-            records.append(tuple(get(q.subject, p) for p in self.inputs))
+            records.append(tuple(None if j in masked else get(q.subject, p)
+                                 for j,p in enumerate(self.inputs)))
             if self.classes:
                 if set(self.classes) != set(q.candidates):
                     raise ValueError("class vocabulary mismatch")
@@ -196,10 +202,11 @@ class Calibration:
     threshold: float
     subjects: frozenset
     alpha: float
+    data: str
 
     @property
     def key(self):
-        return digest([self.model, str(self.threshold), sorted(self.subjects), self.alpha])
+        return digest([self.model, str(self.threshold), sorted(self.subjects), self.alpha, self.data])
 
 
 class SemanticModel:
@@ -215,7 +222,9 @@ class SemanticModel:
                        _levels([r for group in training.targets for r in group]))
         ys = _targets(training, self.levels)[np.arange(len(training.labels)), training.labels]
         if permutation is not None:
-            if sorted(permutation) != list(range(len(ys))):
+            permutation = np.asarray(permutation)
+            if (permutation.ndim != 1 or permutation.dtype.kind not in "iu" or
+                    sorted(permutation) != list(range(len(ys)))):
                 raise ValueError("expected permutation of rows")
             ys = ys[permutation]
         self.space = Coordinates(training.records, ys)
@@ -233,7 +242,8 @@ class SemanticModel:
                 b = xc.T @ np.linalg.solve(xc @ xc.T + reg*np.eye(len(xc)), yc)
             self.coef = _readonly(b)
         self.key = digest([self.version, vars(self.view), [vars(q) for q in training.queries],
-                           method, penalty, permutation.tolist() if permutation is not None else None])
+                           method, penalty, permutation.tolist() if permutation is not None else None,
+                           training.records, training.targets, training.labels])
 
     def check(self, panel):
         if self.version != panel.version or self.view != panel.view:
@@ -265,7 +275,8 @@ class SemanticModel:
         losses = margins(scores)[np.arange(len(index)), index]
         rank = ceil((len(index)+1)*(1-alpha))
         threshold = float(np.sort(losses)[rank-1]) if rank <= len(index) else float("inf")
-        return Calibration(self.key, threshold, frozenset(q.subject for q in panel.queries), alpha)
+        pin = digest([[vars(q) for q in panel.queries], panel.records, panel.targets, list(labels)])
+        return Calibration(self.key, threshold, frozenset(q.subject for q in panel.queries), alpha, pin)
 
     def propose(self, panel, calibration):
         if calibration.model != self.key or not calibration.subjects.isdisjoint(
