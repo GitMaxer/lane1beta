@@ -1,0 +1,50 @@
+name: Decoupled HDC Event Readiness
+on:
+  push:
+    branches: [multidimensional]
+    paths:
+      - 'experiments/knowledge_core_unification/decoupled_hdc_event_readiness/diagnostic.py'
+      - 'experiments/knowledge_core_unification/decoupled_hdc_event_readiness/verify.py'
+      - 'experiments/knowledge_core_unification/decoupled_hdc_event_readiness/test_diagnostic.py'
+      - '.github/workflows/decoupled-hdc-event-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixed-window-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require exact reviewed Wave21 native tree and frozen baseline code
+        run: |
+          test "$(git rev-parse HEAD:ziwago)" = 'cadfc16ff6c8ab05f25287ca7455eddc26a9dc3e'
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/decoupled_hdc_zap/native.py)" = '1962fe16fb6c6b93afa1a5d49074882b4bffd0c8'
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/decoupled_hdc_zap/native_audit.py)" = '04b7f5cbe5214b2fc9f002286fbf3142a08404d3'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+      - name: Diagnostic receipt classification contracts
+        run: python -m unittest -v experiments.knowledge_core_unification.decoupled_hdc_event_readiness.test_diagnostic
+      - name: Registered paired native full-window experiment
+        run: |
+          M=experiments.knowledge_core_unification.decoupled_hdc_event_readiness
+          python -m "$M.diagnostic" --native > readiness-receipt.json
+          python -m "$M.verify" readiness-receipt.json > readiness-verified.json
+          cat readiness-verified.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decoupled-hdc-readiness
+          path: |
+            readiness-receipt.json
+            readiness-verified.json
+          if-no-files-found: error

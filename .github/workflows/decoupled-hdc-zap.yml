@@ -1,0 +1,67 @@
+name: Decoupled HDC ZAP
+on:
+  push:
+    branches: [multidimensional]
+    paths:
+      - 'experiments/knowledge_core_unification/decoupled_hdc_zap/**'
+      - 'tests/test_decoupled_hdc*.py'
+      - '.github/workflows/decoupled-hdc-zap.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require exact reviewed Wave21 native tree
+        run: test "$(git rev-parse HEAD:ziwago)" = 'cadfc16ff6c8ab05f25287ca7455eddc26a9dc3e'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+      - name: Mathematical, causal, and readout contracts
+        run: |
+          M=experiments.knowledge_core_unification.decoupled_hdc_zap
+          python -m unittest discover -s tests -p 'test_decoupled_hdc*.py' -v
+          python -m unittest -v "$M.test_native"
+      - name: Matched page budget, independent synthetic worlds
+        run: |
+          M=experiments.knowledge_core_unification.decoupled_hdc_zap
+          python -m "$M.capacity_panel" > capacity-receipt.json
+          python -m "$M.verify_capacity" capacity-receipt.json > capacity-verified.json
+          cat capacity-verified.json
+          python -m "$M.geometry_benchmark"
+          python -m "$M.zap_benchmark"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decoupled-hdc-capacity
+          path: |
+            capacity-receipt.json
+            capacity-verified.json
+            experiments/knowledge_core_unification/decoupled_hdc_zap/geometry_summary.json
+            experiments/knowledge_core_unification/decoupled_hdc_zap/zap_summary.json
+          if-no-files-found: error
+      - name: Actual independent Flat owners, unforced raw generation
+        run: |
+          M=experiments.knowledge_core_unification.decoupled_hdc_zap
+          python -m "$M.native_audit" --native > native-receipt.json
+          python -c "import json; d=json.load(open('native-receipt.json')); print('Native receipt keys:', sorted(d))"
+          python -m "$M.verify_native" native-receipt.json > native-verified.json
+          cat native-verified.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decoupled-hdc-native
+          path: |
+            native-receipt.json
+            native-verified.json
+          if-no-files-found: error
