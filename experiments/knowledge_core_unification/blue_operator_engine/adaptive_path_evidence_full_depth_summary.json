@@ -1,0 +1,965 @@
+{
+  "seeds": [
+    13401,
+    13411,
+    13417,
+    13421
+  ],
+  "feedback_per_phase": 160,
+  "groups": [
+    {
+      "law": "factorized_full_depth",
+      "mode": "terminal",
+      "n_seeds": 4,
+      "policies": {
+        "incremental": {
+          "old_before.success": 112,
+          "old_before.n": 144,
+          "old_after.success": 112,
+          "old_after.n": 144,
+          "new.success": 104,
+          "new.n": 144,
+          "held.success": 36,
+          "held.n": 96,
+          "held.exact_path": 36,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 0,
+          "old_success_retained": 112,
+          "old_success_before": 112,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 813,
+          "executor.cache_miss": 467,
+          "executor.complex_products": 2796544,
+          "A.terminal_success": 275,
+          "B.terminal_success": 412,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 4,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 666.5,
+          "mean_metrics.choose_ms": 44.392396500000004,
+          "mean_metrics.observe_ms": 2.6118699999999997,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 9.75503175,
+          "mean_executor.actual_compile_ms": 5.14838775,
+          "extra_confirmation_scalars": 0
+        },
+        "flat": {
+          "old_before.success": 112,
+          "old_before.n": 144,
+          "old_after.success": 112,
+          "old_after.n": 144,
+          "new.success": 92,
+          "new.n": 144,
+          "held.success": 44,
+          "held.n": 96,
+          "held.exact_path": 44,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 0,
+          "old_success_retained": 112,
+          "old_success_before": 112,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 784,
+          "executor.cache_miss": 496,
+          "executor.complex_products": 2799744,
+          "A.terminal_success": 287,
+          "B.terminal_success": 365,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 12,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 683.5,
+          "mean_metrics.choose_ms": 51.0868545,
+          "mean_metrics.observe_ms": 1.3413265,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 7.4042845,
+          "mean_executor.actual_compile_ms": 3.9228199999999998,
+          "extra_confirmation_scalars": 0
+        },
+        "round_robin": {
+          "old_before.success": 100,
+          "old_before.n": 144,
+          "old_after.success": 100,
+          "old_after.n": 144,
+          "new.success": 104,
+          "new.n": 144,
+          "held.success": 32,
+          "held.n": 96,
+          "held.exact_path": 32,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 0,
+          "old_success_retained": 92,
+          "old_success_before": 100,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 651,
+          "executor.cache_miss": 629,
+          "executor.complex_products": 2816000,
+          "A.terminal_success": 67,
+          "B.terminal_success": 69,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 0,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 724.0,
+          "mean_metrics.choose_ms": 42.9331765,
+          "mean_metrics.observe_ms": 1.56005375,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 10.38361875,
+          "mean_executor.actual_compile_ms": 5.9957987500000005,
+          "extra_confirmation_scalars": 0
+        },
+        "random": {
+          "old_before.success": 20,
+          "old_before.n": 144,
+          "old_after.success": 20,
+          "old_after.n": 144,
+          "new.success": 18,
+          "new.n": 144,
+          "held.success": 13,
+          "held.n": 96,
+          "held.exact_path": 13,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 2,
+          "old_success_retained": 20,
+          "old_success_before": 20,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 686,
+          "executor.cache_miss": 594,
+          "executor.complex_products": 2810112,
+          "A.terminal_success": 62,
+          "B.terminal_success": 66,
+          "held_depth": {
+            "1": {
+              "success": 10,
+              "n": 32
+            },
+            "2": {
+              "success": 3,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 642.25,
+          "mean_metrics.choose_ms": 3.31355025,
+          "mean_metrics.observe_ms": 1.1967625,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 7.5581245,
+          "mean_executor.actual_compile_ms": 4.23321875,
+          "extra_confirmation_scalars": 0
+        },
+        "incremental_factor": {
+          "old_before.success": 120,
+          "old_before.n": 144,
+          "old_after.success": 112,
+          "old_after.n": 144,
+          "new.success": 108,
+          "new.n": 144,
+          "held.success": 40,
+          "held.n": 96,
+          "held.exact_path": 40,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 0,
+          "old_success_retained": 112,
+          "old_success_before": 120,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 869,
+          "executor.cache_miss": 411,
+          "executor.complex_products": 2788224,
+          "A.terminal_success": 324,
+          "B.terminal_success": 382,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 8,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 78.5,
+          "mean_metrics.evidence_records": 617.75,
+          "mean_metrics.choose_ms": 83.42798675,
+          "mean_metrics.observe_ms": 21.9546305,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 8.187511749999999,
+          "mean_executor.actual_compile_ms": 4.0648265,
+          "extra_confirmation_scalars": 0
+        },
+        "flat_factor": {
+          "old_before.success": 120,
+          "old_before.n": 144,
+          "old_after.success": 120,
+          "old_after.n": 144,
+          "new.success": 112,
+          "new.n": 144,
+          "held.success": 40,
+          "held.n": 96,
+          "held.exact_path": 40,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 0,
+          "old_success_retained": 120,
+          "old_success_before": 120,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 843,
+          "executor.cache_miss": 437,
+          "executor.complex_products": 2794624,
+          "A.terminal_success": 320,
+          "B.terminal_success": 387,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 8,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 621.5,
+          "mean_metrics.choose_ms": 102.90686425,
+          "mean_metrics.observe_ms": 3.03775275,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 10.04137625,
+          "mean_executor.actual_compile_ms": 4.80133975,
+          "extra_confirmation_scalars": 0
+        },
+        "incremental_program": {
+          "old_before.success": 144,
+          "old_before.n": 144,
+          "old_after.success": 140,
+          "old_after.n": 144,
+          "new.success": 144,
+          "new.n": 144,
+          "held.success": 96,
+          "held.n": 96,
+          "held.exact_path": 96,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 32,
+          "old_success_retained": 140,
+          "old_success_before": 144,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 3,
+          "executor.cache_hit": 1076,
+          "executor.cache_miss": 204,
+          "executor.complex_products": 2744192,
+          "A.terminal_success": 423,
+          "B.terminal_success": 546,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 32,
+              "n": 32
+            },
+            "3": {
+              "success": 32,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 61.0,
+          "mean_metrics.evidence_records": 372.5,
+          "mean_metrics.choose_ms": 71.85436175,
+          "mean_metrics.observe_ms": 82.173071,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 6.838468,
+          "mean_executor.actual_compile_ms": 2.55318625,
+          "extra_confirmation_scalars": 0
+        },
+        "flat_program": {
+          "old_before.success": 144,
+          "old_before.n": 144,
+          "old_after.success": 140,
+          "old_after.n": 144,
+          "new.success": 144,
+          "new.n": 144,
+          "held.success": 96,
+          "held.n": 96,
+          "held.exact_path": 96,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 32,
+          "old_success_retained": 140,
+          "old_success_before": 144,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 1050,
+          "executor.cache_miss": 230,
+          "executor.complex_products": 2751104,
+          "A.terminal_success": 417,
+          "B.terminal_success": 548,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 32,
+              "n": 32
+            },
+            "3": {
+              "success": 32,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 378.25,
+          "mean_metrics.choose_ms": 107.1784435,
+          "mean_metrics.observe_ms": 3.50333675,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 7.871866499999999,
+          "mean_executor.actual_compile_ms": 3.318182,
+          "extra_confirmation_scalars": 0
+        },
+        "incremental_factor_guard": {
+          "old_before.success": 120,
+          "old_before.n": 144,
+          "old_after.success": 120,
+          "old_after.n": 144,
+          "new.success": 108,
+          "new.n": 144,
+          "held.success": 36,
+          "held.n": 96,
+          "held.exact_path": 36,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 0,
+          "old_success_retained": 120,
+          "old_success_before": 120,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 888,
+          "executor.cache_miss": 392,
+          "executor.complex_products": 2785664,
+          "A.terminal_success": 333,
+          "B.terminal_success": 385,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 4,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 75.5,
+          "mean_metrics.evidence_records": 597.0,
+          "mean_metrics.choose_ms": 77.8669595,
+          "mean_metrics.observe_ms": 20.865585,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 7.895046499999999,
+          "mean_executor.actual_compile_ms": 3.8594555,
+          "extra_confirmation_scalars": 0
+        },
+        "incremental_program_guard": {
+          "old_before.success": 144,
+          "old_before.n": 144,
+          "old_after.success": 144,
+          "old_after.n": 144,
+          "new.success": 144,
+          "new.n": 144,
+          "held.success": 96,
+          "held.n": 96,
+          "held.exact_path": 96,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 32,
+          "old_success_retained": 144,
+          "old_success_before": 144,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 1280,
+          "metrics.intermediate_scalars": 0,
+          "metrics.synthesized_paths": 3,
+          "executor.cache_hit": 1067,
+          "executor.cache_miss": 213,
+          "executor.complex_products": 2745984,
+          "A.terminal_success": 405,
+          "B.terminal_success": 554,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 32,
+              "n": 32
+            },
+            "3": {
+              "success": 32,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 60.5,
+          "mean_metrics.evidence_records": 378.75,
+          "mean_metrics.choose_ms": 72.7954975,
+          "mean_metrics.observe_ms": 81.72945025,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 6.86080725,
+          "mean_executor.actual_compile_ms": 2.6112155,
+          "extra_confirmation_scalars": 0
+        }
+      }
+    },
+    {
+      "law": "factorized_full_depth",
+      "mode": "intermediate",
+      "n_seeds": 4,
+      "policies": {
+        "incremental": {
+          "old_before.success": 116,
+          "old_before.n": 144,
+          "old_after.success": 116,
+          "old_after.n": 144,
+          "new.success": 120,
+          "new.n": 144,
+          "held.success": 36,
+          "held.n": 96,
+          "held.exact_path": 36,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 0,
+          "old_success_retained": 116,
+          "old_success_before": 116,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 691,
+          "metrics.intermediate_scalars": 589,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 1043,
+          "executor.cache_miss": 237,
+          "executor.complex_products": 2744960,
+          "A.terminal_success": 174,
+          "B.terminal_success": 196,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 4,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 68.0,
+          "mean_metrics.evidence_records": 531.0,
+          "mean_metrics.choose_ms": 44.1548065,
+          "mean_metrics.observe_ms": 2.467437,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 5.3626605000000005,
+          "mean_executor.actual_compile_ms": 2.11804275,
+          "extra_confirmation_scalars": 0
+        },
+        "flat": {
+          "old_before.success": 120,
+          "old_before.n": 144,
+          "old_after.success": 120,
+          "old_after.n": 144,
+          "new.success": 108,
+          "new.n": 144,
+          "held.success": 40,
+          "held.n": 96,
+          "held.exact_path": 40,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 0,
+          "old_success_retained": 116,
+          "old_success_before": 120,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 686,
+          "metrics.intermediate_scalars": 594,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 1018,
+          "executor.cache_miss": 262,
+          "executor.complex_products": 2749952,
+          "A.terminal_success": 160,
+          "B.terminal_success": 211,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 8,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 553.25,
+          "mean_metrics.choose_ms": 58.65055925,
+          "mean_metrics.observe_ms": 1.1042857499999998,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 5.68152775,
+          "mean_executor.actual_compile_ms": 2.4527855,
+          "extra_confirmation_scalars": 0
+        },
+        "round_robin": {
+          "old_before.success": 96,
+          "old_before.n": 144,
+          "old_after.success": 96,
+          "old_after.n": 144,
+          "new.success": 88,
+          "new.n": 144,
+          "held.success": 40,
+          "held.n": 96,
+          "held.exact_path": 40,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 0,
+          "old_success_retained": 96,
+          "old_success_before": 96,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 694,
+          "metrics.intermediate_scalars": 586,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 839,
+          "executor.cache_miss": 441,
+          "executor.complex_products": 2778880,
+          "A.terminal_success": 38,
+          "B.terminal_success": 41,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 8,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 718.25,
+          "mean_metrics.choose_ms": 17.427550500000002,
+          "mean_metrics.observe_ms": 1.20902675,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 7.3495085,
+          "mean_executor.actual_compile_ms": 4.0063695,
+          "extra_confirmation_scalars": 0
+        },
+        "random": {
+          "old_before.success": 20,
+          "old_before.n": 144,
+          "old_after.success": 20,
+          "old_after.n": 144,
+          "new.success": 18,
+          "new.n": 144,
+          "held.success": 13,
+          "held.n": 96,
+          "held.exact_path": 13,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 2,
+          "old_success_retained": 20,
+          "old_success_before": 20,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 705,
+          "metrics.intermediate_scalars": 575,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 886,
+          "executor.cache_miss": 394,
+          "executor.complex_products": 2771584,
+          "A.terminal_success": 29,
+          "B.terminal_success": 37,
+          "held_depth": {
+            "1": {
+              "success": 10,
+              "n": 32
+            },
+            "2": {
+              "success": 3,
+              "n": 32
+            },
+            "3": {
+              "success": 0,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 681.5,
+          "mean_metrics.choose_ms": 2.335566,
+          "mean_metrics.observe_ms": 1.61118975,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 7.303213,
+          "mean_executor.actual_compile_ms": 3.5634535,
+          "extra_confirmation_scalars": 0
+        },
+        "incremental_factor": {
+          "old_before.success": 144,
+          "old_before.n": 144,
+          "old_after.success": 136,
+          "old_after.n": 144,
+          "new.success": 144,
+          "new.n": 144,
+          "held.success": 88,
+          "held.n": 96,
+          "held.exact_path": 88,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 24,
+          "old_success_retained": 136,
+          "old_success_before": 144,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 694,
+          "metrics.intermediate_scalars": 586,
+          "metrics.synthesized_paths": 1,
+          "executor.cache_hit": 1116,
+          "executor.cache_miss": 164,
+          "executor.complex_products": 2733440,
+          "A.terminal_success": 205,
+          "B.terminal_success": 248,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 32,
+              "n": 32
+            },
+            "3": {
+              "success": 24,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 55.0,
+          "mean_metrics.evidence_records": 418.25,
+          "mean_metrics.choose_ms": 58.3654525,
+          "mean_metrics.observe_ms": 46.6937845,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 5.89347525,
+          "mean_executor.actual_compile_ms": 2.0932255,
+          "extra_confirmation_scalars": 0
+        },
+        "flat_factor": {
+          "old_before.success": 144,
+          "old_before.n": 144,
+          "old_after.success": 128,
+          "old_after.n": 144,
+          "new.success": 144,
+          "new.n": 144,
+          "held.success": 96,
+          "held.n": 96,
+          "held.exact_path": 96,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 32,
+          "old_success_retained": 128,
+          "old_success_before": 144,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 676,
+          "metrics.intermediate_scalars": 604,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 1114,
+          "executor.cache_miss": 166,
+          "executor.complex_products": 2734464,
+          "A.terminal_success": 205,
+          "B.terminal_success": 253,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 32,
+              "n": 32
+            },
+            "3": {
+              "success": 32,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 402.5,
+          "mean_metrics.choose_ms": 91.7325825,
+          "mean_metrics.observe_ms": 3.231967,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 7.00209825,
+          "mean_executor.actual_compile_ms": 2.73462025,
+          "extra_confirmation_scalars": 0
+        },
+        "incremental_program": {
+          "old_before.success": 144,
+          "old_before.n": 144,
+          "old_after.success": 136,
+          "old_after.n": 144,
+          "new.success": 144,
+          "new.n": 144,
+          "held.success": 96,
+          "held.n": 96,
+          "held.exact_path": 96,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 32,
+          "old_success_retained": 136,
+          "old_success_before": 144,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 685,
+          "metrics.intermediate_scalars": 595,
+          "metrics.synthesized_paths": 4,
+          "executor.cache_hit": 1130,
+          "executor.cache_miss": 150,
+          "executor.complex_products": 2730880,
+          "A.terminal_success": 192,
+          "B.terminal_success": 260,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 32,
+              "n": 32
+            },
+            "3": {
+              "success": 32,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 57.5,
+          "mean_metrics.evidence_records": 415.5,
+          "mean_metrics.choose_ms": 65.74534825,
+          "mean_metrics.observe_ms": 42.318505,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 6.01051225,
+          "mean_executor.actual_compile_ms": 2.1272955,
+          "extra_confirmation_scalars": 0
+        },
+        "flat_program": {
+          "old_before.success": 140,
+          "old_before.n": 144,
+          "old_after.success": 140,
+          "old_after.n": 144,
+          "new.success": 144,
+          "new.n": 144,
+          "held.success": 96,
+          "held.n": 96,
+          "held.exact_path": 96,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 32,
+          "old_success_retained": 140,
+          "old_success_before": 140,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 675,
+          "metrics.intermediate_scalars": 605,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 1121,
+          "executor.cache_miss": 159,
+          "executor.complex_products": 2733056,
+          "A.terminal_success": 204,
+          "B.terminal_success": 248,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 32,
+              "n": 32
+            },
+            "3": {
+              "success": 32,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 84.0,
+          "mean_metrics.evidence_records": 402.5,
+          "mean_metrics.choose_ms": 86.98151625,
+          "mean_metrics.observe_ms": 2.3356215000000002,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 5.55587325,
+          "mean_executor.actual_compile_ms": 1.87007175,
+          "extra_confirmation_scalars": 0
+        },
+        "incremental_factor_guard": {
+          "old_before.success": 144,
+          "old_before.n": 144,
+          "old_after.success": 144,
+          "old_after.n": 144,
+          "new.success": 144,
+          "new.n": 144,
+          "held.success": 88,
+          "held.n": 96,
+          "held.exact_path": 88,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 24,
+          "old_success_retained": 144,
+          "old_success_before": 144,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 689,
+          "metrics.intermediate_scalars": 591,
+          "metrics.synthesized_paths": 0,
+          "executor.cache_hit": 1115,
+          "executor.cache_miss": 165,
+          "executor.complex_products": 2733824,
+          "A.terminal_success": 202,
+          "B.terminal_success": 249,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 32,
+              "n": 32
+            },
+            "3": {
+              "success": 24,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 56.0,
+          "mean_metrics.evidence_records": 424.25,
+          "mean_metrics.choose_ms": 63.97725825,
+          "mean_metrics.observe_ms": 52.11792825,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 10.211053,
+          "mean_executor.actual_compile_ms": 5.6000875,
+          "extra_confirmation_scalars": 0
+        },
+        "incremental_program_guard": {
+          "old_before.success": 140,
+          "old_before.n": 144,
+          "old_after.success": 140,
+          "old_after.n": 144,
+          "new.success": 144,
+          "new.n": 144,
+          "held.success": 96,
+          "held.n": 96,
+          "held.exact_path": 96,
+          "held.success_path_never_executed": 0,
+          "held.success_path_never_rewarded": 32,
+          "old_success_retained": 140,
+          "old_success_before": 140,
+          "metrics.feedback_scalars": 1280,
+          "metrics.terminal_scalars": 691,
+          "metrics.intermediate_scalars": 589,
+          "metrics.synthesized_paths": 2,
+          "executor.cache_hit": 1131,
+          "executor.cache_miss": 149,
+          "executor.complex_products": 2730752,
+          "A.terminal_success": 197,
+          "B.terminal_success": 254,
+          "held_depth": {
+            "1": {
+              "success": 32,
+              "n": 32
+            },
+            "2": {
+              "success": 32,
+              "n": 32
+            },
+            "3": {
+              "success": 32,
+              "n": 32
+            }
+          },
+          "mean_metrics.admitted_paths": 54.5,
+          "mean_metrics.evidence_records": 413.75,
+          "mean_metrics.choose_ms": 59.69160225,
+          "mean_metrics.observe_ms": 39.48661525,
+          "mean_executor.peak_compiled_bytes": 16384.0,
+          "mean_executor.bank_bytes": 21504.0,
+          "mean_executor.actual_path_exec_ms": 5.5795515,
+          "mean_executor.actual_compile_ms": 1.9394369999999999,
+          "extra_confirmation_scalars": 0
+        }
+      }
+    }
+  ]
+}
