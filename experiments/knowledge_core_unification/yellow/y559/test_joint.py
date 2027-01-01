@@ -2,7 +2,7 @@
 import copy,itertools,random,unittest
 from fractions import Fraction as F
 import numpy as np
-from joint import *
+from experiments.knowledge_core_unification.yellow.y559.joint import *
 
 def scope(n=4):return Scope('a'*64,'b'*64,'c'*64,17,n,'synthetic')
 def chemistry(sc,unsafe=(),phase='awake',global_ado=.1):
