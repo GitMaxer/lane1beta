@@ -106,6 +106,7 @@ def native_campaign(*,raw=True):
         any(r.get("credit") and r["credit"]["status"]=="source_disjoint_hypothesis_only" for r in g["rows"])}
     result=dict(origin="native",scope="actual independent-seed tiny CPU Flat 2x32, shared VSA dictionary, controlled role laws",
         target=TARGET,production_enabled=False,qualified_skills=0,model_sha=model.identity,calibration_sha=cal.identity,
+        model_parameters=dict(prior=model.prior.tolist(),scale=model.scale.tolist()),
         calibration=dict(status=cal.status,threshold=cal.threshold,grid=cal.rows),groups=groups,
         split_counts={k:len(v) for k,v in split_examples.items()},owner_fingerprints=len(groups),source_disjoint=True,
         held_metrics=dict(examples=len(held),shadow_issued=len(issued),shadow_matched=sum(r["matched"] for r in issued),

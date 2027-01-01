@@ -57,6 +57,9 @@ class Contracts(unittest.TestCase):
             with self.assertRaises(ValueError):c.calibrate(model,(bad,*cal[1:]))
         with self.assertRaises(ValueError):c.fit(fit[:8])
         with self.assertRaises(ValueError):c.fit((fit[0],*fit))
+        with self.assertRaises(ValueError):c.calibrate(replace(model,scale=model.scale*2),cal)
+        bad=replace(fit[0],source=replace(fit[0].source,source_sha="new-id",tick=999))
+        with self.assertRaises(ValueError):c.fit((bad,*fit))
         seal=c.calibrate(model,cal)
         for key in ("owner","weight_sha","form","source_sha"):
             with self.assertRaises(ValueError):c.forecast(model,seal,replace(held[0].source,**{key:getattr(cal[0].source,key)}))
@@ -80,6 +83,33 @@ class Contracts(unittest.TestCase):
         v=c.choose(p,.45);self.assertEqual(len(v.early),2)
         self.assertFalse(set(v.early)&set(v.aligned));self.assertTrue(all(x<y for x,y in zip(v.early,v.aligned)))
         with self.assertRaises(ValueError):c.Calendar((2,),(1,),.5)
+
+    def test_frozen_calendar_physical_validation(self):
+        # Synthetic HMT13 frames exercise the physical checker, not a native result.
+        from experiments.multidimensional_knowledge.hmt14_predictive_horizon.contracts import verify_physical
+        z,bank,b,p,o=synthetic();source=c.snapshot(z.r,bank,b,p,"weight")
+        fit,cal,held=panels();model=c.fit(fit);seal=c.calibrate(model,cal);ticket=c.forecast(model,seal,held[0].source)
+        ticket=replace(ticket,snapshot_sha=source.identity,calendar=c.Calendar(o.schedule.early,o.schedule.aligned,.8))
+        o=replace(o,mode="forecast",origin="native")
+        self.assertEqual(verify_physical(b,p,source,ticket,o).physical_ticks,112)
+        for bad in (replace(o,physical_ticks=104),replace(o,schedule=replace(o.schedule,early=(1,4))),replace(o,phases=o.phases[:1])):
+            with self.assertRaises(ValueError):verify_physical(b,p,source,ticket,bad)
+        with self.assertRaises(ValueError):verify_physical(b,p,source,replace(ticket,snapshot_sha="wrong"),o)
+
+    def test_portable_factor_metric_guard(self):
+        from experiments.multidimensional_knowledge.hmt14_predictive_horizon.verify import _check_physical_evaluation
+        z,bank,b,p,o=synthetic();e=m.assess(z.r,bank,b,p,o,target=10);stored=c.t._json_data(e)
+        self.assertEqual(_check_physical_evaluation(o,e,stored,10,False),(e.evidence_sha,True))
+        stored["contrasts"][0]["aligned_factor"]["relative_residual"]+=1.5e-12
+        with self.assertRaises(ValueError):_check_physical_evaluation(o,e,stored,10,True)
+        def rehash():
+            stored["evidence_sha"]=h._digest(o.identity,10,stored["integrity"],stored["contrasts"],stored["coherence"],stored["status"])
+        rehash()
+        self.assertFalse(_check_physical_evaluation(o,e,stored,10,True)[1])
+        with self.assertRaises(ValueError):_check_physical_evaluation(o,e,stored,10,False)
+        stored["contrasts"][0]["aligned_factor"]["relative_residual"]+=1e-6
+        rehash()
+        with self.assertRaises(ValueError):_check_physical_evaluation(o,e,stored,10,True)
 
     def test_physical_snapshot_and_protected_credit(self):
         z,bank,b,p,o=synthetic();source=c.snapshot(z.r,bank,b,p,"real-weight-sha")

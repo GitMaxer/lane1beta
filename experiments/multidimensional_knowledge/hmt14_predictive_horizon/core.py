@@ -93,6 +93,8 @@ def labels_from_arm(plan,arm):
 
 def _distinct(rows):
     if not rows or len(set(r.source.source_sha for r in rows))!=len(rows):raise ValueError("duplicate or empty source evidence")
+    if len({(r.source.owner,r.source.form) for r in rows})!=len(rows) or len({(r.source.owner,r.source.tick) for r in rows})!=len(rows):
+        raise ValueError("duplicate owner form or physical clock")
     by_owner={}
     for r in rows:
         key=r.source.owner;sha=r.source.weight_sha
@@ -186,6 +188,7 @@ class Calibration:
 
 
 def calibrate(model,rows):
+    if model.identity!=fit(model.examples).identity:raise ValueError("unmatched exact fit model")
     rows=tuple(rows);_distinct(rows);_disjoint(model.examples,rows)
     stats=[]
     for threshold in THRESHOLDS:

@@ -95,3 +95,124 @@ identity, calibration failure & OOD, schedule collisions, physical
 snapshot & protected-credit refusals. Native dependencies unavailable
 locally; actual CPU CI is separate. Synthetic results are protocol
 tests, not scientific Flat outcomes.
+
+## Native CPU qualification — PASS (01.01.2027)
+
+Executed commit `64797714509e62dbf81063e4ff859ceb521b350b`.
+[HMT14 Predictive Horizon, run 53071111686](https://github.com/GitMaxer/lane1beta/actions/runs/53071111686):
+все шаги SUCCESS, включая 5/5 original unit contracts, actual
+independent-owner campaign, strict raw physical re-fit and verifier.
+[Artifact 18374236854](https://github.com/GitMaxer/lane1beta/actions/runs/53071111686/artifacts/18374236854)
+скачан и проверен: ZIP 2 945 540 bytes, SHA256
+`0ddac7a59c6fa4a5a682ee062dbb4dde92b42015355e8147d4928422a0493e5e`;
+JSON 12 216 764 bytes, SHA256
+`04d791b7845a0512fb543652847acb673291abb40ca87e506d702e561af2546b`.
+Model `73a57f52f4cee8019a674d96d2072135faf69c684d154c8be7c3a1b499354026`,
+calibration `4b86808eceea5970cf96484e43b86264b94f315e728b87b299f0cecb9b8df1c7`.
+
+| Split | Actual seeds | Observed ready forms | Physical probe ticks |
+|---|---|---:|---:|
+| Fit | 19,23,29 | 29 | 232 |
+| Calibration | 31,37 | 10 | 80 |
+| Held | 41,43 | 10 | 496 |
+| Total | 7 distinct weight fingerprints | 49 | 808 |
+
+160 candidate forms, 56 warmup source ticks, 216 source ticks, 808 actual
+probe frames = 1024 physical ticks in registered campaign; 49/49 raw witness
+records, 10/10 held predictions reconstructed, 4/4 signed experiments,
+7/7 owner rollback. 111 no-ready boundaries retained in receipt. No
+trained skills or native parameter updates. 392 future physical labels:
+183 admissible non-delivery, 104 admissible delivery, 105 blocked.
+
+### Sealed calibration and held-out event prediction
+
+| Confidence threshold | Issued (calibration) | Matches | Owners |
+|---|---:|---:|---:|
+| .45 | 10 | 5 | 2 |
+| .55 | 10 | 6 | 2 |
+| .65 | 5 | 4 | 2 |
+| .75 | 0 | 0 | 0 |
+
+Selected .65 by preregistered rules (4/5=80%, NOT confidence guarantee).
+Held: 8/10 admitted, 6/8 matched (75% conditional accuracy, 60% of all
+ready inputs), two abstentions. Historical fixed 2-pulse matched 4/10;
+prior-only with same threshold issued 0/10; retrospective HMT13 oracle
+ready 7/10. Mean multiclass Brier .51426684 vs marginal .58994141
+(12.8275% relative decrease). No target scores or future frames used
+to choose the held forecast. **Do not infer universal generalization**:
+10 observations, only five distinct held forms repeated across two
+held seeds, shared dictionary, synthetic role laws, correlated within
+owner; no new vocabulary or trained checkpoints.
+
+Important equal-exposure **post-hoc comparator** (NOT registered tuning):
+all eight issued calendars happened to be the same (early=2, aligned=3).
+Plain single-pulse (2,3) on all ten matches 6/10, same total number of
+hits; the conditional model refused two of the other windows.
+The historic 2-pulse comparator had more conjunctive constraints and
+was not dose-count equivalent. Brier reduction and selective admission
+are genuine pilot measurements; new adaptive timing superiority over
+simple (2,3) is NOT established. In probe windows 19 (both held seeds),
+forecast incorrectly admitted even though all eight actual future
+ticks were chemically blocked. Window22 seed41 has late delivery+7
+(oracle ready), not predicted; seed43 silent, correctly abstained.
+
+### Actual signed credit, not a surrogate model result
+
+Predeclared first two issued boundaries per held owner (4 total,
+no selection by observed outcomes), all four physically matched.
+Signed branches executed before control witness. 24/24 phase-level
+topology exact and chemistry admissible, 12/12 aligned contrasts
+failed `nonlocal_zonal_amplitude`. Full local odd-energy .032168–.267616
+(vs needed .5); max target margin gain 1.623202e-5 (minimum 1e-4);
+0/4 qualified hypotheses; 0 qualified skill writes. Worst
+availability loss =0.0 on tested signed arms; minimum target
+availability ~.90944. Not evidence of causal metabolic plasticity.
+No signed experiment at the two unanticipated chemically blocked
+boundaries: first-two diagnostic budget already exhausted.
+This separates the two bottlenecks: forecast chemical headroom and
+isolate genuinely localized causal signal after delivery.
+
+Exploratory physical source diagnosis (not re-used for admission):
+current chemistry cap minus high ladder fraction at correct
+first three windows: +.05485/.02364, +.01714/.01717, +.01074/.01083
+for owners41/43. At both entirely blocked future windows19 still
+positive +.00454/+ .00462 at current source! Merely testing current
+ATP/ADO is insufficient; forecast future resource trajectory/uncertainty
+and refractory/Mesh event timing separately. Do not select margin
+threshold after seeing held results and claim independent success.
+
+### Evidence integrity and hardening
+
+Strict original CI verifier reconstructed exact model/calibration
+and all 808 native physical frames. Separate local downloaded-artifact
+verification with NumPy 2.3.5: same exact raw frame, source/witness,
+model/calibration and stored ticket/evidence digests; 49/49 sources,
+808/808 frames, 10/10 held, 4/4 signed. Derived ticket SHA byte-exact
+3/10; derived physical evaluation SHA 0/4 due last-bit float differences.
+Portable mode only relaxes comparisons of **derived FP64 scalars**:
+relative 1e-12/absolute 1e-14; cancellation-sensitive factor
+relative_residual/directional_share alone absolute 2e-12 (observed
+6.00e-13 and 1.29e-12); topology, categorical decisions, stored hashes,
+raw dose, arrays, source plan, model/calibration remain exact.
+Strict mode remains default. Recompute prior/oracle/fixed comparison
+and Brier as well. Future receipts include exact fit prior/scale.
+Additional local contracts: duplicate owner-form/clock, forged fit
+parameters, frozen physical calendar tamper, portable metric/hash
+tamper. Local 7/7 PASS. The hardening commit does not change model
+algorithm, registered calibration, data, or default production runtime;
+repeat CI will qualify it separately.
+
+## Proposed HMT15 — Factorized Refractory-Metabolic Event Geometry & Locality-Selective Credit
+
+Prioritize two explicit, independent gates rather than amplify router:
+1. Forecast ATP/ADO headroom over the future event window (a bounded
+   trajectory + uncertainty); then a separate membrane/refractory
+   harmonic clock for local delivery. Current headroom is a survival
+   constraint, not hardcoded clinical constant.
+2. Select candidate local harmonic planes using genuine source-resolved
+   history of Mesh event energy, recurrent leakage and held readout safety.
+   Require new owner seeds, form-disjoint panels, matched-pulse fixed
+   comparator and strict native protected readout/EOS before writes.
+3. No new native source qualification or G3 launch until independent
+   behavior and exact runtime review. HMT14 is experimental; it is not
+   an autonomously learned skill or a measured whole-organism acceleration.
