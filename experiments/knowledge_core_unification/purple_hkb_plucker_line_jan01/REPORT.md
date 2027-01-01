@@ -142,3 +142,18 @@ nonlinear comparison, global incidence remains independent:
 Original spectral-only variant reproduce with trailing reference_bound.
 New componentwise directional bound default. Exact-author fixture uses
 exact_line mode. All evidence transparent JSON, no opaque artifacts.
+
+## Supplemental precise actual new-line drift
+
+Fresh independently authored exact-source dense299300 axis2: main
+declared5e−8 global bound7.176e−7, exact-author1e−12 bound1.444e−11,
+both issued and actual27/27, fixed typed basis refuses. A **new distinct
+hidden rank1 line** is authored after baseline, actual target192 source
+revision receipts while old independent guard still current. Old issued
+line invalidates; new target fit/cal proposal cannot pass delayed guard,
+all affected parent refuses. Actual independent guard96 revisions
+qualify new global proof bound2.666e−11 at fixed exact-author tolerance,
+actual new27/27; same entire exterior grid and previous unaffected
+handles. Actual red guard final receipt revoke/next revision explicit
+reissue exact categorical grid and27/27, old handle stale. Controlled
+precise actual source author, not natural generalization claim.

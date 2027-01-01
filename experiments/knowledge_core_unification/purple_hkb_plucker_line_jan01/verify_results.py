@@ -30,5 +30,8 @@ def verify():
     assert not d['tight_line']['adapter']['accepted']
     for name,n in [('final_298600_geometry_rank2.json',22),('final_298800_nonstationary.json',27),('final_298900_thin.json',23)]:
         d=by[name];assert d['actual']['global']['scope']=={'near_exact':0,'refused':n}and d['incidence_diagnostic']['refused']==n
+    if 'final_299300_exact_drift.json'in by:
+        d=by['final_299300_exact_drift.json'];r=d['exact_drift'];assert d['exact_line']['adapter']['accepted']and not r['delayed']['accepted']and r['admitted']['accepted']and r['old_stale']and r['outside_exact']and r['restore_exact']
+        assert r['actual']['scope']==r['actual_restored']['scope']=={'near_exact':27,'refused':0}
     print('verified',len(records),'actual source global rank-one records')
 if __name__=='__main__':verify()
