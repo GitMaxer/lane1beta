@@ -10,7 +10,7 @@ if __package__:
 else:
  from lexical_spans import LexicalTokenizer,plan_spans,tokenizer_digest,policy_digest
 
-ASSETS=Path(os.environ.get('Y452_ASSETS','/workspace/scratch/b29c63c93a9b/lane1beta-yellow'))
+ASSETS=Path(os.environ.get('Y452_ASSETS',str(Path.cwd())))
 
 class TokenOnly:
  CONTENT_STOP=Flat.CONTENT_STOP
