@@ -1,0 +1,1558 @@
+[
+  {
+    "seed": 21981,
+    "n": 48,
+    "regime": "mixed",
+    "build": {
+      "compact_build_ms": 516.7343180000898,
+      "flat_build_ms": 105.15494199989917,
+      "cap": 180727
+    },
+    "phases": [
+      {
+        "phase": "initial",
+        "rows": {
+          "dense_lru_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 7.252519499616028,
+              "4": 17.913352500272595,
+              "16": 30.915817000277457
+            },
+            "p95": {
+              "1": 9.488662400053725,
+              "4": 26.874177400259214,
+              "16": 46.91170309988592
+            },
+            "before": {
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            },
+            "after": {
+              "misses": 192,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            }
+          },
+          "walsh_lru_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 2.515910000056465,
+              "4": 7.266751500083046,
+              "16": 13.934346500263928
+            },
+            "p95": {
+              "1": 4.90464940048696,
+              "4": 18.810333199871806,
+              "16": 21.550006049665168
+            },
+            "before": {
+              "factor_bytes": 0,
+              "factor_entries": 0,
+              "factor_budget": 196608,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 65536
+              },
+              "combined_bytes": 0,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 82,
+              "peak_work_model": 1687456,
+              "peak_accepted_work": 1687456,
+              "factor_build_ns": 162930504,
+              "factor_builds": 82,
+              "peak_factor_bytes": 167482,
+              "solve_calls": 192,
+              "solve_ns": 262143392,
+              "hits": 110,
+              "evictions": 78,
+              "factor_bytes": 167482,
+              "factor_entries": 4,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 1155,
+                "full_fht_ns": 35845208,
+                "peak_bytes": 65408,
+                "hits": 637,
+                "hit_ns": 596408,
+                "evictions": 1043,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 232890,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_rank_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 2.602255000056175,
+              "4": 6.0288295003374515,
+              "16": 13.401491999957216
+            },
+            "p95": {
+              "1": 3.6890780496378284,
+              "4": 11.868242249875035,
+              "16": 21.889234700165613
+            },
+            "before": {
+              "factor_bytes": 0,
+              "factor_entries": 0,
+              "factor_budget": 196608,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 65536
+              },
+              "combined_bytes": 0,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 69,
+              "peak_work_model": 1687456,
+              "peak_accepted_work": 1687456,
+              "factor_build_ns": 123887117,
+              "factor_builds": 69,
+              "peak_factor_bytes": 167610,
+              "solve_calls": 192,
+              "solve_ns": 256677763,
+              "hits": 123,
+              "evictions": 65,
+              "factor_bytes": 167610,
+              "factor_entries": 4,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 595,
+                "full_fht_ns": 18504693,
+                "peak_bytes": 65408,
+                "hits": 861,
+                "hit_ns": 751676,
+                "evictions": 483,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 233018,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 4,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_lru_no_pair_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 2.726361499298946,
+              "4": 6.609753999782697,
+              "16": 11.944630000016332
+            },
+            "p95": {
+              "1": 4.241839450469342,
+              "4": 13.56959555023422,
+              "16": 28.212077800708354
+            },
+            "before": {
+              "factor_bytes": 0,
+              "factor_entries": 0,
+              "factor_budget": 262144,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 0,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 35,
+              "peak_work_model": 1687456,
+              "peak_accepted_work": 1687456,
+              "factor_build_ns": 88058118,
+              "factor_builds": 35,
+              "peak_factor_bytes": 250382,
+              "solve_calls": 192,
+              "solve_ns": 354734503,
+              "hits": 157,
+              "evictions": 29,
+              "factor_bytes": 250382,
+              "factor_entries": 6,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 749,
+                "full_fht_ns": 28540207,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 250382,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          }
+        }
+      },
+      {
+        "phase": "mask_growth",
+        "rows": {
+          "dense_lru_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 6.928829500338907,
+              "4": 16.345746500519454,
+              "16": 28.978812000332255
+            },
+            "p95": {
+              "1": 8.56835690015032,
+              "4": 23.57082874996194,
+              "16": 40.80730840023534
+            },
+            "before": {
+              "misses": 192,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            },
+            "after": {
+              "misses": 383,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            }
+          },
+          "walsh_lru_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 2.4828304999573447,
+              "4": 8.13425249998545,
+              "16": 13.456555000175285
+            },
+            "p95": {
+              "1": 4.9171052498877525,
+              "4": 11.370954199946935,
+              "16": 24.262840449227948
+            },
+            "before": {
+              "misses": 82,
+              "peak_work_model": 1687456,
+              "peak_accepted_work": 1687456,
+              "factor_build_ns": 162930504,
+              "factor_builds": 82,
+              "peak_factor_bytes": 167482,
+              "solve_calls": 192,
+              "solve_ns": 262143392,
+              "hits": 110,
+              "evictions": 78,
+              "factor_bytes": 167482,
+              "factor_entries": 4,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 1155,
+                "full_fht_ns": 35845208,
+                "peak_bytes": 65408,
+                "hits": 637,
+                "hit_ns": 596408,
+                "evictions": 1043,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 232890,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 164,
+              "peak_work_model": 1749672,
+              "peak_accepted_work": 1749672,
+              "factor_build_ns": 324292061,
+              "factor_builds": 164,
+              "peak_factor_bytes": 169104,
+              "solve_calls": 383,
+              "solve_ns": 542235087,
+              "hits": 219,
+              "evictions": 160,
+              "factor_bytes": 169104,
+              "factor_entries": 4,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 2268,
+                "full_fht_ns": 69230556,
+                "peak_bytes": 65408,
+                "hits": 1330,
+                "hit_ns": 1286999,
+                "evictions": 2156,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 234512,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_rank_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 2.4923739997575467,
+              "4": 6.10281150056835,
+              "16": 12.524391999704676
+            },
+            "p95": {
+              "1": 4.430878449920783,
+              "4": 9.753267249971032,
+              "16": 19.073979399945525
+            },
+            "before": {
+              "misses": 69,
+              "peak_work_model": 1687456,
+              "peak_accepted_work": 1687456,
+              "factor_build_ns": 123887117,
+              "factor_builds": 69,
+              "peak_factor_bytes": 167610,
+              "solve_calls": 192,
+              "solve_ns": 256677763,
+              "hits": 123,
+              "evictions": 65,
+              "factor_bytes": 167610,
+              "factor_entries": 4,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 595,
+                "full_fht_ns": 18504693,
+                "peak_bytes": 65408,
+                "hits": 861,
+                "hit_ns": 751676,
+                "evictions": 483,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 233018,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 4,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 148,
+              "peak_work_model": 1749672,
+              "peak_accepted_work": 1749672,
+              "factor_build_ns": 254421293,
+              "factor_builds": 148,
+              "peak_factor_bytes": 170914,
+              "solve_calls": 383,
+              "solve_ns": 492583225,
+              "hits": 235,
+              "evictions": 144,
+              "factor_bytes": 169232,
+              "factor_entries": 4,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 1064,
+                "full_fht_ns": 31604214,
+                "peak_bytes": 65408,
+                "hits": 2086,
+                "hit_ns": 1796865,
+                "evictions": 952,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 234640,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 4,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_lru_no_pair_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 2.5694705004752905,
+              "4": 5.878714000118634,
+              "16": 11.554557999716053
+            },
+            "p95": {
+              "1": 4.62197870001546,
+              "4": 9.436713099876211,
+              "16": 15.862707949963806
+            },
+            "before": {
+              "misses": 35,
+              "peak_work_model": 1687456,
+              "peak_accepted_work": 1687456,
+              "factor_build_ns": 88058118,
+              "factor_builds": 35,
+              "peak_factor_bytes": 250382,
+              "solve_calls": 192,
+              "solve_ns": 354734503,
+              "hits": 157,
+              "evictions": 29,
+              "factor_bytes": 250382,
+              "factor_entries": 6,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 749,
+                "full_fht_ns": 28540207,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 250382,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 70,
+              "peak_work_model": 1749672,
+              "peak_accepted_work": 1749672,
+              "factor_build_ns": 157583895,
+              "factor_builds": 70,
+              "peak_factor_bytes": 253686,
+              "solve_calls": 383,
+              "solve_ns": 598901912,
+              "hits": 313,
+              "evictions": 64,
+              "factor_bytes": 252004,
+              "factor_entries": 6,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 1498,
+                "full_fht_ns": 49126999,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 252004,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          }
+        }
+      },
+      {
+        "phase": "revoke",
+        "rows": {
+          "dense_lru_256k": {
+            "positive": 500,
+            "negative": 4,
+            "median": {
+              "1": 6.896030000007158,
+              "4": 16.738052000164316,
+              "16": 29.901858499670197
+            },
+            "p95": {
+              "1": 9.076708100155884,
+              "4": 24.34806504984408,
+              "16": 46.29269179959009
+            },
+            "before": {
+              "misses": 383,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            },
+            "after": {
+              "misses": 574,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            }
+          },
+          "walsh_lru_256k": {
+            "positive": 500,
+            "negative": 4,
+            "median": {
+              "1": 2.9291714999999385,
+              "4": 8.302361000005476,
+              "16": 14.837702500244632
+            },
+            "p95": {
+              "1": 6.359633800002482,
+              "4": 13.509003049921372,
+              "16": 23.00325410028563
+            },
+            "before": {
+              "misses": 164,
+              "peak_work_model": 1749672,
+              "peak_accepted_work": 1749672,
+              "factor_build_ns": 324292061,
+              "factor_builds": 164,
+              "peak_factor_bytes": 169104,
+              "solve_calls": 383,
+              "solve_ns": 542235087,
+              "hits": 219,
+              "evictions": 160,
+              "factor_bytes": 169104,
+              "factor_entries": 4,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 2268,
+                "full_fht_ns": 69230556,
+                "peak_bytes": 65408,
+                "hits": 1330,
+                "hit_ns": 1286999,
+                "evictions": 2156,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 234512,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 245,
+              "peak_work_model": 1749672,
+              "peak_accepted_work": 1749672,
+              "factor_build_ns": 495071140,
+              "factor_builds": 245,
+              "peak_factor_bytes": 192703,
+              "solve_calls": 574,
+              "solve_ns": 818454339,
+              "hits": 329,
+              "evictions": 240,
+              "factor_bytes": 192703,
+              "factor_entries": 5,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 3324,
+                "full_fht_ns": 104612088,
+                "peak_bytes": 65408,
+                "hits": 1996,
+                "hit_ns": 1961721,
+                "evictions": 3212,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 258111,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_rank_256k": {
+            "positive": 500,
+            "negative": 4,
+            "median": {
+              "1": 2.427622499908466,
+              "4": 6.708908000291558,
+              "16": 13.195557000472036
+            },
+            "p95": {
+              "1": 4.410546050485208,
+              "4": 9.985057249650707,
+              "16": 19.792000700226705
+            },
+            "before": {
+              "misses": 148,
+              "peak_work_model": 1749672,
+              "peak_accepted_work": 1749672,
+              "factor_build_ns": 254421293,
+              "factor_builds": 148,
+              "peak_factor_bytes": 170914,
+              "solve_calls": 383,
+              "solve_ns": 492583225,
+              "hits": 235,
+              "evictions": 144,
+              "factor_bytes": 169232,
+              "factor_entries": 4,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 1064,
+                "full_fht_ns": 31604214,
+                "peak_bytes": 65408,
+                "hits": 2086,
+                "hit_ns": 1796865,
+                "evictions": 952,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 234640,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 4,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 209,
+              "peak_work_model": 1749672,
+              "peak_accepted_work": 1749672,
+              "factor_build_ns": 360666787,
+              "factor_builds": 209,
+              "peak_factor_bytes": 192863,
+              "solve_calls": 574,
+              "solve_ns": 741593714,
+              "hits": 365,
+              "evictions": 205,
+              "factor_bytes": 169232,
+              "factor_entries": 4,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 1325,
+                "full_fht_ns": 39762443,
+                "peak_bytes": 65408,
+                "hits": 3058,
+                "hit_ns": 2708609,
+                "evictions": 1213,
+                "bytes": 65408,
+                "entries": 112,
+                "budget": 65536
+              },
+              "combined_bytes": 234640,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 4,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_lru_no_pair_256k": {
+            "positive": 500,
+            "negative": 4,
+            "median": {
+              "1": 2.3754839999128308,
+              "4": 5.326923999291466,
+              "16": 10.83913200045572
+            },
+            "p95": {
+              "1": 3.6532919002183917,
+              "4": 8.244175299932975,
+              "16": 19.76971565068197
+            },
+            "before": {
+              "misses": 70,
+              "peak_work_model": 1749672,
+              "peak_accepted_work": 1749672,
+              "factor_build_ns": 157583895,
+              "factor_builds": 70,
+              "peak_factor_bytes": 253686,
+              "solve_calls": 383,
+              "solve_ns": 598901912,
+              "hits": 313,
+              "evictions": 64,
+              "factor_bytes": 252004,
+              "factor_entries": 6,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 1498,
+                "full_fht_ns": 49126999,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 252004,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 104,
+              "peak_work_model": 1749672,
+              "peak_accepted_work": 1749672,
+              "factor_build_ns": 219170613,
+              "factor_builds": 104,
+              "peak_factor_bytes": 253686,
+              "solve_calls": 574,
+              "solve_ns": 848052331,
+              "hits": 470,
+              "evictions": 98,
+              "factor_bytes": 234153,
+              "factor_entries": 6,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 2183,
+                "full_fht_ns": 68434936,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 234153,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": 21983,
+    "n": 24,
+    "regime": "dense",
+    "build": {
+      "compact_build_ms": 613.3686850007507,
+      "flat_build_ms": 93.1216270000732,
+      "cap": 211219
+    },
+    "phases": [
+      {
+        "phase": "initial",
+        "rows": {
+          "dense_lru_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 13.242657500086352,
+              "4": 48.03130400023292,
+              "16": 103.15249349969235
+            },
+            "p95": {
+              "1": 27.699320049896414,
+              "4": 70.39448520040423,
+              "16": 144.28757729979225
+            },
+            "before": {
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            },
+            "after": {
+              "misses": 262,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            }
+          },
+          "walsh_lru_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 5.442913000024419,
+              "4": 14.840906499557605,
+              "16": 34.952617500039196
+            },
+            "p95": {
+              "1": 9.4373650505986,
+              "4": 24.218215950531885,
+              "16": 48.49731889962641
+            },
+            "before": {
+              "factor_bytes": 0,
+              "factor_entries": 0,
+              "factor_budget": 196608,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 65536
+              },
+              "combined_bytes": 0,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 244,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 554980347,
+              "factor_builds": 244,
+              "peak_factor_bytes": 195663,
+              "solve_calls": 262,
+              "solve_ns": 517776860,
+              "evictions": 242,
+              "hits": 18,
+              "factor_bytes": 192125,
+              "factor_entries": 2,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 46,
+                "full_fht_ns": 2490338,
+                "peak_bytes": 41712,
+                "hits": 1092,
+                "hit_ns": 1549147,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 233837,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_rank_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 5.305401000441634,
+              "4": 14.834441999937553,
+              "16": 31.573499000387528
+            },
+            "p95": {
+              "1": 10.317934550084825,
+              "4": 27.222590600058517,
+              "16": 65.176237599735
+            },
+            "before": {
+              "factor_bytes": 0,
+              "factor_entries": 0,
+              "factor_budget": 196608,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 65536
+              },
+              "combined_bytes": 0,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 247,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 589729888,
+              "factor_builds": 247,
+              "peak_factor_bytes": 195759,
+              "solve_calls": 262,
+              "solve_ns": 507515027,
+              "evictions": 246,
+              "hits": 15,
+              "factor_bytes": 152544,
+              "factor_entries": 1,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 46,
+                "full_fht_ns": 2372328,
+                "peak_bytes": 41712,
+                "hits": 1110,
+                "hit_ns": 1510972,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 194256,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 1,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_lru_no_pair_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 4.1404735006835836,
+              "4": 14.248715499888931,
+              "16": 33.09033349978563
+            },
+            "p95": {
+              "1": 6.875104949904198,
+              "4": 26.414738250696242,
+              "16": 44.47156430032919
+            },
+            "before": {
+              "factor_bytes": 0,
+              "factor_entries": 0,
+              "factor_budget": 262144,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 0,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 233,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 531758156,
+              "factor_builds": 233,
+              "peak_factor_bytes": 261175,
+              "solve_calls": 262,
+              "solve_ns": 492258532,
+              "evictions": 231,
+              "hits": 29,
+              "factor_bytes": 192125,
+              "factor_entries": 2,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 1053,
+                "full_fht_ns": 42010136,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 192125,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          }
+        }
+      },
+      {
+        "phase": "mask_growth",
+        "rows": {
+          "dense_lru_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 19.40332000003764,
+              "4": 55.04118250019019,
+              "16": 116.59732100042675
+            },
+            "p95": {
+              "1": 30.787066000448245,
+              "4": 81.04239380004398,
+              "16": 156.68286739978612
+            },
+            "before": {
+              "misses": 262,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            },
+            "after": {
+              "misses": 524,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            }
+          },
+          "walsh_lru_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 5.041890000029525,
+              "4": 13.348161000067194,
+              "16": 31.98075650016108
+            },
+            "p95": {
+              "1": 8.25737834989013,
+              "4": 23.45199355008843,
+              "16": 49.77543705008428
+            },
+            "before": {
+              "misses": 244,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 554980347,
+              "factor_builds": 244,
+              "peak_factor_bytes": 195663,
+              "solve_calls": 262,
+              "solve_ns": 517776860,
+              "evictions": 242,
+              "hits": 18,
+              "factor_bytes": 192125,
+              "factor_entries": 2,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 46,
+                "full_fht_ns": 2490338,
+                "peak_bytes": 41712,
+                "hits": 1092,
+                "hit_ns": 1549147,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 233837,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 483,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 1098466683,
+              "factor_builds": 483,
+              "peak_factor_bytes": 195663,
+              "solve_calls": 524,
+              "solve_ns": 1009137303,
+              "evictions": 481,
+              "hits": 41,
+              "factor_bytes": 192125,
+              "factor_entries": 2,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 46,
+                "full_fht_ns": 2490338,
+                "peak_bytes": 41712,
+                "hits": 2201,
+                "hit_ns": 2948646,
+                "delta_updates": 10,
+                "delta_rows": 10,
+                "delta_ns": 279049,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 233837,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_rank_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 4.1638635002527735,
+              "4": 12.988048999886814,
+              "16": 31.639527500374243
+            },
+            "p95": {
+              "1": 11.485326749516377,
+              "4": 19.478135650388136,
+              "16": 43.84608880054656
+            },
+            "before": {
+              "misses": 247,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 589729888,
+              "factor_builds": 247,
+              "peak_factor_bytes": 195759,
+              "solve_calls": 262,
+              "solve_ns": 507515027,
+              "evictions": 246,
+              "hits": 15,
+              "factor_bytes": 152544,
+              "factor_entries": 1,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 46,
+                "full_fht_ns": 2372328,
+                "peak_bytes": 41712,
+                "hits": 1110,
+                "hit_ns": 1510972,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 194256,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 1,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 486,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 1079138713,
+              "factor_builds": 486,
+              "peak_factor_bytes": 195759,
+              "solve_calls": 524,
+              "solve_ns": 959374067,
+              "evictions": 484,
+              "hits": 38,
+              "factor_bytes": 192189,
+              "factor_entries": 2,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 46,
+                "full_fht_ns": 2372328,
+                "peak_bytes": 41712,
+                "hits": 2222,
+                "hit_ns": 2841178,
+                "delta_updates": 10,
+                "delta_rows": 10,
+                "delta_ns": 130446,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 233901,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 2,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_lru_no_pair_256k": {
+            "positive": 504,
+            "negative": 0,
+            "median": {
+              "1": 4.621131500243791,
+              "4": 13.983029499740951,
+              "16": 35.09256999996069
+            },
+            "p95": {
+              "1": 8.669730099290971,
+              "4": 22.19964810001329,
+              "16": 52.3266408496056
+            },
+            "before": {
+              "misses": 233,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 531758156,
+              "factor_builds": 233,
+              "peak_factor_bytes": 261175,
+              "solve_calls": 262,
+              "solve_ns": 492258532,
+              "evictions": 231,
+              "hits": 29,
+              "factor_bytes": 192125,
+              "factor_entries": 2,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 1053,
+                "full_fht_ns": 42010136,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 192125,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 458,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 1067132275,
+              "factor_builds": 458,
+              "peak_factor_bytes": 261175,
+              "solve_calls": 524,
+              "solve_ns": 988388997,
+              "evictions": 456,
+              "hits": 66,
+              "factor_bytes": 192125,
+              "factor_entries": 2,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 2108,
+                "full_fht_ns": 86271842,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 192125,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          }
+        }
+      },
+      {
+        "phase": "revoke",
+        "rows": {
+          "dense_lru_256k": {
+            "positive": 469,
+            "negative": 35,
+            "median": {
+              "1": 7.1627550000812334,
+              "4": 56.6048799996679,
+              "16": 114.25626449999982
+            },
+            "p95": {
+              "1": 31.12892309986819,
+              "4": 88.22313759997087,
+              "16": 151.76411424972682
+            },
+            "before": {
+              "misses": 524,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            },
+            "after": {
+              "misses": 786,
+              "bytes": 0,
+              "entries": 0,
+              "budget": 262144
+            }
+          },
+          "walsh_lru_256k": {
+            "positive": 469,
+            "negative": 35,
+            "median": {
+              "1": 3.707001500060869,
+              "4": 17.8447410003173,
+              "16": 36.47197949976544
+            },
+            "p95": {
+              "1": 8.735297749353776,
+              "4": 25.657569350369158,
+              "16": 48.53984565038445
+            },
+            "before": {
+              "misses": 483,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 1098466683,
+              "factor_builds": 483,
+              "peak_factor_bytes": 195663,
+              "solve_calls": 524,
+              "solve_ns": 1009137303,
+              "evictions": 481,
+              "hits": 41,
+              "factor_bytes": 192125,
+              "factor_entries": 2,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 46,
+                "full_fht_ns": 2490338,
+                "peak_bytes": 41712,
+                "hits": 2201,
+                "hit_ns": 2948646,
+                "delta_updates": 10,
+                "delta_rows": 10,
+                "delta_ns": 279049,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 233837,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 726,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 1665482892,
+              "factor_builds": 726,
+              "peak_factor_bytes": 196515,
+              "solve_calls": 786,
+              "solve_ns": 1570786758,
+              "evictions": 724,
+              "hits": 60,
+              "factor_bytes": 64515,
+              "factor_entries": 2,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 49,
+                "full_fht_ns": 2631169,
+                "peak_bytes": 41712,
+                "hits": 3275,
+                "hit_ns": 4523061,
+                "delta_updates": 10,
+                "delta_rows": 10,
+                "delta_ns": 279049,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 106227,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_rank_256k": {
+            "positive": 469,
+            "negative": 35,
+            "median": {
+              "1": 3.432262999467639,
+              "4": 15.30122250005661,
+              "16": 32.613898500130745
+            },
+            "p95": {
+              "1": 8.359800899779657,
+              "4": 24.225425700160482,
+              "16": 48.38050125058544
+            },
+            "before": {
+              "misses": 486,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 1079138713,
+              "factor_builds": 486,
+              "peak_factor_bytes": 195759,
+              "solve_calls": 524,
+              "solve_ns": 959374067,
+              "evictions": 484,
+              "hits": 38,
+              "factor_bytes": 192189,
+              "factor_entries": 2,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 46,
+                "full_fht_ns": 2372328,
+                "peak_bytes": 41712,
+                "hits": 2222,
+                "hit_ns": 2841178,
+                "delta_updates": 10,
+                "delta_rows": 10,
+                "delta_ns": 130446,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 233901,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 2,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 732,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 1611807052,
+              "factor_builds": 732,
+              "peak_factor_bytes": 195759,
+              "solve_calls": 786,
+              "solve_ns": 1466342917,
+              "evictions": 730,
+              "hits": 54,
+              "factor_bytes": 64579,
+              "factor_entries": 2,
+              "factor_budget": 196608,
+              "pair": {
+                "full_fht": 49,
+                "full_fht_ns": 2558849,
+                "peak_bytes": 41712,
+                "hits": 3308,
+                "hit_ns": 4301494,
+                "delta_updates": 10,
+                "delta_rows": 10,
+                "delta_ns": 130446,
+                "bytes": 41712,
+                "entries": 46,
+                "budget": 65536
+              },
+              "combined_bytes": 106291,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "rank",
+              "rank_entries": 2,
+              "scipy_loaded": false
+            }
+          },
+          "walsh_lru_no_pair_256k": {
+            "positive": 469,
+            "negative": 35,
+            "median": {
+              "1": 3.746155499811721,
+              "4": 16.5908839999247,
+              "16": 31.884801499927562
+            },
+            "p95": {
+              "1": 9.241452800097248,
+              "4": 22.189053000465716,
+              "16": 48.63593380032398
+            },
+            "before": {
+              "misses": 458,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 1067132275,
+              "factor_builds": 458,
+              "peak_factor_bytes": 261175,
+              "solve_calls": 524,
+              "solve_ns": 988388997,
+              "evictions": 456,
+              "hits": 66,
+              "factor_bytes": 192125,
+              "factor_entries": 2,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 2108,
+                "full_fht_ns": 86271842,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 192125,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            },
+            "after": {
+              "misses": 692,
+              "peak_work_model": 5763072,
+              "peak_accepted_work": 5763072,
+              "factor_build_ns": 1607298090,
+              "factor_builds": 692,
+              "peak_factor_bytes": 261872,
+              "solve_calls": 786,
+              "solve_ns": 1492770568,
+              "evictions": 689,
+              "hits": 94,
+              "factor_bytes": 217027,
+              "factor_entries": 3,
+              "factor_budget": 262144,
+              "pair": {
+                "full_fht": 3152,
+                "full_fht_ns": 135177552,
+                "bytes": 0,
+                "entries": 0,
+                "budget": 0
+              },
+              "combined_bytes": 217027,
+              "combined_budget": 262144,
+              "work_budget": 33554432,
+              "affine": true,
+              "backend": "numpy",
+              "replacement": "lru",
+              "rank_entries": 0,
+              "scipy_loaded": false
+            }
+          }
+        }
+      }
+    ]
+  }
+]
