@@ -12,7 +12,7 @@ TARGETS = ORIGINAL + FRESH
 
 
 def panels(roles, core, classes, blocks, source, witness, targets, relation):
-    # Every address is assigned after shuffling, including ties in the feature vector.
+    # Every pool address is assigned after shuffling, including ties in the feature vector.
     labels = {}
     for domain, stage in sorted(blocks):
         if stage == "pool":
@@ -29,9 +29,9 @@ def panels(roles, core, classes, blocks, source, witness, targets, relation):
     return study, dev, pools, labels
 
 
-def corpora():
+def corpora(targets=TARGETS):
     blocks = {(part.split("-")[0], stage): [] for part in TRAIN for stage in ("dev", "pool")}
-    blocks.update({(k, "test"): [] for k in TARGETS})
+    blocks.update({(k, "test"): [] for k in targets})
     for path, pin in ((UD, "1042cd84daf8e93064d56ca75b438595f69ebc3ad6eed024ae8914409c963c26"),
                       (UD.with_name("ud04.csv"),
                        "2ecdab74013df33b165c462ca4a8fb4a87692717fa04c02a7089230f5589e66a"),
@@ -46,7 +46,7 @@ def corpora():
                 values = tuple(None if r[k] == "_" else r[k] for k in BASE+EXTRA)
                 blocks[key].extend([(values, ("VO", "OV").index(r["order"]))]*int(r["count"]))
     return panels(BASE+EXTRA, len(BASE), ("VO", "OV"), blocks, "es_ancora", "fr_gsd",
-                  TARGETS, "order")
+                  targets, "order")
 
 
 def control(mode="true"):

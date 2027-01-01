@@ -107,6 +107,21 @@ class Frontiers(unittest.TestCase):
         np.testing.assert_array_equal(f.predict(s.world, self.test, a)[0], old)
         np.testing.assert_array_equal(f.predict(s.world, self.test, b)[0], s.truth["C"])
 
+    def test_root_guard_preserves_evidence(self):
+        f = self.f
+        self.assertEqual(f.guard_roots(self.revs[1]).applied, self.revs[1])
+        # A nonrepresentative stream can overturn the whole root.
+        flip = [(0, int(j), 0) for j in np.flatnonzero(f.sources[0].blind[1][0])[:40]]
+        alternative = f.review(flip)
+        result = f.guard_roots(alternative)
+        self.assertEqual(result.roots, "removed")
+        self.assertEqual(result.proposed.measurements, tuple(flip))
+        self.assertEqual(result.applied, f.initial)
+        diff = f.compare(self.s.world, self.test, alternative, f.initial)
+        self.assertIn((0, "expand"), diff["events"])
+        with self.assertRaises(ValueError):
+            f.guard_roots(replace(alternative, plan="wrong"))
+
     def test_invalid_budget_unsolicited_and_stale_answers(self):
         for budget in (-1, 321, True):
             with self.assertRaises(ValueError):
@@ -147,6 +162,19 @@ class Frontiers(unittest.TestCase):
                 Source(self.f.book, self.s.world, self.s.witness, p)
         with self.assertRaises(ValueError):
             Source(self.f.book, self.s.world, self.s.train, a.pool)
+
+    def test_frozen_search_inputs(self):
+        src = self.f.sources[0]
+        for x in (src.patterns, src.group, src.blind[0], src.dev[2],
+                  self.f.targets[1][0], src.changes(1, (0, 1))[2]):
+            with self.assertRaises(ValueError):
+                x.flat[0] = 1
+
+    def test_history_roundtrip(self):
+        previous = self.revs[2]
+        replay = self.f.review(json.loads(json.dumps(previous.measurements)))
+        self.assertEqual(previous, replay)
+        self.assertEqual(previous.key, replay.key)
 
     def test_blind_cases_and_reproducibility(self):
         for src in self.f.sources:

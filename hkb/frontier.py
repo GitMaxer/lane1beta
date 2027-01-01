@@ -4,6 +4,7 @@ import numpy as np
 from .bridges import Balance, Origin, balance
 from .core import digest
 from .partition import contrast, decide
+from .semantic import _readonly
 from .topology import resolve
 
 SIDES = ("witness", "local")
@@ -55,6 +56,13 @@ class Revision:
         return tuple(d.rule for d in self.decision if d.state == "active")
 
 
+@dataclass(frozen=True)
+class Deployment:
+    proposed: Revision
+    applied: Revision
+    roots: str
+
+
 class Source:
     """Verified dev and blind pool from one provenance group, reusable across triples."""
     def __init__(self, book, world, dev, pool):
@@ -75,13 +83,19 @@ class Source:
         self.pool = pool
         self.key = digest([book.key, origin.scope, [q.subject for q in dev.queries],
                            [q.subject for q in pool.queries]])
-        self.dev = (*book._prepare(dev), np.asarray(dev.labels))
-        self.blind = book._prepare(pool)
+
+        def prepared(panel):
+            base, masks = book._prepare(panel)
+            return _readonly(base), tuple(_readonly(m) for m in masks)
+
+        self.dev = (*prepared(dev), _readonly(np.asarray(dev.labels)))
+        self.blind = prepared(pool)
         base, masks = self.blind
         prefixes = [resolve(base, book.rules, range(k), masks)[0]
                     for k in range(len(book.rules)+1)]
         self.patterns, inverse = np.unique(np.array(prefixes).T, axis=0, return_inverse=True)
-        self.group = inverse.ravel()
+        self.patterns = _readonly(self.patterns)
+        self.group = _readonly(inverse.ravel())
         self._changes = {}
 
     def changes(self, rule, enabled):
@@ -90,7 +104,7 @@ class Source:
             base, masks, y = self.dev
             stat = balance(*contrast(self.book.rules, rule, enabled, base, masks), y)
             old, new = contrast(self.book.rules, rule, enabled, *self.blind)
-            self._changes[key] = stat, old, new
+            self._changes[key] = stat, _readonly(old), _readonly(new)
         return self._changes[key]
 
 
@@ -123,12 +137,12 @@ class Frontier:
             masks = []
             for src in self.sources:
                 _, old, new = src.changes(i, self._contexts[i])
-                masks.append(old != new)
+                masks.append(_readonly(old != new))
             self.targets[i] = tuple(masks)
 
     def review(self, measurements):
         """Measurements are trusted observations (source slot, row, class index)."""
-        measurements = tuple(measurements)
+        measurements = tuple(tuple(item) for item in measurements)
         samples = ({}, {})
         for side, j, y in measurements:
             if (any(type(x) is not int for x in (side, j, y)) or side not in (0, 1)
@@ -160,7 +174,7 @@ class Frontier:
         """Track both panels on the original contrast, even if a new gate has moved."""
         rev = self.initial if revision is None else revision
         self._verify(rev)
-        if rule not in self._contexts:
+        if type(rule) is not int or rule not in self._contexts:
             raise ValueError("rule not evaluated")
         result = []
         for k, src in enumerate(self.sources):
@@ -170,6 +184,19 @@ class Frontier:
             available = int((data[1] != data[2]).sum()) - (now.changed - data[0].changed)
             result.append(Gap(rule, SIDES[k], now, available))
         return tuple(result)
+
+    def guard_roots(self, revision):
+        """Keep the original reader if targeted evidence would change a broad rule."""
+        self._verify(revision)
+
+        def roots(rev):
+            return {i for i in rev.active if self.book.rules[i].depth == 1}
+
+        old, new = roots(self.initial), roots(revision)
+        if old == new:
+            return Deployment(revision, revision, "same")
+        reason = "added" if old < new else "removed" if new < old else "replaced"
+        return Deployment(revision, self.initial, reason)
 
     def _prepare_test(self, world, panel):
         book = self.book
@@ -229,8 +256,12 @@ class Search:
         self._order = np.random.default_rng(seed).permutation(size)
         self._log, self._pending = [], None
         self._weights = [np.ones(s.patterns.shape[1]) for s in frontier.sources]
-        self._needs = {i: [gap.need for gap in frontier.gaps(i)] for i in frontier.deferred
-                       if all(gap.available >= gap.need for gap in frontier.gaps(i))}
+        self._needs = {}
+        if policy == "directed":
+            for i in frontier.deferred:
+                gaps = frontier.gaps(i)
+                if all(g.available >= g.need for g in gaps):
+                    self._needs[i] = [g.need for g in gaps]
 
     @property
     def history(self):
