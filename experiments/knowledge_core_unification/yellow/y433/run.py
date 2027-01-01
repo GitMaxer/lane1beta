@@ -66,7 +66,7 @@ def run(core,packet,m,mode,codecs,*,prompt='Report the recorded observation.',sc
     st.enter_context(scoped(t,'step',dstep))
    ids=core.encode_text(prompt);q=core.compute_stimulus_vec64(ids);core._prepare_language_query(prompt,q,fast=False,hippocampal_learning_override=False)
   end=clocks();assert end==(start[0]+len(frames),start[1]+len(frames));packet.validate(m)
-  return dict(mode=mode,prompt=prompt,scale=scale,source=packet.source_pin if hasattr(packet,'source_pin') else p.source_pin,field_sha=p.h_sha,source_address=list(packet.address),field=fields.ravel().tolist(),physical_ticks=len(frames),cleanup=cleanup,frames=frames,rows=rows,complete=all(len(rr)>=c.ticks for c,rr in zip(codecs,rows)),configured_mass=float(sum(d.astype('f8').sum() for d in ds)))
+  return dict(mode=mode,prompt=prompt,scale=scale,source=packet.source_pin if hasattr(packet,'source_pin') else p.source_pin,field_sha=p.h_sha,source_address=list(packet.address),field=fields.ravel().tolist(),physical_ticks=len(frames),cleanup=cleanup,frames=frames,rows=rows,complete=all(len(rr)>=c.ticks for c,rr in zip(codecs,rows)),configured_mass=float(sum(d.astype('f8').sum() for d in ds)),configured_l1=float(sum(np.abs(d.astype('f8')).sum() for d in ds)))
  finally:
   core.load_runtime_state(baseline,remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(rng[0]);np.random.set_state(rng[1]);random.setstate(rng[2]);assert data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))==pin and clocks()==start
 
