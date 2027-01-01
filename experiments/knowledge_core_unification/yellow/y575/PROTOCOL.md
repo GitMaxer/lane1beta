@@ -24,3 +24,19 @@ promotion. Local raw rows, output strings, matrices stay local;
 aggregate SHA/count only. No production hooks or claim physical HKB
 source readout. Objective: qualify multi-token native prefix transition
 rather than merely single-token first decision.
+
+Receipt hardening before acquisition: retain all evaluated old-case
+statistics even when first case fails; forbid incomplete old rows.
+Count actual native life.tick clock advances and generation attempts
+independently, retaining partial read failure denominator without
+inventing raw rows. Exact original batched represented margin guard AND
+per-row full-vocab native-coordinate margin; append final actual earned
+rows after last solve and audit all accumulated/current rows before
+seal, never extra solver. Exact phase via fixture case ID, not text
+prefix. Local atomic raw archive; B-rest rollback on refusal. Confirm
+actual represented changed-column mask equality for candidate/sham,
+not merely touched solver indices; if mismatch refuse without adjusting
+sham. First28461 started before explicit mask preguard addition, old FIT
+still underway at preregistration; independent final mask audit required
+(and no qualification on mismatch). Subsequent fixed owners preheld
+guard. No model, source fixture, teacher, seed or solver cap changes.
