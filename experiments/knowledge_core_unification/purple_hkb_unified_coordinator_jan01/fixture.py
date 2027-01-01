@@ -15,10 +15,9 @@ from sole_deep import SoleSurface
 from coordinator import Coordinator
 import numpy as np
 
-def combined(seed,unit=False,rep='flat',*,factor_world=None,fit_limit=None,cal_limit=None):
+def combined(seed,unit=False,rep='flat',*,factor_world=None,fit_limit=None,cal_limit=None,extra_anchors=(),extra_packets=(),held_anchor_limit=None):
     lw=World(seed);fw=factor_build(seed+100,'raw',(256,3,2,12)) if factor_world is None else factor_world;fo=fw['body'].owner
-    schema=dict(SCHEMA)|dict(fo.roles);anchors=set(fo._anchors)|{i for s in lw.fit+lw.cal+lw.held for i in s.ids}
-    owner=KnowledgeBody('unified-'+str(seed),sorted(anchors),schema,deep_limit=4096)
+    schema=dict(SCHEMA)|dict(fo.roles)
     if unit:
         cases=[]
         for i,b in enumerate(DOMAINS):
@@ -26,7 +25,10 @@ def combined(seed,unit=False,rep='flat',*,factor_world=None,fit_limit=None,cal_l
             if len(f)>=24 and len(c)>=12:cases.append((f,c))
         fit=cases[0][0]+cases[1][0];cal=cases[0][1]+cases[1][1]
     else:fit=lw.fit if fit_limit is None else lw.fit[:fit_limit];cal=lw.cal if cal_limit is None else lw.cal[:cal_limit]
+    roster=lw.fit+lw.cal+lw.held if held_anchor_limit is None else fit+cal+lw.held[:held_anchor_limit]
+    anchors=set(fo._anchors)|{i for s in roster for i in s.ids}|set(extra_anchors);owner=KnowledgeBody('unified-'+str(seed),sorted(anchors),schema,deep_limit=4096)
     lw.install(owner,fit,(0,1,2),'fit');lw.install(owner,cal,(0,1,2),'cal')
+    for packet in extra_packets:owner.write(packet)  # independently authored initial actual observations
     # Authoritative initial observations, not live view replay; all source
     # packets are actually registered once on the new combined owner.
     for op,raw in fo._journal:
@@ -34,6 +36,7 @@ def combined(seed,unit=False,rep='flat',*,factor_world=None,fit_limit=None,cal_l
         owner.write(raw)
     PersistentAtlas.attach(owner);policy=CodecPolicy(tuple(sorted(schema)),fw['seed'],representation=rep,locality='direct'if rep=='flat'else'context',layout_budget=1<<25,column_cache_budget=1<<20,decision_cache_budget=1<<19)
     body=PersistentCompactGate(owner,policy,100000000);obs=Observer(body)
+    if obs.tape is None:raise ValueError('actual optional tape unavailable: '+str(obs.reason))
     if unit:
         data,groups=obs.tape.arrays(8);fx,fy=data['fit'];cx,cy=data['validate'];spec=oracle(lw.oracle_matrices);err=np.abs(spec.predict(cx)-cy);l=admit(obs.tape,8,spec,float(err.mean()),float(err.max()),len(fx),len(cx),groups,tuple(tuple(map(int,np.unique(fx[:,k])))for k in range(fx.shape[1])))
     else:
