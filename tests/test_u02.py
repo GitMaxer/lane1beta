@@ -160,6 +160,28 @@ class Geometry(unittest.TestCase):
         with self.assertRaises(ValueError):
             SemanticModel(self.fit,permutation=[0]*len(self.fit.labels))
 
+    def test_class_guards(self):
+        data = external("85A",0)
+        train = data.view.extract(data.world,data.train,training=True)
+        cal = data.view.extract(data.world,data.cal)
+        test = data.view.extract(data.world,data.test)
+        model = SemanticModel(train, "balanced")
+        plain = model.calibrate(cal,data.cal_labels)
+        guard = model.calibrate(cal,data.cal_labels,protect_classes=True)
+        self.assertNotEqual(plain.key,guard.key)
+        for key, threshold in guard.per_class:
+            self.assertGreaterEqual(threshold, plain.threshold)
+            if data.cal_labels.count(key)<9:
+                self.assertTrue(np.isinf(threshold))
+        for p,w in zip(model.propose(test,plain),model.propose(test,guard)):
+            self.assertTrue(set(p.choices)<=set(w.choices))
+
+    def test_no_class_balancing_unknown_objects(self):
+        with self.assertRaises(ValueError):
+            SemanticModel(self.fit,"balanced")
+        with self.assertRaises(ValueError):
+            self.model.calibrate(self.cal,self.task.cal_labels,protect_classes=True)
+
     def test_wals_holdout(self):
         data = external("85A",1)
         for group,other in product(range(3),repeat=2):

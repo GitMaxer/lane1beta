@@ -203,10 +203,14 @@ class Calibration:
     subjects: frozenset
     alpha: float
     data: str
+    per_class: tuple[tuple[str, float], ...] = ()
 
     @property
     def key(self):
-        return digest([self.model, str(self.threshold), sorted(self.subjects), self.alpha, self.data])
+        content = [self.model, str(self.threshold), sorted(self.subjects), self.alpha, self.data]
+        if self.per_class:
+            content.append([(key, str(value)) for key,value in self.per_class])
+        return digest(content)
 
 
 class SemanticModel:
@@ -228,12 +232,23 @@ class SemanticModel:
                 raise ValueError("expected permutation of rows")
             ys = ys[permutation]
         self.space = Coordinates(training.records, ys)
-        x = self.space.transform(training.records, method)
+        if method == "balanced" and not self.view.classes:
+            raise ValueError("balancing requires class targets")
+        self.embedding = "adaptive" if method == "balanced" else method
+        x = self.space.transform(training.records, self.embedding)
         if not x.shape[1]:
             raise ValueError("no observed inputs")
         self.x, self.y = _readonly(x), _readonly(ys)
-        self.mx, self.my = _readonly(x.mean(0)), _readonly(ys.mean(0))
-        xc, yc = x - self.mx, ys - self.my
+        if method == "balanced":
+            weights = 1.0 / (ys @ ys.sum(0))
+            weights /= weights.mean()
+            self.mx = _readonly(np.average(x, axis=0, weights=weights))
+            self.my = _readonly(np.average(ys, axis=0, weights=weights))
+            root = np.sqrt(weights[:,None])
+            xc, yc = (x-self.mx)*root, (ys-self.my)*root
+        else:
+            self.mx, self.my = _readonly(x.mean(0)), _readonly(ys.mean(0))
+            xc, yc = x - self.mx, ys - self.my
         reg = penalty * len(x)
         if method not in ("prior", "neighbors"):
             if xc.shape[1] <= len(x):
@@ -253,7 +268,7 @@ class SemanticModel:
 
     def scores(self, panel):
         self.check(panel)
-        x = self.space.transform(panel.records, self.method)
+        x = self.space.transform(panel.records, self.embedding)
         if self.method == "prior":
             z = np.broadcast_to(self.my, (len(x), len(self.my)))
         elif self.method == "neighbors":
@@ -267,7 +282,7 @@ class SemanticModel:
         candidates = _targets(panel, self.levels)
         return -np.sum((candidates - z[:,None,:])**2, axis=2) / len(self.levels)
 
-    def calibrate(self, panel, labels, alpha=.10):
+    def calibrate(self, panel, labels, alpha=.10, *, protect_classes=False):
         if not 0 < alpha < 1 or len(labels) != len(panel.records):
             raise ValueError("invalid calibration")
         scores = self.scores(panel)
@@ -276,14 +291,28 @@ class SemanticModel:
         rank = ceil((len(index)+1)*(1-alpha))
         threshold = float(np.sort(losses)[rank-1]) if rank <= len(index) else float("inf")
         pin = digest([[vars(q) for q in panel.queries], panel.records, panel.targets, list(labels)])
-        return Calibration(self.key, threshold, frozenset(q.subject for q in panel.queries), alpha, pin)
+        by_class = []
+        if protect_classes:
+            if not self.view.classes:
+                raise ValueError("class protection requires a fixed class vocabulary")
+            for key in self.view.classes:
+                subset = np.sort(losses[np.asarray(labels) == key])
+                k = ceil((len(subset)+1)*(1-alpha))
+                local = float(subset[k-1]) if k<=len(subset) else float("inf")
+                by_class.append((key, max(local,threshold)))
+        return Calibration(self.key, threshold, frozenset(q.subject for q in panel.queries),
+                           alpha, pin, tuple(by_class))
 
     def propose(self, panel, calibration):
         if calibration.model != self.key or not calibration.subjects.isdisjoint(
                 q.subject for q in panel.queries):
             raise ValueError("wrong calibrator or calibration overlap")
         scores = self.scores(panel)
-        keep = margins(scores) <= calibration.threshold + 1e-10
+        threshold = calibration.threshold
+        if calibration.per_class:
+            by_class = dict(calibration.per_class)
+            threshold = np.array([[by_class[k] for k in q.candidates] for q in panel.queries])
+        keep = margins(scores) <= threshold + 1e-10
         result = []
         stamp = calibration.key
         for i, q in enumerate(panel.queries):

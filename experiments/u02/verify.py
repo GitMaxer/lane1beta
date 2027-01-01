@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from experiments.verify import check
-from . import acquire, diagnosis, reconstruct, strata
+from . import acquire, diagnosis, reconstruct, strata, rare
 
 DATA = Path(__file__).resolve().parents[2] / "evidence" / "u02"
 
@@ -21,6 +21,7 @@ def main():
     compare("diagnosis", diagnosis.run())
     compare("acquire", acquire.run())
     compare("strata", strata.run())
+    compare("rare", rare.run())
 
 
 if __name__ == "__main__":

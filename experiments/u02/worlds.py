@@ -78,7 +78,7 @@ def synthetic(size, seed):
 def external(target, fold):
     if sha256(DATA.read_bytes()).hexdigest() != "04395dfaa7a091274604773baa82a0d367e8391150c55aa28026cfb7a3bf1ba8":
         raise ValueError("unexpected WALS subset")
-    ranges = {"83A":3,"85A":5,"86A":3}
+    ranges = {"83A":3,"85A":5,"86A":3,"88A":6,"89A":4,"90A":7}
     if fold not in range(5) or target not in ranges:
         raise ValueError("unknown fold or task")
     with DATA.open(encoding="utf-8",newline="") as stream:
