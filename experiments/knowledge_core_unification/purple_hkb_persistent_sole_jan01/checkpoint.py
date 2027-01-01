@@ -23,7 +23,7 @@ def bootstrap(owner,policy,cap,pages,epoch,generation,directory):
     m=CompactM.assemble(owner,policy,epoch,pages);require(m.generation==generation and seal(root)==directory,'exact memory/source pin')
     pins,metrics=verify(m,root,len(expected));cost=combined_cost(m,inc,root);require(cost['combined']<=cap and owner._atlas.epoch==epoch,'initial budget or concurrent source')
     b=object.__new__(PersistentCompactGate);b.owner=owner;b.predicates=policy.predicates;b.policy=policy;b.combined_budget=cap;b.incidence=inc;b.guard=PersistentGuard(owner)
-    b._source_root=root;b._serial=0;b.plan=None;b.pending=None;b._page_pins=pins;b._pending_operations=()
+    b._source_root=root;b._serial=0;b.plan=None;b.pending=None;b._page_pins=pins;b._pending_operations=();b.transition=None
     b.issued=CompactIssued(b,m,epoch,root,len(expected),m.generation,m.pages,seal(root),MappingProxyType(dict(metrics,bootstrap_nodes=n,source_fact_reads=reads,**inc.metrics)))
     require(b.issued.current(),'restored persistent compact source changed');return b
 

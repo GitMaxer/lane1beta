@@ -18,6 +18,7 @@ from ..purple_hkb_persistent_atlas_jan01.delta_audit import DeltaAudit as AtlasA
 from ..purple_hkb_key_audit_jan01.incidence import Incidence
 from ..purple_compact_sole_jan01.gate import CompactGate,CompactIssued,verify
 from ..purple_compact_sole_jan01.carrier import CompactM,CodecPolicy,materialize
+from .transition import issue as issue_transition
 
 
 def combined_cost(memory,incidence,root):
@@ -52,7 +53,7 @@ class PersistentCompactGate(CompactGate):
         memory=materialize(owner,policy,root);pins,metrics=verify(memory,root,len(expected));cost=combined_cost(memory,incidence,root)
         require(epoch==owner._atlas.epoch and cost['combined']<=combined_budget,'bootstrap budget or concurrent source')
         self.owner=owner;self.predicates=policy.predicates;self.policy=policy;self.combined_budget=combined_budget;self.incidence=incidence;self.guard=PersistentGuard(owner)
-        self._source_root=root;self._serial=0;self.plan=None;self.pending=None;self._page_pins=pins;self._pending_operations=()
+        self._source_root=root;self._serial=0;self.plan=None;self.pending=None;self._page_pins=pins;self._pending_operations=();self.transition=None
         self.issued=CompactIssued(self,memory,epoch,root,len(expected),memory.generation,memory.pages,seal(root),MappingProxyType(dict(metrics,bootstrap_nodes=n,source_fact_reads=reads,**incidence.metrics)))
         require(self.issued.current(),'bootstrap source changed')
     def allocation(self):
@@ -66,7 +67,7 @@ class PersistentCompactGate(CompactGate):
     def commit(self,plan):
         require(plan is self.plan and plan.prior is self.issued and self.issued.current(),"stale/forged/reordered plan")
         self.plan=None
-        shadow=self.incidence.stage(self.guard);snapshot=self.guard.begin()
+        shadow=self.incidence.stage(self.guard);snapshot=self.guard.begin();prior_state=snapshot[0];prior_journal_len=self.guard.journal_len
         direct=set();source_ids=set();event_ids=set();charts=set();writes=0;undo=None
         try:
             atlas_audit=AtlasAudit(self.owner)
@@ -138,8 +139,13 @@ class PersistentCompactGate(CompactGate):
                                       witness_nodes=nodes,source_receipts_touched=len(source_ids),
                                       event_memberships_checked=len(shadow.sources),
                                       max_precise_preimages=shadow.max_precise_preimages,precise_mutations=self.guard.tracker.total_mutations,**audit_metrics))
+            # Complete actual source event closure, including unchanged
+            # co-posted witnesses whose qualification can change.
+            events=set(event_ids)
+            for prefix in shadow.affected:events.update(self.owner._postings.get(prefix,{}))
+            transition=issue_transition(self,prior_state,prior_journal_len,events,writes)
             undo=shadow.publish();self.guard.finish()
-            self.pending=p
+            self.pending=p;self.transition=transition
             return p
         except Exception:
             if undo is not None:shadow.rollback_publish(undo)
