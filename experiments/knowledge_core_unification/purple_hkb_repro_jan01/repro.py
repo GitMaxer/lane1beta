@@ -7,8 +7,10 @@ caller chooses a new output directory to retain regenerated data.
 """
 from pathlib import Path
 import argparse,os,shutil,subprocess,sys,tempfile
-FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot','terminal_delta','sole_deep','active_disambiguation','source_corroboration','event_resonator','partial_factor_adapter','scale_complement','sole_factor_public','unified_coordinator','factor_deep','context_bridge')
+FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot','terminal_delta','sole_deep','active_disambiguation','source_corroboration','event_resonator','partial_factor_adapter','scale_complement','sole_factor_public','unified_coordinator','factor_deep','context_bridge','multiview_contract','bridge_transfer')
 TARGETS={
+ 'bridge-transfer':('bridge_transfer',['-O','-m','unittest','-v','test32'],['bench32.py'],['context_bridge','factor_deep','sole_factor_public','sole_deep','terminal_delta','deep_snapshot','deep_dp','partial_factor_adapter','expert_lineage','factor_access']),
+ 'multiview-contract':('multiview_contract',['-O','-m','unittest','-v','test_envelope'],['bench_envelope.py'],['unified_coordinator','context_bridge','factor_deep','sole_factor_public','sole_deep','terminal_delta','deep_snapshot','deep_dp','partial_factor_adapter','expert_lineage','factor_access']),
  'context-bridge':('context_bridge',['-O','-m','unittest','-v','test31'],['bench31.py'],['factor_deep','sole_factor_public','sole_deep','terminal_delta','deep_snapshot','deep_dp','partial_factor_adapter','expert_lineage','factor_access']),
  'unified-path':('unified_coordinator',['-O','-m','unittest','-v','test_path_coordinator'],['bench_path_coordinator.py'],['context_bridge','factor_deep','sole_factor_public','sole_deep','terminal_delta','deep_snapshot','deep_dp','partial_factor_adapter','expert_lineage','factor_access']),
  'factor-deep':('factor_deep',['-O','-m','unittest','-v','test30'],['bench30strict.py'],['sole_factor_public','sole_deep','terminal_delta','deep_snapshot','deep_dp','partial_factor_adapter','expert_lineage','factor_access']),
@@ -41,7 +43,7 @@ def main():
    d=base/('purple-hkb-'+k.replace('_','-')+'-jan01');d.mkdir();aliases[k]=d
    for f in s.glob('*.py'):
     if f.name!='run_repro.py':shutil.copy2(f,d/f.name)
-   for f in ('locked.json','policy.json','theta.json','CODE_SHA256','DEPENDENCIES.sha256'):
+   for f in ('locked.json','policy.json','theta.json','theta_bridge.json','CODE_SHA256','DEPENDENCIES.sha256'):
     if (s/f).is_file():shutil.copy2(s/f,d/f)
   cwd=aliases[target];s=ukc/('purple_hkb_'+target+'_jan01')
   for f in s.glob('world-*.json'):shutil.copy2(f,cwd/f.name)

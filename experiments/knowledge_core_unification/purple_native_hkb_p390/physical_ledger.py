@@ -60,6 +60,11 @@ def ledger(root):
   for arm in ('grouped-original','balanced-original','balanced-diverse'):
    path=f'spectral-balanced-{arm}-{seed}.json'
    if (root/path).is_file():add(f'fresh triadic matched calendar {seed}/{arm}',path,('physical_ticks',))
+ if (root/'local-margin-preflight.json').is_file():add('fresh stock one-wave margin instrumentation parity preflight','local-margin-preflight.json',('physical_ticks',))
+ for seed in (13001,13003):
+  for arm in ('stock','margin','sham'):
+   path=f'local-margin-{arm}-{seed}.json'
+   if (root/path).is_file():add(f'fresh conditional local margin source {seed}/{arm}',path,('physical_ticks',))
  for seed in (12801,12803,12807,12809):
   for arm in ('calendar','fit-stop'):
    path=f'calendar-stop-{arm}-{seed}.json'

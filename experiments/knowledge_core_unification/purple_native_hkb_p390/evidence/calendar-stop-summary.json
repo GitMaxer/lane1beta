@@ -1,0 +1,135 @@
+{
+  "arms": [
+    {
+      "arm": "calendar",
+      "calendar_wave": 20,
+      "first_loss": {
+        "confirmation": {
+          "correct_content_missing_continuation_event": 5,
+          "wrong_or_partial_content": 1
+        },
+        "monitor": {
+          "correct_content_missing_continuation_event": 6
+        },
+        "old": {
+          "correct_content_missing_continuation_event": 5,
+          "wrong_or_partial_content": 1
+        }
+      },
+      "fit_gates": [
+        [
+          8,
+          false
+        ],
+        [
+          12,
+          false
+        ],
+        [
+          16,
+          false
+        ],
+        [
+          20,
+          false
+        ]
+      ],
+      "fit_ticks": 116,
+      "physical_ticks": 580,
+      "qualified": false,
+      "scores": {
+        "confirmation": 0,
+        "monitor": 0,
+        "old": 0
+      },
+      "seed": 12801,
+      "stop_wave": 20,
+      "terminal_ticks": 144,
+      "training_ticks": 320
+    },
+    {
+      "arm": "fit-stop",
+      "calendar_wave": 20,
+      "first_loss": {
+        "confirmation": {
+          "correct_natural_eos": 5,
+          "premature_natural_eos": 1
+        },
+        "monitor": {
+          "correct_natural_eos": 5,
+          "premature_natural_eos": 1
+        },
+        "old": {
+          "correct_natural_eos": 6
+        }
+      },
+      "fit_gates": [
+        [
+          8,
+          false
+        ],
+        [
+          12,
+          false
+        ],
+        [
+          16,
+          false
+        ],
+        [
+          20,
+          false
+        ],
+        [
+          24,
+          true
+        ],
+        [
+          28,
+          true
+        ]
+      ],
+      "fit_ticks": 180,
+      "physical_ticks": 770,
+      "qualified": false,
+      "scores": {
+        "confirmation": 5,
+        "monitor": 5,
+        "old": 6
+      },
+      "seed": 12801,
+      "stop_wave": 28,
+      "terminal_ticks": 142,
+      "training_ticks": 448
+    }
+  ],
+  "completed": 2,
+  "pairs": [
+    {
+      "calendar": 20,
+      "common_checks": 4,
+      "common_fit_rows_exact": 4,
+      "common_projector_exact": 4,
+      "common_raw_state_pin_exact": 0,
+      "fit_stop": 28,
+      "initial_pin_exact": true,
+      "physical_ticks": {
+        "calendar": 580,
+        "fit-stop": 770
+      },
+      "qualification": {
+        "calendar": false,
+        "fit-stop": false
+      },
+      "seed": 12801,
+      "training_prefix_exact": true
+    }
+  ],
+  "physical_ticks": 1350,
+  "planned": 8,
+  "qualifications": {
+    "calendar": 0,
+    "fit-stop": 0
+  },
+  "scope": "fresh paired shorter-calendar control, no HKB target"
+}

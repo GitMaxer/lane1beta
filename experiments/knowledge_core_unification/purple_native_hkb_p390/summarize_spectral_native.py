@@ -2,12 +2,18 @@
 import argparse,json,math
 from pathlib import Path
 from collections import Counter,defaultdict
+from . import spectral_memory as spectral
 from .spectral_memory import dataset
 from .hkb_native import ARMS
 
 def trajectory(r):return tuple(r[k]for k in ('actual','eos','finish','score_trace','window_trace','physical_ticks'))
 def summarize(d):
- rs=d.get('results',());classes=d['classes'];assert d['physical_ticks']==sum(r['physical_ticks']for r in rs);dataset0=dataset(d.get('target_dataset_seed',39111),classes)
+ rs=d.get('results',());classes=d['classes'];assert d['physical_ticks']==sum(r['physical_ticks']for r in rs)
+ old_targets,old_contexts=spectral.TARGETS,spectral.CONTEXTS
+ try:
+  if 'target_identities'in d:spectral.TARGETS=tuple(d['target_identities']);spectral.CONTEXTS=tuple(d['target_contexts'])
+  dataset0=dataset(d.get('target_dataset_seed',39111),classes)
+ finally:spectral.TARGETS=old_targets;spectral.CONTEXTS=old_contexts
  groups=defaultdict(list);pairs=defaultdict(dict)
  for r in rs:
   groups[(r['phase'],r['group'],r['arm'])].append(r)
@@ -54,17 +60,18 @@ def summarize(d):
   if not current:
    retain[phase]=dict(status='phase_not_sealed',initial=len(old));continue
   retain[phase]=dict(initial=len(old),current=len(current),initial_correct=sum(x['correct']for x in old.values()),prior_correct_retained=sum(old[k]['correct']and r['correct']for k,r in current.items()),exact_whole_trajectories=sum(trajectory(old[k])==trajectory(r)for k,r in current.items()))
- local={}
+ local={};local_by_arm={}
  for kind,keys in [('corrected',[(s,c)for s,c,i,v in dataset0['revise']]),('unrelated',[x for x in sorted(dataset0['values'])if x not in set([(s,c)for s,c,i,v in dataset0['revise']]+list(dataset0['revoked'])+list(dataset0['conflicts']))][:4])]:
-  c=Counter()
+  c=Counter();armcounts=defaultdict(Counter)
   for s,c0 in keys:
    for f in (0,1):
     for arm in ARMS:
      a=pairs.get(('acquire','new',s,c0,f,False),{}).get(arm);b=pairs.get(('final','new',s,c0,f,False),{}).get(arm)
      if a is None or b is None:continue
-     c['comparisons']+=1;c['exact_trajectory']+=trajectory(a)==trajectory(b);c['both_correct']+=a['correct']and b['correct'];c['changed_token']+=a['actual']!=b['actual']
-  local[kind]=dict(c)
- return dict(scope='broad frozen native actual sealed result' if 'global_matrix_exact'in d else 'sealed partial phase',seed=d['seed'],classes=classes,physical_ticks=d['physical_ticks'],rows=len(rs),groups=by,paired=dict(pair_stats),by_class={':'.join(map(str,k)):dict(v)for k,v in classes_stats.items()},retention=retain,local=local,global_matrix_exact=d.get('global_matrix_exact'),initial_old_exact=d.get('initial_old_exact'),qualification=d.get('qualification'))
+     for cc in (c,armcounts[arm]):
+      cc['comparisons']+=1;cc['exact_trajectory']+=trajectory(a)==trajectory(b);cc['both_correct']+=a['correct']and b['correct'];cc['changed_token']+=a['actual']!=b['actual']
+  local[kind]=dict(c);local_by_arm[kind]={a:dict(v)for a,v in armcounts.items()}
+ return dict(scope='broad frozen native actual sealed result' if 'global_matrix_exact'in d else 'sealed partial phase',seed=d['seed'],classes=classes,physical_ticks=d['physical_ticks'],rows=len(rs),groups=by,paired=dict(pair_stats),by_class={':'.join(map(str,k)):dict(v)for k,v in classes_stats.items()},retention=retain,local=local,local_by_arm=local_by_arm,global_matrix_exact=d.get('global_matrix_exact'),initial_old_exact=d.get('initial_old_exact'),qualification=d.get('qualification'))
 def main():
  p=argparse.ArgumentParser();p.add_argument('receipt',type=Path);a=p.parse_args();print(json.dumps(summarize(json.loads(a.receipt.read_text())),sort_keys=True,indent=2))
 if __name__=='__main__':main()

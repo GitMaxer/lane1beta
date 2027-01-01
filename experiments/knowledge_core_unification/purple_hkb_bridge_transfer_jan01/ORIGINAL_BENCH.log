@@ -1,0 +1,17 @@
+fit policy d41183ae6e1a81f78b87cd8de2a1f8371c6e22c2d2d55245942a83f64188a9fd 216 72 {'sparse': {'supported': 53, 'total': 72, 'threshold': 0.003767372771, 'margin': 0.012, 'max_cal_error': 0.001767372771, 'median_cal_error': 0.000675883205}, 'orthogonal': {'supported': 48, 'total': 72, 'threshold': 0.025, 'margin': 0.05, 'max_cal_error': 0.038369019371, 'median_cal_error': 0.0016168336409999999}, 'dense_ridge': {'supported': 48, 'total': 72, 'threshold': 0.003954621018, 'margin': 0.012, 'max_cal_error': 0.001954621018, 'median_cal_error': 0.000484812473}, 'identity': {'supported': 72, 'total': 72, 'threshold': 0.025, 'margin': 0.05, 'max_cal_error': 0.288671044169, 'median_cal_error': 0.14386962752600002}, 'global_sparse': {'supported': 67, 'total': 72, 'threshold': 0.025, 'margin': 0.05, 'max_cal_error': 0.102971059914, 'median_cal_error': 0.051258380038}, 'shuffled_sparse': {'supported': 64, 'total': 72, 'threshold': 0.025, 'margin': 0.05, 'max_cal_error': 0.113059905854, 'median_cal_error': 0.054704873983500005}, 'local_permutation': {'supported': 40, 'total': 72, 'threshold': 0.025, 'margin': 0.05, 'max_cal_error': 0.261450584624, 'median_cal_error': 0.041756407792}, 'raw_exemplar': {'supported': 54, 'total': 72, 'threshold': 0.025, 'margin': 0.05, 'max_cal_error': 0.277242988756, 'median_cal_error': 0.1610013930755}}
+held 80421 persistent (4, 2, 10) {'records': 3, 'manifest_B': 5307, 'roster_sha': 'a887a2b79e96a8dc3ada617f787d05b5723f0b6a5da4ed82396953547e8b0810'}
+phase 80421 initial {'sparse': (15, 0), 'orthogonal': (12, 0), 'dense_ridge': (12, 0), 'identity': (0, 0), 'global_sparse': (0, 0), 'shuffled_sparse': (0, 0), 'local_permutation': (12, 0), 'raw_exemplar': (0, 0)}
+phase 80421 revoke_bridge0 {'sparse': (1, 0), 'orthogonal': (1, 0), 'dense_ridge': (1, 0), 'identity': (0, 0), 'global_sparse': (0, 0), 'shuffled_sparse': (0, 0), 'local_permutation': (0, 0), 'raw_exemplar': (0, 0)}
+phase 80421 reacquire_bridge0 {'sparse': (4, 0), 'orthogonal': (3, 0), 'dense_ridge': (3, 0), 'identity': (0, 0), 'global_sparse': (0, 0), 'shuffled_sparse': (0, 0), 'local_permutation': (3, 0), 'raw_exemplar': (0, 0)}
+Traceback (most recent call last):
+  File "<local-research>/bench32.py", line 79, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<local-research>/bench32.py", line 77, in main
+    for seed in HELD:last=run_held(cap,seed)
+                          ^^^^^^^^^^^^^^^^^^
+  File "<local-research>/bench32.py", line 51, in run_held
+    require(results==initial[row['i']]['results'] and prep['path_result']==initial[row['i']]['path_result'],'unchanged current source bridge/measurement changed frozen access result')
+  File "<local-research>/repo/experiments/knowledge_core_unification/hkb/contract.py", line 28, in require
+    raise ValueError(why)
+ValueError: unchanged current source bridge/measurement changed frozen access result

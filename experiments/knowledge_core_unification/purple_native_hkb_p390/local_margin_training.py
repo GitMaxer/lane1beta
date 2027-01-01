@@ -10,6 +10,7 @@ import torch
 import ziwago.cortex.column as column_module
 from .local_margin_rule import local_error_adjunct
 from .margin_observer import digest
+from .local_margin_match import calibrate,state_pin
 
 @contextlib.contextmanager
 def train_only_margin(core,arm):
@@ -46,13 +47,22 @@ def train_only_margin(core,arm):
   sham=local_error_adjunct(r['v'],r['theta'],r['refr'],r['s'],down_mask=r['down'],arm='sham')
   assert torch.equal(torch.sort(candidate,dim=-1).values,torch.sort(sham,dim=-1).values)
   can_use=mod>0. and r['amp_positive'] and bool(pre.abs().any()) and bool(candidate.any())
-  extra=(candidate if arm=='margin' else sham if arm=='sham' else torch.zeros_like(candidate)).to(error) if can_use else torch.zeros_like(error)
+  matched=None;expected=None
+  if can_use:
+   eligible=(r['refr']<=0)&(r['s']==0)&(r['theta']-r['v']>=0.)
+   if r['down']is not None:eligible&=~r['down']
+   cm,cs,matched=calibrate(syn,w0,error,pre,post,args,kw,candidate.to(error),eligible)
+   extra=cm if arm=='margin' else cs if arm=='sham' else torch.zeros_like(error)
+   expected=(matched['candidate_pin']if arm=='margin' else matched['sham_pin']if arm=='sham'else matched['baseline_pin'])if matched['admitted']else matched['baseline_pin']
+  else:extra=torch.zeros_like(error)
   before_mask=syn.mask.detach().clone();prot=syn._protected_weight_mask().detach().clone();before_fast=syn.w_fast.detach().clone();before_slow=syn.w_slow.detach().clone()
   ptr=core.spiking_language_loop.w_projector;projector_pin=digest(ptr);theta_pin=digest(col.pyr.theta);theta_base_pin=digest(col.pyr.theta_base)
-  gap=r['theta']-r['v'];row=dict(token=scope['token'],q_sha=scope['q_sha'],position=0,tick=tick,zone=zid,arm=arm,real_soma_spikes=int((post>0).sum()),local_silent=not bool(post.any()),near_cells=int((candidate>0).sum()),candidate_norm=float(candidate.norm()),sham_norm=float(sham.norm()),adjunct_norm=float(extra.norm()),adjunct_nonzero=int((extra!=0).sum()),counterfactual_same_values=True,eligible_actual_contact=can_use,modulation=mod,pre_afferent_sha=digest(pre),actual_g_ampa_sha=r['amp_sha'],transmission_gate=None if gate is None else [digest(g)for g in gate],post_spike_sha=digest(post),v_pre_sha=digest(r['v']),theta_eff_sha=digest(r['theta']),refr_sha=digest(r['refr']),mean_gap=float(gap.mean()),original_error_sha=digest(error),applied_error_sha=digest(error+extra)if bool(extra.any())else digest(error),mask_sha=digest(before_mask),protected_sha=digest(prot),projector_before_sha=projector_pin,theta_before_sha=theta_pin,adjunct_applied=bool(extra.any()))
+  gap=r['theta']-r['v'];row=dict(token=scope['token'],q_sha=scope['q_sha'],position=0,tick=tick,zone=zid,arm=arm,real_soma_spikes=int((post>0).sum()),local_silent=not bool(post.any()),near_cells=int((candidate>0).sum()),candidate_norm=float(candidate.norm()),sham_norm=float(sham.norm()),adjunct_norm=float(extra.norm()),adjunct_nonzero=int((extra!=0).sum()),counterfactual_uncalibrated_same_values=True,eligible_actual_contact=can_use,detached_marginal_dose_calibration=matched,modulation=mod,pre_afferent_sha=digest(pre),actual_g_ampa_sha=r['amp_sha'],transmission_gate=None if gate is None else [digest(g)for g in gate],post_spike_sha=digest(post),v_pre_sha=digest(r['v']),theta_eff_sha=digest(r['theta']),refr_sha=digest(r['refr']),mean_gap=float(gap.mean()),original_error_sha=digest(error),applied_error_sha=digest(error+extra)if bool(extra.any())else digest(error),mask_sha=digest(before_mask),protected_sha=digest(prot),projector_before_sha=projector_pin,theta_before_sha=theta_pin,adjunct_applied=bool(extra.any()))
   # Exactly one ordinary native writer, same true presynaptic/postspike, same
   # chemical/transmission/protection parameters, only local error adjunct.
   result=w0(syn,error+extra if row['adjunct_applied']else error,pre,post,*args,**kw)
+  if expected is not None:assert state_pin(syn)==expected
+  row['actual_native_writer_matches_detached_prediction']=True if expected is not None else None
   assert torch.equal(syn.mask,before_mask)and torch.equal(syn._protected_weight_mask(),prot)
   assert torch.equal(syn.w_fast[prot],before_fast[prot])and torch.equal(syn.w_slow[prot],before_slow[prot])
   assert core.spiking_language_loop.w_projector is ptr and digest(ptr)==projector_pin and digest(col.pyr.theta)==theta_pin and digest(col.pyr.theta_base)==theta_base_pin
