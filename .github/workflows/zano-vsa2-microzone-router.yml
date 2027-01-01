@@ -1,0 +1,207 @@
+name: ZANO VSA2 microzone typing
+on:
+  pull_request:
+    paths:
+      - 'experiments/knowledge_core_unification/hmce/vsa2_projector/**'
+      - '.github/workflows/zano-vsa2-microzone-router.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONPATH: "experiments/knowledge_core_unification/vendored_frontier:experiments/relational_fiber:experiments/multidimensional_knowledge/fabric:experiments/multidimensional_knowledge/fabric/integrated:experiments/knowledge_core_unification/core:experiments/hmce/typed_atlas:experiments/hmce/ukc_bridge:."
+  MOD: experiments.knowledge_core_unification.hmce.vsa2_projector
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - name: Main package contract and synthetic held worlds
+        run: |
+          set -o pipefail
+          python -m unittest -v "${MOD}.test_projector" 2>&1 | tee vsa2-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_projector.py -v 2>&1 | tee vsa2-discovery.log
+          python -m "${MOD}.benchmark" --seeds 2027 2028 2029 --out vsa2-synthetic.json | tee vsa2-synthetic.log
+          python -m unittest -v "${MOD}.test_semantic_atlas" 2>&1 | tee vsa2-atlas-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_semantic_atlas.py -v 2>&1 | tee vsa2-atlas-discovery.log
+          python -m "${MOD}.atlas_benchmark" --seeds 2033 2034 2035 --noise .008 --out vsa2-atlas-held.json | tee vsa2-atlas-held.log
+          python -m unittest -v "${MOD}.test_morphogenesis" 2>&1 | tee vsa2-morph-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_morphogenesis.py -v 2>&1 | tee vsa2-morph-discovery.log
+          python -m "${MOD}.morph_benchmark" --seeds 2051 2052 2053 --out vsa2-morph-held.json | tee vsa2-morph-held.log
+          python -m unittest -v "${MOD}.test_resonance" 2>&1 | tee vsa2-resonance-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_resonance.py -v 2>&1 | tee vsa2-resonance-discovery.log
+          python -m "${MOD}.resonance_benchmark" --seeds 2061 2062 2063 --out vsa2-resonance-held.json | tee vsa2-resonance-held.log
+          python -m "${MOD}.resonance_benchmark" --stress-only --seeds 2071 2072 2073 --out vsa2-role-stress.json | tee vsa2-role-stress.log
+          python -m unittest -v "${MOD}.test_intrinsic" 2>&1 | tee vsa2-intrinsic-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_intrinsic.py -v 2>&1 | tee vsa2-intrinsic-discovery.log
+          python -m "${MOD}.intrinsic_benchmark" --seeds 2081 2082 2083 --out vsa2-intrinsic-held.json | tee vsa2-intrinsic-held.log
+          python -m unittest -v "${MOD}.test_composition" 2>&1 | tee vsa2-composition-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_composition.py -v 2>&1 | tee vsa2-composition-discovery.log
+          python -m "${MOD}.composition_benchmark" --seeds 2094 2095 2096 --out vsa2-composition-held.json | tee vsa2-composition-held.log
+          python -m unittest -v "${MOD}.test_event_credit" 2>&1 | tee vsa2-event-credit-contract.log
+          python -m unittest discover -s experiments/knowledge_core_unification/hmce -p test_event_credit.py -v 2>&1 | tee vsa2-event-credit-discovery.log
+          python -m "${MOD}.event_credit_benchmark" --seeds 2101 2102 2103 --out vsa2-event-credit-held.json | tee vsa2-event-credit-held.log
+      - uses: actions/checkout@v4
+        with:
+          ref: 858850f8f3d4930beabe4bb1ee9ba8b88809bc75
+          path: _pinned_hmce2
+          sparse-checkout: experiments/knowledge_core_unification/hmce/vsa2_microzones/geometry.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2bdd5ce40b32da921e18af34a8faabc1713b65fd
+          path: _pinned_hkb
+          sparse-checkout: experiments/knowledge_core_unification/hkb/contract.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Read-only contract compatibility with pinned parallel research
+        run: |
+          set -o pipefail
+          u=experiments/knowledge_core_unification
+          # Isolated package overlay: exact contract source files, no foreign runtime.
+          mkdir -p "$RUNNER_TEMP/bridge/$u/hmce/vsa2_microzones" "$RUNNER_TEMP/bridge/$u/hkb" "$RUNNER_TEMP/bridge/$u/microfield"
+          cp "$u/hmce/schema.py" "$RUNNER_TEMP/bridge/$u/hmce/"
+          cp -r "$u/hmce/vsa2_projector" "$RUNNER_TEMP/bridge/$u/hmce/"
+          cp "$u/microfield/geometry.py" "$RUNNER_TEMP/bridge/$u/microfield/"
+          cp "_pinned_hmce2/$u/hmce/vsa2_microzones/geometry.py" "$RUNNER_TEMP/bridge/$u/hmce/vsa2_microzones/"
+          cp "_pinned_hkb/$u/hkb/contract.py" "$RUNNER_TEMP/bridge/$u/hkb/"
+          cd "$RUNNER_TEMP/bridge"
+          VSA2_PINNED_BRIDGES=1 PYTHONPATH=. python -m unittest -v "${MOD}.test_bridges" 2>&1 | tee "$GITHUB_WORKSPACE/vsa2-bridges.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vsa2-typing-contracts-and-synthetic
+          path: |
+            vsa2-contract.log
+            vsa2-discovery.log
+            vsa2-synthetic.json
+            vsa2-synthetic.log
+            vsa2-bridges.log
+            vsa2-atlas-contract.log
+            vsa2-atlas-discovery.log
+            vsa2-atlas-held.json
+            vsa2-atlas-held.log
+            vsa2-morph-contract.log
+            vsa2-morph-discovery.log
+            vsa2-morph-held.json
+            vsa2-morph-held.log
+            vsa2-resonance-contract.log
+            vsa2-resonance-discovery.log
+            vsa2-resonance-held.json
+            vsa2-resonance-held.log
+            vsa2-role-stress.json
+            vsa2-role-stress.log
+            vsa2-intrinsic-contract.log
+            vsa2-intrinsic-discovery.log
+            vsa2-intrinsic-held.json
+            vsa2-intrinsic-held.log
+            vsa2-composition-contract.log
+            vsa2-composition-discovery.log
+            vsa2-composition-held.json
+            vsa2-composition-held.log
+            vsa2-event-credit-contract.log
+            vsa2-event-credit-discovery.log
+            vsa2-event-credit-held.json
+            vsa2-event-credit-held.log
+  native-input:
+    needs: contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install numpy==2.3.5
+      - run: python -m pip install -e '.[dev]'
+      - name: Acquire the stock GPT2 BPE files (no pretrained model weights)
+        run: |
+          mkdir -p "$RUNNER_TEMP/vsa-assets/data/gpt2"
+          for file in vocab.json merges.txt; do
+            curl --fail --location --retry 2 --max-time 120 "https://huggingface.co/openai-community/gpt2/resolve/main/$file" --output "$RUNNER_TEMP/vsa-assets/data/gpt2/$file"
+          done
+          cd "$RUNNER_TEMP/vsa-assets/data/gpt2"
+          echo "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783  vocab.json" | sha256sum --check
+          echo "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5  merges.txt" | sha256sum --check
+      - name: Actual Flat VSA/BPE input-only experiment (no physical ticks)
+        run: |
+          set -o pipefail
+          git rev-parse HEAD | tee vsa2-native-source.txt
+          python -m "${MOD}.native_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native.json --seeds 8311 8317 2>&1 | tee vsa2-native.log
+      - name: Experience morphogenesis from actual Flat inputs (no physical ticks)
+        run: |
+          set -o pipefail
+          python -m "${MOD}.native_morph_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native-morph.json --seeds 8311 8317 2>&1 | tee vsa2-native-morph.log
+      - name: Actual Flat ATP/Ado intervention and detached resonance policy
+        run: |
+          set -o pipefail
+          python -m "${MOD}.native_resonance_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native-resonance.json --seeds 8311 8317 2>&1 | tee vsa2-native-resonance.log
+      - name: Evidence-calibrated input geometry and actual native apical readout (bounded physical probe)
+        run: |
+          set -o pipefail
+          python -m "${MOD}.native_intrinsic_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native-intrinsic.json --seeds 8311 8317 2>&1 | tee vsa2-native-intrinsic.log
+      - name: Actual factorial input composition and bounded repeated-drive physical probe
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          python -m "${MOD}.native_composition_probe" --assets "$RUNNER_TEMP/vsa-assets" --out vsa2-native-composition.json --seeds 8311 8317 2>&1 | tee vsa2-native-composition.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vsa2-native-input-only
+          path: |
+            vsa2-native-source.txt
+            vsa2-native.json
+            vsa2-native.log
+            vsa2-native-morph.json
+            vsa2-native-morph.log
+            vsa2-native-resonance.json
+            vsa2-native-resonance.log
+            vsa2-native-intrinsic.json
+            vsa2-native-intrinsic.log
+            vsa2-native-composition.json
+            vsa2-native-composition.log
+
+  native-event-credit:
+    needs: contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install numpy==2.3.5
+      - run: python -m pip install -e '.[dev]'
+      - name: Acquire verified GPT2 BPE files only
+        run: |
+          mkdir -p "$RUNNER_TEMP/vsa-assets/data/gpt2"
+          for file in vocab.json merges.txt; do
+            curl --fail --location --retry 2 --max-time 120 "https://huggingface.co/openai-community/gpt2/resolve/main/$file" --output "$RUNNER_TEMP/vsa-assets/data/gpt2/$file"
+          done
+          cd "$RUNNER_TEMP/vsa-assets/data/gpt2"
+          echo "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783  vocab.json" | sha256sum --check
+          echo "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5  merges.txt" | sha256sum --check
+      - name: Stage 7 exact event-frame and native SLL feature pilot
+        run: |
+          set -o pipefail
+          git rev-parse HEAD | tee vsa2-native-event-credit-source.txt
+          python -m "${MOD}.native_event_credit_probe" --assets "$RUNNER_TEMP/vsa-assets" --source-commit "$(git rev-parse HEAD)" --seeds 8311 8317 --out vsa2-native-event-credit.json 2>&1 | tee vsa2-native-event-credit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vsa2-native-event-credit
+          path: |
+            vsa2-native-event-credit-source.txt
+            vsa2-native-event-credit.json
+            vsa2-native-event-credit.log
