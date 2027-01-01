@@ -114,7 +114,7 @@ def _local_axes(literals, extent):
                  if 0 < (p := mask[extent].mean()) < 1)
 
 
-def _mine(training, base, core, depth, width):
+def _mine(training, base, core, depth, width, provisional=False):
     literals = _literal_masks(training.records)
     y = np.asarray(training.labels)
     classes = range(len(training.view.classes))
@@ -145,12 +145,14 @@ def _mine(training, base, core, depth, width):
                         continue
                     # Fast necessary check. At this depth the new rule cannot
                     # dominate a sibling. Conflicts are verified below.
-                    if (extent & (y == label) & (current != y)).sum() < 6:
+                    if (extent & (y == label) & (current != y)).sum() < (1 if provisional else 6):
                         continue
                     node = Region(term, label, parents, int(extent.sum()), Balance(0, 0, 0), ())
                     new, conflict = resolve(base, rules+[node], range(len(rules)+1), masks+[extent])
                     stat = balance(current, new, y)
-                    if not stat.passed or (conflict & (current != new)).any():
+                    allowed = (stat.changed >= 8 and stat.fixed > stat.spoiled
+                               if provisional else stat.passed)
+                    if not allowed or (conflict & (current != new)).any():
                         continue
                     order = (stat.spoiled-stat.fixed, -stat.fixed, term, label)
                     if best is None or order < best[0]:
@@ -166,6 +168,8 @@ def _mine(training, base, core, depth, width):
 
 class LawBook:
     """Discover on one source. Issue immutable, source-bound editions by branch."""
+    _provisional = False
+
     def __init__(self, world, training, core, *, depth=3, width=5):
         if (type(core) is not int or not 1 <= core < len(training.view.inputs) or
                 type(depth) is not int or not 1 <= depth <= len(training.view.inputs) or
@@ -177,7 +181,8 @@ class LawBook:
         baseline = self._baseline(training)
         self.exceptions = ExceptionBank.capture(
             world, training, predictions=tuple(self.view.classes[j] for j in baseline))
-        self.rules, self.contacts = _mine(training, baseline, core, depth, width)
+        self.rules, self.contacts = _mine(training, baseline, core, depth, width,
+                                          self._provisional)
         self.key = digest(["u04", self.base.key, vars(self.view), depth, width,
                            [asdict(r) for r in self.rules]])
         self._editions = set()

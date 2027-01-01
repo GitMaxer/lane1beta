@@ -7,3 +7,6 @@ from .acquisition import recommend
 from .inquiry import Inquiry, GuardedInquiry, Probe
 from .multiscale import LocalAtlas, ExceptionBank, ActiveSearch, PairGuard, UncertainSearch
 from .bridges import Extension, Audit, ContextReader
+from .topology import LawBook, Edition
+from .partition import PartitionBook
+from .value import Candidates, Research
