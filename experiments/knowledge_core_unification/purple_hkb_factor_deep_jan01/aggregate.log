@@ -1,0 +1,164 @@
+{
+ "loose": {
+  "n": 468,
+  "expected": 261,
+  "correct": 261,
+  "false": 0,
+  "separate_correct": 189,
+  "separate_false": 0,
+  "status": {
+   "candidate_only": 261,
+   "ambiguous_paths": 54,
+   "unresolved_refusal": 126,
+   "cyclic_refusal": 27
+  },
+  "median_factor_E2E_ms": 128.892098,
+  "median_flat_E2E_ms": 126.645601,
+  "median_receiver_ms": 126.7256865,
+  "median_separate_ms": 48.220158,
+  "median_factor_dp_us": 12.133,
+  "median_enum_us": 9.248999999999999,
+  "median_wire_B": 37276.0,
+  "max_wire_B": 95597,
+  "median_source_reads": 6.0
+ },
+ "strict": {
+  "n": 594,
+  "expected": 297,
+  "correct": 297,
+  "false": 0,
+  "separate_correct": 216,
+  "separate_false": 27,
+  "status": {
+   "candidate_only": 297,
+   "ambiguous_paths": 90,
+   "unresolved_refusal": 180,
+   "cyclic_refusal": 27
+  },
+  "median_factor_E2E_ms": 309.4008445,
+  "median_flat_E2E_ms": 304.501295,
+  "median_receiver_ms": 306.70899799999995,
+  "median_separate_ms": 106.5051785,
+  "median_factor_dp_us": 18.533,
+  "median_enum_us": 13.9355,
+  "median_wire_B": 46785.0,
+  "max_wire_B": 120145,
+  "median_source_reads": 6.0
+ },
+ "cross": 708,
+ "strict_examples": {
+  "examples": 72,
+  "matched_comparisons": 48
+ },
+ "numeric": [
+  {
+   "seed": 80201,
+   "mode": "persistent",
+   "scores": 48,
+   "paths": 12,
+   "factor_matrix_B": 38912,
+   "flat_float_B": 184320,
+   "flat_packed_B": 23040,
+   "factor_score_us": 234.6835,
+   "float_flat_score_us": 201.7335,
+   "packed_flat_score_us": 172.0285,
+   "factor_path_graph_ms": 111.847865,
+   "packed_flat_path_graph_ms": 116.12495,
+   "peak_examples": [
+    {
+     "kind": "continuity_mix",
+     "status": "candidate_only",
+     "count": 1,
+     "sha": "ee1f341d91088fd6911aa969d0877430e7b1e9de711c0f3ac5390a8a85a24ae0",
+     "factor_graph_ns": 133200602,
+     "packed_flat_graph_ns": 116266699,
+     "factor_peak_B": 1879721,
+     "packed_peak_B": 1883868
+    },
+    {
+     "kind": "role_mix",
+     "status": "ambiguous_paths",
+     "count": 16,
+     "sha": "825b2f65d5702bd924cd95d60245789c038ea808f451cff2a8a30166cc33d719",
+     "factor_graph_ns": 244648607,
+     "packed_flat_graph_ns": 193296315,
+     "factor_peak_B": 1949019,
+     "packed_peak_B": 1951256
+    }
+   ]
+  },
+  {
+   "seed": 80203,
+   "mode": "flat",
+   "scores": 48,
+   "paths": 12,
+   "factor_matrix_B": 94208,
+   "flat_float_B": 516096,
+   "flat_packed_B": 64512,
+   "factor_score_us": 796.3025,
+   "float_flat_score_us": 836.0174999999999,
+   "packed_flat_score_us": 723.8185,
+   "factor_path_graph_ms": 87.80963600000001,
+   "packed_flat_path_graph_ms": 85.348093,
+   "peak_examples": [
+    {
+     "kind": "continuity_mix",
+     "status": "candidate_only",
+     "count": 1,
+     "sha": "250438717dffd49b8f03c6b95f5060b45941cb4cdca4aa7607c161bcb87ba82a",
+     "factor_graph_ns": 84205475,
+     "packed_flat_graph_ns": 84201929,
+     "factor_peak_B": 210750,
+     "packed_peak_B": 340956
+    },
+    {
+     "kind": "role_mix",
+     "status": "ambiguous_paths",
+     "count": 64,
+     "sha": "8a56b0b86207ecc9a62f6057347424a785b247b26a1525f0ce408ec8dfb0b2ba",
+     "factor_graph_ns": 145087442,
+     "packed_flat_graph_ns": 146423011,
+     "factor_peak_B": 308510,
+     "packed_peak_B": 389583
+    }
+   ]
+  },
+  {
+   "seed": 80209,
+   "mode": "raw",
+   "scores": 48,
+   "paths": 12,
+   "factor_matrix_B": 110592,
+   "flat_float_B": 663552,
+   "flat_packed_B": 82944,
+   "factor_score_us": 1008.4370000000001,
+   "float_flat_score_us": 1180.3605,
+   "packed_flat_score_us": 1098.227,
+   "factor_path_graph_ms": 796.3513515,
+   "packed_flat_path_graph_ms": 942.553617,
+   "peak_examples": [
+    {
+     "kind": "continuity_mix",
+     "status": "candidate_only",
+     "count": 1,
+     "sha": "101fa0302e95a1635291514625fd8e169c5e09e427d0a3ab46f40e0d0c77fa08",
+     "factor_graph_ns": 683038639,
+     "packed_flat_graph_ns": 679282051,
+     "factor_peak_B": 3076346,
+     "packed_peak_B": 3079770
+    },
+    {
+     "kind": "role_mix",
+     "status": "ambiguous_paths",
+     "count": 256,
+     "sha": "4e813c3188538ae15ee98bc374a79c9f0aac7f57d45f2743c7d27cd67826b47c",
+     "factor_graph_ns": 2322295781,
+     "packed_flat_graph_ns": 2138110653,
+     "factor_peak_B": 3227540,
+     "packed_peak_B": 3233527
+    }
+   ]
+  }
+ ],
+ "decision_replay": 132
+}
