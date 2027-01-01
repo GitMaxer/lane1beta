@@ -1,0 +1,1 @@
+Root preserves exact original `held_results.json` as three independent world JSON tables and SHA manifest, avoiding duplicate large arrays. Run `python reassemble.py` here to reconstruct and verify byte-identical original before scripts that expect the name. All dev, raw and negative evidence otherwise unchanged.

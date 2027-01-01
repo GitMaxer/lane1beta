@@ -1,0 +1,21 @@
+test_atomic_add_revoke (test_atomic_aba.AtomicTest.test_atomic_add_revoke) ... FAIL
+
+======================================================================
+FAIL: test_atomic_add_revoke (test_atomic_aba.AtomicTest.test_atomic_add_revoke)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<EXPERIMENT>/test_atomic_aba.py", line 12, in test_atomic_add_revoke
+    a=create(67919,'unit');w=create(67919,'unit');b=w['interface'];ops=fresh_ops(w,'hidden_competitor');a['interface'].write(ops);pins=tuple(_receipt(p) for p,r in a['interface'].owner._active.values() if r.event.endswith('hidden_competitor'));self.assertEqual(len(pins),2);x=lock();c=Capability((('dev',b,w['registry']),),x['locked'],x['sha256']);base={n:dict(v) for n,v in c.refs.items()};starts={'dev':len(b.owner._journal)};st=b._state();delta=c.update('dev',ops+tuple(Revoke(p) for p in pins));self.assertEqual(st[1:],b._state()[1:]);self.assertEqual(b._state()[0]-st[0],4);self.assertEqual(full_valid(c.items,base),{'context':True,'role':True});self.assertEqual(exact_sticky(c.items,base,starts),{'context':False,'role':True});self.assertEqual(c.validity(),{'context':False,'role':True})
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'context': True, 'role': True} != {'context': False, 'role': True}
+- {'context': True, 'role': True}
+?             ^^^
+
++ {'context': False, 'role': True}
+?             ^^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 2.152s
+
+FAILED (failures=1)
