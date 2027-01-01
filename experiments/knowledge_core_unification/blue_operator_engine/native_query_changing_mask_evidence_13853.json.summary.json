@@ -1,0 +1,184 @@
+{
+  "seed": 13853,
+  "status": "complete",
+  "training_ticks": 0,
+  "paired_eval_ticks": 168,
+  "cases": 6,
+  "parity": [
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 2,
+      "frames": 8,
+      "full_vocab_score_rows": 2,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    }
+  ],
+  "arms": {
+    "reference": {
+      "reads": 17,
+      "reader_mean_us": 824.4735882352941,
+      "reader_median_us": 834.795,
+      "reader_total_us": 14016.051,
+      "lifecycle_total_us": 15.554,
+      "reader_lifecycle_amortized_us": 825.3885294117647,
+      "query_reader_total_mean_us": 2338.6008333333334,
+      "physical_time_ms": 775.368678,
+      "bridge_events": 17,
+      "page_hits": 0,
+      "page_misses": 34,
+      "refused": 0,
+      "max_payload": 0,
+      "work": {
+        "products": 159744,
+        "memory_macs": 18632,
+        "fold_additions": 2457
+      }
+    },
+    "cache": {
+      "reads": 17,
+      "reader_mean_us": 820.9134117647059,
+      "reader_median_us": 812.331,
+      "reader_total_us": 13955.528,
+      "lifecycle_total_us": 63.755,
+      "reader_lifecycle_amortized_us": 824.6637058823529,
+      "query_reader_total_mean_us": 2336.5471666666667,
+      "physical_time_ms": 783.17566,
+      "bridge_events": 17,
+      "page_hits": 11,
+      "page_misses": 23,
+      "refused": 0,
+      "max_payload": 96,
+      "work": {
+        "products": 114688,
+        "memory_macs": 16520,
+        "fold_additions": 1764
+      }
+    }
+  },
+  "reference_outputs": [
+    "gold circle",
+    "gold circle",
+    "gold",
+    "gold circle",
+    "gold circle",
+    "gold circle"
+  ],
+  "controlled_audits": [
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    },
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    },
+    {
+      "actual_reads": 2,
+      "adjacent": 1,
+      "changed_masks": 1,
+      "changed_g": 1,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 1,
+      "cache_misses": 3,
+      "payload_peak": 72
+    },
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    },
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    },
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    }
+  ],
+  "restored_prior_exact": true,
+  "rollback_exact": true,
+  "error": null
+}

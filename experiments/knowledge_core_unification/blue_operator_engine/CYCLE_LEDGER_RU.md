@@ -218,3 +218,25 @@ rank/partial chart и recurrent ZAP — те же 5424 chart ticks.
   Полная регрессия 255/255 (212 unittest +43 plain). Всего
   135526 подтверждённых физических тиков; архивные replays
   не считаются новыми. Main/multidimensional не изменены.
+
+## Дополнение stage 13: физическая parity при changing masks и предел backend adaptation
+
+- Точно восстановленные owner13843/13853, без нового обучения:
+  346 новых actual evaluation ticks (178+168), 12/12 native pairs,
+  35/35 full-vocab score rows, 140/140 physical frames,24/24 rollback
+  exact; 23/23 реальные соседние изменения masks и g при неизменном h.
+  Products331776→237568 (−28,4%), memoryMAC38360→33944 (−11,5%),
+  reader+lifecycle848,76→835,90µs (−1,5%, второй owner −0,09%,
+  8/12 быстрее). Только controlled routing parity; не эндогенное
+  обучение масок и не ускорение всего организма. Завершить этот
+  mechanical panel, не повторять ради количества.
+- Backend dynamic EWMA на 2 независимых mixed actual-source replay
+  streams (typed/C/physical binary), 768 distinct HELD batches,
+  59328 mathematically qualified binding runs, binary20160/20160
+  exact. Сильный FIT width/modality 37,19/38,37µs против adaptive
+  41,88/44,21 (+12,6%/+15,2%); нет подгруппового выигрыша или
+  reader-only преимущества. Static предпочтителен, strict native
+  parity mode pin backend; cross-backend float only tolerance.
+  Preliminary same-workload receipts superseded, не независимые.
+- 261/261 regression (218 unittest +43 plain). Всего 135872
+  подтверждённых физических тиков; новых native training ticks нет.

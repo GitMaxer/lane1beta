@@ -1,0 +1,282 @@
+{
+  "seed": 13853,
+  "status": "complete",
+  "training_ticks": 0,
+  "paired_eval_ticks": 168,
+  "cases": 6,
+  "parity": [
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 2,
+      "frames": 8,
+      "full_vocab_score_rows": 2,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    },
+    {
+      "distributions": 3,
+      "frames": 12,
+      "full_vocab_score_rows": 3,
+      "token_eos_exact": true,
+      "resonance_transport_exact": true,
+      "physical_exact": true,
+      "score_bytes_exact": true
+    }
+  ],
+  "arms": {
+    "reference": {
+      "reads": 17,
+      "reader_mean_us": 824.4735882352941,
+      "reader_median_us": 834.795,
+      "reader_total_us": 14016.051,
+      "lifecycle_total_us": 15.554,
+      "reader_lifecycle_amortized_us": 825.3885294117647,
+      "query_reader_total_mean_us": 2338.6008333333334,
+      "physical_time_ms": 775.368678,
+      "bridge_events": 17,
+      "page_hits": 0,
+      "page_misses": 34,
+      "refused": 0,
+      "max_payload": 0,
+      "work": {
+        "products": 159744,
+        "memory_macs": 18632,
+        "fold_additions": 2457
+      }
+    },
+    "cache": {
+      "reads": 17,
+      "reader_mean_us": 820.9134117647059,
+      "reader_median_us": 812.331,
+      "reader_total_us": 13955.528,
+      "lifecycle_total_us": 63.755,
+      "reader_lifecycle_amortized_us": 824.6637058823529,
+      "query_reader_total_mean_us": 2336.5471666666667,
+      "physical_time_ms": 783.17566,
+      "bridge_events": 17,
+      "page_hits": 11,
+      "page_misses": 23,
+      "refused": 0,
+      "max_payload": 96,
+      "work": {
+        "products": 114688,
+        "memory_macs": 16520,
+        "fold_additions": 1764
+      }
+    }
+  },
+  "reference_outputs": [
+    "gold circle",
+    "gold circle",
+    "gold",
+    "gold circle",
+    "gold circle",
+    "gold circle"
+  ],
+  "controlled_audits": [
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    },
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    },
+    {
+      "actual_reads": 2,
+      "adjacent": 1,
+      "changed_masks": 1,
+      "changed_g": 1,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 1,
+      "cache_misses": 3,
+      "payload_peak": 72
+    },
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    },
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    },
+    {
+      "actual_reads": 3,
+      "adjacent": 2,
+      "changed_masks": 2,
+      "changed_g": 2,
+      "source_unchanged": true,
+      "bridge_exact": true,
+      "cache_hits": 2,
+      "cache_misses": 4,
+      "payload_peak": 96
+    }
+  ],
+  "restored_prior_exact": true,
+  "rollback_exact": true,
+  "error": null,
+  "operator_cost": {
+    "reference": {
+      "phase_channels": 1632,
+      "hash_terms": 1848,
+      "products": 159744,
+      "fft_bins": 0,
+      "fold_additions": 2457,
+      "memory_macs": 18632,
+      "weight_muls": 255,
+      "cached_steps": 0,
+      "normalization_terms": 6528,
+      "reindex_terms": 3264,
+      "source_sign_terms": 1848,
+      "pair_address_terms": 0,
+      "diagnostic_count_terms": 0,
+      "support_scan_terms": 0,
+      "complex_products": 0,
+      "complex_additions": 0,
+      "join_terms": 0,
+      "chart_lift_terms": 0
+    },
+    "cache": {
+      "phase_channels": 1208,
+      "hash_terms": 1408,
+      "products": 114688,
+      "fft_bins": 0,
+      "fold_additions": 1764,
+      "memory_macs": 16520,
+      "weight_muls": 255,
+      "cached_steps": 11,
+      "normalization_terms": 5120,
+      "reindex_terms": 2560,
+      "source_sign_terms": 1408,
+      "pair_address_terms": 0,
+      "diagnostic_count_terms": 0,
+      "support_scan_terms": 0,
+      "complex_products": 0,
+      "complex_additions": 0,
+      "join_terms": 0,
+      "chart_lift_terms": 0
+    }
+  },
+  "g_changes_adjacent": 11,
+  "mask_changes_adjacent": 11,
+  "query_pairs_reader_faster": 4,
+  "query_pair_reader_delta_median_us": 51.81700000000012,
+  "query_pair_reader_delta_mean_us": 2.0536666666665724,
+  "case_rows": [
+    {
+      "case_id": "A-novel_combo-(0, 3, 2)",
+      "reference_total_reader_us": 2590.08,
+      "cache_total_reader_us": 2629.819,
+      "bridge_calls": 3,
+      "page_hits": 2
+    },
+    {
+      "case_id": "A-novel_combo-(1, 0, 1)",
+      "reference_total_reader_us": 2364.566,
+      "cache_total_reader_us": 2638.552,
+      "bridge_calls": 3,
+      "page_hits": 2
+    },
+    {
+      "case_id": "A-novel_combo-(1, 4, 1)",
+      "reference_total_reader_us": 1602.64,
+      "cache_total_reader_us": 1568.35,
+      "bridge_calls": 2,
+      "page_hits": 1
+    },
+    {
+      "case_id": "A-novel_combo-(0, 5, 1)",
+      "reference_total_reader_us": 2575.607,
+      "cache_total_reader_us": 2443.862,
+      "bridge_calls": 3,
+      "page_hits": 2
+    },
+    {
+      "case_id": "A-novel_combo-(1, 1, 1)",
+      "reference_total_reader_us": 2476.07,
+      "cache_total_reader_us": 2406.726,
+      "bridge_calls": 3,
+      "page_hits": 2
+    },
+    {
+      "case_id": "A-novel_combo-(1, 1, 2)",
+      "reference_total_reader_us": 2422.642,
+      "cache_total_reader_us": 2331.974,
+      "bridge_calls": 3,
+      "page_hits": 2
+    }
+  ],
+  "output_metrics": {
+    "novel_combo_n": 6,
+    "novel_combo_correct": 0,
+    "EOS": 6
+  },
+  "full_runtime_case_rollbacks": 12,
+  "verified_total_ticks": 168
+}

@@ -14,8 +14,8 @@
 
 | Механизм | Статус | Что требуется до общего включения |
 |---|---|---|
-| Exact query-local page cache | Нативная механическая parity двух независимых owner | Opt-in; неизменяемые модель, h и известный query cadence; закрывать при мутации или откате. Не обещать ускорение полного физического тика |
-| Sparse/complement/direct TensorSketch | Математическая parity и неодинаковая цена | Выбирать backend по подтверждённому режиму; не смешивать bitwise и tolerance. Полная цена включает hash, scan, fold, memory, registration |
+| Exact query-local page cache | Нативная механическая parity двух независимых owner; отдельно 12/12 при контролируемых изменениях mask | Opt-in; неизменяемые модель, h и известный query cadence; закрывать при мутации или откате. Stable mask reader −13,5%, changing mask лишь −1,5%; не обещать ускорение полного тика |
+| Sparse/complement/direct TensorSketch | Математическая parity, static modality×width лучше measured adaptive в двух mixed streams | Использовать подтверждённый fixed backend; не смешивать bitwise и tolerance. Полная цена включает hash, scan, fold, memory, registration |
 | Exact discrete canonical paths | Чистые математические программы, точная дедупликация | Не склеивать effectful history, физические тики, reward/ZAP barriers; сохранять ordered provenance и независимые receipts |
 | Variable/growing charts | Геометрическая точность/устойчивость, удержание старого в M | Структурный FIT/CAL допуск, отказ на нарушении инвариантов; никакого обещания native expression |
 | HKB query lease | Detached full factual/numerical parity, explicit revision/owner barriers | Caller-аутентифицированные generation и lifecycle; при неопределённости отказ/uncached fallback; single-writer |
@@ -37,6 +37,7 @@ python -m experiments.knowledge_core_unification.blue_operator_engine.verify_cyc
 
 Нативные fresh-run команды и точные source/seed/asset hashes указаны в отчётах:
 [NATIVE_QUERY_SESSION_REPLICATION_REPORT.md](NATIVE_QUERY_SESSION_REPLICATION_REPORT.md),
+[NATIVE_QUERY_CHANGING_MASK_REPORT.md](NATIVE_QUERY_CHANGING_MASK_REPORT.md),
 [NATIVE_PAIRED_REPORT.md](NATIVE_PAIRED_REPORT.md),
 [HKB_QUERY_LEASE_REPORT.md](HKB_QUERY_LEASE_REPORT.md).
 Ранее локально сохранённые full owner checkpoints не опубликованы; их pin, размеры и hash записаны, а повторение производится на свежем owner. GPU недоступен в этом цикле на зафиксированном этапе: все заявленные физические результаты CPU.
