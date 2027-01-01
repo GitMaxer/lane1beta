@@ -111,7 +111,17 @@ class KernelReader:
         return cls(kernel,plan,w,g)
     def read(self,frame,atp=1.,ado=0.,*,prepared=True):
         idx,g=self.gate.route(frame,K,energy=atp,ado=ado)
-        res=np.zeros((8,3));cost=Cost(memory_macs=65*8) # common linear gate
+        return self.read_selected(frame,idx,g,prepared=prepared)
+    def read_selected(self,frame,idx,g,*,prepared=True,bridge_read=None):
+        # Opt-in externally selected ZAP; validate all indices and weights
+        # before any page work, preserve the common fixed-K budget.
+        idx=np.asarray(idx);g=np.asarray(g,dtype=float)
+        req(idx.shape==(K,) and idx.dtype.kind in 'iu' and len(set(idx.tolist()))==K
+            and np.all((idx>=0)&(idx<8)),'invalid physical ZAP page menu')
+        req(g.shape==(K,) and np.isfinite(g).all() and np.all(g>=0) and np.isclose(g.sum(),1,atol=1e-12),'invalid ZAP weights')
+        if bridge_read is not None and (not callable(bridge_read) or not prepared or self.prepared is None):
+            raise ValueError('optional pure bridge reader requires a prepared operator path')
+        res=np.zeros((8,3));cost=Cost(memory_macs=65*8) # base linear gate
         bridge_g=np.zeros(4)
         for i,w in zip(idx,g):
             if prepared and self.prepared is not None and int(i) in self.bridge_pages:
@@ -122,7 +132,8 @@ class KernelReader:
             cost=cost+c+Cost(memory_macs=f.size*3,weight_muls=3,normalization_terms=128,reindex_terms=64)
         total=float(bridge_g.sum())
         if total>0:
-            output=self.prepared.read(KnowledgeFrame(frame.h),bridge_g/total,trace=False)
+            output=(self.prepared.read(KnowledgeFrame(frame.h),bridge_g/total,trace=False) if bridge_read is None
+                    else bridge_read(KnowledgeFrame(frame.h),bridge_g/total))
             res[list(self.bridge_pages)]=output.values*total
             cost=cost+output.costs+Cost(weight_muls=3*len(output.selected))
         req(cost.counted<=DECLARED_WORK_CAP,'operator exceeded declared work cap')
@@ -291,7 +302,7 @@ class SequenceNativeBankProvider(NativeBankProvider):
     def report(self):
         p=super().report();p['feedback_scope']='strict_sequence_including_observed_eos';return p
 
-def build(stage,arm,seed,geo,rows,fr,previous,eos_id=50256,cost_prior=None):
+def build(stage,arm,seed,geo,rows,fr,previous,eos_id=50256,cost_prior=None,select_cal_objects=None):
     if arm.endswith('_latency') and previous is None and (cost_prior is None or set(cost_prior)!=set(PLANS) or any(not np.isfinite(v) or v<=0 for v in cost_prior.values())):
         raise ValueError('explicit qualified independent CPU latency prior required')
     kernel=OperatorKernel(geo,seed+278)
@@ -302,7 +313,12 @@ def build(stage,arm,seed,geo,rows,fr,previous,eos_id=50256,cost_prior=None):
     gate=[];select=[]
     for c in sorted({r['key'][2] for r in cal}):
         rr=sorted([r for r in cal if r['key'][2]==c],key=lambda r:r['key'])
-        gate+=rr[::2];select+=rr[1::2]
+        if select_cal_objects is None:
+            gate+=rr[::2];select+=rr[1::2]
+        else:
+            gate+=[r for r in rr if r['key'][0]not in select_cal_objects]
+            select+=[r for r in rr if r['key'][0]in select_cal_objects]
+    req(bool(gate) and bool(select),'source CAL gate/selector partitions')
     frame=lambda r:fr[tuple(r['key'])]
     readers={p:KernelReader.fit(kernel,p,[frame(r)for r in fit],np.array([r['y']for r in fit]),[frame(r)for r in gate],np.array([r['y']for r in gate])) for p in PLANS}
     cal_metrics={}

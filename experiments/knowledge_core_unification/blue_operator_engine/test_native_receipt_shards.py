@@ -12,6 +12,7 @@ class TestShards(unittest.TestCase):
         d={'a':a,'rows':[a,b,{'text':'independent'}]}
         p=compact(d);self.assertEqual(len(p['typed_payloads']),1);self.assertEqual(p['typed_references'],3)
         self.assertEqual(expand(p),d)
+        self.assertEqual(expand(compact(d,shuffle=True)),d)
     def test_shard_roundtrip_and_tamper(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=Path(tmp);s=d/'source.xz';m=d/'test_manifest.json'

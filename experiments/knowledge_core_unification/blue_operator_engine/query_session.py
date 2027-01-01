@@ -12,7 +12,7 @@ from hashlib import sha256
 from types import MappingProxyType
 import struct,sys
 import numpy as np
-from .engine import KnowledgeFrame,Cost,digest,unitary_step,chart_step
+from .engine import KnowledgeFrame,Cost,digest,unitary_step,chart_step,chart_compile_key
 from .prepared import PreparedResonator
 from .tensor_sketch import _frozen
 
@@ -241,7 +241,7 @@ class PreparedSession:
                 x=np.concatenate(args);c=Cost(join_terms=len(x))
             elif kind=='chart':
                 path,inverse=order
-                x,c=chart_step(gen.bank.charts[name],args[0],path,inverse,backend,gen.chart_compiled.get((name,path)))
+                x,c=chart_step(gen.bank.charts[name],args[0],path,inverse,backend,gen.chart_compiled.get(chart_compile_key(name,path,backend)))
             elif kind=='unitary':
                 x,c=unitary_step(gen.bank.unitaries[name],args[0])
             elif kind=='multi':

@@ -70,7 +70,7 @@ class ChartPath:
     inverse:bool=False
     mode:str='sequential'
     def __post_init__(self):
-        if not self.path or type(self.inverse)!=bool or self.mode not in ('sequential','fused'):
+        if not self.path or type(self.inverse)!=bool or self.mode not in ('sequential','fused','variable_fused'):
             raise ValueError('valid chart path required')
         object.__setattr__(self,'path',tuple(self.path))
 
@@ -124,11 +124,12 @@ class Cost:
     complex_products:int=0
     complex_additions:int=0
     join_terms:int=0
+    chart_lift_terms:int=0
     @property
     def counted(self):
         # Not an equal-latency operation count: counted terms are separate.
         return sum((self.phase_channels,self.hash_terms,self.products,
-                    self.fft_bins,self.fold_additions,self.memory_macs,self.weight_muls,self.normalization_terms,self.reindex_terms,self.source_sign_terms,self.pair_address_terms,self.diagnostic_count_terms,self.support_scan_terms,self.complex_products,self.complex_additions,self.join_terms))
+                    self.fft_bins,self.fold_additions,self.memory_macs,self.weight_muls,self.normalization_terms,self.reindex_terms,self.source_sign_terms,self.pair_address_terms,self.diagnostic_count_terms,self.support_scan_terms,self.complex_products,self.complex_additions,self.join_terms,self.chart_lift_terms))
     def __add__(self,other):
         return Cost(*(getattr(self,k)+getattr(other,k) for k in self.__dataclass_fields__))
 
@@ -158,7 +159,8 @@ class OperatorBank:
         if sum(map(len,maps))!=len(set().union(*maps)):raise ValueError('duplicate operator name')
         if charts:
             from .latent_chart import LatentChart
-            if any(not isinstance(v,LatentChart) for v in charts.values()):raise ValueError("unsupported latent chart")
+            from .growing_chart import GrowingChart
+            if any(not isinstance(v,(LatentChart,GrowingChart)) for v in charts.values()):raise ValueError("unsupported latent chart")
         if unitaries:
             from .local_unitary import LocalUnitary,UnitaryPath
             if any(not isinstance(v,(LocalUnitary,UnitaryPath)) for v in unitaries.values()):raise ValueError('unsupported local unitary')
@@ -191,7 +193,7 @@ class OperatorBank:
                 if s.src not in sizes or s.chart not in self.charts:raise ValueError('unknown chart input/operator')
                 chart=self.charts[s.chart]
                 if sizes[s.src]!=2*chart.width or not set(s.path)<=set(chart.names):raise ValueError('chart path signature mismatch')
-                if s.mode=='fused' and any(len(g)!=2 for g in chart.local[0].groups):raise ValueError('fused chart requires pairs')
+                if s.mode=='fused' and (not hasattr(chart,'compile_path')or any(len(g)!=2 for g in chart.local[0].groups)):raise ValueError('pair-fused chart requires fixed pairs')
                 sizes[s.dst]=sizes[s.src];lossy[s.dst]=lossy[s.src]
             elif isinstance(s,MultiBind):
                 if s.operator not in self.multi or any(src not in sizes for src in s.sources):raise ValueError('unknown multi binding input/operator')
@@ -271,6 +273,18 @@ def unitary_step(op,x):
     return value,Cost(complex_products=sum(a.complex_products for a in layers),
                       complex_additions=sum(a.complex_additions for a in layers))
 
+def chart_compile_key(name,path,mode):
+    return (name,path) if mode=='fused' else (name,path,mode)
+
+def compile_chart(chart,path,mode):
+    if mode=='fused':return chart.compile_path(path)
+    if mode=='variable_fused':
+        from .growing_chart import GrowingChart,compile_grown_path
+        if isinstance(chart,GrowingChart):return compile_grown_path(chart,path)
+        from .adaptive_chart_blocks import compile_variable_path
+        return compile_variable_path(chart,path)
+    raise ValueError('only explicit fused paths precompiled')
+
 def chart_cost(chart,path,mode,precompiled=False):
     n=chart.width
     if mode=='sequential':
@@ -278,14 +292,25 @@ def chart_cost(chart,path,mode,precompiled=False):
         return Cost(complex_products=2*n*n+sum(a.complex_products for a in ops),
                     complex_additions=2*n*(n-1)+sum(a.complex_additions for a in ops))
     extra=0 if precompiled else len(path)-1
-    return Cost(complex_products=2*n*n+2*n+extra*4*n,
-                complex_additions=2*n*(n-1)+n+extra*2*n)
+    if mode=='fused':
+        return Cost(complex_products=2*n*n+2*n+extra*4*n,
+                    complex_additions=2*n*(n-1)+n+extra*2*n)
+    from .growing_chart import GrowingChart
+    grown=isinstance(chart,GrowingChart)
+    sizes=[len(g)for g in (chart.groups if grown else chart.local[0].groups)]
+    # Cold dynamic fused path explicitly charges per-coarsened-block matrix
+    # multiplication. Lifts copy block-diagonal payload; count lifted dense
+    # entries separately, not as floating multiplies.
+    return Cost(complex_products=2*n*n+sum(d*d for d in sizes)+extra*sum(d**3 for d in sizes),
+                complex_additions=2*n*(n-1)+sum(d*(d-1)for d in sizes)+extra*sum(d*d*(d-1)for d in sizes),
+                chart_lift_terms=len(path)*sum(d*d for d in sizes) if grown and not precompiled else 0)
 
 def chart_step(chart,x,path,inverse,mode,compiled=None):
     from .phasors import pack_complex,unpack_real
     z=unpack_real(x)
     if compiled is not None:value=compiled.apply(z,inverse)
     elif mode=='fused':value=chart.apply_path_fused(z,path,inverse)
+    elif mode=='variable_fused':value=compile_chart(chart,path,mode).apply(z,inverse)
     else:value=chart.apply_path(z,path,inverse)
     return freeze(pack_complex(value)),chart_cost(chart,path,mode,compiled is not None)
 

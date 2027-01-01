@@ -23,7 +23,11 @@ ledger, разбивающий независимые реальные выпо�
 | Phase amplitude/slot availability | 14 424 |
 | Actual burst comparator replay | 288 |
 | Native independent ZAP page-selection 12209/12217 | 12 928 |
-| **Итого проверено** | **114 555** |
+| Actual threshold/tonic/natural cycle causal pilot | 7 240 |
+| Refused native-cache setup, deterministic rebuild training | 1 512 |
+| Tiny full-runtime typed diff diagnostic | 20 |
+| Refused paired-CAL setup, preflight + verified original/rebuild | 3 054 |
+| **Итого проверено** | **126 381** |
 
 Подробный `cycle_ledger.json` исключает повторный подсчет офлайн аудитов:
 например binary TensorSketch анализирует те же 1760 primary event ticks,
@@ -126,3 +130,37 @@ rank/partial chart и recurrent ZAP — те же 5424 chart ticks.
   Это replay actual source, 0 физических тактов; отдельная native
   parity проверка еще идет. Кэширует невзвешенный HKB результат,
   не raw scores, не физические тики, не химическое состояние.
+
+## Дополнение stage 10: переменная структура, причинная физиология и точный snapshot
+
+- Adaptive invariant chart: четыре fresh seeds, 36/36 структурных U2/U4/mixed
+  qualification, 72/72 adversarial refusals; mixed .25 noise held error
+  .08836 против dense .18488. Другие 5/6/7D layouts 12/12. Monotonic
+  chart growth 22/23 attempted, 17 408/17 408 protected earlier outputs
+  exact bitwise, 44/44 adversarial refusals; одна premature root merge
+  необратимо ограничивает дальнейшую схему, нужна более сильная FIT
+  evidence/fallback; dense append тоже exact old, growth преимущество
+  в геометрии/памяти, не уникальное удержание. CPU wall latency
+  не универсально лучше dense.
+- Единый numerical runtime: independent g, explicit hard work cap,
+  causal delayed feedback, generation-pinned source and cache, stable
+  program lease, no authority or default. 335/335 exact replay, прямой
+  PreparedSession остается дешевле facade. Full-support lease reduced
+  overhead, not robust universal advantage; use as control plane.
+- Actual causal threshold/tonic study 7240 ticks: modest threshold raise
+  or tonic reduction decreases initial population saturation; natural
+  continuous 8/12-tick cycle produces actual events at 2,5,8,11,
+  repeated reset window only one phase position. No qualified phase
+  interpretation, no global threshold/refractory override. Natural
+  opportunity and saturation are separable physical limitations.
+- Rebuild strict gate twice failed even with exact W/physical logged
+  arrays. Do not equate complete state SHA mismatch with semantic
+  or numeric divergence. Tiny independently preserved paired13811
+  full exports: 463 968 typed leaves, only seven non-tensor differences
+  (observed_at, five cached object identities, one cached tensor version
+  stamp); every numerical tensor byte identical. Full pins still
+  different. This localizes one real reproducibility mechanism, does
+  not retroactively qualify unretained13801/12227/12239 state. Future
+  within-owner exact persisted checkpoint before CAL, no timestamp
+  normalization and no stale cache reuse. 1512+3054 failed setup ticks
+  still counted as actual verified compute; not successful evaluations.

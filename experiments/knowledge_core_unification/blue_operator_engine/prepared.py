@@ -2,7 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
-from .engine import KnowledgeFrame,OperatorBank,ZonePage,Phase,Unitary,Join,ChartPath,Bind,MultiBind,Cost,digest,unitary_step,chart_step
+from .engine import KnowledgeFrame,OperatorBank,ZonePage,Phase,Unitary,Join,ChartPath,Bind,MultiBind,Cost,digest,unitary_step,chart_step,compile_chart,chart_compile_key
 
 @dataclass(frozen=True)
 class PreparedRead:
@@ -50,7 +50,7 @@ class PreparedResonator:
         self._bank=bank;self._pages=pages;self._names=names;self._widths=template.widths
         self._nodes=tuple(nodes);self._outputs=tuple(outputs);self._requirements=tuple(requirements);self._d=d
         self._compiled={name:bank.phases[name].compile() for kind,name,_,_,_ in nodes if kind=='phase'}
-        self._chart_compiled={(name,order[0]):bank.charts[name].compile_path(order[0]) for kind,name,mode,order,_ in nodes if kind=='chart' and mode=='fused'}
+        self._chart_compiled={chart_compile_key(name,order[0],mode):compile_chart(bank.charts[name],order[0],mode) for kind,name,mode,order,_ in nodes if kind=='chart' and mode in ('fused','variable_fused')}
     @property
     def node_count(self):return len(self._nodes)
     @property
@@ -83,7 +83,7 @@ class PreparedResonator:
                 x=np.concatenate([values[j]for j in parents]);cost=cost+Cost(join_terms=len(x))
             elif kind=='chart':
                 path,inverse=order;chart=self._bank.charts[name]
-                x,ccost=chart_step(chart,values[parents[0]],path,inverse,backend,self._chart_compiled.get((name,path)))
+                x,ccost=chart_step(chart,values[parents[0]],path,inverse,backend,self._chart_compiled.get(chart_compile_key(name,path,backend)))
                 cost=cost+ccost
             elif kind=='unitary':
                 x,ucost=unitary_step(self._bank.unitaries[name],values[parents[0]])

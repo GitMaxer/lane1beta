@@ -21,7 +21,7 @@ def validate(raw,shape,digest):
         or len(raw)!=4*math.prod(shape) or sha(raw)!=digest):
         raise ValueError("invalid exact little-endian FP32 payload")
 
-def compact(data):
+def compact(data,shuffle=False):
     table={};refs=0
     def visit(v):
         nonlocal refs
@@ -30,8 +30,14 @@ def compact(data):
                 raw=base64.b64decode(v["data"],validate=True)
                 validate(raw,v["shape"],v["sha256"])
                 key=v["sha256"]
-                if key in table and table[key]!=v["data"]:raise ValueError("SHA collision or noncanonical base64")
-                table[key]=v["data"];refs+=1
+                # Optional lossless byte-plane shuffle improves compression
+                # for high-order float bytes without quantizing mantissas.
+                if shuffle:
+                    if base64.b64encode(raw).decode()!=v["data"]:raise ValueError("noncanonical base64")
+                    encoded={"encoding":"f32-byte-shuffle","data":base64.b64encode(b"".join(raw[j::4] for j in range(4))).decode()}
+                else:encoded=v["data"]
+                if key in table and table[key]!=encoded:raise ValueError("SHA collision or noncanonical base64")
+                table[key]=encoded;refs+=1
                 return {"__f32_ref__":key,"shape":v["shape"]}
             return {k:visit(a) for k,a in v.items()}
         if isinstance(v,list):return [visit(a) for a in v]
@@ -47,9 +53,17 @@ def expand(packed):
         if isinstance(v,dict):
             if set(v)=={"__f32_ref__","shape"}:
                 k=v["__f32_ref__"];encoded=table[k]
-                if k not in decoded:decoded[k]=base64.b64decode(encoded,validate=True)
+                if k not in decoded:
+                    if isinstance(encoded,str):decoded[k]=base64.b64decode(encoded,validate=True)
+                    elif isinstance(encoded,dict) and encoded.get("encoding")=="f32-byte-shuffle":
+                        plane=base64.b64decode(encoded["data"],validate=True)
+                        if len(plane)%4:raise ValueError("bad shuffled FP32 size")
+                        n=len(plane)//4;raw=bytearray(len(plane))
+                        for j in range(4):raw[j::4]=plane[j*n:(j+1)*n]
+                        decoded[k]=bytes(raw)
+                    else:raise ValueError("unknown typed payload encoding")
                 validate(decoded[k],v["shape"],k);seen.add(k);refs+=1
-                return {"shape":v["shape"],"data":encoded,"sha256":k}
+                return {"shape":v["shape"],"data":encoded if isinstance(encoded,str) else base64.b64encode(decoded[k]).decode(),"sha256":k}
             return {k:visit(a) for k,a in v.items()}
         if isinstance(v,list):return [visit(a) for a in v]
         return v
@@ -57,11 +71,11 @@ def expand(packed):
     if refs!=packed["typed_references"] or seen!=set(table):raise ValueError("unused/missing typed receipt references")
     return out
 
-def pack_shards(source,manifest_path,max_bytes=CAP):
+def pack_shards(source,manifest_path,max_bytes=CAP,shuffle=False):
     if not 0<max_bytes<600*1024:raise ValueError("shard must be <600 KiB")
     source=Path(source);manifest_path=Path(manifest_path)
     raw=source.read_bytes();data=json.loads(lzma.decompress(raw))
-    packed=compact(data)
+    packed=compact(data,shuffle=shuffle)
     if expand(packed)!=data:raise ValueError("exact logical expansion mismatch")
     logical=canonical_sha(data)
     payload=lzma.compress(json.dumps(packed,separators=(",",":"),allow_nan=False).encode(),preset=6)
@@ -72,7 +86,7 @@ def pack_shards(source,manifest_path,max_bytes=CAP):
         parts.append(dict(path=name,nbytes=len(piece),sha256=sha(piece)))
     manifest=dict(format=FORMAT,source_filename=source.name,source_xz_nbytes=len(raw),source_xz_sha256=sha(raw),
                   logical_data_canonical_sha256=logical,packed_nbytes=len(payload),packed_sha256=sha(payload),
-                  typed_references=packed["typed_references"],unique_typed_payloads=len(packed["typed_payloads"]),
+                  typed_references=packed["typed_references"],unique_typed_payloads=len(packed["typed_payloads"]),byte_shuffle=bool(shuffle),
                   parts=parts,byte_reconstruction_verified=True,typed_data_reconstruction_verified=True)
     manifest_path.write_text(json.dumps(manifest,indent=2)+"\n")
     check=rebuild(manifest_path)
@@ -101,10 +115,10 @@ def rebuild(manifest_path,target=None):
     return data
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--source",type=Path);p.add_argument("--manifest",type=Path,required=True);p.add_argument("--rebuild",type=Path)
+    p=argparse.ArgumentParser();p.add_argument("--source",type=Path);p.add_argument("--manifest",type=Path,required=True);p.add_argument("--rebuild",type=Path);p.add_argument("--shuffle",action="store_true")
     a=p.parse_args()
     if a.source is not None:
-        m=pack_shards(a.source,a.manifest);print(a.manifest.name,m["source_xz_nbytes"],m["packed_nbytes"],len(m["parts"]),m["typed_references"],m["unique_typed_payloads"],flush=True)
+        m=pack_shards(a.source,a.manifest,shuffle=a.shuffle);print(a.manifest.name,m["source_xz_nbytes"],m["packed_nbytes"],len(m["parts"]),m["typed_references"],m["unique_typed_payloads"],flush=True)
     elif a.rebuild is not None:rebuild(a.manifest,a.rebuild);print("verified typed reassembly",a.rebuild,flush=True)
     else:p.error("provide --source or --rebuild")
 if __name__=="__main__":main()
