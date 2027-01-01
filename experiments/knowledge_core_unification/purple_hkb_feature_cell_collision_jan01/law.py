@@ -16,6 +16,7 @@ from ..purple_hkb_persistent_sole_jan01.transition import Transition
 from .view import View
 from .scoped import ScopedAccess
 from .dormant import DormantFeature
+from .enrolled import EnrolledLaw
 
 class Law:
     @classmethod
@@ -46,9 +47,9 @@ class Law:
         require(self.intact()and type(view)is type(self.view)and type(view)in(View,ScopedAccess)and view.body is self.view.body and view.mode==self.view.mode and getattr(view,'scope',None)==getattr(self.view,'scope',None) and view.current(),'explicit prior access and actual current source');q=Law(view,self.feature,self.spec,guard,self.serial+1);self.retire('explicit current recalibration');return q
 
 def issue(view,law,queries):
-    require(type(view)in(View,ScopedAccess) and view.current()and type(law)in(Law,DormantFeature) and law.view.body is view.body and type(queries)is tuple and 1<=len(queries)<=64 and all(type(f)is int and f in FEATURES for _,f in queries),'typed current collision-qualified view');g=view.body;prior=binding(g);reqkeys=tuple(_keys(req)for req,f in queries);keys=tuple(dict.fromkeys(k for row in reqkeys for k in row));require(len(keys)<=192,'bounded source keys')
+    require(type(view)in(View,ScopedAccess) and view.current()and type(law)in(Law,DormantFeature,EnrolledLaw) and law.view.body is view.body and type(queries)is tuple and 1<=len(queries)<=64 and all(type(f)is int and f in FEATURES for _,f in queries),'typed current collision-qualified view');g=view.body;prior=binding(g);reqkeys=tuple(_keys(req)for req,f in queries);keys=tuple(dict.fromkeys(k for row in reqkeys for k in row));require(len(keys)<=192,'bounded source keys')
     facts={k:factual(g.owner,_probe(k))for k in keys};issued=g.issued if prior['generation']is not None else None;geom,_=geometry(issued,keys,facts)if issued is not None else ({},{})
-    history=HistoryIndex.issue(g.owner,capacity=4096);active=law.current()and law.view is view;routes={};rows=[];q=view.arrays(law.feature)[1]if active else None
+    history=HistoryIndex.issue(g.owner,capacity=4096);active=law.current()and law.view is view;routes={};rows=[];q=(law.selection if type(law)is EnrolledLaw else view.arrays(law.feature)[1])if active else None
     for (_,f),(ka,kb,target)in zip(queries,reqkeys,strict=True):
         fact=facts[target];proofs=();model=None;collision=None
         def stop(s):return Result(s,f)
