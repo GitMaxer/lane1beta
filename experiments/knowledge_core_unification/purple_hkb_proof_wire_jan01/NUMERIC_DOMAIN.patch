@@ -1,0 +1,55 @@
+--- a/proof_wire.py
++++ b/proof_wire.py
+@@ -32,7 +32,9 @@
+ def symbol(x):require(type(x)is str and 0<len(x)<=256 and not any(ord(c)<32 for c in x),'typed symbol');return x
+ def digest(x):require(type(x)is str and HEX.fullmatch(x) is not None,'SHA256');return x
+ def real(x,lo=-1.,hi=1.):require(type(x) in (float,int) and math.isfinite(x) and lo<=x<=hi,'finite metric');return x
+-def nullable(x):return None if x is None else real(x)
++# Exact current paired distance is <=1 plus missing-coverage penalty <=.5.
++# Preserve the entire valid numeric domain, including extreme sparse masks.
++def nullable(x,lo=-1.5,hi=1.5):return None if x is None else real(x,lo,hi)
+ def h(x):return sha256(encode(x)).hexdigest()
+ def parsed(raw,cap):
+  try:
+@@ -81,9 +83,9 @@
+  for cid,c in sorted(old['cue_table'].items()):
+   fields(c,{'status','winner','candidates','score','margin','context_gap','scope'});require(digest(cid)==h(c),'cue ID integrity');rows=[];seen=set()
+   for x in shape(c['candidates'],cap=2048):
+-   shape(x,4);a=t.addr(x[0]);require(a not in seen,'duplicate cue address');seen.add(a);rows.append([a,real(x[1],0.,1.),real(x[2],0.,1.),t.proof(x[3])])
++   shape(x,4);a=t.addr(x[0]);require(a not in seen,'duplicate cue address');seen.add(a);rows.append([a,real(x[1],0.,1.5),real(x[2],0.,1.),t.proof(x[3])])
+   total_candidates+=len(rows);require(total_candidates<=limits.candidate_rows,'candidate budget')
+-  r=[t.text(c['status']),None if c['winner'] is None else t.addr(c['winner']),rows,nullable(c['score']),nullable(c['margin']),nullable(c['context_gap']),[t.scope(z) for z in shape(c['scope'],cap=32)]];cueix[cid]=t.put('cues',r)
++  r=[t.text(c['status']),None if c['winner'] is None else t.addr(c['winner']),rows,nullable(c['score'],0.),nullable(c['margin'],0.),nullable(c['context_gap']),[t.scope(z) for z in shape(c['scope'],cap=32)]];cueix[cid]=t.put('cues',r)
+  require(len(cueix)==len(t.rows['cues']),'duplicate cue')
+  path_count=0;outcomes=[]
+  def path(p):
+@@ -153,9 +155,9 @@
+  for c in t['cues']:
+   shape(c,7);rows=[];seen=set()
+   for r in shape(c[2],cap=2048):
+-   shape(r,4);a=addr(r[0]);require(r[0] not in seen,'duplicate candidate ref');seen.add(r[0]);rows.append([a,real(r[1],0.,1.),real(r[2],0.,1.),proof(r[3])])
++   shape(r,4);a=addr(r[0]);require(r[0] not in seen,'duplicate candidate ref');seen.add(r[0]);rows.append([a,real(r[1],0.,1.5),real(r[2],0.,1.),proof(r[3])])
+   candidate_count+=len(rows);require(candidate_count<=limits.candidate_rows,'candidate budget')
+-  v={'status':txt(c[0]),'winner':None if c[1] is None else addr(c[1]),'candidates':rows,'score':nullable(c[3]),'margin':nullable(c[4]),'context_gap':nullable(c[5]),'scope':[get(scopes,i) for i in shape(c[6],cap=32)]};cid=h(v);require(cid not in cues,'duplicate derived cue ID');cues[cid]=charge(v);cue_ids.append(cid)
++  v={'status':txt(c[0]),'winner':None if c[1] is None else addr(c[1]),'candidates':rows,'score':nullable(c[3],0.),'margin':nullable(c[4],0.),'context_gap':nullable(c[5]),'scope':[get(scopes,i) for i in shape(c[6],cap=32)]};cid=h(v);require(cid not in cues,'duplicate derived cue ID');cues[cid]=charge(v);cue_ids.append(cid)
+  routes=[]
+  for r in t['routes']:
+   shape(r,2);nodes=[txt(r[0])];es=[];keys=[]
+--- a/test_proof_wire.py
++++ b/test_proof_wire.py
+@@ -32,9 +32,14 @@
+   self.reject(self.mutate(lambda d:d['tables']['routes'][0].__setitem__(0,999999)))
+   self.reject(self.mutate(lambda d:d.__setitem__('execution_permitted',True)))
+  def test_invalid_numeric(self):
+-  self.reject(self.mutate(lambda d:d['tables']['cues'][0][2][0].__setitem__(1,1.1)))
++  self.reject(self.mutate(lambda d:d['tables']['cues'][0][2][0].__setitem__(1,1.6)))
+   d=json.loads(self.raw);d['tables']['cues'][0][2][0][1]=float('nan');self.reject(json.dumps(d,sort_keys=True,separators=(',',':'),allow_nan=True).encode())
+   self.reject(self.mutate(lambda d:d['tables']['cues'][0][2][0].__setitem__(2,True)))
++ def test_full_sparse_metric_domain(self):
++  from experiments.knowledge_core_unification.hkb.lattice import Field
++  from experiments.knowledge_core_unification.hkb.content_search import distance
++  q=Field(((2,0,(1.,0.,0.)),(8,0,(1.,0.,0.))));a=Field(((2,63,(0.,0.,1.)),));d,c,n=distance(q,a);self.assertAlmostEqual(d,1.5);self.assertEqual(c,.5)
++  old=copy.deepcopy(self.old);raw=self.recert(old,lambda cue:cue['candidates'][0].__setitem__(1,round(d,10)));self.assertEqual(unpack(raw),encode(old));self.assertEqual(verify_live(raw,self.session,self.q).status,'mismatch')
+  def test_exact_numeric_lossless(self):
+   old=copy.deepcopy(self.old);raw=self.recert(old,lambda c:c['candidates'][0].__setitem__(1,math.nextafter(.1,1.)))
+   self.assertEqual(unpack(raw),encode(old));self.assertEqual(verify_live(raw,self.session,self.q).status,'mismatch')
