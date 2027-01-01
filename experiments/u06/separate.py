@@ -17,7 +17,7 @@ METRICS = ("questions n errors fixed spoiled changed confirmed false uncertain h
            "admitted proposed verified deferred weak").split()
 
 
-def dataset():
+def dataset(extra=False):
     blocks = blocks05()
     path = UD.with_name("ud06.csv")
     if sha256(path.read_bytes()).hexdigest() != PIN:
@@ -28,8 +28,19 @@ def dataset():
             values = tuple(None if r[k] == "_" else r[k] for k in BASE+EXTRA)
             blocks.setdefault(key, []).extend(
                 [(values, ("VO", "OV").index(r["order"]))]*int(r["count"]))
+    targets = TARGETS + FRESH
+    if extra:
+        path = UD.with_name("ud06extra.csv")
+        if sha256(path.read_bytes()).hexdigest() != "44cbb7173762dd0f062174f8be385a95b25e31ac2bbe13acde5a65a810c96732":
+            raise ValueError("unexpected extra test")
+        with path.open(encoding="utf-8") as file:
+            for r in csv.DictReader(file):
+                values = tuple(None if r[k] == "_" else r[k] for k in BASE+EXTRA)
+                blocks.setdefault((r["domain"], "test"), []).extend(
+                    [(values, ("VO", "OV").index(r["order"]))]*int(r["count"]))
+        targets += ("es_ancora", "fr_gsd")
     return panels(BASE+EXTRA, len(BASE), ("VO", "OV"), blocks, "es_ancora", "fr_gsd",
-                  TARGETS+FRESH, "order")
+                  targets, "order")
 
 
 def trials(f, budget, seed, measure):

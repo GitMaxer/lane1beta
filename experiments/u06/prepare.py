@@ -22,9 +22,16 @@ FRESH = {
 }
 
 
-def aggregate(folder):
+EXTRA_TEST = {
+    "es_ancora-test": "2a24316503a56e171f07b38cf2ec13c22e3b62a337c6dbf2d9d1a54ada2b012b",
+    "fr_gsd-test": "f786c60a89fc7a711488a519c91e7d6ca5c9423178ba7edbf3c47198850119de",
+}
+
+
+def aggregate(folder, extra=False):
+    selected = EXTRA_TEST if extra else FRESH
     seen = set()
-    for part, pin in {**FILES, **NEW, **TRAIN, **FRESH}.items():
+    for part, pin in {**FILES, **NEW, **TRAIN, **FRESH, **(EXTRA_TEST if extra else {})}.items():
         raw = (folder / (part.replace("-", "-ud-")+".conllu")).read_bytes()
         if sha256(raw).hexdigest() != pin:
             raise ValueError(part)
@@ -35,7 +42,7 @@ def aggregate(folder):
             if key in seen:
                 continue
             seen.add(key)
-            if part in FRESH and (values := extract(rows)):
+            if part in selected and (values := extract(rows)):
                 domain, split = part.split("-")
                 if split == "train":
                     stamp = sha256("\x1f".join(key).encode()).digest()
@@ -48,4 +55,4 @@ def aggregate(folder):
 if __name__ == "__main__":
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(("domain", "split", *BASE, *EXTRA, "order", "count"))
-    writer.writerows(aggregate(Path(sys.argv[1])))
+    writer.writerows(aggregate(Path(sys.argv[1]), "--extra" in sys.argv[2:]))

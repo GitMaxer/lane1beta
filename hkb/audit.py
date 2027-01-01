@@ -99,3 +99,37 @@ class SeparateAudit:
             if not ok:
                 return Deployment(rev, f.initial, "deferred")
         return Deployment(rev, rev, "verified" if changes else "same")
+
+
+def replicate(plan, search, audit, seed, measure):
+    """Review once, freeze the edition, then spend up to five untouched local cases.
+
+    Return the proposed deployment, actual deployment and validation log separately.
+    No retry, threshold adjustment or writeback into the selection statistics.
+    """
+    from .topology import resolve
+
+    deployment = plan.review(search, audit)
+    f = plan.frontier
+    rev = deployment.applied
+    fresh = sorted((set(rev.active) - set(f.initial.active)) & set(f.nested))
+    if not fresh:
+        return deployment, rev, ()
+    base, masks = f.sources[1].blind
+    rules = f.book.rules
+    pred, conflict = resolve(base, rules, rev.active, masks)
+    effects = []
+    for i in fresh:
+        reduced = [j for j in rev.active if not set(rules[i].term) <= set(rules[j].term)]
+        before, _ = resolve(base, rules, reduced, masks)
+        effects.append((before != pred) & ~conflict)
+    eligible = np.logical_or.reduce(effects)
+    for k, j, _ in rev.measurements:
+        if k == 1:
+            eligible[j] = False
+    rng = np.random.default_rng([607, seed])
+    selected = rng.permutation(np.flatnonzero(eligible))[:5]
+    checks = tuple((1, int(j), f.book.view.classes.index(measure(1, int(j)))) for j in selected)
+    passed = len(checks) == 5 and all(mask[j] and pred[j] == y for mask in effects
+                                     for _, j, y in checks)
+    return deployment, rev if passed else f.initial, checks
