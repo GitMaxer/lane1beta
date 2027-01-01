@@ -35,3 +35,26 @@ def test_second_fixed_refusal_summary():
     assert x['all_safe_ticks']==[64,64] and x['actual_missing_zone0_events']==[1,1]
     assert x['native_committed_ticks']==296 and x['speculative_ticks']==161
     assert x['unverified_score_rows']==0 and x['actual_held']==0
+
+def test_final_fixed_cohort_summary():
+    import json
+    from pathlib import Path
+    p=Path(__file__).parent
+    x=json.loads((p/'cohort_summary.json').read_text())
+    y=json.loads((p/'28697_summary.json').read_text())
+    assert x['fixed_cohort']==[28691,28693,28697] and x['admitted']==2 and x['explicit_refusal']==1
+    assert x['admitted_positive_current_source_fields']==4 and x['potential_current_source_fields']==6
+    assert x['measured_full_natural_eos']==8 and x['measured_attempted']==8 and x['potential_original_held_wordings']==12
+    assert x['mask_full']==4 and x['neutral_full']==4 and x['reverse_intended']==4
+    assert x['amplitude_swap_opposite_full_natural_eos']==8 and x['strict_reverse_pairs']==4
+    assert x['native_committed_ticks']==1778 and x['speculative_ticks']==803
+    assert x['full_vocab_score_rows']==216 and x['unverified_score_rows']==0 and x['no_extra_candidate_on_admitted']
+    assert y['independent']['live_map_guard_recorded']==6 and y['independent']['stale_rng_negative_recorded']==4
+
+    a=json.loads((p/'independent_summary.json').read_text())
+    assert a['all_carrier_committed']==566 and a['all_carrier_preview']==803
+    assert a['current_carriers']==14 and a['historical_carriers']==3
+    assert a['current_modes']==64 and a['current_stock_context_comparisons']==40
+    assert a['current_map_guard_recorded']==8 and a['historical_live_map_guard_recorded']==2
+    assert a['current_stale_rng_negatives']==4 and a['historical_stale_rng_negatives']==2
+    assert a['FIT_evidence_actual_rows']==40 and a['FIT_evidence_held_rows_used']==0

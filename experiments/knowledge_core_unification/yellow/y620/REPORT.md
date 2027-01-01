@@ -56,3 +56,32 @@ score hashes. Current map and post live fence exact2/2; stale RNG test only
 applies to a qualified current receipt, no such current authority in these
 refusals. Third fixed 28697 pending. Scope: the planned stock-only baseline is
 not a general autonomous four-zone carrier even though first owner was strong.
+
+## Fixed third 28697 and final prospective cohort
+
+Third fresh actual owner admitted: historical A 16/16 error1.31e-5,
+4 real+9 preview,2/2 lexical natural EOS. Both current actual stock-only
+full fields qualify, D FIT8/8 complete; no C increment. Held actual measured
+and same-carrier lexical4/4 full intended+natural EOS; mask/neutral2/4 old-only;
+fixed amplitude swap opposite4/4 with EOS, reverse2/4 intended. Both source
+reverse pairs strictly matched time/mass/schedule/base/zone mass and zero tonic;
+reverse diagnostic has16/16 positive support but wrong numeric values, no authority.
+696 committed (172 carrier)+273 speculative,50 generation attempts,96/96
+full-vocabulary audited scores. Independent 6 linked carriers,32/32 speech modes,
+20/20 stock context receipts,168 actual current+264 spec; 6/6 current live map guards,
+4/4 qualified-current and 1/1 historical same-generation stale RNG negative at
+zero ticks with exact restore. Independent exact FIT evidence20 rows,0 held.
+
+**Final fixed cohort admitted 2/3 (28691,28697); 28693 explicit stock field
+refusal before any held.** On admitted, measured full native old/new answers
+8/8 across independent wordings, same-carrier lexical8/8, mask/neutral4/8,
+same-support amplitude swap opposite8/8 natural EOS, reverse physical sham4/8
+correct with four strictly physical matched source-pairs. Both D FIT already
+complete, zero additional robust candidate gain. Whole attempted denominator
+3 owners and six current source fields (only4 qualified; one owner2 partial
+12/16 each), twelve originally planned held wordings (8 actual admitted,
+4 refused before held). Not universal speech or demonstrated extra learning.
+1778 committed incl566 carrier +803 speculative (2581 total),114 actual native
+speech attempts,216/216 full-vocabulary score SHA. All old reliable chart bytes
+and source h preserved; max historical numeric drift1.11e-16, stale old-gen
+refused; B exact restore all3. Native live fence/guard separate from archival.
