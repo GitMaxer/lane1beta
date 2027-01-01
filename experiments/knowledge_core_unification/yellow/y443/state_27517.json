@@ -1,0 +1,1469 @@
+{
+  "seed": 27517,
+  "cases": [
+    {
+      "id": "held-11",
+      "phase": "A",
+      "train": "Record the measurement of source held-11.",
+      "test": "Report the measurement of source held-11.",
+      "answer": "amber"
+    },
+    {
+      "id": "held-4",
+      "phase": "B",
+      "train": "Record the measurement of source held-4.",
+      "test": "Report the measurement of source held-4.",
+      "answer": "velvet"
+    }
+  ],
+  "source_pins": {
+    "held-11": "e48a3bf5aebc937895c4be7f49d305a37f87fffbb74018378301fd21f5a8c265",
+    "held-4": "1eafa32a39a67c854b740368ed232395acf7d75d82d5e9d741e78ccebdbede27"
+  },
+  "h_sha": {
+    "held-11": "e3812d1ff6a2469cf9ad7c994ee9fe46d815979aa30a67c050a24fc8e2fef1e1",
+    "held-4": "9ece91213039914bf12483b580ed23b16dda12c78d5a27fc0d15fe352103fa7d"
+  },
+  "scope": "narrow physical state only counterfactual, all nonselected runtime bytes exact",
+  "training": [
+    {
+      "phase": "A",
+      "physical_ticks": 20,
+      "ca3_poles": 1,
+      "stats": {
+        "tokens_trained": 20,
+        "dendritic_tokens_trained": 4,
+        "response_tokens_trained": 2,
+        "eos_targets_trained": 2,
+        "spiking_readout_applied_delta_norm_sum": 1.20408,
+        "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.011393,
+        "spiking_temporal_encoder_applied_delta_norm_sum": 0.001826
+      }
+    },
+    {
+      "phase": "B",
+      "physical_ticks": 20,
+      "ca3_poles": 1,
+      "stats": {
+        "tokens_trained": 20,
+        "dendritic_tokens_trained": 4,
+        "response_tokens_trained": 2,
+        "eos_targets_trained": 2,
+        "spiking_readout_applied_delta_norm_sum": 1.326368,
+        "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.017049,
+        "spiking_temporal_encoder_applied_delta_norm_sum": 0.012765
+      }
+    }
+  ],
+  "evaluations": {
+    "A_native": {
+      "owner_sha": "724dbae85b8bfd9cfaede25a2fc1c19113dbb30920b60b069e06cbbec8d968b9",
+      "rng_sha": "930a6ad9e1e7be0a5ae6e271941025614748389645c96576ad11aa2e21a5e1d6",
+      "clock": [
+        20,
+        20
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "b161c8f7f2f9d9e62f97bfc771abb0fcf0e312b97abe107c0c370e96319d2dfb",
+        "rows": [
+          {
+            "case_id": "held-11",
+            "family_id": "A",
+            "observed_output": "amber",
+            "surface_ids": [
+              36505
+            ],
+            "decision_ids": [
+              36505,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": true,
+            "completed_correct": true,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 36505,
+                "selected": 36505,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 36505,
+                  "eos_rank": 2,
+                  "eos_probability": 4.889037518296391e-05,
+                  "eos_margin": -0.2752896547317505
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.414794577518478e-05,
+                  "eos_margin": 0.06614840030670166
+                },
+                "physical_observation": {
+                  "tick_before": 26,
+                  "tick_after": 30,
+                  "frame_ticks": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "15227059deda49bd70131483d71c621b9c5fdc2b1cc3193410fad9e01fd3c986",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-4",
+            "family_id": "B",
+            "observed_output": "amber",
+            "surface_ids": [
+              36505
+            ],
+            "decision_ids": [
+              36505,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 36505,
+                "selected": 36505,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 36505,
+                  "eos_rank": 2,
+                  "eos_probability": 4.889037518296391e-05,
+                  "eos_margin": -0.2752896547317505
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.414794577518478e-05,
+                  "eos_margin": 0.06614840030670166
+                },
+                "physical_observation": {
+                  "tick_before": 26,
+                  "tick_after": 30,
+                  "frame_ticks": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "15227059deda49bd70131483d71c621b9c5fdc2b1cc3193410fad9e01fd3c986",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 20,
+        "seconds": 2.368754265000007,
+        "empty": 0,
+        "immediate_eos": 0,
+        "learned_eos": 2,
+        "content_exact": 1,
+        "completed_correct": 1,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      }
+    },
+    "B_native": {
+      "owner_sha": "f7c049052c7c411a9ec3616692c857ed45d51c9335b19ed3c550c82f4adfd2ba",
+      "rng_sha": "930a6ad9e1e7be0a5ae6e271941025614748389645c96576ad11aa2e21a5e1d6",
+      "clock": [
+        40,
+        40
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "b161c8f7f2f9d9e62f97bfc771abb0fcf0e312b97abe107c0c370e96319d2dfb",
+        "rows": [
+          {
+            "case_id": "held-11",
+            "family_id": "A",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00011428975267335773,
+                  "eos_margin": 0.6188657283782959
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "959ebd6b989c965ea09c8284264053c5710b4496564c472c747f0a542493eedb",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-4",
+            "family_id": "B",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00011428975267335773,
+                  "eos_margin": 0.6188657283782959
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "959ebd6b989c965ea09c8284264053c5710b4496564c472c747f0a542493eedb",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 12,
+        "seconds": 2.6082764610000595,
+        "empty": 2,
+        "immediate_eos": 2,
+        "learned_eos": 2,
+        "content_exact": 0,
+        "completed_correct": 0,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      }
+    },
+    "B_weights_A_phys": {
+      "owner_sha": "14897ba9082719c8b699e9fb4aa6ae3885617cfc4628d9e0ef2eac91a406aece",
+      "rng_sha": "930a6ad9e1e7be0a5ae6e271941025614748389645c96576ad11aa2e21a5e1d6",
+      "clock": [
+        40,
+        40
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "b161c8f7f2f9d9e62f97bfc771abb0fcf0e312b97abe107c0c370e96319d2dfb",
+        "rows": [
+          {
+            "case_id": "held-11",
+            "family_id": "A",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00012242852244526148,
+                  "eos_margin": 0.6462050676345825
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "421d3c15bee06c80e6adf44bfa0a71513a0efafc5a851da4e563536a10dd963c",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-4",
+            "family_id": "B",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00012242852244526148,
+                  "eos_margin": 0.6462050676345825
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "421d3c15bee06c80e6adf44bfa0a71513a0efafc5a851da4e563536a10dd963c",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 12,
+        "seconds": 2.84727848600005,
+        "empty": 2,
+        "immediate_eos": 2,
+        "learned_eos": 2,
+        "content_exact": 0,
+        "completed_correct": 0,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      }
+    },
+    "A_weights_B_phys": {
+      "owner_sha": "3251dd3d9cd4a4943a3b5805cf7519d7ac0e6c38fd402bf859383ca4be89c628",
+      "rng_sha": "930a6ad9e1e7be0a5ae6e271941025614748389645c96576ad11aa2e21a5e1d6",
+      "clock": [
+        20,
+        20
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "b161c8f7f2f9d9e62f97bfc771abb0fcf0e312b97abe107c0c370e96319d2dfb",
+        "rows": [
+          {
+            "case_id": "held-11",
+            "family_id": "A",
+            "observed_output": "amber",
+            "surface_ids": [
+              36505
+            ],
+            "decision_ids": [
+              36505,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": true,
+            "completed_correct": true,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 36505,
+                "selected": 36505,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 36505,
+                  "eos_rank": 2,
+                  "eos_probability": 4.840445035370067e-05,
+                  "eos_margin": -0.2869628667831421
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.076692104921676e-05,
+                  "eos_margin": 0.06938362121582031
+                },
+                "physical_observation": {
+                  "tick_before": 26,
+                  "tick_after": 30,
+                  "frame_ticks": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "cf78e58fb1d3b46793a2eec802a14e78211f3a22bba6c927008b7b491c3a3e9d",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-4",
+            "family_id": "B",
+            "observed_output": "amber",
+            "surface_ids": [
+              36505
+            ],
+            "decision_ids": [
+              36505,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 36505,
+                "selected": 36505,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 36505,
+                  "eos_rank": 2,
+                  "eos_probability": 4.840445035370067e-05,
+                  "eos_margin": -0.2869628667831421
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.076692104921676e-05,
+                  "eos_margin": 0.06938362121582031
+                },
+                "physical_observation": {
+                  "tick_before": 26,
+                  "tick_after": 30,
+                  "frame_ticks": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "cf78e58fb1d3b46793a2eec802a14e78211f3a22bba6c927008b7b491c3a3e9d",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 20,
+        "seconds": 2.5619387180004196,
+        "empty": 0,
+        "immediate_eos": 0,
+        "learned_eos": 2,
+        "content_exact": 1,
+        "completed_correct": 1,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      }
+    }
+  },
+  "swaps": {
+    "B_weights_A_phys": {
+      "receiver_before": "f7c049052c7c411a9ec3616692c857ed45d51c9335b19ed3c550c82f4adfd2ba",
+      "hybrid_sha": "14897ba9082719c8b699e9fb4aa6ae3885617cfc4628d9e0ef2eac91a406aece",
+      "source_clock": [
+        20,
+        20
+      ],
+      "receiver_clock": [
+        40,
+        40
+      ],
+      "source_phys_sha": "deaaf23bad77adf452a7effea1dbc8a02cc510b352c41795d3bb78a368d2f51a",
+      "original_phys_sha": "b58eaef4a3083dfbb1c83c6c27b4cc55584d491f1b8de403b96751ce23646872",
+      "complement_sha": "208fd8c824a0c39993b17cf4a8ad0952208d8dda0c33286cfba2acb16f51e75a",
+      "all_nonselected_bytes_exact": true,
+      "paths": [
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_s"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_d"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_a"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "refr"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "ca"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "energy"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "ado_i"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "allo"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "noise"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "dendrite",
+          "attributes",
+          "branch_v"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "dendrite",
+          "attributes",
+          "plateau"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_s"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_d"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_a"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "refr"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "ca"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "energy"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "ado_i"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "allo"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "noise"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "dendrite",
+          "attributes",
+          "branch_v"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "dendrite",
+          "attributes",
+          "plateau"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "zone_atp"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "zone_ado"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "zone_load"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "vlpo"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "da"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ne"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ach"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ht"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "cort"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ado"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ox"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "lactate"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ecb"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "da_phasic"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "no"
+        ]
+      ],
+      "rng_sha": "930a6ad9e1e7be0a5ae6e271941025614748389645c96576ad11aa2e21a5e1d6"
+    },
+    "A_weights_B_phys": {
+      "receiver_before": "724dbae85b8bfd9cfaede25a2fc1c19113dbb30920b60b069e06cbbec8d968b9",
+      "hybrid_sha": "3251dd3d9cd4a4943a3b5805cf7519d7ac0e6c38fd402bf859383ca4be89c628",
+      "source_clock": [
+        40,
+        40
+      ],
+      "receiver_clock": [
+        20,
+        20
+      ],
+      "source_phys_sha": "b58eaef4a3083dfbb1c83c6c27b4cc55584d491f1b8de403b96751ce23646872",
+      "original_phys_sha": "deaaf23bad77adf452a7effea1dbc8a02cc510b352c41795d3bb78a368d2f51a",
+      "complement_sha": "814e0a26ba1c72206b4495dccd7e3e1e40fea2bd0d6d85a8b4c43d8b64ce0fb7",
+      "all_nonselected_bytes_exact": true,
+      "paths": [
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_s"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_d"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_a"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "refr"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "ca"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "energy"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "ado_i"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "allo"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "pyr",
+          "attributes",
+          "noise"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "dendrite",
+          "attributes",
+          "branch_v"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          0,
+          "attributes",
+          "dendrite",
+          "attributes",
+          "plateau"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_s"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_d"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "v_a"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "refr"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "ca"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "energy"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "ado_i"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "allo"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "pyr",
+          "attributes",
+          "noise"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "dendrite",
+          "attributes",
+          "branch_v"
+        ],
+        [
+          "moe_cortex",
+          "state",
+          "attributes",
+          "columns",
+          1,
+          "attributes",
+          "dendrite",
+          "attributes",
+          "plateau"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "zone_atp"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "zone_ado"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "zone_load"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "vlpo"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "da"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ne"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ach"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ht"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "cort"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ado"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ox"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "lactate"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "ecb"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "da_phasic"
+        ],
+        [
+          "core",
+          "chemistry",
+          "attributes",
+          "s",
+          "attributes",
+          "no"
+        ]
+      ],
+      "rng_sha": "930a6ad9e1e7be0a5ae6e271941025614748389645c96576ad11aa2e21a5e1d6"
+    }
+  },
+  "status": "complete"
+}
