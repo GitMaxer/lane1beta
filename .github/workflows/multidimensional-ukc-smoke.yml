@@ -257,11 +257,17 @@ jobs:
           python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e '.[dev]'
-      - name: Independently qualify historical and exact current HMT12 consumer candidates
+      - name: Independently qualify historical and exact current NKB3 consumer candidates
+        # HMT12 remains a separate archived experiment with its original pins.
+        # NKB3 qualifies only the explicitly reviewed 260-file current runtime;
+        # an unknown source or consumer is still a hard failure.
         run: |
-          python -m experiments.knowledge_core_unification.purple_hmt_native_qualification_p367.reproduce_hmt12_review --historical .wave21-historical --current . --out hmt12-source-review.json
+          python -m experiments.knowledge_core_unification.purple_hmt_native_qualification_p367.reproduce_nkb3_review --historical .wave21-historical --current . --out hmt12-source-review.json
+          python -m experiments.knowledge_core_unification.purple_hmt_native_qualification_p367.verify_nkb3_review --historical .wave21-historical --current . --results hmt12-source-review.json --out nkb3-source-review-summary.json
       - uses: actions/upload-artifact@v4
         with:
           name: hmt12-source-review
-          path: hmt12-source-review.json
+          path: |
+            hmt12-source-review.json
+            nkb3-source-review-summary.json
           if-no-files-found: error
