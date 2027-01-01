@@ -1,0 +1,1564 @@
+{
+  "seed": 22741,
+  "n": 128,
+  "regime": "dense",
+  "case": "context",
+  "raw_cap": 282284,
+  "combined_cap": 996206,
+  "initial": {
+    "context": {
+      "build_ms": 5124.386129000413,
+      "wire": 971630,
+      "raw": 282284,
+      "pages": 128
+    },
+    "triple": {
+      "build_ms": 3153.197145999002,
+      "wire": 971629,
+      "raw": 282284,
+      "pages": 128
+    },
+    "staged": {
+      "build_ms": 3326.7964469996514,
+      "wire": 971629,
+      "raw": 282284,
+      "pages": 128
+    },
+    "flat": {
+      "build_ms": 1777.5837769986538,
+      "wire": 882934,
+      "raw": 0,
+      "pages": 128
+    },
+    "concrete": {
+      "build_ms": 3219.3292140000267,
+      "wire": 971629,
+      "raw": 282284,
+      "pages": 128
+    }
+  },
+  "rows": {
+    "context": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "budget: no conditioned allocation",
+        "ms": 3.0943069996283157,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "combined_need": 934190,
+        "elapsed_ms": 4167.3878870005865
+      },
+      "commit_ms": 6.919543000549311,
+      "source_root": "65efc9b2ccce9eed37ac8ddfe1a66d4e02e39ba8ca7de07481412081b80dfe60",
+      "epoch": 394,
+      "old_unchanged": 128,
+      "raw_cap": 282284,
+      "combined_cap": 996206,
+      "positive": 131,
+      "negative": 1,
+      "reused": 0,
+      "combined": 934190,
+      "raw": 195888,
+      "pages": 48,
+      "metrics": {
+        "writes": 3,
+        "source_fact_reads": 4,
+        "changed_addresses": 4,
+        "witness_nodes": 38,
+        "source_receipts_touched": 3,
+        "event_memberships_checked": 3,
+        "verification_fact_reads": 131,
+        "changed_pages": 48,
+        "reused_pages": 0,
+        "directory_nodes": 1051
+      }
+    },
+    "triple": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "bounded local repair pending; explicit rebuild required",
+        "ms": 23.238969000885845,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "frame": {
+          "source_epoch": 394,
+          "generation": "e4eae99a488d4477d02c896c939c88a25390d88c5ca3a536909dbc7c598d8147",
+          "source_directory": "65efc9b2ccce9eed37ac8ddfe1a66d4e02e39ba8ca7de07481412081b80dfe60",
+          "status": "source_and_memory_current",
+          "changed_addresses": [
+            [
+              "lab",
+              "hot",
+              7,
+              "sense",
+              "agent",
+              "new-0",
+              "patient"
+            ],
+            [
+              "lab",
+              "hot",
+              7,
+              "sense",
+              "agent",
+              "new-1",
+              "patient"
+            ],
+            [
+              "lab",
+              "hot",
+              7,
+              "sense",
+              "agent",
+              "new-2",
+              "patient"
+            ],
+            [
+              "lab",
+              "hot",
+              7,
+              "sense",
+              "patient",
+              "sensor",
+              "agent"
+            ]
+          ],
+          "operations": [],
+          "reason": null,
+          "version": "hkb.source-change.v1",
+          "execution_permitted": false
+        },
+        "elapsed_ms": 1093.897228998685
+      },
+      "commit_ms": 6.666741999652004,
+      "source_root": "65efc9b2ccce9eed37ac8ddfe1a66d4e02e39ba8ca7de07481412081b80dfe60",
+      "epoch": 394,
+      "old_unchanged": 128,
+      "raw_cap": 282284,
+      "combined_cap": 996206,
+      "positive": 131,
+      "negative": 1,
+      "reused": 0,
+      "combined": 978510,
+      "raw": 276530,
+      "pages": 125,
+      "metrics": {
+        "writes": 3,
+        "source_fact_reads": 4,
+        "changed_addresses": 4,
+        "witness_nodes": 38,
+        "source_receipts_touched": 3,
+        "event_memberships_checked": 3,
+        "verification_fact_reads": 131,
+        "changed_pages": 125,
+        "reused_pages": 0,
+        "directory_nodes": 1051
+      }
+    },
+    "staged": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "bounded local repair pending; explicit rebuild required",
+        "ms": 27.301333999275812,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "stage": "context",
+        "bounds": {
+          "raw_lower": 141505,
+          "combined_lower": 852712,
+          "raw_signal_lower": 122880,
+          "raw_basic_lower": 141505,
+          "raw_basic_width_units": 60,
+          "raw_threshold_width_units": 60,
+          "descriptor_components_lower": 18625,
+          "min_width": 15360,
+          "min_pages": 30,
+          "source_exact": 831556,
+          "empty_header": 111,
+          "page_seals_lower": 1980,
+          "generation_epoch": 72,
+          "page_pins_lower": 368,
+          "facets": 3812,
+          "domains": 1,
+          "slots": 131,
+          "proof_scope": "fixed CompactM envelope; conservative necessary bounds, no CAP or compression assumption"
+        },
+        "stages": [
+          {
+            "stage": "local",
+            "status": "bounded_family_exhausted",
+            "attempts": [
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 3,
+                "remaining_raw": 0
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 3,
+                "remaining_raw": 0
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 4,
+                "remaining_raw": 2200
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 4,
+                "remaining_raw": 2200
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 4,
+                "remaining_raw": 2201
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4401
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 5,
+                "remaining_raw": 4402
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6602
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 6,
+                "remaining_raw": 6603
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 7,
+                "remaining_raw": 8804
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 7,
+                "remaining_raw": 8804
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 7,
+                "remaining_raw": 8804
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 7,
+                "remaining_raw": 8804
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 7,
+                "remaining_raw": 8804
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 7,
+                "remaining_raw": 8804
+              }
+            ],
+            "checks": 0,
+            "elapsed_ms": 194.36612100071216,
+            "geometry": {
+              "decision_bytes": 0,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 262144
+              },
+              "scale": {
+                "chunks": 96,
+                "chunk_us": 35206
+              }
+            }
+          },
+          {
+            "stage": "context",
+            "status": "issued",
+            "attempts": [
+              {
+                "status": "issued",
+                "method": "minimum",
+                "bridged_pages": 0,
+                "raw": 280606,
+                "combined_need": 980370,
+                "pages": 123,
+                "source_checks": 12,
+                "old_unchanged": 128,
+                "old_reused": 119,
+                "absorbed": 9,
+                "absorbed_seals": [
+                  "1fb3d9b29a29d806d874602c24adad2a689c64d5d05cbab254c01b2ae22c1d9f",
+                  "316e7aa22cc9fa2091476d0c3d86c3d2287c15a67ed559b9299493baaf28fe96",
+                  "38ec9f72b54a187e0e89dc31e74b7ced309feeeae54b30de77df07de09e11251",
+                  "4ac23a611049f7bfc2b8ac57fe33f6de49cbd7d50e833dc9dd1bc5331f0af1c6",
+                  "66441ec3175a02579f5d4155cf712f224f0cc721b55a48c8ea7ec4eb3382e458",
+                  "89505a28b619078053bfe7bce163898b186eea6288bded400a008e0ffa240c51",
+                  "942214c835a4ea287a73a66027dbbd369cb43246c6f8270fee66d734b13e6dcd",
+                  "cbe9aaa14e15cafa14d7747cd16903aa0133a9eec7cb6e34f73573fc6edbe7cf",
+                  "fa1c6d5f06b4e2c5402be331e6c2f1c3817212c6a08b10531146a22475dacd6d"
+                ],
+                "selected": 9,
+                "slots": 12
+              }
+            ],
+            "checks": 16,
+            "elapsed_ms": 448.85904399961873,
+            "geometry": {
+              "peak_work": 6399616,
+              "builds": 8,
+              "geometry_us": 52584,
+              "decision_bytes": 896,
+              "pair": {
+                "full_fht": 48,
+                "full_fht_ns": 3043255,
+                "peak_bytes": 26304,
+                "bytes": 26304,
+                "entries": 24,
+                "budget": 262144
+              },
+              "scale": {}
+            }
+          }
+        ],
+        "frame": {
+          "source_epoch": 394,
+          "generation": "90988bc02de4b1b68fcd6940b72c89f5399557edf0eb4e706e655edd881cebe3",
+          "source_directory": "65efc9b2ccce9eed37ac8ddfe1a66d4e02e39ba8ca7de07481412081b80dfe60",
+          "status": "source_and_memory_current",
+          "changed_addresses": [
+            [
+              "lab",
+              "hot",
+              7,
+              "sense",
+              "agent",
+              "new-0",
+              "patient"
+            ],
+            [
+              "lab",
+              "hot",
+              7,
+              "sense",
+              "agent",
+              "new-1",
+              "patient"
+            ],
+            [
+              "lab",
+              "hot",
+              7,
+              "sense",
+              "agent",
+              "new-2",
+              "patient"
+            ],
+            [
+              "lab",
+              "hot",
+              7,
+              "sense",
+              "patient",
+              "sensor",
+              "agent"
+            ]
+          ],
+          "operations": [],
+          "reason": null,
+          "version": "hkb.source-change.v1",
+          "execution_permitted": false
+        },
+        "elapsed_ms": 686.7762429992581,
+        "raw_cap": 282284,
+        "combined_cap": 996206
+      },
+      "commit_ms": 10.760571998616797,
+      "source_root": "65efc9b2ccce9eed37ac8ddfe1a66d4e02e39ba8ca7de07481412081b80dfe60",
+      "epoch": 394,
+      "old_unchanged": 128,
+      "raw_cap": 282284,
+      "combined_cap": 996206,
+      "positive": 131,
+      "negative": 1,
+      "reused": 119,
+      "combined": 980370,
+      "raw": 280606,
+      "pages": 123,
+      "metrics": {
+        "writes": 3,
+        "source_fact_reads": 4,
+        "changed_addresses": 4,
+        "witness_nodes": 38,
+        "source_receipts_touched": 3,
+        "event_memberships_checked": 3,
+        "verification_fact_reads": 12,
+        "changed_pages": 4,
+        "reused_pages": 119,
+        "directory_nodes": 164
+      }
+    },
+    "flat": {
+      "status": "issued",
+      "normal": {
+        "status": "issued",
+        "reason": null,
+        "ms": 79.73175400002219,
+        "combined_need": 894588
+      },
+      "recovery": null,
+      "commit_ms": 10.245619001580053,
+      "source_root": "65efc9b2ccce9eed37ac8ddfe1a66d4e02e39ba8ca7de07481412081b80dfe60",
+      "epoch": 394,
+      "old_unchanged": 128,
+      "raw_cap": 282284,
+      "combined_cap": 996206,
+      "positive": 131,
+      "negative": 1,
+      "reused": 128,
+      "combined": 894588,
+      "raw": 0,
+      "pages": 131,
+      "metrics": {
+        "writes": 3,
+        "source_fact_reads": 4,
+        "changed_addresses": 4,
+        "witness_nodes": 38,
+        "source_receipts_touched": 3,
+        "event_memberships_checked": 3,
+        "verification_fact_reads": 3,
+        "changed_pages": 3,
+        "reused_pages": 128,
+        "directory_nodes": 30
+      }
+    },
+    "concrete": {
+      "status": "issued",
+      "normal": {
+        "status": "issued",
+        "reason": null,
+        "ms": 317.276062000019,
+        "combined_need": 980370
+      },
+      "recovery": null,
+      "commit_ms": 12.484442000641138,
+      "source_root": "65efc9b2ccce9eed37ac8ddfe1a66d4e02e39ba8ca7de07481412081b80dfe60",
+      "epoch": 394,
+      "old_unchanged": 128,
+      "raw_cap": 282284,
+      "combined_cap": 996206,
+      "positive": 131,
+      "negative": 1,
+      "reused": 119,
+      "combined": 980370,
+      "raw": 280606,
+      "pages": 123,
+      "metrics": {
+        "writes": 3,
+        "source_fact_reads": 4,
+        "changed_addresses": 4,
+        "witness_nodes": 38,
+        "source_receipts_touched": 3,
+        "event_memberships_checked": 3,
+        "verification_fact_reads": 12,
+        "changed_pages": 4,
+        "reused_pages": 119,
+        "directory_nodes": 164
+      }
+    }
+  },
+  "elapsed_s": 26.141069945999334
+}

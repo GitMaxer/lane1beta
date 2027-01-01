@@ -23,6 +23,12 @@ def ledger(root):
  add('fresh12623 direct HKB actual native bridge','fresh-hkb-hmt12-fallback-12623.json',('physical_ticks',))
  for name,path in [('fresh12623 composed native bridge','composed-native-hmt12-fallback-12623.json'),('fresh12623 separate alternative native probes','alternative-native-hmt12-fallback-12623.json')]:
   if (root/path).is_file():add(name,path,('physical_ticks',))
+ if (root/'refit-negative-native-12623.json').is_file():add('fresh12623 explicit source-refit negative-control','refit-negative-native-12623.json',('physical_ticks',))
+ for seed in (12641,12643,12647):
+  for arm in ('fixed32','fit-stop'):
+   for name,path,field in [(f'fit-policy {seed}/{arm} exact requalification',f'fitstop-hkb-{arm}-{seed}.requalification.json','qualification_ticks'),(f'fit-policy {seed}/{arm} direct HKB',f'fitstop-hkb-{arm}-{seed}.json','physical_ticks'),(f'fit-policy {seed}/{arm} composed native',f'fitstop-composed-{arm}-{seed}.json','physical_ticks'),(f'fit-policy {seed}/{arm} current common requalification',f'latest-common-{arm}-{seed}.json','physical_ticks')]:
+    if (root/path).is_file():add(name,path,(field,))
+ if (root/'latest-common-hmt12-fallback-12623.json').is_file():add('fresh12623 current common requalification','latest-common-hmt12-fallback-12623.json',('physical_ticks',))
  if (root/'fitstop-final.json').is_file():add('all fit-only stopping cohort arms','fitstop-final.json',('physical_ticks',))
  else:
   for seed in (12641,12643,12647):

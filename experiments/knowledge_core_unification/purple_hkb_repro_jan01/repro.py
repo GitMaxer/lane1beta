@@ -7,11 +7,12 @@ caller chooses a new output directory to retain regenerated data.
 """
 from pathlib import Path
 import argparse,os,shutil,subprocess,sys,tempfile
-FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot')
+FOLDERS=('factor_access','adaptive_theta','expert_bank','expert_lineage','expert_compact','expert_matrix','expert_snapshot','deep_dp','deep_snapshot','terminal_delta')
 TARGETS={
  'matrix':('expert_matrix',['-O','-m','unittest','-v','test_matrix'],['bench18.py'],['expert_compact','expert_lineage','expert_bank','factor_access']),
  'deep-dp':('deep_dp',['-O','-m','unittest','-v','test_deep'],['bench20.py'],['expert_lineage','factor_access']),
  'deep-snapshot':('deep_snapshot',['-O','-m','unittest','-v','test_snapshot'],['bench21.py'],['deep_dp','expert_lineage','factor_access']),
+ 'terminal-delta':('terminal_delta',['-O','-m','unittest','-v','test_terminal_delta'],['bench22.py'],['deep_snapshot','deep_dp','expert_lineage','factor_access']),
  'snapshot':('expert_snapshot',['-O','-m','unittest','-v','test_snapshot'],['bench19.py'],['expert_matrix','expert_compact','expert_lineage','expert_bank','factor_access']),
 }
 def main():
