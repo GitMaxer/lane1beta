@@ -5,6 +5,7 @@ import numpy as np
 from . import continuation as panel
 from .spectral_birth import SEEDS,OLD,OLD_HELD,A,B
 from .exposed_requal import SOURCE
+from .margin_observer import observe
 from .exposed_requal import sha
 from ..purple_hmt_native_qualification_p367.birth import ASSETS,saved_json
 from tools.probes.prepare_wave42_source_qualification import runtime_package_sha256
@@ -36,8 +37,9 @@ def runarm(core,torch,arm):
         return orig(self,owner,x,*args,**kw)
     flat._language_token_components=components;cls.present=present;panel.CAPS=(cap,)
     try:
-        result=panel.run(core,torch)
-        result.update(arm=arm,pulses=pulses,positions=positions)
+        with observe(core)as margin_rows:
+            result=panel.run(core,torch)
+        result.update(arm=arm,pulses=pulses,positions=positions,actual_margin_rows=margin_rows)
         return result
     finally:
         flat._language_token_components=comp0;cls.present=orig
