@@ -240,3 +240,27 @@ rank/partial chart и recurrent ZAP — те же 5424 chart ticks.
   Preliminary same-workload receipts superseded, не независимые.
 - 261/261 regression (218 unittest +43 plain). Всего 135872
   подтверждённых физических тиков; новых native training ticks нет.
+
+## Дополнение stage 14: условная обратимость TensorSketch
+
+- При известном операнде строится induced linear map. Synthetic support
+  85/128 qualified, all43 hash collisions refused; accepted765 bounds
+  cover truth. FIT-subspace48/48 qualified,409 accepted bounds cover
+  truth,23 uncertainty refusals. Но 4/48 вне предположенного subspace
+  дают малый residual и ложный conditional x: compressed residual
+  не доказывает принадлежность исходника заявленной области.
+- Unknown sparse: zero-DC law rank-deficient globally24/24, uniform
+  coherence qualifies12/24;36 clean exact,99 accepted total, dense
+  OMP same. Global hash collisions24/24 refused. Range composition
+  13/16 qualified,78/78 roundtrip. Actual archived C unrestricted
+  21/252 qualified/exact (только одна width/hash), cross-owner raw
+  subspace252/252 и within-owner raw20/20 refused; detached projection
+  errors95,8%/98,9%. Actual binary captures unrestricted80/80 refused,
+  external ORACLE support5 conditional recovery only; unknown k4
+  all80 refused. Никакого доказательства самостоятельного знания.
+- Same retained numeric cap structured36/36 vs dense cached3/36;
+  relaxed dense36/36 и одинаковые432 noisy reads. На больших m
+  экономия памяти, cold prep быстрее; hot structured slower, FFT
+  для inverse. Не заменять TensorSketch на универсальный обратимый
+  оператор. Полный lossless receipt raw/compressed SHA проверен.
+- 0 новых физических тиков; full verified count135872.

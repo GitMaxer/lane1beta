@@ -1,6 +1,7 @@
 """Small independent integrity fixtures; no native simulation."""
 import hashlib
 import json
+import lzma
 from pathlib import Path
 import tempfile
 import unittest
@@ -70,3 +71,19 @@ class VerifyCycleTests(unittest.TestCase):
         out = verify_evidence(self.root)
         self.assertEqual(out['logical_byte_streams'], 1)
         self.assertFalse((self.root/'logical').exists())
+
+
+    def test_compressed_raw_sha_is_verified(self):
+        raw = b'logical receipt'
+        packed = lzma.compress(raw)
+        (self.root/'data.xz').write_bytes(packed)
+        row = dict(file='data.xz', compressed_bytes=len(packed),
+                   compressed_sha256=hashlib.sha256(packed).hexdigest(),
+                   raw_bytes=len(raw), raw_sha256=hashlib.sha256(raw).hexdigest())
+        p = self.root/'raw_manifest.json'
+        p.write_text(json.dumps({'files': [row]}))
+        self.assertEqual(verify_evidence(self.root)['evidence_declarations'], 1)
+        row['raw_sha256'] = '0'*64
+        p.write_text(json.dumps({'files': [row]}))
+        with self.assertRaises(ValueError):
+            verify_evidence(self.root)

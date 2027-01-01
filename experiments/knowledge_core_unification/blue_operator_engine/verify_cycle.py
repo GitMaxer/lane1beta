@@ -72,6 +72,7 @@ def verify_evidence(directory):
     # Older compressed files exceeding the file cap were published in
     # lossless byte fragments. Verify logical streams without writing a file.
     sharded = {}
+    shard_rows = {}
     for p in sorted(directory.glob('*receipt_parts.json')):
         for name, row in json.loads(p.read_bytes()).items():
             data_parts = []
@@ -81,7 +82,9 @@ def verify_evidence(directory):
                 data_parts.append(data)
             data = b''.join(data_parts)
             _verify(data, row['sha256'], row['size'], name)
-            sharded[_safe(name)] = (row['sha256'], row['size'])
+            name = _safe(name)
+            sharded[name] = (row['sha256'], row['size'])
+            shard_rows[name] = tuple(part['name'] for part in row['parts'])
 
     declarations = 0
     for p in sorted(directory.glob('*_index.json')) + sorted(directory.glob('*_manifest.json')):
@@ -96,6 +99,11 @@ def verify_evidence(directory):
                     _verify(_read(directory, name), sha, size, name)
                 elif sharded.get(name) != (sha, size):
                     raise ValueError(f'missing declared evidence: {name} in {p.name}')
+                if 'raw_sha256' in row and 'raw_bytes' in row:
+                    packed = (_read(directory, name) if (directory/name).is_file() else
+                              b''.join(_read(directory, part) for part in shard_rows[name]))
+                    raw = lzma.decompress(packed)
+                    _verify(raw, row['raw_sha256'], row['raw_bytes'], name + ':raw')
                 declarations += 1
         # These manifests also promise exact reconstruction of full logical
         # values. A hash of compressed fragments alone does not establish this.
