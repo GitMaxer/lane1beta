@@ -67,6 +67,7 @@ from ziwago.app.tokenizer import (
 import ziwago.app.tokenizer as _gpt2_mod
 from ziwago.cognition.language.predictive_readout import PredictiveCodingCorticalReadout
 from ziwago.cognition.memory.role_filler import ThetaGammaRoleFillerBinder
+from ziwago.memory.native_knowledge_port import knowledge_window as _native_knowledge_window
 from ziwago.cognition.dialogue import ConversationalDialogueState
 
 
@@ -1265,6 +1266,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
     def __exit__(self, exc_type, exc, traceback):
         self.close()
         return False
+
+    def native_knowledge_session(self, knowledge_core, source, **options):
+        """Explicit opt-in persistent typed HKB at the native post-CA3 port."""
+        from ziwago.memory.native_knowledge_port import knowledge_session
+        return knowledge_session(self, knowledge_core, source, **options)
 
     @property
     def spiking_language(self):
@@ -3290,9 +3296,11 @@ class ZiwagoPureSynapticDialogueOrganismV14:
             raise RuntimeError("The temporal mesh decoder has no output token IDs.")
         credit_scope = (without_prediction_credit(self.spiking_language_loop)
                         if read_only_scoring else nullcontext())
-        with credit_scope:
+        with credit_scope, _native_knowledge_window(self, q_vec, pos) as knowledge:
             cortical, out = self.spiking_language_loop.step(
                 token_input, mesh_token_ids, learn=False, cortical_step=contextual_cortical_step)
+            if knowledge is not None:
+                knowledge.finish(out)
         out.presented_input = token_input.detach().clone()
         if adaptive_dwell_report:
             out.dwell_telemetry = adaptive_dwell_report

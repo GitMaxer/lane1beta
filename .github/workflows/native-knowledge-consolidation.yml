@@ -1,0 +1,107 @@
+name: Native Knowledge Core Consolidation
+on:
+  push:
+    branches: [multidimensional]
+    paths:
+      - 'ziwago/memory/native_knowledge_core.py'
+      - 'ziwago/memory/native_knowledge_port.py'
+      - 'ziwago/cortex/moe_cortex.py'
+      - 'ziwago/organism/flat.py'
+      - 'tests/test_native_knowledge_core.py'
+      - 'experiments/knowledge_core_unification/native_knowledge_consolidation/*.py'
+      - '.github/workflows/native-knowledge-consolidation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  MALLOC_ARENA_MAX: '2'
+  CUDA_VISIBLE_DEVICES: ''
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU runtime
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+          python -m pip install numpy==2.3.5
+      - name: Algebra, page CAS, activation and port contracts
+        run: python -m unittest discover -s tests -p test_native_knowledge_core.py -v
+      - name: Equal-width operator comparison
+        run: python -m experiments.knowledge_core_unification.native_knowledge_consolidation.operator_bench > operator.json
+      - name: Actual Flat parity and zone-local port smoke
+        run: python -m experiments.knowledge_core_unification.native_knowledge_consolidation.smoke > smoke.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-knowledge-contracts
+          path: |
+            operator.json
+            smoke.json
+  trained-native:
+    needs: contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        seed: [4547,4561]
+        arm: [stock,flat,B,C,CB]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /tests/
+            /training/
+            /ziwago/
+            /tools/*.py
+            /tools/probes/*.py
+            /experiments/knowledge_core_unification/*/*.py
+            /experiments/knowledge_core_unification/vendored_frontier/tools/probes/*.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin reviewed Frontier inputs and CPU runtime
+        run: |
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/event_phase_binding/experiment339.py)" = 35b392015a569fddfe441bc2b0b93dc60f48546b
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/event_phase_binding/cohort.py)" = de5e5e597d4908c9f1814214cab039cda90849ac
+          test "$(git rev-parse HEAD:experiments/knowledge_core_unification/event_phase_binding/owner.py)" = 5720877649082782745d6e1c06726137c80177df
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 PyYAML regex pyarrow psutil
+          mkdir -p "$RUNNER_TEMP/assets/data/gpt2"
+          for name in vocab.json merges.txt; do
+            curl -fsSL --retry 3 --max-time 60 "https://huggingface.co/openai-community/gpt2/resolve/main/$name" -o "$RUNNER_TEMP/assets/data/gpt2/$name"
+          done
+      - name: Prequalified trained owner, native continuation acquisition and retention
+        run: |
+          set -o pipefail
+          root="$PWD"
+          u="$root/experiments/knowledge_core_unification"
+          export PYTHONPATH="$u/event_phase_binding:$u/phase_release:$u/ordered_recall:$u/continuation_geometry:$u/relation_fact_proposal:$u/relation_panel:$u/pole_writer:$u/pole_witness:$u/native_pilot:$u/vendored_frontier:$root/tests:$root"
+          cpu=$(python -c 'import os; print(min(os.sched_getaffinity(0)))')
+          timeout -k 15s 2100s taskset -c "$cpu" prlimit --as=4200000000 --cpu=2000 -- python -u "$u/native_knowledge_consolidation/campaign.py" --assets "$RUNNER_TEMP/assets" --seed ${{ matrix.seed }} --arm ${{ matrix.arm }} --output native.json 2>&1 | tee native.log | cut -c1-240
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nkb-${{ matrix.seed }}-${{ matrix.arm }}
+          path: |
+            native.json
+            native.log
+          if-no-files-found: warn

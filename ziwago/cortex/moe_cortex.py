@@ -49,6 +49,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import torch
 from ziwago.evaluation.gates import copy_checkpoint_tensor
 from .routing_ids import validate_route_lock_ids
+from ..memory.native_knowledge_port import local_afferent as _native_knowledge_afferent
 from .generation_snapshot_budget import active_generation_budget, current_task_ref, matching_task
 
 
@@ -3537,7 +3538,7 @@ class SparselyGatedCorticalMoE:
                 x_fb_32 = x_fb_32 + workspace_drive
 
             col_out: ColumnOut = col.step(
-                x_ff=x_in,
+                x_ff=_native_knowledge_afferent(self, cid, x_in, self.global_clock_tick),
                 x_fb=x_fb_32,
                 f_mod=(zone_f_mod_values[cid] if zone_f_mod_values is not None else f_mod) * w_g,
                 vip_mod=0.35 * w_g,
