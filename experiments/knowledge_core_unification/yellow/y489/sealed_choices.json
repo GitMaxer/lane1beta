@@ -1,0 +1,84 @@
+{
+  "original_seal_sha": "a3031b72cf1ca85ee18bd8c430ef78b360bf6e5266bd8980a6ef3a48f527ebb8",
+  "scope": "secondary FIT/CAL after initial zero strict; frozen bootstrap during warmup, no prior HELD read",
+  "initial_sha": "c989e1f08d303be1e6e93b9ff7be7ce5d67f20ac94ba3daf2e59130291080e15",
+  "policy_sha": "67d080c6008da2c4ef14d042542734472b32e85bd5022a663d616eed39b46a7d",
+  "source_pins": {
+    "27911": "198b878cb12410088f3f439f7f28edbf88590b13dbc12bdc4099d1d111fdae40",
+    "27913": "2dc937732d30493e5de31402a4de88b73bf620a82ac9497e1642362e79deab24",
+    "27915": "2001af614c8cd47e043ef4dd9dda43c9409ea9f278a486896cf0ade1ada994db",
+    "27917": "ff9f9d05f5f45420e899da493d52519dbf58d301be18b2b30aa29799169014c8",
+    "27919": "06345ce86154c01a9db8b5ce5d4f4379635d81e58bccc8da3c016e00f01500b7",
+    "27921": "1641edca03b92357b48bf6db54c76cf059b713a885b1de3a4f746f75e8560d26",
+    "27923": "e31e93711bf1af9295acaab52cb20e3653a514d2c011f92b14dde0f52c572087",
+    "27925": "a666bc8a93239810e0d9f5795aaa00d556347d9613227a7538a429cc7fcd3a3c",
+    "27927": "9bc46150f73f3efa1bcade7ee90f84b20d3d2b3b075393aebed0170f79db6031"
+  },
+  "fit_ids": [
+    27911,
+    27913,
+    27915,
+    27917,
+    27919,
+    27921
+  ],
+  "cal_ids": [
+    27923,
+    27925,
+    27927
+  ],
+  "models": {
+    "voltage": {
+      "base_cut": -49.28814697265625,
+      "strict_count": 56,
+      "selected": {
+        "warmup": 4,
+        "guard": 3.0,
+        "floor": -51.28814697265625,
+        "ceiling": -47.28814697265625,
+        "mode": "adaptive",
+        "bootstrap": -49.28814697265625,
+        "identity": "dc06cdb86779fd26d7168272b938f03c6c59531b8c197b815c54258c74e86a4e"
+      },
+      "grid_sha": "14da3975c08ec2ce1df907963c874fd95e4c83741e846d3e8c7b305896743155",
+      "shuffle": {
+        "warmup": 4,
+        "guard": 3.0,
+        "floor": -51.28814697265625,
+        "ceiling": -47.28814697265625,
+        "mode": "shuffle",
+        "bootstrap": -49.28814697265625,
+        "identity": "eec744f4b2eea83fa3adcbe2454c0f33ef762438a7f1747b5bd2cc918420b3a1"
+      }
+    },
+    "phys": {
+      "base_cut": 7.407639678431777,
+      "strict_count": 64,
+      "selected": {
+        "warmup": 24,
+        "guard": 0.0,
+        "floor": 4.407639678431777,
+        "ceiling": 9.407639678431778,
+        "mode": "adaptive",
+        "bootstrap": 7.407639678431777,
+        "identity": "de02c0961087b6c76fa9e4e9b925de8d111e81747903e9ac789cfcfe84c06ec5"
+      },
+      "grid_sha": "a49aa8deb4b331fca0e65879b456a7470cb11f3748132c13ed05b810a2661a73",
+      "shuffle": {
+        "warmup": 24,
+        "guard": 0.0,
+        "floor": 4.407639678431777,
+        "ceiling": 9.407639678431778,
+        "mode": "shuffle",
+        "bootstrap": 7.407639678431777,
+        "identity": "5eb9490623b0f39b9f08393677fe8f25603da7b0291ed135de68753009843a45"
+      }
+    },
+    "chem": {
+      "base_cut": 0.3622246512111417,
+      "strict_count": 0,
+      "selected": null,
+      "grid_sha": "36313111fbe4a4233cd4938c1dbbb4f69e4b6ae60eddde9dce51d3e98dc96046"
+    }
+  }
+}
