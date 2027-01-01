@@ -19,7 +19,7 @@ def _steps(x):
 def product(steps):
     d=_steps(steps);q=np.array([1.,0.,0.,0.])
     if len(d):
-        r=Rotation.from_rotvec(d).as_quat(canonical=False)
+        r=Rotation.from_rotvec(d.copy()).as_quat(canonical=False)
         for z in r:q=multiply(np.r_[z[3],z[:3]],q)
     return q
 
