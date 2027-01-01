@@ -1,5 +1,8 @@
 # Source-bound HKB multi-orientation certificate (Purple, 2027-01-01)
 
+> Follow-up source-completeness audit: [complete issuance](../purple_hkb_complete_issuance_jan01/REPORT_RU.md) reproduces 12/12 false singleton proposals with coherently rehashed omitted/suppressed competitors. The original measured parity remains valid on genuine sources, but do not integrate as a global certificate without complete source issuance.
+
+
 ## What is new: bounded sparse route-conditioned HKB search
 
 Previous [resonator P192](../purple_vsa2_resonator_p192/REPORT.md) and this cycle's earlier blind/fixed-role recurrence failed strong exact factor searches. Rather than introduce an attractive but incomplete recurrent winner, we keep current HKB content geometry as the certificate. If several independently grounded cues share a prefix (scope/context/time, predicate, ordered roles), decode each relevant joint-bound page once and evaluate each cue separately. For a single orientation or distinct prefix, retain the earlier optimized exact content_scalar path. No second stored flat field or learned weights; all decoded fields and facts are query-local.
