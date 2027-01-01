@@ -17,6 +17,7 @@ class Joint:
                 heads.intersection(k for k, _ in l.conditions) for l in self.laws):
             raise ValueError("need distinct heads independent of the premise roles")
         self.target, *aux = (Panel(law, cases) for law in self.laws)
+        self.aux = tuple(aux)
         if any(a.blind for a in aux):
             raise ValueError("missing auxiliary observation")
         self.origin = self.target.origin  # includes all numeric roles and their lineage
@@ -27,10 +28,26 @@ class Joint:
         visible = aux if self.target.blind else [self.target, *aux]
         groups = [frozenset().union(*(p.head_groups for p in panel.points)) for panel in visible]
         self.linked = any(a & b for a, b in combinations(groups, 2))
-        for row in zip(*(p.points for p in visible)):
+        # Intervention studies also require independent instrumentation for
+        # physical settings. Keep this stricter condition separate from U07.
+        output_groups = frozenset().union(*groups)
+        self.settings_linked = False
+        observed_roles = set()
+        for case, row in zip(cases, zip(*(p.points for p in visible))):
+            layer, scope, subject, _ = case
             corr = row[0].assessment.correlations
             ix = [corr.facts.index(p.assessment.readings[-1].fact) for p in row]
             self.linked |= any(corr.matrix[i][j] != 0 for i, j in combinations(ix, 2))
+            for role in layer.world.schema.keys() - heads:
+                for f in layer.world.lookup(scope, subject, role):
+                    observed_roles.add(role)
+                    m = layer.readings.get(f.key)
+                    if m and (f.source in output_groups or output_groups.intersection(m.lineage)):
+                        self.settings_linked = True
+                    if f.key in corr.facts:
+                        j = corr.facts.index(f.key)
+                        self.settings_linked |= any(corr.matrix[i][j] != 0 for i in ix)
+        self.observed_roles = frozenset(observed_roles)
 
 
 @dataclass(frozen=True)

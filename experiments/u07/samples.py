@@ -5,6 +5,7 @@ from hkb.measurement import Measurement, Correlations, MeasurementMap
 
 def cases(laws, source, data, *, hide=None, lineage=None, indices=None, labels=None):
     """data[role] = (unit, values, standard uncertainties)."""
+    hidden = hide if isinstance(hide, tuple) else (hide,)
     roles = tuple(Role(k, "sample", k) for k in data)
     if indices is None:
         indices = range(len(next(iter(data.values()))[1]))
@@ -13,7 +14,7 @@ def cases(laws, source, data, *, hide=None, lineage=None, indices=None, labels=N
     for subject, i in zip(subjects, indices, strict=True):
         ids = []
         for k, (unit, values, u) in data.items():
-            if k == hide:
+            if k in hidden:
                 continue
             key = subject+"."+k
             facts.append(Fact(key, "lab", subject, k, key, source+"/"+k))

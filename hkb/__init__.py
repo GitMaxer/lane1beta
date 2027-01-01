@@ -18,3 +18,6 @@ from .measurement import Expansion
 from .panels import Panel
 from .discovery import discover as discover_formula
 from .latent import Joint, infer_coordinate
+from .grounding import ground
+from .intervention import plan as plan_interventions
+from .physical_memory import PhysicalMemory
