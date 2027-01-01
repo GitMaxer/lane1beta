@@ -70,6 +70,11 @@ def ledger(root):
   for arm in ('stock','margin','sham'):
    path=f'local-margin-{arm}-{seed}.json'
    if available(root,path):add(f'fresh conditional local margin source {seed}/{arm}',path,('physical_ticks',))
+ if available(root,'full-window-joint-preflight.json'):add('fresh full-window joint preflight complete physical arms','full-window-joint-preflight.json',('physical_ticks',))
+ for seed in (13111,13113):
+  for arm in ('full-stock','recovery','sham'):
+   path=f'full-window-joint-{arm}-{seed}.json'
+   if available(root,path):add(f'fresh joint full-window source {seed}/{arm}',path,('physical_ticks',))
  for seed in (12801,12803,12807,12809):
   for arm in ('calendar','fit-stop'):
    path=f'calendar-stop-{arm}-{seed}.json'
