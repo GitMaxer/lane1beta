@@ -18,10 +18,11 @@ from .contract import require
 from .mesh_accumulation import AccumulatingMemory
 from .mesh_accumulation_benchmark import _panels
 from .mesh_admission import verified_reader
-from .mesh_attention import MetabolicState, _delta
+from .mesh_attention import MODES, MetabolicState, _delta
 from .mesh_benchmark import _rows, _scores
 from .mesh_capture import CUT, digest
-from .mesh_memory import MeshMemory
+from .mesh_dynamics import relative
+from .mesh_memory import MeshMemory, direct
 from .mesh_retention import RetainedReader
 from .mesh_retention_benchmark import HELD, _open
 from .mesh_retention_capture import SEEDS, load
@@ -113,7 +114,7 @@ def _compare(reader, anchors, tuning, verification, opened):
         and stages[3]["prediction_sha"] == stages[5]["prediction_sha"],
         "revoke drift",
     )
-    return {
+    return current, {
         "stages": stages,
         "startup_reads": startup,
         "exact_builds": len(stages),
@@ -202,6 +203,65 @@ def _score(effects, target):
     }
 
 
+def _channel_diagnostics(model, split, sources, probe):
+    """Post-trial error audit against identical, full-input references.
+
+    This comparison cannot change the mandatory original channel gate.
+    'direct' and 'persistence' have access to the full 256-D frames.
+    """
+    reader = model._memory._reader
+    memory = reader._memory
+    prefixes = {p: split[p][:, 0, :2].copy() for p in ("cal", "verify")}
+    _, opened = _open(reader, prefixes, sources, probe)
+    result = {}
+    for part, (keys, raw) in opened.items():
+        revised = model._predict(keys, raw)[0]
+        result[part] = {}
+        for j, mode in enumerate(MODES):
+            rows = memory.snapshot(
+                reader._owner, mode, reader._cut, expected=reader._generation
+            )
+            fit = np.stack([r.array() for r in rows if r.partition == "fit"])
+            channel = memory.channel(mode)
+            query = prefixes[part]
+            actual = split[part][:, j, 2:]
+            controls = {
+                "persistence": relative(query[:, 1:2], actual),
+                "mean": relative(fit[:, 2:].mean(axis=0), actual),
+                "direct": relative(direct(fit, query), actual),
+            }
+            errors = {
+                "channel": relative(channel.path.predict(query), actual),
+                "route": relative(raw[:, j], actual),
+                "corrected": relative(revised[:, j], actual),
+            }
+            if part == "cal":
+                require(
+                    np.allclose(
+                        [errors["channel"], *controls.values()],
+                        channel.validation,
+                        rtol=1e-8,
+                        atol=1e-12,
+                    ),
+                    "channel audit mismatch",
+                )
+            # A silent target has no relative error and no winning control.
+            valid = [name for name, value in controls.items() if value is not None]
+            best = min(valid, key=controls.get, default=None)
+            denom = controls.get(best)
+            result[part][mode] = {
+                "count": len(actual),
+                "controls": controls,
+                "errors": errors,
+                "best": best,
+                "gain": {
+                    k: 1 - v / denom if denom else None for k, v in errors.items()
+                },
+                "original_status": channel.status,
+            }
+    return result
+
+
 def evaluate(data, meta):
     split, sources, groups = _panels(data, meta, tune=12, transfer=12, verify=8)
     owner = meta["owner"]
@@ -214,13 +274,16 @@ def evaluate(data, meta):
     reader = verified_reader(base, owner, CUT, verification, expected=gen)
     prefixes = {p: split[p][:, 0, :2].copy() for p in HELD}
     _, opened = _open(reader, prefixes, sources, meta["probe"])
-    parity = _compare(reader, anchors, tuning, verification, opened)
+    model, parity = _compare(reader, anchors, tuning, verification, opened)
     predictions, checks = _subsets(reader, anchors, tuning, verification, opened)
     require(reader.current() and base.generation == gen, "changed frozen reader")
     return {
         "seed": meta["seed"],
         "mesh_sha": meta["mesh_sha"],
         "parity": parity,
+        "channel_diagnostics": _channel_diagnostics(
+            model, split, sources, meta["probe"]
+        ),
         "subsets_passing_correction_check": checks,
         **{p: _score(predictions[p], split[p][:, :, 2:]) for p in HELD},
     }

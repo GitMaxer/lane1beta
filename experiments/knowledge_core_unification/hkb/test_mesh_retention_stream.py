@@ -277,6 +277,16 @@ class Attributions(unittest.TestCase):
         self.assertEqual(result["parity"]["exact_builds"], 6)
         self.assertEqual(result["parity"]["cold_reads"], 164)
         self.assertEqual(result["parity"]["incremental_reads"], 70)
+        for stage in result["parity"]["stages"]:
+            self.assertEqual(stage["restart_reads"], 20)
+            self.assertEqual(
+                stage["stream_bytes"] - stage["memory_bytes"], 33 + 32 * stage["pairs"]
+            )
+        for part in ("cal", "verify"):
+            diagnostic = result["channel_diagnostics"][part]
+            self.assertEqual(diagnostic["sustain"]["count"], 8)
+            errors = diagnostic["withdraw"]["errors"]
+            self.assertEqual(errors["route"], errors["corrected"])
         for part in audit.HELD:
             self.assertEqual(result[part]["subsets"], 16)
             self.assertEqual(result[part]["orders"], 24)
@@ -284,6 +294,44 @@ class Attributions(unittest.TestCase):
                 sum(result[part][k] for k in ("helped", "harmed", "unchanged")),
                 result[part]["pairs"],
             )
+
+    def test_published_accounting_without_private_traces(self):
+        folder = Path(__file__).with_name("mesh_evidence")
+
+        def read(name):
+            return json.loads((folder / name).read_text(encoding="utf-8"))
+
+        primary = read("retention.json")["records"]
+        extra = read("retention_audit.json")
+        for seed, ref, report in zip(capture.SEEDS, primary, extra, strict=True):
+            self.assertEqual((ref["seed"], ref["mesh_sha"]), (seed, report["mesh_sha"]))
+            self.assertEqual(report["seed"], seed)
+            stages = report["parity"]["stages"]
+            self.assertEqual([s["pairs"] for s in stages], [2, 4, 6, 8, 6, 8])
+            for full, live in zip(ref["stages"], stages[:4], strict=True):
+                for key in (
+                    "pairs",
+                    "prediction_sha",
+                    "reader_sha",
+                    "correction_passed",
+                ):
+                    self.assertEqual(full[key], live[key])
+                overhead = live["stream_bytes"] - full["checkpoint_bytes"]
+                self.assertEqual(overhead, 33 + 32 * live["pairs"])
+            for part in audit.HELD:
+                stats = report[part]
+                methods = ref[part]["methods"]
+                before = methods["prior"]["effect_error"]
+                after = methods["retained"]["effect_error"]
+                self.assertAlmostEqual(stats["prior_error"], before)
+                self.assertAlmostEqual(stats["full_error"], after)
+                self.assertAlmostEqual(
+                    sum(stats["mean_marginal_reduction"]), before**2 - after**2
+                )
+                self.assertEqual(
+                    sum(stats[k] for k in ("helped", "harmed", "unchanged")),
+                    ref["admissions"][part]["count"],
+                )
 
     @unittest.skipUnless(
         os.environ.get("HKB_RETENTION_TRACES"), "optional HKB-13 physical audit"
