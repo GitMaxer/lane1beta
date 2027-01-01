@@ -1,11 +1,10 @@
 """Historical qualification never selects a changed package or hides current tests."""
-import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import smoke
+import smoke_scoped as smoke
 
 
 class HistoricalSourceScope(unittest.TestCase):
@@ -19,18 +18,36 @@ class HistoricalSourceScope(unittest.TestCase):
         self.assertTrue(smoke.HISTORICAL_NATIVE_SUITES.isdisjoint(
             name for name, _, _ in smoke.PURE))
         historical = Path('/reviewed-historical')
+        workspace = smoke.smoke.SHARED
         for name, directory, _ in smoke.NATIVE:
-            entries = smoke.suite_pythonpath(name, directory, (), historical).split(os.pathsep)
+            entries = smoke.suite_shared_paths(name, historical, workspace)
             if name in smoke.HISTORICAL_NATIVE_SUITES:
-                self.assertEqual(entries[0], str(historical))
-                self.assertEqual(entries[1], str(directory))
+                self.assertEqual(entries[0], historical)
+                self.assertEqual(entries[1:], workspace)
             else:
-                self.assertNotIn(str(historical), entries)
-                self.assertEqual(entries[0], str(directory))
+                self.assertIs(entries, workspace)
+
+    def test_scope_and_receipt_restored_after_original_runner_failure(self):
+        historical = Path('/reviewed-historical')
+        suite = tuple(s for s in smoke.NATIVE if s[0] == 'blue04-native-credit')
+        workspace = smoke.smoke.SHARED
+        with patch.object(smoke, 'qualify_historical_runtime', return_value=historical):
+            def failed(suites):
+                self.assertEqual(smoke.smoke.SHARED[0], historical)
+                raise RuntimeError('injected child failure')
+            with patch.object(smoke.smoke, 'run', side_effect=failed):
+                with self.assertRaisesRegex(RuntimeError, 'injected child failure'):
+                    smoke.run(suite, historical)
+            self.assertIs(smoke.smoke.SHARED, workspace)
+            with patch.object(smoke.smoke, 'run', return_value=[dict(suite=suite[0][0], tests=8, passed=True)]):
+                receipt = smoke.run(suite, historical)[0]
+            self.assertEqual(receipt['source_scope'], 'historical_reviewed_runtime')
+            self.assertEqual(receipt['historical_native_sha256'], smoke.HISTORICAL_NATIVE_SHA)
+            self.assertIs(smoke.smoke.SHARED, workspace)
 
     def test_missing_and_changed_packages_rejected_before_test_execution(self):
         suite = tuple(s for s in smoke.NATIVE if s[0] == 'blue04-native-credit')
-        with tempfile.TemporaryDirectory() as td, patch.object(smoke.subprocess, 'run') as child:
+        with tempfile.TemporaryDirectory() as td, patch.object(smoke.smoke.subprocess, 'run') as child:
             root = Path(td)
             package = root / 'ziwago'
             package.mkdir()
