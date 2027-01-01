@@ -87,3 +87,18 @@ class VerifyCycleTests(unittest.TestCase):
         p.write_text(json.dumps({'files': [row]}))
         with self.assertRaises(ValueError):
             verify_evidence(self.root)
+
+    def test_domain_summary_reconstructs_without_monolith(self):
+        domain = {'name': 'held', 'widths': [256]}
+        (self.root/'domain.json').write_text(json.dumps(domain))
+        reconstructed = {'domains': [domain], 'new_physical_ticks': 0}
+        canonical = json.dumps(reconstructed, sort_keys=True,
+                               separators=(',', ':'), allow_nan=False).encode()
+        row = dict(file='summary.json', bytes=123, sha256='0'*64,
+                   parts=['domain.json'], canonical_logical_sha=hashlib.sha256(canonical).hexdigest())
+        p = self.root/'domain_summary_manifest.json'
+        p.write_text(json.dumps([row]))
+        self.assertEqual(verify_evidence(self.root)['evidence_declarations'], 1)
+        (self.root/'domain.json').write_text(json.dumps({'name': 'wrong'}))
+        with self.assertRaises(ValueError):
+            verify_evidence(self.root)

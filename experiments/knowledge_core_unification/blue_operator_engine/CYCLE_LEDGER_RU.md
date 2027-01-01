@@ -264,3 +264,39 @@ rank/partial chart и recurrent ZAP — те же 5424 chart ticks.
   для inverse. Не заменять TensorSketch на универсальный обратимый
   оператор. Полный lossless receipt raw/compressed SHA проверен.
 - 0 новых физических тиков; full verified count135872.
+
+## Дополнение stage 15: структурные rank aliases и честная цена inverse
+
+- Role-injective signed hashing при том же single-sketch 1176B
+  и active-pair work: свежие selected panels random608/768,
+  balanced320/768, unconstrained support352/768, covariance304/768
+  rank deficient против 0/768 на четырёх selected injective policies.
+  Всего 7680 injective panels 0 deficient, но явный adversarial
+  example injective rank15/16: инъективность не гарантирует полный
+  ранг convolution. 153648 bitwise hash arithmetic checks (не
+  столько независимых samples). Actual new C256 held Gram .375
+  random→.267 balanced-inj/.247 covariance-inj; C512 .229→.191/.169.
+  Typed256 .296→.218/.187,512 .173→.158/.129. Noisy/retrieval mixed;
+  orthogonal strong but huge cost. Простая injective схема основной
+  выигрыш, covariance adaptation not universally superior.
+- Append-only reserve32/64 при фиксированном бюджете, structured shift
+  preserves 192/192 old bytes; dense C/typed old product union
+  exhausts capacity, корректный отказ. Нельзя rehash existing trained
+  M или считать искусственную резервную ёмкость бесплатной.
+- Native audit: четыре archived owner12149/12157/13843/13853,
+  29/32 operand hash sides deficient; 164/832 input-coordinate
+  nullity;195 same-bucket basis pairs,1299 actual archived bridge
+  selections through such tables. Финитные observed gallery ranks
+  32/32 preserved, поэтому не утверждаем что это причина native
+  failures. Опциональная fixed role-injective replacement возможна
+  with same1872 hash bytes/reader topology, fresh FIT/refit only.
+- Cheapest honest inverse comparator: available C source view 0 extra
+  numeric bytes, exact retention192B/24D. Actual archived qualified
+  21 records /4 unique x /6 prepared groups:56,928B marginal model
+  vs 4,032B per-record exact /768B dedup, break-even50 distinct
+  snapshots per group. Binary five external support-derived models
+  49,504B vs 80B exact bitpacks; all80 only1,280B.
+  Conditional unbinding niche: source genuinely unavailable,
+  compressed observation and independently qualified domain and known
+  operand available. Не заменять точное сохранение исходного h.
+- 0 новых физических тиков; full verified count135872.

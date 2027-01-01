@@ -89,6 +89,26 @@ def verify_evidence(directory):
     declarations = 0
     for p in sorted(directory.glob('*_index.json')) + sorted(directory.glob('*_manifest.json')):
         obj = json.loads(p.read_bytes())
+        # Collision-hash per-domain summaries are logical JSON shards rather
+        # than byte fragments. Their manifest commits to canonical JSON;
+        # original whitespace bytes need not be distributed.
+        if isinstance(obj, list):
+            for row in obj:
+                if set(row) != {'file', 'bytes', 'sha256', 'parts', 'canonical_logical_sha'}:
+                    raise ValueError(f'unknown logical summary manifest: {p.name}')
+                name = _safe(row['file'])
+                domains = [json.loads(_read(directory, part)) for part in row['parts']]
+                reconstructed = {'domains': domains, 'new_physical_ticks': 0}
+                canonical = json.dumps(reconstructed, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+                if _sha(canonical) != row['canonical_logical_sha']:
+                    raise ValueError(f'logical reconstruction mismatch: {name}')
+                if (directory/name).is_file():
+                    original = _read(directory, name)
+                    _verify(original, row['sha256'], row['bytes'], name)
+                    if json.loads(original) != reconstructed:
+                        raise ValueError(f'logical summary differs from original: {name}')
+                declarations += len(domains)
+            continue
         for key in ('files', 'parts', 'receipts'):
             rows = obj.get(key, [])
             if not isinstance(rows, list):
