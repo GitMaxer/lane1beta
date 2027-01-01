@@ -118,7 +118,7 @@ class CarrierAdapter(Adapter):
   super().current();require(authority(self.body)==(self.authority,self.policy_sha) and self.body.gate.issued is self._issue and self.atlas_pin()==self._atlas_pin,'stale source carrier authority')
  def _advance(self):
   self.prior_sealed();state=self.body._state();require(state[1] is not None,'actual source committed memory pending');old_atlas=self._atlas_pin
-  if self.authority=='persistent-sole-compact':
+  if self.authority in ('persistent-sole-compact','persistent-sole-flat'):
    t=self.body.gate.transition;require(t is not None and t.current() and (t.prior_state_id,t.prior_root,t.prior_epoch,t.prior_journal_len)==old_atlas,'missing sequential actual persistent transition')
    events=set();active=self.cursor.sources
    for op,raw in self.body.owner._journal[self.cursor.n:]:
