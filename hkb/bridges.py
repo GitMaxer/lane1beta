@@ -1,0 +1,200 @@
+"""One conditional extension of a frozen class model, with source and destination gates."""
+from dataclasses import dataclass, replace
+from itertools import combinations
+import numpy as np
+from .core import digest
+from .semantic import SemanticModel, _readonly
+from .multiscale import _fixed
+
+
+def restrict(panel, width):
+    """Prefix view used by the unextended reader. Remove unrelated evidence via View.extract
+    when returning standalone proposals. Here the full panel supplies the audit trail."""
+    view = replace(panel.view, inputs=panel.view.inputs[:width])
+    return replace(panel, view=view, records=tuple(r[:width] for r in panel.records))
+
+
+@dataclass(frozen=True)
+class Balance:
+    changed: int
+    fixed: int
+    spoiled: int
+
+    @property
+    def passed(self):
+        return (self.changed >= 8 and 100*self.fixed >= 65*self.changed
+                and self.fixed > self.spoiled)
+
+
+def balance(base, new, y):
+    changed = base != new
+    return Balance(int(changed.sum()), int((changed & (new == y)).sum()),
+                   int((changed & (base == y)).sum()))
+
+
+@dataclass(frozen=True)
+class Origin:
+    scope: str
+    groups: frozenset
+    subjects: frozenset
+
+    @classmethod
+    def observed(cls, world, panel):
+        _fixed(panel)
+        if panel != panel.view.extract(world, panel.queries, training=True):
+            raise ValueError("unverified observations")
+        refs = {k for row in panel.evidence for k in row}
+        for q in panel.queries:
+            refs.update(f.key for f in world.lookup(q.scope, q.subject, panel.view.relation))
+        scopes = {q.scope for q in panel.queries}
+        if len(scopes) != 1:
+            raise ValueError("expected one domain")
+        return cls(scopes.pop(), frozenset(world.records[k].source for k in refs),
+                   frozenset(q.subject for q in panel.queries))
+
+    def independent(self, other):
+        return self.groups.isdisjoint(other.groups) and self.subjects.isdisjoint(other.subjects)
+
+
+def _search(rows, core, base, y, classes):
+    # Enumerate observed conjunctions only, counting each subject once.
+    candidates = {}
+    for i, row in enumerate(rows):
+        literals = [(j, v) for j, v in enumerate(row) if v is not None]
+        for size in (1, 2, 3):
+            for term in combinations(literals, size):
+                if term[-1][0] >= core:
+                    candidates.setdefault(term, []).append(i)
+    best = None
+    tested = 0
+    for term, indices in candidates.items():
+        if len(indices) < 8:
+            continue
+        for label in range(classes):
+            tested += 1
+            prev = base[indices]
+            stat = balance(prev, np.full(len(indices), label), y[indices])
+            if not stat.passed:
+                continue
+            key = (stat.spoiled-stat.fixed, len(term), term, label)
+            if best is None or key < best[0]:
+                best = (key, stat)
+    return best, len(candidates), tested
+
+
+def _indicator(rows, term):
+    return np.array([all(row[j] == value for j, value in term) for row in rows], dtype=float)
+
+
+@dataclass(frozen=True)
+class Axis:
+    term: tuple
+    label: int
+    weights: np.ndarray
+    rms: float
+    rank: int
+    orthogonality: float
+    balance: Balance
+
+    def residual(self, records, design):
+        return (_indicator(records, self.term) - design @ self.weights) / self.rms
+
+
+@dataclass(frozen=True)
+class Gate:
+    model: str
+    witness: Origin
+    destination: Origin
+    replication: Balance
+    local: Balance
+
+    @property
+    def passed(self):
+        return self.replication.passed and self.local.passed
+
+
+class Extension:
+    """Discover once. No alternative is selected after a failed validation."""
+    def __init__(self, world, training, core):
+        if type(core) is not int or not 1 <= core < len(training.view.inputs):
+            raise ValueError("specify initial paths and additional context")
+        self.origin = Origin.observed(world, training)
+        self.core, self.view = core, training.view
+        self.base = SemanticModel(restrict(training, core))
+        design = self._design(training)
+        old = self._old(design)
+        best, self.terms, self.tested = _search(training.records, core, old,
+                                                np.array(training.labels), len(self.view.classes))
+        self.axis = None
+        self.reason = "insufficient_support"
+        self.key = digest([self.base.key, vars(self.view), training.records, "residual-03"])
+        if best is None:
+            return
+        (_, _, term, label), stat = best
+        values = _indicator(training.records, term)
+        weights, _, rank, _ = np.linalg.lstsq(design, values, rcond=1e-10)
+        diff = values - design @ weights
+        rms = float(np.sqrt(np.mean(diff**2)))
+        if rms < 1e-8:
+            self.reason = "redundant"
+            return
+        error = float(abs(design.T @ (diff/rms)).max()/len(diff))
+        if error > 1e-7:
+            raise ArithmeticError("unstable residual")
+        self.axis = Axis(term, label, _readonly(weights), rms, int(rank), error, stat)
+        self.reason = "candidate"
+
+    def _design(self, panel):
+        rows = restrict(panel, self.core).records
+        x = self.base.space.transform(rows, self.base.embedding)
+        return np.column_stack((np.ones(len(rows)), x))
+
+    def _old(self, design):
+        return (self.base.my + (design[:, 1:] - self.base.mx) @ self.base.coef).argmax(1)
+
+    def _predict(self, panel, mode):
+        design = self._design(panel)
+        base = self._old(design)
+        axis = self.axis
+        if mode == "base" or axis is None:
+            return base
+        signal = design @ axis.weights
+        if mode == "extended":
+            signal += axis.rms * axis.residual(panel.records, design)
+        elif mode != "projected":
+            raise ValueError(mode)
+        return np.where(signal > .5, axis.label, base)
+
+    def _check(self, panel):
+        _fixed(panel)
+        if panel.version != self.base.version or panel.view != self.view:
+            raise ValueError("stale snapshot or wrong semantic paths")
+
+    def _validate(self, panel):
+        return balance(self._predict(panel, "base"), self._predict(panel, "extended"),
+                       np.array(panel.labels))
+
+    def validate(self, world, witness, destination):
+        self._check(witness)
+        self._check(destination)
+        w, d = (Origin.observed(world, p) for p in (witness, destination))
+        if not (w.independent(d) and self.origin.independent(w) and self.origin.independent(d)):
+            raise ValueError("source group or subject reused")
+        return Gate(self.key, w, d, self._validate(witness), self._validate(destination))
+
+    def predict(self, panel, gate):
+        """Return ordered class indices. Both confirmations are required for use."""
+        self._check(panel)
+        self.base.check(restrict(panel, self.core))
+        if (self.key != gate.model or any(q.scope != gate.destination.scope or
+                q.subject in gate.witness.subjects or q.subject in gate.destination.subjects
+                for q in panel.queries)):
+            raise ValueError("wrong gate, destination or overlap")
+        return self._predict(panel, "extended" if gate.passed else "base")
+
+    def ablation(self, panel, gate, mode):
+        """Offline evaluation only. 'extended' deliberately bypasses failed gates."""
+        self.predict(panel, gate)
+        if mode not in ("base", "projected", "extended"):
+            raise ValueError(mode)
+        return self._predict(panel, mode)
