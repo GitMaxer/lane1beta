@@ -467,8 +467,11 @@ jobs:
             cmp -- "$p" ".wave42-historical/$p"
           done
           diff -qr tools/probes/zano_research .wave42-historical/tools/probes/zano_research
-          for p in tools/probes/prepare_wave42*source_qualification.py; do
-            cmp -- "$p" ".wave42-historical/$p"
+          # Compare every original sealed helper to its exact historical bytes.
+          # New opt-in source records are validated in the current-source job.
+          for historical in .wave42-historical/tools/probes/prepare_wave42*source_qualification.py; do
+            p="${historical#.wave42-historical/}"
+            cmp -- "$p" "$historical"
           done
       - uses: actions/setup-python@v5
         with:
@@ -519,14 +522,31 @@ jobs:
   wave42-current-source-qualification:
     # Historical replay and ordinary current-source tests are independent
     # diagnostics. Neither qualifies a changed current native package.
-    # This required fail-closed admission stays red until a reviewed receipt
-    # explicitly qualifies the full current source package.
+    # Required fail-closed admission of one independently reviewed native
+    # package; any change to source, evidence or consumer bytes is rejected.
+    # HMCE238 is qualified for the detached default Wave42 path only.
+    # The distinct active credit-writer source gate remains unqualified.
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - name: Admit exact reviewed CRITICALITY current native package
-        run: python -m tools.probes.prepare_wave42_criticality_source_qualification --record wave42-criticality-b0481df
+          python-version: "3.12"
+      - name: Admit exact reviewed HMCE238 current native package
+        run: python -m tools.probes.prepare_wave42_hmce238_source_qualification --record wave42-hmce238-bfe9bde
+      - name: Install CPU dependencies for current-source qualification
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+      - name: Run exact current-source and negative guard regressions
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: >
+          python -m pytest -q
+          tests/test_wave42_hmce238_source_qualification.py
+          tools/probes/zano_research_hmce238_bfe9bde/qualified_tests/test_zano_*.py
