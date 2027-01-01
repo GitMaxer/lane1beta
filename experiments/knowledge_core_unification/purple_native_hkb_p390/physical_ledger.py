@@ -38,6 +38,8 @@ def ledger(root):
  for seed in (12701,12703,12707):
   path=f'spectral-birth-{seed}.json'
   if (root/path).is_file():add(f'fresh triadic source qualification {seed}',path,('physical_ticks',))
+  path=f'spectral-postseal-{seed}.json'
+  if (root/path).is_file():add(f'exposed triadic postseal physical margin diagnostic {seed}',path,('physical_ticks',))
   for classes in (3,):
    path=f'spectral-native-{classes}-{seed}.json'
    q=f'spectral-native-{classes}-{seed}.requalification.json'
