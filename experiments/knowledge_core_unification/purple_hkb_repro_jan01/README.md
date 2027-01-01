@@ -9,3 +9,12 @@ python -m experiments.knowledge_core_unification.purple_hkb_repro_jan01.repro sn
 ```
 
 Tests run optimized Python `-O` by design, as data-validation checks must explicitly refuse. The optional snapshot `heap` stage measures cold verified snapshot memory. Data regenerated from deterministic source fixtures; timings/heaps may vary. Existing source-policy and artifact hashes stay intact. No native state or model training outside the experiments.
+
+Deep graph experiments:
+
+```
+python -m experiments.knowledge_core_unification.purple_hkb_repro_jan01.repro deep-dp test
+python -m experiments.knowledge_core_unification.purple_hkb_repro_jan01.repro deep-snapshot test
+```
+
+The `bench` and `deep-snapshot heap` stages use only the explicit source-derived held fixtures and may write regenerated evidence to a chosen new output directory.
