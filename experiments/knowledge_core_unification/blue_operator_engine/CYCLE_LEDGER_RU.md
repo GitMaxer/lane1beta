@@ -164,3 +164,25 @@ rank/partial chart и recurrent ZAP — те же 5424 chart ticks.
   within-owner exact persisted checkpoint before CAL, no timestamp
   normalization and no stale cache reuse. 1512+3054 failed setup ticks
   still counted as actual verified compute; not successful evaluations.
+
+## Дополнение stage 11: точный native reader и канонизация операторов
+
+- Новые independent owner 13843/13853: 2218 физических тиков (1512
+  обучение +706 парные оценки). Все 24/24 запросов, 72/72 полных
+  рядов vocabulary 50257, 288/288 физических кадров и 48/48
+  откатов побитово совпали. При изменении g 48/48, стабильной
+  маске, products307200→102400 (−66,7%), reader+lifecycle
+  757,36→655,08 мкс (−13,5%), 23/24 запросов дешевле. EOS24/24,
+  correct11/24 в обеих руках, потолок 48B численного cache payload.
+  Ускорение всего физического тика НЕ подтверждено. Не кэшировать
+  score/токен/истину, только unweighted page feature@memory.
+- Discrete grid exact canonical paths: 48/48 frontier parity с
+  сильным typed, 1511/1511 exact event/inverse. При равном cap
+  complete44/48 против exhaustive32/48. Prefix reuse exact 48k
+  receipts; steps −33% random, −81,3% prefix-rich. Хеширование
+  не универсально быстрее typed. Произвольные continuous/physical
+  effectful paths не объединяются; stale revision fail closed.
+- Полная регрессия 226/226 (183 unittest +43 plain); независимое
+  canonical восстановление обоих шардированных native receipts.
+  Всего 128599 подтверждённых физических тиков, без повторного
+  подсчёта detached replays. CPU only.
