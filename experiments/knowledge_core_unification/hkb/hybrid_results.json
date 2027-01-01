@@ -1,0 +1,2066 @@
+[
+  {
+    "seed": 17383,
+    "width": 256,
+    "flat": {
+      "build_ms": 3.570898000020861,
+      "initial": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09999099995638971,
+        "p95_ms": 0.13879300001917727
+      },
+      "initial_alloc": {
+        "payload": 4608,
+        "directory": 5079,
+        "generation_and_epoch": 8
+      },
+      "update_ms": 3.523096999970221,
+      "updated": {
+        "correct": 37,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 2,
+        "negative_wrong": 0,
+        "median_ms": 0.10043099996437377,
+        "p95_ms": 0.13981509998757247
+      },
+      "update_alloc": {
+        "payload": 4736,
+        "directory": 5214,
+        "generation_and_epoch": 8
+      },
+      "revoked": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09920900004090072,
+        "p95_ms": 0.12720200001012927
+      },
+      "revoked_alloc": {
+        "payload": 4608,
+        "directory": 5076,
+        "generation_and_epoch": 8
+      }
+    },
+    "results": {
+      "stock": {
+        "build_ms": 26.976624999974774,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 3.769537000039236,
+          "p95_ms": 3.9610178999510026
+        },
+        "initial_alloc": {
+          "pages": 4,
+          "slots": 36,
+          "payload": 8192,
+          "directory": 5140,
+          "generation_and_epoch": 72,
+          "max_condition": 6.255423010728888,
+          "mode_counts": {
+            "bound": 4,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 20.61764999996285,
+        "same_page_objects": 1,
+        "update_alloc": {
+          "pages": 4,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5275,
+          "generation_and_epoch": 72,
+          "max_condition": 7.883918649086483,
+          "mode_counts": {
+            "bound": 4,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 4.314926999995805,
+          "p95_ms": 5.509970099922157
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 3.821044999995138,
+          "p95_ms": 4.338348500027678
+        }
+      },
+      "hybrid75": {
+        "build_ms": 18.299500000011903,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.087284999968688,
+          "p95_ms": 5.10931960002381
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5204,
+          "generation_and_epoch": 72,
+          "max_condition": 9.992206603822709,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 10.704883000016707,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 4,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5350,
+          "generation_and_epoch": 72,
+          "max_condition": 9.992206603822709,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 4
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 4.484921999960534,
+          "p95_ms": 4.984607799985952
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.06956800009084,
+          "p95_ms": 4.266928400022608
+        }
+      },
+      "hybrid90": {
+        "build_ms": 18.10963500008711,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.090328999950543,
+          "p95_ms": 4.330355899924143
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5203,
+          "generation_and_epoch": 72,
+          "max_condition": 9.992206603822709,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 16.71683100005339,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 6144,
+          "directory": 5338,
+          "generation_and_epoch": 72,
+          "max_condition": 11.551250822069257,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 4.644722999955775,
+          "p95_ms": 5.107500199972037
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.064119999952709,
+          "p95_ms": 4.574667999929716
+        }
+      },
+      "domain_bound": {
+        "build_ms": 22.88509399988925,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 6.007500999999138,
+          "p95_ms": 6.232425300038358
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5200,
+          "generation_and_epoch": 72,
+          "max_condition": 11.814801237873738,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 13.49072100003923,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 4,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5345,
+          "generation_and_epoch": 72,
+          "max_condition": 11.814801237873738,
+          "mode_counts": {
+            "bound": 4,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 6.461343000069064,
+          "p95_ms": 7.060381699977825
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 6.079308999915156,
+          "p95_ms": 6.545223400030409
+        }
+      },
+      "affine_dense": {
+        "build_ms": 21.831860000020242,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 6.889187000069796,
+          "p95_ms": 7.686692700042387
+        },
+        "initial_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 192,
+          "blocks": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5157,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 22.51564900006997,
+        "same_page_objects": 0,
+        "update_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 192,
+          "blocks": 3,
+          "slots": 37,
+          "payload": 6144,
+          "directory": 5292,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 7.067163999977311,
+          "p95_ms": 9.282840400044279
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 7.014676000039799,
+          "p95_ms": 11.323223299996243
+        }
+      }
+    }
+  },
+  {
+    "seed": 17389,
+    "width": 256,
+    "flat": {
+      "build_ms": 3.221775000042726,
+      "initial": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09884899998269248,
+        "p95_ms": 0.1266581000095357
+      },
+      "initial_alloc": {
+        "payload": 4608,
+        "directory": 5088,
+        "generation_and_epoch": 8
+      },
+      "update_ms": 3.407014000003983,
+      "updated": {
+        "correct": 37,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 2,
+        "negative_wrong": 0,
+        "median_ms": 0.09466199992402835,
+        "p95_ms": 0.12499700004582338
+      },
+      "update_alloc": {
+        "payload": 4736,
+        "directory": 5228,
+        "generation_and_epoch": 8
+      },
+      "revoked": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09661600006438675,
+        "p95_ms": 0.13563840001324934
+      },
+      "revoked_alloc": {
+        "payload": 4608,
+        "directory": 5085,
+        "generation_and_epoch": 8
+      }
+    },
+    "results": {
+      "stock": {
+        "build_ms": 21.090184999934536,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 3.7669639999649007,
+          "p95_ms": 3.8334739999754674
+        },
+        "initial_alloc": {
+          "pages": 4,
+          "slots": 36,
+          "payload": 8192,
+          "directory": 5149,
+          "generation_and_epoch": 72,
+          "max_condition": 6.543480435764242,
+          "mode_counts": {
+            "bound": 4,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 18.73767700010376,
+        "same_page_objects": 1,
+        "update_alloc": {
+          "pages": 4,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5289,
+          "generation_and_epoch": 72,
+          "max_condition": 7.812371197337562,
+          "mode_counts": {
+            "bound": 4,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 3.8164689999575785,
+          "p95_ms": 4.548796300025515
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 3.7970399999949223,
+          "p95_ms": 3.8499046000310955
+        }
+      },
+      "hybrid75": {
+        "build_ms": 18.178126999941924,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.0628699999842866,
+          "p95_ms": 4.211991699980899
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5213,
+          "generation_and_epoch": 72,
+          "max_condition": 9.214772196256208,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 9.861920000048485,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 4,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5364,
+          "generation_and_epoch": 72,
+          "max_condition": 9.214772196256208,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 4
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 4.110660999913307,
+          "p95_ms": 4.404712200039285
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.101718000015353,
+          "p95_ms": 4.486892900069961
+        }
+      },
+      "hybrid90": {
+        "build_ms": 17.487917999915226,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.116791000001285,
+          "p95_ms": 4.272523899942371
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5212,
+          "generation_and_epoch": 72,
+          "max_condition": 9.214772196256208,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 14.093204000005244,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 6144,
+          "directory": 5352,
+          "generation_and_epoch": 72,
+          "max_condition": 11.610192770516537,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 4.080366000039248,
+          "p95_ms": 4.576798000039162
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.242159000000356,
+          "p95_ms": 4.912384900057987
+        }
+      },
+      "domain_bound": {
+        "build_ms": 23.485136999966016,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 6.202808000011828,
+          "p95_ms": 7.091649500023323
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5209,
+          "generation_and_epoch": 72,
+          "max_condition": 12.227739589061311,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 11.126532000048428,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 4,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5359,
+          "generation_and_epoch": 72,
+          "max_condition": 12.227739589061311,
+          "mode_counts": {
+            "bound": 4,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 6.065041000056226,
+          "p95_ms": 6.292742600032853
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 6.175976999998056,
+          "p95_ms": 6.615226000053553
+        }
+      },
+      "affine_dense": {
+        "build_ms": 20.535941000048297,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 7.061508999981925,
+          "p95_ms": 7.499153500054945
+        },
+        "initial_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 192,
+          "blocks": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5166,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 20.846558999892295,
+        "same_page_objects": 0,
+        "update_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 192,
+          "blocks": 3,
+          "slots": 37,
+          "payload": 6144,
+          "directory": 5306,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 6.920957000033923,
+          "p95_ms": 8.841432499934859
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 7.087969000053818,
+          "p95_ms": 7.893355100009105
+        }
+      }
+    }
+  },
+  {
+    "seed": 17401,
+    "width": 256,
+    "flat": {
+      "build_ms": 3.8310510000201248,
+      "initial": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09581400001934526,
+        "p95_ms": 0.13510079996876811
+      },
+      "initial_alloc": {
+        "payload": 4608,
+        "directory": 5103,
+        "generation_and_epoch": 8
+      },
+      "update_ms": 3.8008450000006633,
+      "updated": {
+        "correct": 37,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 2,
+        "negative_wrong": 0,
+        "median_ms": 0.09541300005366793,
+        "p95_ms": 0.12458970004445291
+      },
+      "update_alloc": {
+        "payload": 4736,
+        "directory": 5240,
+        "generation_and_epoch": 8
+      },
+      "revoked": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09630500005641807,
+        "p95_ms": 0.13139979995457907
+      },
+      "revoked_alloc": {
+        "payload": 4608,
+        "directory": 5100,
+        "generation_and_epoch": 8
+      }
+    },
+    "results": {
+      "stock": {
+        "build_ms": 20.42692799989254,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 3.7864340000623997,
+          "p95_ms": 4.451949900021646
+        },
+        "initial_alloc": {
+          "pages": 4,
+          "slots": 36,
+          "payload": 8192,
+          "directory": 5164,
+          "generation_and_epoch": 72,
+          "max_condition": 6.550714825995343,
+          "mode_counts": {
+            "bound": 4,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 17.614359000049262,
+        "same_page_objects": 1,
+        "update_alloc": {
+          "pages": 4,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5301,
+          "generation_and_epoch": 72,
+          "max_condition": 7.810629587913016,
+          "mode_counts": {
+            "bound": 4,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 3.959805000022243,
+          "p95_ms": 4.854859300007774
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 3.7905099999306913,
+          "p95_ms": 4.2177101999755
+        }
+      },
+      "hybrid75": {
+        "build_ms": 21.72891600002913,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.262779999976374,
+          "p95_ms": 5.055764099972749
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5228,
+          "generation_and_epoch": 72,
+          "max_condition": 10.60569812993285,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 9.75228499999048,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 4,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5376,
+          "generation_and_epoch": 72,
+          "max_condition": 10.60569812993285,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 4
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 4.1847429999961605,
+          "p95_ms": 4.646913799967933
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.246045999934722,
+          "p95_ms": 4.98861249992615
+        }
+      },
+      "hybrid90": {
+        "build_ms": 17.344092000030287,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.061517999957687,
+          "p95_ms": 4.410014500035686
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5227,
+          "generation_and_epoch": 72,
+          "max_condition": 10.60569812993285,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 14.171519999990778,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 6144,
+          "directory": 5364,
+          "generation_and_epoch": 72,
+          "max_condition": 13.618889590158867,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 4.334227999947871,
+          "p95_ms": 4.767226400031177
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 4.1362199999639415,
+          "p95_ms": 4.619258699995044
+        }
+      },
+      "domain_bound": {
+        "build_ms": 22.83652100004474,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 6.2110710000524705,
+          "p95_ms": 6.808156499971574
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5224,
+          "generation_and_epoch": 72,
+          "max_condition": 12.735287779264306,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 11.78479200007132,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 4,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5371,
+          "generation_and_epoch": 72,
+          "max_condition": 12.735287779264306,
+          "mode_counts": {
+            "bound": 4,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 6.160725000086131,
+          "p95_ms": 6.665300499923887
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 6.0676739999507845,
+          "p95_ms": 6.1454285999502645
+        }
+      },
+      "affine_dense": {
+        "build_ms": 21.09042600000066,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 7.265575000019453,
+          "p95_ms": 13.46821480003655
+        },
+        "initial_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 192,
+          "blocks": 3,
+          "slots": 36,
+          "payload": 6144,
+          "directory": 5181,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 21.926522999933695,
+        "same_page_objects": 0,
+        "update_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 192,
+          "blocks": 3,
+          "slots": 37,
+          "payload": 6144,
+          "directory": 5318,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 7.033476999936283,
+          "p95_ms": 7.678119999991396
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 6.920367000020633,
+          "p95_ms": 11.419553600080691
+        }
+      }
+    }
+  },
+  {
+    "seed": 17383,
+    "width": 512,
+    "flat": {
+      "build_ms": 3.361653999945702,
+      "initial": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09518299998489965,
+        "p95_ms": 0.13073629995687955
+      },
+      "initial_alloc": {
+        "payload": 4608,
+        "directory": 5079,
+        "generation_and_epoch": 8
+      },
+      "update_ms": 3.357288000074732,
+      "updated": {
+        "correct": 37,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 2,
+        "negative_wrong": 0,
+        "median_ms": 0.09731600005125074,
+        "p95_ms": 0.12677630002144724
+      },
+      "update_alloc": {
+        "payload": 4736,
+        "directory": 5214,
+        "generation_and_epoch": 8
+      },
+      "revoked": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09953999995104823,
+        "p95_ms": 0.13896039997689516
+      },
+      "revoked_alloc": {
+        "payload": 4608,
+        "directory": 5076,
+        "generation_and_epoch": 8
+      }
+    },
+    "results": {
+      "stock": {
+        "build_ms": 47.36262799997348,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 16.764914999953362,
+          "p95_ms": 18.1263042999376
+        },
+        "initial_alloc": {
+          "pages": 2,
+          "slots": 36,
+          "payload": 8192,
+          "directory": 5136,
+          "generation_and_epoch": 72,
+          "max_condition": 6.6003455063150955,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 42.69802199996775,
+        "same_page_objects": 0,
+        "update_alloc": {
+          "pages": 2,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5271,
+          "generation_and_epoch": 72,
+          "max_condition": 7.125049754154326,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 18.23293500001455,
+          "p95_ms": 19.363495799984776
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 16.73302999995485,
+          "p95_ms": 17.266409200055932
+        }
+      },
+      "hybrid75": {
+        "build_ms": 21.63480800004436,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.210974999954487,
+          "p95_ms": 5.738373999975011
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 12288,
+          "directory": 5204,
+          "generation_and_epoch": 72,
+          "max_condition": 3.326942064835798,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 19.024064999939583,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 12288,
+          "directory": 5339,
+          "generation_and_epoch": 72,
+          "max_condition": 3.5477402855227416,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 5.56157300002269,
+          "p95_ms": 6.2862503000474135
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.203053000059299,
+          "p95_ms": 5.881418599915378
+        }
+      },
+      "hybrid90": {
+        "build_ms": 21.88597499991829,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.208099999890692,
+          "p95_ms": 5.3460706999999275
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 12288,
+          "directory": 5203,
+          "generation_and_epoch": 72,
+          "max_condition": 3.326942064835798,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 17.312272000026496,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 12288,
+          "directory": 5338,
+          "generation_and_epoch": 72,
+          "max_condition": 3.5477402855227416,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 5.383394999967095,
+          "p95_ms": 6.187551999948937
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.189153000060287,
+          "p95_ms": 5.8796515000494765
+        }
+      },
+      "domain_bound": {
+        "build_ms": 33.411662999924374,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 8.561091000046872,
+          "p95_ms": 8.89394869990383
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 12288,
+          "directory": 5200,
+          "generation_and_epoch": 72,
+          "max_condition": 3.9773753289208216,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 24.27042299996174,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 12288,
+          "directory": 5335,
+          "generation_and_epoch": 72,
+          "max_condition": 4.282331921668852,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 9.020563000035509,
+          "p95_ms": 10.538724500042917
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 8.536556000080964,
+          "p95_ms": 9.831108800040056
+        }
+      },
+      "affine_dense": {
+        "build_ms": 40.25598299995181,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 32.40761900008238,
+          "p95_ms": 36.506122100001924
+        },
+        "initial_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 384,
+          "blocks": 2,
+          "slots": 36,
+          "payload": 8192,
+          "directory": 5155,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 41.6558139999097,
+        "same_page_objects": 0,
+        "update_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 384,
+          "blocks": 2,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5290,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 32.747299999982715,
+          "p95_ms": 39.153447899980165
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 32.93485200003943,
+          "p95_ms": 34.91433950003966
+        }
+      }
+    }
+  },
+  {
+    "seed": 17389,
+    "width": 512,
+    "flat": {
+      "build_ms": 3.148152999983722,
+      "initial": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.10260399994876934,
+        "p95_ms": 0.25049149999176745
+      },
+      "initial_alloc": {
+        "payload": 4608,
+        "directory": 5088,
+        "generation_and_epoch": 8
+      },
+      "update_ms": 3.4514750000198546,
+      "updated": {
+        "correct": 37,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 2,
+        "negative_wrong": 0,
+        "median_ms": 0.09557299995321955,
+        "p95_ms": 0.12492279995512945
+      },
+      "update_alloc": {
+        "payload": 4736,
+        "directory": 5228,
+        "generation_and_epoch": 8
+      },
+      "revoked": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.10218399995665095,
+        "p95_ms": 0.1891016999820753
+      },
+      "revoked_alloc": {
+        "payload": 4608,
+        "directory": 5085,
+        "generation_and_epoch": 8
+      }
+    },
+    "results": {
+      "stock": {
+        "build_ms": 42.929569999955675,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 16.964918999974543,
+          "p95_ms": 19.319541099980604
+        },
+        "initial_alloc": {
+          "pages": 2,
+          "slots": 36,
+          "payload": 8192,
+          "directory": 5145,
+          "generation_and_epoch": 72,
+          "max_condition": 6.295006628263789,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 42.77973099999599,
+        "same_page_objects": 0,
+        "update_alloc": {
+          "pages": 2,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5285,
+          "generation_and_epoch": 72,
+          "max_condition": 7.062524480788101,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 18.81392399991455,
+          "p95_ms": 20.420477199991183
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 16.597915999909674,
+          "p95_ms": 17.156076999970082
+        }
+      },
+      "hybrid75": {
+        "build_ms": 22.03520299997308,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.210174000012557,
+          "p95_ms": 5.5313807999596065
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 12288,
+          "directory": 5213,
+          "generation_and_epoch": 72,
+          "max_condition": 3.393249011798307,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 17.46683699991536,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 12288,
+          "directory": 5353,
+          "generation_and_epoch": 72,
+          "max_condition": 3.393249011798307,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 5.267376999995577,
+          "p95_ms": 5.9902763000764025
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.225206999966758,
+          "p95_ms": 5.966973999989023
+        }
+      },
+      "hybrid90": {
+        "build_ms": 21.424174000003404,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.232447000025786,
+          "p95_ms": 5.458018800050013
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 12288,
+          "directory": 5212,
+          "generation_and_epoch": 72,
+          "max_condition": 3.393249011798307,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 16.832491999934973,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 12288,
+          "directory": 5352,
+          "generation_and_epoch": 72,
+          "max_condition": 3.393249011798307,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 5.234178000023348,
+          "p95_ms": 6.474005999984911
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.618417999926351,
+          "p95_ms": 10.550977200045965
+        }
+      },
+      "domain_bound": {
+        "build_ms": 31.069947999981196,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 8.526130000063858,
+          "p95_ms": 8.748707099994135
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 12288,
+          "directory": 5209,
+          "generation_and_epoch": 72,
+          "max_condition": 3.952647169014127,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 23.26945799995883,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 12288,
+          "directory": 5349,
+          "generation_and_epoch": 72,
+          "max_condition": 4.099861493631158,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 8.716387999925246,
+          "p95_ms": 12.483221200091068
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 8.516204999978072,
+          "p95_ms": 10.003637899956175
+        }
+      },
+      "affine_dense": {
+        "build_ms": 40.05618999997296,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 32.205476999934035,
+          "p95_ms": 34.82572880004683
+        },
+        "initial_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 384,
+          "blocks": 2,
+          "slots": 36,
+          "payload": 8192,
+          "directory": 5164,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 44.244123999988005,
+        "same_page_objects": 0,
+        "update_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 384,
+          "blocks": 2,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5304,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 32.636102000083156,
+          "p95_ms": 37.058219299933626
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 32.3336169999493,
+          "p95_ms": 33.33690910003497
+        }
+      }
+    }
+  },
+  {
+    "seed": 17401,
+    "width": 512,
+    "flat": {
+      "build_ms": 3.0786290000150984,
+      "initial": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09493300001395255,
+        "p95_ms": 0.1140637000730749
+      },
+      "initial_alloc": {
+        "payload": 4608,
+        "directory": 5103,
+        "generation_and_epoch": 8
+      },
+      "update_ms": 3.509880000024168,
+      "updated": {
+        "correct": 37,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 2,
+        "negative_wrong": 0,
+        "median_ms": 0.09728700001687685,
+        "p95_ms": 0.15324260006082116
+      },
+      "update_alloc": {
+        "payload": 4736,
+        "directory": 5240,
+        "generation_and_epoch": 8
+      },
+      "revoked": {
+        "correct": 36,
+        "wrong": 0,
+        "refused": 0,
+        "negative_correct": 3,
+        "negative_wrong": 0,
+        "median_ms": 0.09737699997458549,
+        "p95_ms": 0.1438614000676353
+      },
+      "revoked_alloc": {
+        "payload": 4608,
+        "directory": 5100,
+        "generation_and_epoch": 8
+      }
+    },
+    "results": {
+      "stock": {
+        "build_ms": 39.470126999958666,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 16.882013999975243,
+          "p95_ms": 17.599821300018448
+        },
+        "initial_alloc": {
+          "pages": 2,
+          "slots": 36,
+          "payload": 8192,
+          "directory": 5160,
+          "generation_and_epoch": 72,
+          "max_condition": 6.358713081627254,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 42.83375400007117,
+        "same_page_objects": 0,
+        "update_alloc": {
+          "pages": 2,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5297,
+          "generation_and_epoch": 72,
+          "max_condition": 7.081454483766488,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 19.240629000023546,
+          "p95_ms": 22.572185499939224
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 17.059708000033424,
+          "p95_ms": 18.564665200005948
+        }
+      },
+      "hybrid75": {
+        "build_ms": 22.15698599991356,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.2671100000907245,
+          "p95_ms": 5.615154900021936
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 12288,
+          "directory": 5228,
+          "generation_and_epoch": 72,
+          "max_condition": 3.278489874316669,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 17.409565999969345,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 12288,
+          "directory": 5365,
+          "generation_and_epoch": 72,
+          "max_condition": 3.5449736660737643,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 5.569255999944289,
+          "p95_ms": 6.6678159999810305
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.320291999964866,
+          "p95_ms": 6.190785000046617
+        }
+      },
+      "hybrid90": {
+        "build_ms": 21.90554699996028,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.218055999989701,
+          "p95_ms": 5.413246900081958
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 12288,
+          "directory": 5227,
+          "generation_and_epoch": 72,
+          "max_condition": 3.278489874316669,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "update_ms": 18.825454999955582,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 12288,
+          "directory": 5364,
+          "generation_and_epoch": 72,
+          "max_condition": 3.5449736660737643,
+          "mode_counts": {
+            "bound": 0,
+            "hybrid": 3
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 5.8715709999432875,
+          "p95_ms": 6.725878299971555
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 5.223868000030052,
+          "p95_ms": 6.215954000003876
+        }
+      },
+      "domain_bound": {
+        "build_ms": 30.506589999959033,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 8.546961000092779,
+          "p95_ms": 8.77944779997506
+        },
+        "initial_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 36,
+          "payload": 12288,
+          "directory": 5224,
+          "generation_and_epoch": 72,
+          "max_condition": 4.128679430275406,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 25.779875000011998,
+        "same_page_objects": 2,
+        "update_alloc": {
+          "codec": "hkb.hybrid-level.v1",
+          "pages": 3,
+          "slots": 37,
+          "payload": 12288,
+          "directory": 5361,
+          "generation_and_epoch": 72,
+          "max_condition": 4.3486513833480265,
+          "mode_counts": {
+            "bound": 3,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 9.353819000011754,
+          "p95_ms": 10.895553700049732
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 8.580095999946025,
+          "p95_ms": 9.936588599998686
+        }
+      },
+      "affine_dense": {
+        "build_ms": 40.93491000003269,
+        "initial": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 32.404007999957685,
+          "p95_ms": 34.238916199933556
+        },
+        "initial_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 384,
+          "blocks": 2,
+          "slots": 36,
+          "payload": 8192,
+          "directory": 5179,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "update_ms": 42.4333820000129,
+        "same_page_objects": 0,
+        "update_alloc": {
+          "codec": "hkb.affine-memory.v1",
+          "mode": "dense",
+          "free_cap": 384,
+          "blocks": 2,
+          "slots": 37,
+          "payload": 8192,
+          "directory": 5316,
+          "generation_and_epoch": 72,
+          "max_condition": null,
+          "mode_counts": {
+            "bound": 2,
+            "hybrid": 0
+          }
+        },
+        "updated": {
+          "correct": 37,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 2,
+          "negative_wrong": 0,
+          "median_ms": 32.82962899993436,
+          "p95_ms": 35.23613270000397
+        },
+        "revoked": {
+          "correct": 36,
+          "wrong": 0,
+          "refused": 0,
+          "negative_correct": 3,
+          "negative_wrong": 0,
+          "median_ms": 32.391457000017,
+          "p95_ms": 35.523845699970025
+        }
+      }
+    }
+  }
+]
