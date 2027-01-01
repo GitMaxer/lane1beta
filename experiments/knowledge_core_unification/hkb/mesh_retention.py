@@ -181,14 +181,26 @@ class RetainedReader:
             and memory._reader._profile is not None,
             "verified memory required",
         )
-        self._memory = memory
-        self._version = expected
+        verified = self._verified_panel(memory, verification)
+        keys, base, residual, _, receipt = _tuning_panel(memory, tuning)
+        prior = _Prior.fit(keys, base, residual)
+        codes = _support_codes(memory, prior, anchors)
+        self._bind(memory, prior, codes, receipt, verified, expected)
+
+    @staticmethod
+    def _verified_panel(memory, verification):
         reader = memory._reader
         sources, panel = _verification(reader, verification)
         require(sources == reader._profile.verified, "different verification evidence")
-        keys, base, residual, _, self._tuning = _tuning_panel(memory, tuning)
-        self._prior = _Prior.fit(keys, base, residual)
-        self._codes = _support_codes(memory, self._prior, anchors)
+        return sources, panel
+
+    def _bind(self, memory, prior, codes, receipt, verified, expected):
+        """Finish a cold or incremental build with exactly the same admission test."""
+        self._memory = memory
+        self._version = expected
+        self._prior, self._codes, self._tuning = prior, codes, receipt
+        reader = memory._reader
+        sources, panel = verified
         # One fixed test for the proposed correction. A failed check
         # can only withhold it. No model selection or refit follows.
         pilots, raw = _open(reader, panel[:, 0, :2], sources)

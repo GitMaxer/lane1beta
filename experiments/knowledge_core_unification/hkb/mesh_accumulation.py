@@ -286,6 +286,13 @@ class AccumulatingMemory:
 
     def revise(self, rows=(), *, expected, revoke=()):
         """Atomic insertion, removal or replacement. Identical writes are inert."""
+        fresh, _ = self._prepare(rows, expected=expected, revoke=revoke)
+        if fresh is not self._state:
+            self._state, self._generation = fresh, fresh.seal(self._scope)
+        return self.generation
+
+    def _prepare(self, rows, *, expected, revoke, collect=False):
+        """Stage a revision and expose only newly opened routes to its compiler."""
         require(expected == self.generation and self.current(), "stale memory")
         require(
             type(rows) is tuple
@@ -311,7 +318,7 @@ class AccumulatingMemory:
         fixed_sources = {w.source for w in known}
         fixed_groups = {w.group for w in known}
         fixed_prefixes = {_prefix_id(w.array()[:2]) for w in known}
-        seen = set()
+        seen, opened = set(), {}
         for a, b in zip(rows[::2], rows[1::2], strict=True):
             s, z, actual = self._measure(a, b)
             require(
@@ -335,12 +342,13 @@ class AccumulatingMemory:
             residual = actual - (pair[0, 0] - pair[0, 1])
             require(np.isfinite(residual).all(), "nonfinite residual")
             entries[s.source] = (s, pilots[0], residual)
+            if collect:
+                opened[s.source] = (pilots, pair)
         if tuple(entries[k][0] for k in sorted(entries)) == state.sources:
-            return expected
+            return state, {}
         fresh = _State.compile(state.epoch + 1, entries)
         require(expected == self.generation and self.current(), "concurrent revision")
-        self._state, self._generation = fresh, fresh.seal(self._scope)
-        return self.generation
+        return fresh, opened
 
     def capture(self, owner, cut, prefix, source, *, expected):
         require(expected == self.generation and self.current(), "stale memory")
