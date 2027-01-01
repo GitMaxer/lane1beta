@@ -23,3 +23,5 @@ from .intervention import plan as plan_interventions
 from .physical_memory import PhysicalMemory
 from .witness import Rig, Source, Packet
 from .causal import CausalMemory, investigate as investigate_mechanism
+from .timeline import Schedule, TemporalMemory, Trace as TemporalTrace, inquire as inquire_dynamics
+from .innovations import detect_innovation
