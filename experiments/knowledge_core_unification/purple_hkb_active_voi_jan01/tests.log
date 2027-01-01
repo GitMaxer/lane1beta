@@ -1,0 +1,17 @@
+test_actual_predicted_separation_only_selects_available (test36.Tests.test_actual_predicted_separation_only_selects_available) ... ERROR
+test_fresh_actual_weak_and_initial_occlusion (test36.Tests.test_fresh_actual_weak_and_initial_occlusion) ... ok
+test_no_spurious_informative_output (test36.Tests.test_no_spurious_informative_output) ... ok
+
+======================================================================
+ERROR: test_actual_predicted_separation_only_selects_available (test36.Tests.test_actual_predicted_separation_only_selects_available)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[private-path]", line 12, in test_actual_predicted_separation_only_selects_available
+    before=distinct(np.random.default_rng(809001),3);after=maskfield(uniform(),31);pair=SimpleNamespace(before=before,after=after);a=tuple((1,j) for j in range(5,N));model0=identity();model1=identity();model1=dict(model1,parts=tuple(dict(p,blocks=((p['out']+3)%N,)) for p in model1['parts']));models=(model0,model1,model1);current=dict(preferred=None,pairs=(dict(types=(0,1),status='no_direct_winner'),));plan=choose_step(pair,(0,1),models,a,4,'worst',1);p,q=predict(model0,before),predict(model1,before);sep={j:round(float(np.mean((p[j]-q[j])**2)),12) for _,j in a};best=max(sep,key=lambda j:(sep[j],-j));self.assertGreaterEqual(sep[best],FLOOR);self.assertEqual(plan['actions'],((1,best),));self.assertFalse(plan['source_authority']);self.assertEqual(choose_step(pair,(0,1),models,(),4,'worst',1)['actions'],())
+                                                                                                                                                                                                                                                                                                                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: choose_step() missing 1 required positional argument: 'seed'
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.340s
+
+FAILED (errors=1)

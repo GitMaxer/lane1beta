@@ -35,7 +35,7 @@ def model_load(v):
     if v['kind']=='scope':
         keys(v,'kind raw');x=v['raw'];require(type(x)is str and 0<len(x)<=2*BYTE_CAP,'bounded scope bytes');obj=WireOperator(bytes.fromhex(x));obj.audit()
     else:
-        keys(v,'kind family rank blobs');f,r=v['family'],v['rank'];require(f in ('tt','cp','matrix','rule','memo')and type(r)is int and 1<=r<=8 and type(v['blobs'])is list,'bounded model family/rank')
+        keys(v,'kind family rank blobs');f,r=v['family'],v['rank'];ranks={'tt':range(1,9),'cp':range(1,17),'matrix':range(1,13),'rule':(1,2),'memo':(0,)};require(type(f)is str and f in ranks and type(r)is int and r in ranks[f]and type(v['blobs'])is list,'bounded model family/rank')
         xs=v['blobs'];require(all(type(x)is str and len(x)<=2*BYTE_CAP for x in xs) and sum(map(len,xs))<=2*BYTE_CAP,'bounded model bytes')
         bs=tuple(bytes.fromhex(x)for x in xs)
         if f=='tt':shapes=tt_shapes(SHAPE,r)

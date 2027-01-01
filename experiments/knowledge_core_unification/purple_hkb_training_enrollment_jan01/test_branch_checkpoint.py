@@ -12,6 +12,10 @@ class BranchCheckpointTests(unittest.TestCase):
             wire=model_wire(model);loaded=model_load(wire)
             self.assertEqual(model.packed(),loaded.packed());self.assertEqual(model.predict(x).tobytes(),loaded.predict(x).tobytes())
             v=wire|{'blobs':[b+'00'for b in wire['blobs']]};self.assertRaises(ValueError,model_load,v)
+    def test_valid_rank_zero_memo_and_bounded_cp(self):
+        x=np.array([[0,0,0,0,0,0],[1,1,1,1,1,1]],dtype='<u1');y=np.array([.3,.7],dtype='<f8');m=Spec('memo',SHAPE,0,(x.tobytes(),y.tobytes()));self.assertEqual(model_load(model_wire(m)).predict(x).tobytes(),m.predict(x).tobytes())
+        cp=Spec('cp',SHAPE,12,tuple(np.full((n,12),.05,dtype='<f8').tobytes()for n in SHAPE));self.assertEqual(model_load(model_wire(cp)).predict(x).tobytes(),cp.predict(x).tobytes())
+        self.assertRaises(ValueError,model_load,model_wire(m)|{'rank':1})
     def test_scope_and_tamper(self):
         scope=((3,),)+tuple(tuple(range(n))for n in SHAPE[1:]);x=scope_grid(SHAPE,scope);n=design(x[:1],SHAPE,2).shape[1]
         s=Spec('rule',SHAPE,2,(np.arange(n,dtype='<f8')/10000,));s=Spec(s.family,s.shape,s.rank,(s.blobs[0].tobytes(),))

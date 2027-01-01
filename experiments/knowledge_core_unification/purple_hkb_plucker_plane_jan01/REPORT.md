@@ -1,0 +1,26 @@
+# W29 — Global conditional rank-two relational plane (detached)
+
+## Mechanism and proof boundary
+An unknown category-specific context-core β_z in R4 is postulated to belong to one affine rank-two plane; homogeneous lift gives a 3-space U in R5. Actual fit measurements H_z=[A_z,-y_z] imply rank(H_z U)≤2, hence every wedge of three normalized measurement rows is linear in the ten-coordinate unit trivector P. The ninth singular direction must be robust (ratio ≥1e-4); the tenth must fit within a declared residual envelope. The bound on incidence error follows determinant expansion along the normalized feasible lifted point, with other columns bounded by normalized measurement norms. The Hodge-dual bivector must be decomposable and the plane finite. Candidate fitting is fit-only; a local nonlinear solver may refine but is not a proof.
+
+For all feasible P, sign-aligned projection around the smallest singular vector gives a global radius from the declared residual and ninth singular value. The componentwise determinant dual improves the directional bound without changing assumptions. Each category must have a stable intersection with two independent actual measurement hyperplanes. Wedge3 contractions bound numerator/denominator for each permitted output; a strictly nonzero denominator and a lower bound on the two-direction measurement chart singular value bound displacement due to the two finite measurement residuals. The stacked observation+normal alternative gives another conservative bound. Use the tighter valid bound per output; require all allowed outputs ≤1e-6. Independent target selection-cal and separately authored guard support and errors must also pass; all actual source and operator proofs pinned. IEEE floating-point checks with explicit arithmetic slack, not a formal interval arithmetic proof.
+
+The declared fit errors are unchanged from W28: ordinary 5e-8, strict 1e-8, and a separately identified controlled exact-source fixture 1e-12. This tests a postulated rank-two class conditional on that noise envelope, **not all nonlinear laws, all possible external sources, or natural exact-author generalization**. Unknown local rank-two fits with good empirical held outcomes are diagnostics, never issued on this basis.
+
+## Actual HKB receipt experiments
+Eight worlds (seven fresh, one exposed replay), 132096 independent source-prior receipts and 18372 target/guard fit/cal receipts before local guard lifecycle. Each same-source arm uses identical target/guard data; held answers used only for evaluation. All 192 held chains per world include outside domains, and actual prefix coordinates are reconstructed from source. Model cap 4096B incl issued state/metadata; source authority ~248–253MB separately. No native Ziwago free response or runtime activation.
+
+| World | Scope fit/cal/guard | Main plane | Tight plane | Exact-source plane | Typed | Unrestricted16 | W28 rank1 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 299400 exact plane axis2 |15/32/32|0/28|0/28|28/28|0/28|0/28|0/28|
+| 299500 exact plane axis3 |48/48/48|0/21|21/21|21/21|0/21|21/21|0/21|
+| 299800 exact plane axis4 |15/32/32|0/28|0/28|28/28|0/28|0/28|0/28|
+| 299600 exact line control |48/48/48|0/24|0/24|0/24|0/24|24/24|24/24|
+| 299700 natural geometry |48/48/48|0/26|0/26|n/a|26/26|26/26|0/26|
+| 295400 exposed geometry |16/32/32|0/19|0/19|n/a|19/19|0/19|0/19|
+| 299900 nonstationary |16/32/32|0/28|0/28|n/a|0/28|0/28|0/28|
+| 300000 thin |8/32/32|0/18|0/18|n/a|0/18|0/18|0/18|
+
+Zero wrong issued scoped outputs. Exact-author rank-two 77/77, of which sparse56/56 beat unrestricted same-evidence refusal. Tight dense21/21 matches unrestricted, no discrimination advantage. Default main refuses all. Sparse global uncertainty 1.507e-4 and 1.170e-5 at ordinary epsilon, 3.048e-9 and 2.366e-10 at declared exact epsilon. Dense ordinary 4.021e-6 refuses; tight8.041e-7 passes and exact8.073e-11 passes. Natural noisy geometry main bounds7.779e-4 and3.106e-6 exceed EPS; tight exposed still1.555e-4, natural dense uncertainty6.307e-7 but actual residual4.193e-8 exceeds1e-8. **No natural rank-two gain shown.** The strongest typed controls correctly handle actual natural geometry. Exact line creates multiple incidence kernels for plane; W28 line succeeds. Nonstationary and thin refuse; local nonlinear diagnostic also refuses these. Local-only rank-two diagnostics match exact authored and natural geometry held outputs but do not establish global identifiability. All arm exterior counts identical per world; test validates no outside regression. Three actual independent guard red receipt revocations invalidate old capability and revision1 restore exact all categorical outputs and actual held scope. Rank-two14 coefficients gives 4025B packed model vs 3692B baseline, no whole authority compression.
+
+`test_incidence.py` checks analytic plane, Hodge/decomposability, 64 feasible perturbations, finite intersection, loose-noise refusal, rank-one ambiguity/insufficient fit, independent guard and equivalent vectorized/scalar bounds. `verify.py` checks all JSON rows and actual lifecycle. Raw records are plain JSON, no opaque blobs. Source precision control is deliberately constructed; absolute improvement applies only to the scoped hypothesis lane and exact source class, not ordinary HKB geometry or scientific fact admission.
