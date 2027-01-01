@@ -1,7 +1,7 @@
 """Audit conditional native source training-only local margin cohort."""
 import argparse,json,hashlib
 from pathlib import Path
-from collections import Counter
+from collections import Counter,defaultdict
 from .local_margin_birth import SEEDS,ARMS,CHECKS,fit_gate,stop_at
 from .spectral_balanced import schedule
 from .summarize_spectral_first_loss import panel,FIT
@@ -42,14 +42,14 @@ def read(root,seed,arm):
     tally['adjunct_writes']+=1;tally['adjunct_joined']+=r['physical_frame_join'];tally['adjunct_token_actual_mesh_event']+=r.get('token_final_mesh_event')is True;tally['adjunct_token_actual_mesh_silence']+=r.get('token_final_mesh_event')is False;tally['adjunct_token_mesh_join_unknown']+=r.get('token_final_mesh_event')is None
     stats=c['candidate_marginal']if arm=='margin'else c['chosen_marginal'];tally['actual_marginal_sites']+=stats['sites'];tally['actual_marginal_rows']+=stats['rows'];marginal_norm+=stats['norm'];native_delta_norm+=r['actual_native_delta_norm']
    else:assert arm=='stock'or not admitted
- return dict(seed=seed,arm=arm,qualified=q['qualified'],initial_pin=q['initial_pin'],hypothetical_fit_stop=q['hypothetical_fit_stop'],physical_ticks=q['physical_ticks'],training_ticks=q['training_ticks'],fit_ticks=q['fit_ticks'],terminal_ticks=q['terminal_ticks'],groups={g:panel(v)for g,v in groups.items()},checks={str(c['wave']):panel(c['rows'])for c in q['fit_checks']},writer_tally=dict(tally),sham_scope=dict(scope),actual_marginal_norm_sum=marginal_norm,actual_native_delta_norm_sum=native_delta_norm,detached_cpu_seconds=detached_cpu,max_same_state_norm_difference=dose_max_error,terminal_rows={g:[dict(source=r['source'],first_loss=first_loss(r),correct=r['free_correct'],physical_ticks=r['free_physical_ticks'])for r in groups[g]]for g in ('old','monitor','confirmation')})
+ return dict(seed=seed,arm=arm,qualified=q['qualified'],initial_pin=q['initial_pin'],projector_sha=q['projector_sha'],hypothetical_fit_stop=q['hypothetical_fit_stop'],physical_ticks=q['physical_ticks'],training_ticks=q['training_ticks'],fit_ticks=q['fit_ticks'],terminal_ticks=q['terminal_ticks'],groups={g:panel(v)for g,v in groups.items()},checks={str(c['wave']):panel(c['rows'])for c in q['fit_checks']},writer_tally=dict(tally),sham_scope=dict(scope),actual_marginal_norm_sum=marginal_norm,actual_native_delta_norm_sum=native_delta_norm,detached_cpu_seconds=detached_cpu,max_same_state_norm_difference=dose_max_error,terminal_rows={g:[dict(source=r['source'],first_loss=first_loss(r),correct=r['free_correct'],physical_ticks=r['free_physical_ticks'],whole_row_sha=hashlib.sha256(json.dumps(r,sort_keys=True,separators=(',',':')).encode()).hexdigest())for r in groups[g]]for g in ('old','monitor','confirmation')})
 def compare_terminal(a,b):
  old={(g,r['source']):r for g,v in a['terminal_rows'].items()for r in v};new={(g,r['source']):r for g,v in b['terminal_rows'].items()for r in v};assert old.keys()==new.keys()and len(old)==27
  out=Counter();trans=Counter();groups=defaultdict(Counter)
  for k,x in old.items():
   y=new[k];trans[x['first_loss']+' -> '+y['first_loss']]+=1;g=groups[k[0]]
   for cc in (out,g):
-   cc['rows']+=1;cc['prior_correct_retained']+=x['correct']and y['correct'];cc['prior_correct_lost']+=x['correct']and not y['correct'];cc['gain']+=not x['correct']and y['correct']
+   cc['rows']+=1;cc['whole_teacher_free_row_exact']+=x.get('whole_row_sha')is not None and x.get('whole_row_sha')==y.get('whole_row_sha');cc['prior_correct_retained']+=x['correct']and y['correct'];cc['prior_correct_lost']+=x['correct']and not y['correct'];cc['gain']+=not x['correct']and y['correct']
    if x['first_loss']=='no_native_event_at_onset':
     cc['stock_silence_rows']+=1;cc['silence_to_'+y['first_loss']]+=1
    if x['physical_ticks']==y['physical_ticks']:
@@ -60,7 +60,7 @@ def summarize(root):
  for seed in SEEDS:
   g={r['arm']:r for r in rs if r['seed']==seed}
   if len(g)!=len(ARMS):continue
-  pairs.append(dict(seed=seed,exact_initial_pin=len({r['initial_pin']for r in g.values()})==1,exact_train_tick_dose=len({r['training_ticks']for r in g.values()})==1,qualification={a:r['qualified']for a,r in g.items()},old={a:r['groups']['old']['correct']for a,r in g.items()},A={a:r['groups']['monitor']['correct']for a,r in g.items()},B={a:r['groups']['confirmation']['correct']for a,r in g.items()},actual_marginal_norm_sum={a:r['actual_marginal_norm_sum']for a,r in g.items()},writer_tally={a:r['writer_tally']for a,r in g.items()},terminal_transitions={a+' -> '+b:compare_terminal(g[a],g[b])for a,b in (('stock','margin'),('stock','sham'),('sham','margin'))}))
+  pairs.append(dict(seed=seed,exact_initial_pin=len({r['initial_pin']for r in g.values()})==1,exact_train_tick_dose=len({r['training_ticks']for r in g.values()})==1,terminal_projector_equal={a+' -> '+b:g[a]['projector_sha']==g[b]['projector_sha']for a,b in (('stock','margin'),('stock','sham'),('sham','margin'))},qualification={a:r['qualified']for a,r in g.items()},old={a:r['groups']['old']['correct']for a,r in g.items()},A={a:r['groups']['monitor']['correct']for a,r in g.items()},B={a:r['groups']['confirmation']['correct']for a,r in g.items()},actual_marginal_norm_sum={a:r['actual_marginal_norm_sum']for a,r in g.items()},writer_tally={a:r['writer_tally']for a,r in g.items()},terminal_transitions={a+' -> '+b:compare_terminal(g[a],g[b])for a,b in (('stock','margin'),('stock','sham'),('sham','margin'))}))
  return dict(scope='conditional fresh matched-calendar training-only actual local writer, terminal stock, no HKB target',completed=len(rs),planned=len(SEEDS)*len(ARMS),physical_ticks=sum(r['physical_ticks']for r in rs),qualifications={arm:sum(r['qualified']for r in rs if r['arm']==arm)for arm in ARMS},arms=rs,pairs=pairs)
 def main():
  p=argparse.ArgumentParser();p.add_argument('receipts',type=Path);a=p.parse_args();print(json.dumps(summarize(a.receipts),sort_keys=True,indent=2))

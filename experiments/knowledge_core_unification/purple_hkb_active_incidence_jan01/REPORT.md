@@ -1,0 +1,27 @@
+# W30 — Active acquisition of real independent fit evidence under global incidence uncertainty
+
+## Scope and trust boundary
+The W28/W29 rank assumptions, ε=5e-8 (ordinary) and target EPS=1e-6 are unchanged. A source-qualified fit-only pilot is constructed from actual measured fit rows, not cal/guard or held responses. A reserved pool includes only unseen eligible categorical coordinates and independently named source entities; no new label exists in the source ledger until acquisition authoring. Immutable eligibility pins actual target owner, tape/guard generation, exact pool digest and all unregistered source heads. Actual selected source packets are then written to HKB/TapeGate; all final models use only actual measured fit records and independent original cal/guard, not proposed values. Old exterior capabilities remain exact by identity and outputs; no rank assumption is silently promoted to acquired fact.
+
+The incidence estimator computes exterior Gram via Cauchy–Binet: if C=Λ^(r+1)H, C^T C=compound(H^T H). Using only currently observed rows plus hypothetical pilot predictions for eligible metadata, minimize a projected weakest-direction radius multiplied by a finite chart amplification proxy. This is **heuristic acquisition**, not an issued certificate. A second bounded directional beam considers top eight incidence and top eight strong D-optimal metadata candidates, estimates finite denominator/output sensitivity around the pilot; still only a proposal. Strong D-optimal category full-design + chart-design log determinant and passive seeded selection see the same fit/metadata and receipt budgets. No actual labels or held outcomes choose rows. New contradictory data and no-fit proposal can refuse; capacity infeasibility and stale/foreign/duplicate pool refuse before writing.
+
+## Matched actual results (fresh + explicitly exposed)
+Each selected coordinate is an independently authored 3-event chain with six actual receipts; held answers are evaluated only after admission. Each measured world has identical initial target/guard source data, same reserved pool, same source and work constraints. All actual held outputs emitted correctly; no default activation. A `0/n` means all n scoped hypotheses refused, not erroneous guesses.
+
+| World | Rank | New fit chains / arm | Incidence heuristic | Strong D-opt greedy | Passive | Directional beam |
+|---|---:|---:|---:|---:|---:|---:|
+| exposed298200 natural line |1|16|0/20|20/20|0/20|n/a|
+| fresh300100 natural line |1|24|0/23|23/23|0/23|n/a|
+| fresh300400 natural line |1|24|0/19|0/19|0/19|0/19|
+| fresh300500 natural line |1|16|22/22|22/22|22/22|0/22|
+| exposed295400 natural plane |2|24|0/19|0/19|0/19|n/a|
+| exposed299700 natural dense plane |2|24|0/26|0/26|0/26|n/a|
+| fresh300200 natural plane |2|24|0/26|0/26|0/26|n/a|
+| fresh300600 contradictory acquired data |1|16|0/23|0/23|0/23|n/a|
+| fresh300300 nonstationary |1|0 (all refuse pilot before acquisition)|n/a|n/a|n/a|n/a|
+
+**Strong D-opt greedy wins 65/178** scoped hypotheses vs incidence22/178 and passive22/178. No superiority for novel proxy or directional beam (0/41 in two measured cohorts). 3264 actual new receipts across matched arms. Median planning wall on shared CPU incidence930ms, greedy260ms, passive8.6ms, directional3348ms. D-opt restores exposed20 with global bound4.541e-7 and fresh23 bound8.140e-7; same-data unrestricted W26 also succeeds on these arms. In fresh axis4 world300500 each incidence/greedy/passive arm restores22/22 at bounds8.484e-7/4.064e-7/7.080e-7, and all typed controls refuse22. The incidence-selected actual source set also refuses unrestricted22, whereas greedy/passive same-data unrestricted succeeds22. Thus **actual natural line constrained acquisition works in one fresh incidence-selected source set where the direct category control did not qualify**, but not a superiority claim for the acquisition method. Directional refuses despite a near-threshold1.026e-6; all unchanged thresholds. Initial models were unissued before acquisition.
+
+Natural plane acquisition remains negative for global plane proof (71/71 refused across each common arm), despite actual independent typed/unrestricted controls correct after acquisition. Some proxy decreases 10–100× but final global bound still exceeds EPS. Strong rank2 negative is not restated as a victory. Nonstationary initial fit produces no pilot, no acquisition. Contradictory actual new source labels invalidate fit proposals and all 23/23 responses refuse in all three arms; no fake predictions imported. Five actual acquired-source red revocations invalidate issued old handles; revision1 exact reissues preserve all categorical and held outputs, old stays stale. Model3992B; raw authority/tape costs in each record; source precision naturally generated, not exact-author class. No native Ziwago or runtime changes.
+
+`test_planner.py` covers compound identity, deterministic metadata-only coordinate selection, exact pool overlap/capacity refusal, both ranks incl bounded directional extension. `verify.py` verifies plain JSON, actual issuance/lifecycle/same-exterior and summed results. Supplemental exposed295400 strict declared ε=1e-8 replay, 32 new fit chains/192 receipts per arm (768 total across four arms): all four refuse19/19, because measured residuals1.478e-8–1.744e-8 exceed the tighter tolerance, and bounds2.828e-6–1.303e-5 still exceed EPS. Typed control19/19 each. This separate replay is not included in main matched totals and does not tune thresholds.

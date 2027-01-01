@@ -3,6 +3,7 @@ import json
 from experiments.knowledge_core_unification.hkb.contract import encode,require
 from experiments.knowledge_core_unification.purple_hkb_training_enrollment_jan01.enrollment import pin
 from experiments.knowledge_core_unification.purple_hkb_training_enrollment_jan01.branch_bank import Bank
+from experiments.knowledge_core_unification.purple_hkb_training_enrollment_jan01.dormant import Dormant
 from coordinator import Coordinator
 from path_coordinator import PathCoordinator
 from role_coordinator import RolePathCoordinator
@@ -10,7 +11,7 @@ class Branched:
     def __init__(self,body,bank):
         require(type(body)in(Coordinator,PathCoordinator,RolePathCoordinator)and type(bank)is Bank,'actual one source context bank')
         self.body=body;self.root=body if type(body)is Coordinator else body.core;self.observer=self.root.domains.actual;self.bank=bank
-        require(bank.observer is self.observer and bank.old.current()and bank.new.current(),'actual same owner source context capability')
+        require(bank.observer is self.observer and bank.old.current()and (bank.new.current()or type(bank.new)is Dormant),'actual same owner source context capability')
         self._issued=(self.body,self.root,self.observer,self.bank)
     def current_source(self):
         require(all(a is b for a,b in zip(self._issued,(self.body,self.root,self.observer,self.bank)))and self.root.domains.actual is self.observer and self.bank.observer is self.observer and self.observer.body is self.root.body,'split branch source')
