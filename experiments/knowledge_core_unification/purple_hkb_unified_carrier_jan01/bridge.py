@@ -10,10 +10,11 @@ from ..purple_hkb_cross_color_jan01.bridge import (
 )
 from ..purple_hkb_public_interface_jan01.interface import BodyInterface
 from ..purple_compact_sole_jan01.gate import CompactGate
+from ..purple_hkb_persistent_sole_jan01.gate import PersistentCompactGate
 import numpy as np
 import math
 
-CARRIERS=(BodyInterface,CompactGate)
+CARRIERS=(BodyInterface,CompactGate,PersistentCompactGate)
 
 def state(body):
     require(type(body) in CARRIERS,'trusted concrete HKB carrier')

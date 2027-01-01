@@ -22,6 +22,7 @@ from ..purple_hkb_complete_issuance_jan01.interval import error_bound
 from ..purple_hkb_delta_issuance_jan01.issuance import Gate,page_seal
 from ..purple_hkb_delta_issuance_jan01.directory import lookup,descriptor,seal
 from ..purple_compact_sole_jan01.gate import CompactGate
+from ..purple_hkb_persistent_sole_jan01.gate import PersistentCompactGate
 from ..purple_compact_sole_jan01.carrier import page_valid
 from ..purple_hkb_sparse_route_certificate_jan01.adapter import Route
 from ..purple_hkb_unified_carrier_jan01.bridge import state,bounded_policy
@@ -36,9 +37,9 @@ class Metrics:
 
 class Session:
     def __init__(self,body):
-        require(type(body)in(BodyInterface,CompactGate),'trusted concrete body');g=body.gate if type(body)is BodyInterface else body
-        require(type(g)in(Gate,CompactGate) and g.issued.current(),'current actual complete issuance')
-        self.body=body;self.g=g;self.issued=g.issued;self.m=self.issued.memory;self.owner=g.owner;self.compact=type(g)is CompactGate
+        require(type(body)in(BodyInterface,CompactGate,PersistentCompactGate),'trusted concrete body');g=body.gate if type(body)is BodyInterface else body
+        require(type(g)in(Gate,CompactGate,PersistentCompactGate) and g.issued.current(),'current actual complete issuance')
+        self.body=body;self.g=g;self.issued=g.issued;self.m=self.issued.memory;self.owner=g.owner;self.compact=type(g)in(CompactGate,PersistentCompactGate)
         self.pages=self.issued.pages;self.root=self.issued.root;self.pin=state(body);self._pins=tuple((id(p),p,g._page_pins[id(p)][1])for p in self.pages)
         # Every admitted directory record present exactly once; this audit is
         # over immutable source descriptors, not a reconstruction of fields.
