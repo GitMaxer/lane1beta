@@ -11,9 +11,11 @@ from ..purple_hkb_deep_law_jan01.law import Result,HistoryIndex,route
 from ..purple_shared_law_jan01.exchange import _keys,geometry,binding,H
 from .enrollment import Law,pin
 from .packed import PackedLaw
+from .projected_law import ProjectedLaw
+from .dormant import Dormant
 
 def issue(observer,law,queries):
-    require(type(law)in (Law,PackedLaw) and law.observer is observer and type(queries)is tuple and 1<=len(queries)<=64 and all(type(f)is int and f in FEATURES for _,f in queries),'exact actual enrolled law adapter')
+    require(type(law)in (Law,PackedLaw,ProjectedLaw,Dormant) and law.observer is observer and type(queries)is tuple and 1<=len(queries)<=64 and all(type(f)is int and f in FEATURES for _,f in queries),'exact actual enrolled law adapter')
     g=observer.body;prior=binding(g);reqkeys=tuple(_keys(req)for req,f in queries);keys=tuple(dict.fromkeys(k for row in reqkeys for k in row));require(len(keys)<=192,'bounded source keys')
     facts={k:factual(g.owner,_probe(k))for k in keys};issued=g.issued if prior['generation']is not None else None;geom,_=geometry(issued,keys,facts)if issued is not None else ({},{})
     history=HistoryIndex.issue(g.owner,capacity=4096);sc=law.selection if law.current()else None;routes={};rows=[]
@@ -41,10 +43,12 @@ def issue(observer,law,queries):
             if cell is not None:
                 if cell in sc.cells:r=stop('actual_enrolled_cell_overlap')
                 elif any(v not in support for v,support in zip(cell,sc.support,strict=True)):r=stop('outside_fit_support')
+                elif type(law)is ProjectedLaw and any(v not in support for v,support in zip(cell,law.spec.support,strict=True)):r=stop('outside_declared_projection_scope')
                 elif ka not in geom or kb not in geom or f not in geom[kb][0]:r=stop('unrecoverable_prefix')
                 else:
                     alpha=float(law.spec.predict(np.array([cell]))[0]);require(np.isfinite(alpha)and 0<=alpha<=1,'law outside domain');p=np.asarray(geom[kb][0][f][1]);q=tuple(map(float,(1-alpha)*p+alpha*np.roll(p,1)))
                     r=Result('hypothesis',f,q,None,tuple(sorted(a.pins+b.pins)),sc.provenance,law.cal_max,alpha);proofs=((ka,geom[ka][1]),(kb,geom[kb][1]));model=dict(digest=law.digest,actual_enrolled_provenance=sc.provenance,actual_enrolled_semantic=sc.semantic,serial=law.serial,fit_count=sc.fit_count,cal_count=sc.cal_count,cal_max=law.cal_max)
+                    if type(law)is ProjectedLaw:model.update(fit_count=law.scoped_fit,cal_count=law.scoped_cal,scoped_operator=True,scoped_cells=law.scoped_cells,original_access_digest=law.original_access_digest)
         rows.append(dict(result=asdict(r),factual=asdict(fact.evidence),model=model,
                          blue=dict(origin='observed_geometry'if r.status=='observed_fact'else'hypothetical_geometry'if r.status=='hypothesis'else'unavailable',weights=r.weights,ordinal=r.level,feature=f,confidence=None,source_authority=False,execution_permitted=False),
                          yellow=dict(status=r.status,typed_target=target,prefix_proofs=proofs,token_id=None,logit=None,physical_state=None,source_authority=False,execution_permitted=False)))

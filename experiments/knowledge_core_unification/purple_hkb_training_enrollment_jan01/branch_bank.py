@@ -10,6 +10,8 @@ from ..purple_hkb_deep_law_jan01.models import SHAPE,spec_bytes
 from ..purple_shared_law_jan01.exchange import _keys,binding,H
 from .enrollment import selected,pin,PACK_BUILD_WORKSPACE
 from .packed import PackedLaw
+from .projected_law import ProjectedLaw
+from .dormant import Dormant
 from .consolidation import Manager,Proposal
 from .exchange import issue as law_issue
 
@@ -40,8 +42,9 @@ class BranchManager:
 
 class Bank:
     def __init__(self,old,new,axis,categories):
-        require(type(old)is PackedLaw and type(new)is PackedLaw and old.current()and new.current() and old.observer is new.observer and old.feature==new.feature,'actual one source separate current operators')
-        require(not(set(categories)&set(old.selection.support[axis]))and set(categories)<=set(new.selection.support[axis])and spec_bytes(old.spec)+spec_bytes(new.spec)<=4096,'disjoint old/new branch policy and model budget')
+        require(type(old)is PackedLaw and type(new)in (PackedLaw,ProjectedLaw,Dormant) and old.current()and (new.current()or type(new)is Dormant) and old.observer is new.observer and old.feature==new.feature,'actual one source separate current operators')
+        require(not(set(categories)&set(old.selection.support[axis]))and (type(new)is Dormant or set(categories)<=set(new.selection.support[axis]))and spec_bytes(old.spec)+spec_bytes(new.spec)<=4096,'disjoint old/new branch policy and model budget')
+        require(type(new)is not ProjectedLaw or new.spec.support[axis]==categories,'projected branch exact declared scope')
         self.old=old;self.new=new;self.observer=old.observer;self.axis=axis;self.categories=categories;self._seal()
     def _seal(self):self._issued=(self.old,self.new,self.observer,self.axis,self.categories)
     def current_source(self):

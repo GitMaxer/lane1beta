@@ -1,0 +1,3201 @@
+{
+  "dev": [
+    [
+      26211,
+      48,
+      "repeated",
+      24
+    ],
+    [
+      26213,
+      96,
+      "correlated",
+      48
+    ],
+    [
+      26217,
+      128,
+      "unstructured",
+      64
+    ]
+  ],
+  "criterion": ">=2 independent exact numeric development layouts; median native derived/native full ratio<=.90, else native full; unseen mixed native full; no held retune",
+  "groups": [
+    {
+      "width": 256,
+      "phase": "delete",
+      "layouts": 12,
+      "derived_native_ratio": 2.6953986832789134,
+      "native_python_ratio": 0.07327649929467128,
+      "eligible": false
+    },
+    {
+      "width": 256,
+      "phase": "restore",
+      "layouts": 12,
+      "derived_native_ratio": 5.067888806016835,
+      "native_python_ratio": 0.07036587570113273,
+      "eligible": false
+    },
+    {
+      "width": 512,
+      "phase": "delete",
+      "layouts": 16,
+      "derived_native_ratio": 7.353885924445217,
+      "native_python_ratio": 0.12722718905158578,
+      "eligible": false
+    },
+    {
+      "width": 512,
+      "phase": "restore",
+      "layouts": 16,
+      "derived_native_ratio": 8.529818612512972,
+      "native_python_ratio": 0.11637367444624244,
+      "eligible": false
+    }
+  ],
+  "eligible": [],
+  "rows": [
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 100,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          7.914126999821747,
+          7.949339997139759,
+          7.914297002571402
+        ],
+        "python_derived": [
+          6.145045001176186,
+          5.171441000129562,
+          1.244062001205748
+        ],
+        "native_full": [
+          1.2014169988106005,
+          0.6071839998185169,
+          0.5348749982658774
+        ],
+        "native_derived": [
+          1.075869000487728,
+          1.1380120013200212,
+          5.396909000410233
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 10000,
+          "pair_calls": 45,
+          "native_work": 149804,
+          "native_ns": 531480
+        },
+        "python_derived": {
+          "reconstruct_ns": 481795,
+          "cross_ns": 352370,
+          "reused_words": 10000,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 145536,
+          "reconstruct_ns": 596237,
+          "cross_ns": 316316,
+          "reused_words": 10000,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 102,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          3.8754910019633826,
+          7.548326000687666,
+          7.86904000051436
+        ],
+        "python_derived": [
+          2.4227450012404006,
+          2.4123090006469283,
+          2.429064999887487
+        ],
+        "native_full": [
+          0.5342940021364484,
+          4.560222001600778,
+          4.5348419989750255
+        ],
+        "native_derived": [
+          17.77236899943091,
+          1.4454749980359338,
+          5.655077999108471
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 10404,
+          "pair_calls": 45,
+          "native_work": 153054,
+          "native_ns": 4532008
+        },
+        "native_derived": {
+          "changed_words": 404,
+          "pair_calls": 9,
+          "native_work": 153054,
+          "reconstruct_ns": 505380,
+          "cross_ns": 4768485,
+          "reused_words": 10000,
+          "removed": 0,
+          "added": 2
+        },
+        "python_derived": {
+          "reconstruct_ns": 436626,
+          "cross_ns": 1602711,
+          "reused_words": 10000,
+          "changed_words": 404,
+          "pair_calls": 9,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 122,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          7.379202001175145,
+          19.277552997664316,
+          6.548281999130268
+        ],
+        "python_derived": [
+          1.589972001966089,
+          1.2793949972547125,
+          1.3502620022336487
+        ],
+        "native_full": [
+          0.5469829993671738,
+          0.6935639976290986,
+          0.4758260001835879
+        ],
+        "native_derived": [
+          5.5797539971536025,
+          9.725021001941059,
+          1.54749799912679
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 184608,
+          "reconstruct_ns": 635536,
+          "cross_ns": 399711,
+          "reused_words": 14884,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 645551,
+          "cross_ns": 333521,
+          "reused_words": 14884,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 14884,
+          "pair_calls": 36,
+          "native_work": 188814,
+          "native_ns": 472000
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 124,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          2.3575170016556513,
+          1.9189070007996634,
+          6.166357001347933
+        ],
+        "python_derived": [
+          2.504107997083338,
+          6.061669999326114,
+          1.8842440003936645
+        ],
+        "native_full": [
+          4.4973959993512835,
+          0.3882849996443838,
+          0.5449099990073591
+        ],
+        "native_derived": [
+          5.749030002334621,
+          1.215127998875687,
+          5.190088999370346
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 15376,
+          "pair_calls": 36,
+          "native_work": 192768,
+          "native_ns": 541003
+        },
+        "python_derived": {
+          "reconstruct_ns": 522576,
+          "cross_ns": 1056169,
+          "reused_words": 14884,
+          "changed_words": 492,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 492,
+          "pair_calls": 8,
+          "native_work": 192768,
+          "reconstruct_ns": 393352,
+          "cross_ns": 4533712,
+          "reused_words": 14884,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 120,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          1.7765619995770976,
+          18.24499000213109,
+          1.8750609997368883
+        ],
+        "python_derived": [
+          5.020223001338309,
+          0.9944960002030712,
+          0.9317110016127117
+        ],
+        "native_full": [
+          0.3970670004491694,
+          0.3612830005295109,
+          0.40148400148609653
+        ],
+        "native_derived": [
+          0.9445610012335237,
+          0.8070139992923941,
+          5.9317250015737955
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 14400,
+          "pair_calls": 36,
+          "native_work": 184924,
+          "native_ns": 399431
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 180736,
+          "reconstruct_ns": 5425893,
+          "cross_ns": 239080,
+          "reused_words": 14400,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 430708,
+          "cross_ns": 271158,
+          "reused_words": 14400,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 122,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          1.8708850002440158,
+          5.973067000013543,
+          8.237464000558248
+        ],
+        "python_derived": [
+          5.678353998519015,
+          2.1040250030637253,
+          2.860314001736697
+        ],
+        "native_full": [
+          0.33156900099129416,
+          0.28701200062641874,
+          4.575622999254847
+        ],
+        "native_derived": [
+          1.061956998455571,
+          5.815609001729172,
+          1.913239000714384
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 14884,
+          "pair_calls": 36,
+          "native_work": 188814,
+          "native_ns": 4571218
+        },
+        "python_derived": {
+          "reconstruct_ns": 621796,
+          "cross_ns": 1777635,
+          "reused_words": 14400,
+          "changed_words": 484,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 484,
+          "pair_calls": 8,
+          "native_work": 188814,
+          "reconstruct_ns": 678952,
+          "cross_ns": 700694,
+          "reused_words": 14400,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 128,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          11.261923998972634,
+          2.973292997921817,
+          7.178069001383847
+        ],
+        "python_derived": [
+          17.782263999833958,
+          5.774608001956949,
+          1.4330869998957496
+        ],
+        "native_full": [
+          0.5028759987908415,
+          0.5213639997236896,
+          4.6237860005931
+        ],
+        "native_derived": [
+          1.5069870023580734,
+          5.646105000778334,
+          1.5274889992724638
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 547644,
+          "cross_ns": 444138,
+          "reused_words": 16384,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 196608,
+          "reconstruct_ns": 683418,
+          "cross_ns": 397979,
+          "reused_words": 16384,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 16384,
+          "pair_calls": 36,
+          "native_work": 200868,
+          "native_ns": 4619870
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 130,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.927793001523241,
+          1.941800997883547,
+          6.63762600015616
+        ],
+        "python_derived": [
+          6.788683000195306,
+          6.1828529978811275,
+          1.8821009980456438
+        ],
+        "native_full": [
+          0.644470001134323,
+          0.26488799994695,
+          0.2331200012122281
+        ],
+        "native_derived": [
+          1.863023000623798,
+          5.4133140001795255,
+          18.397449002804933
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 521234,
+          "cross_ns": 1091372,
+          "reused_words": 16384,
+          "changed_words": 516,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 16900,
+          "pair_calls": 36,
+          "native_work": 205014,
+          "native_ns": 231989
+        },
+        "native_derived": {
+          "changed_words": 516,
+          "pair_calls": 8,
+          "native_work": 205014,
+          "reconstruct_ns": 847565,
+          "cross_ns": 17181139,
+          "reused_words": 16384,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 122,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          7.292261001566658,
+          7.1791810005379375,
+          7.170568002038635
+        ],
+        "python_derived": [
+          1.4330960002553184,
+          5.583690999628743,
+          1.3616079995699693
+        ],
+        "native_full": [
+          4.973663002601825,
+          0.5219449994910974,
+          0.4848499993386213
+        ],
+        "native_derived": [
+          1.5082499994605314,
+          1.5334169984271284,
+          5.384440999478102
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 14884,
+          "pair_calls": 36,
+          "native_work": 188814,
+          "native_ns": 482365
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 184608,
+          "reconstruct_ns": 644149,
+          "cross_ns": 317397,
+          "reused_words": 14884,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 608746,
+          "cross_ns": 366081,
+          "reused_words": 14884,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 124,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          7.1873839988256805,
+          3.204289998393506,
+          7.183708999946248
+        ],
+        "python_derived": [
+          6.556504999025492,
+          7.678653000766644,
+          6.684567000775132
+        ],
+        "native_full": [
+          0.3757449994736817,
+          0.4170180000073742,
+          0.5190509982639924
+        ],
+        "native_derived": [
+          1.696051000180887,
+          17.5546310019854,
+          1.5568219969281927
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 4658218,
+          "cross_ns": 1580568,
+          "reused_words": 14884,
+          "changed_words": 492,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 492,
+          "pair_calls": 8,
+          "native_work": 192768,
+          "reconstruct_ns": 565591,
+          "cross_ns": 582346,
+          "reused_words": 14884,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 15376,
+          "pair_calls": 36,
+          "native_work": 192768,
+          "native_ns": 516387
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 104,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          6.508000999019714,
+          2.376484997512307,
+          6.592388002900407
+        ],
+        "python_derived": [
+          5.237739998847246,
+          5.227745001320727,
+          1.1467960030131508
+        ],
+        "native_full": [
+          0.426140999479685,
+          0.4396719996293541,
+          0.415004000387853
+        ],
+        "native_derived": [
+          1.070490001438884,
+          1.0671160016499925,
+          0.9807160022319295
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 451850,
+          "cross_ns": 310897,
+          "reused_words": 10816,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 10816,
+          "pair_calls": 28,
+          "native_work": 155848,
+          "native_ns": 412310
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 152064,
+          "reconstruct_ns": 395305,
+          "cross_ns": 252550,
+          "reused_words": 10816,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 106,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.893491001392249,
+          6.587350999325281,
+          6.632538999838289
+        ],
+        "python_derived": [
+          2.084245999867562,
+          2.305899000930367,
+          6.109231999289477
+        ],
+        "native_full": [
+          0.42562000089674257,
+          0.37457299913512543,
+          0.45118900015950203
+        ],
+        "native_derived": [
+          1.2619589979294688,
+          17.732128999341512,
+          1.5069779983605258
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 462826,
+          "cross_ns": 5278231,
+          "reused_words": 10816,
+          "changed_words": 420,
+          "pair_calls": 7,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 420,
+          "pair_calls": 7,
+          "native_work": 159226,
+          "reconstruct_ns": 478840,
+          "cross_ns": 597319,
+          "reused_words": 10816,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 11236,
+          "pair_calls": 28,
+          "native_work": 159226,
+          "native_ns": 448124
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 122,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          8.035770002607023,
+          8.178464999218704,
+          8.524404998752289
+        ],
+        "python_derived": [
+          1.8198379984823987,
+          1.7320660008408595,
+          5.639203998725861
+        ],
+        "native_full": [
+          0.6567679993167985,
+          0.5930529987381306,
+          0.6101379985921085
+        ],
+        "native_derived": [
+          17.72273399910773,
+          5.693244998838054,
+          1.5865870009292848
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 747925,
+          "cross_ns": 4448022,
+          "reused_words": 14884,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 184608,
+          "reconstruct_ns": 706453,
+          "cross_ns": 415526,
+          "reused_words": 14884,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 14884,
+          "pair_calls": 45,
+          "native_work": 189074,
+          "native_ns": 607394
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 124,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          8.49409900183673,
+          8.260697999503464,
+          20.19581499916967
+        ],
+        "python_derived": [
+          6.971699000132503,
+          6.930447998456657,
+          7.115345000784146
+        ],
+        "native_full": [
+          0.6333230012387503,
+          0.6046500020602252,
+          0.49696800124365836
+        ],
+        "native_derived": [
+          1.6608779988018796,
+          1.825436997023644,
+          1.9238640015828423
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 15376,
+          "pair_calls": 45,
+          "native_work": 193028,
+          "native_ns": 494745
+        },
+        "native_derived": {
+          "changed_words": 492,
+          "pair_calls": 9,
+          "native_work": 193028,
+          "reconstruct_ns": 781687,
+          "cross_ns": 717329,
+          "reused_words": 14884,
+          "removed": 0,
+          "added": 2
+        },
+        "python_derived": {
+          "reconstruct_ns": 653343,
+          "cross_ns": 5972486,
+          "reused_words": 14884,
+          "changed_words": 492,
+          "pair_calls": 9,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 112,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          7.552422997832764,
+          7.676899997022701,
+          7.532752999395598
+        ],
+        "python_derived": [
+          1.2735060008708388,
+          5.282938000163995,
+          1.412564997735899
+        ],
+        "native_full": [
+          0.5625560006592423,
+          0.5507290006789844,
+          0.4570479977701325
+        ],
+        "native_derived": [
+          5.583250000199769,
+          1.0338760002923664,
+          5.346594000002369
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 165888,
+          "reconstruct_ns": 543948,
+          "cross_ns": 4451367,
+          "reused_words": 12544,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 12544,
+          "pair_calls": 36,
+          "native_work": 170004,
+          "native_ns": 455135
+        },
+        "python_derived": {
+          "reconstruct_ns": 574655,
+          "cross_ns": 387073,
+          "reused_words": 12544,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 114,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          7.752333996904781,
+          1.7423509998479858,
+          7.236498000565916
+        ],
+        "python_derived": [
+          2.842197001882596,
+          6.209546998434234,
+          9.139189998677466
+        ],
+        "native_full": [
+          16.595778997725574,
+          0.5032770022808108,
+          0.3775489967665635
+        ],
+        "native_derived": [
+          1.6458060017612297,
+          5.194206001760904,
+          1.5954099981172476
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 452,
+          "pair_calls": 8,
+          "native_work": 173638,
+          "reconstruct_ns": 510117,
+          "cross_ns": 645751,
+          "reused_words": 12544,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 12996,
+          "pair_calls": 36,
+          "native_work": 173638,
+          "native_ns": 375465
+        },
+        "python_derived": {
+          "reconstruct_ns": 4619661,
+          "cross_ns": 1694730,
+          "reused_words": 12544,
+          "changed_words": 452,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 110,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          3.2387029968958814,
+          7.669167996937176,
+          19.74898400294478
+        ],
+        "python_derived": [
+          5.279433000396239,
+          1.2436910001270007,
+          1.3402769982349128
+        ],
+        "native_full": [
+          0.5246090004220605,
+          0.4901770007563755,
+          0.5578189993684646
+        ],
+        "native_derived": [
+          1.273765999940224,
+          1.0357780010963324,
+          5.286482999508735
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 12100,
+          "pair_calls": 36,
+          "native_work": 166434,
+          "native_ns": 555065
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 162336,
+          "reconstruct_ns": 446542,
+          "cross_ns": 4508133,
+          "reused_words": 12100,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 577569,
+          "cross_ns": 345930,
+          "reused_words": 12100,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 112,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          7.526443998358445,
+          3.480565999780083,
+          3.362169001775328
+        ],
+        "python_derived": [
+          2.437567996821599,
+          6.618016999709653,
+          8.40195999990101
+        ],
+        "native_full": [
+          0.4469029991014395,
+          0.3885649966832716,
+          4.694081999332411
+        ],
+        "native_derived": [
+          5.759404000855284,
+          5.743550998886349,
+          1.4943789974495303
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 444,
+          "pair_calls": 8,
+          "native_work": 170004,
+          "reconstruct_ns": 532802,
+          "cross_ns": 608645,
+          "reused_words": 12100,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 12544,
+          "pair_calls": 36,
+          "native_work": 170004,
+          "native_ns": 4687983
+        },
+        "python_derived": {
+          "reconstruct_ns": 731330,
+          "cross_ns": 1690743,
+          "reused_words": 12100,
+          "changed_words": 444,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 122,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          1.8155010002374183,
+          7.140011999581475,
+          7.242605999635998
+        ],
+        "python_derived": [
+          1.162468997790711,
+          1.4183040002535563,
+          5.5424589991162065
+        ],
+        "native_full": [
+          4.725729999336181,
+          0.5599920004897285,
+          0.5070229999546427
+        ],
+        "native_derived": [
+          13.273234999360284,
+          1.3835620011377614,
+          1.2641019966395106
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 14884,
+          "pair_calls": 36,
+          "native_work": 188814,
+          "native_ns": 504830
+        },
+        "python_derived": {
+          "reconstruct_ns": 667865,
+          "cross_ns": 384819,
+          "reused_words": 14884,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 184608,
+          "reconstruct_ns": 587774,
+          "cross_ns": 318369,
+          "reused_words": 14884,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 124,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          3.1018769986985717,
+          2.9429179994622245,
+          2.9426569999486674
+        ],
+        "python_derived": [
+          6.7641770001500845,
+          6.414088999008527,
+          2.280660999531392
+        ],
+        "native_full": [
+          4.536485001153778,
+          0.3663709976535756,
+          0.45419399975799024
+        ],
+        "native_derived": [
+          1.595239999005571,
+          5.816220997076016,
+          5.766195001342567
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 466031,
+          "cross_ns": 1388930,
+          "reused_words": 14884,
+          "changed_words": 492,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 492,
+          "pair_calls": 8,
+          "native_work": 192768,
+          "reconstruct_ns": 4660321,
+          "cross_ns": 669787,
+          "reused_words": 14884,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 15376,
+          "pair_calls": 36,
+          "native_work": 192768,
+          "native_ns": 451379
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 130,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          7.218831000500359,
+          7.187293998867972,
+          7.127362998289755
+        ],
+        "python_derived": [
+          5.465041998832021,
+          1.5448639969690703,
+          5.663150001055328
+        ],
+        "native_full": [
+          0.5292159985401668,
+          0.5375889995775651,
+          0.49312200280837715
+        ],
+        "native_derived": [
+          1.3913840011809953,
+          1.5978840019670315,
+          1.4341179994517006
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 16900,
+          "pair_calls": 36,
+          "native_work": 205014,
+          "native_ns": 490678
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 200736,
+          "reconstruct_ns": 663448,
+          "cross_ns": 352371,
+          "reused_words": 16900,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 4763617,
+          "cross_ns": 420082,
+          "reused_words": 16900,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 132,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          3.124710998235969,
+          3.0261920001066756,
+          7.232471001771046
+        ],
+        "python_derived": [
+          6.671257000562036,
+          6.674963002296863,
+          6.628301998716779
+        ],
+        "native_full": [
+          0.4854199978581164,
+          0.41725799746927805,
+          0.5000429991923738
+        ],
+        "native_derived": [
+          5.6117029998858925,
+          17.782454000553116,
+          1.7256169994652737
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 602927,
+          "cross_ns": 5590591,
+          "reused_words": 16900,
+          "changed_words": 524,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 17424,
+          "pair_calls": 36,
+          "native_work": 209224,
+          "native_ns": 497368
+        },
+        "native_derived": {
+          "changed_words": 524,
+          "pair_calls": 8,
+          "native_work": 209224,
+          "reconstruct_ns": 616338,
+          "cross_ns": 646313,
+          "reused_words": 16900,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 110,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          2.4438260006718338,
+          6.580519999261014,
+          6.604787002288504
+        ],
+        "python_derived": [
+          5.326583999703871,
+          1.1399949980841484,
+          1.2106710018997546
+        ],
+        "native_full": [
+          0.4661819984903559,
+          0.48954600060824305,
+          0.4477030015550554
+        ],
+        "native_derived": [
+          1.2497899988375138,
+          1.1726039992936421,
+          5.558903998462483
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 162336,
+          "reconstruct_ns": 4628765,
+          "cross_ns": 595656,
+          "reused_words": 12100,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 484920,
+          "cross_ns": 314824,
+          "reused_words": 12100,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 12100,
+          "pair_calls": 28,
+          "native_work": 166174,
+          "native_ns": 445150
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26213,
+      "width": 256,
+      "rank": 112,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.467420000262791,
+          18.700755997997476,
+          6.569214001501678
+        ],
+        "python_derived": [
+          6.425087001844076,
+          2.256023999507306,
+          2.1814719984831754
+        ],
+        "native_full": [
+          0.3531010006554425,
+          0.3925910023099277,
+          0.31769800261827186
+        ],
+        "native_derived": [
+          1.541469002404483,
+          5.487757000082638,
+          1.2663859997701366
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 523187,
+          "cross_ns": 1268108,
+          "reused_words": 12100,
+          "changed_words": 444,
+          "pair_calls": 7,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 444,
+          "pair_calls": 7,
+          "native_work": 169744,
+          "reconstruct_ns": 470938,
+          "cross_ns": 458910,
+          "reused_words": 12100,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 12544,
+          "pair_calls": 28,
+          "native_work": 169744,
+          "native_ns": 315995
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 246,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          8.75561299835681,
+          20.44207599828951,
+          12.63390799795161
+        ],
+        "python_derived": [
+          8.657744998345152,
+          8.716994998394512,
+          13.19877700007055
+        ],
+        "native_full": [
+          5.121153997606598,
+          5.216468001890462,
+          1.1166799995407928
+        ],
+        "native_derived": [
+          8.871598001860548,
+          8.753469999646768,
+          8.469522999803303
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 60516,
+          "pair_calls": 45,
+          "native_work": 558574,
+          "native_ns": 1112925
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 549664,
+          "reconstruct_ns": 6624066,
+          "cross_ns": 964000,
+          "reused_words": 60516,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 2723267,
+          "cross_ns": 5370421,
+          "reused_words": 60516,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 248,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          8.6149610033317,
+          3.2243210007436574,
+          7.265620999532985
+        ],
+        "python_derived": [
+          13.901414997235406,
+          8.327329000167083,
+          8.724216000700835
+        ],
+        "native_full": [
+          1.12666499990155,
+          4.8995120014296845,
+          0.8063029999902938
+        ],
+        "native_derived": [
+          9.073211000213632,
+          21.265513998514507,
+          7.9564999978174455
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 988,
+          "pair_calls": 9,
+          "native_work": 566496,
+          "reconstruct_ns": 2083625,
+          "cross_ns": 5199834,
+          "reused_words": 60516,
+          "removed": 0,
+          "added": 2
+        },
+        "python_derived": {
+          "reconstruct_ns": 1953299,
+          "cross_ns": 6131094,
+          "reused_words": 60516,
+          "changed_words": 988,
+          "pair_calls": 9,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 61504,
+          "pair_calls": 45,
+          "native_work": 566496,
+          "native_ns": 802437
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          6.676934997813078,
+          7.29407499966328,
+          6.763155000953702
+        ],
+        "python_derived": [
+          18.96821800255566,
+          2.746913000009954,
+          7.675728000322124
+        ],
+        "native_full": [
+          0.6537530025525484,
+          0.7462619978468865,
+          0.5287750027491711
+        ],
+        "native_derived": [
+          2.585390000604093,
+          6.770897001842968,
+          2.5239569986297283
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 6072566,
+          "cross_ns": 1021847,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 526943
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 1460708,
+          "cross_ns": 605281,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.637767000938766,
+          2.450377000059234,
+          6.426158000977011
+        ],
+        "python_derived": [
+          7.6963389983575325,
+          19.19395699951565,
+          7.42069499756326
+        ],
+        "native_full": [
+          0.6002129994158167,
+          0.5491559968504589,
+          4.663616000470938
+        ],
+        "native_derived": [
+          2.8498779975052457,
+          6.843627001217101,
+          2.809937999700196
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 5301717,
+          "cross_ns": 1606617,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 1406616,
+          "cross_ns": 906614,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 4659800
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          52.1621480002068,
+          6.436553001549328,
+          2.50849399890285
+        ],
+        "python_derived": [
+          8.067448001384037,
+          6.821302999014733,
+          7.2240990011778194
+        ],
+        "native_full": [
+          0.9403749972989317,
+          0.6565879994013812,
+          4.718217998743057
+        ],
+        "native_derived": [
+          7.954537999466993,
+          7.052259999909438,
+          3.02045399803319
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 4714172
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 1919498,
+          "cross_ns": 561314,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 5854999,
+          "cross_ns": 728286,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          2.8134729982411955,
+          10.66425499811885,
+          6.796845998906065
+        ],
+        "python_derived": [
+          8.241650000854861,
+          12.308068002312211,
+          3.289308999228524
+        ],
+        "native_full": [
+          4.929547001665924,
+          0.6341439984680619,
+          4.614231998857576
+        ],
+        "native_derived": [
+          2.831339999829652,
+          6.879960998048773,
+          2.6609229971654713
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 1303611,
+          "cross_ns": 854746,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        },
+        "python_derived": {
+          "reconstruct_ns": 1265313,
+          "cross_ns": 1533467,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 4611207
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          2.7622660018096212,
+          2.97848099944531,
+          2.682665999600431
+        ],
+        "python_derived": [
+          6.327470000542235,
+          19.20913999856566,
+          6.635853998886887
+        ],
+        "native_full": [
+          0.557118997676298,
+          0.7940350005810615,
+          0.5712689999199938
+        ],
+        "native_derived": [
+          6.481221000285586,
+          6.637686001340626,
+          6.603534999158001
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 5382087,
+          "cross_ns": 769307,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 567985
+        },
+        "python_derived": {
+          "reconstruct_ns": 1390633,
+          "cross_ns": 691050,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          11.717499000951648,
+          2.4793000011413824,
+          7.6407449996622745
+        ],
+        "python_derived": [
+          14.592564999475144,
+          7.930562002002262,
+          8.50559699756559
+        ],
+        "native_full": [
+          2.3996899981284514,
+          0.8708009991096333,
+          0.659111999993911
+        ],
+        "native_derived": [
+          3.91783500163001,
+          18.883600998378824,
+          6.782383999961894
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 6076703,
+          "cross_ns": 1952888,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 657079
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 5390049,
+          "cross_ns": 908777,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          3.434577000007266,
+          2.465699999447679,
+          8.151845002430491
+        ],
+        "python_derived": [
+          7.861918002163293,
+          19.440549000137253,
+          7.278229997609742
+        ],
+        "native_full": [
+          5.064479999418836,
+          0.6533429987030104,
+          1.0131150011147838
+        ],
+        "native_derived": [
+          7.545813001343049,
+          7.30289700004505,
+          7.296517997019691
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 1009449
+        },
+        "python_derived": {
+          "reconstruct_ns": 1474599,
+          "cross_ns": 5218972,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 5720287,
+          "cross_ns": 888356,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          7.963251002365723,
+          7.9661849995318335,
+          7.879905999288894
+        ],
+        "python_derived": [
+          13.869015998352552,
+          22.3727910015441,
+          14.192282997100847
+        ],
+        "native_full": [
+          1.2787640007445589,
+          1.0182320002058987,
+          0.8158569980878383
+        ],
+        "native_derived": [
+          8.582212001783773,
+          8.868503002304351,
+          8.217143000365468
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 813144
+        },
+        "python_derived": {
+          "reconstruct_ns": 2462054,
+          "cross_ns": 6790366,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 6081990,
+          "cross_ns": 1346906,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          7.823600997653557,
+          7.880995999585139,
+          8.253848001913866
+        ],
+        "python_derived": [
+          8.166346997313667,
+          7.719233999523567,
+          19.41372800138197
+        ],
+        "native_full": [
+          0.8318420004798099,
+          4.92668199876789,
+          0.8499380019202363
+        ],
+        "native_derived": [
+          7.988519002537942,
+          7.6772710017394274,
+          8.394700002099853
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 6665098,
+          "cross_ns": 917089,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 17688983,
+          "cross_ns": 1109369,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 846714
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          7.693665997067001,
+          7.935668996651657,
+          7.943271000840468
+        ],
+        "python_derived": [
+          15.1053959998535,
+          9.791571999812732,
+          9.522465999907581
+        ],
+        "native_full": [
+          0.7830879985704087,
+          1.0693379990698304,
+          0.9871549991657957
+        ],
+        "native_derived": [
+          8.520228002453223,
+          7.883680998929776,
+          24.386770001001423
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 2235663,
+          "cross_ns": 17266177,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 983630
+        },
+        "python_derived": {
+          "reconstruct_ns": 2031727,
+          "cross_ns": 6625288,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          2.2765159992559347,
+          2.222854000137886,
+          6.323522997263353
+        ],
+        "python_derived": [
+          6.7034749990853015,
+          6.338405997666996,
+          14.553736997186206
+        ],
+        "native_full": [
+          0.5809639988001436,
+          0.5344839992176276,
+          0.5607640014204662
+        ],
+        "native_derived": [
+          6.189070998516399,
+          6.497336002212251,
+          2.2943719995964784
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 13411789,
+          "cross_ns": 691280,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 558711
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 1370002,
+          "cross_ns": 514124,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.719799999700626,
+          2.2173869983816985,
+          6.516033001389587
+        ],
+        "python_derived": [
+          7.067923001159215,
+          7.696248001593631,
+          8.110593000310473
+        ],
+        "native_full": [
+          0.5705180010409094,
+          0.5523809995793272,
+          4.666420998546528
+        ],
+        "native_derived": [
+          6.627121001656633,
+          7.108393998350948,
+          3.0099889991106465
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 4662365
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 1648680,
+          "cross_ns": 888838,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        },
+        "python_derived": {
+          "reconstruct_ns": 1348368,
+          "cross_ns": 2200430,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 222,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          1.9921169987355825,
+          1.8272390007041395,
+          6.2725369971303735
+        ],
+        "python_derived": [
+          6.159467000543373,
+          2.0855769980698824,
+          6.342262000543997
+        ],
+        "native_full": [
+          0.5379600006563123,
+          0.4788410005858168,
+          0.5607640014204662
+        ],
+        "native_derived": [
+          6.393599000148242,
+          6.147378997411579,
+          1.8876800022553653
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 459808,
+          "reconstruct_ns": 1038543,
+          "cross_ns": 483407,
+          "reused_words": 49284,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 1158663,
+          "cross_ns": 726804,
+          "reused_words": 49284,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 49284,
+          "pair_calls": 28,
+          "native_work": 467470,
+          "native_ns": 557509
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 224,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.093687999964459,
+          5.972955998004181,
+          5.952765997790266
+        ],
+        "python_derived": [
+          7.0831670018378645,
+          2.8602639977179933,
+          2.8893969974888023
+        ],
+        "native_full": [
+          0.6685360021947417,
+          0.5448589981824625,
+          16.552394001337234
+        ],
+        "native_derived": [
+          2.2638560003542807,
+          6.458346997533226,
+          2.2736209975846577
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 50176,
+          "pair_calls": 28,
+          "native_work": 474624,
+          "native_ns": 16548447
+        },
+        "python_derived": {
+          "reconstruct_ns": 1113305,
+          "cross_ns": 1359395,
+          "reused_words": 49284,
+          "changed_words": 892,
+          "pair_calls": 7,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 892,
+          "pair_calls": 7,
+          "native_work": 474624,
+          "reconstruct_ns": 1103080,
+          "cross_ns": 782337,
+          "reused_words": 49284,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 254,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          7.3004330006369855,
+          13.186438998673111,
+          6.931628999154782
+        ],
+        "python_derived": [
+          7.6937859994359314,
+          20.67856099893106,
+          7.653463999304222
+        ],
+        "native_full": [
+          0.6829779995314311,
+          0.801065001724055,
+          0.7910399981483351
+        ],
+        "native_derived": [
+          7.5232279996271245,
+          7.773085002554581,
+          7.45470600304543
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 64516,
+          "pair_calls": 45,
+          "native_work": 590646,
+          "native_ns": 788296
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 581664,
+          "reconstruct_ns": 2217898,
+          "cross_ns": 4697628,
+          "reused_words": 64516,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 2236565,
+          "cross_ns": 4828284,
+          "reused_words": 64516,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 256,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          7.2974989998328965,
+          7.0830959994054865,
+          6.994893999944907
+        ],
+        "python_derived": [
+          8.659078001073794,
+          20.558760999847436,
+          12.365182999928948
+        ],
+        "native_full": [
+          0.8764980011619627,
+          0.8413249997829553,
+          0.8410259979427792
+        ],
+        "native_derived": [
+          7.675798999116523,
+          7.857692999095889,
+          7.848428998840973
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 1934080,
+          "cross_ns": 1784164,
+          "reused_words": 64516,
+          "changed_words": 1020,
+          "pair_calls": 9,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 1020,
+          "pair_calls": 9,
+          "native_work": 598824,
+          "reconstruct_ns": 2154812,
+          "cross_ns": 1078503,
+          "reused_words": 64516,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 65536,
+          "pair_calls": 45,
+          "native_work": 598824,
+          "native_ns": 838551
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          2.4160049979400355,
+          6.359929000609554,
+          18.490399001166224
+        ],
+        "python_derived": [
+          6.420660000003409,
+          6.400629998097429,
+          6.439218002924463
+        ],
+        "native_full": [
+          4.618768998625455,
+          0.5649500017170794,
+          0.5838180004502647
+        ],
+        "native_derived": [
+          2.148813000530936,
+          2.3449969994544517,
+          2.352369003347121
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 1285484,
+          "cross_ns": 662807,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 1325915,
+          "cross_ns": 575255,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 581395
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.48812199870008,
+          6.419347999326419,
+          2.53621499723522
+        ],
+        "python_derived": [
+          7.3300279982504435,
+          7.3209840011259075,
+          8.565337000618456
+        ],
+        "native_full": [
+          0.62471999990521,
+          0.5951050006842706,
+          4.569495999021456
+        ],
+        "native_derived": [
+          6.641421998210717,
+          2.7508690000104252,
+          6.849945999420015
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 4566992
+        },
+        "python_derived": {
+          "reconstruct_ns": 1779026,
+          "cross_ns": 6333610,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 5490230,
+          "cross_ns": 897440,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          6.47539199781022,
+          6.4798790008353535,
+          2.441643999191001
+        ],
+        "python_derived": [
+          6.58328499775962,
+          6.631807998928707,
+          7.7479259998654015
+        ],
+        "native_full": [
+          0.6903980029164813,
+          0.47700800132588483,
+          4.773261996888323
+        ],
+        "native_derived": [
+          2.324318000319181,
+          2.0114059989282396,
+          6.167159001051914
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 1552706,
+          "cross_ns": 1644624,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 5212753,
+          "cross_ns": 602667,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 4769907
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          2.3652189993299544,
+          2.334492000954924,
+          6.566299998667091
+        ],
+        "python_derived": [
+          7.378400998277357,
+          7.12479900175822,
+          3.097780998359667
+        ],
+        "native_full": [
+          0.6046600028639659,
+          0.46293700142996386,
+          0.47782899855519645
+        ],
+        "native_derived": [
+          18.822508998709964,
+          6.258584999159211,
+          6.528060999698937
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 1216650,
+          "cross_ns": 1458244,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 475846
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 1278223,
+          "cross_ns": 4860202,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          7.401816001220141,
+          19.584115001634927,
+          7.411050002701813
+        ],
+        "python_derived": [
+          3.2838010010891594,
+          7.074232999002561,
+          7.428315999277402
+        ],
+        "native_full": [
+          0.8608850002929103,
+          0.7527620000473689,
+          0.7900490018073469
+        ],
+        "native_derived": [
+          7.436017000145512,
+          7.183697998698335,
+          7.19184999979916
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 786693
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 5717662,
+          "cross_ns": 809468,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 5835830,
+          "cross_ns": 912032,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          7.695047999732196,
+          7.941828996990807,
+          7.952523999847472
+        ],
+        "python_derived": [
+          7.985274001839571,
+          25.41538800142007,
+          8.858017001330154
+        ],
+        "native_full": [
+          0.7188909985416103,
+          0.8381209991057403,
+          0.8818659989628941
+        ],
+        "native_derived": [
+          7.298431002709549,
+          7.964843000081601,
+          7.874066999647766
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 5760648,
+          "cross_ns": 2397117,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 878172
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 1693999,
+          "cross_ns": 1338674,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          6.51279899830115,
+          6.692479000776075,
+          6.39943799978937
+        ],
+        "python_derived": [
+          18.967736999911722,
+          6.798678998165997,
+          7.125601001462201
+        ],
+        "native_full": [
+          0.7981709968589712,
+          0.608745998761151,
+          0.6231869992916472
+        ],
+        "native_derived": [
+          2.817007996782195,
+          2.7454899973236024,
+          2.808295001159422
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 1696442,
+          "cross_ns": 621245,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 1680659,
+          "cross_ns": 4895645,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 620283
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.454190999647835,
+          2.260371002194006,
+          7.287944998097373
+        ],
+        "python_derived": [
+          7.641026000783313,
+          7.654225999431219,
+          8.446837997325929
+        ],
+        "native_full": [
+          0.6852110018371604,
+          16.87494999714545,
+          0.9157380009128246
+        ],
+        "native_derived": [
+          2.6485139969736338,
+          7.296847998077283,
+          7.848859000660013
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 913084
+        },
+        "python_derived": {
+          "reconstruct_ns": 1796273,
+          "cross_ns": 5969521,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 2154031,
+          "cross_ns": 5187124,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          6.529423000756651,
+          6.503084001451498,
+          6.701012000121409
+        ],
+        "python_derived": [
+          6.704667001031339,
+          6.712859998515341,
+          18.725673002336407
+        ],
+        "native_full": [
+          0.5679649984813295,
+          0.6118809978943318,
+          0.5907090016989969
+        ],
+        "native_derived": [
+          2.3982279999472667,
+          2.2778170023229904,
+          2.3658900026930496
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 1352144,
+          "cross_ns": 538640,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        },
+        "python_derived": {
+          "reconstruct_ns": 1485865,
+          "cross_ns": 16752284,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 587744
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.432228001358453,
+          6.590816999960225,
+          2.3495050008932594
+        ],
+        "python_derived": [
+          7.760586002405034,
+          7.506853999075247,
+          7.785432000673609
+        ],
+        "native_full": [
+          0.7532640011049807,
+          0.6361380001180805,
+          0.5929020007897634
+        ],
+        "native_derived": [
+          2.9550449980888516,
+          7.02373799867928,
+          6.867492000310449
+        ]
+      },
+      "info": {
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 590589
+        },
+        "python_derived": {
+          "reconstruct_ns": 1352114,
+          "cross_ns": 5874598,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 5544192,
+          "cross_ns": 882989,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 238,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          2.180039999075234,
+          2.3406210020766594,
+          6.534981999720912
+        ],
+        "python_derived": [
+          6.796555000619264,
+          6.5850079990923405,
+          2.568844000052195
+        ],
+        "native_full": [
+          0.5953460022283252,
+          0.5201730018598028,
+          0.8853120016283356
+        ],
+        "native_derived": [
+          6.573819999175612,
+          6.410584999684943,
+          6.905048998305574
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 518688,
+          "reconstruct_ns": 5837863,
+          "cross_ns": 577499,
+          "reused_words": 56644,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 56644,
+          "pair_calls": 36,
+          "native_work": 527010,
+          "native_ns": 883399
+        },
+        "python_derived": {
+          "reconstruct_ns": 1499125,
+          "cross_ns": 627804,
+          "reused_words": 56644,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 240,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          2.5367569978698157,
+          2.3718880001979414,
+          2.171567000914365
+        ],
+        "python_derived": [
+          2.974084000015864,
+          3.1836289999773726,
+          7.294284001545748
+        ],
+        "native_full": [
+          16.649579996737884,
+          4.6529309984180145,
+          0.49050800225813873
+        ],
+        "native_derived": [
+          7.044458001473686,
+          6.6001800005324185,
+          6.487260001449613
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 1196741,
+          "cross_ns": 5532944,
+          "reused_words": 56644,
+          "changed_words": 956,
+          "pair_calls": 8,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 57600,
+          "pair_calls": 36,
+          "native_work": 534676,
+          "native_ns": 488485
+        },
+        "native_derived": {
+          "changed_words": 956,
+          "pair_calls": 8,
+          "native_work": 534676,
+          "reconstruct_ns": 5198401,
+          "cross_ns": 899623,
+          "reused_words": 56644,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 222,
+      "phase": "delete",
+      "times": {
+        "python_full": [
+          1.9624030028353445,
+          18.041352999716764,
+          1.852766999945743
+        ],
+        "python_derived": [
+          6.7021839968219865,
+          2.6890360022662207,
+          6.4126969991775695
+        ],
+        "native_full": [
+          4.583156001899624,
+          0.5566679974435829,
+          0.5038980016252026
+        ],
+        "native_derived": [
+          2.350095001020236,
+          6.608562998735579,
+          2.1677519980585203
+        ]
+      },
+      "info": {
+        "python_derived": {
+          "reconstruct_ns": 5336218,
+          "cross_ns": 621204,
+          "reused_words": 49284,
+          "changed_words": 0,
+          "pair_calls": 0,
+          "removed": 2,
+          "added": 0
+        },
+        "native_derived": {
+          "changed_words": 0,
+          "pair_calls": 0,
+          "native_work": 459808,
+          "reconstruct_ns": 1281028,
+          "cross_ns": 485240,
+          "reused_words": 49284,
+          "removed": 2,
+          "added": 0
+        },
+        "native_full": {
+          "changed_words": 49284,
+          "pair_calls": 28,
+          "native_work": 467470,
+          "native_ns": 501875
+        }
+      },
+      "exact": true
+    },
+    {
+      "seed": 26217,
+      "width": 512,
+      "rank": 224,
+      "phase": "restore",
+      "times": {
+        "python_full": [
+          6.072306001442485,
+          6.1262269991857465,
+          6.099226000515046
+        ],
+        "python_derived": [
+          2.9741149992332794,
+          3.286365001258673,
+          6.9610430000466295
+        ],
+        "native_full": [
+          0.5448999982036185,
+          4.739651001727907,
+          0.47449400153709576
+        ],
+        "native_derived": [
+          6.591856999875745,
+          6.502664000436198,
+          2.3397400000249036
+        ]
+      },
+      "info": {
+        "native_derived": {
+          "changed_words": 892,
+          "pair_calls": 7,
+          "native_work": 474624,
+          "reconstruct_ns": 1224152,
+          "cross_ns": 701376,
+          "reused_words": 49284,
+          "removed": 0,
+          "added": 2
+        },
+        "native_full": {
+          "changed_words": 50176,
+          "pair_calls": 28,
+          "native_work": 474624,
+          "native_ns": 472581
+        },
+        "python_derived": {
+          "reconstruct_ns": 5257990,
+          "cross_ns": 1315228,
+          "reused_words": 49284,
+          "changed_words": 892,
+          "pair_calls": 7,
+          "removed": 0,
+          "added": 2
+        }
+      },
+      "exact": true
+    }
+  ],
+  "native": {
+    "load_ns": 404799,
+    "library_bytes": 15016,
+    "library_sha256": "b49bb2bf90a3cea0de6d4d6ab4d62985aaae519989c39a6f18b65b03a8429ed9"
+  }
+}
