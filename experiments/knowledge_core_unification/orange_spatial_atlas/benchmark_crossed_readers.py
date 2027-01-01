@@ -44,12 +44,17 @@ def top(s):
     return np.where(tie,-1,k)
 def rows(X):
     return [tuple(map(int,t))for t in X]
-def predict(chart,C,t,role,model,V):
+def reader_features(C,ids,role,V,access):
+    if access=='C_only':return np.c_[C,np.ones(len(C))]
+    if access=='same_roles':return np.concatenate([C,*[V[ids[:,k]]for k in range(3)if k!=role],np.ones((len(C),1))],axis=1)
+    raise ValueError('reader access')
+
+def predict(chart,C,t,role,model,V,access='C_only'):
     a=top(chart.scores(C,t,role))
-    b=top(unit(np.c_[C,np.ones(len(C))]@model)@V.T)
+    b=top(unit(reader_features(C,t,role,V,access)@model)@V.T)
     return a,b
 
-def run(seed,assets,blue,extra=None,include=None):
+def run(seed,assets,blue,extra=None,include=None,reader_access='C_only'):
     rng=np.random.default_rng(seed)
     vp=assets/'data/gpt2/vocab.json';mp=assets/'data/gpt2/merges.txt';verify(vp,ASSETS['vocab.json']);verify(mp,ASSETS['merges.txt'])
     enc=CompositionalVSABPEEncoder(str(vp),str(mp),seed=seed);pin=generation(enc)
@@ -97,10 +102,10 @@ def run(seed,assets,blue,extra=None,include=None):
     for arm in charts:
         F,C,T=map(arm.encode,(f,c,t));models=[];chosen=[]
         for role in range(3):
-            x=np.c_[F,np.ones(len(F))];q=np.c_[C,np.ones(len(C))]
+            x=reader_features(F,f,role,V,reader_access);q=reader_features(C,c,role,V,reader_access)
             opts=[]
             for lam in (.001,.01,.1,1.,10.):
-                w=np.linalg.solve(x.T@x+lam*np.eye(65),x.T@V[f[:,role]])
+                w=np.linalg.solve(x.T@x+lam*np.eye(x.shape[1]),x.T@V[f[:,role]])
                 loss=float(np.mean((q@w-V[c[:,role]])**2));opts.append((loss,lam,w))
             _,lam,w=min(opts,key=lambda z:z[0]);models.append(w);chosen.append(lam)
         metrics={}
@@ -108,7 +113,7 @@ def run(seed,assets,blue,extra=None,include=None):
             zz=unit(T+noise*perturb)
             stats=[]
             for role in range(3):
-                a,b=predict(arm,zz,t,role,models[role],V)
+                a,b=predict(arm,zz,t,role,models[role],V,reader_access)
                 correct=[a==t[:,role],b==t[:,role]]
                 stats.append(dict(A=int(correct[0].sum()),B=int(correct[1].sum()),both=int((correct[0]&correct[1]).sum()),A_tie=int((a<0).sum()),B_tie=int((b<0).sum())))
             metrics[str(noise)]=stats
@@ -117,7 +122,7 @@ def run(seed,assets,blue,extra=None,include=None):
             p0,p1=arm.encode(old),arm.encode(new);base=arm.encode(protected)
             src0=np.r_[old,protected];src1=np.r_[new,protected]
             cand0=np.r_[p0,base];cand1=np.r_[p1,base]
-            A0,B0=predict(arm,cand0,src0,2,models[2],V);A1,B1=predict(arm,cand1,src1,2,models[2],V)
+            A0,B0=predict(arm,cand0,src0,2,models[2],V,reader_access);A1,B1=predict(arm,cand1,src1,2,models[2],V,reader_access)
             n=len(old)
             # External current witness exact gate, after numerical argmax;
             # unresolved conflict/unknown refuse before candidate use.
@@ -138,7 +143,7 @@ def run(seed,assets,blue,extra=None,include=None):
         result.append(dict(mode=arm.name,metrics=metrics,revision=rev,ridge_lambda=chosen,point_fp32_bytes=256,chart_numeric_bytes=arm.meta,candidate_cache_fp64_bytes=sum(p.nbytes for p in arm.T),linear_reader_fp64_bytes=sum(w.nbytes for w in models)))
         print(seed,arm.name,metrics['0.0'],rev,flush=True)
     assert generation(enc)==pin
-    return dict(seed=seed,fit=len(f),cal=len(c),held=len(t),vocab=len(V),blue_walsh_exact_checks=24,rows=result)
+    return dict(seed=seed,fit=len(f),cal=len(c),held=len(t),vocab=len(V),blue_walsh_exact_checks=24,reader_access=reader_access,rows=result)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--assets',type=Path,required=True);p.add_argument('--blue',type=Path,required=True);a=p.parse_args()
