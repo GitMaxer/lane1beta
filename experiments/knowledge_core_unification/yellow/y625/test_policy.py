@@ -1,8 +1,11 @@
-import unittest,json,copy
+import unittest,json,copy,os
 from pathlib import Path
 import numpy as np
 from experiments.knowledge_core_unification.yellow.y485.online import pack,digest
 from .policy import numeric_trigger,typed_nomination,compare,PHASES
+ARCHIVE_DIR=Path(os.environ.get("Y625_ARCHIVE_DIR",str(Path(__file__).resolve().parents[5]/"zap_four_zone_raw"/"y611")))
+CAL_DIR=Path(os.environ.get("Y625_CAL_ARCHIVE",str(ARCHIVE_DIR.parent/"y591")))
+CAL_LOCK=Path(__file__).resolve().parents[1]/"y597"/"cal_lock.json"
 class Test(unittest.TestCase):
  def test_exact_zero_numeric_only(self):
   nom=dict(selected=dict(zone=1));d=dict(status='numeric_refusal',mass=[0,1],realized=pack(np.zeros(4,'f4')));stock=dict(raw=dict(receipt=dict(deliveries=[None,d,None,None],qualified=[False]*4),actual_tonic_units=0));stage=dict(status='stock_branch_inverse_refusal',admitted_to_exact_preview=False);self.assertTrue(numeric_trigger(nom,stock,stage))
@@ -25,7 +28,7 @@ class Test(unittest.TestCase):
   with self.assertRaises(ValueError):compare(a,b)
   self.assertTrue(compare(a,arm(n=4,mass=(1,3),tonic=9,tcommit=1))['strict_full_route_benefit']);self.assertFalse(compare(a,arm(n=4,mass=(2,3),tonic=9,tcommit=1))['strict_full_route_benefit']);self.assertFalse(compare(a,arm(n=4,mass=(1,3),tonic=11,tcommit=1))['strict_full_route_benefit']);self.assertFalse(compare(a,arm(n=5,mass=(1,3),tonic=9,tcommit=1))['strict_full_route_benefit']);self.assertTrue(compare(arm(status='global_absolute_horizon_refusal'),arm(n=4,tcommit=1))['strict_full_route_benefit']);r=compare(a,arm(status='global_absolute_horizon_refusal',tcommit=1));self.assertTrue(r['completion_regression']);self.assertNotIn('actual_branch_saving_units',r)
  def test_archive_actual_trigger_inventory_without_execution(self):
-  root=Path('zap_four_zone_raw/y611');ps=[root/f'{s}.json' for s in (28671,28673,28677)]
+  root=ARCHIVE_DIR;ps=[root/f'{s}.json' for s in (28671,28673,28677)]
   if not all(p.exists() for p in ps):self.skipTest('raw archive local only')
   n=0;attempts=0
   for path in ps:
@@ -54,10 +57,10 @@ class DryReplay(unittest.TestCase):
   from experiments.knowledge_core_unification.yellow.y604.archive import calibrate
   from experiments.knowledge_core_unification.yellow.y611.prior import ModelTape
   from . import run as rr
-  path=Path('zap_four_zone_raw/y611/28673.json')
+  path=ARCHIVE_DIR/'28673.json'
   if not path.exists():self.skipTest('raw archive local only')
   a=json.loads(path.read_text());w=world(a['seed']+20000,12);m=Memory.acquire(w.body,('sense',),width=512,seed=a['seed']);q=QualifiedPacket.issue(m,(*HOME,'sense','agent',a['source'],'patient'));tt=tuple(tree(t) for t in a['trees']);g=choose(q.packet.h()>0,tuple(len(valid(t)) for t in tt),safety(a['initial_chemistry']),active_cap=2);cc,p=build(q,m,g,tt,budget_multiple=1.);mp=dict(facet_zone=g.facet_zone,facet_offset=g.facet_offset);l=begin(q,m,a['shared_scope']['clock'][0],p.budget,p.scale);s=start(p,l.start_tick)
-  rl=json.loads(Path('lane1beta-yellow/experiments/knowledge_core_unification/yellow/y597/cal_lock.json').read_text());_,rw,rb,ew,_=calibrate(Path('zap_four_zone_raw/y591'),rl);tape=ModelTape(rw,rb,ew,a['initial_clock'][0]);h0=q.validate(m).payload
+  rl=json.loads(CAL_LOCK.read_text());_,rw,rb,ew,_=calibrate(CAL_DIR,rl);tape=ModelTape(rw,rb,ew,a['initial_clock'][0]);h0=q.validate(m).payload
   for raw in path.with_suffix('.history.jsonl').read_text().splitlines():
    h=json.loads(raw);pred=tape.prepare_history(h['pre']);self.assertTrue(eq(pred,h['history_pre']));tape.commit_history(pred,h['frame'])
   archived=a['arms']['event_marginal'];rows=archived['records'];arms=[];core=SimpleNamespace(moe_cortex=SimpleNamespace(columns=[SimpleNamespace(dendrite=t) for t in tt]),spiking_language_loop=None)
@@ -99,10 +102,10 @@ class DryReplay(unittest.TestCase):
   from experiments.knowledge_core_unification.yellow.y440.exact import allocate
   from experiments.knowledge_core_unification.yellow.y561.staged import Scope
   from . import run as rr
-  path=Path('zap_four_zone_raw/y611/28671.json')
+  path=ARCHIVE_DIR/'28671.json'
   if not path.exists():self.skipTest('raw archive local only')
   a=json.loads(path.read_text());w=world(a['seed']+20000,12);m=Memory.acquire(w.body,('sense',),width=512,seed=a['seed']);q=QualifiedPacket.issue(m,(*HOME,'sense','agent',a['source'],'patient'));tt=tuple(tree(t) for t in a['trees']);g=choose(q.packet.h()>0,tuple(len(valid(t)) for t in tt),safety(a['initial_chemistry']),active_cap=2);cc,p=build(q,m,g,tt,budget_multiple=1.);mp=dict(facet_zone=g.facet_zone,facet_offset=g.facet_offset);l=begin(q,m,a['shared_scope']['clock'][0],p.budget,p.scale);s=start(p,l.start_tick)
-  rl=json.loads(Path('lane1beta-yellow/experiments/knowledge_core_unification/yellow/y597/cal_lock.json').read_text());_,rw,rb,ew,_=calibrate(Path('zap_four_zone_raw/y591'),rl);tape=ModelTape(rw,rb,ew,a['initial_clock'][0]);h0=q.validate(m).payload
+  rl=json.loads(CAL_LOCK.read_text());_,rw,rb,ew,_=calibrate(CAL_DIR,rl);tape=ModelTape(rw,rb,ew,a['initial_clock'][0]);h0=q.validate(m).payload
   for raw in path.with_suffix('.history.jsonl').read_text().splitlines():
    h=json.loads(raw);pred=tape.prepare_history(h['pre']);tape.commit_history(pred,h['frame'])
   archived=a['arms']['event_marginal'];rows=archived['records'];core=SimpleNamespace(moe_cortex=SimpleNamespace(columns=[SimpleNamespace(dendrite=t) for t in tt]),spiking_language_loop=None);idx=[0];arm=dict(mode='event_typed_rescue',counts={k:0 for k in PHASES});fixture={};original_stock_stage=rr.stock_stage;original_qualify=rr.qualify
