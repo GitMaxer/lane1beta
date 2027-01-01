@@ -1,0 +1,93 @@
+name: Frontier 03.1 representation geometry native
+
+on:
+  push:
+    branches:
+      - research/frontier-031-representation-geometry
+    paths:
+      - tools/probes/frontier_geometry_native.py
+      - tools/probes/frontier_geometry_contract.py
+      - tests/test_frontier_geometry_contract.py
+      - .github/workflows/frontier031-native.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: tests:.
+      CUDA_VISIBLE_DEVICES: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+          python -m pip install psutil
+      - name: Verify native source exactly matches pinned main
+        run: |
+          git diff --exit-code 7a30b5f6a17fd754ae465d53cf2972f32e7eccf7 HEAD -- ziwago
+          git diff --exit-code HEAD -- ziwago
+          git rev-parse HEAD
+      - name: Geometry and native capture contracts
+        run: python -m pytest -q tests/test_frontier_geometry_contract.py tests/test_representation_analyzer.py tests/test_native_full_vocab_retention_probe.py tests/test_role_alignment.py
+      - name: Prepare isolated resource guard
+        run: |
+          mkdir -p frontier031-evidence
+          cat > "$RUNNER_TEMP/frontier031_guard.py" <<'PY'
+          import subprocess,time,psutil,sys
+          p=subprocess.Popen(sys.argv[2:])
+          start=time.monotonic();peak=0;limit=int(sys.argv[1])
+          while p.poll() is None:
+              try:
+                  q=psutil.Process(p.pid)
+                  rss=sum(x.memory_info().rss for x in [q]+q.children(recursive=True) if x.is_running())
+                  peak=max(peak,rss)
+                  if rss>3.5*1024**3 or time.monotonic()-start>limit:
+                      print("FRONTIER031_GUARD stop: RSS or wall limit",flush=True)
+                      p.terminate()
+                      try:p.wait(timeout=10)
+                      except subprocess.TimeoutExpired:p.kill()
+                      break
+              except psutil.NoSuchProcess:
+                  break
+              time.sleep(.2)
+          rc=p.wait()
+          print("FRONTIER031_GUARD peak_RSS_MiB",round(peak/2**20,1),"seconds",round(time.monotonic()-start,2),"exit",rc,flush=True)
+          sys.exit(rc)
+          PY
+      - name: Obtain public GPT-2 BPE assets only; verify historical SHA-256
+        run: |
+          mkdir -p "$RUNNER_TEMP/frontier031-assets/data/gpt2"
+          cd "$RUNNER_TEMP/frontier031-assets/data/gpt2"
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/vocab.json -o vocab.json
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 60 https://huggingface.co/openai-community/gpt2/resolve/main/merges.txt -o merges.txt
+          printf '%s\n' '196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783  vocab.json' '1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5  merges.txt' | sha256sum --check
+      - name: Real native 32-ID observation seam (not retention)
+        run: |
+          set -o pipefail
+          python "$RUNNER_TEMP/frontier031_guard.py" 180 python -m tools.probes.frontier_geometry_native --fixture 2>&1 | tee frontier031-evidence/fixture.log
+      - name: Fresh and trained full-vocabulary geometry audit
+        run: |
+          set -o pipefail
+          python "$RUNNER_TEMP/frontier031_guard.py" 1500 python -m tools.probes.frontier_geometry_native --assets "$RUNNER_TEMP/frontier031-assets" 2>&1 | tee frontier031-evidence/geometry.log
+      - name: Upload aggregate evidence including negative results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontier031-geometry-native-evidence
+          path: frontier031-evidence/
+          if-no-files-found: warn
