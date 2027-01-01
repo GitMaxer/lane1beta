@@ -11,6 +11,7 @@ from secrets import token_hex
 from threading import RLock
 import numpy as np
 from .adaptive_atlas_bands import MedianTree,allocate
+from .capacity_band_allocator import floor_allocate
 from .role_binding import RoleBinding
 from .nested_role_binding import NestedBinding
 from .source_relation_atlas import Fact,PhaseSource,BankLease,QueryPermit,_roles,_fact_pin
@@ -26,12 +27,12 @@ class BandRevision:
     execution_permitted:bool=False
 
 class SourceBandAtlas:
-    def __init__(self,source,binder,tree,capacity,*,global_bands=0,adaptive=True,initial=()):
+    def __init__(self,source,binder,tree,capacity,*,global_bands=0,adaptive=True,initial=(),policy="greedy"):
         if type(source)not in (CanonicalPhaseSource,PhaseSource)or type(binder)is not NestedBinding or source.width!=32*len(binder.bands)or type(binder.bands)is not tuple or len(binder.bands)not in (4,8)or any(type(b)is not RoleBinding for b in binder.bands):raise ValueError("qualified 256/512D source and matching binder")
         if type(tree)is not MedianTree or tree.leaves not in (2,4)or len(tree.nodes)!=tree.leaves-1 or tree.nodes[0][0].shape!=(64,):raise ValueError("fitted two/four key geometry")
-        if type(capacity)is not int or not 1<=capacity<=1024 or type(initial)is not tuple or len(initial)>capacity or type(global_bands)is not int or global_bands not in (0,1)or type(adaptive)is not bool:raise ValueError("bounded owner configuration")
-        self._source=source;self._binder=binder;self._tree=tree;self._p=global_bands;self._adaptive=adaptive
-        self._chart=_bytes_pin(repr(tuple(b.permutations for b in binder.bands)),repr((global_bands,adaptive,tree.leaves)),*(d.tobytes()+np.asarray(t,dtype='<f8').tobytes()for d,t,_,_ in tree.nodes))
+        if type(capacity)is not int or not 1<=capacity<=1024 or type(initial)is not tuple or len(initial)>capacity or type(global_bands)is not int or global_bands not in (0,1)or type(adaptive)is not bool or type(policy)is not str or policy not in ("greedy","floor")or (policy=="floor"and not adaptive):raise ValueError("bounded owner configuration")
+        self._source=source;self._binder=binder;self._tree=tree;self._p=global_bands;self._adaptive=adaptive;self._policy=policy
+        self._chart=_bytes_pin(repr(tuple(b.permutations for b in binder.bands)),repr((global_bands,adaptive,tree.leaves,policy)),*(d.tobytes()+np.asarray(t,dtype='<f8').tobytes()for d,t,_,_ in tree.nodes))
         self._session=token_hex(32);self._lock=RLock();self._epoch=0;self._pending={}
         self._slots=list(initial)+[None]*(capacity-len(initial));self._used_ids=set();self._used_witness=set()
         for f in initial:
@@ -54,7 +55,9 @@ class SourceBandAtlas:
         routes=np.full(len(slots),-1,int);active=[i for i,f in enumerate(slots)if f is not None]
         if active:routes[active]=self._routing(np.asarray([slots[i].roles[:2]for i in active],int))
         counts=np.bincount(routes[routes>=0],minlength=self._tree.leaves)
-        alloc=allocate(counts if counts.sum() else np.ones_like(counts),len(self._binder.bands)-self._p,adaptive=self._adaptive)
+        n=len(self._binder.bands)-self._p
+        cc=counts if counts.sum()else np.ones_like(counts)
+        alloc=floor_allocate(cc,n)if self._policy=="floor"else allocate(cc,n,adaptive=self._adaptive)
         cells=[self._sum([slots[i]for i in active],0,self._p)]
         cells.extend(self._sum([slots[i]for i in active if routes[i]==j],self._p,k)for j,k in enumerate(alloc))
         return routes,counts,alloc,tuple(cells)

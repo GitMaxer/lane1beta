@@ -12,15 +12,19 @@ from scipy.spatial.transform import Rotation
 from .adaptive_rotor_segments import SegmentPath,relative
 from .geometry import immutable
 
-def costs(p):
+def costs(p,times=None,*,time_weight=False):
     # Bound work explicitly. 129 samples in the main WISDM experiment.
     if not isinstance(p,Rotation) or not 2<=len(p)<=257 or p[0].magnitude()>1e-10:
         raise ValueError("bounded path starting at identity")
     q=p.as_quat();n=len(q)-1
+    if type(time_weight)is not bool:raise ValueError("explicit quadrature selection")
+    t=np.arange(n+1,dtype=float)if times is None else np.asarray(times,dtype=float)
+    if t.shape!=(n+1,)or not np.isfinite(t).all()or np.any(np.diff(t)<=0):raise ValueError("strict chronological samples")
+    tt=np.diff(t);weights=np.r_[tt[0]/2,(tt[:-1]+tt[1:])/2,tt[-1]/2];weights*=len(t)/weights.sum()
     sse=np.full((n+1,n+1),np.inf);mx=sse.copy()
     for a in range(n):
         b=np.arange(a+1,n+1);L=b-a;T=np.arange(1,n-a+1)
-        frac=T[None,:]/L[:,None];mask=T[None,:]<=L[:,None]
+        frac=(t[a+1:]-t[a])[None,:]/(t[b]-t[a])[:,None];mask=T[None,:]<=L[:,None]
         # Align the endpoint sign to shortest geodesic. At exact pi the
         # orientation geodesic is not unique: use the same local SciPy
         # rotvec convention as SegmentPath to choose the axis.
@@ -42,7 +46,7 @@ def costs(p):
         err=2*np.arccos(np.clip(cross,0.,1.))
         # Segment endpoints match exactly; count each intermediate sample once.
         err[~mask]=0.;err[np.arange(len(b)),L-1]=0.
-        sse[a,b]=np.sum(err*err,axis=1);mx[a,b]=np.max(err,axis=1)
+        sse[a,b]=np.sum(err*err*(weights[a+1:][None,:]if time_weight else 1.),axis=1);mx[a,b]=np.max(err,axis=1)
     return sse,mx
 
 @dataclass(frozen=True)

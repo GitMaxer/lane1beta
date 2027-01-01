@@ -39,3 +39,11 @@ def test_key_change_full_refresh_and_conflict():
     with pytest.raises(ValueError):a.revise(n,8,fact(8,(0,1,26),'new'))
     with pytest.raises(ValueError):a.request(n,(29,29))
     with pytest.raises(ValueError):a.geometry(build().lease)
+
+def test_floor_policy_distinct_chart_and_no_unfunded():
+    a=build();src=a._source;b=a._binder;t=a._tree
+    f=tuple(x for x in a._slots if x is not None)
+    floor=SourceBandAtlas(src,b,t,16,initial=f,policy='floor')
+    assert floor.lease.geometry!=a.lease.geometry
+    alloc,counts,_=floor.layout(floor.lease);assert all(k>0 for k,n in zip(alloc,counts)if n>0)
+    with pytest.raises(ValueError):SourceBandAtlas(src,b,t,16,initial=f,policy='bad')

@@ -8,7 +8,7 @@ import numpy as np
 from .adaptive_rotor_segments import prefix,encode,commuter
 from scipy.spatial.transform import Rotation
 PIN='6e0147f181d8f5275918db65eeb9dc842a0185d37cb6b2f30cbf74ee6e205469'
-def load(root):
+def load(root,*,with_times=False):
     outer=root/'uci507.zip';inner=root/'wisdm-dataset.zip'
     def digest(p):
         h=hashlib.sha256()
@@ -42,7 +42,7 @@ def load(root):
                         if len(run)==129:
                             time=np.array([r[0]for r in run],np.int64);dt=np.diff(time)*1e-9
                             vec=np.stack([r[1]for r in run[:-1]])
-                            rows.append((u,device,b,vec*dt[:,None]));found.add(b);run=[]
+                            row=(u,device,b,vec*dt[:,None]);rows.append(row+((time-time[0])*1e-9,) if with_times else row);found.add(b);run=[]
                     last=(b,t)
                 skips+=18-len(found)
     return rows,skips
