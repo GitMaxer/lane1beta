@@ -56,7 +56,7 @@ def run(core,packet,m,mode,codecs,*,prompt='Report the recorded observation.',sc
     t=col.dendrite;orig=t.step;c=codecs[z];c.verify(t)
     def dstep(*a,_z=z,_t=t,_c=c,_orig=orig,**kw):
      if not active:raise RuntimeError('outside post-CA3 sequence')
-     packet.validate(m);_c.verify(_t);i=len(rows[_z]);x=a[0] if a else kw['x_in'];delta=x.new_tensor(ds[_z][i]) if i<_c.ticks else torch.zeros_like(x[0]);adjust_status=None
+     packet.validate(m);_c.verify(_t);i=len(rows[_z]);x=a[0] if a else kw['x_in'];delta=x.new_tensor(ds[_z][i]) if i<len(ds[_z]) else torch.zeros_like(x[0]);adjust_status=None
      if adjust_fn is not None:delta,adjust_status=adjust_fn(x,delta)
      y=x+delta.reshape(x.shape)
      r=dict(tick=clocks(),index=i,raw_input=packed(x),delivered=packed(delta),realized=packed(y-x),adjust_status=adjust_status,prior_v=packed(_t.branch_v),dt=float(kw.get('dt',1.)))
@@ -66,7 +66,7 @@ def run(core,packet,m,mode,codecs,*,prompt='Report the recorded observation.',sc
     st.enter_context(scoped(t,'step',dstep))
    ids=core.encode_text(prompt);q=core.compute_stimulus_vec64(ids);core._prepare_language_query(prompt,q,fast=False,hippocampal_learning_override=False)
   end=clocks();assert end==(start[0]+len(frames),start[1]+len(frames));packet.validate(m)
-  return dict(mode=mode,prompt=prompt,scale=scale,source=packet.source_pin if hasattr(packet,'source_pin') else p.source_pin,field_sha=p.h_sha,source_address=list(packet.address),field=fields.ravel().tolist(),physical_ticks=len(frames),cleanup=cleanup,frames=frames,rows=rows,complete=all(len(rr)>=c.ticks for c,rr in zip(codecs,rows)),configured_mass=float(sum(d.astype('f8').sum() for d in ds)),configured_l1=float(sum(np.abs(d.astype('f8')).sum() for d in ds)))
+  return dict(mode=mode,prompt=prompt,scale=scale,source=packet.source_pin if hasattr(packet,'source_pin') else p.source_pin,field_sha=p.h_sha,source_address=list(packet.address),field=fields.ravel().tolist(),physical_ticks=len(frames),cleanup=cleanup,frames=frames,rows=rows,complete=all(len(rr)>=len(d) for d,rr in zip(ds,rows)),configured_mass=float(sum(d.astype('f8').sum() for d in ds)),configured_l1=float(sum(np.abs(d.astype('f8')).sum() for d in ds)))
  finally:
   core.load_runtime_state(baseline,remove_missing_attributes=True,_transactional=False);torch.random.set_rng_state(rng[0]);np.random.set_state(rng[1]);random.setstate(rng[2]);assert data_sha256(core.export_runtime_state(reuse_tensors=True,versions={}))==pin and clocks()==start
 
