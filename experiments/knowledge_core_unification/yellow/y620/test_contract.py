@@ -23,3 +23,15 @@ def test_first_pilot_compact_summary():
     assert x['strict_reverse_source_pairs']==2 and x['unverified_score_rows']==0
     assert x['independent']['live_map_guard_recorded']==0
     assert x['independent']['stale_rng_negative_recorded']==0
+
+def test_second_fixed_refusal_summary():
+    import json
+    from pathlib import Path
+    x=json.loads(Path(__file__).with_name('28693_summary.json').read_text())
+    assert x['fixed_cohort']==[28691,28693,28697] and x['seed']==28693
+    assert x['old_chart_exact'] and x['B_restored_exact'] and not x['fit_gate']
+    assert x['source_current_observed']==[12,12] and x['source_required']==[16,16]
+    assert x['source_current_qualified']==0 and not x['held_opened']
+    assert x['all_safe_ticks']==[64,64] and x['actual_missing_zone0_events']==[1,1]
+    assert x['native_committed_ticks']==296 and x['speculative_ticks']==161
+    assert x['unverified_score_rows']==0 and x['actual_held']==0

@@ -37,3 +37,22 @@ independent tree rebuild and a reversible same-generation stale RNG negative at
 zero native ticks. `live_fence.py` is an additional detached caller-local design,
 not a global authority service. `independent.py` requires an authorized local
 actual archive; it cannot reissue an online receipt. Details in PROTOCOL.md.
+
+## Fixed second 28693 (negative, no replacement)
+
+Historical A actual carrier qualified 16/16 error8.45747e-6 (4 real+9
+preview), 2/2 lexical natural EOS, old chart exact with drift2.77556e-17 and
+stale historical generation refused; extra live map guard and same-generation
+stale-RNG negative explicitly ran at zero new ticks and restored exactly.
+B lexical FIT D qualified. Both separate current A/B stock-only physical attempts
+reached 64 actual route +76 previews each, **12/16 each**, max error .9047619,
+selected raw parity128/128, 31 inverse checks. Each has cursor [0,1,1,1], all
+64 current ticks safe in all zones. Exactly one available nominal zone0 candidate
+per source, both actual stock previews refused `missing_current_event`. No
+factual current receipt, no speech panel, no robust FIT or held arm, no retune.
+296 actual committed (132 carrier) +161 speculative, 14 speech attempts already
+conducted during historical/lexical acquisition, 24/24 independent full-vocab
+score hashes. Current map and post live fence exact2/2; stale RNG test only
+applies to a qualified current receipt, no such current authority in these
+refusals. Third fixed 28697 pending. Scope: the planned stock-only baseline is
+not a general autonomous four-zone carrier even though first owner was strong.
