@@ -4,7 +4,7 @@ from itertools import combinations
 import numpy as np
 from .core import digest
 from .semantic import SemanticModel, _readonly
-from .multiscale import _fixed
+from .multiscale import ExceptionBank, _fixed
 
 
 def restrict(panel, width):
@@ -123,6 +123,9 @@ class Extension:
         self.base = SemanticModel(restrict(training, core))
         design = self._design(training)
         old = self._old(design)
+        self.exceptions = ExceptionBank.capture(
+            world, training, predictions=tuple(self.view.classes[j] for j in old))
+        self._verified = set()
         best, self.terms, self.tested = _search(training.records, core, old,
                                                 np.array(training.labels), len(self.view.classes))
         self.axis = None
@@ -180,17 +183,33 @@ class Extension:
         w, d = (Origin.observed(world, p) for p in (witness, destination))
         if not (w.independent(d) and self.origin.independent(w) and self.origin.independent(d)):
             raise ValueError("source group or subject reused")
-        return Gate(self.key, w, d, self._validate(witness), self._validate(destination))
+        gate = Gate(self.key, w, d, self._validate(witness), self._validate(destination))
+        self._verified.add(gate)
+        return gate
 
     def predict(self, panel, gate):
         """Return ordered class indices. Both confirmations are required for use."""
         self._check(panel)
         self.base.check(restrict(panel, self.core))
-        if (self.key != gate.model or any(q.scope != gate.destination.scope or
+        if (gate not in self._verified or self.key != gate.model or any(q.scope != gate.destination.scope or
                 q.subject in gate.witness.subjects or q.subject in gate.destination.subjects
                 for q in panel.queries)):
             raise ValueError("wrong gate, destination or overlap")
         return self._predict(panel, "extended" if gate.passed else "base")
+
+    def explain(self, panel, gate, index):
+        """One decision with the original input keys. Never construct an observed Fact."""
+        final = self.predict(panel, gate)
+        baseline = self._predict(panel, "base")
+        candidate = self._predict(panel, "extended")
+        q = panel.queries[index]
+        return dict(snapshot=panel.version, model=self.key, subject=q.subject, scope=q.scope,
+                    relation=self.view.relation, origin="inferred", evidence=panel.evidence[index],
+                    condition=tuple((self.view.inputs[j], v) for j, v in self.axis.term)
+                    if self.axis else (), base=q.candidates[baseline[index]],
+                    candidate=q.candidates[candidate[index]], decision=q.candidates[final[index]],
+                    replicated=gate.replication.passed, locally_supported=gate.local.passed,
+                    changed=bool(baseline[index] != final[index]))
 
     def ablation(self, panel, gate, mode):
         """Offline evaluation only. 'extended' deliberately bypasses failed gates."""
@@ -198,3 +217,36 @@ class Extension:
         if mode not in ("base", "projected", "extended"):
             raise ValueError(mode)
         return self._predict(panel, mode)
+
+
+class Audit:
+    """Recheck a gate on up to eight changed predictions. No use of hidden answers."""
+    def __init__(self, model, panel, gate, seed):
+        self.panel = panel
+        self._new = model.predict(panel, gate)
+        self._old = model.ablation(panel, gate, "base")
+        changed = np.flatnonzero(self._new != self._old)
+        self.indices = tuple(map(int, np.random.default_rng(seed).permutation(changed)[:8]))
+        self._answers = {}
+
+    def ask(self):
+        if len(self._answers) < len(self.indices):
+            i = self.indices[len(self._answers)]
+            return self.panel.queries[i]
+        return None
+
+    def observe(self, world, question, label):
+        if (world.version != self.panel.version or question is None or
+                question != self.ask() or label not in question.candidates):
+            raise ValueError("invalid audit response")
+        i = self.indices[len(self._answers)]
+        self._answers[i] = question.candidates.index(label)
+
+    def finish(self):
+        if self.ask() is not None:
+            raise ValueError("pending checks")
+        idx = list(self.indices)
+        report = balance(self._old[idx], self._new[idx], np.array(list(self._answers.values())))
+        remaining = np.ones(len(self.panel.queries), dtype=bool)
+        remaining[idx] = False
+        return report, remaining, (self._new if report.passed else self._old)[remaining]
