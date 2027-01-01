@@ -21,6 +21,11 @@ TICKS=8
 ORDERS=(('Report the recorded observation.',),)
 class JointRefusal(RuntimeError):pass
 
+def planned_delta_receipt(d):
+ # Diagnostic only: a planned native carrier delta is a NumPy FP32 row.
+ # Preserve its exact bytes when the physical base/dose admission refuses.
+ return packed(torch.from_numpy(np.ascontiguousarray(d).copy()))
+
 def collect(core,q,m,codecs,log,*,order=ORDERS[0],mapping=None,prepared=None,mode=None):
  if tuple(order) not in ORDERS:raise ValueError('preregistered neutral order required')
  pin=PacketPin.capture(q,m);packet=q.validate(m);trees=[c.dendrite for c in core.moe_cortex.columns];rows=[[],[]];frames=[];adjust=[];tick=core.life.tick;start=clocks(core)
@@ -41,9 +46,9 @@ def collect(core,q,m,codecs,log,*,order=ORDERS[0],mapping=None,prepared=None,mod
       xx=x.detach().cpu().contiguous().numpy();slot=prepared['slots'][_z][i]
       try:verify_base(xx,d,slot['meta'],arm)
       except ValueError as ex:
-       info.update(status='changed_actual_base_or_dose',reason=str(ex),actual_input=packed(x),planned_delta=packed(d),expected_base_sha=slot['meta']['base_sha'][arm],actual_base_sha=digest(xx));adjust.append(info);raise JointRefusal(info['status'])
+       info.update(status='changed_actual_base_or_dose',reason=str(ex),actual_input=packed(x),planned_delta=planned_delta_receipt(d),expected_base_sha=slot['meta']['base_sha'][arm],actual_base_sha=digest(xx));adjust.append(info);raise JointRefusal(info['status'])
      delta=x.new_tensor(d);y=x+delta.reshape(x.shape)
-     if not torch.equal(y-x,delta.reshape(x.shape)):info.update(status='nonexact_native_addition',actual_input=packed(x),planned_delta=packed(d));adjust.append(info);raise JointRefusal(info['status'])
+     if not torch.equal(y-x,delta.reshape(x.shape)):info.update(status='nonexact_native_addition',actual_input=packed(x),planned_delta=planned_delta_receipt(d));adjust.append(info);raise JointRefusal(info['status'])
      adjust.append(info);r=dict(tick=clocks(core),index=i,raw_input=packed(x),delivered=packed(delta),realized=packed(y-x),prior_v=packed(_t.branch_v),dt=float(kw.get('dt',1.)),adjust_status=info)
      o=_orig(y,*a[1:],**kw) if a else _orig(**dict(kw,x_in=y));r.update(branch_v=packed(_t.branch_v),branch=packed(_t._last_branch_act),plateau=int((_t.plateau>0).sum()),integrated=packed(o));rows[_z].append(r);return o
     st.enter_context(scoped(t,'step',dsfn))
