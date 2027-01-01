@@ -63,21 +63,26 @@ def unpack(counts, protected, *,ratio=1.):
     return x.astype(float)/Q
 
 
-def calibrate_retentive(base,fit_a,fit_b,fit_y,cal_a,cal_b,cal_y,*,ratio=1.,packed=False):
+def calibrate_retentive(base,fit_a,fit_b,fit_y,cal_a,cal_b,cal_y,*,ratio=1.,packed=False,balanced=False):
     df=differences(fit_a,fit_b);dc=differences(cal_a,cal_b);yf=np.asarray(fit_y,dtype=float);yc=np.asarray(cal_y,dtype=float)
     if yf.shape!=(len(df),)or yc.shape!=(len(dc),)or not np.isfinite(np.r_[yf,yc]).all()or np.any((np.r_[yf,yc]<0)|(np.r_[yf,yc]>1))or not 0<=ratio<=1:
         raise ValueError("bounded observations and retention ratio")
+    if balanced and not packed:raise ValueError("balanced method requires packing")
     ws=[];info=[]
     for start in range(0,len(base.omega),32):
         omega=base.omega[start:start+32];X=np.cos(df@omega.T);C=np.cos(dc@omega.T);P=protections(omega)
-        u=np.full(32,1/32);opts=[(float(np.mean((C@u-yc)**2)),"uniform",u)];refused=0
+        u=np.full(32,1/32);opts=[(float(np.mean((C@u-yc)**2)),"uniform",u,"uniform")];refused=0
         for ridge in (.0001,.001,.01,.05):
             w,ok=_fit(X,yf,P,ridge,ratio)
             if not ok:refused+=1;continue
+            method="float"
             if packed:
-                c,ok=quantize(w,P,ratio=ratio)
+                if balanced:
+                    from .balanced_packing import balanced_quantize
+                    c,ok,method=balanced_quantize(w,P,ratio=ratio)
+                else:c,ok=quantize(w,P,ratio=ratio);method="largest_remainder"
                 if not ok:refused+=1;continue
                 w=unpack(c,P,ratio=ratio)
-            opts.append((float(np.mean((C@w-yc)**2)),ridge,w))
-        error,choice,w=min(opts,key=lambda x:x[0]);ws.append(w);info.append(dict(choice=choice,error=error,refused=refused))
+            opts.append((float(np.mean((C@w-yc)**2)),ridge,w,method))
+        error,choice,w,method=min(opts,key=lambda x:x[0]);ws.append(w);info.append(dict(choice=choice,error=error,refused=refused,method=method))
     return WeightedGeometry(base,np.concatenate(ws)),tuple(info)
