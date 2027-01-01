@@ -33,3 +33,37 @@ def balanced_quantize(weights,protected,*,ratio=1.):
     try:unpack(c.astype("<u2"),P,ratio=ratio)
     except ValueError:return default,False,"guard_refused"
     return c.astype("<u2"),True,"balanced"
+
+
+def repaired_quantize(weights,protected,*,ratio=1.,radius=8):
+    """Bounded integer L1 correction around continuous solution. Try exact
+    floor/ceil first. The repair never moves any weight more than
+    radius/Q (up to one floor unit), and retains the same integer guard.
+    """
+    default,ok,method=balanced_quantize(weights,protected,ratio=ratio)
+    if ok:return default,True,method
+    if type(radius)is not int or not 1<=radius<=32:raise ValueError("fixed bounded integer repair")
+    w=np.asarray(weights,dtype=float);P=np.asarray(protected)
+    raw=w*Q;base=np.floor(raw).astype(np.int64);frac=raw-base
+    n=Q-base.sum();minimum=np.full(32,7);minimum[:5]=328
+    lo=np.maximum(minimum-base,-radius);hi=np.minimum(65535-base,radius)
+    if np.any(lo>hi):return default,False,"repair_bound_refused"
+    # variables integer increments z and continuous absolute slack s.
+    I=np.eye(32);O=np.zeros((len(P)+1,32))
+    M=np.vstack((np.c_[np.vstack((np.ones(32),P.astype(float))),O],
+                 np.c_[I,-I],np.c_[-I,-I]))
+    target=np.ceil(ratio*P.sum(1)*2048).astype(np.int64)
+    bottom=np.r_[n,target-P@base,np.full(64,-np.inf)]
+    top=np.r_[n,np.full(len(P),np.inf),frac,-frac]
+    sol=milp(np.r_[np.zeros(32),np.ones(32)],integrality=np.r_[np.ones(32),np.zeros(32)],
+        bounds=Bounds(np.r_[lo,np.zeros(32)],np.r_[hi,np.full(32,np.inf)]),
+        constraints=LinearConstraint(M,bottom,top),options={"time_limit":1.0})
+    if not sol.success or sol.x is None:return default,False,"repair_refused"
+    inc=np.rint(sol.x[:32]).astype(np.int64)
+    if np.any(abs(sol.x[:32]-inc)>1e-6)or np.any(inc<lo)or np.any(inc>hi):
+        return default,False,"repair_noninteger"
+    c=base+inc
+    if np.any(c<0)or np.any(c>65535):return default,False,"repair_range"
+    try:unpack(c.astype("<u2"),P,ratio=ratio)
+    except ValueError:return default,False,"repair_guard"
+    return c.astype("<u2"),True,"repaired"
