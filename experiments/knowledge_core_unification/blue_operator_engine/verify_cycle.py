@@ -147,6 +147,23 @@ def verify_evidence(directory):
         if 'canonical_logical_sha256' in obj and 'case_file_order' in obj:
             from .split_native_query_evidence import verify
             verify(p)
+        if 'canonical_logical_sha' in obj and 'held_order' in obj:
+            allowed = {_declared_file(row)[0] for row in obj['parts']}
+            if obj['header'] not in allowed or not set(obj['held_order']) <= allowed:
+                raise ValueError(f'undeclared summary fragments: {p.name}')
+            data = json.loads(_read(directory, obj['header']))
+            if 'held' in data:
+                raise ValueError('held rows already present in summary header')
+            data['held'] = [json.loads(_read(directory, name)) for name in obj['held_order']]
+            raw = json.dumps(data, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+            if _sha(raw) != obj['canonical_logical_sha']:
+                raise ValueError(f'summary reconstruction mismatch: {p.name}')
+            original = obj['full_local_summary']
+            if (directory/_safe(original['file'])).is_file():
+                packed = _read(directory, original['file'])
+                _verify(packed, original['sha256'], original['bytes'], original['file'])
+                if json.loads(packed) != data:
+                    raise ValueError(f'original summary differs from parts: {p.name}')
     ledger = json.loads((directory/'cycle_ledger.json').read_bytes())
     ticks = [row['ticks'] for row in ledger['physical_runs']]
     ids = [row['id'] for row in ledger['physical_runs']]

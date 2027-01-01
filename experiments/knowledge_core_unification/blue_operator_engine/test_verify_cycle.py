@@ -102,3 +102,24 @@ class VerifyCycleTests(unittest.TestCase):
         (self.root/'domain.json').write_text(json.dumps({'name': 'wrong'}))
         with self.assertRaises(ValueError):
             verify_evidence(self.root)
+
+    def test_held_owner_summary_reassembles(self):
+        head = {'fit_owners': [1]}
+        held = {'owner': 2, 'candidates': []}
+        parts = []
+        for name, value in (('header.json', head), ('held.json', held)):
+            raw = json.dumps(value).encode()
+            (self.root/name).write_bytes(raw)
+            parts.append(dict(file=name, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
+        full = {**head, 'held': [held]}
+        canonical = json.dumps(full, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+        group = dict(full_local_summary={'file': 'whole.json', 'bytes': len(canonical), 'sha256': hashlib.sha256(canonical).hexdigest()},
+                     header='header.json', held_order=['held.json'],
+                     canonical_logical_sha=hashlib.sha256(canonical).hexdigest(), parts=parts)
+        p = self.root/'held_summary_manifest.json'
+        p.write_text(json.dumps(group))
+        self.assertEqual(verify_evidence(self.root)['evidence_declarations'], 2)
+        group['held_order'] = ['header.json']
+        p.write_text(json.dumps(group))
+        with self.assertRaises(ValueError):
+            verify_evidence(self.root)

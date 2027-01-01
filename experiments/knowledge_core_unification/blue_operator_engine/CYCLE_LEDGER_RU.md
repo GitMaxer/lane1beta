@@ -322,3 +322,28 @@ rank/partial chart и recurrent ZAP — те же 5424 chart ticks.
   representation/availability mechanism emerges. Keep role-injective
   mathematical contract only as candidate, do not switch default.
 - All new physical receipts verified, full ledger145502 actual ticks.
+
+## Дополнение stage 17: joint coverage и интеграционно готовый lifecycle
+
+- Native width64, stock signs/hash bytes1872 неизменны. Random-injective
+  already full31/32 independent/shared. Joint constrained12/12 full64,
+  uniform exact 9/6/6/16 products/bin, CV0. 24 archived map proofs,
+  1408 detached actual program checks max5.56e−17; same dense work.
+  Structural joint shared fixes role+coverage rank, but held actual
+  normalized Gram .3720 vs strong random shared .3764, mixed owner;
+  FIT joint .3880 despite better FIT. No robust condition advantage.
+  Prefer random-injective + deterministic refuse until full joint
+  coverage at NEW registration, no joint optimizer promotion and no
+  native rerun. Actual semantic objective not established.
+- NativeDistributionGuard + NativePreparedBridgeAdapter strict opt-in,
+  12/12 fault/lifecycle tests. Explicit owner/query/source generation,
+  trusted positions/ticks, one bridge callback or known zero,
+  invalidate on rollback/training, no rearm after unknown. Current
+  valid source→exact uncached fallback, stale model refuses. Do not
+  stack numeric caches with HKBQueryLease. Detached archived actual
+  stable+changing mask 36 queries,107/107 full resonance bytes exact,
+  101/101 bridge selected/hash/hit/miss/work parity;73 hits/72 misses,
+  36/36 rollback payload zero. No new physical tick or speed claim.
+- Integration decision [INTEGRATION_DECISION_RU.md](INTEGRATION_DECISION_RU.md).
+  Core architecture unchanged; high-quality negative evidence limits
+  unnecessary complexity. Total distinct physical ticks145502.

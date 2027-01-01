@@ -14,7 +14,7 @@
 
 | Механизм | Статус | Что требуется до общего включения |
 |---|---|---|
-| Exact query-local page cache | Нативная механическая parity двух независимых owner; отдельно 12/12 при контролируемых изменениях mask | Opt-in; неизменяемые модель, h и известный query cadence; закрывать при мутации или откате. Stable mask reader −13,5%, changing mask лишь −1,5%; не обещать ускорение полного тика |
+| Exact query-local page cache | Нативная механическая parity двух независимых owner; отдельно 12/12 при контролируемых изменениях mask; 107 archived резонансов через готовый lifecycle adapter | Opt-in; неизменяемые модель, h и известный query cadence; закрывать при мутации или откате. Stable mask reader −13,5%, changing mask лишь −1,5%; не обещать ускорение полного тика |
 | Sparse/complement/direct TensorSketch | Математическая parity, static modality×width лучше measured adaptive в двух mixed streams | Использовать подтверждённый fixed backend; не смешивать bitwise и tolerance. Полная цена включает hash, scan, fold, memory, registration |
 | Exact discrete canonical paths | Чистые математические программы, точная дедупликация | Не склеивать effectful history, физические тики, reward/ZAP barriers; сохранять ordered provenance и независимые receipts |
 | Restricted TensorSketch unbinding | Только известный операнд + независимо подтверждённая область и rank/condition gate; real raw C сильно ограничено | При доступном h точное чтение/сохранение дешевле; inverse лишь при недоступном источнике. Residual не доказывает membership |
@@ -45,5 +45,7 @@ python -m experiments.knowledge_core_unification.blue_operator_engine.verify_cyc
 Ранее локально сохранённые full owner checkpoints не опубликованы; их pin, размеры и hash записаны, а повторение производится на свежем owner. GPU недоступен в этом цикле на зафиксированном этапе: все заявленные физические результаты CPU.
 
 ## Рекомендуемый минимальный кандидат
+
+Подробная карта допуска и отказов: [INTEGRATION_DECISION_RU.md](INTEGRATION_DECISION_RU.md).
 
 Сначала библиотека чистой геометрии + точный проверяемый reader под ограниченным бюджетом. Следом query-local кеш лишь в доказанном режиме с опциональной HKB authority оболочкой. Это улучшает вычисление без изменения знания. Нативную семантику и физический отклик развивать отдельно: разделение C+B+ZAP полезно для структуры, но текущая точность чтения и последовательности не следует автоматически из высокого качества detached геометрии.
