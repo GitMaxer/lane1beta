@@ -59,6 +59,23 @@ class TestHKBBridge(unittest.TestCase):
         self.assertEqual(cached.dependency_reads,4)
         self.body.write(witness('fit1','fit-g1',revision=1,right='eva'),expected_prior=0)
         self.assertEqual(cached.read(packet('bob'),self.f,[1]).operator_status,'stale_dependencies')
+    def test_journal_guard_cross_context_and_new_competing_event(self):
+        cached=BoundOperatorReader(self.body,self.reader,[packet('alice')],[packet('bob')],cache_dependencies=True,journal_locality=True)
+        self.assertTrue(cached.dependencies_current())
+        self.body.write(witness('unrelated','other-group',event='unrelated',left='eva',right='alice',context='evening',time=2))
+        self.assertTrue(cached.dependencies_current());self.assertEqual(cached.dependency_reads,2)
+        # Another event for the same source-role query must invalidate even
+        # though all original pins are unchanged.
+        change=self.body.write(witness('compete','new-group',event='e9',left='alice',right='eva'))
+        self.assertFalse(cached.dependencies_current())
+        self.body.revoke(change.receipt)
+        self.assertTrue(cached.dependencies_current())
+        # Same scope+event in another context can create Atlas conflict.
+        change=self.body.write(witness('other-context','separate-group',event='e1',left='alice',right='eva',context='evening',time=2))
+        self.assertEqual(cached.dependencies_current(),self.bridge.dependencies_current())
+        self.assertFalse(cached.dependencies_current())
+        self.body.revoke(change.receipt)
+        self.assertEqual(cached.dependencies_current(),self.bridge.dependencies_current())
     def test_overlap_foreign_and_location(self):
         with self.assertRaises(ValueError):BoundOperatorReader(self.body,self.reader,[packet('alice')],[packet('alice')])
         a=self.bridge.read(packet('alice'),self.f,[1])

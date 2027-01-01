@@ -226,11 +226,15 @@ def summary_evaluation(post,core,cases):
         result.update(obs);groups.setdefault(r['family_id'],Counter()).update(obs)
     return dict(total=dict(result),by_family={k:dict(v) for k,v in groups.items()})
 
-def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_waves=2,causal=False,experiment_metadata=None,histogram_sham=False):
+def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_waves=2,causal=False,experiment_metadata=None,histogram_sham=False,basis_by_arm=None,expected_projector_pin=None):
     core=base.make_core(seed,assets);geo=Geometry(seed+12150)
     rows,prov,words,a_train,b_train,a_held,b_held,casesA,casesB=corpus_plan(core,seed,compact)
     basis=np.linalg.qr(np.random.default_rng(seed+392).normal(size=(64,24)))[0].T
     sham=np.linalg.qr(np.random.default_rng(seed+283).normal(size=(64,64)))[0]
+    if basis_by_arm is not None:
+        req(set(basis_by_arm)==set(arms),'explicit matched transport basis inventory')
+        basis_by_arm={k:np.asarray(v,float) for k,v in basis_by_arm.items()}
+        req(all(L.shape==(24,64) and np.isfinite(L).all() and np.max(abs(L@L.T-np.eye(24)))<1e-10 for L in basis_by_arm.values()),'transport lift isometry')
     cfg,shape,modules=PROFILES['fullwindow_bank']
     fr={tuple(r['key']):geo.frame(r['roles'],'factorized') for r in rows}
     frames={base.prompt(r,f):fr[tuple(r['key'])] for r in rows for f in (0,1)}
@@ -240,6 +244,7 @@ def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_wav
         return sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
     d=dict(seed=seed,status='preflight',source=prov,words=words,arms={},width=WIDTH,k=K,shape=shape,
            full_vocab=50257,scope='source_memory_post_ca3_actual_native',compact=compact,a_waves=a_waves,causal=causal,histogram_sham=histogram_sham,experiment_metadata=experiment_metadata,
+           explicit_transport_bases={k:v.tolist()for k,v in basis_by_arm.items()} if basis_by_arm is not None else None,
            runtime_blobs={'flat':git_blob(inspect.getfile(type(core))),'integrated':git_blob(integ.__file__)},
            runtime_versions={'torch':torch.__version__,'cuda_available':torch.cuda.is_available()},
            source_pins={x.name:sha256(x.read_bytes()).hexdigest() for x in Path(__file__).parent.glob('*.py') if x.name in ('native_operator.py','native_operator_bank.py','native_operator_latency.py','native_operator_latency_run.py','engine.py','prepared.py','tensor_sketch.py','phasors.py','selector.py')})
@@ -250,6 +255,8 @@ def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_wav
         core.spiking_language_loop.ensure_tokens(list(range(50257)))
         req(list(core.spiking_language_loop.token_ids)==list(range(50257)),'complete native vocabulary')
         core.configure_online_learning(enabled=False)
+        d['initial_projector_pin']=hasharray(core.spiking_language_loop.w_projector.detach().float().cpu().numpy())
+        if expected_projector_pin is not None:req(d['initial_projector_pin']==expected_projector_pin,'calibrated fixed W initialization mismatch')
         for r in a_train+b_train+a_held+b_held:
             for form in (0,1):
                 ids=core.encode_text(base.prompt(r,form));target=core.encode_text(words[r['y']])
@@ -268,6 +275,7 @@ def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_wav
                                   [fr[tuple(r['key'])]for r in cal],np.array([r['y']for r in cal]))
         d.update(initial_pin=pin,status='running');save()
         for arm in arms:
+            arm_basis=basis if basis_by_arm is None else basis_by_arm[arm]
             restore();ar=dict(status='active',stages={});d['arms'][arm]=ar;save()
             previous=None
             for stage,train,cases,waves in [('A',a_train,casesA,a_waves),('B',b_train,casesA+casesB,1)]:
@@ -277,7 +285,7 @@ def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_wav
                 rec=dict(status='training',train_ticks=0,weights=[],operator_bytes=provider.nbytes);ar['stages'][stage]=rec
                 tick=int(core.chemistry.tick);provider.training=True
                 with contextlib.nullcontext():  # unmodified native readout (phase hook rejected pilot B)
-                    with scoped(core,provider,frames,basis,arm,logs,timing,sham):
+                    with scoped(core,provider,frames,arm_basis,arm,logs,timing,sham):
                         for wave in range(waves):
                             rr=np.random.default_rng(seed+500+wave+(100 if stage=='B' else 0))
                             schedule=[train[i]for _ in range(2)for i in rr.permutation(len(train))]
@@ -312,7 +320,7 @@ def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_wav
                 for route in ('stock','post','post_sham'):
                     logs=[];timing={'reader_ns':[],'physical_ns':[],'physical_ticks':[]}
                     req(data_sha256(core.export_runtime_state())==same,'same counterfactual owner')
-                    with scoped(core,previous,frames,basis,route,logs,timing,sham):
+                    with scoped(core,previous,frames,arm_basis,route,logs,timing,sham):
                         result=run_native_generation_probe(core,panel,max_tokens=4,max_physical_ticks=4000,max_seconds=180.,release_adaptation=False)
                     req(data_sha256(core.export_runtime_state())==same,'counterfactual read rollback')
                     ar['causal_panel'][route]=dict(evaluation=result,log=logs,timed_ticks=sum(timing['physical_ticks']),pin=same)
@@ -333,7 +341,7 @@ def run(seed,assets,out,arms=PILOT_ARMS,compact=True,provider_factory=None,a_wav
                     same=data_sha256(core.export_runtime_state());logs=[];timing={'reader_ns':[],'physical_ns':[],'physical_ticks':[]}
                     previous.set_plan_override(new)
                     try:
-                        with scoped(core,previous,frames,basis,'post',logs,timing,sham):
+                        with scoped(core,previous,frames,arm_basis,'post',logs,timing,sham):
                             result=run_native_generation_probe(core,casesA+casesB,max_tokens=4,max_physical_ticks=15000,max_seconds=420.,release_adaptation=False)
                     finally:previous.set_plan_override(None)
                     req(data_sha256(core.export_runtime_state())==same,'same-owner plan shuffle rollback')

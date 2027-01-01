@@ -66,3 +66,28 @@ OPENBLAS_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unificat
 OPENBLAS_NUM_THREADS=1 python -m experiments.knowledge_core_unification.blue_operator_engine.benchmark_hkb_bridge
 ```
 5/5 contract tests, `hkb_bridge_evidence.json.xz` full synthetic receipt.
+
+## Local journal guard for frequent unrelated writes (opt-in)
+
+Epoch cache alone invalidates on every Atlas revision, even outside the
+operator dependency location. `journal_locality=True` additionally
+inspects the trusted single-writer HKB append-only journal delta, only
+when length delta equals Atlas epoch delta and previous status was
+verified true. It carries a prior positive check only if no source ID,
+query-role-identity postings key, or scope+event dependency is touched.
+New competing events and same event across another context can cause
+conflict despite unchanged prior source pins: both are explicitly tested.
+Any uncertain, relevant, foreign, or epoch-delta mismatch falls back
+to exact dependency reads; previous false never carried across an epoch.
+This is pinned internal HKB research contract, not a concurrency or
+tamper-proof mechanism.
+
+3 fresh synthetic HKB seed × 8/32 dependencies × 40 queries =
+240/240 parity across direct, epoch, local journal guards, including
+32 unrelated writes per panel, competing event+revoke and cross-context
+same-event conflict+revoke. Early unrelated-write median whole-read:
+8 deps direct2033µs, epoch2042µs, journal1443µs; 32 deps 6471/6421/4066µs.
+Exact dependency checks over complete panels: 870/822/78 and
+3462/3270/294 respectively. Journal guard processed 99 entries per size
+across three seeds. No qualification as production policy; no native ticks.
+`benchmark_hkb_journal.py`, hkb_journal_evidence.json.xz, 6/6 bridge tests.

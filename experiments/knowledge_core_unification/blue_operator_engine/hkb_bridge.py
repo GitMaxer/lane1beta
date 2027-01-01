@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import numpy as np
 from ..hkb.body import KnowledgeBody,Interaction,Frame
-from ..hkb.contract import Query
+from ..hkb.contract import Query,decode
 from .engine import KnowledgeFrame
 from .prepared import PreparedResonator,PreparedRead
 
@@ -30,7 +30,7 @@ class BoundOperatorReader:
     Not a training or provenance oracle. Fit and CAL packets must use
     distinct query/source/group identities; no external results accepted.
     """
-    def __init__(self,body,reader,fit_packets,cal_packets,*,cache_dependencies=False):
+    def __init__(self,body,reader,fit_packets,cal_packets,*,cache_dependencies=False,journal_locality=False):
         if not isinstance(body,KnowledgeBody) or not isinstance(reader,PreparedResonator):
             raise ValueError('existing HKB and prepared reader required')
         fit_packets=tuple(fit_packets);cal_packets=tuple(cal_packets)
@@ -55,25 +55,51 @@ class BoundOperatorReader:
         if any(a&b for a,b in zip(fs,cs)):raise ValueError('FIT/CAL source overlap')
         self._body=body;self._reader=reader;self._deps=fit+cal;self._location=next(iter(locs))
         self._binding=object()
-        if type(cache_dependencies)!=bool:raise ValueError('cache_dependencies must be bool')
+        if type(cache_dependencies)!=bool or type(journal_locality)!=bool or (journal_locality and not cache_dependencies):raise ValueError('journal locality requires opt-in cache')
         # Match existing HKB trajectory owner/Atlas epoch contract. This
         # optimization is experimental and opt-in for the exact inspected
         # single-writer implementation. No cache across owner replacement.
-        self._cache_dependencies=cache_dependencies
-        self._atlas=body._atlas;self._owner=body._owner
-        self._epoch=None;self._dependency_result=None;self.dependency_reads=0
+        self._cache_dependencies=cache_dependencies;self._journal_locality=journal_locality
+        self._atlas=body._atlas;self._owner=body._owner;self._journal=body._journal
+        self._epoch=None;self._journal_pos=None;self._dependency_result=None;self.dependency_reads=0;self.journal_entries_checked=0
+        self._dep_keys=set();self._dep_events=set();self._dep_sources=set()
+        for d in self._deps:
+            q=Query.parse(d.packet);o=q.orientations[0]
+            self._dep_keys.add((q.scope,q.context,q.time,o.predicate,o.from_role,o.identity))
+            self._dep_events.update((q.scope,e)for e in d.evidence.events)
+            self._dep_sources.update(p[0]for p in d.evidence.pins)
+    def _irrelevant_journal_delta(self,epoch):
+        if not (self._journal_locality and self._dependency_result is True and self._journal_pos is not None
+                and self._body._journal is self._journal and len(self._journal)-self._journal_pos==epoch-self._epoch):
+            return False
+        for kind,payload in self._journal[self._journal_pos:]:
+            self.journal_entries_checked+=1
+            if kind=='revoke':
+                if not isinstance(payload,tuple) or len(payload)!=5 or payload[0]in self._dep_sources:return False
+            elif kind=='write':
+                try:
+                    row=decode(payload)
+                    location=(row['scope'],row['context'],row['time'],row['predicate'])
+                    keys={location+(role,identity)for role,identity in zip(self._body.roles[row['predicate']],(row['left'],row['right']),strict=True)}
+                    if row['source']in self._dep_sources or (row['scope'],row['event'])in self._dep_events or keys&self._dep_keys:return False
+                except (KeyError,ValueError,TypeError):return False
+            else:return False
+        return True
     def dependencies_current(self):
         if self._body._atlas is not self._atlas or self._body._owner is not self._owner:return False
         epoch=self._atlas.epoch
         if type(epoch)!=int or epoch<0 or (self._epoch is not None and epoch<self._epoch):return False
         if self._cache_dependencies and self._epoch==epoch:return self._dependency_result
+        if self._irrelevant_journal_delta(epoch):
+            self._epoch=epoch;self._journal_pos=len(self._journal)
+            return True
         good=True
         for d in self._deps:
             self.dependency_reads+=1
             if not self._body.current(d.packet,d.evidence):
                 good=False;break
         if self._atlas.epoch!=epoch:return False
-        if self._cache_dependencies:self._epoch=epoch;self._dependency_result=good
+        if self._cache_dependencies:self._epoch=epoch;self._dependency_result=good;self._journal_pos=len(self._journal)
         return good
     def read(self,packet,frame,g):
         q=Query.parse(packet).wire()

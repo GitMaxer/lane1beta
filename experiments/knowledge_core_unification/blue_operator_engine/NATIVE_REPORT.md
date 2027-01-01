@@ -293,20 +293,83 @@ raw распределения 50 257 токенов различались в 6
 speed +1 200, вместе **31 199**. Незавершённые попытки B с отказом
 не засчитывались.
 
-## Следующая факторная проверка
+## Факторная проверка 12167/12171 — границы sequence и latency
 
-Запущены 12167 и 12171 на новой независимой замороженной версии кода:
-strong fixed, adaptive per-token, stable plan + per-token feedback
-(изоляция стабильности от строгого sequence reward), stable plan +
-strict sequence feedback и последний с заранее зафиксированной
-latency preference FIT12161 (не hard latency SLA). Одинаковая A3/B1
-обучающая доза; другой seed, без retuning по held. Опциональный
-same-owner plan-histogram-sham переставляет предварительно наблюдённые
-планы на уровне запроса, сохраняет точную гистограмму, не использует
-метки; если реально все планы одинаковые — отказ, а не фиктивный sham.
-Сравнение histogram exposure не означает одинаковое число физических
-тактов, поскольку продолжение может различаться. Результаты ещё
-не включены в приведённые выше числа.
+Два свежих независимых owner seeds, общая замороженная версия кода,
+A3/B1, тот же native train budget 924 ticks/arm и source FIT/CAL/HELD.
+Held B имеет 29 случаев на 12167 (один класс предоставил только один
+eligible B-held вместо двух) и 30 на 12171; это заранее заданная
+детерминированная source selection, одинаковая внутри seed, не
+фильтрация по ответу. Добавили stable plan + per-token feedback как
+факторный контроль, разделяющий устойчивость плана и delayed strict
+sequence reward. Latency-sequence использует исключительно независимую
+CPU calibration prior 12161, никакого retuning по held и одинаковый
+declared static work cap 32 768 (не SLA latency). Strong fixed
+прежний A-CAL выбор, не использует held accuracy.
+
+| Вариант | A 12167 /18 | B /29 | retained | A 12171 /18 | B /30 | retained |
+|---|---:|---:|---:|---:|---:|---:|
+| Strong CAL fixed | 14 | 13 | 10/14 | 11 | 10 | 4/11 |
+| Adaptive volatile token | 12 | 14 | 10/12 | 11 | 12 | 5/11 |
+| Stable plan + token reward | 13 | 12 | 9/13 | 11 | 12 | 5/11 |
+| Stable plan + strict sequence reward | 13 | 13 | 10/13 | 11 | 12 | 5/11 |
+| Stable sequence + CPU latency prior | 12 | **15** | 10/12 | 11 | **6** | 5/11 |
+
+| Сумма 2 новых seed | B exact /59 | retained/prior correct | learned EOS/59 | new B complete/23 | B novel/11 |
+|---|---:|---:|---:|---:|---:|
+| Strong CAL fixed | 23 | 14/25 | 57 | 6 | 2 |
+| Adaptive volatile token | **26** | 15/23 | 59 | **7** | 3 |
+| Stable token | 24 | 14/24 | 59 | 6 | 2 |
+| Strict sequence | 25 | 15/24 | 59 | 6 | 2 |
+| Latency-sequence | 21 | 15/23 | 59 | 4 | 2 |
+
+Идентичная обучающая доза, W path dose в пределах примерно 1%
+контроля. На новых seed volatile token даже немного выше stable strict
+sequence по total, поэтому A3 superiority 12149/12157 не переносится
+как универсальный закон. Stable token сам по себе не лучше volatile.
+Дополнительная strict sequence reward не дала устойчивого causal
+прироста относительно stable token в обоих seed. Latency calibration
+помогла12167 (15 вместо13, reader median461 вместо603 µs), но
+ухудшила12171 (6 вместо12, B new0; reader737 вместо605 µs), поэтому
+**latency policy не включать по умолчанию**. Reader latency зависит
+и от реального source/ZAP/plan контекста и CPU contention; простая
+prior не гарантирует снижение.
+
+### Same-owner plan-histogram-sham: причинная специфика выбора
+
+Более сильная проверка, чем utility sham. Берём реальные onset
+назначения планов из held read, детерминированно переставляем их
+между query frames, сохраняя точную гистограмму. Ни native target,
+ни expected label в этой перестановке нет. Same trained owner,
+exact CA3/prep parity и selector/W/chemistry rollback. На запросах
+с тем же планом output path должен быть детерминистически тем же;
+на переставленных планах проверяем действительную physical input
+и raw 50 257 logits. Plan-histogram не равна одинаковой сумме
+per-token work (continuation может отличаться), это контролирует
+распределение планов по запросам.
+
+| Owner/arm | hist | изменено/всего | true exact | shuffled exact | shuffled physical ticks |
+|---|---|---:|---:|---:|---:|
+| 12167 sequence | phasor20, original9 | 18/29 | 13 | 12 | 388 |
+| 12167 latency-sequence | original24, phasor5 | 10/29 | 15 | 14 | 412 |
+| 12171 sequence | tensor18, original11, phasor1 | 24/30 | 12 | 12 | 436 |
+| 12171 latency-sequence | одна ветка плана | отказ | 6 | n/a | 0 |
+
+На **36/36 неизменённых plan assignments** бит-идентичны фактический
+первый cortical input, full raw score hash и winner. Из 52 переставленных
+в 48 фактический input и full score hash изменены, argmax изменён в 2/52.
+True exact40/88 vs shuffled38/88. Это строгая причинная специфичность
+операторного расчёта (не декоративный selector), но выигрыш в
+конечных ответах мал, не универсален. Один collapsed single-plan
+arm честно отказался от фиктивного shuffle.
+
+12167 8 737 +12171 8 481 =17 218 actual physical ticks, включая
+1 236 дополнительных matched-histogram shams. Полные receipts и
+exact state restore. Shared frozen source
+`native_evidence_source_12167.json.xz` содержит фактический код
+обоих seed12167/12171; явный `native_operator_latency_run.py`
+и source prior receipt позволяют повторить. Никаких изменений
+основной runtime/branch.
 
 ## Воспроизводимость
 
@@ -346,6 +409,6 @@ frozen held selector, отсутствие выдуманного reward при 
 feedback и максимальную histogram-preserving перестановку. Эти unit-тесты сами не являются физическими
 тактическими прогонами.
 
-**Подтверждённый итог на момент A3: 29 999 actual native CPU ticks
-(10 241 ранних +19 758 A3), плюс отдельные 1 200 speed-тактов.
-Всего 31 199, дополнительные factorial прогоны ещё не включены.**
+**Подтверждённый итог: 47 217 actual native CPU ticks
+(10 241 ранних +19 758 A3 +17 218 factorial), плюс отдельные 1 200 speed-тактов.
+Всего 48 417. Transport calibration отдельным отчётом и отдельным ledger.**

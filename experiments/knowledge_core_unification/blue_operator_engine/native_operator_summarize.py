@@ -43,7 +43,8 @@ def stage(v):
         observed_vocabulary=ev.get('registered_vocab_count'),raw_native_receipts_verified=ev.get('observed_rollout_receipts_verified'),
         operator_bytes=v['operator_bytes'],weights=weights,train_plan=dict(plan(tr)),eval_plan=dict(plan(er)),mean_cost=cost,train_sequence_audit=train_sequence_audit,
         selector=p.get('selector'),selector_frozen=p.get('selector_frozen_during_held'),selector_pin=p.get('selector_pin'),
-        strong_cal_fixed=p.get('chosen_fixed'),cal_metrics=p.get('cal_metrics'),feedback=len(p.get('feedback',[])),
+        strong_cal_fixed=p.get('chosen_fixed'),cal_metrics=p.get('cal_metrics'),feedback_scope=p.get('feedback_scope','per_token'),
+        cost_prior_type=p.get('cost_prior_type'),declared_plan_costs=p.get('declared_plan_costs'),declared_work_cap=p.get('declared_work_cap'),feedback=len(p.get('feedback',[])),
         feedback_success=sum(r['success']for r in p.get('feedback',[])),feedback_native_winner_checked=sum(r.get('native_winner_agrees') is True for r in p.get('feedback',[])),
         collisions=collisions(er))
 
@@ -91,7 +92,8 @@ def source_audit(v,source,words):
 
 def summarize(d):
     out=dict(seed=d['seed'],status=d['status'],runtime_blobs=d.get('runtime_blobs'),runtime_versions=d.get('runtime_versions'),
-             error=d.get('error'),restored_exact=d.get('restored_exact',False),a_waves=d.get('a_waves',2),source_pins=d.get('source_pins'),arms={})
+             error=d.get('error'),restored_exact=d.get('restored_exact',False),a_waves=d.get('a_waves',2),source_pins=d.get('source_pins'),
+             experiment_metadata=d.get('experiment_metadata'),initial_projector_pin=d.get('initial_projector_pin'),arms={})
     ticks=0;causal_ticks=0
     for name,a in d['arms'].items():
         e={s:stage(v)for s,v in a['stages'].items()if v.get('status')=='complete'}
@@ -129,6 +131,18 @@ def summarize(d):
                 r=z['evaluation'];causal_ticks+=r['physical_ticks']
                 hs.update(correct=r['completed_correct'],n=r['case_count'],ticks=r['physical_ticks'],timed_ticks=z['timed_ticks'],
                           true_correct=a['stages']['B']['evaluation']['completed_correct'],true_ticks=a['stages']['B']['evaluation']['physical_ticks'])
+                def first(log,kind):return {x['prompt']:x for x in log if x.get('kind')==kind and x.get('pos')==0}
+                orig=a['stages']['B']['eval_transport'];shuffled=z['log']
+                p1,p2=first(orig,'post_read'),first(shuffled,'post_read')
+                q1,q2=first(orig,'token_result'),first(shuffled,'token_result')
+                detail={}
+                for changed in (True,False):
+                    ps=[p for p in set(p1)&set(p2) if (p1[p]['plan']!=p2[p]['plan'])==changed]
+                    detail['changed_plan'if changed else 'unchanged_plan']=dict(n=len(ps),
+                      input_changed=sum(p1[p].get('physical_transport')!=p2[p].get('physical_transport')for p in ps),
+                      scores_changed=sum(q1[p].get('score_hash')!=q2[p].get('score_hash')for p in ps),
+                      winner_changed=sum(q1[p].get('winner')!=q2[p].get('winner')for p in ps))
+                hs['first_physical_specificity']=detail
             e['histogram_sham']=hs
     out['completed_stage_ticks']=ticks;out['same_owner_causal_ticks']=causal_ticks;out['physical_ticks']=ticks+causal_ticks
     return out
