@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 from .tensor_sketch import TensorSketch
-from .tensor_physical_events import BinaryEventSketch,PrefixBinaryAccumulator,ZeroGateBinarySketch,stream_window
+from .tensor_physical_events import BinaryEventSketch,PrefixBinaryAccumulator,ZeroGateBinarySketch,ungated_dense_binary_float64,stream_window
 
 class PhysicalBinaryTests(unittest.TestCase):
     def test_exact_parity_binary_density(self):
@@ -64,5 +64,21 @@ class PhysicalBinaryTests(unittest.TestCase):
                         self.assertEqual(d['products'],0)
                 np.testing.assert_allclose(b.bind(x,y,'fft'),ref,atol=1e-10)
             with self.assertRaises(ValueError):b.bind(np.zeros(128),np.ones(128)*2)
+
+    def test_dtype_stable_dense_zero_control(self):
+        from unittest.mock import patch
+        from . import tensor_physical_events as module
+        actual=module._dense_conv
+        dtypes=[]
+        def checked(a,b):
+            dtypes.append((a.dtype,b.dtype))
+            return actual(a,b)
+        op=TensorSketch.create(128,128,512,7)
+        with patch.object(module,'_dense_conv',checked):
+            v=ungated_dense_binary_float64(op,np.zeros(128,dtype=np.float32),np.zeros(128,dtype=np.float32))
+            w=ungated_dense_binary_float64(op,np.ones(128,dtype=np.float32),np.zeros(128,dtype=np.float32))
+        self.assertEqual(dtypes,[(np.dtype('float64'),np.dtype('float64'))]*2)
+        np.testing.assert_array_equal(v,np.zeros(512))
+        np.testing.assert_array_equal(w,np.zeros(512))
 
 if __name__=='__main__':unittest.main()

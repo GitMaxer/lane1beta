@@ -29,7 +29,10 @@ def _frozen(x, dtype):
 
 def _count(x, h, s, width):
     nz = np.flatnonzero(x)
-    return np.bincount(h[nz], weights=x[nz] * s[nz], minlength=width), int(len(nz))
+    # NumPy empty weighted bincount returns int64, not float64. Keep
+    # the declared numeric contract for both silent and active input;
+    # otherwise exact dense convolution silently switches dtype/backend.
+    return np.bincount(h[nz], weights=x[nz] * s[nz], minlength=width).astype(np.float64,copy=False), int(len(nz))
 
 
 def _event_conv(a, b):

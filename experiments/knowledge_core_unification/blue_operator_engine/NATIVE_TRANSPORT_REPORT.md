@@ -98,4 +98,127 @@ nonclaim. Эти три теста сами не физические.
 и полный код по каждому собственному файлу). Source labels штатного
 синтетического HKB bank — только исходные FIT/CAL наблюдения;
 физическая sensitivity calibration не получает ни target label,
-ни lexical answer ID. Результат ещё не зарегистрирован.
+ни lexical answer ID. Оба прогона завершены, exact fixed-W rollback. Незавершённый
+технический restart 12177 до первой завершённой физической CAL
+receipt сохранён отдельно: наблюдаемая chemistry mean должна
+браться из actual torch boundary receipt, а не воспроизводиться
+через float64 NumPy mean (это могло нарушить точный numerical replay).
+Из этого restart не засчитываются физические такты.
+
+| Показатель | 12177 | 12183 |
+|---|---:|---:|
+| Реальные CAL stock + ± contrasts ticks | 2340 | 2340 |
+| Реальные HELD validation ticks | 360 | 360 |
+| Всего actual physical ticks | 2700 | 2700 |
+| Обе ветки пары eventful | 192/192 | 192/192 |
+| Physical response rank /32 | 32 | 32 |
+| Source resonance rank /24 | 24 | 20 |
+| Feature hash plus ≠ minus | 192/192 | 192/192 |
+| Full raw score hash plus ≠ minus | 192/192 | 192/192 |
+| Native raw winner plus ≠ minus | 143/192 | 183/192 |
+| Суммарный spike count на **каждом** ± rollout | 256 | 256 |
+| CAL source/presented Gram error max | 5.55e−16 | 6.66e−16 |
+
+Итого **5 400 настоящих physical ticks** (плюс 18 preflight).
+768 actual ± rollouts с одинаковым total spike count256, но во
+всех 384 ± парах различны actual SLL feature и full-vocabulary
+score hash. В 326/384 изменился конкретный raw winner; target
+labels не существовали в физической calibration панели. Это
+сильная причинная демонстрация зависимости от направления,
+не доказательство улучшенного языка. На каждом seed фактическое
+пересечение CAL роль-BPE IDs и source-role BPE IDs =0.
+Нативный проектор и весь owner state побитово восстановлены.
+
+### Математическая цель и actual HELD
+
+Целевая CAL covariance sensitivity, stock не участвует:
+
+| Lift | 12177 | 12183 |
+|---|---:|---:|
+| Random | .184745 | .147433 |
+| Sensitive aligned | **.344844** | **.298072** |
+| Same sensitive subspace sham | .225489 | .173730 |
+| Reverse sensitivity | .133903 | .102854 |
+
+Искомый математический критерий успешно максимизирован независимо
+(примерно 1.87× и 2.02× random), однако actual native-feature
+geometry на независимых HELD комбинациях не следует из него.
+
+| Actual HELD, CKA source/native | 12177 | 12183 |
+|---|---:|---:|
+| Stock | .652637 | .589028 |
+| Random isometric | .715666 | .672027 |
+| Sensitive aligned | **.732956** | .657216 |
+| Same-subspace sham | .732273 | .654283 |
+| Reverse sensitivity | .697801 | **.672080** |
+
+Все пять arms на обоих seed: 12/12 actual events, 12/12 unique
+native feature and full-score hashes, mean spike count=256
+и 72 physical ticks. Aligned lift на12177 превосходит random только
+на .01729 и matched sham только на .00068 (< заранее требуемой .02).
+На12183 уступает random и reverse. **Оба gate FAIL.** Поэтому
+conditional native A→B training этих lifts **не запущен**;
+не интегрировать sensitivity alignment как доказанное улучшение.
+Это информативный отрицательный результат, не неисправность источника.
+
+Actual HELD source-code Gram errors всех lifts <=7.78e−16,
+каждый admitted 12/12 с error нормы и cosine <=2.23e−16.
+CA3/pole/motor/prep byte parity на всех HELD queries, full raw
+score hashes меняются 12/12 vs stock для всех ненулевых maps.
+При этом whole HELD **transmitted** Gram не совпадает — максимальная
+разница относительно random .0905 на12177 и .1006 на12183;
+общий CAL tangent не гарантирует HELD physical Gram.
+Strong specific sham сохраняет весь calibrated sensitive subspace и
+source Gram, не подменяет информацию; его близкий CKA опровергает
+специфичность covariance alignment.
+
+Signed physiological changes в token window median ATP примерно
+−.016976 (12177) /−.017163 (12183), ADO +.033791/+ .034160, различия
+между lifts на порядке 10⁻⁷–10⁻⁶; whole-query ATP −.018005/−.018194.
+Не считать эти величины измеренной аппаратной энергией. Они показывают,
+что CKA результат не вызван простым изменением total spike count
+или большим scalar metabolic dose.
+
+### Дополнительная post-hoc локализация: геометрия причинного приращения
+
+Без новых физических прогонов, на тех же HELD логах: stock response
+вычитается из ответа с ненулевым резонансом **того же** query и owner.
+CKA источника и causal delta feature отделяет новое влияние HKB от
+базовой stock source geometry. Это вторичный анализ после
+предварительно зарегистрированного результата, не замена failed gate.
+
+| Lift | input delta CKA 12177 | feature delta CKA | input delta CKA 12183 | feature delta CKA |
+|---|---:|---:|---:|---:|
+| Random | .9744 | **.9376** | .9856 | .9356 |
+| Sensitive | .9734 | .9249 | .9863 | .8689 |
+| Same subspace sham | .9676 | .9072 | .9874 | .8797 |
+| Reverse | .9719 | .9050 | .9859 | **.9521** |
+
+Даже causal source perturbation довольно хорошо сохраняет геометрию
+при прохождении нативного pristine контура; max-sensitivity alignment
+не приносит specificity и на 12183 ухудшает delta geometry. Это не
+противоречит contraction в обученном/рекуррентном Mesh/L5, который
+требует отдельного измерения. Результат мотивирует новую objective
+равномерного **physical pullback metric**, а не maximizing gain.
+Сохранено в native_evidence_transport_secondary_delta.json.
+
+### Вывод и следующий тест
+
+Повышать чувствительность native SLL к вариациям входа (max
+trace) недостаточно для сохранения конкретной source geometry.
+Следующий концептуальный кандидат: **balanced physical metric** —
+выбор изометрического подпространства с более равномерным
+собственным спектром, либо явно обратимая ограниченная компенсация
+измеренной кривизны (не default, separate singular-matched sham),
+с новым независимым CAL/HELD протоколом. Это другая цель:
+минимизация искажений метрики, а не максимизация возбуждения.
+Повторно выбирать basis из неудачных HELD результатов запрещено.
+
+Полные lossless receipts:
+native_evidence_transport_12177.json.xz,
+native_evidence_transport_12183.json.xz,
+агрегат native_evidence_transport_summary.json. Source snapshot
+native_evidence_source_transport_12177_12183.json.xz привязан к
+SHA каждого файла в обоих прогонах. Actual tick total этой серии
+=5 418 (5 400 qualification +18 preflight), отдельно от
+47 217 native-language ticks и 1 200 speed ticks в NATIVE_REPORT.

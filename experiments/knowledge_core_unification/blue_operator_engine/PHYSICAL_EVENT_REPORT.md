@@ -1,5 +1,3 @@
-> **Квалификация latency пока открыта:** после фиксации этого отчёта выявлено, что NumPy bincount с пустым weighted input возвращает int64, а с ненулевым — float64. Это могло искусственно замедлить dense baseline на silent ticks. Exact numerical parity и observed event counts остаются валидными; приведённые сравнения времени являются предварительными и не доказывают преимущество над сильным float64-контролем. Корректированный независимый эксперимент запущен.
-
 # BLUE — точная событийная геометрия на реальных zone_spikes
 
 **Отдельный вычислительный аудит, не новый нативный эксперимент.** Входы — actual Flat/HMT14 physical zone_spikes из эксперимента Blue native_phasor_transport (selector), shape [2,1,128], float32, ровно 0/1. Каждый массив восстановлен из genuine base64 bytes, SHA-256 и измеренный spike_count проверены. Проверены четыре последовательных физических и cortical clocks каждого изолированного окна и exact rollback owner. Не синтезируем векторы из counts, не вызываем физические тики. Родительский native_phasor_evidence.xz содержит actual исходные записи; в нашем аудите также сохранены все binary bitstreams и SHA их исходных little-endian float32 bytes. У 13411 880/880 bitstreams восстанавливают оригинальные байты точно.
@@ -40,7 +38,7 @@ D512 complement −82.75% vs активная событийная свёртк�
 
 Current-tick streaming exact, но переход silence→burst и burst→silence обе дорогие. В каждой панели generic current delta products **ровно 2×** fresh active-event products. Например, D512: 4 440 536 vs2 220 268; нет малых изменений. Prefix (накопление внутри окна, не рекуррентный readout) имеет 660/880 неизменённых шагов, generic delta products 1/3 fresh prefix event products. Все 220/220 windows: pooled prefix sketch совпал с суммой per-tick sketches; lagged pair (& предыдущий тик) нулевой во всех880/880, поскольку реальный burst один. Это отрицательная граница на данном fixture: никаких доказательств временного связывания между разными фазами.
 
-## Положительный результат: exact минимальный zero gate
+## Предварительный положительный timing: exact минимальный zero gate (dtype confound, исправление ниже)
 
 В отдельном audit минимальный gate проверен на тех же исходных actual массивов (не новые физические тики). Backend policy выбран **только** по source FIT 13411 (18 sources), по сумме medians на этом split. CAL8 и HELD18 source не участвуют. Во всех10 panels FIT выбрал gate_dense. Compare: FIT-best fixed exact no-cache (event/dense/direct), дополнительный strongest fixed включая cached/FFT. FFT не допускается strict integer-exact policy. Каждая строка — среднее per-case measured medians (пять измерений после двух warmup), включает binary validation, support scans и сами свёртки; не native tick latency.
 
@@ -51,7 +49,7 @@ Current-tick streaming exact, но переход silence→burst и burst→sil
 |256|360|9.804|23.606|−58.5%|19.855/6.400|
 |512|360|13.931|25.263|−44.9%|32.980/6.550|
 
-Все 3600/3600 HELD across views точны. На half64/32/64/256 экономия против fixed no-cache 23.6–34.7%. Положительный выигрыш за счёт **отсутствия вычисления при реально нулевом физическом сигнале**, не за счёт приближённого обрезания или ускорения насыщенного события. Strict dense gate на eventful может быть медленнее fixed dense из-за validation/support overhead. При реальной частоте входных событий, отличной от measured owner, скорость должна проверяться заново. Никаких выводов о GPU/Loihi energy.
+Все 3600/3600 HELD across views точны. На half64/32/64/256 предварительная экономия против fixed no-cache 23.6–34.7%. **Эти timing числа предварительные из-за dtype confound; исправленное сравнение ниже.** Положительный выигрыш за счёт **отсутствия вычисления при реально нулевом физическом сигнале**, не за счёт приближённого обрезания или ускорения насыщенного события. Strict dense gate на eventful может быть медленнее fixed dense из-за validation/support overhead. При реальной частоте входных событий, отличной от measured owner, скорость должна проверяться заново. Никаких выводов о GPU/Loihi energy.
 
 Для prefix-only exact накопления внутри отдельных окон применён также minimal gate. На 13411 HELD 270/360 no-op; D64 prefix shortcut mean13.478µs vs fresh dense12.251 (выигрыша нет), D512 prefix20.192 vs fresh dense56.405 или fresh gate30.110 (есть detached выигрыш в этом особом одно-burst окне). Нельзя переносить этот результат на непрерывную динамику, где C/zone counts меняются каждый тик или нейромедиаторное состояние изменяет резонанс даже при silence.
 
@@ -67,7 +65,7 @@ Current-tick streaming exact, но переход silence→burst и burst→sil
 
 Исходный physical stream SHA/clock, actual binary bitstreams, raw detached timings, exact output hashes, actual product counts и per-window stream receipts в compressed evidence. Второй независимый owner 13417 завершён в уже запущенном selector исследовании; его результаты в следующем разделе.
 
-## Независимое подтверждение 13417 (после завершения actual source)
+## Независимое подтверждение 13417 (actual source; timing предварительный до dtype исправления)
 
 Raw owner 13417 из полного файла двух владельцев, SHA-256 6f53b2aa62c68e6b64757b5e90a9c14d09a1ca7afb959b82550322b1300e2d9f. Initial da33680dce8d533db8ace8c23fc0a76ab7d957c30f9b4667d9113dbcde8d1899, SDR source 001401b4827e6cd0b929b72db8eb5f0707f323cd84fddc44018cb9fc99ea6b40. 880 genuine measured source ticks, наш CPU аудит **0** новых ticks. Суммарно 1760 ранее измеренных selector ticks, не суммировать повторное чтение с native ledger. Оба владельца: 1320/1760 silent, 440 eventful одного и того же второго тика. 13417 eventful support 237–243/256, median239. Оба исходных owner дают 1760/1760 packbits→original float32 bytes SHA exact.
 
@@ -101,3 +99,20 @@ Static overhead только D·8 bytes (+512…4096 для full D64…512), х�
     python -m experiments.knowledge_core_unification.blue_operator_engine.tensor_physical_events --compare experiments/knowledge_core_unification/blue_operator_engine/physical_event_evidence_minimal_13411.json.xz experiments/knowledge_core_unification/blue_operator_engine/physical_event_evidence_minimal_13417.json.xz --out experiments/knowledge_core_unification/blue_operator_engine/physical_event_evidence_policy.json.xz
 
 physical_event_evidence_index.json — SHA-256/размеры всех аудитов и case counts. Аудит 13411 был произведён до append второго owner; source-file SHA отличается, но raw per-tick hashes и owner pin сохранены. 5/5 unit tests. Публикация только в Blue; пакет не меняет defaults.
+
+## Существенное исправление timing comparator: dtype-стабильный baseline
+
+В проспективном full-tick sidecar исследовании обнаружен confound: NumPy weighted bincount при пустых indices возвращает int64, в остальных случаях float64. Dense np.convolve на полностью нулевом int64 массиве D512 в отдельной диагностике ~104.6µs против float64~24.3µs. Поэтому предыдущие fixed dense timings на silence **предварительные**, exact output parity и реальные support/clock measurements по-прежнему действительны. Blue research _count теперь всегда float64; архив исходных timing receipts не изменён.
+
+Выполнен отдельный corrected detached rerun на настоящих тех же 13411/13417 raw binary arrays (0 новых физических ticks), baseline ungated_dense_binary_float64: exact binary ±1 hash gather без лишнего амплитудного multiply, оба CountSketch явно float64, без zero shortcut. Это более сильный и dtype-stable exact baseline. Снова fit только 13411 FIT, второй owner independent, никаких ответов/меток.
+
+| Full-zone D | 13411 HELD gate/fixed mean µs | reduction | independent13417 gate/fixed mean µs | reduction | FIT-best fixed exact |
+|---:|---:|---:|---:|---:|---|
+|64|9.075/14.155|35.89%|9.612/15.195|36.74%|dense_f64|
+|128|13.698/23.323|41.27%|10.040/17.175|41.54%|dense_f64|
+|256|13.311/25.065|46.89%|11.814/22.498|47.49%|dense_f64|
+|512|16.830/29.868|43.65%|15.487/28.282|45.24%|direct|
+
+Это новые detached latency, same protocol mean of case medians, не реальная physical tick latency. Абсолютное время изменилось из-за runtime/load differences; сравнение только внутри corrected rerun. Все10 panels снова FIT выбрали gate_dense. Independent local panels reduction29.76–37.23% vs strong fixed. Exact gate8 800/8 800 на втором, 3 600/3 600 HELD первого. Численный выигрыш сохраняется после устранения confound: причина — genuine zero support, а не неудачный dtype. Prefix timing после исправления не универсален, D512 independent prefix26.39µs vs fresh float64 dense40.217 / fresh gate33.42; компактные случаи иногда проигрывают.
+
+Corrected receipts physical_event_evidence_corrected_13411.json.xz, physical_event_evidence_corrected_13417.json.xz, physical_event_evidence_policy_corrected.json.xz. Воспроизведение: те же --minimal команды с дополнительным --corrected; затем --compare двух corrected receipts (mix legacy/corrected rejected). 6/6 unit tests включая exact dtype стабилизацию и silent regression. Старые предварительные receipts остаются как диагностика. Последующий **новый physical sidecar** эксперимент с dtype-stable baseline описан в NATIVE_EVENT_SIDECAR_REPORT.md, его actual ticks считаются отдельно.

@@ -181,6 +181,23 @@ class ZeroGateBinarySketch:
             fold_additions=fold,fft_bins=bins,static_bytes=self.static_bytes)
 
 
+def ungated_dense_binary_float64(op,left,right):
+    """Strong dtype-stable binary baseline, no zero shortcut.
+
+    NumPy bincount with empty weights/indices returns int64. Convert the
+    count arrays to float64 in both cases so exact dense convolution does
+    not silently switch to a much slower integer kernel on silence.
+    """
+    x=ZeroGateBinarySketch._checked(left,len(op.left_hash))
+    y=ZeroGateBinarySketch._checked(right,len(op.right_hash))
+    ix,iy=np.flatnonzero(x),np.flatnonzero(y)
+    a=np.bincount(op.left_hash[ix],weights=op.left_sign[ix],minlength=op.width).astype(np.float64,copy=False)
+    b=np.bincount(op.right_hash[iy],weights=op.right_sign[iy],minlength=op.width).astype(np.float64,copy=False)
+    out=_dense_conv(a,b)
+    if not np.isfinite(out).all():raise FloatingPointError('nonfinite dense binary baseline')
+    return _frozen(out,np.float64)
+
+
 class PrefixBinaryAccumulator:
     """Within one actual window only, no cross-rollback persistent memory.
 
@@ -376,7 +393,7 @@ GATE=('gate_active','gate_dense','gate_direct','gate_fft')
 GATE_MODES={'gate_active':'active','gate_dense':'dense','gate_direct':'direct','gate_fft':'fft'}
 
 
-def audit_minimal(owner,seed_offset=14501):
+def audit_minimal(owner,seed_offset=14501,corrected=False):
     rng=np.random.default_rng(owner['seed']+seed_offset+99)
     panels=[]
     for view,sl,widths in VIEWS:
@@ -398,10 +415,11 @@ def audit_minimal(owner,seed_offset=14501):
                     exact_equal={name:bool(np.array_equal(v,ref)) for name,v in values.items()}
                     err={name:float(np.max(np.abs(v-ref))) for name,v in values.items()}
                     _,ledger=gate.ledger(x,y,'dense')
-                    mode_list=BASE+GATE+('zero_complement',)
+                    mode_list=(tuple('dense_f64' if x=='dense' else x for x in BASE) if corrected else BASE)+GATE+('zero_complement',)
                     times={name:[] for name in mode_list}
                     def f(name):
                         if name=='cached':return cached.bind(x,y)
+                        if name=='dense_f64':return ungated_dense_binary_float64(op,x,y)
                         if name=='zero_complement':return binary.bind(x,y,'complement')
                         if name in GATE_MODES:return gate.bind(x,y,GATE_MODES[name])
                         return op.bind_fast(x,y,name)
@@ -414,7 +432,7 @@ def audit_minimal(owner,seed_offset=14501):
                     (pv,noop),pt=timed(lambda:prefix.update(x,y))
                     # Same accumulated prefix, fresh strong exact path and
                     # zero-gated dense; no recurrent state or native run.
-                    pd,dt=timed(lambda:op.bind_fast(sumx,sumy,'dense'))
+                    pd,dt=timed(lambda:ungated_dense_binary_float64(op,sumx,sumy)) if corrected and np.max(sumx)<=1 and np.max(sumy)<=1 else timed(lambda:op.bind_fast(sumx,sumy,'dense'))
                     pc,ct=timed(lambda:cached.bind(sumx,sumy))
                     pp,gt=timed(lambda:gate.bind(sumx,sumy,'dense')) if np.max(sumx)<=1 and np.max(sumy)<=1 else timed(lambda:op.bind_fast(sumx,sumy,'dense'))
                     records.append(dict(t=tick,source_sha=w['hashes'][tick],x_nnz=int(np.count_nonzero(x)),y_nnz=int(np.count_nonzero(y)),
@@ -440,9 +458,11 @@ def fit_gate_policy(owner):
         def choose(modes):
             return min(modes,key=lambda mode:sum(r['timing_us'][mode] for r in rows))
         key=f"{panel['view']}:{panel['width']}"
+        dense='dense_f64' if 'dense_f64' in rows[0]['timing_us'] else 'dense'
+        bases=tuple(dense if x=='dense' else x for x in BASE)
         policy[key]={'gate_exact':choose(('gate_active','gate_dense','gate_direct')),
-           'fixed_exact_no_cache':choose(('event','dense','direct')),
-           'fixed_any':choose(BASE),'gate_any':choose(GATE+('zero_complement',))}
+           'fixed_exact_no_cache':choose(('event',dense,'direct')),
+           'fixed_any':choose(bases),'gate_any':choose(GATE+('zero_complement',))}
     return policy
 
 
@@ -469,17 +489,19 @@ def evaluate_gate_policy(owner,policy,splits):
 
 
 def compare_evidence(files):
-    owners=[]
+    owners=[];protocols=set()
     for f in files:
         doc=json.loads(lzma.decompress(Path(f).read_bytes()))
         if not doc.get('minimal'):raise ValueError('minimal gate evidence required')
+        protocols.add(bool(doc.get('normalized_dense')))
         owners.extend(doc['owners'])
+    if len(protocols)!=1:raise ValueError('do not mix legacy and dtype-stable timing')
     if len(set(o['seed'] for o in owners))!=len(owners):
         raise ValueError('duplicate evidence owner')
     primary=next((o for o in owners if int(o['seed'])==13411),None)
     if primary is None:raise ValueError('13411 calibration owner missing')
     fit=fit_gate_policy(primary)
-    return dict(fitted_from_seed=13411,fitted_split='fit',policy=fit,
+    return dict(fitted_from_seed=13411,fitted_split='fit',normalized_dense=next(iter(protocols)),policy=fit,
        first_cal=evaluate_gate_policy(primary,fit,('cal',)),
        first_held=evaluate_gate_policy(primary,fit,('held',)),
        independent=[dict(seed=o['seed'],panels=evaluate_gate_policy(o,fit,('fit','cal','held')))
@@ -493,6 +515,7 @@ def main():
     p.add_argument('--out',type=Path,default=Path(__file__).with_name('physical_event_evidence.json.xz'))
     p.add_argument('--seeds',type=int,nargs='*')
     p.add_argument('--minimal',action='store_true')
+    p.add_argument('--corrected',action='store_true',help='dtype-stable float64 dense binary baseline in minimal audit')
     p.add_argument('--compare',type=Path,nargs='+',help='compare completed minimal evidence files; choose on 13411 FIT only')
     args=p.parse_args()
     if args.compare:
@@ -504,13 +527,13 @@ def main():
     result=[]
     for o in owners:
         if args.seeds and o['seed'] not in args.seeds:continue
-        r=audit_minimal(o) if args.minimal else audit_owner(o)
+        r=audit_minimal(o,corrected=args.corrected) if args.minimal else audit_owner(o)
         result.append(r)
         print(o['seed'],o['physical_ticks'],flush=True)
     if not result:raise ValueError('no requested completed owners')
     out=dict(source_name=args.source.name,source_file_sha=file_sha,new_physical_ticks=0,
         numpy=np.__version__,platform=platform.platform(),owners=result,
-        note='Actual serialized binary zone_spikes verified SHA/clock; no additional physical ticks. Full 128-channel zone pairs and experimental fixed local 64-channel slices. Time includes validation/scan; static table memory charged. Independent 4-tick stream resets.',minimal=args.minimal)
+        note='Actual serialized binary zone_spikes verified SHA/clock; no additional physical ticks. Full 128-channel zone pairs and experimental fixed local 64-channel slices. Time includes validation/scan; static table memory charged. Independent 4-tick stream resets.',minimal=args.minimal,normalized_dense=args.corrected)
     args.out.write_bytes(lzma.compress(json.dumps(out,separators=(',',':'),allow_nan=False).encode(),preset=6))
 
 if __name__=='__main__':main()

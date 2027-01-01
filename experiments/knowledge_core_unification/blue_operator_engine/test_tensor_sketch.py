@@ -134,5 +134,13 @@ class TensorTests(unittest.TestCase):
                 self.assertEqual(receipt.diagnostic_count_terms,nnz_a+nnz_b)
             with self.assertRaises(ValueError): CachedPairScatter(op,max_pair_count=5)
 
+    def test_count_sketch_dtype_stable_on_silence(self):
+        op=TensorSketch.create(24,16,512,1)
+        for a,b in ((np.zeros(24),np.zeros(16)),(np.ones(24),np.zeros(16)),(np.ones(24),np.ones(16))):
+            x,y,_,_=op.count_sketches(a,b)
+            self.assertEqual(x.dtype,np.dtype('float64'))
+            self.assertEqual(y.dtype,np.dtype('float64'))
+            np.testing.assert_array_equal(op.bind_fast(a,b,'dense'),op.bind_fast(a,b,'direct'))
+
 if __name__=='__main__':
     unittest.main()
