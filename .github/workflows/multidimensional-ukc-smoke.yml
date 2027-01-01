@@ -124,8 +124,7 @@ jobs:
         with:
           ref: 68afe63bb39dbf103883fd277a3244ce8cdf4de4
           path: experiments/knowledge_core_unification/source/main
-          sparse-checkout: ziwago/organism/flat.py
-          sparse-checkout-cone-mode: false
+          sparse-checkout: ziwago
           persist-credentials: false
       - name: Verify unchanged historical witness pin
         run: echo '65a3d70f2b944a4e4b4f0421fe7eeb1f2cc2354c4b087f61d2ec62b12165dd30  experiments/knowledge_core_unification/source/main/ziwago/organism/flat.py' | sha256sum --check
