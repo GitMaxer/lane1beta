@@ -81,6 +81,9 @@ class SourceAtlas:
     @property
     def chart(self):return self._chart
 
+    @property
+    def base_chart(self):return self._base.id
+
     def _values(self,obs,geometry):
         if type(obs)is not Observation:raise ValueError("exact observed source type")
         return geometry.coordinates(np.asarray(obs.values,dtype=float))
