@@ -1,0 +1,111 @@
+{
+  "locked": {
+    "calibration_seeds": [
+      55101,
+      55103,
+      55109
+    ],
+    "min_cal_accepted": 32,
+    "policies": {
+      "recurrent": {
+        "cal": {
+          "accepted": 434,
+          "correct": 428,
+          "risk": 0.013824884792626729,
+          "wrong": 6
+        },
+        "eligible_policies": 1230,
+        "method": "recurrent",
+        "policy": {
+          "max_entropy": 0.45,
+          "max_mix_gain": 0.015,
+          "max_score": 0.13,
+          "min_coverage": 0.75,
+          "min_margin": 0.02
+        },
+        "train": {
+          "accepted": 454,
+          "correct": 448,
+          "risk": 0.013215859030837005,
+          "wrong": 6
+        }
+      },
+      "robust": {
+        "cal": {
+          "accepted": 440,
+          "correct": 434,
+          "risk": 0.013636363636363636,
+          "wrong": 6
+        },
+        "eligible_policies": 1262,
+        "method": "robust",
+        "policy": {
+          "max_entropy": 0.45,
+          "max_mix_gain": 0.015,
+          "max_score": 0.2,
+          "min_coverage": 0.75,
+          "min_margin": 0.02
+        },
+        "train": {
+          "accepted": 456,
+          "correct": 450,
+          "risk": 0.013157894736842105,
+          "wrong": 6
+        }
+      },
+      "scalar_calibrated": {
+        "cal": {
+          "accepted": 368,
+          "correct": 366,
+          "risk": 0.005434782608695652,
+          "wrong": 2
+        },
+        "eligible_policies": 56,
+        "method": "scalar",
+        "policy": {
+          "max_entropy": 1.0,
+          "max_mix_gain": 1.0,
+          "max_score": 0.04,
+          "min_coverage": 0.75,
+          "min_margin": 0.04
+        },
+        "train": {
+          "accepted": 386,
+          "correct": 380,
+          "risk": 0.015544041450777202,
+          "wrong": 6
+        }
+      },
+      "scalar_residual": {
+        "cal": {
+          "accepted": 400,
+          "correct": 394,
+          "risk": 0.015,
+          "wrong": 6
+        },
+        "eligible_policies": 2350,
+        "method": "scalar",
+        "policy": {
+          "max_entropy": 0.85,
+          "max_mix_gain": 0.015,
+          "max_score": 0.06,
+          "min_coverage": 0.75,
+          "min_margin": 0.006
+        },
+        "train": {
+          "accepted": 428,
+          "correct": 422,
+          "risk": 0.014018691588785047,
+          "wrong": 6
+        }
+      }
+    },
+    "target_risk": 0.02,
+    "train_seeds": [
+      55001,
+      55003,
+      55007
+    ]
+  },
+  "sha256": "d051fd8778b4298b1839e3351442765e0f6280645fbd9ea9aee8e301776bbd75"
+}

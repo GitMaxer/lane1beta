@@ -35,3 +35,14 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -m unittest -q experiments.knowledge_core_unification.purple_hkb_complete_issuance_jan01.test_complete
 python -m experiments.knowledge_core_unification.purple_hkb_complete_issuance_jan01.benchmark
 ```
+
+## Дополнение: численный интервал решения
+
+Даже полное множество адресов не делает пороговый вывод математически точным на границе TOL. `interval.py` добавляет отдельное численное ограничение, не статистическую уверенность. Для той же дискретной маски и точного порядкового уровня, если каждая из трёх вероятностей отличается не более чем на TOL, то ошибка проекции на треугольник ограничена `e = TOL Σ||v_i||`; изменение нормированного квадрата расстояния не превосходит `(2 diam(V) e + e²)/3`. Множитель `(1-level_weight)` и малый численный резерв дают консервативный абсолютный bound. Каждая ветка сохраняет интервал лучшего и следующего кандидата. Если порог расстояния пересечён интервалом или нижняя граница runner-up минус верхняя граница best не превосходит порог уникальности, глобальное одиночное решение не выпускается. При отказе вложенные selections тоже очищаются. Никакого внешнего кеша, lookup через полный shared путь, по крайней мере два ранжированных кандидата. Не утверждаем абсолютную гарантию при произвольной модификации float/runtime; границы исходят из заявленного TOL и полного source seal.
+
+3 новых мира 18531/18537/18541 × две ширины: 6/6 обычных решений совпадают; умышленно пограничные score и margin дают 12/12 численных отказов. 9,000 независимых случайных локальных возмущений (3 seeds × 3 metric weights × 1,000), ни одно не нарушило формульный bound; максимальная измеренная доля 0.4284. 4 новых unit-теста, совместно **11/11** с полным выпуском. Это не семантическая калибровка и не замена обученному маршрутизатору.
+
+```sh
+python -m unittest -q experiments.knowledge_core_unification.purple_hkb_complete_issuance_jan01.test_complete experiments.knowledge_core_unification.purple_hkb_complete_issuance_jan01.test_interval
+python -m experiments.knowledge_core_unification.purple_hkb_complete_issuance_jan01.interval_benchmark
+```
