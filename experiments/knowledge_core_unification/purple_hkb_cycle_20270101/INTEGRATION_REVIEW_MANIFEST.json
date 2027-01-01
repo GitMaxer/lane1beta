@@ -1,0 +1,176 @@
+{
+  "version": "purple.integration.review.v1",
+  "common_base": "1f7c2c91686a3701b5ee939dba569efe0181380a",
+  "branch": "multidimensional-purple",
+  "automatic_merge": false,
+  "production_activation": false,
+  "review_only": true,
+  "standalone_dependency_closure": false,
+  "notes": "Paths are focused review entrypoints, not a minimal standalone cherry-pick or automatic merge list. Inspect exact transitive imports and common state independently. Reports/large evidence should remain separately referenced; never interpret count of evidence files as count of mechanisms.",
+  "candidates": [
+    {
+      "id": "source_cut",
+      "status": "priority_review",
+      "entrypoints": [
+        "purple_hkb_persistent_sole_jan01/gate.py",
+        "purple_hkb_persistent_sole_jan01/transition.py",
+        "purple_hkb_persistent_sole_jan01/checkpoint.py",
+        "purple_hkb_public_interface_jan01/interface.py"
+      ],
+      "reports": [
+        "purple_hkb_cycle_20270101/INTEGRATION_CONTRACT_RU.md"
+      ],
+      "required_invariants": [
+        "one numerical M",
+        "actual source CAS once",
+        "geometry pending separate factual read",
+        "stale/ABA/foreign refusal"
+      ],
+      "decision": "Dependency review before any activation; no native default change."
+    },
+    {
+      "id": "feature_scope_membership",
+      "status": "priority_review",
+      "entrypoints": [
+        "purple_hkb_feature_cell_collision_jan01/view.py",
+        "purple_hkb_feature_cell_collision_jan01/delta.py",
+        "purple_hkb_feature_cell_collision_jan01/scoped.py",
+        "purple_hkb_feature_cell_collision_jan01/enrolled.py",
+        "purple_hkb_feature_cell_collision_jan01/law.py",
+        "purple_hkb_feature_cell_collision_jan01/scope_router.py",
+        "purple_hkb_feature_cell_collision_jan01/checkpoint.py",
+        "purple_hkb_feature_cell_collision_jan01/enrolled_checkpoint.py"
+      ],
+      "reports": [
+        "purple_hkb_feature_cell_collision_jan01/REPORT_RU.md",
+        "purple_hkb_feature_cell_collision_jan01/ENROLLED_SCOPE_ROUTER_RU.md",
+        "purple_hkb_feature_cell_collision_jan01/cross_review/REPORT_RU.md"
+      ],
+      "required_invariants": [
+        "disjoint features may share cell",
+        "actual scope and exact enrolled membership",
+        "same-feature incompatible cells quarantined",
+        "independent current guard",
+        "retirement never silently revived"
+      ],
+      "decision": "Compare common Tape and detached view on identical receipts; retain existing default until exact review."
+    },
+    {
+      "id": "yellow_blue_exchange",
+      "status": "priority_review",
+      "entrypoints": [
+        "purple_hkb_multiview_contract_jan01/feature_context_coordinator.py",
+        "purple_hkb_multiview_contract_jan01/test_feature_context_envelope.py"
+      ],
+      "reports": [
+        "purple_hkb_multiview_contract_jan01/FEATURE_CONTEXT_RU.md",
+        "purple_hkb_cycle_20270101/INTEGRATION_CONTRACT_RU.md"
+      ],
+      "required_invariants": [
+        "factual vs hypothetical separate",
+        "complete route candidates no chosen on ambiguity",
+        "proof-only frame no action/token authority",
+        "read-only recompute receiver",
+        "committed source survives optional failure"
+      ],
+      "decision": "Depends on the prior slices and exact legacy alias dependency tree; review, not a standalone copy."
+    },
+    {
+      "id": "recursive_factor_and_read_only_requests",
+      "status": "conditional_review",
+      "entrypoints": [
+        "purple_hkb_measure_request_jan01",
+        "purple_hkb_after_margin_jan01",
+        "purple_hkb_margin_request_jan01"
+      ],
+      "reports": [
+        "purple_hkb_measure_request_jan01/REPORT.md",
+        "purple_hkb_after_margin_jan01/REPORT.md",
+        "purple_hkb_margin_request_jan01/REPORT.md"
+      ],
+      "required_invariants": [
+        "explicit complete bounded competitors",
+        "conditional offered AFTER margin proof",
+        "current scope source no writer",
+        "actual controller alone commits"
+      ],
+      "decision": "No conventional resonator-only or unconditional margin truth/candidate selection."
+    },
+    {
+      "id": "exact_geometry_capacity",
+      "status": "conditional_review",
+      "entrypoints": [
+        "purple_geometric_bitplanes_jan01",
+        "purple_adic_bitplanes_jan01",
+        "purple_native_adic_compile_jan01",
+        "purple_native_adic_source_jan01"
+      ],
+      "reports": [
+        "purple_native_adic_source_jan01/REPORT.md",
+        "purple_mixed_adic_transport_jan01/REPORT.md"
+      ],
+      "required_invariants": [
+        "exact original Page and source proof",
+        "immutable same-geometry cap",
+        "strong compressed flat control",
+        "native C99 source no committed binaries"
+      ],
+      "decision": "W45/W48 relative capacity and W51 kernel merits; no absolute HD superiority or automatic mixed current codec."
+    },
+    {
+      "id": "local_tt_residual_and_tickets",
+      "status": "conditional_review",
+      "entrypoints": [
+        "purple_hkb_direct_pair_compression_jan01",
+        "purple_hkb_two_residual_bank_jan01",
+        "purple_hkb_issued_source_audit_reuse_jan01",
+        "purple_hkb_light_generation_ticket_jan01"
+      ],
+      "reports": [
+        "purple_hkb_direct_pair_compression_jan01/REPORT.md",
+        "purple_hkb_two_residual_bank_jan01/REPORT.md",
+        "purple_hkb_light_generation_ticket_jan01/REPORT.md"
+      ],
+      "required_invariants": [
+        "full measured finite-output proof before compression",
+        "matched cap and independent guard",
+        "4 dependent sources restore before slot recycle",
+        "no old source graph retained by ticket"
+      ],
+      "decision": "W36/W38 budget individually measured, joint budget is unproven; do not merge blindly."
+    },
+    {
+      "id": "native_source_conditioned_access",
+      "status": "research_only",
+      "entrypoints": [
+        "purple_native_hkb_p390"
+      ],
+      "reports": [
+        "purple_native_hkb_p390/NATIVE_CYCLE_FINAL_RU.md"
+      ],
+      "required_invariants": [
+        "real free-response and natural EOS",
+        "source qualified binary classes",
+        "global frozen W/Theta",
+        "exact flat counterfactual",
+        "new/old retention"
+      ],
+      "decision": "0/32 strict triadic source arms, conditioned native binary positive only; no runtime activation or GPU scaling."
+    },
+    {
+      "id": "mixed_codec",
+      "status": "no_go_default",
+      "entrypoints": [
+        "purple_mixed_adic_transport_jan01"
+      ],
+      "reports": [
+        "purple_mixed_adic_transport_jan01/REPORT.md"
+      ],
+      "required_invariants": [
+        "exact current mixed acquisition",
+        "read gain separated from recoding/source CAS cost"
+      ],
+      "decision": "Full measured workload +43.45% slower than matched all-adic. Optional prospective specialized workload only."
+    }
+  ]
+}
