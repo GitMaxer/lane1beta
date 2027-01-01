@@ -18,20 +18,21 @@ def reconstruct(parts):
     for part in parts:
         for path,val in part:
             if not path:
-                assert root is None;root=val;continue
+                if root is not None:raise ValueError("duplicate root record")
+                root=val;continue
             if root is None:root=[]if type(path[0])is int else{}
             cur=root
             for i,k in enumerate(path):
                 last=i==len(path)-1;nextval=val if last else([]if type(path[i+1])is int else{})
                 if isinstance(cur,list):
-                    assert type(k)is int and 0<=k<=len(cur)
+                    if type(k)is not int or not 0<=k<=len(cur):raise ValueError("invalid list path")
                     if k==len(cur):cur.append(nextval)
-                    else:assert not last
+                    elif last:raise ValueError("duplicate record path")
                     if not last:cur=cur[k]
                 else:
-                    assert type(k)is str
+                    if type(k)is not str:raise ValueError("invalid object path")
                     if k not in cur:cur[k]=nextval
-                    else:assert not last
+                    elif last:raise ValueError("duplicate record path")
                     if not last:cur=cur[k]
     return root
 def raw_files(directory):
@@ -48,7 +49,8 @@ def split(directory):
             rows.append(row);n+=size
         if rows:
             f=p.stem+'_part%02d.json'%len(files);(directory/f).write_bytes(encoded(rows)+b'\n');files.append(f)
-        rec=reconstruct([json.loads((directory/f).read_bytes())for f in files]);assert (json.dumps(rec,allow_nan=False)+'\n').encode()==raw
+        rec=reconstruct([json.loads((directory/f).read_bytes())for f in files])
+        if (json.dumps(rec,allow_nan=False)+'\n').encode()!=raw:raise ValueError("split exact reconstruction mismatch")
         manifest[p.name]={'parts':files,'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw)}
     manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
 def load(directory):
@@ -56,11 +58,14 @@ def load(directory):
     for name,row in m.items():
         parts=[]
         for f in row['parts']:
-            raw=(directory/f).read_bytes();assert len(raw)<=400_000;parts.append(json.loads(raw))
-        result=reconstruct(parts);b=(json.dumps(result,allow_nan=False)+'\n').encode();assert len(b)==row['bytes']and hashlib.sha256(b).hexdigest()==row['sha256']
+            raw=(directory/f).read_bytes()
+            if len(raw)>400_000:raise ValueError("oversized record part")
+            parts.append(json.loads(raw))
+        result=reconstruct(parts);b=(json.dumps(result,allow_nan=False)+'\n').encode()
+        if len(b)!=row['bytes'] or hashlib.sha256(b).hexdigest()!=row['sha256']:raise ValueError("record reconstruction SHA mismatch")
         yield result
     for p in raw_files(directory):
         if p.name not in m:
-            assert p.stat().st_size<=400_000
+            if p.stat().st_size>400_000:raise ValueError("oversized unsplit record")
             yield json.loads(p.read_text())
 if __name__=='__main__':split(Path(__file__).parent)

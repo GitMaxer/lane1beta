@@ -27,6 +27,15 @@ class DirectPair(unittest.TestCase):
         for bits in range(18,24):
             q=packed_fixed(c,bits);self.assertEqual(len(q.blob),5+(64*bits+7)//8);self.assertEqual(q.count(),64);self.assertEqual(q.precision,0)
             raw=make_record(q,{'fit':len(self.x),'cal':len(self.c),'cal_max':1e-8},{'guard':len(self.g),'guard_max':1e-8},bytes(32),bytes(32),bytes(32),1e-7,True);self.assertEqual(candidate(raw),q);np.testing.assert_array_equal(candidate(raw).theta(),q.theta())
+    def test_invalid_finite_packed_and_allocation(self):
+        c=self.truth(3)
+        for bits in (17,24):
+            with self.assertRaises(ValueError):packed_fixed(c,bits)
+        v=c.theta().copy();v[0]=np.nan
+        bad=Candidate(c.fam,c.axis,c.rank,c.anchors,v.astype("<f8").tobytes(),c.fit_eps)
+        with self.assertRaises(ValueError):packed_fixed(bad,20)
+        for pair in ((2,2),(0,3),(-1,4),(2,9)):
+            with self.assertRaises(ValueError):allocate(self.lib,pair,42)
     def test_partial_fit_span_and_rank3_refusal(self):
         c=self.truth(3);y=predict(self.lib,c,self.x);cy=predict(self.lib,c,self.c);m=(self.x[:,2]==0)&(self.x[:,3]==0)&(self.x[:,0]==1);d,r=direct_fit(self.lib,0,self.axis,self.x[~m],y[~m],self.c,cy,5e-8);self.assertIsNone(d);self.assertIn('rowspace',r['reason'])
         d,r=direct_fit(self.lib,0,self.axis,self.x,y,self.c,cy,5e-8);self.assertIsNotNone(d,r);q,p=compressed(self.lib,0,self.axis,2,d,self.x,y,self.c,cy,5e-8,5_000_000);self.assertIsNotNone(q,p);ok,b=prove(self.lib,q,d,self.x,y,self.c,cy,5e-8,True);self.assertFalse(ok,b)

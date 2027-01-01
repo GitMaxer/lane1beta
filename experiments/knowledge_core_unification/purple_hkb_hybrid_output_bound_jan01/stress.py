@@ -15,7 +15,8 @@ from .proof import dual_bound
 def find(lib,fam,axis,pool,eps,seed,n=8,max_trials=750):
     t=perf_counter();Dcells=all_cells(0);D=design(lib,fam,Dcells);pool=np.asarray(pool);A=design(lib,fam,pool);rng=np.random.default_rng(seed);picked=[];witness=None;trials=0
     for k in range(4):
-        ix=np.flatnonzero(pool[:,axis]==k);di=Dcells[:,axis]==k;d=D[di];upper=structural_upper(lib,fam,Dcells[di]);assert upper==4
+        ix=np.flatnonzero(pool[:,axis]==k);di=Dcells[:,axis]==k;d=D[di];upper=structural_upper(lib,fam,Dcells[di])
+        if upper!=4:return None,dict(reason="metadata structural upper unsupported",category=k,upper=upper)
         if len(ix)<n:return None,dict(reason='metadata capacity insufficient',category=k,pool=len(ix))
         best=None;challenger=None
         # First category searches an explicit D-opt vs L1 challenge; other

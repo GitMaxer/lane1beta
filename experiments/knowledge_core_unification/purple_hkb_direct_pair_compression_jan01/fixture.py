@@ -31,7 +31,8 @@ def matrix(w,f,cell,mode,pair,revision=0):
     if mode not in ('rank2','rank3','rank4'):return pair_matrix(w,f,cell,mode,pair,revision)
     m=list(variant(w,f,'related'));r0=np.array(m[1],copy=True);base=r0[cell[1]];k,j=pair;z=(cell[k],cell[j]);r=int(mode[-1]);weights=np.array([.05+.19*hashval((w.seed,z,t,revision,'direct-pair'))for t in range(r)])
     mats=(rot(.79+.17*revision)@base,rot(-.67+.12*revision)@base,np.diag([1.,-1.])@base,np.array([[0.,1.],[1.,0.]])@base)
-    assert weights.sum()<=1.;r0[cell[1]]=(1-weights.sum())*base+sum(weights[i]*mats[i]for i in range(r));m[1]=r0;return tuple(m)
+    if weights.sum()>1.:raise ValueError("invalid author mixture")
+    r0[cell[1]]=(1-weights.sum())*base+sum(weights[i]*mats[i]for i in range(r));m[1]=r0;return tuple(m)
 
 def allocate(lib,pair,seed,fit_per_phase=3,trials=256,thin=False,guard_hole=False):
     """Fixed disjoint metadata allocation. Each of 16 categories has 8
@@ -39,10 +40,11 @@ def allocate(lib,pair,seed,fit_per_phase=3,trials=256,thin=False,guard_hole=Fals
     each phase first. Allocate fit2/3, cal2, guard2 per phase from remainder.
     Score min rowspace singular ratio over both source priors and partitions.
     No outcomes or held labels are supplied. Finite stress, not prevalence."""
-    assert len(pair)==2 and all(SHAPE[a]==4 for a in pair)and fit_per_phase in (2,3)
+    if not (len(pair)==2 and len(set(pair))==2 and all(0<=a<len(SHAPE) and SHAPE[a]==4 for a in pair) and fit_per_phase in (2,3)):raise ValueError("invalid typed pair allocation")
     rng=np.random.default_rng(seed);cells=np.asarray([z for z in ALL if slot(z)==0]);D=[design(lib,f,cells)for f in range(lib.n)];out={k:[]for k in ('fit','cal','guard','held')};metrics=[]
     for key in product(range(4),repeat=2):
-        idx=np.flatnonzero((cells[:,pair[0]]==key[0])&(cells[:,pair[1]]==key[1]));p=[idx[cells[idx,0]==i]for i in range(2)];assert len(p[0])==len(p[1])==8
+        idx=np.flatnonzero((cells[:,pair[0]]==key[0])&(cells[:,pair[1]]==key[1]));p=[idx[cells[idx,0]==i]for i in range(2)]
+        if len(p[0])!=8 or len(p[1])!=8:raise ValueError("invalid phase category capacity")
         # Preregistered held addresses independent of conditioning objective.
         held=[int(p[i][rng.integers(len(p[i]))])for i in range(2)];p=[v[v!=held[i]]for i,v in enumerate(p)];best=None
         for _ in range(trials):
@@ -65,7 +67,9 @@ def allocate(lib,pair,seed,fit_per_phase=3,trials=256,thin=False,guard_hole=Fals
     if guard_hole:
         reserve_guard=[z for z in out['guard']if z[pair[0]]==0 and z[pair[1]]==0 and z[0]==1]
         out['guard']=[z for z in out['guard']if z not in reserve_guard]
-    flat=sum(out.values(),[]);assert len(flat)==len(set(flat));return out,dict(pair=list(pair),fit_per_phase=fit_per_phase,metadata_trials=trials,held_reserved_first=True,counts={k:len(v)for k,v in out.items()},conditions=metrics,min_condition=min(m['min_condition']for m in metrics),unused=256-len(flat),thin=thin,guard_hole=guard_hole,reserve_guard=reserve_guard)
+    flat=sum(out.values(),[])
+    if len(flat)!=len(set(flat)):raise ValueError("overlapping source allocation")
+    return out,dict(pair=list(pair),fit_per_phase=fit_per_phase,metadata_trials=trials,held_reserved_first=True,counts={k:len(v)for k,v in out.items()},conditions=metrics,min_condition=min(m['min_condition']for m in metrics),unused=256-len(flat),thin=thin,guard_hole=guard_hole,reserve_guard=reserve_guard)
 
 def build(seed,fa,fb,lib,mode,hidden_pair,measured_pair,fit_per_phase=3):
     w=World(seed);f,c,gd=metadata_choose(seed,w.fit+w.cal,(8,16,16));h=w.held
@@ -77,7 +81,8 @@ def build(seed,fa,fb,lib,mode,hidden_pair,measured_pair,fit_per_phase=3):
         d=slot(s.cell)
         if d==0:return authored(w,s,matrix(w,fa,s.cell,mode,hidden_pair),'related',part,tag)
         k=MAPS[0][d];m=variant(w,fa if k=='A'else fb if k=='B'else w.oracle_matrices,'related');return authored(w,s,m,'random'if k=='random'else'related',part,tag)
-    f=[make(s,'fit','train')for s in f];c=[make(s,'validate','train')for s in c];gd=[make(s,'validate','guard')for s in gd];h=[make(s,'validate','held')for s in h];full=f+c+gd+h;assert len({s.cell for s in full})==len(full)
+    f=[make(s,'fit','train')for s in f];c=[make(s,'validate','train')for s in c];gd=[make(s,'validate','guard')for s in gd];h=[make(s,'validate','held')for s in h];full=f+c+gd+h
+    if len({s.cell for s in full})!=len(full):raise ValueError("overlapping actual partitions")
     t=perf_counter();o=KnowledgeBody(f'direct-pair-target-{seed}',[i for s in f+c for i in s.ids],SCHEMA,deep_limit=4096);w.install(o,f,(0,1,2),f'w{seed}-fit');w.install(o,c,(0,1,2),f'w{seed}-cal');PersistentAtlas.attach(o);g=TapeGate(o);build_ms=(perf_counter()-t)*1000
     t=perf_counter();q=KnowledgeBody(f'direct-pair-guard-{seed}',[i for s in gd for i in s.ids]+[f'w{seed}-guard-acquire-direct-pair-'+''.join(map(str,z))+f'-{j}'for z in meta['reserve_guard']for j in range(4)],SCHEMA,deep_limit=4096);w.install(q,gd,(0,1,2),f'w{seed}-guard-cal');PersistentAtlas.attach(q);gg=TapeGate(q);guard_ms=(perf_counter()-t)*1000
     w.prefix=KnowledgeBody(f'direct-pair-prefix-{seed}',[i for s in h for i in s.ids],SCHEMA,deep_limit=2048);w.truth=KnowledgeBody(f'direct-pair-truth-{seed}',[i for s in h for i in s.ids],SCHEMA,deep_limit=2048);w.install(w.prefix,h,(0,1),f'w{seed}-held-prefix');w.install(w.truth,h,(2,),f'w{seed}-held-truth');w.held=h

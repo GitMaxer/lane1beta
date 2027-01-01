@@ -2,6 +2,14 @@
 computed from an already observed fit; never supplied to a source ledger,
 never used as independent evidence, never issue a capability here.
 """
+
+
+def _purple_checked(condition, message=None):
+    """Explicit detached source/benchmark invariant, also under python -O."""
+    if not condition:
+        if message is None: raise AssertionError()
+        raise AssertionError(message())
+
 from itertools import combinations
 from hashlib import sha256
 from time import perf_counter
@@ -75,7 +83,7 @@ def greedy_score(As,d):
     return sum(np.linalg.slogdet(A+np.eye(4)*1e-9)[1]for A in As)+sum(np.linalg.slogdet(d.T@A@d+np.eye(d.shape[1])*1e-9)[1]for A in As)
 
 def select(lib,c,x,y,pool,budget,rank,method,seed):
-    t=perf_counter();pool=np.asarray(pool,dtype=int).reshape(-1,6);assert len(pool)==len({tuple(z)for z in pool});assert not {tuple(z)for z in x}&{tuple(z)for z in pool};assert (slots(pool)==0).all()
+    t=perf_counter();pool=np.asarray(pool,dtype=int).reshape(-1,6);_purple_checked((len(pool) == len({tuple(z) for z in pool})));_purple_checked((not {tuple(z) for z in x} & {tuple(z) for z in pool}));_purple_checked(((slots(pool) == 0).all()))
     if budget>len(pool):return dict(state='infeasible_capacity',picked=[],budget=budget,pool=len(pool))
     if c is None:return dict(state='no_fit_proposal',picked=[],budget=budget,pool=len(pool))
     _,P,H,Q,d,Gs,As,Dmax=setup(lib,c,x,y,pool,rank);eps=c.fit_eps
@@ -133,7 +141,7 @@ def select_directional(lib,c,x,y,pool,budget,rank,seed,shortlist=8):
     """Two-stage bounded metadata beam: incidence proxy shortlist then
     directional finite-intersection sensitivity. Acquisition only, no source
     outcomes are queried, no acceptance threshold changed."""
-    t=perf_counter();pool=np.asarray(pool,dtype=int).reshape(-1,6);assert len(pool)==len({tuple(z)for z in pool});assert not {tuple(z)for z in x}&{tuple(z)for z in pool};assert (slots(pool)==0).all()
+    t=perf_counter();pool=np.asarray(pool,dtype=int).reshape(-1,6);_purple_checked((len(pool) == len({tuple(z) for z in pool})));_purple_checked((not {tuple(z) for z in x} & {tuple(z) for z in pool}));_purple_checked(((slots(pool) == 0).all()))
     if budget>len(pool):return dict(state='infeasible_capacity',picked=[],budget=budget,pool=len(pool))
     if c is None:return dict(state='no_fit_proposal',picked=[],budget=budget,pool=len(pool))
     A,P,H,Q,d,Gs,As,Dmax=setup(lib,c,x,y,pool,rank);eps=c.fit_eps;m=MODULE[rank]

@@ -42,7 +42,14 @@ class Candidate:
         if self.rank==FULL:return self.theta().reshape(n,4)
         B,V,_=matrix(self.theta(),n,self.rank,self.anchors);return B[0]+V@B[1:]
 def packed_fixed(c,bits):
-    v=c.theta();limit=(1<<(bits-1))-1;scale=np.float32(max(float(np.max(abs(v))),1e-20)/limit);scale=np.nextafter(scale,np.float32(np.inf));q=np.rint(v/float(scale)).astype(np.int64);assert np.max(abs(q))<=limit;raw=sum((int(a)&((1<<bits)-1))<<(i*bits)for i,a in enumerate(q));blob=bytes((bits,))+pack('<f',scale)+raw.to_bytes((len(q)*bits+7)//8,'little');return Candidate(c.fam,c.axis,c.rank,c.anchors,blob,c.fit_eps,0)
+    v=c.theta()
+    if not (isinstance(bits,int) and 18<=bits<=23 and len(v)==c.count() and np.isfinite(v).all()):raise ValueError("invalid fixed-point coefficient or encoding")
+    limit=(1<<(bits-1))-1;scale=np.float32(max(float(np.max(abs(v))),1e-20)/limit);scale=np.nextafter(scale,np.float32(np.inf))
+    if not np.isfinite(scale) or scale<=0:raise ValueError("invalid fixed-point scale")
+    q=np.rint(v/float(scale))
+    if not np.isfinite(q).all() or np.max(abs(q))>limit:raise ValueError("fixed-point coefficient overflow")
+    q=q.astype(np.int64)
+    raw=sum((int(a)&((1<<bits)-1))<<(i*bits)for i,a in enumerate(q));blob=bytes((bits,))+pack('<f',scale)+raw.to_bytes((len(q)*bits+7)//8,'little');return Candidate(c.fam,c.axis,c.rank,c.anchors,blob,c.fit_eps,0)
 def predict(lib,c,x):
     x=np.asarray(x,dtype=int).reshape(-1,6);return .5+np.sum(design(lib,c.fam,x)*c.coefficients()[cat(x,c.axis)],axis=1)
 

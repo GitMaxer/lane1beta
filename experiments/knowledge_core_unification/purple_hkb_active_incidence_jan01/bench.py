@@ -1,6 +1,14 @@
 """Matched actual source acquisition experiments. Selection has no access to
 new measurements, cal/guard values or held answers. Author creates new actual
 facts only after immutable metadata eligibility and selection checks."""
+
+
+def _purple_checked(condition, message=None):
+    """Explicit detached source/benchmark invariant, also under python -O."""
+    if not condition:
+        if message is None: raise AssertionError()
+        raise AssertionError(message())
+
 import sys,json,gc
 from dataclasses import dataclass,replace
 from hashlib import sha256
@@ -42,13 +50,13 @@ class Eligibility:
 def issue_pool(b,g,pool):
     p=tuple(sorted(set(map(tuple,pool))));owner=b.gate.owner
     for z in p:
-        assert all(i in owner._anchors for i in ids(b.w.seed,z))
-        assert all(f'{tag(b.w.seed,z)}-event-{j}.{prefix(b.w.seed)}-{c}'not in owner._atlas._heads for j in range(3)for c in ('red','blue'))
+        _purple_checked((all((i in owner._anchors for i in ids(b.w.seed, z)))))
+        _purple_checked((all((f'{tag(b.w.seed, z)}-event-{j}.{prefix(b.w.seed)}-{c}' not in owner._atlas._heads for j in range(3) for c in ('red', 'blue')))))
     return Eligibility(owner,g.tape.token,g.guard.token,p,sha256(bytes(n for z in p for n in z)).digest())
 def validate_pool(b,g,e,picked,budget):
-    assert e.owner is b.gate.owner and e.tape_token is g.tape.token and e.guard_token is g.guard.token,'stale or foreign eligibility'
-    assert sha256(bytes(n for z in e.pool for n in z)).digest()==e.digest
-    assert len(picked)==budget==len(set(map(tuple,picked))) and set(map(tuple,picked))<=set(e.pool),'unregistered or duplicate coordinate'
+    _purple_checked((e.owner is b.gate.owner and e.tape_token is g.tape.token and (e.guard_token is g.guard.token)), lambda: ('stale or foreign eligibility'))
+    _purple_checked((sha256(bytes((n for z in e.pool for n in z))).digest() == e.digest))
+    _purple_checked((len(picked) == budget == len(set(map(tuple, picked))) and set(map(tuple, picked)) <= set(e.pool)), lambda: ('unregistered or duplicate coordinate'))
 
 def reserved(seed,fa,fb,mode,axis,initial,lib):
     b=build_typed(seed,fa,fb,mode,axis,initial,lib if mode in ('exact_line','exact_plane')else None)
@@ -74,7 +82,7 @@ def authored_new(b,z,fa,lib,mode,axis,conflict=False):
     else:
         m=matrix(b.w,fa,z,'nonstationary'if conflict else mode,axis)
         x=authored(b.w,s,m,'related','fit','active-incidence-fit')
-    assert x.ids==ids(b.w.seed,z);return x
+    _purple_checked((x.ids == ids(b.w.seed, z)));return x
 
 def packet_list(b,s,revision=0,final=False):
     ops=[]
@@ -90,7 +98,7 @@ def actual_acquire(b,g,pick,fa,lib,mode,axis,conflict=False):
     samples=[authored_new(b,tuple(z),fa,lib,mode,axis,conflict)for z in pick];ops=[op for s in samples for op in packet_list(b,s)];t=perf_counter();affected=[]
     for j in range(0,len(ops),60):
         a,_=g.transact('target',ops[j:j+60]);affected.extend(a)
-    assert not affected,'unissued selected parent and unrelated issued domains must remain unchanged'
+    _purple_checked((not affected), lambda: ('unissued selected parent and unrelated issued domains must remain unchanged'))
     b.fit+=samples
     return samples,len(ops),(perf_counter()-t)*1000
 
@@ -102,25 +110,25 @@ def run_arm(seed,fa,fb,lib,mode,axis,initial,rank,budget,method,eps,conflict=Fal
     plan=select_directional(lib,cand,x,y,e.pool,budget,rank,seed+1729)if method=='directional'else select(lib,cand,x,y,e.pool,budget,rank,method,seed+1729)
     out=dict(method=method,fit_proposal=fit,fit_proposal_ms=fitms,initial=before,plan=plan,model_heap_before=g.size(),target_build_ms=b.build_ms,guard_build_ms=b.guard_build_ms)
     if plan['state']!='proposed_evidence_not_issued':return out
-    validate_pool(b,g,e,plan['picked'],budget);samples,ops,ms=actual_acquire(b,g,plan['picked'],fa,lib,mode,axis,conflict);td,_=g.tape.arrays(8);xx,yy=td['fit'];m=slots(xx)==0;xx,yy=xx[m],yy[m];assert len(xx)==n0+budget
-    actual_map={tuple(z):v for z,v in zip(xx,yy)};assert all(actual_map[tuple(z)]==v for z,v in zip(x,y))
+    validate_pool(b,g,e,plan['picked'],budget);samples,ops,ms=actual_acquire(b,g,plan['picked'],fa,lib,mode,axis,conflict);td,_=g.tape.arrays(8);xx,yy=td['fit'];m=slots(xx)==0;xx,yy=xx[m],yy[m];_purple_checked((len(xx) == n0 + budget))
+    actual_map={tuple(z):v for z,v in zip(xx,yy)};_purple_checked((all((actual_map[tuple(z)] == v for z, v in zip(x, y)))))
     predicted=MODULE[rank].predict(lib,cand,np.asarray(plan['picked']));observed=np.array([actual_map[tuple(z)]for z in plan['picked']]);
     # These are separately acquired actual facts. Proposal predictions are
     # recorded for diagnostics only, never training values.
     out.update(acquisition_receipts=ops,acquisition_ms=ms,actual_fit_count=len(xx),measured_alpha=observed.tolist(),hypothetical_alpha=predicted.tolist(),max_proposal_error=float(np.max(np.abs(observed-predicted))))
     try:validate_pool(b,g,e,plan['picked'],budget);raise AssertionError('stale pool accepted')
-    except AssertionError as ex:assert str(ex)=='stale or foreign eligibility'
-    ar,diag=g.admit(eps,True);out['admission']=ar;out['model_heap_after']=g.size();np.testing.assert_array_equal(g.predictions(ALL[OWN!=0]),pre);assert all(g.base.state.at(i)is h and h.current()for i,h in enumerate(old)if i!=0 and h is not None)
+    except AssertionError as ex:_purple_checked((str(ex) == 'stale or foreign eligibility'))
+    ar,diag=g.admit(eps,True);out['admission']=ar;out['model_heap_after']=g.size();np.testing.assert_array_equal(g.predictions(ALL[OWN!=0]),pre);_purple_checked((all((g.base.state.at(i) is h and h.current() for i, h in enumerate(old) if i != 0 and h is not None))))
     mem=HybridMemory.acquire(b.w.prefix,tuple(SCHEMA),width=512,seed=b.w.seed);_,_,q,_,_=law_facts(b.w,mem)
     out['actual']=measured(b,mem,q,g);out['diagnostic']=incidence_held(diag,mem,b.w,q,lib,g.tape,g.guard,MODULE[rank].predict)
     controls={}
     for a in ('typed','unrestricted'):
-        cg,cr=typed_init(b,lib,a);controls[a]=dict(admission=cr,actual=measured(b,mem,q,cg));assert controls[a]['actual']['outside']==out['actual']['outside'];del cg
+        cg,cr=typed_init(b,lib,a);controls[a]=dict(admission=cr,actual=measured(b,mem,q,cg));_purple_checked((controls[a]['actual']['outside'] == out['actual']['outside']));del cg
     out['controls']=controls;out['target_memory']=tape_memory(b.gate);out['guard_memory']=tape_memory(b.guard);out['target_check']=exact_tape(b.gate.tape,True)
     if g._handle is not None:
         h=g._handle;pv=g.predictions(ALL);s=samples[0];sid=s.tag+'-event-2.'+prefix(b.w.seed)+'-red';pin,row=b.gate.owner._active[sid]
-        a,_=g.transact('target',[Revoke(_receipt(pin))]);assert a==[0]and not h.current();assert all(g.base.state.at(i)is v and v.current()for i,v in enumerate(old)if i!=0 and v is not None)
-        g.transact('target',packet_list(b,s,revision=row.revision+1,final=True));r,_=g.admit(eps,True);assert r['accepted']and not h.current();np.testing.assert_array_equal(g.predictions(ALL),pv)
+        a,_=g.transact('target',[Revoke(_receipt(pin))]);_purple_checked((a == [0] and (not h.current())));_purple_checked((all((g.base.state.at(i) is v and v.current() for i, v in enumerate(old) if i != 0 and v is not None))))
+        g.transact('target',packet_list(b,s,revision=row.revision+1,final=True));r,_=g.admit(eps,True);_purple_checked((r['accepted'] and (not h.current())));np.testing.assert_array_equal(g.predictions(ALL),pv)
         out['local_revoke']=dict(affected=a,old_stale=True,reissued=True,exact_all=True,actual=measured(b,mem,q,g))
     return out
 
