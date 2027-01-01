@@ -87,3 +87,21 @@ Fixed native pilot seeds 28361/28363/28367, 768 tick / 6144 cumulative
 units, reversed sham included, no native run yet. Local-only actual
 tree coefficients are retained for independent branch inverse audit,
 not part of any published raw artifact.
+
+## Fixed fresh native cohort subsequently executed
+28361/28363/28367, 768 tick/6144 cumulative, first two sources each,
+all six completed stock and joint correct actual field. All independent
+native audits pass. Stock and joint each 6/6, identical current route
+ticks 1,2,1,2,1,3 (10) and speculative 2,4,2,4,2,7 (21).
+**No positive tonic candidate was previewed or committed**, because
+actual qualifying stock local paths already sufficient. Joint reversed
+sham 0/6 fields, with all support acquired; five source pairs same
+elapsed, final 28367 held-1 correct3 vs sham8 (no strict all-six equal
+duration claim). Record exact budgets and actual source/branch
+and current local comparator/rollback receipts. 129 committed actual
+ticks (84 training/warmup,10 stock,10 joint,15 joint sham,10 stock
+no-drive) +69 separately speculative=198 actual computations.
+The native staged control is operational under zero tonic; no evidence
+of tonic efficacy, speedup or multi-zone joint active allocation
+under this easy stock regime. Y572 separately tests a fixed sustained
+neutral preparation regime without tuning these outcomes.
