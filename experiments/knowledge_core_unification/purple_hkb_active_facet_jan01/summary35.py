@@ -1,0 +1,19 @@
+import json,statistics as st
+from pathlib import Path
+from collections import Counter
+from experiments.knowledge_core_unification.hkb.contract import require
+from cover35 import N
+from source35 import WORLDS
+from bench35 import ARMS
+
+def load(p):return json.loads(Path(p).read_bytes())
+def med(v):return st.median(v) if v else None
+def vals(v):return dict(n=len(v),median=med(v),total=sum(v))
+def stats(worlds):
+ rows=[r for w in worlds for r in w['rows']];positive=[r for r in rows if r['expected_type'] is not None and not r['adversarial']];negative=[r for r in rows if r['expected_type'] is None and not r['adversarial']];adv=[r for r in rows if r['adversarial']];gp=[p for w in worlds for p in w['guard']['plans']];qp=[r['plan'] for r in rows if r['plan'] is not None];commits=[x for w in worlds for x in w['guard']['commits']]+[r['commit'] for r in rows if r['commit'] is not None];proofs=[w['guard']['initial'] for w in worlds]+[w['guard']['final'] for w in worlds if w['guard']['commits']]+[p for r in rows for p in ([r['initial_proof'],r['final_proof']] if r['commit'] else [r['initial_proof']])];require(all(w['factor_roster_unchanged'] and w['commits']==len(w['guard']['commits'])+sum(r['commit'] is not None for r in w['rows']) and w['actual_source_writes']==2*w['commits'] for w in worlds),'actual source mutation accounting')
+ def scores(rr):return dict(n=len(rr),initial_correct=sum(x['initial']['correct'] for x in rr),initial_false=sum(x['initial']['false'] for x in rr),correct=sum(x['final']['correct'] for x in rr),false=sum(x['final']['false'] for x in rr),statuses=dict(Counter(r['result']['status'] for r in rr)))
+ def plans(ps):return dict(n=len(ps),actions=sum(len(p['actions']) for p in ps),initial_supported=sum(p['start']['supported'] for p in ps),final_supported=sum(p['end']['supported'] for p in ps),unavailable=sum(p['minimum'] is None for p in ps),overbudget=sum(p['minimum'] is not None and p['minimum']>p['budget'] for p in ps),optimal_supported=sum(p['end']['supported'] and p['minimum']==len(p['actions']) for p in ps),selection_ms=vals([p['selection_ns']/1e6 for p in ps]),oracle_ms=vals([p['oracle_ns']/1e6 for p in ps]),subsets=vals([p['exact_subsets_tested'] for p in ps]))
+ return dict(worlds=len(worlds),positive=scores(positive),negative=scores(negative),adversarial=scores(adv),guard_compatible=sum(w['guard']['compatible'] for w in worlds),guard=plans(gp),query=plans(qp),source_commits=len(commits),actual_source_writes=sum(c['source_write_count'] for c in commits),all_current_proofs=len(proofs),source_mutation_ms={k:vals([c[k]/1e6 for c in commits]) for k in ('provider_ns','commit_ns','local_sync_ns','guard_rebind_ns')},source_current_proof_ms=vals([p['current_ns']/1e6 for p in proofs]),independent_receiver_ms=vals([p['receiver_ns']/1e6 for p in proofs]),wire_B=vals([p['wire_B'] for p in proofs]),all_actual_external_once=all(not c['delta']['source_replayed'] for c in commits),all_factor_numeric_reused=all(all(c['delta']['factor']['numeric_reuse'].values()) and c['delta']['factor']['affected']==0 for c in commits))
+if __name__=='__main__':
+ worlds=[load(f'world-{seed}-{a}.json') for seed in WORLDS for a in ARMS];require(len(worlds)==18,'18 actual fresh strategy worlds');out=dict(by_arm={a:stats([w for w in worlds if w['method']==a]) for a in ARMS},by_world={str(seed):{a:stats([w for w in worlds if w['seed']==seed and w['method']==a]) for a in ARMS} for seed in WORLDS})
+ Path('aggregate.json').write_text(json.dumps(out,indent=1,sort_keys=True));print(json.dumps({a:{'positive':v['positive'],'negative':v['negative'],'adversarial':v['adversarial'],'guard_actions':v['guard']['actions'],'query_actions':v['query']['actions'],'source_commits':v['source_commits'],'proofs':v['all_current_proofs'],'unavailable':v['guard']['unavailable']+v['query']['unavailable'],'optimal':v['guard']['optimal_supported']+v['query']['optimal_supported']} for a,v in out['by_arm'].items()},indent=1))
