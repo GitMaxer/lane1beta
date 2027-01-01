@@ -13,13 +13,34 @@ import zipfile
 
 EOS = 50256
 
+def _tokens(row):
+    if not isinstance(row,dict):raise ValueError('invalid row')
+    expected,ids=row.get('expected'),row.get('ids')
+    for seq in (expected,ids):
+        if type(seq)is not list or any(type(t)is not int or not 0<=t<=EOS for t in seq):
+            raise ValueError('invalid token sequence')
+    if len(expected)<2 or expected[-1]!=EOS or EOS in expected[:-1]:
+        raise ValueError('invalid expected content and EOS')
+    if EOS in ids[:-1] or type(row.get('finish'))is not str:
+        raise ValueError('invalid observed termination')
+    if row['finish']=='learned_eos' and (not ids or ids[-1]!=EOS):
+        raise ValueError('learned EOS without observed EOS token')
+    return expected,ids
+
 def exact(row):
-    return row['ids'] == row['expected'] and row['finish'] == 'learned_eos'
+    expected,ids=_tokens(row)
+    return ids == expected and row['finish'] == 'learned_eos'
 
 def summary(rows):
-    by = defaultdict(list)
+    if type(rows)is not list:raise ValueError('invalid panel')
+    by = defaultdict(list);seen=set()
     for r in rows:
-        expected = r['expected']
+        expected,_=_tokens(r)
+        if any(type(r.get(k))is not str or not r[k] for k in ('key','prompt')):
+            raise ValueError('missing row identity')
+        identity=(r['key'],r['prompt'])
+        if identity in seen:raise ValueError('duplicate evidence row')
+        seen.add(identity)
         if len(expected) >= 2 and expected[-1] == EOS and EOS not in expected[:-1]:
             by[(expected[0], r['key'].rsplit('.', 1)[-1])].append(r)
     pairs = []
@@ -71,16 +92,19 @@ def load(path):
     if zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as z:
             names=[n for n in z.namelist() if n.endswith('.json') and not n.endswith('/')]
+            if len(names)!=len(set(names)):raise ValueError('duplicate archive member')
+            if sum(z.getinfo(n).file_size for n in names)>128*1024*1024:raise ValueError('archive evidence too large')
             for n in names:
                 if z.getinfo(n).file_size > 32*1024*1024:
                     raise ValueError('receipt too large')
                 data=z.read(n)
-                receipt=json.loads(data)
+                receipt=json.loads(data,parse_constant=lambda p:(_ for _ in ()).throw(ValueError(p)))
                 if isinstance(receipt,dict) and receipt.get('schema')=='native_knowledge_consolidation.v1':
                     yield n,hashlib.sha256(data).hexdigest(),receipt
     else:
+        if path.stat().st_size>32*1024*1024:raise ValueError('receipt too large')
         data=path.read_bytes()
-        yield path.name,hashlib.sha256(data).hexdigest(),json.loads(data)
+        yield path.name,hashlib.sha256(data).hexdigest(),json.loads(data,parse_constant=lambda p:(_ for _ in ()).throw(ValueError(p)))
 
 def main():
     p=argparse.ArgumentParser()

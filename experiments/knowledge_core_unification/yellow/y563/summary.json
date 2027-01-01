@@ -1,0 +1,679 @@
+{
+  "seeds": [
+    28351,
+    28353,
+    28357
+  ],
+  "scope": "controlled ATP/ADO laboratory perturbation, support-assisted branch inverse only, no learned g or speech",
+  "committed": 309,
+  "training": 60,
+  "warmup": 24,
+  "speculative": 262,
+  "prefix_ticks": 12,
+  "selected_exact": 213,
+  "prefix_inverse_checks": 44,
+  "continuation_inverse_checks": 36,
+  "remap_sham_exact_realized_mass_pairs": 3,
+  "remap_sham_exact_duration_pairs": 2,
+  "arms": {
+    "unperturbed": {
+      "attempts": 3,
+      "qualified": 3,
+      "ticks": 11,
+      "observed": 46,
+      "required": 46,
+      "errors": [
+        1.3974509894598697e-05,
+        8.28985988632347e-06,
+        1.4143055339865818e-05
+      ],
+      "exact_spent": [
+        [
+          1887437,
+          2097152
+        ],
+        [
+          1887437,
+          2097152
+        ],
+        [
+          3774875,
+          4194304
+        ]
+      ]
+    },
+    "frozen": {
+      "attempts": 3,
+      "qualified": 0,
+      "ticks": 192,
+      "observed": 31,
+      "required": 46,
+      "errors": [
+        0.8571428571428571,
+        0.9841269841269841,
+        0.8888888888888888
+      ],
+      "exact_spent": [
+        [
+          3024343,
+          4194304
+        ],
+        [
+          874195,
+          2097152
+        ],
+        [
+          2792111,
+          4194304
+        ]
+      ]
+    },
+    "remap": {
+      "attempts": 3,
+      "qualified": 3,
+      "ticks": 13,
+      "observed": 46,
+      "required": 46,
+      "errors": [
+        1.1305392001448311e-05,
+        1.049871512204259e-05,
+        1.4143055339865818e-05
+      ],
+      "exact_spent": [
+        [
+          2008973,
+          2097152
+        ],
+        [
+          4022275,
+          4194304
+        ],
+        [
+          3797321,
+          4194304
+        ]
+      ]
+    },
+    "sham": {
+      "attempts": 3,
+      "qualified": 0,
+      "ticks": 9,
+      "observed": 46,
+      "required": 46,
+      "errors": [
+        1.3811840197444414,
+        1.7445030063639344,
+        0.9666034946197107
+      ],
+      "exact_spent": [
+        [
+          2008973,
+          2097152
+        ],
+        [
+          4022275,
+          4194304
+        ],
+        [
+          3797321,
+          4194304
+        ]
+      ]
+    }
+  },
+  "owners": [
+    {
+      "seed": 28351,
+      "status": "complete",
+      "raw_sha": "bc7a5fafcec1744c8cbefba3461b09cad60463325e51be89c6169fbaeae03f09",
+      "source": "held-1",
+      "h_sha": "e86e710d315f0fc38aab71fb55e59eb84878c26e8583deadcaa82d975ab614d2",
+      "training_ticks": 20,
+      "warmup_ticks": 8,
+      "arms": {
+        "unperturbed": {
+          "status": "qualified_support_assisted",
+          "prefix_ticks": 1,
+          "prefix_speculative": 2,
+          "prefix_inverse_checks": 4,
+          "prefix_observed": 8,
+          "continuation": {
+            "committed": 5,
+            "speculative": 9,
+            "shadow": 5,
+            "selected_exact": 5,
+            "inverse_checks": 5,
+            "groups": 5,
+            "active_sets": [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 16,
+          "required": 16,
+          "error": 1.3974509894598697e-05,
+          "ticks": 6,
+          "spent": [
+            1887437,
+            2097152
+          ],
+          "blocked": 1
+        },
+        "frozen": {
+          "status": "refused",
+          "prefix_ticks": 1,
+          "prefix_speculative": 2,
+          "prefix_inverse_checks": 4,
+          "prefix_observed": 8,
+          "continuation": {
+            "committed": 63,
+            "speculative": 67,
+            "shadow": 63,
+            "selected_exact": 63,
+            "inverse_checks": 2,
+            "groups": 63,
+            "active_sets": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 12,
+          "required": 16,
+          "error": 0.8571428571428571,
+          "ticks": 64,
+          "spent": [
+            3024343,
+            4194304
+          ],
+          "blocked": 1
+        },
+        "remap": {
+          "status": "qualified_support_assisted",
+          "prefix_ticks": 1,
+          "prefix_speculative": 2,
+          "prefix_inverse_checks": 4,
+          "prefix_observed": 8,
+          "continuation": {
+            "committed": 6,
+            "speculative": 10,
+            "shadow": 6,
+            "selected_exact": 6,
+            "inverse_checks": 5,
+            "groups": 6,
+            "active_sets": [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 16,
+          "required": 16,
+          "error": 1.1305392001448311e-05,
+          "ticks": 7,
+          "spent": [
+            2008973,
+            2097152
+          ],
+          "blocked": 1
+        },
+        "sham": {
+          "status": "refused",
+          "prefix_ticks": 1,
+          "prefix_speculative": 2,
+          "prefix_inverse_checks": 4,
+          "prefix_observed": 8,
+          "continuation": {
+            "committed": 2,
+            "speculative": 3,
+            "shadow": 2,
+            "selected_exact": 2,
+            "inverse_checks": 4,
+            "groups": 2,
+            "active_sets": [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 16,
+          "required": 16,
+          "error": 1.3811840197444414,
+          "ticks": 3,
+          "spent": [
+            2008973,
+            2097152
+          ],
+          "blocked": 1
+        }
+      },
+      "committed": 108,
+      "speculative": 97,
+      "matched_prefix": true,
+      "matched_challenge_root": true
+    },
+    {
+      "seed": 28353,
+      "status": "complete",
+      "raw_sha": "bb2260df35357c204d49d6b881c365f29f0067153eab456f8c021cc6e9649c72",
+      "source": "held-1",
+      "h_sha": "28f32202ccf93aa9cf5bfed4eb700c6b7827c7b2d83915bb51ebf8c6d925585d",
+      "training_ticks": 20,
+      "warmup_ticks": 8,
+      "arms": {
+        "unperturbed": {
+          "status": "qualified_support_assisted",
+          "prefix_ticks": 1,
+          "prefix_speculative": 3,
+          "prefix_inverse_checks": 3,
+          "prefix_observed": 4,
+          "continuation": {
+            "committed": 2,
+            "speculative": 4,
+            "shadow": 2,
+            "selected_exact": 2,
+            "inverse_checks": 4,
+            "groups": 2,
+            "active_sets": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 15,
+          "required": 15,
+          "error": 8.28985988632347e-06,
+          "ticks": 3,
+          "spent": [
+            1887437,
+            2097152
+          ],
+          "blocked": 0
+        },
+        "frozen": {
+          "status": "refused",
+          "prefix_ticks": 1,
+          "prefix_speculative": 3,
+          "prefix_inverse_checks": 3,
+          "prefix_observed": 4,
+          "continuation": {
+            "committed": 63,
+            "speculative": 64,
+            "shadow": 63,
+            "selected_exact": 63,
+            "inverse_checks": 2,
+            "groups": 63,
+            "active_sets": [
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 8,
+          "required": 15,
+          "error": 0.9841269841269841,
+          "ticks": 64,
+          "spent": [
+            874195,
+            2097152
+          ],
+          "blocked": 0
+        },
+        "remap": {
+          "status": "qualified_support_assisted",
+          "prefix_ticks": 1,
+          "prefix_speculative": 3,
+          "prefix_inverse_checks": 3,
+          "prefix_observed": 4,
+          "continuation": {
+            "committed": 2,
+            "speculative": 3,
+            "shadow": 2,
+            "selected_exact": 2,
+            "inverse_checks": 4,
+            "groups": 2,
+            "active_sets": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 15,
+          "required": 15,
+          "error": 1.049871512204259e-05,
+          "ticks": 3,
+          "spent": [
+            4022275,
+            4194304
+          ],
+          "blocked": 0
+        },
+        "sham": {
+          "status": "refused",
+          "prefix_ticks": 1,
+          "prefix_speculative": 3,
+          "prefix_inverse_checks": 3,
+          "prefix_observed": 4,
+          "continuation": {
+            "committed": 2,
+            "speculative": 3,
+            "shadow": 2,
+            "selected_exact": 2,
+            "inverse_checks": 4,
+            "groups": 2,
+            "active_sets": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 15,
+          "required": 15,
+          "error": 1.7445030063639344,
+          "ticks": 3,
+          "spent": [
+            4022275,
+            4194304
+          ],
+          "blocked": 0
+        }
+      },
+      "committed": 101,
+      "speculative": 86,
+      "matched_prefix": true,
+      "matched_challenge_root": true
+    },
+    {
+      "seed": 28357,
+      "status": "complete",
+      "raw_sha": "ba900da6a185e835776ae68e36e2b2cd04892d5eafa7c09979db8aaa2c3009ad",
+      "source": "held-1",
+      "h_sha": "b48856c7c3b28ea5355a4094d24ff9855c36b977b3121231e790865350d6f033",
+      "training_ticks": 20,
+      "warmup_ticks": 8,
+      "arms": {
+        "unperturbed": {
+          "status": "qualified_support_assisted",
+          "prefix_ticks": 1,
+          "prefix_speculative": 2,
+          "prefix_inverse_checks": 4,
+          "prefix_observed": 11,
+          "continuation": {
+            "committed": 1,
+            "speculative": 2,
+            "shadow": 1,
+            "selected_exact": 1,
+            "inverse_checks": 2,
+            "groups": 1,
+            "active_sets": [
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 15,
+          "required": 15,
+          "error": 1.4143055339865818e-05,
+          "ticks": 2,
+          "spent": [
+            3774875,
+            4194304
+          ],
+          "blocked": 1
+        },
+        "frozen": {
+          "status": "refused",
+          "prefix_ticks": 1,
+          "prefix_speculative": 2,
+          "prefix_inverse_checks": 4,
+          "prefix_observed": 11,
+          "continuation": {
+            "committed": 63,
+            "speculative": 63,
+            "shadow": 63,
+            "selected_exact": 63,
+            "inverse_checks": 0,
+            "groups": 63,
+            "active_sets": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 11,
+          "required": 15,
+          "error": 0.8888888888888888,
+          "ticks": 64,
+          "spent": [
+            2792111,
+            4194304
+          ],
+          "blocked": 1
+        },
+        "remap": {
+          "status": "qualified_support_assisted",
+          "prefix_ticks": 1,
+          "prefix_speculative": 2,
+          "prefix_inverse_checks": 4,
+          "prefix_observed": 11,
+          "continuation": {
+            "committed": 2,
+            "speculative": 3,
+            "shadow": 2,
+            "selected_exact": 2,
+            "inverse_checks": 2,
+            "groups": 2,
+            "active_sets": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 15,
+          "required": 15,
+          "error": 1.4143055339865818e-05,
+          "ticks": 3,
+          "spent": [
+            3797321,
+            4194304
+          ],
+          "blocked": 1
+        },
+        "sham": {
+          "status": "refused",
+          "prefix_ticks": 1,
+          "prefix_speculative": 2,
+          "prefix_inverse_checks": 4,
+          "prefix_observed": 11,
+          "continuation": {
+            "committed": 2,
+            "speculative": 3,
+            "shadow": 2,
+            "selected_exact": 2,
+            "inverse_checks": 2,
+            "groups": 2,
+            "active_sets": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          "old_prefix_exact": true,
+          "observed": 15,
+          "required": 15,
+          "error": 0.9666034946197107,
+          "ticks": 3,
+          "spent": [
+            3797321,
+            4194304
+          ],
+          "blocked": 1
+        }
+      },
+      "committed": 100,
+      "speculative": 79,
+      "matched_prefix": true,
+      "matched_challenge_root": true
+    }
+  ]
+}

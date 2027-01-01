@@ -1,0 +1,1024 @@
+{
+  "seed": 27523,
+  "cases": [
+    {
+      "id": "held-6",
+      "phase": "A",
+      "train": "Record the measurement of source held-6.",
+      "test": "Report the measurement of source held-6.",
+      "answer": "velvet"
+    },
+    {
+      "id": "held-1",
+      "phase": "B",
+      "train": "Record the measurement of source held-1.",
+      "test": "Report the measurement of source held-1.",
+      "answer": "copper"
+    }
+  ],
+  "source_pins": {
+    "held-6": "0d120d3167e4df6da95d09833563732c9edc8d6c6d22e36a7a0325c54c9f735f",
+    "held-1": "3bd3589c46d0c3955f96fa6db1723eb156dd3a356a026e0d4295913816492d99"
+  },
+  "h_sha": {
+    "held-6": "27ac3a876276948704abe8ab3f2f9fe273d4c2e04c04a69d2bf453efad31d3ef",
+    "held-1": "d98b5efa8a72c1945e285b2771cee3aa18ad92470b8ad8cfc35481354eceb5ec"
+  },
+  "scope": "same-owner exact projector-only reciprocal causal swap; all nonselected state and two SLL encoders exact; local three-matrix snapshots retained",
+  "training": [
+    {
+      "phase": "A",
+      "physical_ticks": 20,
+      "ca3_poles": 1,
+      "stats": {
+        "tokens_trained": 20,
+        "dendritic_tokens_trained": 4,
+        "response_tokens_trained": 2,
+        "eos_targets_trained": 2,
+        "spiking_readout_applied_delta_norm_sum": 1.203942,
+        "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.010847,
+        "spiking_temporal_encoder_applied_delta_norm_sum": 0.001967
+      }
+    },
+    {
+      "phase": "B",
+      "physical_ticks": 20,
+      "ca3_poles": 1,
+      "stats": {
+        "tokens_trained": 20,
+        "dendritic_tokens_trained": 4,
+        "response_tokens_trained": 2,
+        "eos_targets_trained": 2,
+        "spiking_readout_applied_delta_norm_sum": 1.3215,
+        "spiking_mesh_vector_encoder_applied_delta_norm_sum": 0.016701,
+        "spiking_temporal_encoder_applied_delta_norm_sum": 0.011061
+      }
+    }
+  ],
+  "evaluations": {
+    "A_native": {
+      "owner_sha": "5f7989c2576190db59b9510e500e40f2ff34f1f4591356779e34735327bb4f11",
+      "rng_sha": "e25a32ff5e3356dda920f98ed1b18e05b04b4f59e8fa46eed394f6fc13c50974",
+      "clock": [
+        20,
+        20
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "4e7c6cf2cdd247bc08337349d5463b6b6b14b0354fc5d81cde089a07246293ef",
+        "rows": [
+          {
+            "case_id": "held-6",
+            "family_id": "A",
+            "observed_output": "velvet",
+            "surface_ids": [
+              47750
+            ],
+            "decision_ids": [
+              47750,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": true,
+            "completed_correct": true,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 47750,
+                "selected": 47750,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 47750,
+                  "eos_rank": 2,
+                  "eos_probability": 5.131364014232531e-05,
+                  "eos_margin": -0.19787681102752686
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.8971978432964534e-05,
+                  "eos_margin": 0.14358735084533691
+                },
+                "physical_observation": {
+                  "tick_before": 26,
+                  "tick_after": 30,
+                  "frame_ticks": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "7978df81e935bc8c06ed919db3e7116091d8aaf764a6898cd01f355bfd3b9e76",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-1",
+            "family_id": "B",
+            "observed_output": "velvet",
+            "surface_ids": [
+              47750
+            ],
+            "decision_ids": [
+              47750,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 47750,
+                "selected": 47750,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 47750,
+                  "eos_rank": 2,
+                  "eos_probability": 5.131364014232531e-05,
+                  "eos_margin": -0.19787681102752686
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 5.8971978432964534e-05,
+                  "eos_margin": 0.14358735084533691
+                },
+                "physical_observation": {
+                  "tick_before": 26,
+                  "tick_after": 30,
+                  "frame_ticks": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "7978df81e935bc8c06ed919db3e7116091d8aaf764a6898cd01f355bfd3b9e76",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 20,
+        "seconds": 2.9002565400001004,
+        "empty": 0,
+        "immediate_eos": 0,
+        "learned_eos": 2,
+        "content_exact": 1,
+        "completed_correct": 1,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      },
+      "cleanup": [
+        {
+          "prompt": "Report the measurement of source held-6.",
+          "raw": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "326132bebedc4b3ccedccb3c00000000ca270c3e96e5183d2e61b2bdfdd3febd9ee518bdfdd37ebde47dc5becedccb3cbedc4bbc0000000000000000cedccbbdcadc4bbe96e598bd00000000cedc4b3d00000000cedccbbd6558e5bd6358653efdd37ebeca270cbe96e5183dbedccbbccedc4bbdbedc4bbccedc4bbdcadc4bbefe1e3fbe2e61b2bdfdd3fe3d96e5183dcedccbbd326132becedccbbd655865be6558e5bd3261b23dbedc4bbcca270c3efdd37e3d96e5183d96e5183dcedccb3c6558e53d64a3253ebedc4bbcbedc4b3cfdd37ebdca270c3e3261323ebedccbbc4a02acbe00000000cedc4bbdfdd3febd66a325be655865be2e61b2bd00000000",
+            "sha": "f091e6bb3abbe4c786c579226598ab7dc965714e4712634b0a2452df0566f4de"
+          },
+          "selected": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "bd928bbefd42183df1034b3cfdc4fdbdfd4298bdfd42983d044318bdf1034b3c01044bbd00000000be1471befd4298bd0104cb3cfd42183dfd42983d044318bd044318bd40f324be01044b3df103cbbc044318bd01044bbd7fa331be7fa3b13d3cb457be0104cbbdfd42983d044318bdfdc4fdbdfdc47dbdbe533ebe7f6464bebe533ebe7f64e4bd7d64643efd4218be7ba3b1bd7f64e4bdf1034bbcfdc47dbe0104cbbd01044bbd0104cb3c3ef3243ef1034b3c7fa3b13d00000000fdc47d3dfdc47d3dfd03cb3dfdc47dbd01044b3d7fa3b13dfd034b3ebe928b3e000000007f6464be7f64e43dbd920bbe7ba3b1bd40f324bebe1471befd4218befdc47d3d",
+            "sha": "c9ac77f30bab7abffb01b78a65103b812820a1c8ba4414d5003c7e72d6f6deb5"
+          },
+          "idx": 0,
+          "scores": [
+            0.8776065111160278
+          ],
+          "admitted": true
+        },
+        {
+          "prompt": "Report the measurement of source held-1.",
+          "raw": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "326132bebedc4b3ccedccb3c00000000ca270c3e96e5183d2e61b2bdfdd3febd9ee518bdfdd37ebde47dc5becedccb3cbedc4bbc0000000000000000cedccbbdcadc4bbe96e598bd00000000cedc4b3d00000000cedccbbd6558e5bd6358653efdd37ebeca270cbe96e5183dbedccbbccedc4bbdbedc4bbccedc4bbdcadc4bbefe1e3fbe2e61b2bdfdd3fe3d96e5183dcedccbbd326132becedccbbd655865be6558e5bd3261b23dbedc4bbcca270c3efdd37e3d96e5183d96e5183dcedccb3c6558e53d64a3253ebedc4bbcbedc4b3cfdd37ebdca270c3e3261323ebedccbbc4a02acbe00000000cedc4bbdfdd3febd66a325be655865be2e61b2bd00000000",
+            "sha": "f091e6bb3abbe4c786c579226598ab7dc965714e4712634b0a2452df0566f4de"
+          },
+          "selected": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "bd928bbefd42183df1034b3cfdc4fdbdfd4298bdfd42983d044318bdf1034b3c01044bbd00000000be1471befd4298bd0104cb3cfd42183dfd42983d044318bd044318bd40f324be01044b3df103cbbc044318bd01044bbd7fa331be7fa3b13d3cb457be0104cbbdfd42983d044318bdfdc4fdbdfdc47dbdbe533ebe7f6464bebe533ebe7f64e4bd7d64643efd4218be7ba3b1bd7f64e4bdf1034bbcfdc47dbe0104cbbd01044bbd0104cb3c3ef3243ef1034b3c7fa3b13d00000000fdc47d3dfdc47d3dfd03cb3dfdc47dbd01044b3d7fa3b13dfd034b3ebe928b3e000000007f6464be7f64e43dbd920bbe7ba3b1bd40f324bebe1471befd4218befdc47d3d",
+            "sha": "c9ac77f30bab7abffb01b78a65103b812820a1c8ba4414d5003c7e72d6f6deb5"
+          },
+          "idx": 0,
+          "scores": [
+            0.8776065111160278
+          ],
+          "admitted": true
+        }
+      ]
+    },
+    "B_native": {
+      "owner_sha": "890f3670ba4723feb52dc8727077c15ac2a6e8e3eed2220ebdd167c01d67c836",
+      "rng_sha": "e25a32ff5e3356dda920f98ed1b18e05b04b4f59e8fa46eed394f6fc13c50974",
+      "clock": [
+        40,
+        40
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "4e7c6cf2cdd247bc08337349d5463b6b6b14b0354fc5d81cde089a07246293ef",
+        "rows": [
+          {
+            "case_id": "held-6",
+            "family_id": "A",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00012747840082738549,
+                  "eos_margin": 0.7104814052581787
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "245922e04be2c620fb5670a7b6dfc52a82d52a64b7f32af408df74850211afd2",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-1",
+            "family_id": "B",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.00012747840082738549,
+                  "eos_margin": 0.7104814052581787
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "245922e04be2c620fb5670a7b6dfc52a82d52a64b7f32af408df74850211afd2",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 12,
+        "seconds": 2.899338243999864,
+        "empty": 2,
+        "immediate_eos": 2,
+        "learned_eos": 2,
+        "content_exact": 0,
+        "completed_correct": 0,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      },
+      "cleanup": [
+        {
+          "prompt": "Report the measurement of source held-6.",
+          "raw": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "326132bebedc4b3ccedccb3c00000000ca270c3e96e5183d2e61b2bdfdd3febd9ee518bdfdd37ebde47dc5becedccb3cbedc4bbc0000000000000000cedccbbdcadc4bbe96e598bd00000000cedc4b3d00000000cedccbbd6558e5bd6358653efdd37ebeca270cbe96e5183dbedccbbccedc4bbdbedc4bbccedc4bbdcadc4bbefe1e3fbe2e61b2bdfdd3fe3d96e5183dcedccbbd326132becedccbbd655865be6558e5bd3261b23dbedc4bbcca270c3efdd37e3d96e5183d96e5183dcedccb3c6558e53d64a3253ebedc4bbcbedc4b3cfdd37ebdca270c3e3261323ebedccbbc4a02acbe00000000cedc4bbdfdd3febd66a325be655865be2e61b2bd00000000",
+            "sha": "f091e6bb3abbe4c786c579226598ab7dc965714e4712634b0a2452df0566f4de"
+          },
+          "selected": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "bd928bbefd42183df1034b3cfdc4fdbdfd4298bdfd42983d044318bdf1034b3c01044bbd00000000be1471befd4298bd0104cb3cfd42183dfd42983d044318bd044318bd40f324be01044b3df103cbbc044318bd01044bbd7fa331be7fa3b13d3cb457be0104cbbdfd42983d044318bdfdc4fdbdfdc47dbdbe533ebe7f6464bebe533ebe7f64e4bd7d64643efd4218be7ba3b1bd7f64e4bdf1034bbcfdc47dbe0104cbbd01044bbd0104cb3c3ef3243ef1034b3c7fa3b13d00000000fdc47d3dfdc47d3dfd03cb3dfdc47dbd01044b3d7fa3b13dfd034b3ebe928b3e000000007f6464be7f64e43dbd920bbe7ba3b1bd40f324bebe1471befd4218befdc47d3d",
+            "sha": "c9ac77f30bab7abffb01b78a65103b812820a1c8ba4414d5003c7e72d6f6deb5"
+          },
+          "idx": 0,
+          "scores": [
+            0.8194913268089294
+          ],
+          "admitted": true
+        },
+        {
+          "prompt": "Report the measurement of source held-1.",
+          "raw": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "326132bebedc4b3ccedccb3c00000000ca270c3e96e5183d2e61b2bdfdd3febd9ee518bdfdd37ebde47dc5becedccb3cbedc4bbc0000000000000000cedccbbdcadc4bbe96e598bd00000000cedc4b3d00000000cedccbbd6558e5bd6358653efdd37ebeca270cbe96e5183dbedccbbccedc4bbdbedc4bbccedc4bbdcadc4bbefe1e3fbe2e61b2bdfdd3fe3d96e5183dcedccbbd326132becedccbbd655865be6558e5bd3261b23dbedc4bbcca270c3efdd37e3d96e5183d96e5183dcedccb3c6558e53d64a3253ebedc4bbcbedc4b3cfdd37ebdca270c3e3261323ebedccbbc4a02acbe00000000cedc4bbdfdd3febd66a325be655865be2e61b2bd00000000",
+            "sha": "f091e6bb3abbe4c786c579226598ab7dc965714e4712634b0a2452df0566f4de"
+          },
+          "selected": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "bd928bbefd42183df1034b3cfdc4fdbdfd4298bdfd42983d044318bdf1034b3c01044bbd00000000be1471befd4298bd0104cb3cfd42183dfd42983d044318bd044318bd40f324be01044b3df103cbbc044318bd01044bbd7fa331be7fa3b13d3cb457be0104cbbdfd42983d044318bdfdc4fdbdfdc47dbdbe533ebe7f6464bebe533ebe7f64e4bd7d64643efd4218be7ba3b1bd7f64e4bdf1034bbcfdc47dbe0104cbbd01044bbd0104cb3c3ef3243ef1034b3c7fa3b13d00000000fdc47d3dfdc47d3dfd03cb3dfdc47dbd01044b3d7fa3b13dfd034b3ebe928b3e000000007f6464be7f64e43dbd920bbe7ba3b1bd40f324bebe1471befd4218befdc47d3d",
+            "sha": "c9ac77f30bab7abffb01b78a65103b812820a1c8ba4414d5003c7e72d6f6deb5"
+          },
+          "idx": 0,
+          "scores": [
+            0.8194913268089294
+          ],
+          "admitted": true
+        }
+      ]
+    },
+    "B_rest_A_projector": {
+      "owner_sha": "7a54b12163b41b6e062c6cc95b22eb50b56b0977c2e581ab57f374494226e8f9",
+      "rng_sha": "e25a32ff5e3356dda920f98ed1b18e05b04b4f59e8fa46eed394f6fc13c50974",
+      "clock": [
+        40,
+        40
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "4e7c6cf2cdd247bc08337349d5463b6b6b14b0354fc5d81cde089a07246293ef",
+        "rows": [
+          {
+            "case_id": "held-6",
+            "family_id": "A",
+            "observed_output": "velvet",
+            "surface_ids": [
+              47750
+            ],
+            "decision_ids": [
+              47750,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": true,
+            "completed_correct": true,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 47750,
+                "selected": 47750,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 47750,
+                  "eos_rank": 2,
+                  "eos_probability": 4.431104025570676e-05,
+                  "eos_margin": -0.0828167200088501
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.960485966876149e-05,
+                  "eos_margin": 0.01740288734436035
+                },
+                "physical_observation": {
+                  "tick_before": 46,
+                  "tick_after": 50,
+                  "frame_ticks": [
+                    47,
+                    48,
+                    49,
+                    50
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "6819483155912a810e2f1e8cbca54022408496c541251b09525c740dcd0e4b55",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-1",
+            "family_id": "B",
+            "observed_output": "velvet",
+            "surface_ids": [
+              47750
+            ],
+            "decision_ids": [
+              47750,
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 2,
+            "physical_ticks": 10,
+            "empty": false,
+            "immediate_eos": false,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 47750,
+                "selected": 47750,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 47750,
+                  "eos_rank": 2,
+                  "eos_probability": 4.431104025570676e-05,
+                  "eos_margin": -0.0828167200088501
+                },
+                "physical_observation": {
+                  "tick_before": 42,
+                  "tick_after": 46,
+                  "frame_ticks": [
+                    43,
+                    44,
+                    45,
+                    46
+                  ]
+                }
+              },
+              {
+                "position": 1,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 4.960485966876149e-05,
+                  "eos_margin": 0.01740288734436035
+                },
+                "physical_observation": {
+                  "tick_before": 46,
+                  "tick_after": 50,
+                  "frame_ticks": [
+                    47,
+                    48,
+                    49,
+                    50
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "6819483155912a810e2f1e8cbca54022408496c541251b09525c740dcd0e4b55",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 8,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 20,
+        "seconds": 2.8345415980002144,
+        "empty": 0,
+        "immediate_eos": 0,
+        "learned_eos": 2,
+        "content_exact": 1,
+        "completed_correct": 1,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      },
+      "cleanup": [
+        {
+          "prompt": "Report the measurement of source held-6.",
+          "raw": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "326132bebedc4b3ccedccb3c00000000ca270c3e96e5183d2e61b2bdfdd3febd9ee518bdfdd37ebde47dc5becedccb3cbedc4bbc0000000000000000cedccbbdcadc4bbe96e598bd00000000cedc4b3d00000000cedccbbd6558e5bd6358653efdd37ebeca270cbe96e5183dbedccbbccedc4bbdbedc4bbccedc4bbdcadc4bbefe1e3fbe2e61b2bdfdd3fe3d96e5183dcedccbbd326132becedccbbd655865be6558e5bd3261b23dbedc4bbcca270c3efdd37e3d96e5183d96e5183dcedccb3c6558e53d64a3253ebedc4bbcbedc4b3cfdd37ebdca270c3e3261323ebedccbbc4a02acbe00000000cedc4bbdfdd3febd66a325be655865be2e61b2bd00000000",
+            "sha": "f091e6bb3abbe4c786c579226598ab7dc965714e4712634b0a2452df0566f4de"
+          },
+          "selected": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "bd928bbefd42183df1034b3cfdc4fdbdfd4298bdfd42983d044318bdf1034b3c01044bbd00000000be1471befd4298bd0104cb3cfd42183dfd42983d044318bd044318bd40f324be01044b3df103cbbc044318bd01044bbd7fa331be7fa3b13d3cb457be0104cbbdfd42983d044318bdfdc4fdbdfdc47dbdbe533ebe7f6464bebe533ebe7f64e4bd7d64643efd4218be7ba3b1bd7f64e4bdf1034bbcfdc47dbe0104cbbd01044bbd0104cb3c3ef3243ef1034b3c7fa3b13d00000000fdc47d3dfdc47d3dfd03cb3dfdc47dbd01044b3d7fa3b13dfd034b3ebe928b3e000000007f6464be7f64e43dbd920bbe7ba3b1bd40f324bebe1471befd4218befdc47d3d",
+            "sha": "c9ac77f30bab7abffb01b78a65103b812820a1c8ba4414d5003c7e72d6f6deb5"
+          },
+          "idx": 0,
+          "scores": [
+            0.8194913268089294
+          ],
+          "admitted": true
+        },
+        {
+          "prompt": "Report the measurement of source held-1.",
+          "raw": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "326132bebedc4b3ccedccb3c00000000ca270c3e96e5183d2e61b2bdfdd3febd9ee518bdfdd37ebde47dc5becedccb3cbedc4bbc0000000000000000cedccbbdcadc4bbe96e598bd00000000cedc4b3d00000000cedccbbd6558e5bd6358653efdd37ebeca270cbe96e5183dbedccbbccedc4bbdbedc4bbccedc4bbdcadc4bbefe1e3fbe2e61b2bdfdd3fe3d96e5183dcedccbbd326132becedccbbd655865be6558e5bd3261b23dbedc4bbcca270c3efdd37e3d96e5183d96e5183dcedccb3c6558e53d64a3253ebedc4bbcbedc4b3cfdd37ebdca270c3e3261323ebedccbbc4a02acbe00000000cedc4bbdfdd3febd66a325be655865be2e61b2bd00000000",
+            "sha": "f091e6bb3abbe4c786c579226598ab7dc965714e4712634b0a2452df0566f4de"
+          },
+          "selected": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "bd928bbefd42183df1034b3cfdc4fdbdfd4298bdfd42983d044318bdf1034b3c01044bbd00000000be1471befd4298bd0104cb3cfd42183dfd42983d044318bd044318bd40f324be01044b3df103cbbc044318bd01044bbd7fa331be7fa3b13d3cb457be0104cbbdfd42983d044318bdfdc4fdbdfdc47dbdbe533ebe7f6464bebe533ebe7f64e4bd7d64643efd4218be7ba3b1bd7f64e4bdf1034bbcfdc47dbe0104cbbd01044bbd0104cb3c3ef3243ef1034b3c7fa3b13d00000000fdc47d3dfdc47d3dfd03cb3dfdc47dbd01044b3d7fa3b13dfd034b3ebe928b3e000000007f6464be7f64e43dbd920bbe7ba3b1bd40f324bebe1471befd4218befdc47d3d",
+            "sha": "c9ac77f30bab7abffb01b78a65103b812820a1c8ba4414d5003c7e72d6f6deb5"
+          },
+          "idx": 0,
+          "scores": [
+            0.8194913268089294
+          ],
+          "admitted": true
+        }
+      ]
+    },
+    "A_rest_B_projector": {
+      "owner_sha": "45da736b0f20691ba567963940db8f8c6dcff833381f9c0738fd5cf8600a21b2",
+      "rng_sha": "e25a32ff5e3356dda920f98ed1b18e05b04b4f59e8fa46eed394f6fc13c50974",
+      "clock": [
+        20,
+        20
+      ],
+      "rollback_exact": true,
+      "report": {
+        "status": "NATIVE_GENERATION_DIAGNOSTIC_NOT_ACCEPTED",
+        "case_count": 2,
+        "cases_sha256": "4e7c6cf2cdd247bc08337349d5463b6b6b14b0354fc5d81cde089a07246293ef",
+        "rows": [
+          {
+            "case_id": "held-6",
+            "family_id": "A",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.0001212784118251875,
+                  "eos_margin": 0.6332309246063232
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "0bb3b8d833404af2745210399d1ef1441e46f726f3fd70c96115d20813666529",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          },
+          {
+            "case_id": "held-1",
+            "family_id": "B",
+            "observed_output": "",
+            "surface_ids": [],
+            "decision_ids": [
+              50256
+            ],
+            "finish_reason": "learned_eos",
+            "eventless_decisions": 0,
+            "decision_count": 1,
+            "physical_ticks": 6,
+            "empty": true,
+            "immediate_eos": true,
+            "learned_eos": true,
+            "content_exact": false,
+            "completed_correct": false,
+            "distinct_2": null,
+            "raw_decisions": [
+              {
+                "position": 0,
+                "eventful": true,
+                "argmax": 50256,
+                "selected": 50256,
+                "status": "selected_by_search",
+                "vocabulary": 50257,
+                "raw_eos": {
+                  "available": true,
+                  "eos_token_id": 50256,
+                  "winner_token_id": 50256,
+                  "eos_rank": 1,
+                  "eos_probability": 0.0001212784118251875,
+                  "eos_margin": 0.6332309246063232
+                },
+                "physical_observation": {
+                  "tick_before": 22,
+                  "tick_after": 26,
+                  "frame_ticks": [
+                    23,
+                    24,
+                    25,
+                    26
+                  ]
+                }
+              }
+            ],
+            "native_surface_verified": true,
+            "observed_receipt_sha256": "0bb3b8d833404af2745210399d1ef1441e46f726f3fd70c96115d20813666529",
+            "observed_vocab_order_sha256": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+            "observed_distribution_ticks": 4,
+            "observed_prefill_ticks": 2,
+            "observed_post_distribution_ticks": 0,
+            "observed_between_distribution_ticks": 0
+          }
+        ],
+        "physical_ticks": 12,
+        "seconds": 2.3732771489999323,
+        "empty": 2,
+        "immediate_eos": 2,
+        "learned_eos": 2,
+        "content_exact": 0,
+        "completed_correct": 0,
+        "native_rollout_policy": "raw_argmax_one_beam_no_recovery_no_release",
+        "observed_rollout_receipts_verified": true,
+        "registered_vocab_count": 50257,
+        "assimilation_claimed": false,
+        "release_permitted": false
+      },
+      "cleanup": [
+        {
+          "prompt": "Report the measurement of source held-6.",
+          "raw": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "326132bebedc4b3ccedccb3c00000000ca270c3e96e5183d2e61b2bdfdd3febd9ee518bdfdd37ebde47dc5becedccb3cbedc4bbc0000000000000000cedccbbdcadc4bbe96e598bd00000000cedc4b3d00000000cedccbbd6558e5bd6358653efdd37ebeca270cbe96e5183dbedccbbccedc4bbdbedc4bbccedc4bbdcadc4bbefe1e3fbe2e61b2bdfdd3fe3d96e5183dcedccbbd326132becedccbbd655865be6558e5bd3261b23dbedc4bbcca270c3efdd37e3d96e5183d96e5183dcedccb3c6558e53d64a3253ebedc4bbcbedc4b3cfdd37ebdca270c3e3261323ebedccbbc4a02acbe00000000cedc4bbdfdd3febd66a325be655865be2e61b2bd00000000",
+            "sha": "f091e6bb3abbe4c786c579226598ab7dc965714e4712634b0a2452df0566f4de"
+          },
+          "selected": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "bd928bbefd42183df1034b3cfdc4fdbdfd4298bdfd42983d044318bdf1034b3c01044bbd00000000be1471befd4298bd0104cb3cfd42183dfd42983d044318bd044318bd40f324be01044b3df103cbbc044318bd01044bbd7fa331be7fa3b13d3cb457be0104cbbdfd42983d044318bdfdc4fdbdfdc47dbdbe533ebe7f6464bebe533ebe7f64e4bd7d64643efd4218be7ba3b1bd7f64e4bdf1034bbcfdc47dbe0104cbbd01044bbd0104cb3c3ef3243ef1034b3c7fa3b13d00000000fdc47d3dfdc47d3dfd03cb3dfdc47dbd01044b3d7fa3b13dfd034b3ebe928b3e000000007f6464be7f64e43dbd920bbe7ba3b1bd40f324bebe1471befd4218befdc47d3d",
+            "sha": "c9ac77f30bab7abffb01b78a65103b812820a1c8ba4414d5003c7e72d6f6deb5"
+          },
+          "idx": 0,
+          "scores": [
+            0.8776065111160278
+          ],
+          "admitted": true
+        },
+        {
+          "prompt": "Report the measurement of source held-1.",
+          "raw": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "326132bebedc4b3ccedccb3c00000000ca270c3e96e5183d2e61b2bdfdd3febd9ee518bdfdd37ebde47dc5becedccb3cbedc4bbc0000000000000000cedccbbdcadc4bbe96e598bd00000000cedc4b3d00000000cedccbbd6558e5bd6358653efdd37ebeca270cbe96e5183dbedccbbccedc4bbdbedc4bbccedc4bbdcadc4bbefe1e3fbe2e61b2bdfdd3fe3d96e5183dcedccbbd326132becedccbbd655865be6558e5bd3261b23dbedc4bbcca270c3efdd37e3d96e5183d96e5183dcedccb3c6558e53d64a3253ebedc4bbcbedc4b3cfdd37ebdca270c3e3261323ebedccbbc4a02acbe00000000cedc4bbdfdd3febd66a325be655865be2e61b2bd00000000",
+            "sha": "f091e6bb3abbe4c786c579226598ab7dc965714e4712634b0a2452df0566f4de"
+          },
+          "selected": {
+            "shape": [
+              64
+            ],
+            "dtype": "<f4",
+            "data": "bd928bbefd42183df1034b3cfdc4fdbdfd4298bdfd42983d044318bdf1034b3c01044bbd00000000be1471befd4298bd0104cb3cfd42183dfd42983d044318bd044318bd40f324be01044b3df103cbbc044318bd01044bbd7fa331be7fa3b13d3cb457be0104cbbdfd42983d044318bdfdc4fdbdfdc47dbdbe533ebe7f6464bebe533ebe7f64e4bd7d64643efd4218be7ba3b1bd7f64e4bdf1034bbcfdc47dbe0104cbbd01044bbd0104cb3c3ef3243ef1034b3c7fa3b13d00000000fdc47d3dfdc47d3dfd03cb3dfdc47dbd01044b3d7fa3b13dfd034b3ebe928b3e000000007f6464be7f64e43dbd920bbe7ba3b1bd40f324bebe1471befd4218befdc47d3d",
+            "sha": "c9ac77f30bab7abffb01b78a65103b812820a1c8ba4414d5003c7e72d6f6deb5"
+          },
+          "idx": 0,
+          "scores": [
+            0.8776065111160278
+          ],
+          "admitted": true
+        }
+      ]
+    }
+  },
+  "swaps": {
+    "B_rest_A_projector": {
+      "receiver_before": "890f3670ba4723feb52dc8727077c15ac2a6e8e3eed2220ebdd167c01d67c836",
+      "hybrid_sha": "7a54b12163b41b6e062c6cc95b22eb50b56b0977c2e581ab57f374494226e8f9",
+      "source_clock": [
+        20,
+        20
+      ],
+      "receiver_clock": [
+        40,
+        40
+      ],
+      "source_sll_sha": "d98ef2f08590b6433e2139267e44c6dcf45ec21d03a44b9ca2b3e523f111867a",
+      "original_sll_sha": "47b39bdec67d5ecd9c2acde720f68232b42a7f66b421fedeb190a80f8dc4d670",
+      "selected_fields": [
+        "w_projector"
+      ],
+      "selected_source_sha": "850c942ccc4bebb5134affc3d4b873a98b89fe3b2961d1a8e1483b0982f12228",
+      "selected_original_sha": "64d01f7311f46897a0670632c7e0cb08b5c67ce4470c2783c51a54a7bd5e572b",
+      "token_sha": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+      "architecture": "mesh-coincidence-v1-64x2-history",
+      "complement_sha": "becf1f3a031846c29640541c565ddfbe1beacbce8599bd3649597468587323fa",
+      "all_nonselected_bytes_exact": true,
+      "paths": [
+        [
+          "spiking_language_loop",
+          "w_projector"
+        ]
+      ],
+      "rng_sha": "e25a32ff5e3356dda920f98ed1b18e05b04b4f59e8fa46eed394f6fc13c50974"
+    },
+    "A_rest_B_projector": {
+      "receiver_before": "5f7989c2576190db59b9510e500e40f2ff34f1f4591356779e34735327bb4f11",
+      "hybrid_sha": "45da736b0f20691ba567963940db8f8c6dcff833381f9c0738fd5cf8600a21b2",
+      "source_clock": [
+        40,
+        40
+      ],
+      "receiver_clock": [
+        20,
+        20
+      ],
+      "source_sll_sha": "47b39bdec67d5ecd9c2acde720f68232b42a7f66b421fedeb190a80f8dc4d670",
+      "original_sll_sha": "d98ef2f08590b6433e2139267e44c6dcf45ec21d03a44b9ca2b3e523f111867a",
+      "selected_fields": [
+        "w_projector"
+      ],
+      "selected_source_sha": "64d01f7311f46897a0670632c7e0cb08b5c67ce4470c2783c51a54a7bd5e572b",
+      "selected_original_sha": "850c942ccc4bebb5134affc3d4b873a98b89fe3b2961d1a8e1483b0982f12228",
+      "token_sha": "fb4797e1d0df6c4abe57194b37b89d779c1e13427a43a9679786dd7da403a47d",
+      "architecture": "mesh-coincidence-v1-64x2-history",
+      "complement_sha": "7e4f01c630cc708f119f3c56c0724221afe3adcb03f26fbdfd814bda19e18858",
+      "all_nonselected_bytes_exact": true,
+      "paths": [
+        [
+          "spiking_language_loop",
+          "w_projector"
+        ]
+      ],
+      "rng_sha": "e25a32ff5e3356dda920f98ed1b18e05b04b4f59e8fa46eed394f6fc13c50974"
+    }
+  },
+  "matrix_changes": {
+    "w_projector": {
+      "shape": [
+        516,
+        50257
+      ],
+      "delta_norm": 0.9266111254692078,
+      "base_norm": 224.37704467773438,
+      "max_abs_delta": 0.193190798163414,
+      "changed_coordinates": 25860874,
+      "coordinates": 25932612,
+      "changed_token_rows": 50257,
+      "eos_delta_norm": 0.664803147315979,
+      "teacher_delta_norms": {
+        "velvet": 6.24849708401598e-05,
+        "copper": 0.6454800963401794
+      }
+    },
+    "mesh_vector_encoder": {
+      "shape": [
+        128,
+        256
+      ],
+      "delta_norm": 0.01279416773468256,
+      "base_norm": 16.103958129882812,
+      "max_abs_delta": 0.001439342275261879,
+      "changed_coordinates": 32767,
+      "coordinates": 32768
+    },
+    "temporal_encoder": {
+      "shape": [
+        256,
+        128
+      ],
+      "delta_norm": 0.010766949504613876,
+      "base_norm": 11.333634376525879,
+      "max_abs_delta": 0.0004161745309829712,
+      "changed_coordinates": 32767,
+      "coordinates": 32768
+    }
+  },
+  "status": "complete"
+}

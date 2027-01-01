@@ -95,15 +95,15 @@ class FixedQueryProvider:
         elif frame.identity!=self.expected_frame:
             reason='source frame mismatch'
         if reason is None:
-            if self.session is None:
-                t=perf_counter_ns()
-                self.session=PreparedSession(self.handle,self.core,self.epoch,self.prompt,frame,tick,
-                    max_payload_bytes=CACHE_BYTES,cache_nodes=False,require_consecutive=False)
-                # Creation inside actual reader timing; not added again to
-                # lifecycle time outside timed read.
-                setup_ns=perf_counter_ns()-t
-            else:setup_ns=0
             try:
+                if self.session is None:
+                    t=perf_counter_ns()
+                    self.session=PreparedSession(self.handle,self.core,self.epoch,self.prompt,frame,tick,
+                        max_payload_bytes=CACHE_BYTES,cache_nodes=False,require_consecutive=False)
+                    # Creation inside actual reader timing; not added again to
+                    # lifecycle time outside timed read.
+                    setup_ns=perf_counter_ns()-t
+                else:setup_ns=0
                 z=self.session.read(self.core,self.epoch,self.prompt,frame,g,tick,self.handle.generation)
                 self.cache_events.append(dict(pos=pos,tick=tick,status='session',setup_ns=setup_ns,
                     selected=z.selected,page_hits=len(z.reused_pages),page_misses=len(z.evaluated_pages),

@@ -1,0 +1,212 @@
+{
+  "format": "canonical-json-row-groups-v1",
+  "original": "result_27103.json",
+  "bytes": 670467,
+  "sha256": "c9696b7246b3742af826983dc2357843889655667dcd010ed7ef587a38ba1fff",
+  "serializer": "json.dumps(indent=2,ensure_ascii=True,allow_nan=False)+newline",
+  "max_part_bytes": 400000,
+  "parts": [
+    {
+      "file": "part_00001.json",
+      "bytes": 382522,
+      "sha256": "180f32f29119aac89105b513eacf79f1eb331862bd3a9cf70d773becdda8d71e"
+    },
+    {
+      "file": "part_00002.json",
+      "bytes": 228921,
+      "sha256": "b93a3ca4694269eaf5ae09f9d4aaca29a2e16808c2a29c6e779ea9350ca08ce9"
+    },
+    {
+      "file": "part_00003.json",
+      "bytes": 56523,
+      "sha256": "b1811fe50ec65374158897f578ff888c8c25e4fc09cebbce0253d94ec6fd1de8"
+    }
+  ],
+  "tree": {
+    "mapping": [
+      [
+        "seed",
+        {
+          "inline": 27103
+        }
+      ],
+      [
+        "n",
+        {
+          "inline": 96
+        }
+      ],
+      [
+        "regime",
+        {
+          "inline": "correlated"
+        }
+      ],
+      [
+        "context_size",
+        {
+          "inline": 48
+        }
+      ],
+      [
+        "status",
+        {
+          "inline": "complete"
+        }
+      ],
+      [
+        "short",
+        {
+          "inline": true
+        }
+      ],
+      [
+        "build",
+        {
+          "inline": {
+            "stock_flat": 1051.3323150007636,
+            "original_flat": 1570.4993029976322,
+            "original_geo_full": 1586.9960429990897,
+            "original_geo32": 1807.2912839998025,
+            "original_geo64": 1651.362896001956,
+            "transport_flat_raw": 1654.7650749998866,
+            "transport_flat_generic": 1712.5417190000007,
+            "transport_geo_raw": 1659.944277998875,
+            "transport_geo_generic": 1951.8607380014146,
+            "transport_geo_outer": 829.6900790010113,
+            "transport_geo_outer_full": 910.4840610016254
+          }
+        }
+      ],
+      [
+        "stages",
+        {
+          "sequence": [
+            {
+              "rows": "part_00001.json",
+              "start": 0,
+              "count": 8
+            },
+            {
+              "rows": "part_00002.json",
+              "start": 8,
+              "count": 5
+            }
+          ],
+          "count": 13
+        }
+      ],
+      [
+        "updates",
+        {
+          "value": "part_00003.json"
+        }
+      ],
+      [
+        "independent_restored_audit",
+        {
+          "inline": [
+            {
+              "phase": "cold16",
+              "restored_memories": 6,
+              "ms": 116.911677
+            },
+            {
+              "phase": "hot1",
+              "restored_memories": 6,
+              "ms": 859.945232
+            },
+            {
+              "phase": "hot3",
+              "restored_memories": 6,
+              "ms": 106.918239
+            },
+            {
+              "phase": "mixed16",
+              "restored_memories": 6,
+              "ms": 143.622155
+            },
+            {
+              "phase": "warm:mask_delete:entity-005",
+              "restored_memories": 6,
+              "ms": 144.046944
+            },
+            {
+              "phase": "write:mask_delete:entity-005",
+              "restored_memories": 6,
+              "ms": 110.24426
+            },
+            {
+              "phase": "post:mask_delete:entity-005",
+              "restored_memories": 6,
+              "ms": 130.943145
+            },
+            {
+              "phase": "warm:mask_restore:entity-005",
+              "restored_memories": 6,
+              "ms": 97.567689
+            },
+            {
+              "phase": "write:mask_restore:entity-005",
+              "restored_memories": 6,
+              "ms": 124.864653
+            },
+            {
+              "phase": "post:mask_restore:entity-005",
+              "restored_memories": 6,
+              "ms": 139.433714
+            },
+            {
+              "phase": "warm:mask_delete:entity-014",
+              "restored_memories": 6,
+              "ms": 94.133803
+            },
+            {
+              "phase": "write:mask_delete:entity-014",
+              "restored_memories": 6,
+              "ms": 300.888226
+            },
+            {
+              "phase": "post:mask_delete:entity-014",
+              "restored_memories": 6,
+              "ms": 132.030687
+            },
+            {
+              "phase": "warm:mask_restore:entity-014",
+              "restored_memories": 6,
+              "ms": 131.549282
+            },
+            {
+              "phase": "write:mask_restore:entity-014",
+              "restored_memories": 6,
+              "ms": 152.81577
+            },
+            {
+              "phase": "post:mask_restore:entity-014",
+              "restored_memories": 6,
+              "ms": 197.497939
+            },
+            {
+              "phase": "complete_final",
+              "restored_memories": 6,
+              "ms": 193.550594
+            }
+          ]
+        }
+      ],
+      [
+        "no_raw_M_reachable",
+        {
+          "inline": {
+            "transport_flat_raw": 0,
+            "transport_flat_generic": 0,
+            "transport_geo_raw": 0,
+            "transport_geo_generic": 0,
+            "transport_geo_outer": 0,
+            "transport_geo_outer_full": 0
+          }
+        }
+      ]
+    ]
+  }
+}

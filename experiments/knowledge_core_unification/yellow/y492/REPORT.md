@@ -1,0 +1,19 @@
+# Y492 — Fast threshold and native cortical feedback seam
+
+**Status:** diagnostic only; default off; not autonomous adaptation or new acquisition. Exact original Y459 trained owner27561 B/D-rest, source chart, tokenizer, frozen weights. Two old and two new FIT wordings, original lexical baseline4/4. No held execution without a qualifying FIT arm.
+
+## Design
+
+Same actual 24-tick source-free slow carrier before original fast preparation. Predeclare stock, fast ALIF `theta` only (both columns, never learned `theta_base` or weights), feedback only (last column spike tensor dictionary plus last gate tensor, active IDs untouched), theta+feedback, combined with Mesh population and all instantaneous Y443 groups, current-state identical-write placebo. For each, the actual pre-carrier state is captured, then actual carrier advanced. Exact selected source values, verified realized values, serialized complement outside the narrow path, clock and RNG retained. The final combination is sequential narrow substitutions with exact state-hash chain, not arbitrary bulk rewind.
+
+An initial feedback in-place tensor copy was blocked by the exact complement guard (feedback tensors can alias previously observed event storage). It was refused and never counted as a qualified arm. Corrected to replace only named feedback attributes with detached independent clones, retaining past event storage and all other serialized bytes, preserving prior object refs for rollback. Native attribute replacement is consistent with the production feedback ownership. Restarted full preregistered panel from pinned B/D. Two focused scope/alias isolation tests pass. Initial partial engineering outputs excluded from final counts.
+
+## Results
+
+Original lexical old2/2 new2/2. Every completed narrow intervention and stock has old2/2 new0/2. New first-target margins: stock −.0472703/−.0572482, theta −.0357094/−.0486337, feedback −.0472698/−.0573628, combined theta+feedback −.0357100/−.0486346, all-narrow −.0456557/−.0440066. Small score changes are not completed answers, none qualifies. Current-state placebo is separately checked as exact state/score control. No held measurements following null selection.
+
+## Observed further recurrent state
+
+All quantities below measured before versus after stock source-free carrier, not inferred causal effects. Previously identified Mesh population, theta and feedback changes reproduce; active IDs and SLL caches unchanged. Additional Bio-RWKV O(1) current state: each 64-coordinate `num_state`, `den_state`, `max_log_state`, `attractor_fatigue_trace`, `current_macro_context` changes all64, L2 .21449/.40150/.11815/.05726/.12556. EMA cosine .78761→.76302, derivative .1437→.2296. Lag router phase ring48 coordinates L2 29.8355, rate ring18 L2 .419736, EMA accumulators and directed transfer also changed. Last selected CA3 pole diagnostic [1]→[-1], recent spike total47→4. These remain unchanged by the narrow substitutions. The observed RWKV accumulators are a plausible next controlled diagnostic; lag router must retain current temporal pointer/clock and not treat old ring entries as current evidence. No arbitrary full reset, direct answer injection or target-conditioned route.
+
+Independent audit PASS: 832 actual physical ticks, 50 exact 50,257-vocabulary raw score reconstruction rows, 28/28 FIT trials natural EOS (6 immediate). Current identical feedback/threshold placebo raw scores exactly equal stock. All six predeclared arms old2/new0; no qualifying selection. Audit reopens exact D/B owner, independent source threshold and feedback hash, actual measured retained complement receipts, sequential combined state hashes, and the null FIT result. `actual.json` and `fit.json.gz` preserve independent audit and full raw traces; test2/2. Prepared `held.py` was not executed, not a validated deliverable.

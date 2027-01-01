@@ -1,0 +1,1 @@
+Original tests.log contains local absolute paths and is not published. Original SHA256SUMS retains its original hash; tests.public.log redacts path prefixes only, preserving the failing pre-hardening test and error. The final optimized tests-final.log is unchanged. PUBLIC_SHA256SUMS covers every published file in this packet except itself.

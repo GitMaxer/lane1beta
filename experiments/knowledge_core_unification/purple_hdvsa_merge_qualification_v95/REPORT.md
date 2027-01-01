@@ -1,0 +1,72 @@
+# P95 — actual P89 CA3 registration-merge localization and conditional source hypothesis qualification
+
+## Finding and scope
+
+P89 world0 (owner 2acd9e45765a2ae6b9ccf4e4, seed7193) observed a critical failure: first-wave reverse-order source inputs remain distinct in raw, prepared and normalized CA3 writer q, but unrestricted native registration merges them. Later waves have exact q aliases. P95 independently replays **actual observed P89 normalized q, source stimulus IDs, actual content-filtered training content IDs and gain** from the pristine checkpoint through the pinned real `ReadoutBanks._imprint_ca3_pole`. This is a four-tensor CA3 writer replay, not whole-owner training, a new causal learning experiment, native SLL chronology or free generation. Vectorized imprint follows other physical teacher events; do not describe the first observed merge as occurring before all physical learning. Stock training payload is read only to reproduce original native writer arithmetic. No target/content IDs enter the candidate's admission, scoped reading, source-only write, policy or any output score.
+
+Biology as motivation, not claimed validation: Leutgeb et al. [Science 2007](https://pubmed.ncbi.nlm.nih.gov/17303747/) experimentally distinguish pattern separation effects in dentate gyrus and CA3; Neunuebel & Knierim [Neuron 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3904133/) measured DG input vs CA3 pattern completion; [CA3 functional heterogeneity](https://pmc.ncbi.nlm.nih.gov/articles/PMC4548827/) cautions against one universal completion operation. This supports studying two distinct operations (source-conditioned separation for independently distinguished hypothesis vs completion for a documented equivalent source), not transplanting a neural mechanism or tuning the .985 threshold arbitrarily.
+
+Exact native runtime sources pinned from common f8f9b59 (same relevant sources in common Wave12 68afe63), actual P89 ledger and teacher packet, initial/postA checkpoint bytes + full logical state SHA verified before extraction. No values recovered from hashes: compact derived `native_p89_bank_receipt.json.gz` stores actual recorded arrays and exact four bank tensors, original archive hashes and recorded source-only metadata; teacher target labels not needed and excluded. Actual native writer content IDs (observed after native filtering) retained *only* in separate stock replay arm. Initial apical threshold is pinned native class default .985 (not an exported override). Source span's historical byte coordinates cover complete BPE tokens in leading-space input, not exact literal raw interval: trim only observed whitespace, remove synthetic one-byte input prefix, verify original exact literal text, ordered BPE sites and full prompt IDs through P58 native BPE source verifier. 36/36 actual source packet source spans and stimulus ordered subsequences qualify mechanically; this says nothing about semantic truth.
+
+## Actual stock writer replay and first-loss localization
+
+36 observed original writes, 35 nonempty pre-candidate observations:
+- 36/36 actual native selected row, pre/post attractor `data_sha256`, selected post vector/SDR/salience exact; 35/35 computed pre candidate index/dot and candidate vector/SDR exact byte parity.
+- Final stock replay vs actual P89 postA checkpoint: **4/4 exact tensors** including shared `sdr_column_usage`, `w_ca3_attractors`, `w_ca3_sdr`, `w_ca3_salience`. 8 appends, 28 merges; 28/28 merges preserve old pole bytes, 3/28 change SDR bytes. No native trace payload reconstructed or replayed; actual P89 separately recorded all poles ambiguous at end of each wave (6/6, 8/8, 8/8). This status is copied from original observed wave summary, not inferred from four-tensor bank.
+- First wave12/12 raw q SHA, prepared q SHA and writer q SHA distinct. Six reverse-order source/task pairs (lesson0/3,1/4,2/5,6/9,7/10,8/11): six ordered BPE span sequences distinct, six sorted BPE bags equal, six **exact source-only writer SDRs** equal, six writer q arrays distinct. Their second actual stock writes merge into first pole at native similarities .99953198–.99976408; preserve first pole bytes6/6, change selected row SDR3/6. This distinguishes stock registration coalescence from exact initial q alias: same SDR bag but physically different q is lost at shared row assignment. It does not show content-independent causality for subsequent whole-owner q convergence. Wave2/3 original observed all6 reverse-pair writer q alias byte-exact each wave.
+- Matched stock source-only replay using the same actual frozen q and actual stimulus IDs, no response content, constant gain1: all36 original row decisions identical and 8 final poles. This isolates the *native row selection arithmetic* for these captured q values from the original response content/gain, not the earlier process that produced q.
+- P89 world0 subsequent free probes independently report poor native semantic behavior and ambiguity; P95 neither edits nor repeats those probes. No claim that source split repairs observed whole-organism outputs.
+
+## Conditional source hypothesis candidate (disposable native source component only)
+
+P89 terminal explicitly has no current native source scope authority or registry lease. Strict actual archive/no-grant arm enrolls only fixture source receipts for mechanical tests and refuses36/36 admissions, unchanged initial bank, zero rows or writes; it cannot grant real source authority. Counterfactual arm independently declares exact observed ordered source/task hypotheses *as test policy*, not facts or inferred equivalence. One initial source receipt per ordered observation+task, separate current observed wave receipt for every subsequent actual exposure. LiteralOccurrence key includes fixture owner, declared role/task, source class and literal source; current exact source/version/occurrence and same raw/BPE source proof mandatory. Explicit NEW_HYPOTHESIS grant allows source-only staged actual native append if no existing current hypothesis, even if an unrelated key's actual global dot is above .985. A distinct event/source order by itself does **not** justify new fact or row; absent grant remains pending. Equivalent later observations require explicitly granted same established source/task key, exact raw + ordered BPE and current prior observation; actual same-key PilotScope/native merge must qualify. Below-threshold geometry remains pending rather than allocating another row. Exact same observed event packet is idempotent and not a new update. Repeated teacher exposures in the original physical training were not deduplicated; only this experimental source registration receipt protocol deduplicates exact packet replay. Isolated staged actual writer sees same actual observed normalized q and actual source stimulus IDs, response IDs=[], fixed gain1. Atomic commit with old unrelated row byte parity, preserved attributable row vector on merge, native global SDR usage increments exactly .25 for actual active source columns; rollback does not alter bank/source sidecar. No actual learned trace, no W/SLL/ticks, no inference action, no live grant.
+
+| Frozen actual observed q cohort | Stock source-only native writes | Conditional fixture source-only | Pending coverage |
+|---|---|---|---|
+| Wave1 12 distinct ordered source/task hypotheses | 6 appends + 6 merges | 12 distinct hypothesis appends, including 6 real high-similarity reverse collisions | 0 under explicit fixture-only separation grants |
+| Wave2 12 later observations | 2 appends + 10 merges | 8 exact same-key native merges, no extra rows | 4 |
+| Wave3 12 later observations | 0 appends + 12 merges | 8 exact same-key native merges, no extra rows | 4 |
+| Total | 36 writes / 8 rows | 28 writes / 12 rows | 8/36 |
+
+All eight pending are relative-order equivalent observations with actual dot .945178–.968837 to established exact source-specific pole (native merge threshold .985 unchanged). Subsequent observations do not make a new row automatically. They remain unresolved for registration/learning credit; no hidden target or fallback. Pending's prior source hypothesis row is still a valid *candidate* in the separate read-only component scope; not proof of new observation learning or trace. Source-only usage exact across all28 accepted writes. 12 rows vs8 stock =50% additional native row payload (4 extra rows ×(64+2048+1)×4 =33,808B), plus fixture receipts and sidecar, not an efficiency/forgetting gain. 28/28 exact registered-event replays idempotent; original stock physical learning not replaced.
+
+Adverse controls: every observation36/36 missing explicit grant, copied grant, wrong role/order granted observation object, copied observation and foreign owner refused with no bank/sidecar mutation (180 controls); 12 post-stage injected rollback no mutation; coherently issued *wrong prior* and *new hypothesis for same existing key* separately refused under independent disposable sessions, not merely malformed grant; first source revocation and prior equivalence revoked, stale version replacement and scope closed all refused; source-specific revoked prior read abstains and unrelated reverse source still resolves. Gate grants only internally declared controlled fixture capabilities; neither Python object identity nor source text alone is external source/fact authentication. No real P89 source capability reconstructed.
+
+## Crucial downstream boundary: scoped row selection is not apical access
+
+Two actual observed input panels re-read on the final candidate bank via native ReadLease and exact current source role receipt. Panel A uses actual recorded normalized **writer** q and native source-only SDR from its observed stimulus IDs. Panel B uses **actual original first pre-write native cleanup q + SDR**, captured in P89 source observer. These are frozen observed inputs evaluated counterfactually on the isolated changed bank, not a physical replay of the original source paths or actual subsequent syntax query. Compare unrestricted native cleanup on the *same* candidate bank and candidate-specific native row receipt. Then test native `resolve_transformed` (actual input presented as transform; pinned .985 native apical resonance) on the source-selected row, and actual `apical_context` no-trace gate.
+
+| 36 observed inputs per panel | Scoped candidate row match | Unrestricted same-bank top row matches exact fixture hypothesis | Actual input-native .985 threshold on scoped row | Native episode trace granted |
+|---|---:|---:|---:|---:|
+| A actual writer q | 36/36 | 24/36 | 28/36 | 0/36 |
+| B actual first cleanup q + SDR | 36/36 | 0/36 | **0/36** | 0/36 |
+
+Source receipt can mechanically distinguish 12 hypothesis rows even where later writer q is exactly aliased and bare read selects wrong source. But real source cleanup input in this probe has actual resonance **.470890–.633446**, far below native .985 threshold; source-scoped candidate selection via SDR support does not produce native apical access. The eight pending writer-q exposures are exactly the eight native apical threshold failures in panel A. All 72 candidate reads no native episode trace, execution=false, explicit same-lease source row receipt does not become source-acquired fact/trace. A scoped anchor resolves itself under row receipt; the original geometry is tested separately and never replaced to claim success. This is a concrete NO-GO for treating source row qualification alone as a learned physical/semantic repair.
+
+Old read collateral across accepted appends and merges:
+- 378/378 old source-scoped row selections retained under writer panel; 288 exact score, 90 changed (mean absolute 3.19e-8, max2.38e-7).
+- 378/378 old source-scoped row selections retained under actual original cleanup geometry panel; **378/378 scores drift**, mean absolute .002367, max .007767. The same shared usage arithmetic is still active; no blanket freeze or exact old score claim. Native source-only row preservation is not forgetting prevention or learned-answer retention. This reinforces P64/P67's distinction between source identity and shared physical read interference.
+
+## Disposition
+
+Source-independent hypothesis admission would need prospective current source/fact/role authority and actual physical acquisition; P89 has none. Explicit source separation/completion policy is a qualified **fixture-only candidate boundary**, not runtime integration, no threshold tuning, no global per-event row expansion, no direct output or fact grant. Pending identity/geometry conflicts should remain inspectable rather than being silently coalesced or assigned arbitrary physical rows. Actual original source geometry is not the final learned trace: important next problem is lawful native source→prepared/trajectory→physical q alignment, followed by genuine acquired fact/trace validation and full-vocabulary old/new/unsupported behavior under matched whole-owner replay. No production default, no main/common edits, no GPU readiness claim.
+
+## Reproduce
+
+From repository root, pinned runtime and official GPT2 BPE assets, CPU Torch2.6.0 and NumPy:
+
+    E=experiments/knowledge_core_unification
+    P58="$E/purple_hdvsa_occurrence_registration_v58"
+    P95="$E/purple_hdvsa_merge_qualification_v95"
+    export PYTHONDONTWRITEBYTECODE=1
+    export PYTHONPATH="$PWD:$PWD/$E/pole_writer:$PWD/$E/pole_witness:$PWD/$E/pole_reader:$PWD/$P58"
+    python "$P95/run.py" "$P95/native_p89_bank_receipt.json.gz" /path/to/data/gpt2 --out /tmp/p95.json
+    cmp /tmp/p95.json "$P95/results.json"
+    (cd "$P95" && python -m unittest -v test_gate.py)
+
+Optional independent extraction from *actual* archived world0 P89 source directory with original teacher packet, train.jsonl.gz, initial.pt + initial.json and postA.pt + postA.json and train.json (all exact hashes in extract.py; cumulative full checkpoints not in this small package):
+
+    python "$P95/extract.py" /path/to/P89/world0/raw --out /tmp/p95-receipt.json.gz
+    cmp /tmp/p95-receipt.json.gz "$P95/native_p89_bank_receipt.json.gz"
+
+5 separate native component unit tests use controlled source-only geometry, including exact equal physical q but independently declared hypotheses, merge/refusal/duplicate policies, rollback, revocation/version and coherently wrong prior/new-source policy. Actual archived qualification separately exercises real captured q/SDR and every stock native write. Both extraction and qualification re-run byte-identical.

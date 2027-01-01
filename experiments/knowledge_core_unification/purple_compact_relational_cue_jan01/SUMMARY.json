@@ -1,0 +1,4674 @@
+{
+  "metrics": {
+    "scalar": {
+      "correct": 140,
+      "wrong": 2,
+      "false_negative_target": 0,
+      "positive": 240,
+      "negative": 144,
+      "selected": 142
+    },
+    "nearest": {
+      "correct": 160,
+      "wrong": 0,
+      "false_negative_target": 0,
+      "positive": 240,
+      "negative": 144,
+      "selected": 160
+    },
+    "huber": {
+      "correct": 165,
+      "wrong": 0,
+      "false_negative_target": 0,
+      "positive": 240,
+      "negative": 144,
+      "selected": 165
+    },
+    "relative": {
+      "correct": 219,
+      "wrong": 0,
+      "false_negative_target": 1,
+      "positive": 240,
+      "negative": 144,
+      "selected": 220
+    },
+    "blend": {
+      "correct": 212,
+      "wrong": 0,
+      "false_negative_target": 1,
+      "positive": 240,
+      "negative": 144,
+      "selected": 213
+    }
+  },
+  "cue_families": {
+    "clean": {
+      "scalar_correct": 48,
+      "scalar_false": 0,
+      "scalar_n": 48,
+      "nearest_correct": 48,
+      "nearest_false": 0,
+      "nearest_n": 48,
+      "huber_correct": 48,
+      "huber_false": 0,
+      "huber_n": 48,
+      "relative_correct": 48,
+      "relative_false": 0,
+      "relative_n": 48,
+      "blend_correct": 48,
+      "blend_false": 0,
+      "blend_n": 48
+    },
+    "noise": {
+      "scalar_correct": 45,
+      "scalar_false": 0,
+      "scalar_n": 48,
+      "nearest_correct": 48,
+      "nearest_false": 0,
+      "nearest_n": 48,
+      "huber_correct": 47,
+      "huber_false": 0,
+      "huber_n": 48,
+      "relative_correct": 46,
+      "relative_false": 0,
+      "relative_n": 48,
+      "blend_correct": 46,
+      "blend_false": 0,
+      "blend_n": 48
+    },
+    "offset": {
+      "scalar_correct": 0,
+      "scalar_false": 1,
+      "scalar_n": 48,
+      "nearest_correct": 14,
+      "nearest_false": 0,
+      "nearest_n": 48,
+      "huber_correct": 17,
+      "huber_false": 0,
+      "huber_n": 48,
+      "relative_correct": 48,
+      "relative_false": 0,
+      "relative_n": 48,
+      "blend_correct": 48,
+      "blend_false": 0,
+      "blend_n": 48
+    },
+    "offset_outlier": {
+      "scalar_correct": 1,
+      "scalar_false": 1,
+      "scalar_n": 48,
+      "nearest_correct": 4,
+      "nearest_false": 0,
+      "nearest_n": 48,
+      "huber_correct": 7,
+      "huber_false": 0,
+      "huber_n": 48,
+      "relative_correct": 38,
+      "relative_false": 0,
+      "relative_n": 48,
+      "blend_correct": 24,
+      "blend_false": 0,
+      "blend_n": 48
+    },
+    "partial": {
+      "scalar_correct": 46,
+      "scalar_false": 0,
+      "scalar_n": 48,
+      "nearest_correct": 46,
+      "nearest_false": 0,
+      "nearest_n": 48,
+      "huber_correct": 46,
+      "huber_false": 0,
+      "huber_n": 48,
+      "relative_correct": 39,
+      "relative_false": 0,
+      "relative_n": 48,
+      "blend_correct": 46,
+      "blend_false": 0,
+      "blend_n": 48
+    },
+    "absent": {
+      "scalar_correct": 0,
+      "scalar_false": 0,
+      "scalar_n": 48,
+      "nearest_correct": 0,
+      "nearest_false": 0,
+      "nearest_n": 48,
+      "huber_correct": 0,
+      "huber_false": 0,
+      "huber_n": 48,
+      "relative_correct": 0,
+      "relative_false": 1,
+      "relative_n": 48,
+      "blend_correct": 0,
+      "blend_false": 1,
+      "blend_n": 48
+    },
+    "tie": {
+      "scalar_correct": 0,
+      "scalar_false": 0,
+      "scalar_n": 48,
+      "nearest_correct": 0,
+      "nearest_false": 0,
+      "nearest_n": 48,
+      "huber_correct": 0,
+      "huber_false": 0,
+      "huber_n": 48,
+      "relative_correct": 0,
+      "relative_false": 0,
+      "relative_n": 48,
+      "blend_correct": 0,
+      "blend_false": 0,
+      "blend_n": 48
+    },
+    "wrong_role": {
+      "scalar_correct": 0,
+      "scalar_false": 0,
+      "scalar_n": 48,
+      "nearest_correct": 0,
+      "nearest_false": 0,
+      "nearest_n": 48,
+      "huber_correct": 0,
+      "huber_false": 0,
+      "huber_n": 48,
+      "relative_correct": 0,
+      "relative_false": 0,
+      "relative_n": 48,
+      "blend_correct": 0,
+      "blend_false": 0,
+      "blend_n": 48
+    }
+  },
+  "candidate_scores": 11676,
+  "mutation_scores": 1892,
+  "held": [
+    {
+      "seed": 23121,
+      "n": 64,
+      "regime": "mixed",
+      "shift": false,
+      "cue_sha": "9c3c4e9ffea8c1daf322fadec9269ebc4bb18aea39d0e3f1b43b679db8018bd2",
+      "cap": 361717,
+      "comparison": {
+        "max_metric_error": 3.0874058865038023e-10,
+        "eligible_slot_scores": 2669
+      },
+      "initial": {
+        "flat": {
+          "source_journal": 202487,
+          "source_directory": 20402,
+          "incidence": 31579,
+          "total": 254468,
+          "m_wire": 22490,
+          "m_payload": 8365,
+          "m_directory": 14053,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 640,
+          "combined": 277598,
+          "pages": 64,
+          "slots": 64
+        },
+        "geo": {
+          "source_journal": 202487,
+          "source_directory": 20402,
+          "incidence": 31579,
+          "total": 254468,
+          "m_wire": 28128,
+          "m_payload": 17373,
+          "m_directory": 10683,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 224,
+          "combined": 282820,
+          "pages": 12,
+          "slots": 64
+        },
+        "widths": {
+          "256": 4,
+          "512": 8
+        },
+        "geo_cache": {
+          "misses": 12,
+          "peak_work_model": 6409856,
+          "peak_accepted_work": 6409856,
+          "factor_build_ns": 35968662,
+          "factor_builds": 12,
+          "peak_factor_bytes": 1346897,
+          "solve_calls": 144,
+          "solve_ns": 406698493,
+          "hits": 132,
+          "factor_bytes": 1346897,
+          "factor_entries": 12,
+          "factor_budget": 1703936,
+          "pair": {
+            "full_fht": 217,
+            "full_fht_ns": 7019195,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1346897,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "flat_heap": {
+          "model_bytes": 1776266,
+          "objects": 25801,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 64,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 8365,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "geo_heap": {
+          "model_bytes": 3568291,
+          "objects": 29048,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17373,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        },
+        "flat_build_ms": 249.78696600010153,
+        "geo_build_ms": 3316.5919889997895,
+        "flat_batch_ms": [
+          66.6402120004932,
+          64.84985800125287,
+          69.84953999926802,
+          122.36343099903024,
+          115.97602300025756,
+          100.16234099930443,
+          103.64602300069237,
+          102.42800999913015,
+          89.15429199987557,
+          77.89648600009969,
+          100.7219229995826,
+          97.00318899922422
+        ],
+        "geo_batch_ms": [
+          101.43979400163516,
+          59.1269899996405,
+          62.134133999279584,
+          116.26733900084218,
+          122.02265899941267,
+          118.95515899959719,
+          121.10786199991708,
+          104.36066800139088,
+          67.66572499873291,
+          102.93184799957089,
+          97.06828799971845,
+          99.62814299979073
+        ]
+      },
+      "revisions": [
+        {
+          "phase": "revision",
+          "source_epoch": 196,
+          "timing": {
+            "flat": 30.996269999377546,
+            "geo": 53.68200799966871
+          },
+          "comparison": {
+            "max_metric_error": 2.3354917999540703e-10,
+            "eligible_slot_scores": 173
+          },
+          "allocation": {
+            "flat": {
+              "source_journal": 205833,
+              "source_directory": 20402,
+              "incidence": 31579,
+              "total": 257814,
+              "m_wire": 22490,
+              "m_payload": 8365,
+              "m_directory": 14053,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 640,
+              "combined": 280944,
+              "pages": 64,
+              "slots": 64
+            },
+            "geo": {
+              "source_journal": 205833,
+              "source_directory": 20402,
+              "incidence": 31579,
+              "total": 257814,
+              "m_wire": 28128,
+              "m_payload": 17373,
+              "m_directory": 10683,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 224,
+              "combined": 286166,
+              "pages": 12,
+              "slots": 64
+            }
+          }
+        },
+        {
+          "phase": "revoke",
+          "source_epoch": 198,
+          "timing": {
+            "flat": 24.694269999599783,
+            "geo": 38.29362800024683
+          },
+          "comparison": {
+            "max_metric_error": 1.94426474919851e-10,
+            "eligible_slot_scores": 120
+          },
+          "allocation": {
+            "flat": {
+              "source_journal": 206187,
+              "source_directory": 20057,
+              "incidence": 31089,
+              "total": 257333,
+              "m_wire": 22060,
+              "m_payload": 8155,
+              "m_directory": 13833,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 632,
+              "combined": 280025,
+              "pages": 63,
+              "slots": 63
+            },
+            "geo": {
+              "source_journal": 206187,
+              "source_directory": 20057,
+              "incidence": 31089,
+              "total": 257333,
+              "m_wire": 28055,
+              "m_payload": 17451,
+              "m_directory": 10532,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 224,
+              "combined": 285612,
+              "pages": 12,
+              "slots": 63
+            }
+          }
+        }
+      ],
+      "rss_kib": 61408,
+      "frozen": {
+        "scalar": {
+          "maximum": 0.08,
+          "margin": 0.02,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 48,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 32,
+            "refused_negative": 48,
+            "selected": 48,
+            "risk": 0.0,
+            "coverage": 0.6
+          }
+        },
+        "nearest": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 54,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 26,
+            "refused_negative": 48,
+            "selected": 54,
+            "risk": 0.0,
+            "coverage": 0.675
+          }
+        },
+        "huber": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 57,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 23,
+            "refused_negative": 48,
+            "selected": 57,
+            "risk": 0.0,
+            "coverage": 0.7125
+          }
+        },
+        "relative": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 78,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 2,
+            "refused_negative": 48,
+            "selected": 78,
+            "risk": 0.0,
+            "coverage": 0.975
+          }
+        },
+        "blend": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 75,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 5,
+            "refused_negative": 48,
+            "selected": 75,
+            "risk": 0.0,
+            "coverage": 0.9375
+          }
+        }
+      },
+      "results": {
+        "flat": {
+          "scalar": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 37,
+            "wrong": 1,
+            "false_negative_target": 0,
+            "refused_positive": 22,
+            "refused_negative": 36,
+            "selected": 38,
+            "risk": 0.02631578947368421,
+            "coverage": 0.6166666666666667
+          },
+          "nearest": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 48,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 12,
+            "refused_negative": 36,
+            "selected": 48,
+            "risk": 0.0,
+            "coverage": 0.8
+          },
+          "huber": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 50,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 10,
+            "refused_negative": 36,
+            "selected": 50,
+            "risk": 0.0,
+            "coverage": 0.8333333333333334
+          },
+          "relative": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 56,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 4,
+            "refused_negative": 36,
+            "selected": 56,
+            "risk": 0.0,
+            "coverage": 0.9333333333333333
+          },
+          "blend": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 56,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 4,
+            "refused_negative": 36,
+            "selected": 56,
+            "risk": 0.0,
+            "coverage": 0.9333333333333333
+          }
+        },
+        "geo": {
+          "scalar": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 37,
+            "wrong": 1,
+            "false_negative_target": 0,
+            "refused_positive": 22,
+            "refused_negative": 36,
+            "selected": 38,
+            "risk": 0.02631578947368421,
+            "coverage": 0.6166666666666667
+          },
+          "nearest": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 48,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 12,
+            "refused_negative": 36,
+            "selected": 48,
+            "risk": 0.0,
+            "coverage": 0.8
+          },
+          "huber": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 50,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 10,
+            "refused_negative": 36,
+            "selected": 50,
+            "risk": 0.0,
+            "coverage": 0.8333333333333334
+          },
+          "relative": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 56,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 4,
+            "refused_negative": 36,
+            "selected": 56,
+            "risk": 0.0,
+            "coverage": 0.9333333333333333
+          },
+          "blend": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 56,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 4,
+            "refused_negative": 36,
+            "selected": 56,
+            "risk": 0.0,
+            "coverage": 0.9333333333333333
+          }
+        }
+      }
+    },
+    {
+      "seed": 23123,
+      "n": 64,
+      "regime": "sparse",
+      "shift": true,
+      "cue_sha": "1bc8872bf6f321996ea70a2ac087ea32966e21d39df6b32eb20b68ea4131b043",
+      "cap": 258705,
+      "comparison": {
+        "max_metric_error": 4.456655045004254e-10,
+        "eligible_slot_scores": 3621
+      },
+      "initial": {
+        "flat": {
+          "source_journal": 127577,
+          "source_directory": 20215,
+          "incidence": 31579,
+          "total": 179371,
+          "m_wire": 18418,
+          "m_payload": 4480,
+          "m_directory": 13866,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 640,
+          "combined": 198429,
+          "pages": 64,
+          "slots": 64
+        },
+        "geo": {
+          "source_journal": 127577,
+          "source_directory": 20215,
+          "incidence": 31579,
+          "total": 179371,
+          "m_wire": 20848,
+          "m_payload": 10624,
+          "m_directory": 10152,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 192,
+          "combined": 200411,
+          "pages": 8,
+          "slots": 64
+        },
+        "widths": {
+          "256": 4,
+          "512": 4
+        },
+        "geo_cache": {
+          "misses": 8,
+          "peak_work_model": 3566080,
+          "peak_accepted_work": 3566080,
+          "factor_build_ns": 44974721,
+          "factor_builds": 8,
+          "peak_factor_bytes": 568304,
+          "solve_calls": 96,
+          "solve_ns": 161961139,
+          "hits": 88,
+          "factor_bytes": 568304,
+          "factor_entries": 8,
+          "factor_budget": 1703936,
+          "pair": {
+            "full_fht": 292,
+            "full_fht_ns": 12707649,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 568304,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "flat_heap": {
+          "model_bytes": 1462716,
+          "objects": 20473,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 64,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 4480,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "geo_heap": {
+          "model_bytes": 2645145,
+          "objects": 25739,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 8,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 10624,
+          "array_count": 2,
+          "array_nbytes_sum": 196608
+        },
+        "flat_build_ms": 227.4213590008003,
+        "geo_build_ms": 3099.2147520009894,
+        "flat_batch_ms": [
+          114.94415900051536,
+          58.844573999522254,
+          65.04455100002815,
+          81.9003190008516,
+          75.1054069987731,
+          57.65403299847094,
+          44.83406800136436,
+          65.25428700115299,
+          50.67753799994534,
+          44.58742699898721,
+          63.524304001475684,
+          65.55160499920021
+        ],
+        "geo_batch_ms": [
+          115.36462199910602,
+          78.64842100025271,
+          67.80461400012427,
+          59.62132299828227,
+          53.6617669986299,
+          62.72090600032243,
+          58.35564900007739,
+          54.78964400026598,
+          61.53325900049822,
+          58.07943299987528,
+          52.45739599922672,
+          65.46500300100888
+        ]
+      },
+      "revisions": [
+        {
+          "phase": "revision",
+          "source_epoch": 196,
+          "timing": {
+            "flat": 28.45200299998396,
+            "geo": 42.802120000487776
+          },
+          "comparison": {
+            "max_metric_error": 3.4763969480877677e-10,
+            "eligible_slot_scores": 320
+          },
+          "allocation": {
+            "flat": {
+              "source_journal": 129543,
+              "source_directory": 20215,
+              "incidence": 31579,
+              "total": 181337,
+              "m_wire": 18418,
+              "m_payload": 4480,
+              "m_directory": 13866,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 640,
+              "combined": 200395,
+              "pages": 64,
+              "slots": 64
+            },
+            "geo": {
+              "source_journal": 129543,
+              "source_directory": 20215,
+              "incidence": 31579,
+              "total": 181337,
+              "m_wire": 20848,
+              "m_payload": 10624,
+              "m_directory": 10152,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 192,
+              "combined": 202377,
+              "pages": 8,
+              "slots": 64
+            }
+          }
+        },
+        {
+          "phase": "revoke",
+          "source_epoch": 198,
+          "timing": {
+            "flat": 13.7348230000498,
+            "geo": 51.411221000307705
+          },
+          "comparison": {
+            "max_metric_error": 3.4763969480877677e-10,
+            "eligible_slot_scores": 316
+          },
+          "allocation": {
+            "flat": {
+              "source_journal": 129897,
+              "source_directory": 19875,
+              "incidence": 31089,
+              "total": 180861,
+              "m_wire": 18133,
+              "m_payload": 4410,
+              "m_directory": 13651,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 632,
+              "combined": 199626,
+              "pages": 63,
+              "slots": 63
+            },
+            "geo": {
+              "source_journal": 129897,
+              "source_directory": 19875,
+              "incidence": 31089,
+              "total": 180861,
+              "m_wire": 20728,
+              "m_payload": 10650,
+              "m_directory": 10006,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 192,
+              "combined": 201781,
+              "pages": 8,
+              "slots": 63
+            }
+          }
+        }
+      ],
+      "rss_kib": 63040,
+      "frozen": {
+        "scalar": {
+          "maximum": 0.08,
+          "margin": 0.02,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 48,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 32,
+            "refused_negative": 48,
+            "selected": 48,
+            "risk": 0.0,
+            "coverage": 0.6
+          }
+        },
+        "nearest": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 54,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 26,
+            "refused_negative": 48,
+            "selected": 54,
+            "risk": 0.0,
+            "coverage": 0.675
+          }
+        },
+        "huber": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 57,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 23,
+            "refused_negative": 48,
+            "selected": 57,
+            "risk": 0.0,
+            "coverage": 0.7125
+          }
+        },
+        "relative": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 78,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 2,
+            "refused_negative": 48,
+            "selected": 78,
+            "risk": 0.0,
+            "coverage": 0.975
+          }
+        },
+        "blend": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 75,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 5,
+            "refused_negative": 48,
+            "selected": 75,
+            "risk": 0.0,
+            "coverage": 0.9375
+          }
+        }
+      },
+      "results": {
+        "flat": {
+          "scalar": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 32,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 28,
+            "refused_negative": 36,
+            "selected": 32,
+            "risk": 0.0,
+            "coverage": 0.5333333333333333
+          },
+          "nearest": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 37,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 23,
+            "refused_negative": 36,
+            "selected": 37,
+            "risk": 0.0,
+            "coverage": 0.6166666666666667
+          },
+          "huber": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 38,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 22,
+            "refused_negative": 36,
+            "selected": 38,
+            "risk": 0.0,
+            "coverage": 0.6333333333333333
+          },
+          "relative": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 51,
+            "wrong": 0,
+            "false_negative_target": 1,
+            "refused_positive": 9,
+            "refused_negative": 35,
+            "selected": 52,
+            "risk": 0.019230769230769232,
+            "coverage": 0.85
+          },
+          "blend": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 49,
+            "wrong": 0,
+            "false_negative_target": 1,
+            "refused_positive": 11,
+            "refused_negative": 35,
+            "selected": 50,
+            "risk": 0.02,
+            "coverage": 0.8166666666666667
+          }
+        },
+        "geo": {
+          "scalar": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 32,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 28,
+            "refused_negative": 36,
+            "selected": 32,
+            "risk": 0.0,
+            "coverage": 0.5333333333333333
+          },
+          "nearest": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 37,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 23,
+            "refused_negative": 36,
+            "selected": 37,
+            "risk": 0.0,
+            "coverage": 0.6166666666666667
+          },
+          "huber": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 38,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 22,
+            "refused_negative": 36,
+            "selected": 38,
+            "risk": 0.0,
+            "coverage": 0.6333333333333333
+          },
+          "relative": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 51,
+            "wrong": 0,
+            "false_negative_target": 1,
+            "refused_positive": 9,
+            "refused_negative": 35,
+            "selected": 52,
+            "risk": 0.019230769230769232,
+            "coverage": 0.85
+          },
+          "blend": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 49,
+            "wrong": 0,
+            "false_negative_target": 1,
+            "refused_positive": 11,
+            "refused_negative": 35,
+            "selected": 50,
+            "risk": 0.02,
+            "coverage": 0.8166666666666667
+          }
+        }
+      }
+    },
+    {
+      "seed": 23127,
+      "n": 64,
+      "regime": "dense",
+      "shift": true,
+      "cue_sha": "b77894004cb2d88d077e95b49fc8c6a7738e7a5607179e81e16c36635f55e094",
+      "cap": 376105,
+      "comparison": {
+        "max_metric_error": 3.202118570300172e-10,
+        "eligible_slot_scores": 1947
+      },
+      "initial": {
+        "flat": {
+          "source_journal": 214103,
+          "source_directory": 20460,
+          "incidence": 31579,
+          "total": 266142,
+          "m_wire": 23143,
+          "m_payload": 8960,
+          "m_directory": 14111,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 640,
+          "combined": 289925,
+          "pages": 64,
+          "slots": 64
+        },
+        "geo": {
+          "source_journal": 214103,
+          "source_directory": 20460,
+          "incidence": 31579,
+          "total": 266142,
+          "m_wire": 27965,
+          "m_payload": 17152,
+          "m_directory": 10741,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 224,
+          "combined": 294331,
+          "pages": 12,
+          "slots": 64
+        },
+        "widths": {
+          "256": 4,
+          "512": 8
+        },
+        "geo_cache": {
+          "misses": 12,
+          "peak_work_model": 8017920,
+          "peak_accepted_work": 8017920,
+          "factor_build_ns": 72297360,
+          "factor_builds": 12,
+          "peak_factor_bytes": 1596428,
+          "solve_calls": 144,
+          "solve_ns": 419204947,
+          "hits": 132,
+          "factor_bytes": 1596428,
+          "factor_entries": 12,
+          "factor_budget": 1703936,
+          "pair": {
+            "full_fht": 220,
+            "full_fht_ns": 13761656,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1596428,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "flat_heap": {
+          "model_bytes": 1824467,
+          "objects": 26617,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 64,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 8960,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "geo_heap": {
+          "model_bytes": 3798903,
+          "objects": 29851,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17152,
+          "array_count": 1,
+          "array_nbytes_sum": 131072
+        },
+        "flat_build_ms": 258.54718899972795,
+        "geo_build_ms": 3738.5542990014073,
+        "flat_batch_ms": [
+          111.75593299958564,
+          104.52832900045905,
+          78.43703799881041,
+          80.74719400065078,
+          69.93208399944706,
+          80.8760190011526,
+          47.017200999107445,
+          42.969172000084654,
+          70.16101899898786,
+          69.19773499976145,
+          63.90136200025154,
+          48.87652900106332
+        ],
+        "geo_batch_ms": [
+          201.24058200053696,
+          127.60486600018339,
+          86.12667699890153,
+          81.51827400070033,
+          83.84579499943356,
+          122.70475000150327,
+          66.22759099991526,
+          73.42111300022225,
+          63.1696809996356,
+          54.574490000959486,
+          63.85776699971757,
+          54.94646999977704
+        ]
+      },
+      "revisions": [
+        {
+          "phase": "revision",
+          "source_epoch": 196,
+          "timing": {
+            "flat": 21.308847000909736,
+            "geo": 31.939558999511064
+          },
+          "comparison": {
+            "max_metric_error": 3.299855944050023e-10,
+            "eligible_slot_scores": 174
+          },
+          "allocation": {
+            "flat": {
+              "source_journal": 217461,
+              "source_directory": 20460,
+              "incidence": 31579,
+              "total": 269500,
+              "m_wire": 23143,
+              "m_payload": 8960,
+              "m_directory": 14111,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 640,
+              "combined": 293283,
+              "pages": 64,
+              "slots": 64
+            },
+            "geo": {
+              "source_journal": 217461,
+              "source_directory": 20460,
+              "incidence": 31579,
+              "total": 269500,
+              "m_wire": 27965,
+              "m_payload": 17152,
+              "m_directory": 10741,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 224,
+              "combined": 297689,
+              "pages": 12,
+              "slots": 64
+            }
+          }
+        },
+        {
+          "phase": "revoke",
+          "source_epoch": 198,
+          "timing": {
+            "flat": 29.612116999487625,
+            "geo": 136.53770400014764
+          },
+          "comparison": {
+            "max_metric_error": 3.299855944050023e-10,
+            "eligible_slot_scores": 168
+          },
+          "allocation": {
+            "flat": {
+              "source_journal": 217815,
+              "source_directory": 20115,
+              "incidence": 31089,
+              "total": 269019,
+              "m_wire": 22783,
+              "m_payload": 8820,
+              "m_directory": 13891,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 632,
+              "combined": 292434,
+              "pages": 63,
+              "slots": 63
+            },
+            "geo": {
+              "source_journal": 217815,
+              "source_directory": 20115,
+              "incidence": 31089,
+              "total": 269019,
+              "m_wire": 27866,
+              "m_payload": 17204,
+              "m_directory": 10590,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 224,
+              "combined": 297109,
+              "pages": 12,
+              "slots": 63
+            }
+          }
+        }
+      ],
+      "rss_kib": 62884,
+      "frozen": {
+        "scalar": {
+          "maximum": 0.08,
+          "margin": 0.02,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 48,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 32,
+            "refused_negative": 48,
+            "selected": 48,
+            "risk": 0.0,
+            "coverage": 0.6
+          }
+        },
+        "nearest": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 54,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 26,
+            "refused_negative": 48,
+            "selected": 54,
+            "risk": 0.0,
+            "coverage": 0.675
+          }
+        },
+        "huber": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 57,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 23,
+            "refused_negative": 48,
+            "selected": 57,
+            "risk": 0.0,
+            "coverage": 0.7125
+          }
+        },
+        "relative": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 78,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 2,
+            "refused_negative": 48,
+            "selected": 78,
+            "risk": 0.0,
+            "coverage": 0.975
+          }
+        },
+        "blend": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 75,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 5,
+            "refused_negative": 48,
+            "selected": 75,
+            "risk": 0.0,
+            "coverage": 0.9375
+          }
+        }
+      },
+      "results": {
+        "flat": {
+          "scalar": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 36,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 24,
+            "refused_negative": 36,
+            "selected": 36,
+            "risk": 0.0,
+            "coverage": 0.6
+          },
+          "nearest": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 38,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 22,
+            "refused_negative": 36,
+            "selected": 38,
+            "risk": 0.0,
+            "coverage": 0.6333333333333333
+          },
+          "huber": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 39,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 21,
+            "refused_negative": 36,
+            "selected": 39,
+            "risk": 0.0,
+            "coverage": 0.65
+          },
+          "relative": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 60,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 0,
+            "refused_negative": 36,
+            "selected": 60,
+            "risk": 0.0,
+            "coverage": 1.0
+          },
+          "blend": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 55,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 5,
+            "refused_negative": 36,
+            "selected": 55,
+            "risk": 0.0,
+            "coverage": 0.9166666666666666
+          }
+        },
+        "geo": {
+          "scalar": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 36,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 24,
+            "refused_negative": 36,
+            "selected": 36,
+            "risk": 0.0,
+            "coverage": 0.6
+          },
+          "nearest": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 38,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 22,
+            "refused_negative": 36,
+            "selected": 38,
+            "risk": 0.0,
+            "coverage": 0.6333333333333333
+          },
+          "huber": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 39,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 21,
+            "refused_negative": 36,
+            "selected": 39,
+            "risk": 0.0,
+            "coverage": 0.65
+          },
+          "relative": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 60,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 0,
+            "refused_negative": 36,
+            "selected": 60,
+            "risk": 0.0,
+            "coverage": 1.0
+          },
+          "blend": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 55,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 5,
+            "refused_negative": 36,
+            "selected": 55,
+            "risk": 0.0,
+            "coverage": 0.9166666666666666
+          }
+        }
+      }
+    },
+    {
+      "seed": 23129,
+      "n": 96,
+      "regime": "mixed",
+      "shift": true,
+      "cue_sha": "cf3061fbc9d541b9084a0aaabeb1e533bcf8c04f1d29e29edf274ba27e0ccae0",
+      "cap": 532929,
+      "comparison": {
+        "max_metric_error": 3.933469105987797e-10,
+        "eligible_slot_scores": 3439
+      },
+      "initial": {
+        "flat": {
+          "source_journal": 304029,
+          "source_directory": 28340,
+          "incidence": 47259,
+          "total": 379628,
+          "m_wire": 33700,
+          "m_payload": 12565,
+          "m_directory": 21063,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 896,
+          "combined": 414224,
+          "pages": 96,
+          "slots": 96
+        },
+        "geo": {
+          "source_journal": 304029,
+          "source_directory": 28340,
+          "incidence": 47259,
+          "total": 379628,
+          "m_wire": 39906,
+          "m_payload": 24005,
+          "m_directory": 15829,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 256,
+          "combined": 419790,
+          "pages": 16,
+          "slots": 96
+        },
+        "widths": {
+          "256": 4,
+          "512": 12
+        },
+        "geo_cache": {
+          "misses": 192,
+          "peak_work_model": 7475840,
+          "peak_accepted_work": 7475840,
+          "factor_build_ns": 848855610,
+          "factor_builds": 192,
+          "peak_factor_bytes": 1691246,
+          "solve_calls": 192,
+          "solve_ns": 485592741,
+          "evictions": 181,
+          "factor_bytes": 1557877,
+          "factor_entries": 11,
+          "factor_budget": 1703936,
+          "pair": {
+            "full_fht": 4284,
+            "full_fht_ns": 183014706,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1557877,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "flat_heap": {
+          "model_bytes": 2641146,
+          "objects": 38330,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 96,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 12565,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "geo_heap": {
+          "model_bytes": 4794215,
+          "objects": 43259,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 16,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 24005,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        },
+        "flat_build_ms": 414.5354110005428,
+        "geo_build_ms": 4928.535229999397,
+        "flat_batch_ms": [
+          92.45154100062791,
+          88.00958000028913,
+          87.16025099965918,
+          119.80543800018495,
+          102.59119599868427,
+          160.1858699996228,
+          130.58256600015739,
+          131.48496199937654,
+          156.08123499987414,
+          113.32114700053353,
+          177.3598559993843,
+          99.9795970001287
+        ],
+        "geo_batch_ms": [
+          141.31843500035757,
+          158.07375199983653,
+          170.1298490006593,
+          142.76677499947255,
+          154.317391999939,
+          240.1717690008809,
+          225.10662399872672,
+          221.7316580008628,
+          207.84570800060465,
+          163.74019700015197,
+          205.33090999924752,
+          173.10689800069667
+        ]
+      },
+      "revisions": [
+        {
+          "phase": "revision",
+          "source_epoch": 292,
+          "timing": {
+            "flat": 30.63940299944079,
+            "geo": 45.55288899973675
+          },
+          "comparison": {
+            "max_metric_error": 2.896443085376177e-10,
+            "eligible_slot_scores": 252
+          },
+          "allocation": {
+            "flat": {
+              "source_journal": 307377,
+              "source_directory": 28340,
+              "incidence": 47259,
+              "total": 382976,
+              "m_wire": 33700,
+              "m_payload": 12565,
+              "m_directory": 21063,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 896,
+              "combined": 417572,
+              "pages": 96,
+              "slots": 96
+            },
+            "geo": {
+              "source_journal": 307377,
+              "source_directory": 28340,
+              "incidence": 47259,
+              "total": 382976,
+              "m_wire": 39906,
+              "m_payload": 24005,
+              "m_directory": 15829,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 256,
+              "combined": 423138,
+              "pages": 16,
+              "slots": 96
+            }
+          }
+        },
+        {
+          "phase": "revoke",
+          "source_epoch": 294,
+          "timing": {
+            "flat": 31.225769998854958,
+            "geo": 30.651491999378777
+          },
+          "comparison": {
+            "max_metric_error": 3.890030519926313e-10,
+            "eligible_slot_scores": 369
+          },
+          "allocation": {
+            "flat": {
+              "source_journal": 307731,
+              "source_directory": 28059,
+              "incidence": 46769,
+              "total": 382559,
+              "m_wire": 33270,
+              "m_payload": 12355,
+              "m_directory": 20843,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 888,
+              "combined": 416717,
+              "pages": 95,
+              "slots": 95
+            },
+            "geo": {
+              "source_journal": 307731,
+              "source_directory": 28059,
+              "incidence": 46769,
+              "total": 382559,
+              "m_wire": 39833,
+              "m_payload": 24083,
+              "m_directory": 15678,
+              "m_generation_epoch": 72,
+              "authority_page_pins": 256,
+              "combined": 422648,
+              "pages": 16,
+              "slots": 95
+            }
+          }
+        }
+      ],
+      "rss_kib": 63360,
+      "frozen": {
+        "scalar": {
+          "maximum": 0.08,
+          "margin": 0.02,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 48,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 32,
+            "refused_negative": 48,
+            "selected": 48,
+            "risk": 0.0,
+            "coverage": 0.6
+          }
+        },
+        "nearest": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 54,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 26,
+            "refused_negative": 48,
+            "selected": 54,
+            "risk": 0.0,
+            "coverage": 0.675
+          }
+        },
+        "huber": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 57,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 23,
+            "refused_negative": 48,
+            "selected": 57,
+            "risk": 0.0,
+            "coverage": 0.7125
+          }
+        },
+        "relative": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 78,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 2,
+            "refused_negative": 48,
+            "selected": 78,
+            "risk": 0.0,
+            "coverage": 0.975
+          }
+        },
+        "blend": {
+          "maximum": 0.02,
+          "margin": 0.01,
+          "stats": {
+            "positive": 80,
+            "negative": 48,
+            "correct": 75,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 5,
+            "refused_negative": 48,
+            "selected": 75,
+            "risk": 0.0,
+            "coverage": 0.9375
+          }
+        }
+      },
+      "results": {
+        "flat": {
+          "scalar": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 35,
+            "wrong": 1,
+            "false_negative_target": 0,
+            "refused_positive": 24,
+            "refused_negative": 36,
+            "selected": 36,
+            "risk": 0.027777777777777776,
+            "coverage": 0.5833333333333334
+          },
+          "nearest": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 37,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 23,
+            "refused_negative": 36,
+            "selected": 37,
+            "risk": 0.0,
+            "coverage": 0.6166666666666667
+          },
+          "huber": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 38,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 22,
+            "refused_negative": 36,
+            "selected": 38,
+            "risk": 0.0,
+            "coverage": 0.6333333333333333
+          },
+          "relative": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 52,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 8,
+            "refused_negative": 36,
+            "selected": 52,
+            "risk": 0.0,
+            "coverage": 0.8666666666666667
+          },
+          "blend": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 52,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 8,
+            "refused_negative": 36,
+            "selected": 52,
+            "risk": 0.0,
+            "coverage": 0.8666666666666667
+          }
+        },
+        "geo": {
+          "scalar": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 35,
+            "wrong": 1,
+            "false_negative_target": 0,
+            "refused_positive": 24,
+            "refused_negative": 36,
+            "selected": 36,
+            "risk": 0.027777777777777776,
+            "coverage": 0.5833333333333334
+          },
+          "nearest": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 37,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 23,
+            "refused_negative": 36,
+            "selected": 37,
+            "risk": 0.0,
+            "coverage": 0.6166666666666667
+          },
+          "huber": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 38,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 22,
+            "refused_negative": 36,
+            "selected": 38,
+            "risk": 0.0,
+            "coverage": 0.6333333333333333
+          },
+          "relative": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 52,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 8,
+            "refused_negative": 36,
+            "selected": 52,
+            "risk": 0.0,
+            "coverage": 0.8666666666666667
+          },
+          "blend": {
+            "positive": 60,
+            "negative": 36,
+            "correct": 52,
+            "wrong": 0,
+            "false_negative_target": 0,
+            "refused_positive": 8,
+            "refused_negative": 36,
+            "selected": 52,
+            "risk": 0.0,
+            "coverage": 0.8666666666666667
+          }
+        }
+      }
+    }
+  ],
+  "staged": [
+    {
+      "seed": 23121,
+      "n": 64,
+      "regime": "mixed",
+      "shift": false,
+      "full_flat_ms": [
+        106.93243400055508,
+        68.97012399895175,
+        67.27259000035701,
+        87.23866699983773,
+        111.8178730012005,
+        113.6436489996413,
+        108.0319819993747,
+        56.12107500019192
+      ],
+      "ms": {
+        "flat_mask_all": [
+          74.41538500097522,
+          12.35358499980066,
+          12.32334899941634,
+          75.05364499957068,
+          35.43456599982164,
+          19.65156300138915,
+          41.42521799985843,
+          10.695639999539708
+        ],
+        "geo_mask_all": [
+          92.06220399937592,
+          26.042796998808626,
+          26.41381499961426,
+          66.63208699865208,
+          53.395856000861386,
+          31.247417000486166,
+          72.21697900058643,
+          27.75430099973164
+        ],
+        "flat_mask": [
+          165.26611699919158,
+          30.606303000240587,
+          21.11450400116155,
+          158.21006199985277,
+          82.13244500075234,
+          48.26174199843081,
+          72.91993600119895,
+          25.08741000019654
+        ],
+        "geo_mask": [
+          81.45014900037495,
+          34.09120499964047,
+          51.703619999898365,
+          99.56173499995202,
+          58.74563399993349,
+          41.949747001126525,
+          87.60690100098145,
+          42.59204300069541
+        ],
+        "geo_signal": [
+          202.37147599982563,
+          114.66088900124305,
+          132.02792599986424,
+          176.17013000017323,
+          183.90919100056635,
+          149.7452029998385,
+          146.65382800012594,
+          125.50321899834671
+        ]
+      },
+      "wire": {
+        "flat": {
+          "source_journal": 202487,
+          "source_directory": 20402,
+          "incidence": 31579,
+          "total": 254468,
+          "m_wire": 22490,
+          "m_payload": 8365,
+          "m_directory": 14053,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 640,
+          "combined": 277598,
+          "pages": 64,
+          "slots": 64
+        },
+        "geo": {
+          "source_journal": 202487,
+          "source_directory": 20402,
+          "incidence": 31579,
+          "total": 254468,
+          "m_wire": 28128,
+          "m_payload": 17373,
+          "m_directory": 10683,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 224,
+          "combined": 282820,
+          "pages": 12,
+          "slots": 64
+        }
+      },
+      "cache": {
+        "geo_mask": {
+          "misses": 12,
+          "peak_work_model": 6409856,
+          "peak_accepted_work": 6409856,
+          "factor_build_ns": 46521784,
+          "factor_builds": 12,
+          "peak_factor_bytes": 1346897,
+          "solve_calls": 180,
+          "solve_ns": 467187582,
+          "hits": 168,
+          "factor_bytes": 1346897,
+          "factor_entries": 12,
+          "factor_budget": 1703936,
+          "pair": {
+            "full_fht": 217,
+            "full_fht_ns": 6956903,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1346897,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "geo_signal": {
+          "misses": 12,
+          "peak_work_model": 6409856,
+          "peak_accepted_work": 6409856,
+          "factor_build_ns": 35653264,
+          "factor_builds": 12,
+          "peak_factor_bytes": 1346897,
+          "solve_calls": 93,
+          "solve_ns": 216027589,
+          "hits": 81,
+          "factor_bytes": 1346897,
+          "factor_entries": 12,
+          "factor_budget": 1441792,
+          "pair": {
+            "full_fht": 217,
+            "full_fht_ns": 7174053,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1346897,
+          "combined_budget": 1441792,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "signal_pair": {
+          "full_fht": 217,
+          "full_fht_ns": 7121000,
+          "peak_bytes": 223496,
+          "hits": 1519,
+          "hit_ns": 1749999,
+          "bytes": 223496,
+          "entries": 217,
+          "budget": 262144
+        }
+      },
+      "heap": {
+        "flat": {
+          "model_bytes": 1776266,
+          "objects": 25801,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 64,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 8365,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "geo_mask": {
+          "model_bytes": 3566347,
+          "objects": 29048,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17373,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        },
+        "geo_signal": {
+          "model_bytes": 3866554,
+          "objects": 30150,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17373,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        }
+      },
+      "rss_kib": 61888,
+      "counts": {
+        "flat_mask_all": {
+          "eligible": 1607,
+          "decoded": 271,
+          "pages": 271
+        },
+        "geo_mask_all": {
+          "eligible": 1607,
+          "decoded": 271,
+          "pages": 125
+        },
+        "flat_mask": {
+          "eligible": 1607,
+          "decoded": 271,
+          "pages": 271
+        },
+        "geo_mask": {
+          "eligible": 1607,
+          "decoded": 271,
+          "pages": 125
+        },
+        "geo_signal": {
+          "eligible": 1607,
+          "decoded": 232,
+          "pages": 110
+        }
+      }
+    },
+    {
+      "seed": 23123,
+      "n": 64,
+      "regime": "sparse",
+      "shift": true,
+      "full_flat_ms": [
+        94.44145199995546,
+        110.89231900041341,
+        98.73156499998004,
+        116.31447699983255,
+        80.19797499946435,
+        119.13671200090903,
+        73.8230549995933,
+        52.9168960001698
+      ],
+      "ms": {
+        "flat_mask_all": [
+          18.965500999911455,
+          15.430663999723038,
+          63.043920999916736,
+          55.72511900027166,
+          42.49753099975351,
+          49.70472200147924,
+          24.074516999462503,
+          36.68679900147254
+        ],
+        "geo_mask_all": [
+          78.40707099967403,
+          25.930107000021962,
+          51.763109000603436,
+          50.367298999844934,
+          55.407272000593366,
+          51.122294999004225,
+          19.178892000127234,
+          36.36327300046105
+        ],
+        "flat_mask": [
+          29.204743001173483,
+          36.07633100000385,
+          188.36836999980733,
+          217.30254700014484,
+          149.660651000886,
+          199.4552289997955,
+          36.78978400057531,
+          141.14968800095085
+        ],
+        "geo_mask": [
+          43.38027899939334,
+          41.247769999245065,
+          72.04260700018494,
+          85.8678750009858,
+          76.38484000017343,
+          76.28160400054185,
+          24.525725000785314,
+          52.148017999570584
+        ],
+        "geo_signal": [
+          294.9550579996867,
+          147.64595099950384,
+          155.706427000041,
+          214.10065500094788,
+          162.6409420005075,
+          181.30972800099698,
+          76.25049699890951,
+          102.68592400097987
+        ]
+      },
+      "wire": {
+        "flat": {
+          "source_journal": 127577,
+          "source_directory": 20215,
+          "incidence": 31579,
+          "total": 179371,
+          "m_wire": 18418,
+          "m_payload": 4480,
+          "m_directory": 13866,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 640,
+          "combined": 198429,
+          "pages": 64,
+          "slots": 64
+        },
+        "geo": {
+          "source_journal": 127577,
+          "source_directory": 20215,
+          "incidence": 31579,
+          "total": 179371,
+          "m_wire": 20848,
+          "m_payload": 10624,
+          "m_directory": 10152,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 192,
+          "combined": 200411,
+          "pages": 8,
+          "slots": 64
+        }
+      },
+      "cache": {
+        "geo_mask": {
+          "misses": 8,
+          "peak_work_model": 3566080,
+          "peak_accepted_work": 3566080,
+          "factor_build_ns": 37501844,
+          "factor_builds": 8,
+          "peak_factor_bytes": 568304,
+          "solve_calls": 151,
+          "solve_ns": 348885445,
+          "hits": 143,
+          "factor_bytes": 568304,
+          "factor_entries": 8,
+          "factor_budget": 1703936,
+          "pair": {
+            "full_fht": 292,
+            "full_fht_ns": 15731718,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 568304,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "geo_signal": {
+          "misses": 8,
+          "peak_work_model": 3566080,
+          "peak_accepted_work": 3566080,
+          "factor_build_ns": 54028779,
+          "factor_builds": 8,
+          "peak_factor_bytes": 568304,
+          "solve_calls": 92,
+          "solve_ns": 221984287,
+          "hits": 84,
+          "factor_bytes": 568304,
+          "factor_entries": 8,
+          "factor_budget": 1441792,
+          "pair": {
+            "full_fht": 292,
+            "full_fht_ns": 27167136,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 568304,
+          "combined_budget": 1441792,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "signal_pair": {
+          "full_fht": 1561,
+          "full_fht_ns": 92287652,
+          "peak_bytes": 262104,
+          "evictions": 1270,
+          "hits": 775,
+          "hit_ns": 736929,
+          "bytes": 261592,
+          "entries": 291,
+          "budget": 262144
+        }
+      },
+      "heap": {
+        "flat": {
+          "model_bytes": 1462716,
+          "objects": 20473,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 64,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 4480,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "geo_mask": {
+          "model_bytes": 2643841,
+          "objects": 25739,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 8,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 10624,
+          "array_count": 2,
+          "array_nbytes_sum": 196608
+        },
+        "geo_signal": {
+          "model_bytes": 2998840,
+          "objects": 27214,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 8,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 10624,
+          "array_count": 2,
+          "array_nbytes_sum": 196608
+        }
+      },
+      "rss_kib": 61432,
+      "counts": {
+        "flat_mask_all": {
+          "eligible": 2521,
+          "decoded": 449,
+          "pages": 449
+        },
+        "geo_mask_all": {
+          "eligible": 2521,
+          "decoded": 449,
+          "pages": 121
+        },
+        "flat_mask": {
+          "eligible": 2521,
+          "decoded": 449,
+          "pages": 449
+        },
+        "geo_mask": {
+          "eligible": 2521,
+          "decoded": 449,
+          "pages": 121
+        },
+        "geo_signal": {
+          "eligible": 2521,
+          "decoded": 386,
+          "pages": 119
+        }
+      }
+    },
+    {
+      "seed": 23127,
+      "n": 64,
+      "regime": "dense",
+      "shift": true,
+      "full_flat_ms": [
+        87.47603299889306,
+        67.05127799978072,
+        61.8137689998548,
+        53.467053001440945,
+        132.31437700051174,
+        98.13199500058545,
+        61.24969099982991,
+        111.789348999082
+      ],
+      "ms": {
+        "flat_mask_all": [
+          10.815900999659789,
+          8.939987999838195,
+          9.224205999998958,
+          16.145407000294654,
+          27.972598998530884,
+          14.84948800134589,
+          9.812862001126632,
+          8.91938799941272
+        ],
+        "geo_mask_all": [
+          44.163427000967204,
+          18.984026999532944,
+          22.191074000147637,
+          29.33431000019482,
+          36.089881001316826,
+          25.188883000737405,
+          24.546266000470496,
+          17.028598000251804
+        ],
+        "flat_mask": [
+          13.92203399882419,
+          10.82754799972463,
+          11.03861599949596,
+          15.5650249998871,
+          16.644429000734817,
+          17.489138999735587,
+          18.009072000495507,
+          12.012099999992643
+        ],
+        "geo_mask": [
+          41.61447200021939,
+          28.921758999786107,
+          29.062359999443288,
+          19.59927399911976,
+          18.355763000727165,
+          24.97423000022536,
+          36.91921899917361,
+          22.269140999924275
+        ],
+        "geo_signal": [
+          158.4607690001576,
+          155.9843129998626,
+          104.41199100023368,
+          104.73873299997649,
+          165.93388699948264,
+          159.08533899892063,
+          185.12112600001274,
+          139.5158489995083
+        ]
+      },
+      "wire": {
+        "flat": {
+          "source_journal": 214103,
+          "source_directory": 20460,
+          "incidence": 31579,
+          "total": 266142,
+          "m_wire": 23143,
+          "m_payload": 8960,
+          "m_directory": 14111,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 640,
+          "combined": 289925,
+          "pages": 64,
+          "slots": 64
+        },
+        "geo": {
+          "source_journal": 214103,
+          "source_directory": 20460,
+          "incidence": 31579,
+          "total": 266142,
+          "m_wire": 27965,
+          "m_payload": 17152,
+          "m_directory": 10741,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 224,
+          "combined": 294331,
+          "pages": 12,
+          "slots": 64
+        }
+      },
+      "cache": {
+        "geo_mask": {
+          "misses": 12,
+          "peak_work_model": 8017920,
+          "peak_accepted_work": 8017920,
+          "factor_build_ns": 46139477,
+          "factor_builds": 12,
+          "peak_factor_bytes": 1596428,
+          "solve_calls": 86,
+          "solve_ns": 234233283,
+          "hits": 74,
+          "factor_bytes": 1596428,
+          "factor_entries": 12,
+          "factor_budget": 1703936,
+          "pair": {
+            "full_fht": 220,
+            "full_fht_ns": 8188090,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1596428,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "geo_signal": {
+          "misses": 14,
+          "peak_work_model": 8017920,
+          "peak_accepted_work": 8017920,
+          "factor_build_ns": 55120618,
+          "factor_builds": 14,
+          "peak_factor_bytes": 1403803,
+          "solve_calls": 43,
+          "solve_ns": 118896626,
+          "hits": 29,
+          "evictions": 4,
+          "factor_bytes": 1403803,
+          "factor_entries": 10,
+          "factor_budget": 1441792,
+          "pair": {
+            "full_fht": 269,
+            "full_fht_ns": 10706191,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1403803,
+          "combined_budget": 1441792,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "signal_pair": {
+          "full_fht": 220,
+          "full_fht_ns": 9979986,
+          "peak_bytes": 228832,
+          "hits": 1540,
+          "hit_ns": 1977130,
+          "bytes": 228832,
+          "entries": 220,
+          "budget": 262144
+        }
+      },
+      "heap": {
+        "flat": {
+          "model_bytes": 1824467,
+          "objects": 26617,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 64,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 8960,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "geo_mask": {
+          "model_bytes": 3796959,
+          "objects": 29851,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17152,
+          "array_count": 1,
+          "array_nbytes_sum": 131072
+        },
+        "geo_signal": {
+          "model_bytes": 3908616,
+          "objects": 30934,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17152,
+          "array_count": 1,
+          "array_nbytes_sum": 131072
+        }
+      },
+      "rss_kib": 63024,
+      "counts": {
+        "flat_mask_all": {
+          "eligible": 1531,
+          "decoded": 65,
+          "pages": 65
+        },
+        "geo_mask_all": {
+          "eligible": 1531,
+          "decoded": 65,
+          "pages": 57
+        },
+        "flat_mask": {
+          "eligible": 1531,
+          "decoded": 65,
+          "pages": 65
+        },
+        "geo_mask": {
+          "eligible": 1531,
+          "decoded": 65,
+          "pages": 57
+        },
+        "geo_signal": {
+          "eligible": 1531,
+          "decoded": 65,
+          "pages": 57
+        }
+      }
+    },
+    {
+      "seed": 23129,
+      "n": 96,
+      "regime": "mixed",
+      "shift": true,
+      "full_flat_ms": [
+        143.50369900057558,
+        139.36138800090703,
+        89.04142899882572,
+        73.83347199902346,
+        90.3907709998748,
+        104.1721139990841,
+        79.81536199986294,
+        84.05468000091787
+      ],
+      "ms": {
+        "flat_mask_all": [
+          13.933661000919528,
+          18.522815998949227,
+          71.6523099999904,
+          64.12029000057373,
+          15.55377899967425,
+          23.11530400038464,
+          22.599328000069363,
+          13.332295999134658
+        ],
+        "geo_mask_all": [
+          62.25725699914619,
+          34.76149199923384,
+          134.23153999974602,
+          130.7432350004092,
+          65.7071370005724,
+          61.5838249996159,
+          88.05055099946912,
+          24.061177000476164
+        ],
+        "flat_mask": [
+          20.612457999959588,
+          33.18626399959612,
+          349.70315899954585,
+          330.8152469999186,
+          33.478764999017585,
+          50.24903399862524,
+          72.02714599952742,
+          24.866749001375865
+        ],
+        "geo_mask": [
+          33.04170600131329,
+          69.0260989995295,
+          178.17170100170188,
+          171.84450599961565,
+          53.864901999986614,
+          126.48329900002864,
+          118.89810200045758,
+          35.467245999825536
+        ],
+        "geo_signal": [
+          204.74677899983362,
+          223.62716200041177,
+          287.6148319992353,
+          254.53613299941935,
+          267.70017099988763,
+          291.8120750000526,
+          309.8227989994484,
+          192.44726199940487
+        ]
+      },
+      "wire": {
+        "flat": {
+          "source_journal": 304029,
+          "source_directory": 28340,
+          "incidence": 47259,
+          "total": 379628,
+          "m_wire": 33700,
+          "m_payload": 12565,
+          "m_directory": 21063,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 896,
+          "combined": 414224,
+          "pages": 96,
+          "slots": 96
+        },
+        "geo": {
+          "source_journal": 304029,
+          "source_directory": 28340,
+          "incidence": 47259,
+          "total": 379628,
+          "m_wire": 39906,
+          "m_payload": 24005,
+          "m_directory": 15829,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 256,
+          "combined": 419790,
+          "pages": 16,
+          "slots": 96
+        }
+      },
+      "cache": {
+        "geo_mask": {
+          "misses": 121,
+          "peak_work_model": 7475840,
+          "peak_accepted_work": 7475840,
+          "factor_build_ns": 468248029,
+          "factor_builds": 121,
+          "peak_factor_bytes": 1698042,
+          "solve_calls": 204,
+          "solve_ns": 457847370,
+          "hits": 83,
+          "evictions": 110,
+          "factor_bytes": 1658801,
+          "factor_entries": 11,
+          "factor_budget": 1703936,
+          "pair": {
+            "full_fht": 2708,
+            "full_fht_ns": 94972734,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1658801,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "geo_signal": {
+          "misses": 66,
+          "peak_work_model": 7475840,
+          "peak_accepted_work": 7475840,
+          "factor_build_ns": 289621653,
+          "factor_builds": 66,
+          "peak_factor_bytes": 1440154,
+          "solve_calls": 112,
+          "solve_ns": 268253699,
+          "hits": 46,
+          "evictions": 57,
+          "factor_bytes": 1300842,
+          "factor_entries": 9,
+          "factor_budget": 1441792,
+          "pair": {
+            "full_fht": 1481,
+            "full_fht_ns": 67316541,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1300842,
+          "combined_budget": 1441792,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "signal_pair": {
+          "full_fht": 2365,
+          "full_fht_ns": 102778094,
+          "peak_bytes": 262088,
+          "evictions": 2116,
+          "hits": 491,
+          "hit_ns": 473121,
+          "bytes": 261640,
+          "entries": 249,
+          "budget": 262144
+        }
+      },
+      "heap": {
+        "flat": {
+          "model_bytes": 2641146,
+          "objects": 38330,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 96,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 12565,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "geo_mask": {
+          "model_bytes": 4894404,
+          "objects": 43267,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 16,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 24005,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        },
+        "geo_signal": {
+          "model_bytes": 4880882,
+          "objects": 44490,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 16,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 24005,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        }
+      },
+      "rss_kib": 63684,
+      "counts": {
+        "flat_mask_all": {
+          "eligible": 2337,
+          "decoded": 322,
+          "pages": 322
+        },
+        "geo_mask_all": {
+          "eligible": 2337,
+          "decoded": 322,
+          "pages": 130
+        },
+        "flat_mask": {
+          "eligible": 2337,
+          "decoded": 322,
+          "pages": 322
+        },
+        "geo_mask": {
+          "eligible": 2337,
+          "decoded": 322,
+          "pages": 130
+        },
+        "geo_signal": {
+          "eligible": 2337,
+          "decoded": 276,
+          "pages": 125
+        }
+      }
+    }
+  ],
+  "screen": [
+    {
+      "seed": 23121,
+      "n": 64,
+      "regime": "mixed",
+      "shift": false,
+      "worst_violation": 0.0,
+      "pair_cache": {
+        "full_fht": 217,
+        "full_fht_ns": 7331643,
+        "peak_bytes": 223496,
+        "hits": 1519,
+        "hit_ns": 1503757,
+        "bytes": 223496,
+        "entries": 217,
+        "budget": 262144
+      },
+      "exact_cache": {
+        "misses": 12,
+        "peak_work_model": 6409856,
+        "peak_accepted_work": 6409856,
+        "factor_build_ns": 46651449,
+        "factor_builds": 12,
+        "peak_factor_bytes": 1346897,
+        "solve_calls": 96,
+        "solve_ns": 184306194,
+        "hits": 84,
+        "factor_bytes": 1346897,
+        "factor_entries": 12,
+        "factor_budget": 1703936,
+        "pair": {
+          "full_fht": 217,
+          "full_fht_ns": 18898444,
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 1346897,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "counts": {
+        "scalar": {
+          "pruned": 1800,
+          "total": 1867,
+          "pages": 463,
+          "remaining_pages": 58
+        },
+        "nearest": {
+          "pruned": 1723,
+          "total": 1867,
+          "pages": 463,
+          "remaining_pages": 81
+        },
+        "huber": {
+          "pruned": 1695,
+          "total": 1867,
+          "pages": 463,
+          "remaining_pages": 89
+        },
+        "relative": {
+          "pruned": 1668,
+          "total": 1867,
+          "pages": 463,
+          "remaining_pages": 106
+        },
+        "blend": {
+          "pruned": 1682,
+          "total": 1867,
+          "pages": 463,
+          "remaining_pages": 95
+        }
+      }
+    },
+    {
+      "seed": 23123,
+      "n": 64,
+      "regime": "sparse",
+      "shift": true,
+      "worst_violation": 0.0,
+      "pair_cache": {
+        "full_fht": 1533,
+        "full_fht_ns": 78732376,
+        "peak_bytes": 262104,
+        "evictions": 1242,
+        "hits": 803,
+        "hit_ns": 997006,
+        "bytes": 261592,
+        "entries": 291,
+        "budget": 262144
+      },
+      "exact_cache": {
+        "misses": 8,
+        "peak_work_model": 3566080,
+        "peak_accepted_work": 3566080,
+        "factor_build_ns": 49786869,
+        "factor_builds": 8,
+        "peak_factor_bytes": 568304,
+        "solve_calls": 64,
+        "solve_ns": 140262231,
+        "hits": 56,
+        "factor_bytes": 568304,
+        "factor_entries": 8,
+        "factor_budget": 1703936,
+        "pair": {
+          "full_fht": 292,
+          "full_fht_ns": 27581244,
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 568304,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "counts": {
+        "scalar": {
+          "pruned": 2330,
+          "total": 2403,
+          "pages": 313,
+          "remaining_pages": 62
+        },
+        "nearest": {
+          "pruned": 2182,
+          "total": 2403,
+          "pages": 313,
+          "remaining_pages": 103
+        },
+        "huber": {
+          "pruned": 2114,
+          "total": 2403,
+          "pages": 313,
+          "remaining_pages": 109
+        },
+        "relative": {
+          "pruned": 2021,
+          "total": 2403,
+          "pages": 313,
+          "remaining_pages": 117
+        },
+        "blend": {
+          "pruned": 2056,
+          "total": 2403,
+          "pages": 313,
+          "remaining_pages": 113
+        }
+      }
+    },
+    {
+      "seed": 23127,
+      "n": 64,
+      "regime": "dense",
+      "shift": true,
+      "worst_violation": 0.0,
+      "pair_cache": {
+        "full_fht": 220,
+        "full_fht_ns": 8134403,
+        "peak_bytes": 228832,
+        "hits": 1540,
+        "hit_ns": 1937323,
+        "bytes": 228832,
+        "entries": 220,
+        "budget": 262144
+      },
+      "exact_cache": {
+        "misses": 12,
+        "peak_work_model": 8017920,
+        "peak_accepted_work": 8017920,
+        "factor_build_ns": 45507322,
+        "factor_builds": 12,
+        "peak_factor_bytes": 1596428,
+        "solve_calls": 96,
+        "solve_ns": 227794442,
+        "hits": 84,
+        "factor_bytes": 1596428,
+        "factor_entries": 12,
+        "factor_budget": 1703936,
+        "pair": {
+          "full_fht": 220,
+          "full_fht_ns": 9084753,
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 1596428,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "counts": {
+        "scalar": {
+          "pruned": 1333,
+          "total": 1397,
+          "pages": 436,
+          "remaining_pages": 56
+        },
+        "nearest": {
+          "pruned": 1332,
+          "total": 1397,
+          "pages": 436,
+          "remaining_pages": 57
+        },
+        "huber": {
+          "pruned": 1332,
+          "total": 1397,
+          "pages": 436,
+          "remaining_pages": 57
+        },
+        "relative": {
+          "pruned": 1331,
+          "total": 1397,
+          "pages": 436,
+          "remaining_pages": 57
+        },
+        "blend": {
+          "pruned": 1332,
+          "total": 1397,
+          "pages": 436,
+          "remaining_pages": 57
+        }
+      }
+    },
+    {
+      "seed": 23129,
+      "n": 96,
+      "regime": "mixed",
+      "shift": true,
+      "worst_violation": 0.0,
+      "pair_cache": {
+        "full_fht": 2359,
+        "full_fht_ns": 95552699,
+        "peak_bytes": 262080,
+        "evictions": 2110,
+        "hits": 497,
+        "hit_ns": 471647,
+        "bytes": 261640,
+        "entries": 249,
+        "budget": 262144
+      },
+      "exact_cache": {
+        "misses": 128,
+        "peak_work_model": 7475840,
+        "peak_accepted_work": 7475840,
+        "factor_build_ns": 576100032,
+        "factor_builds": 128,
+        "peak_factor_bytes": 1691246,
+        "solve_calls": 128,
+        "solve_ns": 314811162,
+        "evictions": 117,
+        "factor_bytes": 1557877,
+        "factor_entries": 11,
+        "factor_budget": 1703936,
+        "pair": {
+          "full_fht": 2856,
+          "full_fht_ns": 128141270,
+          "bytes": 0,
+          "entries": 0,
+          "budget": 0
+        },
+        "combined_bytes": 1557877,
+        "combined_budget": 1703936,
+        "work_budget": 33554432,
+        "affine": true,
+        "backend": "numpy",
+        "replacement": "lru",
+        "rank_entries": 0,
+        "scipy_loaded": false
+      },
+      "counts": {
+        "scalar": {
+          "pruned": 2479,
+          "total": 2552,
+          "pages": 601,
+          "remaining_pages": 64
+        },
+        "nearest": {
+          "pruned": 2309,
+          "total": 2552,
+          "pages": 601,
+          "remaining_pages": 118
+        },
+        "huber": {
+          "pruned": 2237,
+          "total": 2552,
+          "pages": 601,
+          "remaining_pages": 139
+        },
+        "relative": {
+          "pruned": 2158,
+          "total": 2552,
+          "pages": 601,
+          "remaining_pages": 173
+        },
+        "blend": {
+          "pruned": 2199,
+          "total": 2552,
+          "pages": 601,
+          "remaining_pages": 150
+        }
+      }
+    }
+  ],
+  "heap": [
+    {
+      "mode": "flat_mask_all",
+      "seed": 23211,
+      "build_ms": 1135.5459019996488,
+      "trace_ms": 500.89176800065616,
+      "base": {
+        "rss_kib": 35452,
+        "high_kib": 35528,
+        "trace_current": 3233,
+        "trace_peak": 11737
+      },
+      "cold": {
+        "rss_kib": 44692,
+        "high_kib": 44636,
+        "trace_current": 2399749,
+        "trace_peak": 3831991,
+        "heap": {
+          "model_bytes": 1777202,
+          "objects": 25808,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 64,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 8365,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "allocation": {
+          "source_journal": 202465,
+          "source_directory": 20390,
+          "incidence": 31579,
+          "total": 254434,
+          "m_wire": 22478,
+          "m_payload": 8365,
+          "m_directory": 14041,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 640,
+          "combined": 277552,
+          "pages": 64,
+          "slots": 64
+        },
+        "cache": {},
+        "pair": {}
+      },
+      "warm": {
+        "rss_kib": 46288,
+        "high_kib": 47452,
+        "trace_current": 3769531,
+        "trace_peak": 4039849,
+        "heap": {
+          "model_bytes": 1777202,
+          "objects": 25808,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 64,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 8365,
+          "array_count": 0,
+          "array_nbytes_sum": 0
+        },
+        "allocation": {
+          "source_journal": 202465,
+          "source_directory": 20390,
+          "incidence": 31579,
+          "total": 254434,
+          "m_wire": 22478,
+          "m_payload": 8365,
+          "m_directory": 14041,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 640,
+          "combined": 277552,
+          "pages": 64,
+          "slots": 64
+        },
+        "cache": {},
+        "pair": {}
+      },
+      "candidates": [
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-045",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-028",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-030",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-058",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-043",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-053",
+          "patient"
+        ],
+        null,
+        null,
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-051",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-048",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-002",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-019",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-042",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-049",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-016",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-056",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-037",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-043",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-020",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-006",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-021",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-022",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-009",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-004",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-031",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-049",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-042",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-051",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-021",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-027",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-037",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-022",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-053",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-038",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-032",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-027",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-026",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-005",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-042",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-007",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-029",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-005",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-017",
+          "patient"
+        ],
+        null,
+        null,
+        null
+      ],
+      "decoded": 110,
+      "eligible": 1691
+    },
+    {
+      "mode": "geo_mask_all",
+      "seed": 23211,
+      "build_ms": 4311.970604001544,
+      "trace_ms": 1084.6436410010938,
+      "base": {
+        "rss_kib": 35448,
+        "high_kib": 35524,
+        "trace_current": 3233,
+        "trace_peak": 11737
+      },
+      "cold": {
+        "rss_kib": 55556,
+        "high_kib": 64932,
+        "trace_current": 4401885,
+        "trace_peak": 17034669,
+        "heap": {
+          "model_bytes": 2211283,
+          "objects": 28806,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17373,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        },
+        "allocation": {
+          "source_journal": 202465,
+          "source_directory": 20390,
+          "incidence": 31579,
+          "total": 254434,
+          "m_wire": 28116,
+          "m_payload": 17373,
+          "m_directory": 10671,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 224,
+          "combined": 282774,
+          "pages": 12,
+          "slots": 64
+        },
+        "cache": {
+          "factor_bytes": 0,
+          "factor_entries": 0,
+          "factor_budget": 1703936,
+          "pair": {
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 0,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "pair": {}
+      },
+      "warm": {
+        "rss_kib": 56760,
+        "high_kib": 64932,
+        "trace_current": 7130512,
+        "trace_peak": 9205394,
+        "heap": {
+          "model_bytes": 3570305,
+          "objects": 29055,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17373,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        },
+        "allocation": {
+          "source_journal": 202465,
+          "source_directory": 20390,
+          "incidence": 31579,
+          "total": 254434,
+          "m_wire": 28116,
+          "m_payload": 17373,
+          "m_directory": 10671,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 224,
+          "combined": 282774,
+          "pages": 12,
+          "slots": 64
+        },
+        "cache": {
+          "misses": 12,
+          "peak_work_model": 6409856,
+          "peak_accepted_work": 6409856,
+          "factor_build_ns": 106772078,
+          "factor_builds": 12,
+          "peak_factor_bytes": 1346897,
+          "solve_calls": 57,
+          "solve_ns": 536452973,
+          "hits": 45,
+          "factor_bytes": 1346897,
+          "factor_entries": 12,
+          "factor_budget": 1703936,
+          "pair": {
+            "full_fht": 217,
+            "full_fht_ns": 38725818,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1346897,
+          "combined_budget": 1703936,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "pair": {}
+      },
+      "candidates": [
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-045",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-028",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-030",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-058",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-043",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-053",
+          "patient"
+        ],
+        null,
+        null,
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-051",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-048",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-002",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-019",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-042",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-049",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-016",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-056",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-037",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-043",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-020",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-006",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-021",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-022",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-009",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-004",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-031",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-049",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-042",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-051",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-021",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-027",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-037",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-022",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-053",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-038",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-032",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-027",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-026",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-005",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-042",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-007",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-029",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-005",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-017",
+          "patient"
+        ],
+        null,
+        null,
+        null
+      ],
+      "decoded": 110,
+      "eligible": 1691
+    },
+    {
+      "mode": "geo_signal",
+      "seed": 23211,
+      "build_ms": 3539.701703999526,
+      "trace_ms": 4545.285616999536,
+      "base": {
+        "rss_kib": 35444,
+        "high_kib": 35528,
+        "trace_current": 3233,
+        "trace_peak": 11737
+      },
+      "cold": {
+        "rss_kib": 56176,
+        "high_kib": 66432,
+        "trace_current": 4403970,
+        "trace_peak": 17034463,
+        "heap": {
+          "model_bytes": 2212582,
+          "objects": 28816,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17373,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        },
+        "allocation": {
+          "source_journal": 202465,
+          "source_directory": 20390,
+          "incidence": 31579,
+          "total": 254434,
+          "m_wire": 28116,
+          "m_payload": 17373,
+          "m_directory": 10671,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 224,
+          "combined": 282774,
+          "pages": 12,
+          "slots": 64
+        },
+        "cache": {
+          "factor_bytes": 0,
+          "factor_entries": 0,
+          "factor_budget": 1441792,
+          "pair": {
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 0,
+          "combined_budget": 1441792,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "pair": {
+          "bytes": 0,
+          "entries": 0,
+          "budget": 262144
+        }
+      },
+      "warm": {
+        "rss_kib": 57100,
+        "high_kib": 66432,
+        "trace_current": 7435507,
+        "trace_peak": 9676685,
+        "heap": {
+          "model_bytes": 3869721,
+          "objects": 30157,
+          "raw_pages": 0,
+          "raw_m": 0,
+          "compact_pages": 12,
+          "compact_m": 1,
+          "raw_signal_bytes": 0,
+          "compact_payload_bytes": 17373,
+          "array_count": 1,
+          "array_nbytes_sum": 196608
+        },
+        "allocation": {
+          "source_journal": 202465,
+          "source_directory": 20390,
+          "incidence": 31579,
+          "total": 254434,
+          "m_wire": 28116,
+          "m_payload": 17373,
+          "m_directory": 10671,
+          "m_generation_epoch": 72,
+          "authority_page_pins": 224,
+          "combined": 282774,
+          "pages": 12,
+          "slots": 64
+        },
+        "cache": {
+          "misses": 12,
+          "peak_work_model": 6409856,
+          "peak_accepted_work": 6409856,
+          "factor_build_ns": 91499542,
+          "factor_builds": 12,
+          "peak_factor_bytes": 1346897,
+          "solve_calls": 58,
+          "solve_ns": 429461511,
+          "hits": 46,
+          "factor_bytes": 1346897,
+          "factor_entries": 12,
+          "factor_budget": 1441792,
+          "pair": {
+            "full_fht": 217,
+            "full_fht_ns": 32428616,
+            "bytes": 0,
+            "entries": 0,
+            "budget": 0
+          },
+          "combined_bytes": 1346897,
+          "combined_budget": 1441792,
+          "work_budget": 33554432,
+          "affine": true,
+          "backend": "numpy",
+          "replacement": "lru",
+          "rank_entries": 0,
+          "scipy_loaded": false
+        },
+        "pair": {
+          "full_fht": 217,
+          "full_fht_ns": 42784814,
+          "peak_bytes": 223496,
+          "hits": 1519,
+          "hit_ns": 12153779,
+          "bytes": 223496,
+          "entries": 217,
+          "budget": 262144
+        }
+      },
+      "candidates": [
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-045",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-028",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-030",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-058",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-043",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-053",
+          "patient"
+        ],
+        null,
+        null,
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-051",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-048",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-002",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-019",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-042",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-049",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-016",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-056",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-037",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-043",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-020",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-006",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-021",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-022",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-009",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-004",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-031",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-049",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-042",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-051",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-021",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-027",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-037",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-022",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-3",
+          7,
+          "sense",
+          "agent",
+          "entity-053",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-038",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-032",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-027",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-026",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-005",
+          "patient"
+        ],
+        null,
+        null,
+        null,
+        [
+          "lab",
+          "context-2",
+          7,
+          "sense",
+          "agent",
+          "entity-042",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-007",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-029",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-005",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-017",
+          "patient"
+        ],
+        null,
+        null,
+        null
+      ],
+      "decoded": 100,
+      "eligible": 1691
+    }
+  ]
+}

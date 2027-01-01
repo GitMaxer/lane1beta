@@ -1,0 +1,773 @@
+{
+  "seed": 27511,
+  "training_ticks": 40,
+  "stages": {
+    "A": {
+      "arms": {
+        "stock": {
+          "attempts": 1,
+          "natural_eos": 1,
+          "immediate_eos": 0,
+          "empty": 0,
+          "exact": 1,
+          "correct": 1,
+          "prep_ticks": 2,
+          "total_ticks": 10,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.0,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 1
+        },
+        "pre": {
+          "attempts": 1,
+          "natural_eos": 1,
+          "immediate_eos": 0,
+          "empty": 0,
+          "exact": 1,
+          "correct": 1,
+          "prep_ticks": 2,
+          "total_ticks": 10,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.0,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 1
+        },
+        "post": {
+          "attempts": 1,
+          "natural_eos": 1,
+          "immediate_eos": 0,
+          "empty": 0,
+          "exact": 1,
+          "correct": 1,
+          "prep_ticks": 2,
+          "total_ticks": 10,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.800000011920929,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 1
+        },
+        "both": {
+          "attempts": 1,
+          "natural_eos": 1,
+          "immediate_eos": 0,
+          "empty": 0,
+          "exact": 1,
+          "correct": 1,
+          "prep_ticks": 2,
+          "total_ticks": 10,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.4000000059604645,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 1
+        },
+        "sham": {
+          "attempts": 1,
+          "natural_eos": 1,
+          "immediate_eos": 0,
+          "empty": 0,
+          "exact": 1,
+          "correct": 1,
+          "prep_ticks": 2,
+          "total_ticks": 10,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.800000011920929,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 1
+        },
+        "post_comp": {
+          "attempts": 1,
+          "natural_eos": 1,
+          "immediate_eos": 0,
+          "empty": 0,
+          "exact": 1,
+          "correct": 1,
+          "prep_ticks": 2,
+          "total_ticks": 10,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.800000011920929,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 1
+        },
+        "sham_comp": {
+          "attempts": 1,
+          "natural_eos": 1,
+          "immediate_eos": 0,
+          "empty": 0,
+          "exact": 1,
+          "correct": 1,
+          "prep_ticks": 2,
+          "total_ticks": 10,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.800000011920929,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 1
+        }
+      },
+      "controls": [
+        {
+          "source": "held-1",
+          "arms": [
+            "stock",
+            "post"
+          ],
+          "same_cleanup": true,
+          "same_tick_count": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.05391645431518555
+            },
+            "v_d": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.015284061431884766
+            },
+            "v_a": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "spikes": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "mesh": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            }
+          }
+        },
+        {
+          "source": "held-1",
+          "arms": [
+            "post",
+            "sham"
+          ],
+          "same_cleanup": true,
+          "same_tick_count": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.05391645431518555
+            },
+            "v_d": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.015284061431884766
+            },
+            "v_a": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "spikes": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "mesh": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            }
+          },
+          "matched_same_seam_dose": true
+        },
+        {
+          "source": "held-1",
+          "arms": [
+            "post_comp",
+            "sham_comp"
+          ],
+          "same_cleanup": true,
+          "same_tick_count": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.05391645431518555
+            },
+            "v_d": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.015284061431884766
+            },
+            "v_a": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "spikes": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "mesh": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            }
+          },
+          "matched_same_seam_dose": true
+        }
+      ],
+      "source_separations": []
+    },
+    "B": {
+      "arms": {
+        "stock": {
+          "attempts": 2,
+          "natural_eos": 2,
+          "immediate_eos": 2,
+          "empty": 2,
+          "exact": 0,
+          "correct": 0,
+          "prep_ticks": 4,
+          "total_ticks": 12,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.0,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 2
+        },
+        "pre": {
+          "attempts": 2,
+          "natural_eos": 2,
+          "immediate_eos": 2,
+          "empty": 2,
+          "exact": 0,
+          "correct": 0,
+          "prep_ticks": 4,
+          "total_ticks": 12,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.0,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 2
+        },
+        "post": {
+          "attempts": 2,
+          "natural_eos": 2,
+          "immediate_eos": 2,
+          "empty": 2,
+          "exact": 0,
+          "correct": 0,
+          "prep_ticks": 4,
+          "total_ticks": 12,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 1.5999999940395355,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 2
+        },
+        "both": {
+          "attempts": 2,
+          "natural_eos": 2,
+          "immediate_eos": 2,
+          "empty": 2,
+          "exact": 0,
+          "correct": 0,
+          "prep_ticks": 4,
+          "total_ticks": 12,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 0.7999999970197678,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 2
+        },
+        "sham": {
+          "attempts": 2,
+          "natural_eos": 2,
+          "immediate_eos": 2,
+          "empty": 2,
+          "exact": 0,
+          "correct": 0,
+          "prep_ticks": 4,
+          "total_ticks": 12,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 1.5999999940395355,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 2
+        },
+        "post_comp": {
+          "attempts": 2,
+          "natural_eos": 2,
+          "immediate_eos": 2,
+          "empty": 2,
+          "exact": 0,
+          "correct": 0,
+          "prep_ticks": 4,
+          "total_ticks": 12,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 1.5999999940395355,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 2
+        },
+        "sham_comp": {
+          "attempts": 2,
+          "natural_eos": 2,
+          "immediate_eos": 2,
+          "empty": 2,
+          "exact": 0,
+          "correct": 0,
+          "prep_ticks": 4,
+          "total_ticks": 12,
+          "spikes": 0,
+          "events": 0,
+          "configured_ampa": 1.5999999940395355,
+          "tonic_l1": 0.0,
+          "cleanup_admitted": 2
+        }
+      },
+      "controls": [
+        {
+          "source": "held-1",
+          "arms": [
+            "stock",
+            "post"
+          ],
+          "same_cleanup": true,
+          "same_tick_count": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.053086280822753906
+            },
+            "v_d": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.01772308349609375
+            },
+            "v_a": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "spikes": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "mesh": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            }
+          }
+        },
+        {
+          "source": "held-1",
+          "arms": [
+            "post",
+            "sham"
+          ],
+          "same_cleanup": true,
+          "same_tick_count": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.053086280822753906
+            },
+            "v_d": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.01772308349609375
+            },
+            "v_a": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "spikes": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "mesh": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            }
+          },
+          "matched_same_seam_dose": true
+        },
+        {
+          "source": "held-1",
+          "arms": [
+            "post_comp",
+            "sham_comp"
+          ],
+          "same_cleanup": true,
+          "same_tick_count": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.053086280822753906
+            },
+            "v_d": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.01772308349609375
+            },
+            "v_a": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "spikes": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "mesh": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            }
+          },
+          "matched_same_seam_dose": true
+        },
+        {
+          "source": "held-6",
+          "arms": [
+            "stock",
+            "post"
+          ],
+          "same_cleanup": true,
+          "same_tick_count": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.05388212203979492
+            },
+            "v_d": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.018397092819213867
+            },
+            "v_a": {
+              "equal": 1,
+              "paired": 2,
+              "max_delta": 7.62939453125e-06
+            },
+            "spikes": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "mesh": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            }
+          }
+        },
+        {
+          "source": "held-6",
+          "arms": [
+            "post",
+            "sham"
+          ],
+          "same_cleanup": true,
+          "same_tick_count": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.05388212203979492
+            },
+            "v_d": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.018397092819213867
+            },
+            "v_a": {
+              "equal": 1,
+              "paired": 2,
+              "max_delta": 7.62939453125e-06
+            },
+            "spikes": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "mesh": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            }
+          },
+          "matched_same_seam_dose": true
+        },
+        {
+          "source": "held-6",
+          "arms": [
+            "post_comp",
+            "sham_comp"
+          ],
+          "same_cleanup": true,
+          "same_tick_count": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.05388212203979492
+            },
+            "v_d": {
+              "equal": 0,
+              "paired": 2,
+              "max_delta": 0.018397092819213867
+            },
+            "v_a": {
+              "equal": 1,
+              "paired": 2,
+              "max_delta": 7.62939453125e-06
+            },
+            "spikes": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            },
+            "mesh": {
+              "equal": 2,
+              "paired": 2,
+              "max_delta": 0.0
+            }
+          },
+          "matched_same_seam_dose": true
+        }
+      ],
+      "source_separations": [
+        {
+          "arm": "stock",
+          "pair": [
+            "held-1",
+            "held-6"
+          ],
+          "cleanup_distinct": false,
+          "cleanup_result_equal": true,
+          "h_distinct": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "v_d": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "spikes": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "mesh": {
+              "distinct": 0,
+              "paired": 2
+            }
+          }
+        },
+        {
+          "arm": "pre",
+          "pair": [
+            "held-1",
+            "held-6"
+          ],
+          "cleanup_distinct": false,
+          "cleanup_result_equal": true,
+          "h_distinct": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "v_d": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "spikes": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "mesh": {
+              "distinct": 0,
+              "paired": 2
+            }
+          }
+        },
+        {
+          "arm": "post",
+          "pair": [
+            "held-1",
+            "held-6"
+          ],
+          "cleanup_distinct": false,
+          "cleanup_result_equal": true,
+          "h_distinct": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "v_d": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "spikes": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "mesh": {
+              "distinct": 0,
+              "paired": 2
+            }
+          }
+        },
+        {
+          "arm": "both",
+          "pair": [
+            "held-1",
+            "held-6"
+          ],
+          "cleanup_distinct": false,
+          "cleanup_result_equal": true,
+          "h_distinct": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "v_d": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "spikes": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "mesh": {
+              "distinct": 0,
+              "paired": 2
+            }
+          }
+        },
+        {
+          "arm": "sham",
+          "pair": [
+            "held-1",
+            "held-6"
+          ],
+          "cleanup_distinct": false,
+          "cleanup_result_equal": true,
+          "h_distinct": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "v_d": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "spikes": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "mesh": {
+              "distinct": 0,
+              "paired": 2
+            }
+          }
+        },
+        {
+          "arm": "post_comp",
+          "pair": [
+            "held-1",
+            "held-6"
+          ],
+          "cleanup_distinct": false,
+          "cleanup_result_equal": true,
+          "h_distinct": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "v_d": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "spikes": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "mesh": {
+              "distinct": 0,
+              "paired": 2
+            }
+          }
+        },
+        {
+          "arm": "sham_comp",
+          "pair": [
+            "held-1",
+            "held-6"
+          ],
+          "cleanup_distinct": false,
+          "cleanup_result_equal": true,
+          "h_distinct": true,
+          "all_attempts_paired": true,
+          "lanes": {
+            "basal": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "v_d": {
+              "distinct": 2,
+              "paired": 2
+            },
+            "spikes": {
+              "distinct": 0,
+              "paired": 2
+            },
+            "mesh": {
+              "distinct": 0,
+              "paired": 2
+            }
+          }
+        }
+      ]
+    }
+  }
+}

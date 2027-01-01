@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<local-research>/benchpair34.py", line 80, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<local-research>/benchpair34.py", line 71, in main
+    (cal,ce),ct=prof(fresh_pair_cal(cap));Path('pair-cal-policy.json').write_text(json.dumps(dict(policy_sha=cal.policy_sha,fit_policy_sha=cap.policy_sha,cal_total_ns=ct,policy=cal.policy),indent=1,sort_keys=True))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-research>/bench29.py", line 27, in prof
+    def prof(fn):t=time.perf_counter_ns();x=fn();return x,time.perf_counter_ns()-t
+                                            ^^^^
+TypeError: 'tuple' object is not callable

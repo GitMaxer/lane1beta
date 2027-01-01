@@ -1,0 +1,836 @@
+{
+  "seed": 287781,
+  "rep": "flat",
+  "fit8": 480,
+  "cal8": 128,
+  "initial_fit17": 479,
+  "cal17": 128,
+  "held": 16,
+  "ordinary_baseline": "current then global refusal on any duplicate",
+  "rows": [
+    {
+      "phase": "initial_no_duplicate",
+      "state": [
+        6232,
+        "dddb575f58d8365ccc2bdf06db4f440378b91e08a1ee75dbc312efcd899bcf4e",
+        "659e7047d9ff2114f7b0673b3ff1655c45e901f37c2a0eae8d793f255aa52584"
+      ],
+      "feature8": 16,
+      "feature17": 16,
+      "unique_counts": [
+        608,
+        607,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_current",
+      "ordinary_reason": null,
+      "probe_status": "actual_enrolled_cell_overlap",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 4949.591120999685,
+      "mutation": null
+    },
+    {
+      "phase": "disjoint_feature_same_cell",
+      "state": [
+        6238,
+        "3c3cd490478b4aea4449cd827637e218193759e220020afdaaabc75cbb0a7041",
+        "d4b4a213a5e84d5507b502c47e402da394bbde568f25c50a0d5fdf79a085c070"
+      ],
+      "feature8": 16,
+      "feature17": 0,
+      "unique_counts": [
+        608,
+        608,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "stale_or_unqualified_feature_law",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 4386.283766998531,
+      "mutation": {
+        "actual_writes": 6,
+        "ordinary_status": "source_tape_pending",
+        "ordinary_reason": "duplicate context cell across fit/cal histories",
+        "feature_updates": {
+          "8": {
+            "status": "same_feature_law",
+            "retained_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10"
+          },
+          "17": {
+            "status": "retired_explicit_requalification",
+            "reason": "feature-local evidence or collision changed; explicit requalification"
+          }
+        }
+      }
+    },
+    {
+      "phase": "explicit_new_feature17_recal",
+      "state": [
+        6238,
+        "3c3cd490478b4aea4449cd827637e218193759e220020afdaaabc75cbb0a7041",
+        "d4b4a213a5e84d5507b502c47e402da394bbde568f25c50a0d5fdf79a085c070"
+      ],
+      "feature8": 16,
+      "feature17": 16,
+      "unique_counts": [
+        608,
+        608,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "actual_enrolled_cell_overlap",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 6295.988819998456,
+      "mutation": null
+    },
+    {
+      "phase": "same_feature_conflict",
+      "state": [
+        6244,
+        "c3033d3784aadacc8abd8d574279a6b1a4ef1e96518758cbb301acdd35025a1d",
+        "6abb01b596e0edbedf6b6c2b10059d65af6a02da46c1c7e3273b69452414f70c"
+      ],
+      "feature8": 16,
+      "feature17": 0,
+      "unique_counts": [
+        608,
+        607,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [
+          [
+            [
+              3,
+              2,
+              2,
+              2,
+              2,
+              0
+            ],
+            "duplicate_conflict",
+            2
+          ]
+        ],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "feature_cell_quarantined",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 5683.0415570002515,
+      "mutation": {
+        "actual_writes": 6,
+        "ordinary_status": "source_tape_pending",
+        "ordinary_reason": "duplicate context cell across fit/cal histories",
+        "feature_updates": {
+          "8": {
+            "status": "same_feature_law",
+            "retained_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10"
+          },
+          "17": {
+            "status": "retired_explicit_requalification",
+            "reason": "feature-local evidence or collision changed; explicit requalification"
+          }
+        }
+      }
+    },
+    {
+      "phase": "refit_quarantines_only_conflicting_cell",
+      "state": [
+        6244,
+        "c3033d3784aadacc8abd8d574279a6b1a4ef1e96518758cbb301acdd35025a1d",
+        "6abb01b596e0edbedf6b6c2b10059d65af6a02da46c1c7e3273b69452414f70c"
+      ],
+      "feature8": 16,
+      "feature17": 16,
+      "unique_counts": [
+        608,
+        607,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [
+          [
+            [
+              3,
+              2,
+              2,
+              2,
+              2,
+              0
+            ],
+            "duplicate_conflict",
+            2
+          ]
+        ],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "feature_cell_quarantined",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 6390.547786999377,
+      "mutation": {
+        "report": {
+          "family": "rule",
+          "rank": 2,
+          "cal_mae": 6.901319142896267e-11,
+          "cal_max": 3.246983237836787e-10,
+          "admitted": true,
+          "param_bytes": 1822,
+          "work": 7267867,
+          "ms": 3.7565320017165504,
+          "attempts": [
+            {
+              "rank": 1,
+              "cal_mae": 0.035277390888986515,
+              "cal_max": 0.0969035476783176,
+              "steps": 1,
+              "work": 138431,
+              "bytes": 1010
+            },
+            {
+              "rank": 2,
+              "cal_mae": 6.901319142896267e-11,
+              "cal_max": 3.246983237836787e-10,
+              "steps": 1,
+              "work": 7129436,
+              "bytes": 1822
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "same_value_duplicate",
+      "state": [
+        6250,
+        "14b2fb39756f7654aa5e5843a0836de2b24457c809fb681b3cd50e37efddaa33",
+        "838556bfd77983c3c3131fb2ed8394044d326436f1babab144cb23569bd5ab9d"
+      ],
+      "feature8": 16,
+      "feature17": 0,
+      "unique_counts": [
+        608,
+        606,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [
+          [
+            [
+              0,
+              3,
+              2,
+              3,
+              0,
+              1
+            ],
+            "duplicate_agree",
+            2
+          ],
+          [
+            [
+              3,
+              2,
+              2,
+              2,
+              2,
+              0
+            ],
+            "duplicate_conflict",
+            2
+          ]
+        ],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "feature_cell_quarantined",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 6074.196655998094,
+      "mutation": {
+        "actual_writes": 6,
+        "ordinary_status": "source_tape_pending",
+        "ordinary_reason": "duplicate context cell across fit/cal histories",
+        "feature_updates": {
+          "8": {
+            "status": "same_feature_law",
+            "retained_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10"
+          },
+          "17": {
+            "status": "retired_explicit_requalification",
+            "reason": "feature-local evidence or collision changed; explicit requalification"
+          }
+        }
+      }
+    },
+    {
+      "phase": "cross_partition_duplicate",
+      "state": [
+        6256,
+        "d15fd59917f02aff738ad2041710b984b84f861baf84bd88441dd9482ef48e7f",
+        "91a45accfd4a0ae618b7ee4b7dcc544b47e6138ef9218a70a0c7a31496c51d8a"
+      ],
+      "feature8": 16,
+      "feature17": 0,
+      "unique_counts": [
+        608,
+        605,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        3,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [
+          [
+            [
+              0,
+              3,
+              2,
+              3,
+              0,
+              1
+            ],
+            "duplicate_agree",
+            2
+          ],
+          [
+            [
+              2,
+              0,
+              2,
+              0,
+              3,
+              0
+            ],
+            "cross_partition_duplicate",
+            2
+          ],
+          [
+            [
+              3,
+              2,
+              2,
+              2,
+              2,
+              0
+            ],
+            "duplicate_conflict",
+            2
+          ]
+        ],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "feature_cell_quarantined",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 6334.876535001968,
+      "mutation": {
+        "actual_writes": 6,
+        "ordinary_status": "source_tape_pending",
+        "ordinary_reason": "duplicate context cell across fit/cal histories",
+        "feature_updates": {
+          "8": {
+            "status": "same_feature_law",
+            "retained_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10"
+          },
+          "17": {
+            "status": "retired_explicit_requalification",
+            "reason": "feature-local evidence or collision changed; explicit requalification"
+          }
+        }
+      }
+    },
+    {
+      "phase": "refit_all_unique_remaining",
+      "state": [
+        6256,
+        "d15fd59917f02aff738ad2041710b984b84f861baf84bd88441dd9482ef48e7f",
+        "91a45accfd4a0ae618b7ee4b7dcc544b47e6138ef9218a70a0c7a31496c51d8a"
+      ],
+      "feature8": 16,
+      "feature17": 16,
+      "unique_counts": [
+        608,
+        605,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        3,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [
+          [
+            [
+              0,
+              3,
+              2,
+              3,
+              0,
+              1
+            ],
+            "duplicate_agree",
+            2
+          ],
+          [
+            [
+              2,
+              0,
+              2,
+              0,
+              3,
+              0
+            ],
+            "cross_partition_duplicate",
+            2
+          ],
+          [
+            [
+              3,
+              2,
+              2,
+              2,
+              2,
+              0
+            ],
+            "duplicate_conflict",
+            2
+          ]
+        ],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "feature_cell_quarantined",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 6738.378328998806,
+      "mutation": {
+        "report": {
+          "family": "rule",
+          "rank": 2,
+          "cal_mae": 6.988439384472689e-11,
+          "cal_max": 3.612503074457152e-10,
+          "admitted": true,
+          "param_bytes": 1822,
+          "work": 7237521,
+          "ms": 3.0319809993670788,
+          "attempts": [
+            {
+              "rank": 1,
+              "cal_mae": 0.0351824684918198,
+              "cal_max": 0.09716405852052695,
+              "steps": 1,
+              "work": 137853,
+              "bytes": 1010
+            },
+            {
+              "rank": 2,
+              "cal_mae": 6.988439384472689e-11,
+              "cal_max": 3.612503074457152e-10,
+              "steps": 1,
+              "work": 7099668,
+              "bytes": 1822
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "conflict_revoke",
+      "state": [
+        6258,
+        "d0b0950be0be89210cd6e773a486f51fd25dcb7b551b2a7f7d946d12cf6d79d6",
+        "a7b2b0d85707c61e8bd0b283de5f499944ed1a97b4667a5c01a312af53716802"
+      ],
+      "feature8": 16,
+      "feature17": 0,
+      "unique_counts": [
+        608,
+        606,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [
+          [
+            [
+              0,
+              3,
+              2,
+              3,
+              0,
+              1
+            ],
+            "duplicate_agree",
+            2
+          ],
+          [
+            [
+              2,
+              0,
+              2,
+              0,
+              3,
+              0
+            ],
+            "cross_partition_duplicate",
+            2
+          ]
+        ],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "stale_or_unqualified_feature_law",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 6706.678299000487,
+      "mutation": {
+        "actual_writes": 2,
+        "ordinary_status": "source_tape_pending",
+        "ordinary_reason": "duplicate context cell across fit/cal histories",
+        "feature_updates": {
+          "8": {
+            "status": "same_feature_law",
+            "retained_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10"
+          },
+          "17": {
+            "status": "retired_explicit_requalification",
+            "reason": "feature-local evidence or collision changed; explicit requalification"
+          }
+        }
+      }
+    },
+    {
+      "phase": "agree_revoke",
+      "state": [
+        6260,
+        "93cc83d37cd560d43f17c25727f952dbaaef9d5b39b15713a8bf586f30e51202",
+        "f0571746826026d70097a79387c50a4941b70fe9b6277326f2960c5ef643c3ba"
+      ],
+      "feature8": 16,
+      "feature17": 0,
+      "unique_counts": [
+        608,
+        607,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [
+          [
+            [
+              2,
+              0,
+              2,
+              0,
+              3,
+              0
+            ],
+            "cross_partition_duplicate",
+            2
+          ]
+        ],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "stale_or_unqualified_feature_law",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 5848.025781000615,
+      "mutation": {
+        "actual_writes": 2,
+        "ordinary_status": "source_tape_pending",
+        "ordinary_reason": "duplicate context cell across fit/cal histories",
+        "feature_updates": {
+          "8": {
+            "status": "same_feature_law",
+            "retained_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10"
+          },
+          "17": {
+            "status": "retired_explicit_requalification",
+            "reason": "feature-local evidence or collision changed; explicit requalification"
+          }
+        }
+      }
+    },
+    {
+      "phase": "cross_partition_revoke",
+      "state": [
+        6262,
+        "052d1d8d22548615355af916f1a29bbddade17153cbb0db098c76d804122da24",
+        "54bf9b3f9335fb2b4748cc94e63ce2c8303b614ccaf77a67480fbe7200fe3d08"
+      ],
+      "feature8": 16,
+      "feature17": 0,
+      "unique_counts": [
+        608,
+        608,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "stale_or_unqualified_feature_law",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 5296.251231000497,
+      "mutation": {
+        "actual_writes": 2,
+        "ordinary_status": "source_tape_pending",
+        "ordinary_reason": "duplicate context cell across fit/cal histories",
+        "feature_updates": {
+          "8": {
+            "status": "same_feature_law",
+            "retained_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10"
+          },
+          "17": {
+            "status": "retired_explicit_requalification",
+            "reason": "feature-local evidence or collision changed; explicit requalification"
+          }
+        }
+      }
+    },
+    {
+      "phase": "explicit_current_requalification",
+      "state": [
+        6262,
+        "052d1d8d22548615355af916f1a29bbddade17153cbb0db098c76d804122da24",
+        "54bf9b3f9335fb2b4748cc94e63ce2c8303b614ccaf77a67480fbe7200fe3d08"
+      ],
+      "feature8": 16,
+      "feature17": 16,
+      "unique_counts": [
+        608,
+        608,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "actual_enrolled_cell_overlap",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 5864.892982001038,
+      "mutation": null
+    },
+    {
+      "phase": "same_CAS_transient_feature17",
+      "state": [
+        6264,
+        "052d1d8d22548615355af916f1a29bbddade17153cbb0db098c76d804122da24",
+        "54bf9b3f9335fb2b4748cc94e63ce2c8303b614ccaf77a67480fbe7200fe3d08"
+      ],
+      "feature8": 16,
+      "feature17": 0,
+      "unique_counts": [
+        608,
+        608,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "stale_or_unqualified_feature_law",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 5456.5408829985245,
+      "mutation": {
+        "actual_writes": 2,
+        "ordinary_status": "source_tape_pending",
+        "ordinary_reason": "duplicate context cell across fit/cal histories",
+        "feature_updates": {
+          "8": {
+            "status": "same_feature_law",
+            "retained_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10"
+          },
+          "17": {
+            "status": "retired_explicit_requalification",
+            "reason": "feature-local evidence or collision changed; explicit requalification"
+          }
+        }
+      }
+    },
+    {
+      "phase": "explicit_after_transient",
+      "state": [
+        6264,
+        "052d1d8d22548615355af916f1a29bbddade17153cbb0db098c76d804122da24",
+        "54bf9b3f9335fb2b4748cc94e63ce2c8303b614ccaf77a67480fbe7200fe3d08"
+      ],
+      "feature8": 16,
+      "feature17": 16,
+      "unique_counts": [
+        608,
+        608,
+        607,
+        0
+      ],
+      "collision_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "collision_roster": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "ordinary_status": "source_tape_pending",
+      "ordinary_reason": "duplicate context cell across fit/cal histories",
+      "probe_status": "actual_enrolled_cell_overlap",
+      "actual_target_status": "observed_fact",
+      "feature8_digest": "060f7b94f47215ab504f1d59d6727dd88b70b48c99d60990c01732b33eae2a10",
+      "ms": 5889.748316003534,
+      "mutation": null
+    }
+  ],
+  "elapsed_ms": 205441.67301099878
+}

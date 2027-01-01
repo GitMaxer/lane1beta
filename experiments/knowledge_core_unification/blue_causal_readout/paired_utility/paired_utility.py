@@ -15,7 +15,10 @@ class Outcome:
     ticks: int
     work: int
     def validate(self):
-        if not self.target or self.ticks<0 or self.work<0: raise ValueError('invalid outcome')
+        if (type(self.target)is not tuple or not self.target or type(self.tokens)is not tuple
+            or any(not isinstance(t,(int,np.integer)) or isinstance(t,(bool,np.bool_)) or t<0 for t in self.tokens+self.target)
+            or type(self.eos)is not bool or type(self.ticks)is not int or type(self.work)is not int
+            or self.ticks<0 or self.work<0): raise ValueError('invalid outcome')
     @property
     def complete(self): return self.tokens==self.target and self.eos
     @property
@@ -39,7 +42,9 @@ class Paired:
     baseline: Outcome
     candidates: tuple # (action,snapshot,outcome)
     def validate(self):
-        if not self.source or not self.receipt or not self.snapshot or self.depth not in (1,2): raise ValueError('identity missing')
+        if (any(type(v)is not str or not v for v in (self.source,self.receipt,self.snapshot))
+            or type(self.depth)is not int or self.depth not in (1,2) or type(self.x)is not tuple
+            or type(self.candidates)is not tuple): raise ValueError('identity missing')
         x=np.asarray(self.x,float)
         if x.ndim!=1 or not np.isfinite(x).all():raise ValueError('invalid observed input')
         self.baseline.validate()
@@ -57,14 +62,25 @@ class Learned:
     weights: tuple
     fit_sources: frozenset
     ndim: int
+    def __post_init__(self):
+        if type(self.ndim)is not int or self.ndim<1 or type(self.weights)is not tuple or len(self.weights)!=2 or type(self.fit_sources)is not frozenset:
+            raise ValueError('invalid learned model')
+        ws=[]
+        for w in self.weights:
+            a=np.asarray(w,dtype=np.float64)
+            if a.shape!=(self.ndim,len(ACTS)) or not np.isfinite(a).all():raise ValueError('invalid learned weights')
+            ws.append(np.frombuffer(a.tobytes(),dtype=a.dtype).reshape(a.shape))
+        object.__setattr__(self,'weights',tuple(ws))
     def predict(self,x,depth):
         # API sees pre-action observables only. No target, outcome, receipt ID or source key.
         x=np.asarray(x,float)
-        if x.shape!=(self.ndim,) or not np.isfinite(x).all() or depth not in (1,2):raise ValueError('bad observable state')
-        return x@self.weights[depth-1]
+        if x.shape!=(self.ndim,) or not np.isfinite(x).all() or type(depth)is not int or depth not in (1,2):raise ValueError('bad observable state')
+        p=x@self.weights[depth-1]
+        if not np.isfinite(p).all():raise ValueError('nonfinite prediction')
+        return p
     def choose(self,x,depth,margin=MARGIN):
         p=self.predict(x,depth); order=np.argsort(p)
-        if margin<0:raise ValueError('invalid margin')
+        if isinstance(margin,(bool,np.bool_)) or not np.isfinite(margin) or margin<0:raise ValueError('invalid margin')
         if p[order[-1]]-p[order[-2]]<=margin or p[order[-1]]-p[0]<=margin:
             return 0,float(p[0]),False # registered generic reread, not arbitrary winning tie
         return int(order[-1]),float(p[order[-1]]),True
@@ -168,9 +184,12 @@ def stats(rows):
                 depth=[sum(x['ticks']==k for x in rows) for k in (1,2,3)])
 def calibrate(model,groups):
     # Candidate threshold and activation gate on multiple independent CAL sources.
-    sources={str(c[0]) for g in groups for c in g}
+    identities=[{str(c[0]) for c in g}for g in groups]
+    if len(identities)<2 or any(len(v)!=1 for v in identities):
+        raise ValueError('need multiple separate CAL sources')
+    sources=set().union(*identities)
     ensure_disjoint(model.fit_sources,sources)
-    if len(sources)!=len(groups) or len(sources)<2:raise ValueError('need multiple separate CAL sources')
+    if len(sources)!=len(groups):raise ValueError('need multiple separate CAL sources')
     baseline=[stats(evaluate(model,g,'fixed')) for g in groups]
     candidates=[]
     for t in (0,.025,.05,.10,.15,.25,.4):

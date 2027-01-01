@@ -54,3 +54,17 @@ for flag in ("owner","prior","stale","forged"):
 assert session.core_before==bank.fingerprint()
 print("GOA detached actual NKB module: 3 operations +3 matched controls; 9 receipt refusals +27 budget/provenance refusals; immutable bank parity; ZERO physical ticks")
 
+
+# Source replacement and cap/lifecycle mutation invalidate the original lease.
+for flag in ('core','gain','window_count'):
+    g,p=make('fact');saved=(session.core,session.max_gain,list(session.windows))
+    try:
+        if flag=='core':session.core=NativeKnowledgeCore(4)
+        elif flag=='gain':session.max_gain=.2
+        else:session.windows.append(prior)
+        try:g.verify(p,rows(p),[f(2)])
+        except ValueError:pass
+        else:raise AssertionError(flag)
+    finally:session.core,session.max_gain,session.windows=saved
+assert not matched_cost(ma,dict(mb,operator_calls=False))
+print('Additional lease mutations and boolean cost refused')

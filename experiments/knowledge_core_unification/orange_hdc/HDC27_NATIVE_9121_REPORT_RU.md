@@ -1,0 +1,7 @@
+# HDC27 seed9121 — actual native physical DHT storage and no observed live recall
+
+One fresh actual native full Flat owner, 24 actual teacher prompts trained with dendritic/spiking/hippocampus modules, all 24 attempted and accepted actual stores. Historical actual source-write witness 24/24 (HDC101; source raw BPE, current declared fact proof before/after, actual native source selected vector, terminal teacher receipt, physical payload and DHT native owner address). HDC127 independent reconstruction validates all24 archived source/fact/allocator/teacher/preparation joins, real payload SHA receipt syntax only (raw full physical payload bytes not in archive). No current retention permission.
+
+Actual retained 24 rows, stored-address exact diagnostic top1 24/24 exact scan and original native LSH, same root preserved. Per-shard distinct codes24/5/19/24, collision pairs0/190/6/0, showing very uneven actual modality geometry. But 36 free prompts (24 train,12 held) produced **zero live native DHT query calls** under original gate, zero empties; candidate source recall on actual free query is not established. Correct free outputs train14/24 held7/12, native speech not attributed to DHT. Full owner exact root restore. Second seed active, HDC128/HDC130 post-original source lifecycle and matched phase admission diagnostics, no gate bypass.
+
+Evidence: [actual](HDC27_NATIVE_9121.json), [verifier](HDC27_NATIVE_9121_VERIFIED.json), [source audit](HDC127_NATIVE_9121_VERIFIED.json).

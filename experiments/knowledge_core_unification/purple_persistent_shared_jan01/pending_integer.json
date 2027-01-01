@@ -1,0 +1,474 @@
+{
+  "feasible": {
+    "mode": "integer",
+    "seed": 24651,
+    "plan": {
+      "before": 98094,
+      "local": 104851,
+      "repack": 103475,
+      "cap": 103475,
+      "feasible": true,
+      "stats": {
+        "source_fetch": 1,
+        "changed_pages": 0,
+        "rebased": 0,
+        "retired_templates": 0,
+        "initial_reuse": 4,
+        "explicit_repack": true,
+        "repack_work": 190235,
+        "repack_ms": 43.53388199888286,
+        "local_m_wire": 11825,
+        "repacked_m_wire": 10457
+      }
+    },
+    "pending_checkpoint_bytes": 93657,
+    "pending_source_epoch": 78,
+    "final": {
+      "source_epoch": 78,
+      "generation": "fe8301978f6945d8e7b4f99c40386f2854b8dffd320684d5c4dd41462ff23e95",
+      "source_directory": "334bf93f4d4b717a85a25569ebef2df1bf5d1996a4a91cc9c2b627f89540bc1b",
+      "status": "source_and_memory_current",
+      "changed_addresses": [
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "agent",
+          "entity-023",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-1",
+          7,
+          "sense",
+          "patient",
+          "sensor",
+          "agent"
+        ]
+      ],
+      "operations": [
+        [
+          "write",
+          "obs-entity-023.red",
+          1,
+          "red",
+          "1c57ff779da61d80d18e3c4825a77e4413f548ccbd1905acb20420e92b5ea444",
+          0
+        ],
+        [
+          "write",
+          "obs-entity-023.blue",
+          1,
+          "blue",
+          "9f4330de9b9b846564555b9a117b0c9b44b136f36611c2c60a93b9385a768c45",
+          0
+        ]
+      ],
+      "reason": null,
+      "version": "hkb.source-change.v1"
+    },
+    "recovery": {
+      "source_fetch": 1,
+      "changed_pages": 0,
+      "rebased": 0,
+      "retired_templates": 0,
+      "initial_reuse": 4,
+      "explicit_repack": true,
+      "repack_work": 190235,
+      "repack_ms": 63.20606599911116,
+      "local_m_wire": 11825,
+      "repacked_m_wire": 10457
+    },
+    "allocation": {
+      "source_journal": 80887,
+      "source_directory": 8658,
+      "incidence": 3313,
+      "total": 92858,
+      "m_wire": 10457,
+      "m": {
+        "dictionary": 301,
+        "directory": 3976,
+        "metadata": 696,
+        "payload": 5412,
+        "total": 10457,
+        "pages": 4,
+        "entries": 12,
+        "geometry_width": {
+          "0": 0,
+          "256": 4,
+          "512": 0
+        },
+        "references": 356,
+        "anchors": 171
+      },
+      "authority_page_pins": 160,
+      "combined": 103475,
+      "pages": 4,
+      "slots": 24,
+      "cache": {
+        "peak_work": 3129760,
+        "builds": 11,
+        "factor_ns": 21155917,
+        "peak_factor_bytes": 326695,
+        "solve_attempts": 57,
+        "verified_integer": 57,
+        "defect_steps": 0,
+        "direct_solves": 5,
+        "solve_ns": 33534464,
+        "forward_calls": 69,
+        "forward_ns": 7264911,
+        "precheck_refused": 60,
+        "candidate_decodes": 6,
+        "hits": 58,
+        "bytes": 424455,
+        "budget": 458752,
+        "factor_bytes": 326695,
+        "factor_budget": 360448,
+        "pair": {
+          "full_fht": 207,
+          "full_fht_ns": 6612272,
+          "peak_bytes": 98304,
+          "evictions": 115,
+          "bytes": 97760,
+          "entries": 92,
+          "budget": 98304
+        },
+        "work": 33554432,
+        "entries": 11
+      },
+      "certificate": {
+        "certificate_bytes": 1136,
+        "certificate_budget": 65536,
+        "work_cap": 4194304
+      },
+      "closure": {
+        "status": "current",
+        "epoch": 78,
+        "events": 12,
+        "direct": 1,
+        "prefixes": 2,
+        "transient": false,
+        "ms": 0.49093800043920055,
+        "journal_digest": "fa2c1a455a3ee1ee326cd1edaf0556d35612b9ba3c116438091e7738d1cfc7f3"
+      },
+      "tape": null
+    },
+    "exact": 24
+  },
+  "impossible": {
+    "mode": "integer",
+    "seed": 24658,
+    "cap": 97980,
+    "source_lower_bound": 141119,
+    "checkpoint_bytes": 145395,
+    "result": {
+      "source_epoch": 106,
+      "generation": null,
+      "source_directory": "59a01adac2a378426c479d1e2a591763cd564a197f2351e99a3c5491e3b566bd",
+      "status": "source_committed_memory_pending",
+      "changed_addresses": [
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "agent",
+          "entity-002",
+          "patient"
+        ],
+        [
+          "lab",
+          "context-0",
+          7,
+          "sense",
+          "patient",
+          "sensor",
+          "agent"
+        ]
+      ],
+      "operations": [
+        [
+          "write",
+          "obs-entity-002.red",
+          1,
+          "red",
+          "1e1f9a63fb830a3a2edaf805c156c6c947c417d040b21170e8f30a7aef70c8b8",
+          0
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          1,
+          "blue",
+          "7b154aafe3960c12992bd1c82de11a0ff1669e268a2b63407e5ec5665f59f426",
+          0
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          2,
+          "red",
+          "8513b840522bf950074f0e152492cbf1a75341d0f5b373d4f3ff3a9d03a33b8b",
+          1
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          2,
+          "blue",
+          "aab17cf5e68bb643d18b6443fffe698f52f546f8e1c1ec00ac3fc609f1e4b663",
+          1
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          3,
+          "red",
+          "aeb1e10fca085f423c0286c4e6429fb4d31d72fd5b4d212da75aa5fc6da782fa",
+          2
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          3,
+          "blue",
+          "a83241d6da15af745587af32412481df2fec62e319022736407b2bf84e458b91",
+          2
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          4,
+          "red",
+          "5775c8e1487417559cbc9975499f28fba4253c91cdd6aea48127e8fa93f9b57d",
+          3
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          4,
+          "blue",
+          "0812b458261b94e2b3cd686e91270e2ddc5bc82232dcafc0ee19c82a20dc0d15",
+          3
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          5,
+          "red",
+          "e0c2820758ca857f8ba1e041919e09de701e25a61715f0670d7b886652e8ce52",
+          4
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          5,
+          "blue",
+          "cabef4ccb0f9395582be665d127598d9327737d733e79220f5552b8cb95c9253",
+          4
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          6,
+          "red",
+          "09ff8d4f6ae53bbe10ea78ac5ab6cc1b5654e026f9b57a0d1aac948a477d79b6",
+          5
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          6,
+          "blue",
+          "b6b81bfb95aa0a5f6950e6ce1edb588ababf389ffbee91a50e1a91b903d8fa49",
+          5
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          7,
+          "red",
+          "c081c0b10b5ccb3dd763efd35553c6f4847e3fdbedd4093939881e6887ce1e0f",
+          6
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          7,
+          "blue",
+          "c9d4680785c3908522fe96533447478ee44597dea988c8812a2d271d72891ba5",
+          6
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          8,
+          "red",
+          "a297b0a389fd6b343c2755e57582950fedf4be201446342b9e3ec9201825ae9e",
+          7
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          8,
+          "blue",
+          "de15b885e5fd1376c97700a52fd873aa31ccbdb710cca22e9fe8983e571516ec",
+          7
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          9,
+          "red",
+          "00f65855d9d54694e69abbbe2d47d5307ac22281e9f2a08a7f6fe0e14d2555f1",
+          8
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          9,
+          "blue",
+          "704934796eda3b922818b577cd5ced20ceb79ab3e11cdfc8963d5e3c204886e9",
+          8
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          10,
+          "red",
+          "eae027a2434c1887eb37266757dcb47695e24a42b1f46a3d148a62988e8a84d3",
+          9
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          10,
+          "blue",
+          "60713af376d025855e5a2337205b635c70721cb74200559887ed4c395794bc4c",
+          9
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          11,
+          "red",
+          "74ef23821e0b564ff7640043a3ea522c758568ed23f5b7f8778b8977bfcf61ba",
+          10
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          11,
+          "blue",
+          "4efd3f5ef38aad48abbb2ddfbb0e16a2c5e6b1dfc9c50066ca85325c3635e878",
+          10
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          12,
+          "red",
+          "1a10ba30a79314473249a6a68ed1cc31c31e662a4bdfda012086dc0aaad5e397",
+          11
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          12,
+          "blue",
+          "35744212377595f508e8ce4fe3bcc6469136bba906b955d219c06e1a09c1c23c",
+          11
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          13,
+          "red",
+          "4b8f8435514743e099b9ae7f5321de5cc24d5da41339df35c016185cc6ad9218",
+          12
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          13,
+          "blue",
+          "41b9eb04421b05cd90583bb1cd67d0293ef45e4d256646fe677d114709c266c3",
+          12
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          14,
+          "red",
+          "40e57219bbbc7a073cc8fc8f0ba1af5b4c8bc9a842a45d54c5a988f84a8a2dad",
+          13
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          14,
+          "blue",
+          "3cd6655142c66fa8e3bd57e76ff0e2d90a55ee60c8e85afeabdf6c9671706529",
+          13
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          15,
+          "red",
+          "3dc945aa64e3a6b0b158824e0de3d0c33143f46acea95f287ad5e6cf86606b71",
+          14
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          15,
+          "blue",
+          "29633a18e267809de989fc5452808b932f0f95d5afd7fe21fd5eed635ea8f4a9",
+          14
+        ],
+        [
+          "write",
+          "obs-entity-002.red",
+          16,
+          "red",
+          "9aabfca0506c132bfebb1200d1bbfb2eecbc2409e820ffb6829424871da2b57d",
+          15
+        ],
+        [
+          "write",
+          "obs-entity-002.blue",
+          16,
+          "blue",
+          "a984a09d0d912ba178c974b854d64e12a39a05983c123e93004944088d1a56c3",
+          15
+        ]
+      ],
+      "reason": "combined hard cap",
+      "version": "hkb.source-change.v1"
+    },
+    "state": {
+      "owner": "query-24658",
+      "epoch": 106,
+      "generation": null,
+      "source_directory": "59a01adac2a378426c479d1e2a591763cd564a197f2351e99a3c5491e3b566bd",
+      "atlas_root": "d84efa31a97b363f3968eec19acf28ef24acc388e1a14768a5bca2073cb1d6c5",
+      "status": "pending"
+    },
+    "recovery": {
+      "source_fetch": 1,
+      "changed_pages": 1,
+      "rebased": 0,
+      "retired_templates": 0,
+      "initial_reuse": 3,
+      "explicit_repack": true,
+      "repack_work": 189031,
+      "repack_ms": 72.94387500041921,
+      "local_m_wire": 10445,
+      "repacked_m_wire": 10445,
+      "refusal": "combined hard cap"
+    }
+  }
+}

@@ -1,0 +1,781 @@
+{
+  "seed": 22731,
+  "n": 128,
+  "regime": "dense",
+  "case": "global",
+  "raw_cap": 282314,
+  "combined_cap": 988152,
+  "initial": {
+    "context": {
+      "build_ms": 5833.562011999675,
+      "wire": 955384,
+      "raw": 282314,
+      "pages": 128
+    },
+    "triple": {
+      "build_ms": 3170.437523998771,
+      "wire": 955383,
+      "raw": 282314,
+      "pages": 128
+    },
+    "staged": {
+      "build_ms": 3276.682494999477,
+      "wire": 955383,
+      "raw": 282314,
+      "pages": 128
+    },
+    "flat": {
+      "build_ms": 1513.0882570010726,
+      "wire": 865908,
+      "raw": 0,
+      "pages": 128
+    },
+    "concrete": {
+      "build_ms": 2996.1658009997336,
+      "wire": 955383,
+      "raw": 282314,
+      "pages": 128
+    },
+    "bridge": {
+      "build_ms": 2967.5544490000902,
+      "wire": 955383,
+      "raw": 282314,
+      "pages": 128
+    }
+  },
+  "rows": {
+    "context": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "budget: no conditioned allocation",
+        "ms": 3.0825390003883513,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "combined_need": 911103,
+        "elapsed_ms": 3986.1509100010153
+      },
+      "commit_ms": 4.948105999574182,
+      "source_root": "ec8880333151a717d5f730fc8849fe01359ed56ce5dbb2049205c40e2dc2ecee",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282314,
+      "combined_cap": 988152,
+      "positive": 129,
+      "negative": 1,
+      "reused": 0,
+      "combined": 911103,
+      "raw": 195636,
+      "pages": 47,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 129,
+        "changed_pages": 47,
+        "reused_pages": 0,
+        "directory_nodes": 1077
+      }
+    },
+    "triple": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "bounded local repair pending; explicit rebuild required",
+        "ms": 3.3811710000009043,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "frame": {
+          "source_epoch": 388,
+          "generation": "c360db4c1a7c0ff7fd5b4d7a42c7a5b8db9da2b87e1159608ecc8df70a536a29",
+          "source_directory": "ec8880333151a717d5f730fc8849fe01359ed56ce5dbb2049205c40e2dc2ecee",
+          "status": "source_and_memory_current",
+          "changed_addresses": [
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "agent",
+              "new-0",
+              "patient"
+            ],
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "patient",
+              "sensor",
+              "agent"
+            ]
+          ],
+          "operations": [],
+          "reason": null,
+          "version": "hkb.source-change.v1",
+          "execution_permitted": false
+        },
+        "elapsed_ms": 1036.4080559993454
+      },
+      "commit_ms": 5.2145210011076415,
+      "source_root": "ec8880333151a717d5f730fc8849fe01359ed56ce5dbb2049205c40e2dc2ecee",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282314,
+      "combined_cap": 988152,
+      "positive": 129,
+      "negative": 1,
+      "reused": 0,
+      "combined": 955496,
+      "raw": 276288,
+      "pages": 125,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 129,
+        "changed_pages": 125,
+        "reused_pages": 0,
+        "directory_nodes": 1077
+      }
+    },
+    "staged": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "bounded local repair pending; explicit rebuild required",
+        "ms": 3.2701229993108427,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "stage": "global",
+        "bounds": {
+          "raw_lower": 137177,
+          "combined_lower": 829211,
+          "raw_signal_lower": 118784,
+          "raw_basic_lower": 137177,
+          "raw_basic_width_units": 58,
+          "raw_threshold_width_units": 58,
+          "descriptor_components_lower": 18393,
+          "min_width": 14848,
+          "min_pages": 29,
+          "source_exact": 808362,
+          "empty_header": 110,
+          "page_seals_lower": 1914,
+          "generation_epoch": 72,
+          "page_pins_lower": 360,
+          "facets": 3681,
+          "domains": 1,
+          "slots": 129,
+          "proof_scope": "fixed CompactM envelope; conservative necessary bounds, no CAP or compression assumption"
+        },
+        "stages": [
+          {
+            "stage": "local",
+            "status": "bounded_family_exhausted",
+            "attempts": [
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 1,
+                "remaining_raw": 0
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 1,
+                "remaining_raw": 0
+              }
+            ],
+            "checks": 0,
+            "elapsed_ms": 1.0152290014957543,
+            "geometry": {
+              "decision_bytes": 0,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 262144
+              },
+              "scale": {
+                "chunks": 1,
+                "chunk_us": 54
+              }
+            }
+          },
+          {
+            "stage": "context",
+            "status": "bounded_family_exhausted",
+            "attempts": [
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 1,
+                "remaining_raw": 0
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 1,
+                "remaining_raw": 0
+              }
+            ],
+            "checks": 0,
+            "elapsed_ms": 0.9305909989052452,
+            "geometry": {
+              "decision_bytes": 0,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 262144
+              },
+              "scale": {
+                "chunks": 1,
+                "chunk_us": 50
+              }
+            }
+          },
+          {
+            "stage": "global",
+            "status": "issued",
+            "attempts": [
+              {
+                "status": "issued",
+                "method": "minimum",
+                "bridged_pages": 128,
+                "raw": 177434,
+                "combined_need": 901174,
+                "pages": 70,
+                "source_checks": 85,
+                "old_unchanged": 128,
+                "old_reused": 44,
+                "absorbed": 84,
+                "absorbed_seals": [
+                  "03529766190b0bb3bf451223167b0cda82b184ae5cadb6d3f2999ebe7851465f",
+                  "03e96e84027123379b147030aced67f67115533e786fc94d637e2bc76b2a7bac",
+                  "07d6ef97e371043d290f0741e901da65d49a897b66bcc38db18b63356e1ae92a",
+                  "0e860cf7b1e523d89eadd773aef7badb5a3518b4fa3d336128d2b81f6a297996",
+                  "0f98896d4b8968089af0c9a0d97497b9649d4c82700cce732bbdb3dc8fcc168d",
+                  "0fc959d0f4df50f0a4e95224c5a53908b1bac9cee697b6febfc3f78300857dc4",
+                  "1381fa6459da30fbf0fc7abe689e739031f9dc58b79f854c78b4afc273a23045",
+                  "13c3a21c9d7fcc0a6117733c4cc7f43c558321151662b6074082d085bd4c31a1",
+                  "14841363686111d6d23e8d118a726ee8390b7ca0799a79b30b51a6c2bab302da",
+                  "148c7ec3173403c6bbbdead592848bbcf7b70a9d4136863a1f791926cf241762",
+                  "149b8b0362dce807205e72a4a398c2b988d8b70901d4fec6e0a1d6c2ee0a526d",
+                  "16b8c52a0c7bdf49259c27a59255d2420669e7003524b6d8fbb96b5a9e4d9776",
+                  "17de5bef9cab2fce3a891ef55266577f7b493e4d37ff7975a93d1c8b8a829d91",
+                  "18ee41bb45e801806062930921ac07b8d679206f8076547c5ab0ad0e18b850a0",
+                  "1e7971e0dd1f2a8bb82fbcb250bad046142cce389aaf91155b47236ac669f63e",
+                  "1ecda95c796f7d109db596e2348dabccbf97887476af92e308e118f08e101794",
+                  "20597c4cdffbf834de64cfedd0b1f03221cf02c45bb040115af9399ba6d251d7",
+                  "20affbe40fb0563a86faedef7d93839df7e3b92e8c4391696c6cc4c9824d4f41",
+                  "213703c2adf84e04f4007c24c027ac9e48d0015cc0f5e5996fdc5eb07dcbe679",
+                  "22e9be0087ec90710e9fa7cc8fd1a8f2be37c76a552c66ec6a2da4147f2fbbb5",
+                  "23aa1116e398b9ba5f6402025e0aedb7ae4a1a73b64d4d34ce460a0ec29f4af7",
+                  "23e10d51815db0747e4eb0df17a22fa4d3beeb11879c002ea04a9da8e6b9dfd6",
+                  "24eac8391a226092cac9fdf141f94bf8e22641b34152878567df253e0e2b2667",
+                  "24ef478d6502c0d750a48a41e563819e96ed33698dc7d05150b3e632d1bc8c20",
+                  "257965a23e33048b134c1a4ec4abc49b6a364be2442b996518c5291f097a7c24",
+                  "257c2bb75bb0846e7fff5d06a0f6498872ea05e3e7aec23e5cf1901f9be16826",
+                  "30c033dfad4997bd83065b87b328a474dc5d0630ed497237db6991219db3bb6f",
+                  "334cad8dac30ccb30cf6a941dfa67e6fab6504f45ec49ccdf1fb4f5e8d176677",
+                  "34b7fccb76a3ed9ba0915cb17a006b0f67ab2b1ceb072fe5863375bbf99bc13f",
+                  "374362b15ac1fbb2c9967fdc27f61bef840ef601395530f3f1a40ab566f02ff2",
+                  "3a0ec789a5b34e4d96f4b6e23323afb0ec35a0c42bcb6a50b460a90da449a53d",
+                  "3abef2ab4e6035bde490264fc7ca2e78f2a17e279dc49a65d6f30abda7e222f1",
+                  "3b9cc3bf8dab01cf3b5a36252f2970d9efca8131854ac77603edf4b331dbf189",
+                  "45d8795abeae98409581bfdd16ac95eade544bb4d31103968839e7c42fdda16e",
+                  "466322d231ccde49d9bf84edf907a43ffde098b73e353ae846fe2c9e0a2dd2bc",
+                  "4ac0a7aff22ea4be64a502ffe58fe7c7e17ee61e77d9e1fbbc9eb89c79ce3448",
+                  "4c466e33aad1b8afd3e8154acfbdbfe6f41cea262aec55f5e48fd1450a635b0d",
+                  "50c349bc2f4128e411b11c36870dff1d281595606730cb87613aa2507159c544",
+                  "516f43c5238a17bf76c94d89ca0064c00e941aaef84cf11556a2cbb3e2fc78ed",
+                  "518934f72eca6770068d9ded3baacbc9fa11fbed5962c260111701d4cdf298c7",
+                  "5377f492376365f95a525cfef9380e25882c7b25bc02ab062830dadb34027335",
+                  "540f81f2c5bd8727a0044e846a1c8aff1a6334654f4d250f66e58cec4ed6780a",
+                  "5aa7661a590aced129cd615c6de7d5caa407d2354e5bf4a80aab9bb8dde6684d",
+                  "5f10f362565645cfdb746ce98ea1fc9564bc2325857d8de7f79ff8ac06bd917d",
+                  "6adcc12454ffe07bc60a7c81c6b3c11982128112aee1bfbf6002c125bb493b30",
+                  "6b2f94640bf32d4f86c841b9c4eb96f2e74ae8944c7729253c6dd650845549ed",
+                  "6b7c754942ef15dd3c7fbbe6f3ce623236ee90907786eb350010d61016b8e3da",
+                  "6e46224d1931ca48f8d5724cd4f916d7009f797feab29c74732488a47b4929c7",
+                  "6f99fe9979e6c9aae5838cda09be8abb293a428d9aa24f04458a38bb8042e3e5",
+                  "720944c156fbaf22a273ecbe1b0c92b8928995af47086b76507c7e7823276676",
+                  "73212c7a6a0ead94f2314b79514e3981650f72c623b9d708f4d94c9bf69b4b3b",
+                  "77937c2c4dd95d3703bbfc002f98fe0638a515b0c9fcdd222ad2de0297786536",
+                  "7e601db49d0bf71adbe612b5c1872c44b788b97250cfb5120b369f6c74bb4731",
+                  "7fafca62c07c14f341b15a402cfaa624b439d5ea3a0f9947a8418a02dbd5b347",
+                  "8329463ae90577d32a069fd9338fa7e77c967d6368edcf7f815b59d3770f1060",
+                  "87e081bbb22b9c04bf630e37230bee690a03ae6fc17e1997fbde8eb6c1229560",
+                  "921978e6c7d6c6e9b00ac9ef561c382787c3c31ce41a6b40613177ebeb620aa6",
+                  "9fc483692f7cd5db19998dbbbbb447faf5ce60f347cbd9cea7b0782935534975",
+                  "a04aa096f0aa49351f6a85f9f3a60c812f9fadc1886fa39baffd43f96cc66f1a",
+                  "a4671eff272659b46f222e38d0d4bdef38ce0f0500fa5dccca2389dde6771650",
+                  "aa305b5a14280b07a7398581a198c68beaaebd347df166cd329a2ca313a285f8",
+                  "abbf2a3795d821d0be0fa1dc05ae6cd294dc7a5b34956779260d0efd0db24a8d",
+                  "ac8687242c9d2a05099749ea67bdaf4b2c9a5f6629d7b1323e46dfad4139b69b",
+                  "acc87187c8eb10efdeb071c31d0a2cf3f52d145b8e1b2498c6474d7242acf5e8",
+                  "b24165d6867d2f8be77622aa66312c4baf75075719a41133f5db5ea37d27a0ee",
+                  "b267a9cf185b8b9b3edd53fa1971060ff012cbf230191e4bff7c99c9d31a11b7",
+                  "b2e9a4b6f27988fe0ffb5349043f7812b6b5210d006a4e49405551374b88dbcf",
+                  "b89016c2ce70d143c3f2189864cb816ca6a69fd7035d20ef50c6ac8f14a24e39",
+                  "b89e63b503f7632f8e2da8a29bbfab99b428e0bb08f18387ec8c173078f0f5cd",
+                  "bb54b8464b9b0e84dd5cbbdb9102f90e2d1934616bc77ffe8e7f9379dfa0c48f",
+                  "be9dc826ce5ba0194420495a694b046ec646cbfce379a9c2448cd900a28073bd",
+                  "bea7b8772af855702311724cf376fe4e1e5cd39428e82eb5885f6c3979e7dd74",
+                  "c24b52e37e2493e927da1928d4b575da4ae4fdb2878c61eac42c815258adebf3",
+                  "c53ef6f6b435236bfad6f03ec02c1d2d19a8bb1b3051044d96a5fbbcea17b8ac",
+                  "e3305fcc7a452a70fe612d84ab0f938fdbbcb872a1d6c92a8bfcd7e1c882d28c",
+                  "e52e476dd5b8ce14be57991a832917d427c5802c22cf132258d1dc2022ea5db8",
+                  "e537b8b2d41cdf0402d19ee1c81c605e63a4c1cdf2ff4508303ba1750e8a6dbf",
+                  "e6bcc19501111f70aad1eb730b4b55fb09617721e6d8dd21f8d26d06281b5000",
+                  "e85f4149eb3cbd82229c009ac0fb747b7a7956cd35c13c87795ee636c146910d",
+                  "f83ae78f78fbaf86e25be4ff4f351de5d2a7201e98aa41f12412cbb4d9f5bc82",
+                  "f9e39ad7b18014d492b34b7ccf23aef9bcdd5991adb9675ca42e24b3c8491bc7",
+                  "f9e49cc4cde2c2da94e5ab494b124c036baaeff9e802ffd090b297a53bebc70a",
+                  "fc01a2c7505645dc9104bf596b31df9139fd0378b2b1a34017121ad6cbdda504",
+                  "fc72a996c8c1ca996bdbe0b3c76af549e17600c1da60464104615cddcd1b5134"
+                ],
+                "selected": 128,
+                "slots": 129
+              }
+            ],
+            "checks": 1062,
+            "elapsed_ms": 2608.0431889986357,
+            "geometry": {
+              "peak_work": 8605696,
+              "builds": 824,
+              "geometry_us": 1710877,
+              "condition_refused": 27,
+              "decision_bytes": 92288,
+              "pair": {
+                "full_fht": 4402,
+                "full_fht_ns": 210706944,
+                "peak_bytes": 262144,
+                "evictions": 1139,
+                "hits": 12,
+                "hit_ns": 20870,
+                "bytes": 261168,
+                "entries": 278,
+                "budget": 262144
+              },
+              "scale": {}
+            }
+          }
+        ],
+        "frame": {
+          "source_epoch": 388,
+          "generation": "355f5ebfa3da7db5dcee2741c431eb513cb600d7bb0dfb1e859eed7b198f018a",
+          "source_directory": "ec8880333151a717d5f730fc8849fe01359ed56ce5dbb2049205c40e2dc2ecee",
+          "status": "source_and_memory_current",
+          "changed_addresses": [
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "agent",
+              "new-0",
+              "patient"
+            ],
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "patient",
+              "sensor",
+              "agent"
+            ]
+          ],
+          "operations": [],
+          "reason": null,
+          "version": "hkb.source-change.v1",
+          "execution_permitted": false
+        },
+        "elapsed_ms": 2673.7472679997154,
+        "raw_cap": 282314,
+        "combined_cap": 988152
+      },
+      "commit_ms": 6.67792400054168,
+      "source_root": "ec8880333151a717d5f730fc8849fe01359ed56ce5dbb2049205c40e2dc2ecee",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282314,
+      "combined_cap": 988152,
+      "positive": 129,
+      "negative": 1,
+      "reused": 44,
+      "combined": 901174,
+      "raw": 177434,
+      "pages": 70,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 85,
+        "changed_pages": 26,
+        "reused_pages": 44,
+        "directory_nodes": 795
+      }
+    },
+    "flat": {
+      "status": "issued",
+      "normal": {
+        "status": "issued",
+        "reason": null,
+        "ms": 67.23437699838541,
+        "combined_need": 869848
+      },
+      "recovery": null,
+      "commit_ms": 5.077817000710638,
+      "source_root": "ec8880333151a717d5f730fc8849fe01359ed56ce5dbb2049205c40e2dc2ecee",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282314,
+      "combined_cap": 988152,
+      "positive": 129,
+      "negative": 1,
+      "reused": 128,
+      "combined": 869848,
+      "raw": 0,
+      "pages": 129,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 1,
+        "changed_pages": 1,
+        "reused_pages": 128,
+        "directory_nodes": 11
+      }
+    },
+    "concrete": {
+      "status": "issued",
+      "normal": {
+        "status": "issued",
+        "reason": null,
+        "ms": 80.93679400008114,
+        "combined_need": 957732
+      },
+      "recovery": null,
+      "commit_ms": 5.078338999737753,
+      "source_root": "ec8880333151a717d5f730fc8849fe01359ed56ce5dbb2049205c40e2dc2ecee",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282314,
+      "combined_cap": 988152,
+      "positive": 129,
+      "negative": 1,
+      "reused": 126,
+      "combined": 957732,
+      "raw": 280404,
+      "pages": 127,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 3,
+        "changed_pages": 1,
+        "reused_pages": 126,
+        "directory_nodes": 49
+      }
+    },
+    "bridge": {
+      "status": "issued",
+      "normal": {
+        "status": "pending",
+        "reason": "bounded local repair pending; explicit rebuild required",
+        "ms": 3.6381570007506525,
+        "combined_need": null
+      },
+      "recovery": {
+        "status": "issued",
+        "stage": "context",
+        "bounds": {
+          "raw_lower": 137177,
+          "combined_lower": 829211,
+          "raw_signal_lower": 118784,
+          "raw_basic_lower": 137177,
+          "raw_basic_width_units": 58,
+          "raw_threshold_width_units": 58,
+          "descriptor_components_lower": 18393,
+          "min_width": 14848,
+          "min_pages": 29,
+          "source_exact": 808362,
+          "empty_header": 110,
+          "page_seals_lower": 1914,
+          "generation_epoch": 72,
+          "page_pins_lower": 360,
+          "facets": 3681,
+          "domains": 1,
+          "slots": 129,
+          "proof_scope": "fixed CompactM envelope; conservative necessary bounds, no CAP or compression assumption"
+        },
+        "stages": [
+          {
+            "stage": "local",
+            "status": "bounded_family_exhausted",
+            "attempts": [
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 1,
+                "remaining_raw": 0
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 1,
+                "remaining_raw": 0
+              }
+            ],
+            "checks": 0,
+            "elapsed_ms": 1.005984999210341,
+            "geometry": {
+              "decision_bytes": 0,
+              "pair": {
+                "bytes": 0,
+                "entries": 0,
+                "budget": 262144
+              },
+              "scale": {
+                "chunks": 1,
+                "chunk_us": 57
+              }
+            }
+          },
+          {
+            "stage": "context",
+            "status": "issued",
+            "attempts": [
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 1,
+                "remaining_raw": 0
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 1,
+                "remaining_raw": 0
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 2,
+                "remaining_raw": 2206
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 2,
+                "remaining_raw": 2206
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 2,
+                "remaining_raw": 2203
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 2,
+                "remaining_raw": 2203
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 2,
+                "remaining_raw": 2199
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 2,
+                "remaining_raw": 2199
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "bounded family has no local layout",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "bounded_family_refused",
+                "reason": "no admissible local neighborhood",
+                "slots": 2,
+                "remaining_raw": 2205
+              },
+              {
+                "status": "issued",
+                "method": "minimum",
+                "bridged_pages": 2,
+                "raw": 280404,
+                "combined_need": 957732,
+                "pages": 127,
+                "source_checks": 3,
+                "old_unchanged": 128,
+                "old_reused": 126,
+                "absorbed": 2,
+                "absorbed_seals": [
+                  "07d6ef97e371043d290f0741e901da65d49a897b66bcc38db18b63356e1ae92a",
+                  "17de5bef9cab2fce3a891ef55266577f7b493e4d37ff7975a93d1c8b8a829d91"
+                ],
+                "selected": 2,
+                "slots": 3
+              }
+            ],
+            "checks": 3,
+            "elapsed_ms": 140.38109900138807,
+            "geometry": {
+              "peak_work": 1602176,
+              "builds": 3,
+              "geometry_us": 4089,
+              "decision_bytes": 336,
+              "pair": {
+                "full_fht": 18,
+                "full_fht_ns": 563452,
+                "peak_bytes": 10080,
+                "bytes": 10080,
+                "entries": 12,
+                "budget": 262144
+              },
+              "scale": {
+                "chunks": 9,
+                "chunk_us": 753
+              }
+            }
+          }
+        ],
+        "frame": {
+          "source_epoch": 388,
+          "generation": "2993f84de8cdbc2f9001b7ca24daa9966ec8066f2a03af0bb91500e8430742f0",
+          "source_directory": "ec8880333151a717d5f730fc8849fe01359ed56ce5dbb2049205c40e2dc2ecee",
+          "status": "source_and_memory_current",
+          "changed_addresses": [
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "agent",
+              "new-0",
+              "patient"
+            ],
+            [
+              "lab",
+              "new-context",
+              7,
+              "sense",
+              "patient",
+              "sensor",
+              "agent"
+            ]
+          ],
+          "operations": [],
+          "reason": null,
+          "version": "hkb.source-change.v1",
+          "execution_permitted": false
+        },
+        "elapsed_ms": 171.34498199993686,
+        "raw_cap": 282314,
+        "combined_cap": 988152
+      },
+      "commit_ms": 6.513024000014411,
+      "source_root": "ec8880333151a717d5f730fc8849fe01359ed56ce5dbb2049205c40e2dc2ecee",
+      "epoch": 388,
+      "old_unchanged": 128,
+      "raw_cap": 282314,
+      "combined_cap": 988152,
+      "positive": 129,
+      "negative": 1,
+      "reused": 126,
+      "combined": 957732,
+      "raw": 280404,
+      "pages": 127,
+      "metrics": {
+        "writes": 1,
+        "source_fact_reads": 2,
+        "changed_addresses": 2,
+        "witness_nodes": 21,
+        "source_receipts_touched": 1,
+        "event_memberships_checked": 1,
+        "verification_fact_reads": 3,
+        "changed_pages": 1,
+        "reused_pages": 126,
+        "directory_nodes": 45
+      }
+    }
+  },
+  "elapsed_s": 30.877275725999425
+}

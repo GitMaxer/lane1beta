@@ -1,0 +1,5 @@
+# Y524 — hypothesis: independent partial physical measurements plus simplex closure
+
+Detached archive math. At most one missing originally positive pole per facet may be derived from exact sum=1 using only actual measured positive siblings; structural zero from source support is not physical; ordinal level is independent and must be measured when positive. If all positive poles measured, exact affine least-squares sum projection, with strict bounded correction and no clipping or values copied from h. Reject unresolved degrees, absence of any actual positive observation, incompatible current source/generation or final field error>1e−4.
+
+Actual existing audited branch-current-event readbacks across Y500/Y507/Y512/Y514/Y517,144 correct-mapped attempts,119 existing qualified. Independently reconstruct all119 within existing strict bound (max1.95e−5), **0 of25 old refusals recoverable** because missing independent measurements/levels, not just representational redundancy. All results remain archive diagnostic, no future physical event or current authority. No promotion or lowering threshold. Exact archive compressed/base64 with SHA manifest, three focused tests. 

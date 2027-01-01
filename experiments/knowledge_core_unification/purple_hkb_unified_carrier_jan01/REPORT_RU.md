@@ -1,0 +1,17 @@
+# Единый внешний HKB contract для пяти носителей M
+
+Исходный `purple_hkb_cross_color_jan01` принимал только точный тип `BodyInterface`, поэтому новый `CompactGate` с единственным M не мог передать даже полностью корректные source-read/proposal frames. Этот detached модуль допускает только два явно проверяемых concrete carrier (`BodyInterface`, `CompactGate`), использует тот же неизменённый v1 wire schema и термины: отдельный `factual` source receipt, recovered geometry, independent route resonances, candidate-only proof, uncertainty, source epoch/directory/generation/request digest. Никакого generic duck typing, подстановки M, создания raw-копии, monkey-patch, токенов, logits или исполнения. Typed `write` и `resume` обоих носителей уже используют общие source Write/Revoke, Gate CAS и SourceChange; оболочка не получает право писать от передачи read/route envelope.
+
+Receiver выбирает доверенный локальный carrier и запрос независимо от отправителя, повторяет весь актуальный запрос и сверяет exact envelope, включая source epoch (даже при неизменных M и source-directory), carrier generation, top-k/policy, witness pins and complete result. При миграции на другой carrier с тем же source-root старый frame не принимается. `pending` source read всё ещё может указать фактическое наблюдение, но отсутствуют geometry, reliability и proposal; последующий resume также делает ранее выпущенный pending frame stale. Blue diagnostic сохраняет exact mask/ordinal, reliability только по отдельному внешнему входу. Не нативные Blue/Yellow/HMT/UKC adapters и не доказательство native action authorization.
+
+7/7 новых focused tests, including 3 raw codecs exact prior-v1 wire, sole compact and flat **without raw M allocation**, actual ambiguity/revoke, hard combined cap pending/resume, rehashed forged pin, graph-only source epoch, cross-carrier and wrong policy rejection, duck-type refusal, 256/512 Blue diagnostic. Independent held panel: 3 fresh source worlds × 5 carriers × 4 actual lifecycle phases =60 panels; **840/840 exact receiver re-reads**, **240/240 exact proposal receipts**, all factual/ordinal/mask/proof/status/eligible/admitted candidate decisions and source epoch/directory identical across the five codecs. Numerical value encodings and scores can differ within source-qualified tolerance; do not claim cross-codec byte equality. Within a specific carrier the receiver checks full actual envelope bytes. `bench` uses fresh actual source writes not authored candidate writes; source facts no native or GPU. Output contains per-world aggregate only.
+
+| Carrier | Median issued+packed+received panel ms | Median full envelope bytes |
+|---|---:|---:|
+| stock | 233.958 | 105486 |
+| hybrid | 405.434 | 105480 |
+| budget | 298.461 | 105486 |
+| sole_compact | 275.629 | 106782 |
+| sole_flat | 140.409 | 105488 |
+
+Each panel 14 reads and four route requests, including one simultaneous three-route query. CPU local, includes all re-read/pack; excludes acquisition/refresh; no equal-RAM or intrinsic superiority claim. Reproduction `OPENBLAS_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.purple_hkb_unified_carrier_jan01.test_bridge` and `OPENBLAS_NUM_THREADS=1 python -m experiments.knowledge_core_unification.purple_hkb_unified_carrier_jan01.benchmark` from repository root. No modifications to earlier v1 code/contract evidence, native runtime or default selection.

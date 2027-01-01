@@ -1,0 +1,56 @@
+# P97 — prospective current-owner native source/fact/edge→apical preparation
+
+**Изолированный нативный эксперимент, не подмена P91 historical-match refusal.** P91 остановился, поскольку historical post full-state SHA не совпал, несмотря на абсолютно идентичные logged training wave receipts. Здесь другая предварительно объявленная задача: один вновь созданный owner, точное повторение исходного seed2963/P27 dose A144 **только по initial owner и полному logged schedule**, затем собственный current full-state component pin и paired frozen current owner. No new learning treatment, retune, source registration, W injection, output mask, forced EOS, external answer or default promotion. Common `f8f9b593cfa7ca02b262ea1a1557b2f577fdfde8`. Existing `p91_preparation` label refers to exact candidate designed before P91 refusal, exercised here only in separate prospective current owner.
+
+## Native boundary before forward
+
+Existing native `RelationQuery`/`NativeTokenScope` actual clause proposal and selected exact Tensor/ReadLease/RowReceipt, source scope, clock/prefix/syntax, actual currently issued independent fact permit and `EdgeIndex.read` categorical status/row; current actual previously acquired `TraceEvent` by object identity in native FactTraceBank and positive current annotation; new independent `FactReadScope.apical_context` internally checks actual native acquired prefix. Adapter consumes only status,row,reason; no payload access/answer lookup, no source/writer registration or permit fabrication. Revalidate exact source/lease/fact/edge/epoch synchronously before actual cue. Missing row/fact/observed edge/prefix classified separately. `preparation_granted=False`, `execution_permitted=False`, `target_input=False` unconditional. Scope restoration exact, no default.
+
+Three actual free-generation arms use native single path (beam1/branch1, max3, registered full vocabulary 50257, standard existing cap1, release), same exact current owner W/clock/source scope restored each call. 1. ordinary stock fact mode. 2. observer-only adds independent pre-cue categorical receipts, must be exact original path and physical outcomes. 3. same source/context transport mechanism and real route, ablate only already independently qualified incoming **fact-derived apical pathway** via native `no_trace` before physical forward (includes native SWR transformation if used). No masking/suppression of decoder outputs; natural physical input/read/events may differ. No new ticks added beyond existing native recovery cap. Source-only context, native basal/readout/episodic/TDR cues unchanged by intervention. Matched comparisons only along actual same committed prefixes; divergent later history not pretended matched. Observer target IDs used only offline evaluator. No claim to isolate apical identity vs excitation/norm or all other interactions, no full A general acquisition claim.
+
+## Exact provenance: historical logged schedule ≠ historical whole owner
+
+All 6 native wave JSONL rows **byte-for-byte P60** (actual source/writer/trace/credit and physical training receipts). Initial full owner exact `f5e650d46ee708f3a339457915e03b2dce2b0b9480e8a844329c97826d0e796b`. 1440 physical training ticks, 263/288 scored, 144 native trace events/12 facts/8 rows. Prior 2 stock +16 initial context +16 post-context calls (28+224+96=348 ticks), post-context stock again 0/16 exact and 0/16 onset events. Current prospective full owner `aed3f8895ba0b5209de25f11863964a86197acd7e16d471dff405117e40849f6` differs historical P60 `ed46eb88b749e1100b120c3f6370b7147969e321c1fc9bdc1092661e4fe460f2`. **Actual W exact historical** `1df103e3905085bd1fc62c2996bb3633baacc04fc1c8d545ed8f1b0e226413dd`. Independent raw comparison: all22 ordinary full native records (actual source, physical raster, full reads/scores, all scoped/clock/outcome) exactly match historical P60 except the single `owner_after` full digest field. This is measured path equivalence, not proof of unobserved historical state equality. Historical per-component receipt absent, no cause of full-state discrepancy inferred.
+
+Actual current post-state pin: 8 top-level and61 core-attribute hashes, current W/clock/source-sidecar/fact+edge counts and zero active permits. Exact current full owner/W/clock/sidecar restoration each of66 free-generation calls, exact entire current component pin before/after each of3 arms. No candidate training or weight manipulation. Raw provenance replay independently verifies source wave hashes, current donor pin and 3 arm restore receipts. `result.json` records actual current full-state component receipts, not an archived replica of historical weights.
+
+## Main result: the qualified fact input has causal physical influence, but does not disambiguate these categorical choices
+
+| Actual native outcome | Ordinary | Observer only | Withhold qualified apical cue |
+|---|---:|---:|---:|
+| Queries |22|22|22|
+| Full-vocab decisions with actual physical event |44/44|44/44|44/44|
+| Held exact content + learned EOS |8/16|8/16|8/16|
+| Unsupported nonempty free output |6/6|6/6|6/6|
+| Real learned EOS |22/22|22/22|22/22|
+| Eventless finish |0|0|0|
+| Native physical ticks |220|220|220|
+| Pre-cue witness receipts |0|44|44|
+| Existing qualified native cues withheld |0|0|20|
+
+**Stock vs observation-only complete raw exact 22/22**, apart from arm tag and the additional pre-cue receipt. Not just a score/count match: entire actual native event/source/physical/result ledgers compared. Same exact current source selection (row/q/occurrence) all66 and matched source residual hash on all44 paired positions. **At all20 genuine cue ablations (12 onset +8 continuation)** actual native presented input, physical raster, committed 516D read, and full 50,257 score buffers changed. Actual active-zone lists and physical timing unchanged20/20. **0/20 changed selected tokens or event availability**, no new decision, no altered EOS or utterance. All22 full output decisions identical. No additional recovery ticks. Distinguish analog/physiological effect from categorical gain: removing the qualified fact path is causally relevant to physical representation, but does not solve this donor's role/context motor competition. It is not proof of W alone, nor of apical irrelevance.
+
+Untreated positions24: input exact24/24; 4 continuation positions after earlier treated wrong onset have changed physical raster/read/full scores with the same exact current presented input. This is actual history carryover (same committed prefix but different earlier physical state), not 4 extra cue interventions. All6 unsupported query trajectories entire raw exact versus stock apart from arm tag/new audit ledger. No cue exists to remove; factual evidence classification did not silence free motor expression.
+
+## Current first-loss provenance, not inferred archive labels
+
+| Actual pre-cue category | Onset (22) | All actual positions (44) |
+|---|---:|---:|
+| Current source+lease+fact+OBSERVED edge+current acquired native prefix |12|20|
+| QUALIFIED fact, exact current row, actual **UNKNOWN** observed edge |4|8|
+| Current OBSERVED edge+actual acquisition, current prefix mismatch/exhausted |0|4|
+| No source proposal or current selected row |4|8|
+| Exact current row, independent fact CONFLICT; edge not reached |1|2|
+| Exact current row, independent fact UNKNOWN; edge not reached |1|2|
+
+The previously P77 unassessed inverse observed-edge refusal is directly observed here as UNKNOWN with zero actual acquired events, despite current source row and QUALIFIED independent fact. Each positive observed fact slot had 12 genuine current acquired TraceEvents, not a row-created “grant.” Wrong content in four initially qualified cases is followed by exact current prefix refusal; independently qualified fact doesn't select the correct motor token. Unsupported 4 no-source +2 row-only cases remain genuine physical free output with prior learned content and learned EOS, not invented source/fact grant. Classification is at actual live **pre-cue** boundary, not a new output authorization at commit.
+
+## Role/context pair contrast and target margins (offline only)
+
+8 same literal source key/row/context-opposition pairs retain distinct context/input/read/full-score, shared first winner8/8 and no pair with both answers correct. All4 both-unique giver pairs have the **same actual native onset cue hash** (existing source pole despite different current fact contexts). Removing qualified cue doesn't rescue either pair: both contexts remain eventful all8 pairs, same selected first token8/8, desired targetA−targetB contrast crossing0/8. Median crossing slack min(dA,−dB) −.88413→−.95571. Target margins of 12 treated onsets improve5, worsen7, median Δ−.08720, range−.98830…+.37489; all four wrong initially qualified onsets remain target rank2 and margin worsens (median−.11019, range−.13396…−.08075). All eight originally correct onset ranks remain1 (5 improve). No learned disambiguation gain. The two-target compare uses labels exclusively after recording actual scores, never in the preparation or physical drive. No effect claimed outside this owner/corpus.
+
+## Qualification and next development
+
+Actual P97 CPU/native full run: 1440 train ticks +348 initial/context assay ticks +660 actual fact-mode paired ticks = **2448 physical ticks**, 263 scored training updates,100 actual evaluation calls including66 fact-mode. 4/4 scope restoration tests;10/10 adversarial audit tests against actual recorded receipts (not 10 new native interventions); two complete independent raw audits replay byte-identical. Existing source pin and exact full training trace repeats; no new model training policy, runtime/default change, semantic/system release. P97 raw 78-line uncompressed SHA256 `aabd82871acad015a496c0fe0e8dfad8d55b08d7f60bfcfd94bc8e25b5f732c2` (~54MB gzip stored separately). `audit.json` includes matched current native read/score/raster hashes and causal contrasts; `provenance.json` verifies exact full logged prior schedule and current component receipt/arm restoration, not historical global equivalence.
+
+**Recommendation:** retain pre-cue observer as isolated diagnostic; do not adopt cue removal. Split next experimental work into (i) actual inverse/role acquisition + observed-edge qualification (missing learned edge, not source geometry), (ii) current fact-conditioned contextual role representation/transport that can produce context-specific physical discriminability *over the observed learned rival contrast* while preserving source proof, actual old/novel acquired responses and EOS. Test real source+role context with equal-norm/sham/matched physical route controls—this ablation removes a pathway and does not isolate its information identity from norm/excitation or dynamic downstream effects. Four both-unique giver pairs share onset source pole; target-blind learned context-conditioned cue is a testable direction, not a proposed direct token or answer path. Separate unknown/conflict epistemic/control trajectory learning from fact cue gating: existing unqualified native free output is unchanged and should not be mischaracterized as a meaningful refusal or suppressed by scores. Fresh independent acquired A+B and held contexts, no GPU/default until qualification.

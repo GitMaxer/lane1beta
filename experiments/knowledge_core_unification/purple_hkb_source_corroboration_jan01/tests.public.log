@@ -1,0 +1,45 @@
+test_actual_hidden_third_channel_rejected_no_majority (test_corroboration.Tests.test_actual_hidden_third_channel_rejected_no_majority) ... ok
+test_colluding_distinct_domains_remain_nonidentifiable (test_corroboration.Tests.test_colluding_distinct_domains_remain_nonidentifiable) ... ok
+test_current_frame_revoke_and_registry_guard (test_corroboration.Tests.test_current_frame_revoke_and_registry_guard) ... ok
+test_same_cas_ABA_and_foreign_query (test_corroboration.Tests.test_same_cas_ABA_and_foreign_query) ... ERROR
+test_same_domain_is_not_two_sources (test_corroboration.Tests.test_same_domain_is_not_two_sources) ... ok
+test_same_group_names_not_independent (test_corroboration.Tests.test_same_group_names_not_independent) ... ok
+test_weak_conflict_no_majority (test_corroboration.Tests.test_weak_conflict_no_majority) ... ok
+
+======================================================================
+ERROR: test_same_cas_ABA_and_foreign_query (test_corroboration.Tests.test_same_cas_ABA_and_foreign_query)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[local-path]/test_corroboration.py", line 61, in test_same_cas_ABA_and_foreign_query
+    observe(self.w,self.case,'y',('context','a'));self.assertEqual(self.f(())['remaining'],len(self.w['paths']))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/provider25.py", line 50, in observe
+    change=w['snapshot'].update(ops);st=w['snapshot'].state;require(st[1:]==before[1:] and st[0]>before[0] and not change['geometry_changed'] and not change['affected'],'query channel observation modified knowledge graph')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/snapshot_graph.py", line 158, in update
+    self.current();require(not self._session,'source mutation during read');before,after,change,closure=mutation(self.body,ops);observed_before,observed_after,actual,ops_count=self.cursor.advance();affected={p for p in closure if relevant(p,self.scope)};require(before==observed_before and after==observed_after and affected==actual,'independent committed journal closure mismatch');out=self._refresh(before,after,affected);return out|dict(closure_count=len(closure),source_change=change.operations,journal_ops=ops_count)
+                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/lineage.py", line 55, in mutation
+    before=body._state();body._source_ready();cursor=len(body.owner._journal);planned=capture(body,ops);change=body.write(ops);after=body._state();require(change.status=='source_and_memory_current' and after[0]==change.source_epoch and after[1]==change.generation and after[2]==change.source_directory,'pending or invalid source write');body._source_ready()
+                                                                                                               ^^^^^^^^^^^^^^^
+  File "[local-path]/interface.py", line 98, in write
+    plan=g.prepare(g.issued,operations);pending=g.commit(plan)
+                                                ^^^^^^^^^^^^^^
+  File "[local-path]/issuance.py", line 182, in commit
+    change=self.owner.write(op.packet,expected_prior=op.expected_prior)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/body.py", line 315, in write
+    pin = self._atlas.register(self._owner, source, expected_prior=expected_prior)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/typed_atlas.py", line 315, in register
+    else:require(type(expected_prior)is int and expected_prior==prior.pin.revision and r.revision==prior.pin.revision+1 and r.group==prior.pin.group,'stale/conflicting source revision or independence group')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/typed_atlas.py", line 16, in require
+    if not c:raise ValueError(msg)
+             ^^^^^^^^^^^^^^^^^^^^^
+ValueError: stale/conflicting source revision or independence group
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.853s
+
+FAILED (errors=1)

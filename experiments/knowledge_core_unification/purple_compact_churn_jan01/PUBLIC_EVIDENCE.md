@@ -1,0 +1,1 @@
+Root preserves exact original 126-step held result JSONs as separate chronological phase tables + explicit key-order/metadata SHA manifest, avoiding duplicate large arrays. Run `python reassemble.py` here to reconstruct both original exact byte sequences before scripts expecting those names. All other source/protocol/negative and audit evidence unchanged.

@@ -34,6 +34,8 @@ class Navigator:
         if type(prior_index) is not int or not -len(session.windows)<=prior_index<len(session.windows):raise ValueError('prior index')
         self.s=session;self.owner=owner;self.index=prior_index%len(session.windows)
         self.bank=session.core;self.source=session.source.fingerprint
+        self.window_count=len(session.windows);self.max_gain=session.max_gain
+        if not math.isfinite(self.max_gain) or not 0<self.max_gain<=1:raise ValueError('invalid gain cap')
         self.bank_sha=self.bank.fingerprint()
         if self.bank_sha!=session.core_before:raise ValueError("HKB changed")
         self.prior=session.windows[self.index];self.sha=seal(self.prior)
@@ -47,7 +49,9 @@ class Navigator:
     def _guard(self):
         if self.closed or self.s.owner is not self.owner or self.s.source.fingerprint!=self.source:
             raise ValueError("foreign or closed route")
-        if self.s.ambiguous or self.bank.fingerprint()!=self.bank_sha or seal(self.s.windows[self.index])!=self.sha:
+        if (self.s.ambiguous or self.s.core is not self.bank or self.s.core_before!=self.bank_sha
+            or len(self.s.windows)!=self.window_count or self.s.max_gain!=self.max_gain
+            or self.bank.fingerprint()!=self.bank_sha or seal(self.s.windows[self.index])!=self.sha):
             raise ValueError("stale bank or prior")
 
     def plan(self,operation,max_lanes=1):
@@ -98,7 +102,7 @@ class Navigator:
             if (f is None or d["zone"]!=p.zone or p.zone not in f["active"] or delivery_id(d)!=lid(l)
                 or not math.isfinite(d["dose"]) or d["dose"]<=0 or d["base"]==d["afferent"]
                 or not math.isfinite(d["base_norm"]) or d["base_norm"]<=0
-                or d["dose"]>self.s.max_gain*d["base_norm"]+1e-10
+                or d["dose"]>self.max_gain*d["base_norm"]+1e-10
                 or not all(f.get(k) for k in ("spikes","mesh","final_source"))):
                 return False
         return True
@@ -111,10 +115,15 @@ def matched_cost(a,b,*,rtol=.05):
     if not math.isfinite(rtol) or not 0<=rtol<=.1:raise ValueError("dose tolerance")
     for k in ("parent","owner","source","bank","prior"):
         if not isinstance(a.get(k),str) or not a[k] or a[k]!=b.get(k):return False
-    if type(a.get("operator_calls")) is not int or a["operator_calls"]<0 or a["operator_calls"]!=b.get("operator_calls"):return False
-    if type(a.get("ticks")) is not int or a["ticks"]<1 or a["ticks"]!=b.get("ticks"):return False
+    if any(type(q.get("operator_calls"))is not int or q["operator_calls"]<0 for q in (a,b)) or a["operator_calls"]!=b.get("operator_calls"):return False
+    if any(type(q.get("ticks"))is not int or q["ticks"]<1 for q in (a,b)) or a["ticks"]!=b.get("ticks"):return False
     if len(a["frames"])!=a["ticks"] or len(b["frames"])!=b["ticks"]:return False
     if len(a["rows"])!=len(b["rows"]) or not a["rows"]:return False
+    for q in (a,b):
+        ticks=[x.get("tick")for x in q["frames"]]
+        if any(type(t)is not int or t<0 for t in ticks) or ticks!=list(range(ticks[0],ticks[0]+len(ticks))):return False
+        pairs=[(x.get("tick"),x.get("zone"))for x in q["rows"]]
+        if any(type(t)is not int or t not in ticks or type(z)is not int or z<0 for t,z in pairs) or len(set(pairs))!=len(pairs):return False
     if tuple(x["tick"] for x in a["frames"])!=tuple(x["tick"] for x in b["frames"]):return False
     for x,y in zip(a["rows"],b["rows"]):
         if (x["tick"],x["zone"])!=(y["tick"],y["zone"]):return False

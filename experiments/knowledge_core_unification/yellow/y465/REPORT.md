@@ -1,0 +1,13 @@
+# Y465 — sequential four-source native acquisition, third-cycle boundary
+
+Default-off physical experiment. Three independent same-seed pairs of actual Flat owners (27591, 27593, 27597), ordered full 50,257-token native vocabulary, two FIT and two held wordings per known source; four planned successive lessons A/B/C/D. Chart and source registry fixed; no unseen-source claim. Each actual training lesson takes 20 physical ticks. Original stock and FIT-only minimum-norm protected projector updates compared. No held selection, EOS forcing, or additional training after a refused gate. Future source labels are scored diagnostically but are not used in FIT or the candidate solver.
+
+## Result
+
+The actual signed receipt audit counts **2,700 executed native ticks and 282 generation attempts** across six owners. All three protected B updates are admitted and yield all 12/12 held old/new nonempty correct responses with natural EOS (same-source two wordings per lesson); stock B has no correct answers. Each update is bounded by the actual current stock update Frobenius norm: 0.56855/0.90913, 0.41644/0.91001, 0.68726/0.90758. Same-column norm-matched protected sham is archived in the full receipts.
+
+At the third lesson C, all three previously admitted owners **fail the prerequisite old-FIT preservation** even restoring the exact prior accepted projector. Seed 27591 has six eventless current first FIT decisions; 27593 and 27597 have eventful old first decisions but the two old B wordings now fail. Old A remains correct 2/2 on these latter owners. The observed decoder feature bytes have changed across B→C; thus a projector-only retention claim is not justified across a further actual training wave. No C candidate is issued and D is unexecuted in protected arms. Stock owners complete A→D; after A, none of their native held requests is correct. The mechanism is not admitted for automatic continual native learning.
+
+This negative result suggests isolating changes in physiology/recurrent state and the physical observation gate separately from the weight matrix. On eventful current old FIT rows, a robust margin-repair optimization may be evaluated with historical FIT evidence and honest cap; for eventless rows, there is no decoder evidence and a numerical repair must refuse. Do not equate geometry or weight preservation with preserved physical trajectory.
+
+`actual.json` is a compact auditable summary, including source response, EOS and first event, actual cap, solve results, physical tick counts and SHA256 of each complete local native receipt. `audit.py` replays the full raw receipts. `run.py` reconstructs the six owners; exact tokenizer assets are pinned as in Y459. No runtime default or shared branch changed.

@@ -1,0 +1,15 @@
+62201 256 initial 54 learned match 54 uniform match 36
+62201 256 content_acquired 54 learned match 54 uniform match 35
+62201 256 descriptors_acquired 54 learned match 54 uniform match 17
+62201 256 context_conflict 54 learned match 54 uniform match 29
+62201 256 role_revoked 54 learned match 54 uniform match 35
+Traceback (most recent call last):
+  File "<EXPERIMENT>/evaluate.py", line 135, in <module>
+    for seed in SPLITS['held']:res.append(run(seed,theta,policies))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<EXPERIMENT>/evaluate.py", line 115, in run
+    raw=encode(result|{'dynamic':primary});sec=encode(dict(seed=seed,primary_sha=sha256(raw).hexdigest(),dynamic=secondary));require(len(raw)<=500000 and len(sec)<=500000,'per-world evidence budget');Path(f'held-{seed}.json').write_bytes(raw);Path(f'held-{seed}-secondary.json').write_bytes(sec);return result
+                                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO>/experiments/knowledge_core_unification/hkb/contract.py", line 28, in require
+    raise ValueError(why)
+ValueError: per-world evidence budget

@@ -1,0 +1,3 @@
+# HDC164 — independently captured native positive vote scores support prefix ambiguity audit
+
+Third actual native seed15401 terminal. Original source-bound positive correct-slot rows11/12, reconstructed horizon scores exactly equal newly captured passive native raw score dictionaries11/11. Conservative edit-role qualifies8/11 and refuses3 ambiguity/earlier-than-native-horizon cases; raw4/12 pure positive source rows, 2 qualified /2 refused, native raw direct score receipts unavailable there. Same earlier seed13603 two ambiguous prefix ties, no automatic recovery of omitted content. Actual HDC154 position-only intervention did not improve speech, so HDC164 stays detached conservative diagnosis, not automatic decoder repair.

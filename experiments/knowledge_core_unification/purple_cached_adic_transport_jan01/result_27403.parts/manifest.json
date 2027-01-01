@@ -1,0 +1,244 @@
+{
+  "format": "canonical-json-row-groups-v1",
+  "original": "result_27403.json",
+  "bytes": 879085,
+  "sha256": "1ca49bdbb251dff4187aa508be528fd43f0d4490359431309d61e5f438656a76",
+  "serializer": "json.dumps(indent=2,ensure_ascii=True,allow_nan=False)+newline",
+  "max_part_bytes": 400000,
+  "parts": [
+    {
+      "file": "part_00001.json",
+      "bytes": 383791,
+      "sha256": "9f120d76b5f40c81e051a0fa1978a1a739d375963f255debfb0e214ea4bb7719"
+    },
+    {
+      "file": "part_00002.json",
+      "bytes": 369672,
+      "sha256": "ad830c9e7b14dc2b04bf202cb1cc3d723167426ef35a8fc01540fe5f02c9d569"
+    },
+    {
+      "file": "part_00003.json",
+      "bytes": 61398,
+      "sha256": "c040a74d43dfa5927fcb7db84288f573a264422c1923870c2f6f38d3db0dbc34"
+    },
+    {
+      "file": "part_00004.json",
+      "bytes": 61509,
+      "sha256": "ee8bd73ff5ec3d89fb597caeae4aa95b56bbde1929e8eebec8005080ab6f4b86"
+    }
+  ],
+  "tree": {
+    "mapping": [
+      [
+        "seed",
+        {
+          "inline": 27403
+        }
+      ],
+      [
+        "n",
+        {
+          "inline": 96
+        }
+      ],
+      [
+        "regime",
+        {
+          "inline": "correlated"
+        }
+      ],
+      [
+        "context_size",
+        {
+          "inline": 48
+        }
+      ],
+      [
+        "status",
+        {
+          "inline": "complete"
+        }
+      ],
+      [
+        "short",
+        {
+          "inline": true
+        }
+      ],
+      [
+        "modes",
+        {
+          "inline": [
+            "stock_flat",
+            "original_flat",
+            "original_geo_full",
+            "original_geo32",
+            "v2_flat_direct",
+            "v2_geo_bitset",
+            "v2_geo_bitset_full",
+            "adic_uncached",
+            "adic_packed192",
+            "adic_zlib128",
+            "adic_zlib192",
+            "adic_zlib256"
+          ]
+        }
+      ],
+      [
+        "build",
+        {
+          "inline": {
+            "stock_flat": 885.4706970014377,
+            "original_flat": 1446.9587089988636,
+            "original_geo_full": 1415.7429609986139,
+            "original_geo32": 1946.7179810017115,
+            "v2_flat_direct": 2100.424369000393,
+            "v2_geo_bitset": 2004.2739050004457,
+            "v2_geo_bitset_full": 1942.4220920009247,
+            "adic_uncached": 2322.303535998799,
+            "adic_packed192": 3150.157225998555,
+            "adic_zlib128": 2300.9412190003786,
+            "adic_zlib192": 2480.9018619998824,
+            "adic_zlib256": 2579.026729999896
+          }
+        }
+      ],
+      [
+        "stages",
+        {
+          "sequence": [
+            {
+              "rows": "part_00001.json",
+              "start": 0,
+              "count": 6
+            },
+            {
+              "rows": "part_00002.json",
+              "start": 6,
+              "count": 6
+            },
+            {
+              "rows": "part_00003.json",
+              "start": 12,
+              "count": 1
+            }
+          ],
+          "count": 13
+        }
+      ],
+      [
+        "updates",
+        {
+          "value": "part_00004.json"
+        }
+      ],
+      [
+        "independent_restored_audit",
+        {
+          "inline": [
+            {
+              "phase": "cold16",
+              "restored_memories": 8,
+              "ms": 1401.778825
+            },
+            {
+              "phase": "hot1",
+              "restored_memories": 8,
+              "ms": 1191.758004
+            },
+            {
+              "phase": "hot3",
+              "restored_memories": 8,
+              "ms": 1133.519518
+            },
+            {
+              "phase": "mixed16",
+              "restored_memories": 8,
+              "ms": 1503.327738
+            },
+            {
+              "phase": "warm:mask_delete:entity-005",
+              "restored_memories": 8,
+              "ms": 1325.115263
+            },
+            {
+              "phase": "write:mask_delete:entity-005",
+              "restored_memories": 8,
+              "ms": 1448.916629
+            },
+            {
+              "phase": "post:mask_delete:entity-005",
+              "restored_memories": 8,
+              "ms": 1358.890263
+            },
+            {
+              "phase": "warm:mask_restore:entity-005",
+              "restored_memories": 8,
+              "ms": 1315.618887
+            },
+            {
+              "phase": "write:mask_restore:entity-005",
+              "restored_memories": 8,
+              "ms": 1356.807264
+            },
+            {
+              "phase": "post:mask_restore:entity-005",
+              "restored_memories": 8,
+              "ms": 1541.067028
+            },
+            {
+              "phase": "warm:mask_delete:entity-014",
+              "restored_memories": 8,
+              "ms": 846.141348
+            },
+            {
+              "phase": "write:mask_delete:entity-014",
+              "restored_memories": 8,
+              "ms": 509.783216
+            },
+            {
+              "phase": "post:mask_delete:entity-014",
+              "restored_memories": 8,
+              "ms": 508.815505
+            },
+            {
+              "phase": "warm:mask_restore:entity-014",
+              "restored_memories": 8,
+              "ms": 716.374198
+            },
+            {
+              "phase": "write:mask_restore:entity-014",
+              "restored_memories": 8,
+              "ms": 630.6322
+            },
+            {
+              "phase": "post:mask_restore:entity-014",
+              "restored_memories": 8,
+              "ms": 627.459737
+            },
+            {
+              "phase": "complete_final",
+              "restored_memories": 8,
+              "ms": 463.518811
+            }
+          ]
+        }
+      ],
+      [
+        "no_raw_M_reachable",
+        {
+          "inline": {
+            "v2_flat_direct": 0,
+            "v2_geo_bitset": 0,
+            "v2_geo_bitset_full": 0,
+            "adic_uncached": 0,
+            "adic_packed192": 0,
+            "adic_zlib128": 0,
+            "adic_zlib192": 0,
+            "adic_zlib256": 0
+          }
+        }
+      ]
+    ]
+  }
+}

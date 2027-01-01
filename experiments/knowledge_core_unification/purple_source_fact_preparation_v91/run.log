@@ -1,0 +1,17 @@
+pristine-stock stock exact 0 / 2 first 2 ticks 28
+initial context exact 0 / 16 first 16 ticks 224
+wave 1 scored 48 rows 8 facts {'events': 24, 'facts': 12, 'cells': 48, 'epoch': 24, 'quarantined': False} credit {'admitted': 14, 'refused': 0, 'active': 14}
+wave 2 scored 45 rows 8 facts {'events': 48, 'facts': 12, 'cells': 96, 'epoch': 48, 'quarantined': False} credit {'admitted': 0, 'refused': 0, 'active': 14}
+wave 3 scored 46 rows 8 facts {'events': 72, 'facts': 12, 'cells': 144, 'epoch': 72, 'quarantined': False} credit {'admitted': 10, 'refused': 0, 'active': 24}
+wave 4 scored 43 rows 8 facts {'events': 96, 'facts': 12, 'cells': 192, 'epoch': 96, 'quarantined': False} credit {'admitted': 0, 'refused': 0, 'active': 24}
+wave 5 scored 39 rows 8 facts {'events': 120, 'facts': 12, 'cells': 240, 'epoch': 120, 'quarantined': False} credit {'admitted': 0, 'refused': 0, 'active': 24}
+wave 6 scored 42 rows 8 facts {'events': 144, 'facts': 12, 'cells': 288, 'epoch': 144, 'quarantined': False} credit {'admitted': 0, 'refused': 0, 'active': 24}
+A6-context-stock context exact 0 / 16 first 0 ticks 96
+Traceback (most recent call last):
+  File "/workspace/shared/purple91/deliver/run.py", line 116, in <module>
+    a.out.write_text(json.dumps(run(a),sort_keys=True,indent=2,allow_nan=False)+'\n')
+                                ^^^^^^
+  File "/workspace/shared/purple91/deliver/run.py", line 78, in run
+    assert all(x['owner_after']==post for x in prior['arms']['ordinary'].values()),'P60 owner exact mismatch'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: P60 owner exact mismatch

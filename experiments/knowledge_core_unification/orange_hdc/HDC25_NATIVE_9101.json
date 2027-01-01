@@ -1,0 +1,62 @@
+{
+  "status": "in_progress",
+  "seed": 9101,
+  "shape": [
+    4,
+    256
+  ],
+  "source_pins": {
+    "panel.py": "8641267dd15b7b846b5bd8e813f33a40bfcc3d39c49272d5281f36d8578c0988",
+    "proposal.py": "93b2a5d20a6b7cdb1ab20f32d176bec59403c6286def39618bb8555b52017848",
+    "edge_index.py": "3fc38ef4e0339efee13ca0cb77f7aa1da76130b07bdf2f863699c50fcce3b76b",
+    "trace_bank.py": "d53b5273e0f1f04387ae38b7ed6d999576f60d23055aab6f577f96c0bc426211",
+    "reader.py": "b2f583fca1f8ee7a9534fdef4378abbb04c83b6eb64e343ddd3c60b899b3ee40",
+    "role_source_panel.py": "500ceb76242312c5dfd5558abe04a7ac5323f3b7307b3a87f46948cdc90a4cdd"
+  },
+  "fixture": "mixed_length_v1",
+  "fixture_names": [
+    "Mia",
+    "Ada",
+    "Evelyn Stone",
+    "Ivy"
+  ],
+  "A": [
+    "train-0-0-giver-0",
+    "train-1-0-giver-0",
+    "train-0-0-giver-1",
+    "train-1-0-giver-1"
+  ],
+  "AH": [
+    "held-0-0-giver",
+    "held-1-0-giver"
+  ],
+  "B": [
+    "train-0-1-giver-0",
+    "train-1-1-giver-0",
+    "train-0-1-giver-1",
+    "train-1-1-giver-1"
+  ],
+  "BH": [
+    "held-0-1-giver",
+    "held-1-1-giver"
+  ],
+  "modes": [
+    "identity_context",
+    "identity_phase"
+  ],
+  "waves": 6,
+  "b_waves": 3,
+  "arms": {
+    "identity_context": {
+      "lessons": [],
+      "evaluations": {},
+      "failure": {
+        "kind": "NameError",
+        "reason": "name 'torch' is not defined",
+        "traceback": "Traceback (most recent call last):\n  File \"/tmp/lane-orange/experiments/knowledge_core_unification/orange_hdc/native_phase_probe.py\", line 41, in run\n    arm['evaluations']['0']=ex.evaluate(A+AH+B+BH,features_for=A+AH+B+BH);arm['map_receipts']=m.summary;save()\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/experiments/knowledge_core_unification/orange_context/relation_acquisition.py\", line 58, in evaluate\n    g=c.pure_neural_generate_response(q.prompt,max_tokens=max_tokens,use_ngrams=False,beam_width=1,branch_factor=1,mesh_recovery_extra_windows=1,release_adaptation=True)\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py\", line 81, in inner\n    return func(*args, **kwds)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/ziwago/organism/flat.py\", line 6032, in pure_neural_generate_response\n    result = self._pure_neural_generate_response_impl(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/ziwago/organism/flat.py\", line 6283, in _pure_neural_generate_response_impl\n    neural_beams = self._synthesize_neural_beam_search(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/ziwago/organism/flat.py\", line 5189, in _synthesize_neural_beam_search\n    token_ids, logits, token_moe, l5_vec = self._language_token_distribution(\n                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/ziwago/organism/flat.py\", line 3638, in _language_token_distribution\n    components, out, l5, _ = self._language_token_components(\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/experiments/knowledge_core_unification/orange_context/shared_stable_bridge.py\", line 199, in components\n    with patch.object(core,\"_transmit_temporal_vector\",transport):result=original_components(*args,**kwargs)\n                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/experiments/knowledge_core_unification/orange_context/relation_acquisition.py\", line 50, in observe\n    heads,frame,_,tokens=rep=original(*args,**kw);scores=heads.get('mesh_decoder',heads.get('spiking'));x=loop.decoder_input(loop.last_features).detach().cpu().contiguous().clone()\n                             ^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/ziwago/organism/flat.py\", line 3294, in _language_token_components\n    cortical, out = self.spiking_language_loop.step(\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/ziwago/cortex/spiking_language.py\", line 1326, in step\n    scores = self.predict(cortical_out, token_ids, mode)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/ziwago/cognition/language/coincidence_sll.py\", line 181, in predict\n    scores = super().predict(cortical_out, token_ids, mode)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/ziwago/cortex/spiking_language.py\", line 585, in predict\n    read = self.decoder_input(features)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lane-orange/experiments/knowledge_core_unification/orange_hdc/native_phase_map.py\", line 42, in decoder\n    if mask is None:mask=phase_mask(owner.d_features,role,context,operation,identity,applied,self.mode).to(vector);self.cache[key]=mask;require(torch.equal(raw*mask*mask,raw),'actual phase inverse')\n                                                                                                                                                ^^^^^\nNameError: name 'torch' is not defined\n"
+      },
+      "root_restored": true
+    }
+  },
+  "root_sha": "4d80bbb85d5aebb215ab7daa2d64e5667495b787ba2735e67ea8c24232cbc7f0"
+}

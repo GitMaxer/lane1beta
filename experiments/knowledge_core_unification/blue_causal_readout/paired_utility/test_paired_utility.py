@@ -44,6 +44,17 @@ class Contracts(unittest.TestCase):
     def test_cal_source_gate(self):
         with self.assertRaises(ValueError):calibrate(self.model,[self.cases,self.cases])
         with self.assertRaises(ValueError):calibrate(self.model,[self.cases,[case(100,0,'cal')]])
+    def test_nonfinite_or_alias_model_and_budget_rejected(self):
+        o=Outcome((1,2),True,(1,2),1,1)
+        for kwargs in ({'ticks':float('nan')},{'work':True},{'eos':'truthy'},{'tokens':(True,2)}):
+            with self.assertRaises(ValueError):replace(o,**kwargs).validate()
+        with self.assertRaises(ValueError):self.model.choose(observed(self.cases[0],self.cases[0][7],()),1,margin=float('nan'))
+        w=np.zeros((2,len(ACTS)));m=Learned((w,w),frozenset(),2);w[0,0]=99.
+        self.assertEqual(m.weights[0][0,0],0.)
+        with self.assertRaises(ValueError):m.weights[0].setflags(write=True)
+    def test_mixed_cal_groups_refuse(self):
+        g1=[case(102,0,'cal'),case(103,0,'cal')];g2=[case(103,1,'cal')]
+        with self.assertRaises(ValueError):calibrate(self.model,[g1,g2])
     def test_no_hidden_cost_adjust(self):
         r=evaluate(self.model,self.cases,'adaptive')
         for q in r:self.assertAlmostEqual(q['net'],q['quality']-COST*(q['cost']-1))

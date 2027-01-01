@@ -21,6 +21,13 @@ class NativeQuerySessionTests(unittest.TestCase):
         z.on_restore('load_language_dynamic_state')
         q=z.end_case();self.assertTrue(q['cache_closed'])
         self.assertEqual(len(q['load_events']),1)
+    def test_initial_constructor_structure_staleness_falls_back(self):
+        f,p,c,z=self.make();z.begin_case('q',f.identity,True);z.start_query()
+        p._pages=tuple(list(p._pages));z.enter_distribution(0)
+        a=z._bridge(f,[1,0,0]);z.exit_distribution()
+        np.testing.assert_array_equal(a.values,p.read(f,[1,0,0],trace=False).values)
+        self.assertEqual(z.cache_events[-1]['status'],'refused')
+        self.assertTrue(z.unknown_after_read)
     def test_refuses_unknown_generation_after_rollback(self):
         f,p,c,z=self.make();z.begin_case('q',f.identity,True);z.start_query()
         z.enter_distribution(0);z._bridge(f,[1,0,0]);z.exit_distribution()

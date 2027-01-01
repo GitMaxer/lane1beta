@@ -1,0 +1,235 @@
+{
+  "scope": "retrospective two-owner action-conditioned preview labels, owner-disjoint fitting but prior outcomes known; no new model qualification or native claims",
+  "owners": [
+    {
+      "seed": 28223,
+      "raw_sha": "656570dbc02f29f85b6afb52eba8285f09d9a22f6576d77bcd0c713b8a6080d0",
+      "n": 53,
+      "positive": 24
+    },
+    {
+      "seed": 28227,
+      "raw_sha": "e3a149cf5ae8ffd0b3a25bb0c1f6484b3843d4c032103bad4fad7d6d311c8861",
+      "n": 36,
+      "positive": 12
+    }
+  ],
+  "results": [
+    {
+      "train_owner": 28223,
+      "test_owner": 28227,
+      "model": "action",
+      "0.2": {
+        "attempts": 36,
+        "kept": 34,
+        "skipped": 2,
+        "tp": 12,
+        "fp": 22,
+        "fn": 0,
+        "missed_original_chosen": 0,
+        "original_chosen": 12
+      },
+      "0.5": {
+        "attempts": 36,
+        "kept": 22,
+        "skipped": 14,
+        "tp": 8,
+        "fp": 14,
+        "fn": 4,
+        "missed_original_chosen": 4,
+        "original_chosen": 12
+      },
+      "train_brier": 0.09304776110332284,
+      "test_brier": 0.2636820988431927
+    },
+    {
+      "train_owner": 28223,
+      "test_owner": 28227,
+      "model": "chem_action",
+      "0.2": {
+        "attempts": 36,
+        "kept": 27,
+        "skipped": 9,
+        "tp": 10,
+        "fp": 17,
+        "fn": 2,
+        "missed_original_chosen": 2,
+        "original_chosen": 12
+      },
+      "0.5": {
+        "attempts": 36,
+        "kept": 22,
+        "skipped": 14,
+        "tp": 8,
+        "fp": 14,
+        "fn": 4,
+        "missed_original_chosen": 4,
+        "original_chosen": 12
+      },
+      "train_brier": 0.08993530030993886,
+      "test_brier": 0.24742151967940126
+    },
+    {
+      "train_owner": 28223,
+      "test_owner": 28227,
+      "model": "history_action",
+      "0.2": {
+        "attempts": 36,
+        "kept": 28,
+        "skipped": 8,
+        "tp": 12,
+        "fp": 16,
+        "fn": 0,
+        "missed_original_chosen": 0,
+        "original_chosen": 12
+      },
+      "0.5": {
+        "attempts": 36,
+        "kept": 22,
+        "skipped": 14,
+        "tp": 8,
+        "fp": 14,
+        "fn": 4,
+        "missed_original_chosen": 4,
+        "original_chosen": 12
+      },
+      "train_brier": 0.0789262645433114,
+      "test_brier": 0.23910608616698673
+    },
+    {
+      "train_owner": 28223,
+      "test_owner": 28227,
+      "model": "all",
+      "0.2": {
+        "attempts": 36,
+        "kept": 26,
+        "skipped": 10,
+        "tp": 11,
+        "fp": 15,
+        "fn": 1,
+        "missed_original_chosen": 1,
+        "original_chosen": 12
+      },
+      "0.5": {
+        "attempts": 36,
+        "kept": 22,
+        "skipped": 14,
+        "tp": 8,
+        "fp": 14,
+        "fn": 4,
+        "missed_original_chosen": 4,
+        "original_chosen": 12
+      },
+      "train_brier": 0.07505770770601335,
+      "test_brier": 0.2271591510165516
+    },
+    {
+      "train_owner": 28227,
+      "test_owner": 28223,
+      "model": "action",
+      "0.2": {
+        "attempts": 53,
+        "kept": 42,
+        "skipped": 11,
+        "tp": 23,
+        "fp": 19,
+        "fn": 1,
+        "missed_original_chosen": 1,
+        "original_chosen": 12
+      },
+      "0.5": {
+        "attempts": 53,
+        "kept": 23,
+        "skipped": 30,
+        "tp": 16,
+        "fp": 7,
+        "fn": 8,
+        "missed_original_chosen": 8,
+        "original_chosen": 12
+      },
+      "train_brier": 0.1583284138691515,
+      "test_brier": 0.2086977454552142
+    },
+    {
+      "train_owner": 28227,
+      "test_owner": 28223,
+      "model": "chem_action",
+      "0.2": {
+        "attempts": 53,
+        "kept": 28,
+        "skipped": 25,
+        "tp": 14,
+        "fp": 14,
+        "fn": 10,
+        "missed_original_chosen": 6,
+        "original_chosen": 12
+      },
+      "0.5": {
+        "attempts": 53,
+        "kept": 28,
+        "skipped": 25,
+        "tp": 14,
+        "fp": 14,
+        "fn": 10,
+        "missed_original_chosen": 6,
+        "original_chosen": 12
+      },
+      "train_brier": 0.08309865614697716,
+      "test_brier": 0.5380206020432239
+    },
+    {
+      "train_owner": 28227,
+      "test_owner": 28223,
+      "model": "history_action",
+      "0.2": {
+        "attempts": 53,
+        "kept": 42,
+        "skipped": 11,
+        "tp": 24,
+        "fp": 18,
+        "fn": 0,
+        "missed_original_chosen": 0,
+        "original_chosen": 12
+      },
+      "0.5": {
+        "attempts": 53,
+        "kept": 36,
+        "skipped": 17,
+        "tp": 23,
+        "fp": 13,
+        "fn": 1,
+        "missed_original_chosen": 1,
+        "original_chosen": 12
+      },
+      "train_brier": 0.06119378241177206,
+      "test_brier": 0.1614735267482226
+    },
+    {
+      "train_owner": 28227,
+      "test_owner": 28223,
+      "model": "all",
+      "0.2": {
+        "attempts": 53,
+        "kept": 32,
+        "skipped": 21,
+        "tp": 17,
+        "fp": 15,
+        "fn": 7,
+        "missed_original_chosen": 5,
+        "original_chosen": 12
+      },
+      "0.5": {
+        "attempts": 53,
+        "kept": 29,
+        "skipped": 24,
+        "tp": 14,
+        "fp": 15,
+        "fn": 10,
+        "missed_original_chosen": 6,
+        "original_chosen": 12
+      },
+      "train_brier": 0.05590746739963634,
+      "test_brier": 0.4875885565491
+    }
+  ]
+}

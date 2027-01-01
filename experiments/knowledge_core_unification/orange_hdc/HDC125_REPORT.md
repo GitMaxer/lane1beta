@@ -1,0 +1,5 @@
+# HDC125 — packed aligned lanes and EOS tail
+
+Two fresh actual isolated native SLL component seeds, 16 physical windows (8 nonempty eventful), plus 24 post-read detached stress panels on actual base matrices and observed/synthetic feature vectors. Forced edge columns including EOS50256, mixed 16/128/512 private positions, weight magnitude 1/1024, zero/very small feature cases. Packed complete lane blocks, separate last partial block, widths16/32/64 all 40/40 full 50,257 FP32 score vectors bitwise exact per width; no observed mismatch. Fixed Torch2.6.0 CPU one thread, not proof for arbitrary backend/shape/hardware.
+
+Width16 median actual nonempty eventful score17.91ms (includes base matvec + private packed lanes). Synthetic private stress median speed vs dense materialization + score: width16 3.32× overall, by16/128/512 columns6.66/3.32/2.41×; width32 2.80×, width64 2.34× overall. No strict current source proof or native credit transpose included in these timings. Narrow read-only qualification proposed HDC126; native teacher/adjoint materialization not replaced. Exact source authority independent and full strict remains fallback, no deployment default.

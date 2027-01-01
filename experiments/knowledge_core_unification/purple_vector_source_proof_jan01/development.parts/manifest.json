@@ -1,0 +1,128 @@
+{
+  "format": "canonical-json-row-groups-v1",
+  "original": "development.json",
+  "bytes": 923459,
+  "sha256": "ae610c511c83d0a8d8b04fe1035cb9a9273a3e869058acdca7707ec6d7cb1d72",
+  "serializer": "json.dumps(indent=2,ensure_ascii=True,allow_nan=False)+newline",
+  "max_part_bytes": 400000,
+  "parts": [
+    {
+      "file": "part_00001.json",
+      "bytes": 399549,
+      "sha256": "afacbf300d43d08a6e7c99767d2ec6ee56943d5be2de95515a9047c76b7e8601"
+    },
+    {
+      "file": "part_00002.json",
+      "bytes": 398315,
+      "sha256": "76b066c4fe5b343b4a18b75a7541df8aabcbbf7e3051b9eb9667c812826006bd"
+    },
+    {
+      "file": "part_00003.json",
+      "bytes": 124586,
+      "sha256": "3c4c78c78e5cc7f9d4e573bb0ee705f622ff8412463416972e96bee17da720e2"
+    }
+  ],
+  "tree": {
+    "mapping": [
+      [
+        "dev",
+        {
+          "inline": [
+            [
+              26901,
+              48,
+              "repeated",
+              24
+            ],
+            [
+              26903,
+              96,
+              "correlated",
+              48
+            ],
+            [
+              26907,
+              128,
+              "unstructured",
+              64
+            ]
+          ]
+        }
+      ],
+      [
+        "criterion",
+        {
+          "inline": "exact source receipt and canonical tuple differential; all actual source rows and independent random/edge/half-boundary cases; no held tune"
+        }
+      ],
+      [
+        "rows",
+        {
+          "sequence": [
+            {
+              "rows": "part_00001.json",
+              "start": 0,
+              "count": 237
+            },
+            {
+              "rows": "part_00002.json",
+              "start": 237,
+              "count": 234
+            },
+            {
+              "rows": "part_00003.json",
+              "start": 471,
+              "count": 73
+            }
+          ],
+          "count": 544
+        }
+      ],
+      [
+        "synthetic",
+        {
+          "inline": [
+            {
+              "kind": "random",
+              "rows": 32768,
+              "ms": {
+                "vector": 208.50482500100043,
+                "ordinary": 501.94875702800346
+              },
+              "stats": {
+                "proof_vector_rows": 30730,
+                "proof_scalar_rows": 2038,
+                "proof_canonical_ns": 200178566
+              }
+            },
+            {
+              "kind": "edge",
+              "rows": 32768,
+              "ms": {
+                "vector": 106.87592495742138,
+                "ordinary": 321.00663802339113
+              },
+              "stats": {
+                "proof_scalar_rows": 2043,
+                "proof_vector_rows": 30725,
+                "proof_canonical_ns": 105582206
+              }
+            },
+            {
+              "kind": "half",
+              "rows": 32768,
+              "ms": {
+                "vector": 536.7346850180184,
+                "ordinary": 447.0031249547901
+              },
+              "stats": {
+                "proof_scalar_rows": 32768,
+                "proof_canonical_ns": 533924290
+              }
+            }
+          ]
+        }
+      ]
+    ]
+  }
+}

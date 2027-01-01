@@ -1,0 +1,2260 @@
+{
+  "W0_sha": "2699db829e5c251b33fa096b319a85dbb35794f98e761da90bfb9df24c754e42",
+  "W1_sha": {
+    "historical_greedy": "c0b86a037a497a2a6fa6b13c8ad355f176da232dd8b56b1a4b717517cd5a8262",
+    "historical_sorted": "34c7626bada7579267eb5368c1dfc0aa1d2c0d338c5c9e87bb3fb118ef834e87",
+    "optimal_slots": "9650f73459ae8b4388f30b7f5a6c2744ea31a8802c72320907aaf8f17c417b23",
+    "optimal_sorted": "be109dfb16795c4d992fa06656ab281ac1972a4e6b1f38fac0b4c4e25a9f6540"
+  },
+  "actual": {
+    "historical_greedy": {
+      "actual_EOS": 36,
+      "actual_exact": 11,
+      "actual_first": 11,
+      "actual_score_max_error": 2.216290154066769e-06,
+      "native_chain_updates": 21,
+      "teacher_native_score_error": 0.0
+    },
+    "historical_sorted": {
+      "actual_EOS": 36,
+      "actual_exact": 19,
+      "actual_first": 19,
+      "actual_score_max_error": 1.786669960424092e-06,
+      "native_chain_updates": 21,
+      "teacher_native_score_error": 0.0
+    },
+    "optimal_slots": {
+      "actual_EOS": 36,
+      "actual_exact": 19,
+      "actual_first": 19,
+      "actual_score_max_error": 2.791622342179778e-06,
+      "native_chain_updates": 23,
+      "teacher_native_score_error": 0.0
+    },
+    "optimal_sorted": {
+      "actual_EOS": 36,
+      "actual_exact": 20,
+      "actual_first": 20,
+      "actual_score_max_error": 2.8070974416039007e-06,
+      "native_chain_updates": 21,
+      "teacher_native_score_error": 0.0
+    }
+  },
+  "actual_count_interaction": -7,
+  "effects": {
+    "order_historical": {
+      "W_mean": 0.13463572562729326,
+      "baseline": "historical_greedy",
+      "candidate": "historical_sorted",
+      "gains": 8,
+      "held": [
+        {
+          "W_effect": -0.011077838995090517,
+          "gain": false,
+          "key": "held-0-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.11300007656494238,
+          "margin_before": -0.07755915827440507,
+          "read_effect": -0.024363079295446788
+        },
+        {
+          "W_effect": 0.135192464860296,
+          "gain": false,
+          "key": "held-0-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.6733989558991746,
+          "margin_before": -1.0226757302149938,
+          "read_effect": 0.21408430945552315
+        },
+        {
+          "W_effect": 0.9505554534436254,
+          "gain": true,
+          "key": "held-0-2-giver",
+          "kind": "W_only",
+          "loss": false,
+          "margin_after": 0.3401386822492931,
+          "margin_before": -0.9298687847593001,
+          "read_effect": 0.3194520135649679
+        },
+        {
+          "W_effect": 0.1124266743982334,
+          "gain": true,
+          "key": "held-0-3-giver",
+          "kind": "read_only",
+          "loss": false,
+          "margin_after": 0.18795649031656136,
+          "margin_before": -0.16392917428511122,
+          "read_effect": 0.2394589902034392
+        },
+        {
+          "W_effect": 0.09038059958566391,
+          "gain": true,
+          "key": "held-0-4-giver",
+          "kind": "both",
+          "loss": false,
+          "margin_after": 0.2891205528373133,
+          "margin_before": -0.07162975362527568,
+          "read_effect": 0.2703697068769251
+        },
+        {
+          "W_effect": 0.09428205578505766,
+          "gain": false,
+          "key": "held-0-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 2.012013711737863,
+          "margin_before": 1.936443167349914,
+          "read_effect": -0.018711511397108804
+        },
+        {
+          "W_effect": 0.12214413491302167,
+          "gain": true,
+          "key": "held-0-6-giver",
+          "kind": "read_only",
+          "loss": false,
+          "margin_after": 0.15862462437115088,
+          "margin_before": -0.3842388862709978,
+          "read_effect": 0.420719375729127
+        },
+        {
+          "W_effect": 0.10024761273312999,
+          "gain": false,
+          "key": "held-0-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.3695244572858094,
+          "margin_before": 0.1569270078560594,
+          "read_effect": 0.11234983669662002
+        },
+        {
+          "W_effect": 0.1301238670170357,
+          "gain": false,
+          "key": "held-0-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.9670576886061815,
+          "margin_before": -1.2790670785030684,
+          "read_effect": 0.18188552287985127
+        },
+        {
+          "W_effect": 0.17401120504558243,
+          "gain": true,
+          "key": "held-1-0-giver",
+          "kind": "both",
+          "loss": false,
+          "margin_after": 0.2759595995156232,
+          "margin_before": -0.16190262235060437,
+          "read_effect": 0.26385101682064516
+        },
+        {
+          "W_effect": -0.2062194193792637,
+          "gain": false,
+          "key": "held-1-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.4630313584465835,
+          "margin_before": 0.6324604511479883,
+          "read_effect": 0.036790326677858864
+        },
+        {
+          "W_effect": 0.06044969178451032,
+          "gain": false,
+          "key": "held-1-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.31820504279196005,
+          "margin_before": -0.5810980168599649,
+          "read_effect": 0.2024432822834945
+        },
+        {
+          "W_effect": 0.059532168299288646,
+          "gain": false,
+          "key": "held-1-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.46652252540754713,
+          "margin_before": -0.8492552040489079,
+          "read_effect": 0.3232005103420721
+        },
+        {
+          "W_effect": 0.4731544082561654,
+          "gain": false,
+          "key": "held-1-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.7815607225911201,
+          "margin_before": 0.27769176949370955,
+          "read_effect": 0.03071454484124514
+        },
+        {
+          "W_effect": 0.037167568047963506,
+          "gain": false,
+          "key": "held-1-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.3373170789554578,
+          "margin_before": 0.12599092421038272,
+          "read_effect": 0.1741585866971116
+        },
+        {
+          "W_effect": 0.18772709303909219,
+          "gain": false,
+          "key": "held-1-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.3457227508675267,
+          "margin_before": -1.042403609652844,
+          "read_effect": 0.5089537657462251
+        },
+        {
+          "W_effect": 0.09960926223271604,
+          "gain": false,
+          "key": "held-1-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.6258108606522956,
+          "margin_before": 0.45444498082239804,
+          "read_effect": 0.07175661759718155
+        },
+        {
+          "W_effect": 0.006597723804542266,
+          "gain": false,
+          "key": "held-1-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 1.035558974660443,
+          "margin_before": 0.9128228388188884,
+          "read_effect": 0.11613841203701236
+        },
+        {
+          "W_effect": 0.12146737654763973,
+          "gain": false,
+          "key": "held-2-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.3121544331745545,
+          "margin_before": -0.60229659292912,
+          "read_effect": 0.16867478320692575
+        },
+        {
+          "W_effect": 0.29733981767843876,
+          "gain": false,
+          "key": "held-2-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -1.0320632297997516,
+          "margin_before": -1.5371383185239154,
+          "read_effect": 0.20773527104572498
+        },
+        {
+          "W_effect": 0.15383868572408055,
+          "gain": false,
+          "key": "held-2-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -1.364635786608897,
+          "margin_before": -1.743013450741536,
+          "read_effect": 0.22453897840855852
+        },
+        {
+          "W_effect": 0.08326224464312615,
+          "gain": false,
+          "key": "held-2-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.7334893944273437,
+          "margin_before": -1.0728062574176862,
+          "read_effect": 0.2560546183472163
+        },
+        {
+          "W_effect": 0.06817447864877124,
+          "gain": false,
+          "key": "held-2-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 1.7352728143500338,
+          "margin_before": 1.6289113790925542,
+          "read_effect": 0.0381869566087083
+        },
+        {
+          "W_effect": 0.025254961295116285,
+          "gain": false,
+          "key": "held-2-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.2856498972461381,
+          "margin_before": 0.23435013934499693,
+          "read_effect": 0.026044796606024878
+        },
+        {
+          "W_effect": 0.14210241345075758,
+          "gain": false,
+          "key": "held-2-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -1.0831611530131005,
+          "margin_before": -1.6827707012385682,
+          "read_effect": 0.45750713477471017
+        },
+        {
+          "W_effect": -0.014551487504354199,
+          "gain": false,
+          "key": "held-2-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.3550282708972752,
+          "margin_before": -0.13593673673344497,
+          "read_effect": -0.204540046659476
+        },
+        {
+          "W_effect": 0.1784924323742869,
+          "gain": false,
+          "key": "held-2-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.42253150996121747,
+          "margin_before": -1.0650873564998182,
+          "read_effect": 0.46406341416431385
+        },
+        {
+          "W_effect": -0.014591976123960126,
+          "gain": true,
+          "key": "held-3-0-giver",
+          "kind": "read_only",
+          "loss": false,
+          "margin_after": 0.19593965450693585,
+          "margin_before": -0.22055068346268758,
+          "read_effect": 0.43108231409358355
+        },
+        {
+          "W_effect": 0.1145920371700373,
+          "gain": false,
+          "key": "held-3-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.7751800018081756,
+          "margin_before": 0.5551094365499765,
+          "read_effect": 0.10547852808816183
+        },
+        {
+          "W_effect": 0.03389540542568881,
+          "gain": false,
+          "key": "held-3-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.7391377715380543,
+          "margin_before": -0.9579767614995642,
+          "read_effect": 0.18494358453582116
+        },
+        {
+          "W_effect": 0.04602635606048899,
+          "gain": false,
+          "key": "held-3-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.8382432832608968,
+          "margin_before": -1.0390887631951564,
+          "read_effect": 0.15481912387377061
+        },
+        {
+          "W_effect": 0.1203921441478446,
+          "gain": false,
+          "key": "held-3-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.1506681635375946,
+          "margin_before": -0.4012840142485432,
+          "read_effect": 0.130223706563104
+        },
+        {
+          "W_effect": 0.6022756053975531,
+          "gain": true,
+          "key": "held-3-5-giver",
+          "kind": "W_only",
+          "loss": false,
+          "margin_after": 0.27700997211941303,
+          "margin_before": -0.5249694965417815,
+          "read_effect": 0.19970386326364142
+        },
+        {
+          "W_effect": 0.11319769487224063,
+          "gain": false,
+          "key": "held-3-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.9648806603986992,
+          "margin_before": -1.306554857119603,
+          "read_effect": 0.2284765018486632
+        },
+        {
+          "W_effect": -0.033623763429909914,
+          "gain": false,
+          "key": "held-3-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.5436514990802372,
+          "margin_before": 0.5262469714625606,
+          "read_effect": 0.05102829104758655
+        },
+        {
+          "W_effect": 0.19303697133313902,
+          "gain": true,
+          "key": "held-3-8-giver",
+          "kind": "both",
+          "loss": false,
+          "margin_after": 0.4215680220368938,
+          "margin_before": -0.006014369333529501,
+          "read_effect": 0.2345454200372843
+        }
+      ],
+      "held_cos": 0.987025627396301,
+      "losses": 0,
+      "read_mean": 0.18893942965586297,
+      "shared_teacher_positions": 19,
+      "source_cos": 0.9870328811975383,
+      "teacher": [
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-0-0-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 1.0,
+          "position": 1,
+          "source": "train-0-0-giver-0",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 0.5521072947823963,
+          "error_cos": 0.999813871999403,
+          "position": 1,
+          "source": "train-0-2-giver-0",
+          "teacher_x_cos": 0.8138949831997
+        },
+        {
+          "direction_cos": 0.9935480677147752,
+          "error_cos": 0.9999373189105419,
+          "position": 0,
+          "source": "train-0-3-giver-1",
+          "teacher_x_cos": 0.9935480677147752
+        },
+        {
+          "direction_cos": 0.9743347515311364,
+          "error_cos": 0.9999926409725717,
+          "position": 1,
+          "source": "train-0-3-giver-1",
+          "teacher_x_cos": 0.9906032506271786
+        },
+        {
+          "direction_cos": 0.9783842285740536,
+          "error_cos": 0.9998723177044885,
+          "position": 0,
+          "source": "train-0-4-giver-0",
+          "teacher_x_cos": 0.9783842285740536
+        },
+        {
+          "direction_cos": 0.9888669462250226,
+          "error_cos": 0.9999648995328815,
+          "position": 1,
+          "source": "train-0-4-giver-0",
+          "teacher_x_cos": 0.9888669462250226
+        },
+        {
+          "direction_cos": 0.9732094091798532,
+          "error_cos": 0.9999741105841172,
+          "position": 0,
+          "source": "train-0-5-giver-1",
+          "teacher_x_cos": 0.9732094091798532
+        },
+        {
+          "direction_cos": 0.9848456407494004,
+          "error_cos": 0.9999282340547595,
+          "position": 0,
+          "source": "train-0-7-giver-1",
+          "teacher_x_cos": 0.9848456407494004
+        },
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-1-1-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 0.9999999999999999,
+          "position": 1,
+          "source": "train-1-1-giver-0",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 0.9268161380443608,
+          "error_cos": 0.9995714420317902,
+          "position": 0,
+          "source": "train-1-2-giver-1",
+          "teacher_x_cos": 0.9268161380443608
+        },
+        {
+          "direction_cos": 0.7320849198048488,
+          "error_cos": 0.999983319889747,
+          "position": 1,
+          "source": "train-1-2-giver-1",
+          "teacher_x_cos": 0.9284945150738263
+        },
+        {
+          "direction_cos": 0.971971306682866,
+          "error_cos": 0.9997491341762151,
+          "position": 0,
+          "source": "train-1-3-giver-0",
+          "teacher_x_cos": 0.971971306682866
+        },
+        {
+          "direction_cos": 0.9829142796116649,
+          "error_cos": 0.9999832394954058,
+          "position": 1,
+          "source": "train-1-3-giver-0",
+          "teacher_x_cos": 0.9829142796116649
+        },
+        {
+          "direction_cos": 0.9549171373548236,
+          "error_cos": 0.9997413611025717,
+          "position": 0,
+          "source": "train-1-5-giver-0",
+          "teacher_x_cos": 0.9549171373548236
+        },
+        {
+          "direction_cos": 0.9871960443866153,
+          "error_cos": 0.9999896235515315,
+          "position": 1,
+          "source": "train-1-5-giver-0",
+          "teacher_x_cos": 0.9871960443866153
+        },
+        {
+          "direction_cos": 0.9527892200092056,
+          "error_cos": 0.9999527950215775,
+          "position": 0,
+          "source": "train-1-7-giver-0",
+          "teacher_x_cos": 0.9527892200092056
+        },
+        {
+          "direction_cos": 0.9808635849733868,
+          "error_cos": 0.9999433103298904,
+          "position": 0,
+          "source": "train-1-8-giver-1",
+          "teacher_x_cos": 0.9808635849733868
+        }
+      ],
+      "teacher_cos": 0.9689113027582491,
+      "type_counts": {
+        "gain": {
+          "W_only": 2,
+          "both": 3,
+          "interaction": 0,
+          "read_only": 3
+        },
+        "loss": {
+          "W_only": 0,
+          "both": 0,
+          "interaction": 0,
+          "read_only": 0
+        }
+      }
+    },
+    "order_optimal": {
+      "W_mean": 0.009399601319321334,
+      "baseline": "optimal_slots",
+      "candidate": "optimal_sorted",
+      "gains": 2,
+      "held": [
+        {
+          "W_effect": -0.039041999917199366,
+          "gain": false,
+          "key": "held-0-0-giver",
+          "kind": "W_only",
+          "loss": true,
+          "margin_after": -0.03399533443862879,
+          "margin_before": 0.023124844585505677,
+          "read_effect": -0.0180781791069351
+        },
+        {
+          "W_effect": -0.010956544327232365,
+          "gain": false,
+          "key": "held-0-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.4869358628355034,
+          "margin_before": -0.6417172824454624,
+          "read_effect": 0.16573796393719142
+        },
+        {
+          "W_effect": 0.0013619881097155506,
+          "gain": false,
+          "key": "held-0-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.40736089825765553,
+          "margin_before": 0.3601601286035079,
+          "read_effect": 0.045838781544432106
+        },
+        {
+          "W_effect": -0.02719693999842754,
+          "gain": false,
+          "key": "held-0-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.20852709283740545,
+          "margin_before": 0.09677257306961717,
+          "read_effect": 0.1389514597662158
+        },
+        {
+          "W_effect": 0.0313989905362031,
+          "gain": false,
+          "key": "held-0-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.4058486723319348,
+          "margin_before": 0.32610394048085034,
+          "read_effect": 0.04834574131488134
+        },
+        {
+          "W_effect": 0.027007045638374194,
+          "gain": false,
+          "key": "held-0-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 1.4156504918825155,
+          "margin_before": 1.363766209356891,
+          "read_effect": 0.024877236887250298
+        },
+        {
+          "W_effect": 0.04274938239424175,
+          "gain": true,
+          "key": "held-0-6-giver",
+          "kind": "read_only",
+          "loss": false,
+          "margin_after": 0.08424701614408292,
+          "margin_before": -0.17032392563253929,
+          "read_effect": 0.21182155938238045
+        },
+        {
+          "W_effect": 0.03479658637280458,
+          "gain": false,
+          "key": "held-0-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.4145408500562535,
+          "margin_before": 0.40022865520194983,
+          "read_effect": -0.0204843915185009
+        },
+        {
+          "W_effect": 0.05003769942806269,
+          "gain": false,
+          "key": "held-0-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.1457667418526558,
+          "margin_before": -0.46431599330484286,
+          "read_effect": 0.26851155202412436
+        },
+        {
+          "W_effect": 0.02189655590712425,
+          "gain": false,
+          "key": "held-1-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.2727604124117864,
+          "margin_before": 0.0578502429608303,
+          "read_effect": 0.19301361354383184
+        },
+        {
+          "W_effect": -0.014541958458093251,
+          "gain": false,
+          "key": "held-1-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.9131105827664614,
+          "margin_before": 0.9603805911868735,
+          "read_effect": -0.03272804996231882
+        },
+        {
+          "W_effect": 0.019605112568354954,
+          "gain": false,
+          "key": "held-1-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.2783643225725134,
+          "margin_before": -0.3733442646480185,
+          "read_effect": 0.07537482950715013
+        },
+        {
+          "W_effect": -0.04535131426014605,
+          "gain": false,
+          "key": "held-1-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.33157338475905895,
+          "margin_before": -0.43551845052960036,
+          "read_effect": 0.14929638003068746
+        },
+        {
+          "W_effect": 0.01405082321383011,
+          "gain": false,
+          "key": "held-1-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.7537099029273948,
+          "margin_before": 0.7547722178764795,
+          "read_effect": -0.015113138162914819
+        },
+        {
+          "W_effect": 0.01738604169718716,
+          "gain": false,
+          "key": "held-1-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.3580646798962368,
+          "margin_before": 0.23368934061973867,
+          "read_effect": 0.10698929757931097
+        },
+        {
+          "W_effect": 0.018783551420618938,
+          "gain": false,
+          "key": "held-1-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.26043987346885444,
+          "margin_before": -0.46507755459341826,
+          "read_effect": 0.18585412970394488
+        },
+        {
+          "W_effect": 0.04366900406227714,
+          "gain": false,
+          "key": "held-1-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.279762064829729,
+          "margin_before": 0.24969898547562774,
+          "read_effect": -0.013605924708175898
+        },
+        {
+          "W_effect": 0.019526390940680205,
+          "gain": false,
+          "key": "held-1-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.9742139494884494,
+          "margin_before": 0.9582298496455799,
+          "read_effect": -0.003542291097810679
+        },
+        {
+          "W_effect": -0.013562931022175206,
+          "gain": false,
+          "key": "held-2-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.163042417997592,
+          "margin_before": -0.31079685824908143,
+          "read_effect": 0.16131737127366463
+        },
+        {
+          "W_effect": -0.02165876445215087,
+          "gain": false,
+          "key": "held-2-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.6734437068472348,
+          "margin_before": -0.7770680567912107,
+          "read_effect": 0.12528311439612683
+        },
+        {
+          "W_effect": -0.036757574238360124,
+          "gain": false,
+          "key": "held-2-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -1.308821939012442,
+          "margin_before": -1.4123651104769666,
+          "read_effect": 0.14030074570288464
+        },
+        {
+          "W_effect": 0.03057810133386063,
+          "gain": false,
+          "key": "held-2-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.6325452627195078,
+          "margin_before": -0.8311151420229344,
+          "read_effect": 0.16799177796956588
+        },
+        {
+          "W_effect": 0.06195353495020095,
+          "gain": false,
+          "key": "held-2-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 1.2798774969001512,
+          "margin_before": 1.1636040230568945,
+          "read_effect": 0.05431993889305575
+        },
+        {
+          "W_effect": -0.003139939221076471,
+          "gain": false,
+          "key": "held-2-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.3239563093571469,
+          "margin_before": 0.280130285749447,
+          "read_effect": 0.04696596282877641
+        },
+        {
+          "W_effect": 0.01124037741233952,
+          "gain": false,
+          "key": "held-2-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -1.004800813703513,
+          "margin_before": -1.2015842900462088,
+          "read_effect": 0.18554309893035636
+        },
+        {
+          "W_effect": 0.012715670591752382,
+          "gain": false,
+          "key": "held-2-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.07386880604998591,
+          "margin_before": 0.15784564869334616,
+          "read_effect": -0.09669251323511263
+        },
+        {
+          "W_effect": 0.04335828552615073,
+          "gain": false,
+          "key": "held-2-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.33296550644553413,
+          "margin_before": -0.547336291386717,
+          "read_effect": 0.17101249941503216
+        },
+        {
+          "W_effect": 0.028497373460667497,
+          "gain": false,
+          "key": "held-3-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.45706718295288873,
+          "margin_before": 0.2681134198879125,
+          "read_effect": 0.16045638960430875
+        },
+        {
+          "W_effect": 0.04111021746369259,
+          "gain": false,
+          "key": "held-3-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.7762183570898982,
+          "margin_before": 0.7267793955653588,
+          "read_effect": 0.008328744060846827
+        },
+        {
+          "W_effect": 0.03761369979786133,
+          "gain": false,
+          "key": "held-3-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.2814646741572986,
+          "margin_before": -0.39695602608265457,
+          "read_effect": 0.07787765212749465
+        },
+        {
+          "W_effect": -0.005554004419832115,
+          "gain": false,
+          "key": "held-3-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.731037704623402,
+          "margin_before": -0.7029983679600464,
+          "read_effect": -0.022485332243523448
+        },
+        {
+          "W_effect": -0.016863383561164902,
+          "gain": false,
+          "key": "held-3-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.049184022002451755,
+          "margin_before": -0.08669615348423054,
+          "read_effect": 0.05437551504294369
+        },
+        {
+          "W_effect": -0.0028651373439925187,
+          "gain": false,
+          "key": "held-3-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.3667869487908053,
+          "margin_before": 0.33111734475796695,
+          "read_effect": 0.03853474137683088
+        },
+        {
+          "W_effect": -0.012845786027517736,
+          "gain": false,
+          "key": "held-3-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.9383692823759757,
+          "margin_before": -0.9851696037021265,
+          "read_effect": 0.05964610735366849
+        },
+        {
+          "W_effect": -0.0008127658956977868,
+          "gain": false,
+          "key": "held-3-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.5198238060523463,
+          "margin_before": 0.5054129467269259,
+          "read_effect": 0.015223625221118198
+        },
+        {
+          "W_effect": -0.019801742187365967,
+          "gain": true,
+          "key": "held-3-8-giver",
+          "kind": "read_only",
+          "loss": false,
+          "margin_after": 0.056703980726306114,
+          "margin_before": -0.135193964210087,
+          "read_effect": 0.21169968712375908
+        }
+      ],
+      "held_cos": 0.9899413039741043,
+      "losses": 1,
+      "read_mean": 0.08529888045851505,
+      "shared_teacher_positions": 20,
+      "source_cos": 0.9899650864841695,
+      "teacher": [
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-0-0-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 1.0,
+          "position": 1,
+          "source": "train-0-0-giver-0",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 0.9767455304228935,
+          "error_cos": 0.9998516790592946,
+          "position": 0,
+          "source": "train-0-2-giver-0",
+          "teacher_x_cos": 0.9767455304228935
+        },
+        {
+          "direction_cos": 0.987597362166962,
+          "error_cos": 0.9999628246585051,
+          "position": 1,
+          "source": "train-0-2-giver-0",
+          "teacher_x_cos": 0.987597362166962
+        },
+        {
+          "direction_cos": 0.9926602843304462,
+          "error_cos": 0.9999400681155174,
+          "position": 0,
+          "source": "train-0-3-giver-1",
+          "teacher_x_cos": 0.9926602843304462
+        },
+        {
+          "direction_cos": 0.9835632957304408,
+          "error_cos": 0.9997942320623866,
+          "position": 0,
+          "source": "train-0-4-giver-0",
+          "teacher_x_cos": 0.9835632957304408
+        },
+        {
+          "direction_cos": 0.9941574146219772,
+          "error_cos": 0.9999628862656212,
+          "position": 1,
+          "source": "train-0-4-giver-0",
+          "teacher_x_cos": 0.9941574146219772
+        },
+        {
+          "direction_cos": 0.988026859856518,
+          "error_cos": 0.9999190892589239,
+          "position": 0,
+          "source": "train-0-7-giver-1",
+          "teacher_x_cos": 0.988026859856518
+        },
+        {
+          "direction_cos": 0.982730461871366,
+          "error_cos": 0.9998225094670923,
+          "position": 0,
+          "source": "train-0-8-giver-0",
+          "teacher_x_cos": 0.982730461871366
+        },
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-1-1-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 0.9999999999999999,
+          "position": 1,
+          "source": "train-1-1-giver-0",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 0.9200659877223206,
+          "error_cos": 0.9996699857109286,
+          "position": 0,
+          "source": "train-1-2-giver-1",
+          "teacher_x_cos": 0.9200659877223206
+        },
+        {
+          "direction_cos": 0.9667022525810336,
+          "error_cos": 0.9999722674847605,
+          "position": 1,
+          "source": "train-1-2-giver-1",
+          "teacher_x_cos": 0.9667022525810336
+        },
+        {
+          "direction_cos": 0.9255939102805544,
+          "error_cos": 0.9993903658262044,
+          "position": 0,
+          "source": "train-1-3-giver-0",
+          "teacher_x_cos": 0.9255939102805544
+        },
+        {
+          "direction_cos": 0.9545250073942464,
+          "error_cos": 0.999967473156056,
+          "position": 1,
+          "source": "train-1-3-giver-0",
+          "teacher_x_cos": 0.9545250073942464
+        },
+        {
+          "direction_cos": 0.9585083553193715,
+          "error_cos": 0.9995924964620853,
+          "position": 0,
+          "source": "train-1-5-giver-0",
+          "teacher_x_cos": 0.9585083553193715
+        },
+        {
+          "direction_cos": 0.9829789713666487,
+          "error_cos": 0.9999852897619326,
+          "position": 1,
+          "source": "train-1-5-giver-0",
+          "teacher_x_cos": 0.9829789713666487
+        },
+        {
+          "direction_cos": 0.8992945453485762,
+          "error_cos": 0.9994324563636323,
+          "position": 0,
+          "source": "train-1-7-giver-0",
+          "teacher_x_cos": 0.8992945453485762
+        },
+        {
+          "direction_cos": 0.9714284701722359,
+          "error_cos": 0.9999967955915039,
+          "position": 1,
+          "source": "train-1-7-giver-0",
+          "teacher_x_cos": 0.9714284701722359
+        },
+        {
+          "direction_cos": 0.9443521888792217,
+          "error_cos": 0.9998015404826472,
+          "position": 0,
+          "source": "train-1-8-giver-1",
+          "teacher_x_cos": 0.9443521888792217
+        }
+      ],
+      "teacher_cos": 0.9714465449032404,
+      "type_counts": {
+        "gain": {
+          "W_only": 0,
+          "both": 0,
+          "interaction": 0,
+          "read_only": 2
+        },
+        "loss": {
+          "W_only": 1,
+          "both": 0,
+          "interaction": 0,
+          "read_only": 0
+        }
+      }
+    },
+    "subset_slots": {
+      "W_mean": 0.17830256614915962,
+      "baseline": "historical_greedy",
+      "candidate": "optimal_slots",
+      "gains": 8,
+      "held": [
+        {
+          "W_effect": 0.027236598759037722,
+          "gain": true,
+          "key": "held-0-0-giver",
+          "kind": "interaction",
+          "loss": false,
+          "margin_after": 0.023124844585505677,
+          "margin_before": -0.07755915827440507,
+          "read_effect": 0.07344740410087303
+        },
+        {
+          "W_effect": 0.19194986874900444,
+          "gain": false,
+          "key": "held-0-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.6417172824454624,
+          "margin_before": -1.0226757302149938,
+          "read_effect": 0.18900857902052692
+        },
+        {
+          "W_effect": 0.9821949117948701,
+          "gain": true,
+          "key": "held-0-2-giver",
+          "kind": "W_only",
+          "loss": false,
+          "margin_after": 0.3601601286035079,
+          "margin_before": -0.9298687847593001,
+          "read_effect": 0.30783400156793794
+        },
+        {
+          "W_effect": 0.1719727165667071,
+          "gain": true,
+          "key": "held-0-3-giver",
+          "kind": "W_only",
+          "loss": false,
+          "margin_after": 0.09677257306961717,
+          "margin_before": -0.16392917428511122,
+          "read_effect": 0.0887290307880213
+        },
+        {
+          "W_effect": 0.10232877897658899,
+          "gain": true,
+          "key": "held-0-4-giver",
+          "kind": "both",
+          "loss": false,
+          "margin_after": 0.32610394048085034,
+          "margin_before": -0.07162975362527568,
+          "read_effect": 0.29540491512953704
+        },
+        {
+          "W_effect": -0.5171809347921066,
+          "gain": false,
+          "key": "held-0-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 1.363766209356891,
+          "margin_before": 1.936443167349914,
+          "read_effect": -0.05549602320091651
+        },
+        {
+          "W_effect": 0.05124053788988592,
+          "gain": false,
+          "key": "held-0-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.17032392563253929,
+          "margin_before": -0.3842388862709978,
+          "read_effect": 0.16267442274857258
+        },
+        {
+          "W_effect": 0.10583312717088811,
+          "gain": false,
+          "key": "held-0-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.40022865520194983,
+          "margin_before": 0.1569270078560594,
+          "read_effect": 0.13746852017500233
+        },
+        {
+          "W_effect": 0.8075921177155263,
+          "gain": false,
+          "key": "held-0-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.46431599330484286,
+          "margin_before": -1.2790670785030684,
+          "read_effect": 0.0071589674826992855
+        },
+        {
+          "W_effect": 0.18509291216182566,
+          "gain": true,
+          "key": "held-1-0-giver",
+          "kind": "W_only",
+          "loss": false,
+          "margin_after": 0.0578502429608303,
+          "margin_before": -0.16190262235060437,
+          "read_effect": 0.03465995314960901
+        },
+        {
+          "W_effect": 0.30242360008334135,
+          "gain": false,
+          "key": "held-1-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.9603805911868735,
+          "margin_before": 0.6324604511479883,
+          "read_effect": 0.025496539955543795
+        },
+        {
+          "W_effect": 0.09287569433155562,
+          "gain": false,
+          "key": "held-1-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.3733442646480185,
+          "margin_before": -0.5810980168599649,
+          "read_effect": 0.11487805788039074
+        },
+        {
+          "W_effect": 0.14772012694427605,
+          "gain": false,
+          "key": "held-1-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.43551845052960036,
+          "margin_before": -0.8492552040489079,
+          "read_effect": 0.26601662657503145
+        },
+        {
+          "W_effect": 0.46855531028482433,
+          "gain": false,
+          "key": "held-1-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.7547722178764795,
+          "margin_before": 0.27769176949370955,
+          "read_effect": 0.00852513809794564
+        },
+        {
+          "W_effect": 0.018292470870891808,
+          "gain": false,
+          "key": "held-1-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.23368934061973867,
+          "margin_before": 0.12599092421038272,
+          "read_effect": 0.08940594553846415
+        },
+        {
+          "W_effect": 0.22039373107053795,
+          "gain": false,
+          "key": "held-1-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.46507755459341826,
+          "margin_before": -1.042403609652844,
+          "read_effect": 0.35693232398888775
+        },
+        {
+          "W_effect": -0.30833595610042996,
+          "gain": false,
+          "key": "held-1-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.24969898547562774,
+          "margin_before": 0.45444498082239804,
+          "read_effect": 0.10358996075365967
+        },
+        {
+          "W_effect": 0.07264399894536977,
+          "gain": false,
+          "key": "held-1-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.9582298496455799,
+          "margin_before": 0.9128228388188884,
+          "read_effect": -0.02723698811867825
+        },
+        {
+          "W_effect": 0.18041690207719485,
+          "gain": false,
+          "key": "held-2-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.31079685824908143,
+          "margin_before": -0.60229659292912,
+          "read_effect": 0.11108283260284368
+        },
+        {
+          "W_effect": 0.7782105769968664,
+          "gain": false,
+          "key": "held-2-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.7770680567912107,
+          "margin_before": -1.5371383185239154,
+          "read_effect": -0.01814031526416171
+        },
+        {
+          "W_effect": 0.21961555980636982,
+          "gain": false,
+          "key": "held-2-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -1.4123651104769666,
+          "margin_before": -1.743013450741536,
+          "read_effect": 0.11103278045819964
+        },
+        {
+          "W_effect": 0.09312410418567074,
+          "gain": false,
+          "key": "held-2-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.8311151420229344,
+          "margin_before": -1.0728062574176862,
+          "read_effect": 0.1485670112090811
+        },
+        {
+          "W_effect": -0.475432523490261,
+          "gain": false,
+          "key": "held-2-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 1.1636040230568945,
+          "margin_before": 1.6289113790925542,
+          "read_effect": 0.010125167454601236
+        },
+        {
+          "W_effect": -0.008712719279623027,
+          "gain": false,
+          "key": "held-2-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.280130285749447,
+          "margin_before": 0.23435013934499693,
+          "read_effect": 0.05449286568407308
+        },
+        {
+          "W_effect": 0.17205415893128428,
+          "gain": false,
+          "key": "held-2-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -1.2015842900462088,
+          "margin_before": -1.6827707012385682,
+          "read_effect": 0.3091322522610751
+        },
+        {
+          "W_effect": 0.3497925853470729,
+          "gain": true,
+          "key": "held-2-7-giver",
+          "kind": "W_only",
+          "loss": false,
+          "margin_after": 0.15784564869334616,
+          "margin_before": -0.13593673673344497,
+          "read_effect": -0.05601019992028178
+        },
+        {
+          "W_effect": 0.17170387974609458,
+          "gain": false,
+          "key": "held-2-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.547336291386717,
+          "margin_before": -1.0650873564998182,
+          "read_effect": 0.3460471853670066
+        },
+        {
+          "W_effect": 0.41858623956368257,
+          "gain": true,
+          "key": "held-3-0-giver",
+          "kind": "W_only",
+          "loss": false,
+          "margin_after": 0.2681134198879125,
+          "margin_before": -0.22055068346268758,
+          "read_effect": 0.0700778637869175
+        },
+        {
+          "W_effect": 0.11408115853890344,
+          "gain": false,
+          "key": "held-3-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.7267793955653588,
+          "margin_before": 0.5551094365499765,
+          "read_effect": 0.05758880047647885
+        },
+        {
+          "W_effect": 0.4231817662087254,
+          "gain": false,
+          "key": "held-3-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.39695602608265457,
+          "margin_before": -0.9579767614995642,
+          "read_effect": 0.13783896920818428
+        },
+        {
+          "W_effect": 0.16433165315072662,
+          "gain": false,
+          "key": "held-3-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.7029983679600464,
+          "margin_before": -1.0390887631951564,
+          "read_effect": 0.17175874208438335
+        },
+        {
+          "W_effect": 0.13906418956948352,
+          "gain": false,
+          "key": "held-3-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.08669615348423054,
+          "margin_before": -0.4012840142485432,
+          "read_effect": 0.17552367119482915
+        },
+        {
+          "W_effect": 0.6087534590906949,
+          "gain": true,
+          "key": "held-3-5-giver",
+          "kind": "W_only",
+          "loss": false,
+          "margin_after": 0.33111734475796695,
+          "margin_before": -0.5249694965417815,
+          "read_effect": 0.24733338220905354
+        },
+        {
+          "W_effect": 0.16289667880458758,
+          "gain": false,
+          "key": "held-3-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.9851696037021265,
+          "margin_before": -1.306554857119603,
+          "read_effect": 0.158488574612889
+        },
+        {
+          "W_effect": 0.008586880673651542,
+          "gain": false,
+          "key": "held-3-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.5054129467269259,
+          "margin_before": 0.5262469714625606,
+          "read_effect": -0.029420905409286213
+        },
+        {
+          "W_effect": -0.22419177997397277,
+          "gain": false,
+          "key": "held-3-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.135193964210087,
+          "margin_before": -0.006014369333529501,
+          "read_effect": 0.09501218509741527
+        }
+      ],
+      "held_cos": 0.9951375015497046,
+      "losses": 0,
+      "read_mean": 0.1188618955207336,
+      "shared_teacher_positions": 19,
+      "source_cos": 0.9951491216075782,
+      "teacher": [
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-0-0-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 1.0,
+          "position": 1,
+          "source": "train-0-0-giver-0",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 0.5579062583128896,
+          "error_cos": 0.9999240897246472,
+          "position": 1,
+          "source": "train-0-2-giver-0",
+          "teacher_x_cos": 0.8154208478313103
+        },
+        {
+          "direction_cos": 0.994692082109919,
+          "error_cos": 0.9999914892725299,
+          "position": 0,
+          "source": "train-0-3-giver-1",
+          "teacher_x_cos": 0.994692082109919
+        },
+        {
+          "direction_cos": 0.9835232473281122,
+          "error_cos": 0.9998886537383319,
+          "position": 0,
+          "source": "train-0-4-giver-0",
+          "teacher_x_cos": 0.9835232473281122
+        },
+        {
+          "direction_cos": 0.9915643269891221,
+          "error_cos": 0.9999928817171814,
+          "position": 1,
+          "source": "train-0-4-giver-0",
+          "teacher_x_cos": 0.9915643269891221
+        },
+        {
+          "direction_cos": 0.9828664058837802,
+          "error_cos": 0.9999644320519018,
+          "position": 0,
+          "source": "train-0-7-giver-1",
+          "teacher_x_cos": 0.9828664058837802
+        },
+        {
+          "direction_cos": 0.9886658761824255,
+          "error_cos": 0.9999972253285212,
+          "position": 1,
+          "source": "train-0-7-giver-1",
+          "teacher_x_cos": 0.9886658761824255
+        },
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-1-1-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 0.9999999999999999,
+          "position": 1,
+          "source": "train-1-1-giver-0",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 0.9405056571606843,
+          "error_cos": 0.9992766597879157,
+          "position": 0,
+          "source": "train-1-2-giver-1",
+          "teacher_x_cos": 0.9405056571606843
+        },
+        {
+          "direction_cos": 0.7487653353610862,
+          "error_cos": 0.9999890639422343,
+          "position": 1,
+          "source": "train-1-2-giver-1",
+          "teacher_x_cos": 0.9463460714171509
+        },
+        {
+          "direction_cos": 0.9361669523113121,
+          "error_cos": 0.9998172449557078,
+          "position": 0,
+          "source": "train-1-3-giver-0",
+          "teacher_x_cos": 0.9361669523113121
+        },
+        {
+          "direction_cos": 0.9481588037710502,
+          "error_cos": 0.9999886451851359,
+          "position": 1,
+          "source": "train-1-3-giver-0",
+          "teacher_x_cos": 0.9481588037710502
+        },
+        {
+          "direction_cos": 0.9123527540973555,
+          "error_cos": 0.9994483789288157,
+          "position": 0,
+          "source": "train-1-5-giver-0",
+          "teacher_x_cos": 0.9123527540973555
+        },
+        {
+          "direction_cos": 0.9756900110640196,
+          "error_cos": 0.9999890888986781,
+          "position": 1,
+          "source": "train-1-5-giver-0",
+          "teacher_x_cos": 0.9756900110640196
+        },
+        {
+          "direction_cos": 0.90947148994549,
+          "error_cos": 0.9997363029941254,
+          "position": 0,
+          "source": "train-1-7-giver-0",
+          "teacher_x_cos": 0.90947148994549
+        },
+        {
+          "direction_cos": 0.6128389189882265,
+          "error_cos": 0.9999895105767777,
+          "position": 1,
+          "source": "train-1-7-giver-0",
+          "teacher_x_cos": 0.9746374794850164
+        },
+        {
+          "direction_cos": 0.9196675491515421,
+          "error_cos": 0.9998111899141398,
+          "position": 0,
+          "source": "train-1-8-giver-1",
+          "teacher_x_cos": 0.9196675491515421
+        }
+      ],
+      "teacher_cos": 0.9589331344593834,
+      "type_counts": {
+        "gain": {
+          "W_only": 6,
+          "both": 1,
+          "interaction": 1,
+          "read_only": 0
+        },
+        "loss": {
+          "W_only": 0,
+          "both": 0,
+          "interaction": 0,
+          "read_only": 0
+        }
+      }
+    },
+    "subset_sorted": {
+      "W_mean": 0.04236361419451521,
+      "baseline": "historical_sorted",
+      "candidate": "optimal_sorted",
+      "gains": 1,
+      "held": [
+        {
+          "W_effect": -0.002587336158315523,
+          "gain": false,
+          "key": "held-0-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.03399533443862879,
+          "margin_before": -0.11300007656494238,
+          "read_effect": 0.08159207828462911
+        },
+        {
+          "W_effect": 0.049044398634942254,
+          "gain": false,
+          "key": "held-0-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.4869358628355034,
+          "margin_before": -0.6733989558991746,
+          "read_effect": 0.137418694428729
+        },
+        {
+          "W_effect": 0.04572331192908674,
+          "gain": false,
+          "key": "held-0-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.40736089825765553,
+          "margin_before": 0.3401386822492931,
+          "read_effect": 0.021498904079275682
+        },
+        {
+          "W_effect": 0.031088708646463736,
+          "gain": false,
+          "key": "held-0-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.20852709283740545,
+          "margin_before": 0.18795649031656136,
+          "read_effect": -0.010518106125619653
+        },
+        {
+          "W_effect": 0.04476594403724077,
+          "gain": false,
+          "key": "held-0-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.4058486723319348,
+          "margin_before": 0.2891205528373133,
+          "read_effect": 0.0719621754573807
+        },
+        {
+          "W_effect": -0.5869628382636001,
+          "gain": false,
+          "key": "held-0-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 1.4156504918825155,
+          "margin_before": 2.012013711737863,
+          "read_effect": -0.009400381591747387
+        },
+        {
+          "W_effect": -0.04186496475682899,
+          "gain": false,
+          "key": "held-0-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.08424701614408292,
+          "margin_before": 0.15862462437115088,
+          "read_effect": -0.03251264347023897
+        },
+        {
+          "W_effect": 0.04160384479007817,
+          "gain": false,
+          "key": "held-0-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.4145408500562535,
+          "margin_before": 0.3695244572858094,
+          "read_effect": 0.003412547980365943
+        },
+        {
+          "W_effect": 0.7309694665457029,
+          "gain": false,
+          "key": "held-0-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.1457667418526558,
+          "margin_before": -0.9670576886061815,
+          "read_effect": 0.09032148020782271
+        },
+        {
+          "W_effect": 0.02882911109744013,
+          "gain": false,
+          "key": "held-1-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.2727604124117864,
+          "margin_before": 0.2759595995156232,
+          "read_effect": -0.03202829820127695
+        },
+        {
+          "W_effect": 0.4500907295944221,
+          "gain": false,
+          "key": "held-1-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.9131105827664614,
+          "margin_before": 0.4630313584465835,
+          "read_effect": -1.1505274544187927e-05
+        },
+        {
+          "W_effect": 0.03947067640843471,
+          "gain": false,
+          "key": "held-1-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.2783643225725134,
+          "margin_before": -0.31820504279196005,
+          "read_effect": 0.00037004381101191086
+        },
+        {
+          "W_effect": 0.04808989736865321,
+          "gain": false,
+          "key": "held-1-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.33157338475905895,
+          "margin_before": -0.46652252540754713,
+          "read_effect": 0.08685924327983496
+        },
+        {
+          "W_effect": 0.00234655774892234,
+          "gain": false,
+          "key": "held-1-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.7537099029273948,
+          "margin_before": 0.7815607225911201,
+          "read_effect": -0.030197377412647608
+        },
+        {
+          "W_effect": -0.003871901130504618,
+          "gain": false,
+          "key": "held-1-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.3580646798962368,
+          "margin_before": 0.3373170789554578,
+          "read_effect": 0.024619502071283605
+        },
+        {
+          "W_effect": 0.04781271443662849,
+          "gain": false,
+          "key": "held-1-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.26043987346885444,
+          "margin_before": -0.3457227508675267,
+          "read_effect": 0.03747016296204375
+        },
+        {
+          "W_effect": -0.36185466389475307,
+          "gain": false,
+          "key": "held-1-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.279762064829729,
+          "margin_before": 0.6258108606522956,
+          "read_effect": 0.015805868072186424
+        },
+        {
+          "W_effect": -0.047344491135394406,
+          "gain": false,
+          "key": "held-1-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.9742139494884494,
+          "margin_before": 1.035558974660443,
+          "read_effect": -0.014000534036599177
+        },
+        {
+          "W_effect": 0.04179755409719066,
+          "gain": false,
+          "key": "held-2-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.163042417997592,
+          "margin_before": -0.3121544331745545,
+          "read_effect": 0.10731446107977183
+        },
+        {
+          "W_effect": 0.46404179453243843,
+          "gain": false,
+          "key": "held-2-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.6734437068472348,
+          "margin_before": -1.0320632297997516,
+          "read_effect": -0.10542227157992157
+        },
+        {
+          "W_effect": 0.03181111981393148,
+          "gain": false,
+          "key": "held-2-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -1.308821939012442,
+          "margin_before": -1.364635786608897,
+          "read_effect": 0.024002727782523436
+        },
+        {
+          "W_effect": 0.04105774249197358,
+          "gain": false,
+          "key": "held-2-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.6325452627195078,
+          "margin_before": -0.7334893944273437,
+          "read_effect": 0.05988638921586231
+        },
+        {
+          "W_effect": -0.49548262425060896,
+          "gain": false,
+          "key": "held-2-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 1.2798774969001512,
+          "margin_before": 1.7352728143500338,
+          "read_effect": 0.04008730680072636
+        },
+        {
+          "W_effect": -0.03915600624856319,
+          "gain": false,
+          "key": "held-2-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.3239563093571469,
+          "margin_before": 0.2856498972461381,
+          "read_effect": 0.07746241835957202
+        },
+        {
+          "W_effect": 0.04414171281664503,
+          "gain": false,
+          "key": "held-2-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -1.004800813703513,
+          "margin_before": -1.0831611530131005,
+          "read_effect": 0.034218626492942494
+        },
+        {
+          "W_effect": 0.41449449171563035,
+          "gain": true,
+          "key": "held-2-7-giver",
+          "kind": "W_only",
+          "loss": false,
+          "margin_after": 0.07386880604998591,
+          "margin_before": -0.3550282708972752,
+          "read_effect": 0.014402585231630738
+        },
+        {
+          "W_effect": 0.034848753373978525,
+          "gain": false,
+          "key": "held-2-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.33296550644553413,
+          "margin_before": -0.42253150996121747,
+          "read_effect": 0.05471725014170481
+        },
+        {
+          "W_effect": 0.2830322813686701,
+          "gain": false,
+          "key": "held-3-0-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.45706718295288873,
+          "margin_before": 0.19593965450693585,
+          "read_effect": -0.021904752922717208
+        },
+        {
+          "W_effect": 0.046173664117263424,
+          "gain": false,
+          "key": "held-3-1-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.7762183570898982,
+          "margin_before": 0.7751800018081756,
+          "read_effect": -0.045135308835540844
+        },
+        {
+          "W_effect": 0.4670710393263473,
+          "gain": false,
+          "key": "held-3-2-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.2814646741572986,
+          "margin_before": -0.7391377715380543,
+          "read_effect": -0.009397941945591626
+        },
+        {
+          "W_effect": 0.05071240113697151,
+          "gain": false,
+          "key": "held-3-3-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.731037704623402,
+          "margin_before": -0.8382432832608968,
+          "read_effect": 0.056493177500523295
+        },
+        {
+          "W_effect": -0.0044777835762790374,
+          "gain": false,
+          "key": "held-3-4-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.049184022002451755,
+          "margin_before": -0.1506681635375946,
+          "read_effect": 0.10596192511142188
+        },
+        {
+          "W_effect": 0.02190727744243892,
+          "gain": false,
+          "key": "held-3-5-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.3667869487908053,
+          "margin_before": 0.27700997211941303,
+          "read_effect": 0.06786969922895336
+        },
+        {
+          "W_effect": 0.040162429683979095,
+          "gain": false,
+          "key": "held-3-6-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": -0.9383692823759757,
+          "margin_before": -0.9648806603986992,
+          "read_effect": -0.013651051661255575
+        },
+        {
+          "W_effect": -0.0030338005660559553,
+          "gain": false,
+          "key": "held-3-7-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.5198238060523463,
+          "margin_before": 0.5436514990802372,
+          "read_effect": -0.02079389246183494
+        },
+        {
+          "W_effect": -0.4293611021720225,
+          "gain": false,
+          "key": "held-3-8-giver",
+          "kind": "unchanged",
+          "loss": false,
+          "margin_after": 0.056703980726306114,
+          "margin_before": 0.4215680220368938,
+          "read_effect": 0.06449706086143481
+        }
+      ],
+      "held_cos": 0.9981934862877101,
+      "losses": 0,
+      "read_mean": 0.02592417397005821,
+      "shared_teacher_positions": 19,
+      "source_cos": 0.9982126076029165,
+      "teacher": [
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-0-0-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 1.0,
+          "position": 1,
+          "source": "train-0-0-giver-0",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 0.9999999999999998,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-0-2-giver-0",
+          "teacher_x_cos": 0.9999999999999998
+        },
+        {
+          "direction_cos": 1.0,
+          "error_cos": 0.9999999999999999,
+          "position": 1,
+          "source": "train-0-2-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-0-3-giver-1",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 1,
+          "source": "train-0-3-giver-1",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 1.0000000000000002,
+          "position": 0,
+          "source": "train-0-4-giver-0",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 1,
+          "source": "train-0-4-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 0.9892175546641395,
+          "error_cos": 0.9999860602157745,
+          "position": 0,
+          "source": "train-0-7-giver-1",
+          "teacher_x_cos": 0.9892175546641395
+        },
+        {
+          "direction_cos": 1.0,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-1-1-giver-0",
+          "teacher_x_cos": 1.0
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 0.9999999999999999,
+          "position": 1,
+          "source": "train-1-1-giver-0",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 1.0000000000000002,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-1-2-giver-1",
+          "teacher_x_cos": 1.0000000000000002
+        },
+        {
+          "direction_cos": 0.9999999999999998,
+          "error_cos": 1.0000000000000002,
+          "position": 1,
+          "source": "train-1-2-giver-1",
+          "teacher_x_cos": 0.9999999999999998
+        },
+        {
+          "direction_cos": 0.9999999999999998,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-1-3-giver-0",
+          "teacher_x_cos": 0.9999999999999998
+        },
+        {
+          "direction_cos": 0.9999999999999998,
+          "error_cos": 1.0,
+          "position": 1,
+          "source": "train-1-3-giver-0",
+          "teacher_x_cos": 0.9999999999999998
+        },
+        {
+          "direction_cos": 0.9999999999999998,
+          "error_cos": 1.0,
+          "position": 0,
+          "source": "train-1-5-giver-0",
+          "teacher_x_cos": 0.9999999999999998
+        },
+        {
+          "direction_cos": 0.9999999999999998,
+          "error_cos": 0.9999999999999998,
+          "position": 1,
+          "source": "train-1-5-giver-0",
+          "teacher_x_cos": 0.9999999999999998
+        },
+        {
+          "direction_cos": 0.9250489813380526,
+          "error_cos": 0.9999291574193662,
+          "position": 0,
+          "source": "train-1-7-giver-0",
+          "teacher_x_cos": 0.9250489813380526
+        },
+        {
+          "direction_cos": 0.9009649670277013,
+          "error_cos": 0.999913787028873,
+          "position": 0,
+          "source": "train-1-8-giver-1",
+          "teacher_x_cos": 0.9009649670277013
+        }
+      ],
+      "teacher_cos": 0.9902753422647311,
+      "type_counts": {
+        "gain": {
+          "W_only": 1,
+          "both": 0,
+          "interaction": 0,
+          "read_only": 0
+        },
+        "loss": {
+          "W_only": 0,
+          "both": 0,
+          "interaction": 0,
+          "read_only": 0
+        }
+      }
+    }
+  },
+  "execution_permitted": false,
+  "grid": {
+    "historical_greedy": {
+      "historical_greedy": {
+        "first_correct": 11,
+        "mean_margin": -0.31715881422725,
+        "source_correct": 11,
+        "source_mean_margin": -0.31986613350553283
+      },
+      "historical_sorted": {
+        "first_correct": 17,
+        "mean_margin": -0.12435885761759193,
+        "source_correct": 17,
+        "source_mean_margin": -0.12836625690021986
+      },
+      "optimal_slots": {
+        "first_correct": 13,
+        "mean_margin": -0.19903342498388885,
+        "source_correct": 13,
+        "source_mean_margin": -0.20122878331077945
+      },
+      "optimal_sorted": {
+        "first_correct": 16,
+        "mean_margin": -0.10109469417524397,
+        "source_correct": 16,
+        "source_mean_margin": -0.10465505844089568
+      }
+    },
+    "historical_sorted": {
+      "historical_greedy": {
+        "first_correct": 16,
+        "mean_margin": -0.1786625616461617,
+        "source_correct": 16,
+        "source_mean_margin": -0.18196672858771135
+      },
+      "historical_sorted": {
+        "first_correct": 19,
+        "mean_margin": 0.006416341055906234,
+        "source_correct": 19,
+        "source_mean_margin": 0.0025093043815010616
+      },
+      "optimal_slots": {
+        "first_correct": 17,
+        "mean_margin": -0.06657591745910109,
+        "source_correct": 17,
+        "source_mean_margin": -0.06869807486449434
+      },
+      "optimal_sorted": {
+        "first_correct": 19,
+        "mean_margin": 0.03031699884089667,
+        "source_correct": 19,
+        "source_mean_margin": 0.0269565440419305
+      }
+    },
+    "optimal_slots": {
+      "historical_greedy": {
+        "first_correct": 18,
+        "mean_margin": -0.1395927543554628,
+        "source_correct": 18,
+        "source_mean_margin": -0.1417728853577679
+      },
+      "historical_sorted": {
+        "first_correct": 20,
+        "mean_margin": 0.03778902094774764,
+        "source_correct": 20,
+        "source_mean_margin": 0.034609460390752446
+      },
+      "optimal_slots": {
+        "first_correct": 19,
+        "mean_margin": -0.019994352557356734,
+        "source_correct": 19,
+        "source_mean_margin": -0.021716597289582456
+      },
+      "optimal_sorted": {
+        "first_correct": 21,
+        "mean_margin": 0.06538003207342594,
+        "source_correct": 21,
+        "source_mean_margin": 0.06286415315350818
+      }
+    },
+    "optimal_sorted": {
+      "historical_greedy": {
+        "first_correct": 17,
+        "mean_margin": -0.12747980967058703,
+        "source_correct": 17,
+        "source_mean_margin": -0.129613367352217
+      },
+      "historical_sorted": {
+        "first_correct": 19,
+        "mean_margin": 0.04675643906535368,
+        "source_correct": 20,
+        "source_mean_margin": 0.04364129276959843
+      },
+      "optimal_slots": {
+        "first_correct": 18,
+        "mean_margin": -0.01051924706576779,
+        "source_correct": 18,
+        "source_mean_margin": -0.012121538174796035
+      },
+      "optimal_sorted": {
+        "first_correct": 20,
+        "mean_margin": 0.07470412922047966,
+        "source_correct": 20,
+        "source_mean_margin": 0.0723192271464096
+      }
+    }
+  },
+  "raw_hashes": {
+    "historical_greedy": "729f39d56eceb4eccb2fc11ddc305e2ab7c30565197ecd8b94cd9d9e4d35ead8",
+    "historical_sorted": "38650bba91776ec1021b0cc1609ada68e40e97a5f6389034cfe7a5c7bb5e8c51",
+    "optimal_slots": "ba5b538ac02ca453a68b3b78fd7758facf673b7402bc725e3664cd7b02ca9cde",
+    "optimal_sorted": "e4fa62a7fcf1819fdbe0cebb9ce11e31d2d253b4377877f807b86271fa9ee78c"
+  },
+  "seed": 3809,
+  "status": "EXACT_Y168_ACTUAL_SOURCE_ORDER_WEIGHT_READ_FACTORIAL"
+}

@@ -1,0 +1,17 @@
+import json,statistics as st
+from collections import Counter
+from pathlib import Path
+from experiments.knowledge_core_unification.hkb.contract import require
+from source36 import WORLDS36
+from policy36 import METHODS
+
+def load(p):return json.loads(Path(p).read_bytes())
+def vals(x):return dict(n=len(x),median=st.median(x) if x else None,total=sum(x))
+def stats(worlds):
+ rr=[r for w in worlds for r in w['rows']];positive=[r for r in rr if r['expected_type'] is not None and not r['adversarial']];negative=[r for r in rr if r['expected_type'] is None and not r['adversarial']];adv=[r for r in rr if r['adversarial']];steps=[s for r in rr for s in r['steps']];commits=[s['commit'] for s in steps if s['commit'] is not None];proofs=[r['initial_proof'] for r in rr]+[s['proof'] for s in steps if s['proof'] is not None]
+ require(all(w['factor_roster_unchanged'] and w['commits']==sum(r['source_commits'] for r in w['rows']) and w['actual_source_writes']==2*w['commits'] for w in worlds),'actual source accounting')
+ def scores(rows):return dict(n=len(rows),initial_correct=sum(r['initial']['correct'] for r in rows),initial_false=sum(r['initial']['false'] for r in rows),correct=sum(r['final']['correct'] for r in rows),false=sum(r['final']['false'] for r in rows),actions=sum(r['observed_actions'] for r in rows),source_commits=sum(r['source_commits'] for r in rows),terminal=dict(Counter(r['terminal'] for r in rows)),initial_preferences=sum(r['initial_result']['preferred'] is not None for r in rows),final_preferences=sum(r['result']['preferred'] is not None for r in rows),initial_direct_changed=sum(r['initial_result']['preferred'] is not None and r['result']['preferred']!=r['initial_result']['preferred'] for r in rows))
+ return dict(worlds=len(worlds),positive=scores(positive),negative=scores(negative),adversarial=scores(adv),total_actions=sum(r['observed_actions'] for r in rr),source_commits=len(commits),actual_source_writes=sum(c['source_write_count'] for c in commits),proofs=len(proofs),step_status=dict(Counter(s['plan']['status'] for s in steps)),step_actions=dict(Counter(s['plan']['status'] for s in steps if s['plan']['actions'])),planning_ms=vals([s['plan']['selection_ns']/1e6 for s in steps]),source_mutation_ms={k:vals([c[k]/1e6 for c in commits]) for k in ('provider_ns','commit_ns','local_sync_ns','guard_rebind_ns')},source_current_proof_ms=vals([p['current_ns']/1e6 for p in proofs]),independent_receiver_ms=vals([p['receiver_ns']/1e6 for p in proofs]),wire_B=vals([p['wire_B'] for p in proofs]),all_actual_external_once=all(not c['delta']['source_replayed'] for c in commits),all_numeric_reused=all(all(c['delta']['factor']['numeric_reuse'].values()) and c['delta']['factor']['affected']==0 for c in commits))
+if __name__=='__main__':
+ worlds=[load(f'world-{seed}-{a}.json') for seed in WORLDS36 for a in METHODS];require(len(worlds)==21,'21 actual held strategy worlds required')
+ out=dict(by_arm={a:stats([w for w in worlds if w['method']==a]) for a in METHODS},by_world={str(seed):{a:stats([w for w in worlds if w['seed']==seed and w['method']==a]) for a in METHODS} for seed in WORLDS36});Path('aggregate.json').write_text(json.dumps(out,indent=1,sort_keys=True));print(json.dumps({a:{'positive':v['positive'],'negative':v['negative'],'adversarial':v['adversarial'],'actions':v['total_actions'],'commits':v['source_commits'],'proofs':v['proofs'],'step_status':v['step_status']} for a,v in out['by_arm'].items()},indent=1))

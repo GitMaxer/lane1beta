@@ -1,0 +1,122 @@
+{
+  "cold": {
+    "repetitions_per_seed": 3,
+    "scope": "fresh codec+encoder+operator component setup from local assets plus B1 cycle; OS caches not flushed; no native runtime cold-start inference",
+    "seconds": {
+      "canonical_dense": {
+        "all": [
+          0.181164949,
+          0.21793061,
+          0.190123944,
+          0.214175519,
+          0.18938327,
+          0.191049776
+        ],
+        "max": 0.21793061,
+        "median": 0.19058686,
+        "min": 0.181164949,
+        "total": 1.183828068
+      },
+      "compact_packed": {
+        "all": [
+          0.296219556,
+          0.190956357,
+          0.202866095,
+          0.208608,
+          0.165781735,
+          0.239966513
+        ],
+        "max": 0.296219556,
+        "median": 0.2057370475,
+        "min": 0.165781735,
+        "total": 1.304398256
+      }
+    },
+    "seeds": [
+      71,
+      72
+    ]
+  },
+  "memory": {
+    "cases": [
+      {
+        "case": "71/11",
+        "mode": "canonical_dense",
+        "python_tracemalloc_current_bytes": 6817,
+        "python_tracemalloc_peak_bytes": 613682
+      },
+      {
+        "case": "71/11",
+        "mode": "compact_packed",
+        "python_tracemalloc_current_bytes": 6763,
+        "python_tracemalloc_peak_bytes": 332530
+      },
+      {
+        "case": "71/62",
+        "mode": "canonical_dense",
+        "python_tracemalloc_current_bytes": 8483,
+        "python_tracemalloc_peak_bytes": 633877
+      },
+      {
+        "case": "71/62",
+        "mode": "compact_packed",
+        "python_tracemalloc_current_bytes": 8542,
+        "python_tracemalloc_peak_bytes": 352656
+      }
+    ],
+    "scope": "Python tracked transient allocation over a B1 lifecycle with resident shared codec/encoder/maps; Torch/native allocator and whole process RSS unmeasured"
+  },
+  "warm": {
+    "cases_per_rep": 60,
+    "checksum": 720,
+    "repetitions": 7,
+    "scope": "warm sequential B1 role/source lifecycle; fixed shared codec/encoder per seed, packed shared coordinate maps; no native runtime",
+    "seconds_per_60": {
+      "canonical_dense": {
+        "all": [
+          0.640395667,
+          0.695735307,
+          0.519894875,
+          0.45132028,
+          0.546352776,
+          0.562571838,
+          0.490703501
+        ],
+        "max": 0.695735307,
+        "median": 0.546352776,
+        "min": 0.45132028,
+        "total": 3.9069742439999997
+      },
+      "compact_packed": {
+        "all": [
+          0.63052328,
+          0.577969144,
+          0.540788139,
+          0.395587625,
+          0.420103199,
+          0.403724816,
+          0.407712744
+        ],
+        "max": 0.63052328,
+        "median": 0.420103199,
+        "min": 0.395587625,
+        "total": 3.376408947
+      }
+    },
+    "seconds_per_B1": {
+      "canonical_dense": {
+        "max": 0.021942139,
+        "median": 0.008746084500000001,
+        "min": 0.006722772,
+        "total": 3.906180848
+      },
+      "compact_packed": {
+        "max": 0.014603625,
+        "median": 0.007438821,
+        "min": 0.005550951,
+        "total": 3.375704591
+      }
+    },
+    "warmups": 3
+  }
+}

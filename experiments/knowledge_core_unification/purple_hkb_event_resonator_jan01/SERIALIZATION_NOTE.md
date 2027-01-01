@@ -1,0 +1,2 @@
+Initial runner completed the 77101 comparisons but JSON artifact creation rejected NumPy int64 tuple index. Converted np.ravel_multi_index return to native int only; no source, scores, thresholds or policy changes. Original failed log retained. Re-run same locked panel.
+Stock-page runner likewise completed all source revisions but artifact serialization rejected NumPy int64 count of changed slots. Convert only diagnostic count to Python int and repeat exactly. Original log retained; no numerical tolerance or source semantics changes.

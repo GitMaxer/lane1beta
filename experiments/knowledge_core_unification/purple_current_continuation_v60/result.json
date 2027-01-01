@@ -1,0 +1,111 @@
+{
+  "mechanical_cap_checks": {
+    "admitted_but_unavailable_stays_unavailable": true,
+    "cap0_exact": true,
+    "cap2_refused": true,
+    "one_existing_retry_only": true
+  },
+  "refusals": [
+    {
+      "kind": "neg-unknown-person",
+      "reason": "NO_CURRENT_SOURCE_ROW"
+    },
+    {
+      "kind": "neg-unknown-context",
+      "reason": "NO_CURRENT_SOURCE_ROW"
+    },
+    {
+      "kind": "neg-ambiguous-context",
+      "reason": "NO_CURRENT_SOURCE_ROW"
+    },
+    {
+      "kind": "neg-conflicting-relation",
+      "reason": "FACT_CONFLICT"
+    },
+    {
+      "kind": "neg-negated",
+      "reason": "NO_CURRENT_SOURCE_ROW"
+    },
+    {
+      "kind": "neg-missing-relation",
+      "reason": "FACT_UNKNOWN"
+    },
+    {
+      "kind": "closed_lease",
+      "reason": "INVALID_OR_OBSOLETE_NATIVE_AUTHORITY"
+    },
+    {
+      "kind": "obsolete_query",
+      "reason": "NO_CURRENT_SOURCE_ROW"
+    },
+    {
+      "kind": "revoked_source",
+      "reason": "NO_CURRENT_SOURCE_ROW"
+    },
+    {
+      "kind": "revoked_fact",
+      "reason": "FACT_UNKNOWN"
+    },
+    {
+      "kind": "withheld_context_on_known_row",
+      "reason": "EDGE_UNKNOWN"
+    },
+    {
+      "kind": "equal_value_foreign_selected_tensor",
+      "reason": "NO_CURRENT_SOURCE_ROW"
+    },
+    {
+      "kind": "revocation_after_successful_native_prefix_read",
+      "reason": "STALE_AFTER_NATIVE_PREFIX_READ"
+    }
+  ],
+  "release": false,
+  "rows": [
+    {
+      "allowed_ticks": 2,
+      "bad_prefix": "PREFIX_OR_TRACE_REFUSED",
+      "denied_ticks": 1,
+      "duplicate": "BOUNDARY_REPLAY",
+      "exhausted": "PREFIX_OR_TRACE_REFUSED",
+      "qualified": "CURRENT_SOURCE_FACT_EDGE_PREFIX",
+      "row": 0,
+      "source": "held-0-0-giver",
+      "stock_parity": true
+    },
+    {
+      "allowed_ticks": 2,
+      "bad_prefix": "PREFIX_OR_TRACE_REFUSED",
+      "denied_ticks": 1,
+      "duplicate": "BOUNDARY_REPLAY",
+      "exhausted": "PREFIX_OR_TRACE_REFUSED",
+      "qualified": "CURRENT_SOURCE_FACT_EDGE_PREFIX",
+      "row": 0,
+      "source": "held-1-0-giver",
+      "stock_parity": true
+    },
+    {
+      "allowed_ticks": 2,
+      "bad_prefix": "PREFIX_OR_TRACE_REFUSED",
+      "denied_ticks": 1,
+      "duplicate": "BOUNDARY_REPLAY",
+      "exhausted": "PREFIX_OR_TRACE_REFUSED",
+      "qualified": "CURRENT_SOURCE_FACT_EDGE_PREFIX",
+      "row": 1,
+      "source": "held-0-1-giver",
+      "stock_parity": true
+    },
+    {
+      "allowed_ticks": 2,
+      "bad_prefix": "PREFIX_OR_TRACE_REFUSED",
+      "denied_ticks": 1,
+      "duplicate": "BOUNDARY_REPLAY",
+      "exhausted": "PREFIX_OR_TRACE_REFUSED",
+      "qualified": "CURRENT_SOURCE_FACT_EDGE_PREFIX",
+      "row": 1,
+      "source": "held-1-1-giver",
+      "stock_parity": true
+    }
+  ],
+  "scope": "detached actual native Readout/source/lease/fact/edge/trace fixture; real bounded loop with mocked physical masks, no native owner speech",
+  "single_guard_ast_parity": true
+}

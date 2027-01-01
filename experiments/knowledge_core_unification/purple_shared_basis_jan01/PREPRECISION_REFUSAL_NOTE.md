@@ -1,0 +1,1 @@
+The original precision-refusal log is retained locally, SHA256 15d1c61caf94efb51b326214abb7939943cb88bc138968346bdc9a7310cb573b. The public log redacts local path prefixes only; all trace lines and the actual refusal are preserved.

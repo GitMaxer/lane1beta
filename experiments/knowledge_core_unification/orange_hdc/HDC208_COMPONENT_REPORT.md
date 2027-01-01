@@ -1,0 +1,3 @@
+# HDC208 — combined actual source-qualified preassembled no-credit read
+
+One real BPE/source registry and physically eventful component test passes. Two distinct current source contributors same private identity on matched deterministic fixture owners, original materialized strict dependency route vs combined registered preassembled exact no-dense path. Actual complete 50,257 FP32 scores, native SLL state, chemistry, Mesh and source bank/dependency digest exact. Revoking historical other source while requested source independently current blocks before physical tick; no subsequent packed score published. Explicit transition-only initialized test geometry, not full Flat source boot, no native language or performance claim. Both features remain opt-in, defaults unchanged.

@@ -1,0 +1,885 @@
+{
+  "protocol": "one_stock_shadow_per_current_group_no_outcome_predictor",
+  "archives": [
+    {
+      "seed": 28381,
+      "archive_sha": "7c10bbc9be86c005b448ff13d45f571df085230462b49144b4ce80427489059e",
+      "groups": 8,
+      "receivers": 16,
+      "rows_sha": "1d7fa67f2493c1a451075d8d7e17897b58d5850cec766bdd365c10031fa61d5b",
+      "actual_new_ticks": 0
+    },
+    {
+      "seed": 28383,
+      "archive_sha": "81cbd7a987124fc259065813d87bc9c0e1ce8fdaadd88f1f4c4092795a9dab0e",
+      "groups": 8,
+      "receivers": 16,
+      "rows_sha": "8ee9769106b8666b3ab7e7b20efa2b31390ca5fbe90fc7b41bbd837d8a73e380",
+      "actual_new_ticks": 0
+    },
+    {
+      "seed": 28387,
+      "archive_sha": "bbd173e7fd4acd4bed412b560732312812c9e7313a1d2585038287f1407af5e1",
+      "groups": 8,
+      "receivers": 16,
+      "rows_sha": "d1d1de59a77f5b92ea3ade83d0d69b852146e300cd6c0dc13bd362dee7c08bf8",
+      "actual_new_ticks": 0
+    }
+  ],
+  "cal_owners": [
+    28381,
+    28383
+  ],
+  "held_owners": [
+    28387
+  ],
+  "cal_seal": {
+    "status": "calibration_refusal",
+    "temperature": null,
+    "cal_owners": [
+      28381,
+      28383
+    ],
+    "cal_gate": {
+      "admitted": false,
+      "owners": 2,
+      "pairs": {
+        "28381": 8,
+        "28383": 0
+      },
+      "attempts": {
+        "28381": 16,
+        "28383": 16
+      },
+      "total": 8,
+      "minimum": {
+        "owners": 8,
+        "pairs_per_owner": 2,
+        "total": 24
+      }
+    },
+    "cal_grid_diagnostic": [
+      {
+        "T": 0.25,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.7344739472758419,
+              "kl": 0.04944097180878944,
+              "share_mae": 0.11413694223276284
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.7344739472758419,
+            "kl": 0.04944097180878944,
+            "share_mae": 0.11413694223276284
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 0.5,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6928843039239732,
+              "kl": 0.007851328456920673,
+              "share_mae": 0.04949995430213268
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6928843039239732,
+            "kl": 0.007851328456920673,
+            "share_mae": 0.04949995430213268
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 0.75,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6879176086161845,
+              "kl": 0.002884633149131982,
+              "share_mae": 0.030067560578502968
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6879176086161845,
+            "kl": 0.002884633149131982,
+            "share_mae": 0.030067560578502968
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 1.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6872912244326456,
+              "kl": 0.002258248965593082,
+              "share_mae": 0.022377157713303432
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6872912244326456,
+            "kl": 0.002258248965593082,
+            "share_mae": 0.022377157713303432
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 1.5,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6879413985978773,
+              "kl": 0.0029084231308247194,
+              "share_mae": 0.027445341344890302
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6879413985978773,
+            "kl": 0.0029084231308247194,
+            "share_mae": 0.027445341344890302
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 2.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6887521885449578,
+              "kl": 0.0037192130779052507,
+              "share_mae": 0.03307132022976556
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6887521885449578,
+            "kl": 0.0037192130779052507,
+            "share_mae": 0.03307132022976556
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 3.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.689889146346934,
+              "kl": 0.004856170879881466,
+              "share_mae": 0.03902987735867181
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.689889146346934,
+            "kl": 0.004856170879881466,
+            "share_mae": 0.03902987735867181
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 4.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.69058021241209,
+              "kl": 0.0055472369450375175,
+              "share_mae": 0.04201678531765619
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.69058021241209,
+            "kl": 0.0055472369450375175,
+            "share_mae": 0.04201678531765619
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 8.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6917706456117967,
+              "kl": 0.0067376701447441345,
+              "share_mae": 0.04751466909536216
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6917706456117967,
+            "kl": 0.0067376701447441345,
+            "share_mae": 0.04751466909536216
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      }
+    ],
+    "cal_fixed": {
+      "uniform": {
+        "groups": 32,
+        "all_zero": 0,
+        "single": 24,
+        "double": 8,
+        "predicted_two_positive": 8,
+        "support_misses": 0,
+        "owners": {
+          "28381": {
+            "pairs": 8,
+            "nll": 0.6931471805599453,
+            "kl": 0.008114205092892762,
+            "share_mae": 0.05326913992055747
+          }
+        },
+        "owner_balanced": {
+          "nll": 0.6931471805599453,
+          "kl": 0.008114205092892762,
+          "share_mae": 0.05326913992055747
+        },
+        "cancellation_max": 0.36897397407406113,
+        "cancellation_mean": 0.08181119234275021
+      },
+      "count": {
+        "groups": 32,
+        "all_zero": 0,
+        "single": 24,
+        "double": 8,
+        "predicted_two_positive": 8,
+        "support_misses": 0,
+        "owners": {
+          "28381": {
+            "pairs": 8,
+            "nll": 0.6873646942454161,
+            "kl": 0.0023317187783635646,
+            "share_mae": 0.02239050915373312
+          }
+        },
+        "owner_balanced": {
+          "nll": 0.6873646942454161,
+          "kl": 0.0023317187783635646,
+          "share_mae": 0.02239050915373312
+        },
+        "cancellation_max": 0.36897397407406113,
+        "cancellation_mean": 0.08181119234275021
+      },
+      "frob": {
+        "groups": 32,
+        "all_zero": 0,
+        "single": 24,
+        "double": 8,
+        "predicted_two_positive": 8,
+        "support_misses": 0,
+        "owners": {
+          "28381": {
+            "pairs": 8,
+            "nll": 0.6872912244326456,
+            "kl": 0.002258248965593082,
+            "share_mae": 0.022377157713303432
+          }
+        },
+        "owner_balanced": {
+          "nll": 0.6872912244326456,
+          "kl": 0.002258248965593082,
+          "share_mae": 0.022377157713303432
+        },
+        "cancellation_max": 0.36897397407406113,
+        "cancellation_mean": 0.08181119234275021
+      }
+    },
+    "original_rows_sha": "ddffdbfb1ab969914eed6d072e9472bc1450df01c3126c285254f2bcbcfd9a06",
+    "physical_authority": false,
+    "causal_effect": false,
+    "sha": "eeee1d0a1c2fc1395a66a4fd80f4a92eef8b12b11dc517d1975111976a087cbc"
+  },
+  "result": {
+    "status": "qualification_refusal",
+    "temperature": null,
+    "cal_only_selected_temperature": null,
+    "cal_gate": {
+      "admitted": false,
+      "owners": 2,
+      "pairs": {
+        "28381": 8,
+        "28383": 0
+      },
+      "attempts": {
+        "28381": 16,
+        "28383": 16
+      },
+      "total": 8,
+      "minimum": {
+        "owners": 8,
+        "pairs_per_owner": 2,
+        "total": 24
+      }
+    },
+    "held_gate": {
+      "admitted": false,
+      "owners": 1,
+      "pairs": {
+        "28387": 6
+      },
+      "attempts": {
+        "28387": 16
+      },
+      "total": 6,
+      "minimum": {
+        "owners": 8,
+        "pairs_per_owner": 2,
+        "total": 24
+      }
+    },
+    "cal_grid_diagnostic": [
+      {
+        "T": 0.25,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.7344739472758419,
+              "kl": 0.04944097180878944,
+              "share_mae": 0.11413694223276284
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.7344739472758419,
+            "kl": 0.04944097180878944,
+            "share_mae": 0.11413694223276284
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 0.5,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6928843039239732,
+              "kl": 0.007851328456920673,
+              "share_mae": 0.04949995430213268
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6928843039239732,
+            "kl": 0.007851328456920673,
+            "share_mae": 0.04949995430213268
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 0.75,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6879176086161845,
+              "kl": 0.002884633149131982,
+              "share_mae": 0.030067560578502968
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6879176086161845,
+            "kl": 0.002884633149131982,
+            "share_mae": 0.030067560578502968
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 1.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6872912244326456,
+              "kl": 0.002258248965593082,
+              "share_mae": 0.022377157713303432
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6872912244326456,
+            "kl": 0.002258248965593082,
+            "share_mae": 0.022377157713303432
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 1.5,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6879413985978773,
+              "kl": 0.0029084231308247194,
+              "share_mae": 0.027445341344890302
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6879413985978773,
+            "kl": 0.0029084231308247194,
+            "share_mae": 0.027445341344890302
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 2.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6887521885449578,
+              "kl": 0.0037192130779052507,
+              "share_mae": 0.03307132022976556
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6887521885449578,
+            "kl": 0.0037192130779052507,
+            "share_mae": 0.03307132022976556
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 3.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.689889146346934,
+              "kl": 0.004856170879881466,
+              "share_mae": 0.03902987735867181
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.689889146346934,
+            "kl": 0.004856170879881466,
+            "share_mae": 0.03902987735867181
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 4.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.69058021241209,
+              "kl": 0.0055472369450375175,
+              "share_mae": 0.04201678531765619
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.69058021241209,
+            "kl": 0.0055472369450375175,
+            "share_mae": 0.04201678531765619
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      },
+      {
+        "T": 8.0,
+        "metrics": {
+          "groups": 32,
+          "all_zero": 0,
+          "single": 24,
+          "double": 8,
+          "predicted_two_positive": 8,
+          "support_misses": 0,
+          "owners": {
+            "28381": {
+              "pairs": 8,
+              "nll": 0.6917706456117967,
+              "kl": 0.0067376701447441345,
+              "share_mae": 0.04751466909536216
+            }
+          },
+          "owner_balanced": {
+            "nll": 0.6917706456117967,
+            "kl": 0.0067376701447441345,
+            "share_mae": 0.04751466909536216
+          },
+          "cancellation_max": 0.36897397407406113,
+          "cancellation_mean": 0.08181119234275021
+        }
+      }
+    ],
+    "cal_fixed": {
+      "uniform": {
+        "groups": 32,
+        "all_zero": 0,
+        "single": 24,
+        "double": 8,
+        "predicted_two_positive": 8,
+        "support_misses": 0,
+        "owners": {
+          "28381": {
+            "pairs": 8,
+            "nll": 0.6931471805599453,
+            "kl": 0.008114205092892762,
+            "share_mae": 0.05326913992055747
+          }
+        },
+        "owner_balanced": {
+          "nll": 0.6931471805599453,
+          "kl": 0.008114205092892762,
+          "share_mae": 0.05326913992055747
+        },
+        "cancellation_max": 0.36897397407406113,
+        "cancellation_mean": 0.08181119234275021
+      },
+      "count": {
+        "groups": 32,
+        "all_zero": 0,
+        "single": 24,
+        "double": 8,
+        "predicted_two_positive": 8,
+        "support_misses": 0,
+        "owners": {
+          "28381": {
+            "pairs": 8,
+            "nll": 0.6873646942454161,
+            "kl": 0.0023317187783635646,
+            "share_mae": 0.02239050915373312
+          }
+        },
+        "owner_balanced": {
+          "nll": 0.6873646942454161,
+          "kl": 0.0023317187783635646,
+          "share_mae": 0.02239050915373312
+        },
+        "cancellation_max": 0.36897397407406113,
+        "cancellation_mean": 0.08181119234275021
+      },
+      "frob": {
+        "groups": 32,
+        "all_zero": 0,
+        "single": 24,
+        "double": 8,
+        "predicted_two_positive": 8,
+        "support_misses": 0,
+        "owners": {
+          "28381": {
+            "pairs": 8,
+            "nll": 0.6872912244326456,
+            "kl": 0.002258248965593082,
+            "share_mae": 0.022377157713303432
+          }
+        },
+        "owner_balanced": {
+          "nll": 0.6872912244326456,
+          "kl": 0.002258248965593082,
+          "share_mae": 0.022377157713303432
+        },
+        "cancellation_max": 0.36897397407406113,
+        "cancellation_mean": 0.08181119234275021
+      }
+    },
+    "held_fixed": {
+      "uniform": {
+        "groups": 16,
+        "all_zero": 2,
+        "single": 8,
+        "double": 6,
+        "predicted_two_positive": 6,
+        "support_misses": 0,
+        "owners": {
+          "28387": {
+            "pairs": 6,
+            "nll": 0.6931471805599453,
+            "kl": 0.001991810623726109,
+            "share_mae": 0.028724288034491025
+          }
+        },
+        "owner_balanced": {
+          "nll": 0.6931471805599453,
+          "kl": 0.001991810623726109,
+          "share_mae": 0.028724288034491025
+        },
+        "cancellation_max": 0.3662193127626693,
+        "cancellation_mean": 0.1421485184189428
+      },
+      "count": {
+        "groups": 16,
+        "all_zero": 2,
+        "single": 8,
+        "double": 6,
+        "predicted_two_positive": 6,
+        "support_misses": 0,
+        "owners": {
+          "28387": {
+            "pairs": 6,
+            "nll": 0.6922008486052086,
+            "kl": 0.001045478668989482,
+            "share_mae": 0.020487692816071785
+          }
+        },
+        "owner_balanced": {
+          "nll": 0.6922008486052086,
+          "kl": 0.001045478668989482,
+          "share_mae": 0.020487692816071785
+        },
+        "cancellation_max": 0.3662193127626693,
+        "cancellation_mean": 0.1421485184189428
+      },
+      "frob": {
+        "groups": 16,
+        "all_zero": 2,
+        "single": 8,
+        "double": 6,
+        "predicted_two_positive": 6,
+        "support_misses": 0,
+        "owners": {
+          "28387": {
+            "pairs": 6,
+            "nll": 0.6922864089796068,
+            "kl": 0.0011310390433877011,
+            "share_mae": 0.02256797439159262
+          }
+        },
+        "owner_balanced": {
+          "nll": 0.6922864089796068,
+          "kl": 0.0011310390433877011,
+          "share_mae": 0.02256797439159262
+        },
+        "cancellation_max": 0.3662193127626693,
+        "cancellation_mean": 0.1421485184189428
+      }
+    },
+    "held_calibrated": null,
+    "cal_seal_sha": "eeee1d0a1c2fc1395a66a4fd80f4a92eef8b12b11dc517d1975111976a087cbc",
+    "physical_authority": false,
+    "causal_effect": false
+  },
+  "all_fixed": {
+    "uniform": {
+      "groups": 48,
+      "all_zero": 2,
+      "single": 32,
+      "double": 14,
+      "predicted_two_positive": 14,
+      "support_misses": 0,
+      "owners": {
+        "28381": {
+          "pairs": 8,
+          "nll": 0.6931471805599453,
+          "kl": 0.008114205092892762,
+          "share_mae": 0.05326913992055747
+        },
+        "28387": {
+          "pairs": 6,
+          "nll": 0.6931471805599453,
+          "kl": 0.001991810623726109,
+          "share_mae": 0.028724288034491025
+        }
+      },
+      "owner_balanced": {
+        "nll": 0.6931471805599453,
+        "kl": 0.005053007858309436,
+        "share_mae": 0.040996713977524246
+      },
+      "cancellation_max": 0.36897397407406113,
+      "cancellation_mean": 0.10017472636593927
+    },
+    "count": {
+      "groups": 48,
+      "all_zero": 2,
+      "single": 32,
+      "double": 14,
+      "predicted_two_positive": 14,
+      "support_misses": 0,
+      "owners": {
+        "28381": {
+          "pairs": 8,
+          "nll": 0.6873646942454161,
+          "kl": 0.0023317187783635646,
+          "share_mae": 0.02239050915373312
+        },
+        "28387": {
+          "pairs": 6,
+          "nll": 0.6922008486052086,
+          "kl": 0.001045478668989482,
+          "share_mae": 0.020487692816071785
+        }
+      },
+      "owner_balanced": {
+        "nll": 0.6897827714253124,
+        "kl": 0.0016885987236765231,
+        "share_mae": 0.021439100984902454
+      },
+      "cancellation_max": 0.36897397407406113,
+      "cancellation_mean": 0.10017472636593927
+    },
+    "frob": {
+      "groups": 48,
+      "all_zero": 2,
+      "single": 32,
+      "double": 14,
+      "predicted_two_positive": 14,
+      "support_misses": 0,
+      "owners": {
+        "28381": {
+          "pairs": 8,
+          "nll": 0.6872912244326456,
+          "kl": 0.002258248965593082,
+          "share_mae": 0.022377157713303432
+        },
+        "28387": {
+          "pairs": 6,
+          "nll": 0.6922864089796068,
+          "kl": 0.0011310390433877011,
+          "share_mae": 0.02256797439159262
+        }
+      },
+      "owner_balanced": {
+        "nll": 0.6897888167061261,
+        "kl": 0.0016946440044903915,
+        "share_mae": 0.022472566052448024
+      },
+      "cancellation_max": 0.36897397407406113,
+      "cancellation_mean": 0.10017472636593927
+    }
+  },
+  "physical_authority": false,
+  "additional_ticks": 0
+}

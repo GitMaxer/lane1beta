@@ -34,6 +34,11 @@ class TestGate(unittest.TestCase):
     def test_claimed_qualification_not_enough(self):
         r=receipt();r['prequalified']=True;r['qualification'][1]['ids']=[1,2,EOS]
         self.assertFalse(audit(r)['legacy_qualified'])
+    def test_malformed_eos_and_duplicate_evidence_refused(self):
+        for changed in ({'expected':[1,2]}, {'expected':[1,EOS,2,EOS]}, {'ids':[1,2]}, {'ids':[1,True,EOS]}, {'ids':[1,50257,EOS]}):
+            p=panel();p[0].update(changed)
+            with self.assertRaises(ValueError):summary(p)
+        with self.assertRaises(ValueError):summary(panel()+[panel()[0]])
     def test_invalid_vocab(self):
         r=receipt();r['vocabulary']=12
         with self.assertRaises(ValueError):audit(r)

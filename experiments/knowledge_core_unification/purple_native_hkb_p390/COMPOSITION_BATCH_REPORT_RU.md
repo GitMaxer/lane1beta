@@ -1,0 +1,20 @@
+# P390 — exact same-epoch composition batch sharing, 3 independent generated source graphs
+Базовый composed read повторял полный DAG и геометрию каждого маршрута/экземпляров Θ. Новый bounded batch использует существующий actual HKB proof DAG для всего пакета в одной owner epoch/generation, реконструирует **точные individual route DAG wire/requests/probes/edges/failures/candidate roster**, включая исходный budget/accounting, без нового source read. Повторно проверяет весь shared source DAG и current immutable M/Θ перед любым возвратом; global budget или изменённая эпоха даёт ноль частичных receipts. Геометрические и calibration query-cache живут только внутри вызова, не новый M. Нет изменения production, никакого источника полномочий.
+ 
+6/6 focused tests (full lifecycle exact HD/flat receipts, repeated/shared routes, all convergent competing paths, global budget refusal, mutation/epoch refusal, same-index exact flat semantics). Actual benchmark independent seeded source graphs14711/14717/14723, 24/48/96 held roots, direct/nested alias paths, two contexts, 256/512D, acquire и local shared hub correction+revoke. Все source rows внесены в actual HKB owner and hybrid pages, expected route classes вычислены независимо генератором, не сохранены ответами. **744/744** full HD and full flat route receipts separately equal to uncached reference (652 positive measured /92 refusal), all five methods semantic parity, 36 measured changed root cues across widths: 8 corrected +10 revoked in three independent underlying graphs; unaffected source paths preserved. Widths и acquire/update correlated, не называть744 independent populations. Physical ticks0.
+ 
+Actual acquire query calls summed across six width/source combinations: hybrid field reads1188→544 (54.2% fewer), calibration palette reads672→248 (63.1%), initial DAG unique source probes900→574 (36.2%; exact repeated verification same logical reduction). Complete shared graph wire650,352 vs equivalent individually reconstructed graph wires1,082,394 bytes (39.9% potential graph only redundancy removal). **Actual returned route receipts still include full per-route graph**, no transport savings claimed for current output.
+ 
+Median own-process CPU ms, three rotated method-order acquisition repeats; concurrently running independent native trials affect wall time, so CPU median is principal descriptive cost. Update phase single measurement, no universal throughput claim:
+| Roots | Width | Uncached hybrid | Uncached eager flat | Batch hybrid | Batch eager flat | Batch indexed exact flat |
+|---:|---:|---:|---:|---:|---:|---:|
+|24|256|501.07|112.58|234.88|44.04|42.07|
+|24|512|623.91|118.65|279.02|45.03|42.50|
+|48|256|1580.72|343.57|755.99|117.16|110.72|
+|48|512|2049.13|340.43|979.02|119.26|103.96|
+|96|256|4178.18|1332.86|1818.51|333.49|366.01|
+|96|512|9856.05|1476.89|4513.68|502.70|503.47|
+ 
+Batch hybrid 2.09–2.30× faster vs its uncached counterpart, strong batch eager flat also 2.56–4.00× faster than per-row eager graph (expected batch benefit, not HD uniqueness). **Equal indexed source DAG + exact factual flat fields still ~4.97–9.42× faster than batch hybrid**. Current actual HD geometry incurs repeated page/content verification and unbinding; no efficiency superiority claim. Signal pages consume 8–24 KiB depending width/size; exact source annotation+receipt canonical bytes58,730–191,954 shared source ledger; not total RAM, not equal persistent allocation benchmark. Full returned receipt bytes are separately measured. No native tick.
+   
+Conclusion: batch sharing genuinely removes redundant work without altering any route provenance or cue, but source graph+continuous geometry remains slower than strong flat reference in these small sparse authored fields. Further investigate *bounded page-level decode sharing* if it can preserve complete current immutable generation checks and exact source-field comparison; never retain decoded native vectors in a separate persistent M. Full results evidence/composition-batch-scale.json.

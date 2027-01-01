@@ -1,0 +1,728 @@
+[
+  {
+    "seed": 27527,
+    "cases": [
+      {
+        "id": "held-5",
+        "phase": "A",
+        "train": "Record the measurement of source held-5.",
+        "test": "Report the measurement of source held-5.",
+        "answer": "copper"
+      },
+      {
+        "id": "held-11",
+        "phase": "B",
+        "train": "Record the measurement of source held-11.",
+        "test": "Report the measurement of source held-11.",
+        "answer": "marble"
+      }
+    ],
+    "training": [
+      {
+        "phase": "A",
+        "ticks": 20,
+        "ca3_poles": 1
+      },
+      {
+        "phase": "B",
+        "ticks": 20,
+        "ca3_poles": 1
+      }
+    ],
+    "fit_rank": 2,
+    "fit_singular_values": [
+      2.630099226330607,
+      1.0420239727375615
+    ],
+    "projection": {
+      "raw_norm": 0.9209122647681627,
+      "projected_norm": 0.2802115257995895,
+      "represented_norm": 0.2802115244505578
+    },
+    "fit_protection": {
+      "max_logit_drift": 3.8743019104003906e-07,
+      "rms_logit_drift": 7.358443099292344e-08,
+      "old_winners": [
+        15317,
+        50256
+      ],
+      "new_winners": [
+        15317,
+        50256
+      ]
+    },
+    "sham_projection": {
+      "raw_norm": 0.9209122647681627,
+      "projected_norm": 0.9198737090506985,
+      "represented_norm": 0.2802115231522939
+    },
+    "scalar_alpha": 0.3042760262521863,
+    "arms": {
+      "B_native": {
+        "ticks": 12,
+        "output": [
+          {
+            "id": "held-5",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          },
+          {
+            "id": "held-11",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": null,
+        "projector": null
+      },
+      "A_projector": {
+        "ticks": 20,
+        "output": [
+          {
+            "id": "held-5",
+            "output": "copper",
+            "correct": true,
+            "eos": true,
+            "immediate_eos": false
+          },
+          {
+            "id": "held-11",
+            "output": "copper",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": false
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": null,
+        "projector": {
+          "complement": "0b9c7a64c9a2ec3edf84adeab02d5fc4ab65c3bcc18dd8981d9b22756765b269",
+          "projector_sha": "0c2183dbf74c82045914aa724ffb6bced07e93a4c20e9c0c66fbbc6e28864f6d",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "38027afc124ab40d4b3f22e03b7461cf5fcca616dcacd52628b0df7353d72b91"
+        }
+      },
+      "protected": {
+        "ticks": 20,
+        "output": [
+          {
+            "id": "held-5",
+            "output": "copper",
+            "correct": true,
+            "eos": true,
+            "immediate_eos": false
+          },
+          {
+            "id": "held-11",
+            "output": "copper",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": false
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": {
+          "max_logit_drift": 3.8743019104003906e-07,
+          "rms_logit_drift": 7.358443099292344e-08,
+          "old_winners": [
+            15317,
+            50256
+          ],
+          "new_winners": [
+            15317,
+            50256
+          ]
+        },
+        "projector": {
+          "complement": "0b9c7a64c9a2ec3edf84adeab02d5fc4ab65c3bcc18dd8981d9b22756765b269",
+          "projector_sha": "7cf7dfe691288c7dfc86a55c0be0fd907931da43cb155da8de73be6066eeeb91",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "38027afc124ab40d4b3f22e03b7461cf5fcca616dcacd52628b0df7353d72b91"
+        }
+      },
+      "random_rank": {
+        "ticks": 12,
+        "output": [
+          {
+            "id": "held-5",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          },
+          {
+            "id": "held-11",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": {
+          "max_logit_drift": 0.38146328926086426,
+          "rms_logit_drift": 0.002138632582500577,
+          "old_winners": [
+            15317,
+            50256
+          ],
+          "new_winners": [
+            50256,
+            50256
+          ]
+        },
+        "projector": {
+          "complement": "0b9c7a64c9a2ec3edf84adeab02d5fc4ab65c3bcc18dd8981d9b22756765b269",
+          "projector_sha": "0e15b94d6a5931e343c19d604e39033089e964a9a62b10fc74226ae3a434298e",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "38027afc124ab40d4b3f22e03b7461cf5fcca616dcacd52628b0df7353d72b91"
+        }
+      },
+      "scalar_norm": {
+        "ticks": 12,
+        "output": [
+          {
+            "id": "held-5",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          },
+          {
+            "id": "held-11",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": {
+          "max_logit_drift": 0.38129162788391113,
+          "rms_logit_drift": 0.0021403178106993437,
+          "old_winners": [
+            15317,
+            50256
+          ],
+          "new_winners": [
+            50256,
+            50256
+          ]
+        },
+        "projector": {
+          "complement": "0b9c7a64c9a2ec3edf84adeab02d5fc4ab65c3bcc18dd8981d9b22756765b269",
+          "projector_sha": "3d3bcb7192dbc448ffdba9a3b81ed4f5829dcab99ca568460bd7c507969a7a1e",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "38027afc124ab40d4b3f22e03b7461cf5fcca616dcacd52628b0df7353d72b91"
+        }
+      }
+    },
+    "physical_ticks": 146,
+    "raw_sha": "b9660137f9ff104e895e1b09b6fdac00a0d60f19a2e7ef17b2e0ee5e33c656e3",
+    "fit_rows": [
+      "7920fda3f1dd04011b888c6c56f4e1a3989918903f1d908c9590bb6f665562d5",
+      "d607e04b9160c35cab276967e8c58b6e5f8f93f792a5cda2229ec19041bd8d36"
+    ]
+  },
+  {
+    "seed": 27529,
+    "cases": [
+      {
+        "id": "held-10",
+        "phase": "A",
+        "train": "Record the measurement of source held-10.",
+        "test": "Report the measurement of source held-10.",
+        "answer": "copper"
+      },
+      {
+        "id": "held-8",
+        "phase": "B",
+        "train": "Record the measurement of source held-8.",
+        "test": "Report the measurement of source held-8.",
+        "answer": "velvet"
+      }
+    ],
+    "training": [
+      {
+        "phase": "A",
+        "ticks": 20,
+        "ca3_poles": 1
+      },
+      {
+        "phase": "B",
+        "ticks": 20,
+        "ca3_poles": 1
+      }
+    ],
+    "fit_rank": 2,
+    "fit_singular_values": [
+      2.622837325179783,
+      1.0606616631224322
+    ],
+    "projection": {
+      "raw_norm": 0.9156041746663677,
+      "projected_norm": 0.32871375251156537,
+      "represented_norm": 0.32871375108101325
+    },
+    "fit_protection": {
+      "max_logit_drift": 8.344650268554688e-07,
+      "rms_logit_drift": 1.0998910937587425e-07,
+      "old_winners": [
+        15317,
+        50256
+      ],
+      "new_winners": [
+        15317,
+        50256
+      ]
+    },
+    "sham_projection": {
+      "raw_norm": 0.9156041746663677,
+      "projected_norm": 0.9146854637850617,
+      "represented_norm": 0.32871375423051624
+    },
+    "scalar_alpha": 0.3590129448686618,
+    "arms": {
+      "B_native": {
+        "ticks": 12,
+        "output": [
+          {
+            "id": "held-10",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          },
+          {
+            "id": "held-8",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": null,
+        "projector": null
+      },
+      "A_projector": {
+        "ticks": 20,
+        "output": [
+          {
+            "id": "held-10",
+            "output": "copper",
+            "correct": true,
+            "eos": true,
+            "immediate_eos": false
+          },
+          {
+            "id": "held-8",
+            "output": "copper",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": false
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": null,
+        "projector": {
+          "complement": "906df6ff0966723af8f79cbebda818c54555700e09f999522541bd2bb9bfed6a",
+          "projector_sha": "53e7ac003dea3778f5fc919b117e0891a48db3042c73c73d23c35e976722e05d",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "dba2f8f10e44f2008ef93ddcfa6b245ed4d0e98321149df569d1057a6a8da197"
+        }
+      },
+      "protected": {
+        "ticks": 20,
+        "output": [
+          {
+            "id": "held-10",
+            "output": "copper",
+            "correct": true,
+            "eos": true,
+            "immediate_eos": false
+          },
+          {
+            "id": "held-8",
+            "output": "copper",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": false
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": {
+          "max_logit_drift": 8.344650268554688e-07,
+          "rms_logit_drift": 1.0998910937587425e-07,
+          "old_winners": [
+            15317,
+            50256
+          ],
+          "new_winners": [
+            15317,
+            50256
+          ]
+        },
+        "projector": {
+          "complement": "906df6ff0966723af8f79cbebda818c54555700e09f999522541bd2bb9bfed6a",
+          "projector_sha": "e7cb9996cd144030a94e21b51979cb5c02236052ec4da270a2c5e4c09b0b6f7d",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "dba2f8f10e44f2008ef93ddcfa6b245ed4d0e98321149df569d1057a6a8da197"
+        }
+      },
+      "random_rank": {
+        "ticks": 12,
+        "output": [
+          {
+            "id": "held-10",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          },
+          {
+            "id": "held-8",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": {
+          "max_logit_drift": 0.4306453466415405,
+          "rms_logit_drift": 0.0024825017899274826,
+          "old_winners": [
+            15317,
+            50256
+          ],
+          "new_winners": [
+            50256,
+            50256
+          ]
+        },
+        "projector": {
+          "complement": "906df6ff0966723af8f79cbebda818c54555700e09f999522541bd2bb9bfed6a",
+          "projector_sha": "8c217bf1c5fb795129314734c825b55b497f415b436d6d01a62c55197728afeb",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "dba2f8f10e44f2008ef93ddcfa6b245ed4d0e98321149df569d1057a6a8da197"
+        }
+      },
+      "scalar_norm": {
+        "ticks": 12,
+        "output": [
+          {
+            "id": "held-10",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          },
+          {
+            "id": "held-8",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": {
+          "max_logit_drift": 0.43152129650115967,
+          "rms_logit_drift": 0.0024845791049301624,
+          "old_winners": [
+            15317,
+            50256
+          ],
+          "new_winners": [
+            50256,
+            50256
+          ]
+        },
+        "projector": {
+          "complement": "906df6ff0966723af8f79cbebda818c54555700e09f999522541bd2bb9bfed6a",
+          "projector_sha": "b1058b17507ce4eed4e2ce8edecb9f9ca6f3a7be6767b0af23781c9b41f9f5b4",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "dba2f8f10e44f2008ef93ddcfa6b245ed4d0e98321149df569d1057a6a8da197"
+        }
+      }
+    },
+    "physical_ticks": 146,
+    "raw_sha": "3ea62e1f1ab058f5562f12254ed1f4690d45b339be5a206f6477620a0bfd35b9",
+    "fit_rows": [
+      "bc58fa5d3f8b0efa0c1f946d0f3ff40050067e7c24dd86f12cfbb562a2a38e89",
+      "5ca52671a5e3918813f4c3373d6755b8385f1f56082c8a702dffd60490035d30"
+    ]
+  },
+  {
+    "seed": 27531,
+    "cases": [
+      {
+        "id": "held-6",
+        "phase": "A",
+        "train": "Record the measurement of source held-6.",
+        "test": "Report the measurement of source held-6.",
+        "answer": "marble"
+      },
+      {
+        "id": "held-11",
+        "phase": "B",
+        "train": "Record the measurement of source held-11.",
+        "test": "Report the measurement of source held-11.",
+        "answer": "amber"
+      }
+    ],
+    "training": [
+      {
+        "phase": "A",
+        "ticks": 20,
+        "ca3_poles": 1
+      },
+      {
+        "phase": "B",
+        "ticks": 20,
+        "ca3_poles": 1
+      }
+    ],
+    "fit_rank": 2,
+    "fit_singular_values": [
+      2.645049679753254,
+      1.0055718631399746
+    ],
+    "projection": {
+      "raw_norm": 0.9097032469228763,
+      "projected_norm": 0.31351673726938273,
+      "represented_norm": 0.3135167371804091
+    },
+    "fit_protection": {
+      "max_logit_drift": 5.960464477539062e-07,
+      "rms_logit_drift": 9.367100517465587e-08,
+      "old_winners": [
+        30623,
+        50256
+      ],
+      "new_winners": [
+        30623,
+        50256
+      ]
+    },
+    "sham_projection": {
+      "raw_norm": 0.9097032469228763,
+      "projected_norm": 0.9092231929513538,
+      "represented_norm": 0.3135167380962584
+    },
+    "scalar_alpha": 0.34463627368693867,
+    "arms": {
+      "B_native": {
+        "ticks": 12,
+        "output": [
+          {
+            "id": "held-6",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          },
+          {
+            "id": "held-11",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": null,
+        "projector": null
+      },
+      "A_projector": {
+        "ticks": 20,
+        "output": [
+          {
+            "id": "held-6",
+            "output": "marble",
+            "correct": true,
+            "eos": true,
+            "immediate_eos": false
+          },
+          {
+            "id": "held-11",
+            "output": "marble",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": false
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": null,
+        "projector": {
+          "complement": "2dc885408943c166a05ede0ef5d5fffd454f9c53b4b0cc5d2c2f335d10dc07d0",
+          "projector_sha": "2a29b8b03b9fa88a74fd4171ff3eec6b50e5aa12c0b2c5f18ac78078316b06a1",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "7c29a54148cb982525175ea06f1304235a53cc4b8510740a90f70fb57b6ee753"
+        }
+      },
+      "protected": {
+        "ticks": 20,
+        "output": [
+          {
+            "id": "held-6",
+            "output": "marble",
+            "correct": true,
+            "eos": true,
+            "immediate_eos": false
+          },
+          {
+            "id": "held-11",
+            "output": "marble",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": false
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": {
+          "max_logit_drift": 5.960464477539062e-07,
+          "rms_logit_drift": 9.367100517465587e-08,
+          "old_winners": [
+            30623,
+            50256
+          ],
+          "new_winners": [
+            30623,
+            50256
+          ]
+        },
+        "projector": {
+          "complement": "2dc885408943c166a05ede0ef5d5fffd454f9c53b4b0cc5d2c2f335d10dc07d0",
+          "projector_sha": "e24d2ae0cfd04e9b8efddf05b84300b47f26904218e1fcc3cde4108d0ef8f45c",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "7c29a54148cb982525175ea06f1304235a53cc4b8510740a90f70fb57b6ee753"
+        }
+      },
+      "random_rank": {
+        "ticks": 12,
+        "output": [
+          {
+            "id": "held-6",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          },
+          {
+            "id": "held-11",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": {
+          "max_logit_drift": 0.4214106798171997,
+          "rms_logit_drift": 0.0024113839026540518,
+          "old_winners": [
+            30623,
+            50256
+          ],
+          "new_winners": [
+            50256,
+            50256
+          ]
+        },
+        "projector": {
+          "complement": "2dc885408943c166a05ede0ef5d5fffd454f9c53b4b0cc5d2c2f335d10dc07d0",
+          "projector_sha": "ae2d844954bf50b3067f4985139f626626923f1ee7fdd7b3cbaf7a5c7a972539",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "7c29a54148cb982525175ea06f1304235a53cc4b8510740a90f70fb57b6ee753"
+        }
+      },
+      "scalar_norm": {
+        "ticks": 12,
+        "output": [
+          {
+            "id": "held-6",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          },
+          {
+            "id": "held-11",
+            "output": "",
+            "correct": false,
+            "eos": true,
+            "immediate_eos": true
+          }
+        ],
+        "first_rows_same": true,
+        "fit_logits": {
+          "max_logit_drift": 0.4222371578216553,
+          "rms_logit_drift": 0.002413359936326742,
+          "old_winners": [
+            30623,
+            50256
+          ],
+          "new_winners": [
+            50256,
+            50256
+          ]
+        },
+        "projector": {
+          "complement": "2dc885408943c166a05ede0ef5d5fffd454f9c53b4b0cc5d2c2f335d10dc07d0",
+          "projector_sha": "85422d0d857734d6f15e3a26d963afe2e5ffe02fad277ff1d015475e90ecf163",
+          "clock": [
+            40,
+            40
+          ],
+          "rng": "7c29a54148cb982525175ea06f1304235a53cc4b8510740a90f70fb57b6ee753"
+        }
+      }
+    },
+    "physical_ticks": 146,
+    "raw_sha": "42ef048a6212a34a40e29b3f812aa6208c6d4192128d06acefb635c36b1f43ba",
+    "fit_rows": [
+      "6831d9016f6a7ff27ae2e99a74fb120dc3b240bcbad080fc4c990128d97d8620",
+      "21754df599c2f6ef3395327e4c98fbea928545467fdd239e588cb63c70510630"
+    ]
+  }
+]

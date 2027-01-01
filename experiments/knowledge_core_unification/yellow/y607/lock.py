@@ -1,0 +1,29 @@
+"""Lock unique earliest archived nominal rescue opportunity, no native ticks."""
+import json,sys
+from pathlib import Path
+from dataclasses import asdict
+from experiments.knowledge_core_unification.hkb.bound_world import world,HOME
+from experiments.knowledge_core_unification.hkb.superposition import Memory
+from experiments.knowledge_core_unification.yellow.y427.authority import QualifiedPacket
+from experiments.knowledge_core_unification.yellow.y473.sparse_codec import valid
+from experiments.knowledge_core_unification.yellow.y558.run import safety
+from experiments.knowledge_core_unification.yellow.y558.audit import tree,eq
+from experiments.knowledge_core_unification.yellow.y556.map import choose
+from experiments.knowledge_core_unification.yellow.y557.plan import build,start
+from experiments.knowledge_core_unification.yellow.y562.epoch import begin,append_epoch
+from experiments.knowledge_core_unification.yellow.y564.frontier import detached_plan as initial_plan
+from experiments.knowledge_core_unification.yellow.y485.online import digest
+from experiments.knowledge_core_unification.yellow.y590.frontier import need,stamp,body
+from experiments.knowledge_core_unification.yellow.y600.audit import audit as audit_y600
+from .rescue import build_rescue,structural_choices
+SEED,TICK=28581,30
+
+def lock(raw_path,archive_path):
+ a=json.loads(archive_path.read_text());body(a);need(a['primary_reference_only']['no_reference_groups']==8 and a['primary_reference_only']['nominal_opportunity_groups']==1 and a['additional_native_ticks']==0,'fixed primary archived denominator and unique nominal opportunity')
+ panels=[(o['seed'],r['tick'],o,r) for o in a['owners'] for r in o['arms']['stock_reference']['no_refs'] if r['nominal_candidate_count']>0];seed,tick,ow,panel=min(panels,key=lambda z:z[:2]);need((seed,tick)==(SEED,TICK) and len(panels)==1,'fixed earliest single nominal archived current rescue opportunity')
+ prior=audit_y600(raw_path);doc=json.loads(raw_path.read_text());need(doc['seed']==seed and prior['status']=='complete_paired_attempt' and prior['raw_sha']==ow['raw_sha'],'actual source archive prior independent audit')
+ w=world(seed+20000,12);m=Memory.acquire(w.body,('sense',),width=512,seed=seed);q=QualifiedPacket.issue(m,(*HOME,'sense','agent',doc['source'],'patient'));tt=[tree(t) for t in doc['trees']];g=choose(q.packet.h()>0,tuple(len(valid(t)) for t in tt),safety(doc['initial_chemistry']),active_cap=2);cc0,p0=build(q,m,g,tt,budget_multiple=1.);l0=begin(q,m,doc['prepared_scope']['clock'][0],p0.budget,p0.scale);prefix=[r['receipt'] for step in doc['prefix_steps'] for r in step['records']];l=append_epoch(q,m,l0,g,p0,prefix);need(eq(asdict(l),doc['prefix_ledger']) and [r['frame']['tick'] for r in prefix]==[29],'actual original single measured prefix')
+ w0=doc['initial_residual_witness'];det=initial_plan(q,m,l,tt,safety(doc['controlled_chemistry']),w0);p,cc=det['plan'],det['codecs'];mp=dict(facet_zone=w0['result']['selected']['facet_zone'],facet_offset=w0['result']['selected']['facet_offset']);s=start(p,l.next_tick-1);row=doc['arms']['stock_reference']['records'][0];cur=row['current'];need(row['tick']==tick and cur['root_sha']==panel['root_sha'] and eq(cur,doc['shared_scope']) and row['reference_id'] is None and row['selected_id'] is None and not row['reference'],'actual archived no-reference first zero-drive group')
+ safe=tuple(row['safe']);route=tuple(row['route']);refs=structural_choices(q,m,l,tt,p,s,cc,mp,cur,safe,route);need(not refs,'actual current route has no structural reference');opts,receipt,reg=build_rescue(q,m,l,tt,p,s,cc,mp,cur,safe,route,[],[]);need(len(opts)==1 and receipt['nominal_anchor_only'],'unique nominal location obligation; never actual reference');sp=opts[0][0];need(sp['signature_sha']==panel['candidate_signatures'][0]['signature_sha'] and sp['current_mass_units']==423170 and sp['residual_nominal_units']==1986640 and receipt['full_pending_nominal_units']==2635966 and receipt['request']['requested_coordinates']==3,'fixed exact literal requested cost and prior full residual');
+ return stamp(dict(seed=seed,tick=tick,archive_raw_sha=prior['raw_sha'],rescue_archive_sha=a['sha'],archive_current_root_sha=cur['root_sha'],archive_current_owner_sha=cur['owner_sha'],archive_current_rng=cur['rng'],archive_current_resource_sha=cur['resource']['sha'],archive_current_clock=cur['clock'],archive_rest_owner_sha=doc['prepared_scope']['owner_sha'],archive_rest_clock=doc['prepared_scope']['clock'],archive_rest_rng=doc['prepared_scope']['rng'],source_pin=q.packet.source_pin,h_sha=q.packet.h_sha,source=doc['source'],tree_pins=doc['tree_pins'],frozen_weight=doc['weight'],global_budget=l.budget,prefix_spent=l.spent,prefix_ledger_seal=l.seal,prefix_coordinates=doc['prefix_observed'],prefix_measurement_sha=l.measured['sha'],prefix_seen_sha=l.seen['sha'],requested=receipt['request']['requested'],requested_coordinates=sp['requested_coordinates'],requested_facts_sha=sp['requested_facts_sha'],original_pending_zone=receipt['request']['original_zone'],native_route=route,safe=safe,original_full_pending_nominal_units=receipt['full_pending_nominal_units'],candidate_id=sp['id'],candidate_sha=sp['region_candidate_sha'],candidate_signature_sha=sp['signature_sha'],candidate_plan_sha=sp['plan_sha'],candidate_action_sha=sp['action_sha'],candidate_subset=sp['subset'],candidate_current_mass_units=sp['current_mass_units'],candidate_full_pending_nominal_units=sp['residual_nominal_units'],region_result_sha=reg['result']['sha'],original_no_drive_raw_sha=row['selected_preview_sha'],actual_shadow_own_events=panel['stock_shadow_own_events'],prior_no_reference_denominator=8,prior_nominal_opportunity_count=1,actual_reference_observed=False,physical_authority=False))
+if __name__=='__main__':print(json.dumps(lock(*map(Path,sys.argv[1:])),indent=2))
