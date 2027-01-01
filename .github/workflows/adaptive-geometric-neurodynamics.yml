@@ -1,0 +1,101 @@
+name: Adaptive Geometric Neurodynamics
+on:
+  push:
+    branches: [multidimensional]
+    paths:
+      - 'experiments/knowledge_core_unification/adaptive_geometric_neurodynamics/**'
+      - '.github/workflows/adaptive-geometric-neurodynamics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  MALLOC_ARENA_MAX: '2'
+  CUDA_VISIBLE_DEVICES: ''
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /ziwago/
+            /tools/probes/prepare_wave42_source_qualification.py
+            /experiments/knowledge_core_unification/adaptive_geometric_neurodynamics/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify unchanged independently reviewed native source
+        run: |
+          test "$(git rev-parse HEAD:ziwago)" = 429759d639e5603579de767423b84b013635c527
+          test "$(find ziwago -name '*.py' -type f | wc -l)" = 260
+      - name: Install numeric runtime
+        run: python -m pip install numpy==2.3.5
+      - name: Locality, reversibility, sparse energy and causal plasticity contracts
+        run: |
+          pkg=experiments.knowledge_core_unification.adaptive_geometric_neurodynamics
+          python -m unittest "$pkg.test_agn" "$pkg.test_contact_transport" "$pkg.test_conductance" "$pkg.test_native_adapter" -v
+      - name: Matched synthetic transport panel
+        run: python -m experiments.knowledge_core_unification.adaptive_geometric_neurodynamics.bench_contact_transport --output transport.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agn-contracts
+          path: transport.json
+          if-no-files-found: warn
+  actual-native:
+    needs: contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        seed: [17817,17819]
+        event_budget: [full,64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /ziwago/
+            /training/
+            /tools/*.py
+            /tools/probes/*.py
+            /experiments/multidimensional_knowledge/*/*.py
+            /experiments/knowledge_core_unification/adaptive_geometric_neurodynamics/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin native source and CPU runtime
+        run: |
+          test "$(git rev-parse HEAD:ziwago)" = 429759d639e5603579de767423b84b013635c527
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 PyYAML regex pyarrow psutil
+      - name: Matched stock, flat, typed and local adaptive native physiology
+        run: |
+          set -o pipefail
+          cpu=$(python -c 'import os; print(min(os.sched_getaffinity(0)))')
+          extra=()
+          if [ "${{ matrix.event_budget }}" != full ]; then extra=(--event-budget "${{ matrix.event_budget }}"); fi
+          timeout -k 15s 780s taskset -c "$cpu" prlimit --as=5500000000 --cpu=720 -- python -m experiments.knowledge_core_unification.adaptive_geometric_neurodynamics.native_audit --native --seed ${{ matrix.seed }} "${extra[@]}" > native.json 2> native.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agn-native-${{ matrix.seed }}-${{ matrix.event_budget }}
+          path: |
+            native.json
+            native.log
+          if-no-files-found: warn
