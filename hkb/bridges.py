@@ -113,8 +113,8 @@ class Gate:
         return self.replication.passed and self.local.passed
 
 
-class Extension:
-    """Discover once. No alternative is selected after a failed validation."""
+class _GuardedReader:
+    """Shared baseline, provenance, admission and decision trace."""
     def __init__(self, world, training, core):
         if type(core) is not int or not 1 <= core < len(training.view.inputs):
             raise ValueError("specify initial paths and additional context")
@@ -126,26 +126,7 @@ class Extension:
         self.exceptions = ExceptionBank.capture(
             world, training, predictions=tuple(self.view.classes[j] for j in old))
         self._verified = set()
-        best, self.terms, self.tested = _search(training.records, core, old,
-                                                np.array(training.labels), len(self.view.classes))
         self.axis = None
-        self.reason = "insufficient_support"
-        self.key = digest([self.base.key, vars(self.view), training.records, "residual-03"])
-        if best is None:
-            return
-        (_, _, term, label), stat = best
-        values = _indicator(training.records, term)
-        weights, _, rank, _ = np.linalg.lstsq(design, values, rcond=1e-10)
-        diff = values - design @ weights
-        rms = float(np.sqrt(np.mean(diff**2)))
-        if rms < 1e-8:
-            self.reason = "redundant"
-            return
-        error = float(abs(design.T @ (diff/rms)).max()/len(diff))
-        if error > 1e-7:
-            raise ArithmeticError("unstable residual")
-        self.axis = Axis(term, label, _readonly(weights), rms, int(rank), error, stat)
-        self.reason = "candidate"
 
     def _design(self, panel):
         rows = restrict(panel, self.core).records
@@ -154,19 +135,6 @@ class Extension:
 
     def _old(self, design):
         return (self.base.my + (design[:, 1:] - self.base.mx) @ self.base.coef).argmax(1)
-
-    def _predict(self, panel, mode):
-        design = self._design(panel)
-        base = self._old(design)
-        axis = self.axis
-        if mode == "base" or axis is None:
-            return base
-        signal = design @ axis.weights
-        if mode == "extended":
-            signal += axis.rms * axis.residual(panel.records, design)
-        elif mode != "projected":
-            raise ValueError(mode)
-        return np.where(signal > .5, axis.label, base)
 
     def _check(self, panel):
         _fixed(panel)
@@ -217,6 +185,64 @@ class Extension:
         if mode not in ("base", "projected", "extended"):
             raise ValueError(mode)
         return self._predict(panel, mode)
+
+
+class Extension(_GuardedReader):
+    """Discover once. No alternative is selected after a failed validation."""
+    def __init__(self, world, training, core):
+        super().__init__(world, training, core)
+        design = self._design(training)
+        old = self._old(design)
+        best, self.terms, self.tested = _search(training.records, core, old,
+                                                np.array(training.labels), len(self.view.classes))
+        self.reason = "insufficient_support"
+        self.key = digest([self.base.key, vars(self.view), training.records, "residual-03"])
+        if best is None:
+            return
+        (_, _, term, label), stat = best
+        values = _indicator(training.records, term)
+        weights, _, rank, _ = np.linalg.lstsq(design, values, rcond=1e-10)
+        diff = values - design @ weights
+        rms = float(np.sqrt(np.mean(diff**2)))
+        if rms < 1e-8:
+            self.reason = "redundant"
+            return
+        error = float(abs(design.T @ (diff/rms)).max()/len(diff))
+        if error > 1e-7:
+            raise ArithmeticError("unstable residual")
+        self.axis = Axis(term, label, _readonly(weights), rms, int(rank), error, stat)
+        self.reason = "candidate"
+
+    def _predict(self, panel, mode):
+        design = self._design(panel)
+        base = self._old(design)
+        axis = self.axis
+        if mode == "base" or axis is None:
+            return base
+        signal = design @ axis.weights
+        if mode == "extended":
+            signal += axis.rms * axis.residual(panel.records, design)
+        elif mode != "projected":
+            raise ValueError(mode)
+        return np.where(signal > .5, axis.label, base)
+
+
+class ContextReader(_GuardedReader):
+    """The same admission protocol for a frozen full-feature 02 model."""
+    def __init__(self, world, training, core, *, method):
+        if method not in ("linear", "uniform", "adaptive"):
+            raise ValueError("choose a frozen feature model")
+        super().__init__(world, training, core)
+        self.full = SemanticModel(training, method)
+        self.key = digest([self.base.key, self.full.key, "context-03"])
+
+    def _predict(self, panel, mode):
+        if mode == "base":
+            return self._old(self._design(panel))
+        if mode != "extended":
+            raise ValueError("no residual coordinate for this model")
+        # Validation outcomes are compared only after both predictions.
+        return self.full.scores(replace(panel, labels=())).argmax(1)
 
 
 class Audit:

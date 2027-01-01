@@ -4,6 +4,7 @@ import numpy as np
 from experiments.u03.growth import synthetic, build
 from experiments.u03.prepare import extract
 from hkb import (ActiveSearch, UncertainSearch, Audit, ExceptionBank, Extension, LocalAtlas,
+                 ContextReader,
                  PairGuard, Map)
 from hkb.bridges import Balance
 from hkb.geometry import anchor
@@ -218,6 +219,18 @@ class TransferTests(unittest.TestCase):
         self.assertFalse(Balance(7, 7, 0).passed)
         self.assertFalse(Balance(20, 12, 8).passed)
         self.assertTrue(Balance(20, 13, 7).passed)
+
+    def test_same_gate_for_full_coordinates(self):
+        full = ContextReader(self.d.world, self.d.train, self.d.core, method="uniform")
+        gate = full.validate(self.d.world, self.d.witness, self.dev)
+        self.assertTrue(gate.passed)
+        np.testing.assert_array_equal(full.predict(self.test, gate), self.d.truth["C"])
+        with self.assertRaises(ValueError):
+            full.predict(self.test, self.gate)
+        with self.assertRaises(ValueError):
+            full.ablation(self.test, gate, "projected")
+        with self.assertRaises(ValueError):
+            full.predict(self.dev, gate)
 
     def test_parser(self):
         obj = ["2", "_", "_", "PRON", "_", "PronType=Prs", "10", "obj"]

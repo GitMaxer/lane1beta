@@ -6,4 +6,4 @@ from .semantic import Query, View, SemanticModel, Proposal, continue_path
 from .acquisition import recommend
 from .inquiry import Inquiry, GuardedInquiry, Probe
 from .multiscale import LocalAtlas, ExceptionBank, ActiveSearch, PairGuard, UncertainSearch
-from .bridges import Extension, Audit
+from .bridges import Extension, Audit, ContextReader
