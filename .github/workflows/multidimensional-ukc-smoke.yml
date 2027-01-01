@@ -6,6 +6,7 @@ on:
       - 'experiments/knowledge_core_unification/**'
       - 'experiments/relational_fiber/**'
       - 'experiments/multidimensional_knowledge/fabric/**'
+      - 'experiments/multidimensional_knowledge/hmt12_graded_resonance/**'
       - 'experiments/hmce/typed_atlas/**'
       - 'experiments/hmce/ukc_bridge/**'
       - 'ziwago/**'
@@ -16,6 +17,7 @@ on:
       - 'experiments/knowledge_core_unification/**'
       - 'experiments/relational_fiber/**'
       - 'experiments/multidimensional_knowledge/fabric/**'
+      - 'experiments/multidimensional_knowledge/hmt12_graded_resonance/**'
       - 'experiments/hmce/typed_atlas/**'
       - 'experiments/hmce/ukc_bridge/**'
       - 'ziwago/**'
@@ -181,11 +183,86 @@ jobs:
           python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e '.[dev]'
-      - name: Independently qualify historical and exact HMT7 consumer candidates
+      - name: Checkout exact archived HMT7 runtime (not current)
+        uses: actions/checkout@v4
+        with:
+          ref: 3f5b41a1c0fb703511dc9c97145934ebc688c2fa
+          path: .wave20-hmt7-source
+          sparse-checkout: ziwago
+          persist-credentials: false
+      - name: Attach exact previously reviewed consumer bytes to archived HMT7 runtime
         run: |
-          python -m experiments.knowledge_core_unification.purple_hmt_native_qualification_p367.reproduce_hmt7_review --historical .wave20-historical --current . --out hmt7-source-review.json
+          python - <<'PYCODE'
+          import hashlib,json,pathlib,shutil
+          base=pathlib.Path('experiments/knowledge_core_unification/purple_hmt_native_qualification_p367')
+          manifest=json.loads((base/'HMT7_SOURCE_REVIEW.json').read_text())
+          out=pathlib.Path('.wave20-hmt7-source')
+          for family in ('consumer_files','mesh_files','helpers'):
+              for path,digest in manifest[family].items():
+                  raw=pathlib.Path(path).read_bytes()
+                  if hashlib.sha256(raw).hexdigest()!=digest:
+                      raise ValueError(f'changed reviewed input: {path}')
+                  target=out/path
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  target.write_bytes(raw)
+          for name in ('HMT7_SOURCE_REVIEW.json','hmt7_source_candidate.py','reproduce_hmt7_review.py'):
+              target=out/base/name
+              target.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(base/name,target)
+          PYCODE
+      - name: Independently reproduce historical and archived exact HMT7 candidate
+        run: |
+          python -m experiments.knowledge_core_unification.purple_hmt_native_qualification_p367.reproduce_hmt7_review --historical .wave20-historical --current .wave20-hmt7-source --out hmt7-source-review.json
       - uses: actions/upload-artifact@v4
         with:
           name: hmt7-source-review
           path: hmt7-source-review.json
+          if-no-files-found: error
+
+  research-wave21:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [blue, orange, yellow, hmce, hmce2, hkb, joint]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e '.[dev]'
+      - if: matrix.group == 'orange'
+        run: python -m pip install scikit-learn==1.8.0
+      - name: Wave21 integrated detached research qualification
+        run: python experiments/knowledge_core_unification/global_merge/wave21_smoke.py --group ${{ matrix.group }}
+  hmt12-source-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact historical package for independent source review
+        uses: actions/checkout@v4
+        with:
+          ref: 14e178835ac089624a72da50562501dbbfc0e0ff
+          path: .wave21-historical
+          sparse-checkout: ziwago
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e '.[dev]'
+      - name: Independently qualify historical and exact current HMT12 consumer candidates
+        run: |
+          python -m experiments.knowledge_core_unification.purple_hmt_native_qualification_p367.reproduce_hmt12_review --historical .wave21-historical --current . --out hmt12-source-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hmt12-source-review
+          path: hmt12-source-review.json
           if-no-files-found: error

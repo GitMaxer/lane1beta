@@ -44,7 +44,7 @@ class Bank:
         return self.generation
     def revoke(self,source,revision,*,owner,generation):
         self._check(owner,generation);old=self._groups.get(source)
-        if old is None or old[0]!=revision:raise ValueError('source revision mismatch')
+        if type(source) is not str or not source or type(revision) is not int or revision<0 or old is None or old[0]!=revision:raise ValueError('source revision mismatch')
         h,t=_hist(old[1]);nh=self._h-h;nt=self._t-t
         if np.any(nh<0) or np.any(nt<0):raise ValueError('histogram underflow')
         del self._groups[source];self._h=nh;self._t=nt;self.generation+=1

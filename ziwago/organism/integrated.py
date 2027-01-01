@@ -342,7 +342,8 @@ class IntegratedOrganism:
                 token_event_at_start: bool = True,
                 dwell_refractory_continuation: Optional[bool] = None,
                 capture_refractory_dwell: Optional[bool] = None,
-                stop_on_zonal_event: bool = False):
+                stop_on_zonal_event: bool = False,
+                fixed_tick_inputs: Optional[tuple[torch.Tensor, ...]] = None):
         """Run the local-rule inference/training loop.
 
         The downstream ``tick`` is under ``torch.no_grad()``; plasticity comes
@@ -399,6 +400,26 @@ class IntegratedOrganism:
         capture_refractory_dwell = bool(
             (candidate_capture if capture_refractory_dwell is None
              else capture_refractory_dwell) and inference_dwell)
+        # Opt-in research-only fixed sensory schedule. The outer decoder cue
+        # stays x; no callback, score, threshold override or adaptive dwell
+        # may select another input after the first physical tick.
+        scheduled = None
+        sent_inputs = None
+        if fixed_tick_inputs is not None:
+            if (not isinstance(fixed_tick_inputs, tuple) or len(fixed_tick_inputs) != duration
+                    or not 1 <= duration <= 8 or inference_dwell is False
+                    or plastic_override is not False or hippocampal_learning_override is not False
+                    or continuation_requested or stop_on_zonal_event or dwell_value_signal is not None
+                    or route_lock_ids is not None or token_event_at_start is not True
+                    or x.dtype != torch.float32 or x.layout != torch.strided
+                    or x.ndim != 1 or not bool(torch.isfinite(x).all())):
+                raise ValueError("fixed sensory schedule requires a bounded nonplastic awake dwell")
+            if any(not isinstance(v, torch.Tensor) or v.shape != x.shape or v.dtype != x.dtype
+                   or v.device != x.device or v.layout != torch.strided
+                   or not bool(torch.isfinite(v).all()) for v in fixed_tick_inputs):
+                raise ValueError("complete finite same-device FP32 sensory schedule required")
+            scheduled = tuple(v.detach().clone() for v in fixed_tick_inputs)
+            sent_inputs = []
         continuation_summary = None
         first_valid_event_tick = None
         # Planning can reject its inputs. Keep it outside the temporary
@@ -408,7 +429,12 @@ class IntegratedOrganism:
             self.training_active = bool(plastic_override)
         try:
             for tick_index in range(duration):
-                result = self.tick(core, x, concepts=concepts,
+                tick_input = x if scheduled is None else scheduled[tick_index]
+                if sent_inputs is not None:
+                    # Snapshot the actual tensor at the physical call seam,
+                    # not a reconstructed post-hoc pulse declaration.
+                    sent_inputs.append(tick_input.detach().cpu().tolist())
+                result = self.tick(core, tick_input, concepts=concepts,
                                    hippocampal_learning_override=hippocampal_learning_override,
                                    token_event=(token_event_at_start and tick_index == 0),
                                    capture_refractory_dwell=capture_refractory_dwell,
@@ -583,6 +609,8 @@ class IntegratedOrganism:
         ids = sorted(experts)
         # A silent final millisecond must not erase earlier evidence or its contributing experts.
         dwell_report["actual_ticks"] = int(actual_duration)
+        if sent_inputs is not None:
+            dwell_report["fixed_tick_inputs_fp32"] = sent_inputs
         dwell_report["path"] = "life_present_adaptive" if dwell_report["status"] == "adaptive" \
             else "life_present_fixed"
         dwell_report["error_after"] = float(min(

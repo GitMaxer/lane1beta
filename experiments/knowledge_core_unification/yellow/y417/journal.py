@@ -20,11 +20,11 @@ def atomic_file(path,data):
 
 class Journal:
     def __init__(self,root,manifest,planned_keys):
-        self.root=Path(root);self.root.mkdir(parents=True,exist_ok=True);self.keys=[tuple(k) for k in planned_keys]
+        self.root=Path(root);self.root.mkdir(parents=True,exist_ok=True);self.keys=[tuple(k) if type(k) in (tuple,list) else () for k in planned_keys]
         if not self.keys or len(set(self.keys))!=len(self.keys) or any(not k or any(type(x) is not str or not x for x in k) for k in self.keys):raise ValueError('unique typed planned keys')
         if type(manifest) is not dict or set(manifest)!={'owner','runtime_sha256','protocol','provenance'} or manifest['provenance'] not in ('native_execution','archived_replay') or any(type(v) is not str or not v for v in manifest.values()):raise ValueError('explicit owner/protocol/provenance')
         if len(manifest['runtime_sha256'])!=64 or any(x not in '0123456789abcdef' for x in manifest['runtime_sha256']):raise ValueError('runtime sha')
-        self.manifest=dict(manifest=manifest,planned_keys=[list(k) for k in self.keys]);raw=canon(self.manifest);self.genesis=digest(raw);p=self.root/'manifest.json'
+        self.manifest=dict(manifest=dict(manifest),planned_keys=[list(k) for k in self.keys]);raw=canon(self.manifest);self.genesis=digest(raw);p=self.root/'manifest.json'
         if not p.exists():atomic_file(p,raw)
         if p.read_bytes()!=raw:raise ValueError('owner or protocol drift')
         self.records=[];self.prev=self.genesis
@@ -43,7 +43,8 @@ class Journal:
         if any(type(x) is not int for x in (ticks,start,end)) or ticks<=0 or start<0 or end-start!=ticks:raise ValueError('actual tick accounting')
         if type(r['payload']) is not dict:raise ValueError('typed payload')
     def append(self,key,record):
-        k=tuple(key);self._validate_record(record);i=len(self.records)
+        if type(key) not in (tuple,list):raise ValueError('typed attempt key')
+        k=tuple(key);self._validate_record(record);record=json.loads(canon(record));i=len(self.records)
         if k in self.keys[:i]:
             old=self.records[self.keys.index(k)]
             if canon(old['record'])!=canon(record):raise ValueError('conflicting retry')

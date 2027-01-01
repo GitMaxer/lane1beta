@@ -1,0 +1,194 @@
+{
+  "seed": 8201,
+  "processes": [
+    {
+      "process": 0,
+      "commands": [
+        0,
+        4
+      ],
+      "phase": 0,
+      "edges": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "outputs": [
+        1,
+        0
+      ],
+      "switched": null,
+      "gate": null,
+      "contrast": null
+    },
+    {
+      "process": 1,
+      "commands": [
+        1,
+        2
+      ],
+      "phase": 0,
+      "edges": [
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          2
+        ],
+        [
+          1,
+          2,
+          0
+        ]
+      ],
+      "outputs": [
+        0,
+        1,
+        0
+      ],
+      "switched": 1,
+      "gate": {
+        "parent": 3,
+        "phase": 1
+      },
+      "contrast": [
+        [
+          5,
+          1,
+          2,
+          1
+        ],
+        [
+          5,
+          1,
+          7,
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "process": 2,
+      "commands": [
+        3,
+        6
+      ],
+      "phase": 0,
+      "edges": [
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "outputs": [
+        1,
+        1,
+        0
+      ],
+      "switched": 1,
+      "gate": {
+        "parent": 1,
+        "phase": 2
+      },
+      "contrast": [
+        [
+          3,
+          6,
+          3
+        ],
+        [
+          3,
+          1,
+          6,
+          3
+        ]
+      ]
+    },
+    {
+      "process": 3,
+      "commands": [
+        5,
+        7
+      ],
+      "phase": 0,
+      "edges": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "outputs": [
+        0,
+        1,
+        1
+      ],
+      "switched": null,
+      "gate": null,
+      "contrast": null
+    }
+  ],
+  "result": {
+    "worlds": 1,
+    "expected_groups": 4,
+    "expected_links": 2,
+    "dense_cells": 432,
+    "combinations": 54,
+    "train": 768,
+    "review": 64,
+    "test": 160,
+    "missing": 39,
+    "novel_joint": 0,
+    "partition": 1,
+    "joint_cells": 123,
+    "joint_hits": 35,
+    "joint_errors": 125,
+    "joint_unseen": 1,
+    "independent_closed": 1,
+    "accepted": 1,
+    "cells": 28,
+    "links": 2,
+    "tp": 2,
+    "fp": 0,
+    "exact_links": 1,
+    "local_states": 11,
+    "state_counts_ok": 1,
+    "probes": 2,
+    "probe_commands": 16,
+    "hidden": 2,
+    "witnessed": 2,
+    "hidden_witnessed": 2,
+    "hits": 160,
+    "late_hits": 80,
+    "off_hits": 32,
+    "off_late_hits": 13,
+    "off_errors": 128
+  }
+}

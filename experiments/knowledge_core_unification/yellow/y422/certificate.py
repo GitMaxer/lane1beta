@@ -30,10 +30,13 @@ def make(prefix,full,*,owner,manifest,raw_pin,plan,stale=False):
     payload=dict(version='Y422-1',owner=owner,initial_owner=manifest['owner'],source=source,context=ctx,memory256=manifest['memory256'],memory512=manifest['memory512'],route=route,token_ids_sha256=sha(canonical(prefix['ids'])),input_sha256=prefix['input']['sha256'],raw_sha256=raw_pin['sha256'],raw_bytes=raw_pin['size'],prefix_sha256=sha(canonical(prefix['rows'])),start_clock=clocks[0]-1,end_clock=clocks[-1],previous_active_clock=clocks[observed['previous_active_tick']-1],physical_ticks=n,execution_permitted=False,post_prefix_owner_state_sealed=False)
     return dict(payload=payload,sha256=sha(canonical(payload)))
 
-def verify_binding(receipt,expected):
+def verify_binding(receipt,expected,*,expected_receipt_sha256=None):
+    """Legacy subset binding is diagnostic only; supply an independently held
+    full receipt digest to bind every metadata field against re-hashing."""
     if type(receipt) is not dict or set(receipt)!={'payload','sha256'}:raise ValueError('receipt type')
     p=receipt['payload'];
-    if sha(canonical(p))!=receipt['sha256'] or p.get('execution_permitted') is not False or p.get('post_prefix_owner_state_sealed') is not False:raise ValueError('receipt integrity/authority')
+    if type(p) is not dict or sha(canonical(p))!=receipt['sha256'] or p.get('execution_permitted') is not False or p.get('post_prefix_owner_state_sealed') is not False:raise ValueError('receipt integrity/authority')
+    if expected_receipt_sha256 is not None and (type(expected_receipt_sha256) is not str or len(expected_receipt_sha256)!=64 or expected_receipt_sha256!=receipt['sha256']):raise ValueError('external full receipt mismatch')
     required=('owner','memory256','memory512','route','token_ids_sha256','raw_sha256','raw_bytes','prefix_sha256','end_clock')
     if type(expected) is not dict or set(expected)!=set(required) or any(expected[k]!=p.get(k) for k in required):raise ValueError('external binding mismatch')
     return False # no permission to operate even if every binding matches

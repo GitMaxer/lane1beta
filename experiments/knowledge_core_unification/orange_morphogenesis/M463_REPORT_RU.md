@@ -1,0 +1,7 @@
+# M463 — контролируемое нейтральное окно между независимыми ролями
+
+Отдельный свежий replay seed456111: acquisition 5/12, 4/18 joint orders имеют оба independently acquired constituent skills, stock native single-joint 0/18. На этих 4 заранее допущенных order pairs сравнили continuous no gap, ровно два настоящих zero-external-sensory ticks перед первым сегментом и ровно два между их natural EOS. Полный vocabulary, no reset, общий 4-decision cap, actual raw spike/MESH frames и refractory counters, без target selection/forced EOS. Before и between одинаковый дополнительный actual work.
+
+Все три arms 4/4 правильных двухсегментных readbacks: none 80 actual ticks, before и between по 88. Межрольная пауза уменьшила refractory count в 3/4 (3→2, 5→4, 3→2, 4→4), даёт реальные 2/4/2/4 raw spikes, не компенсирует ошибок (в данном владельце их нет и без паузы). До первой роли refractory 2→1 во всех случаях, также живые события. Таким образом gap=2 **не улучшил** уже квалифицированные маршруты, добавил 10% physical work; не рекомендуем default. Это отдельный independent owner, не повторение двух интерференционных потерь 456101 из M459. Для адаптивного интервала потребуется causal calibration на FIT/CAL с реально проблемными переходами, а не повышение длительности до случайного успеха.
+
+Все endpoints actual current clock; complete evidence and exact owner rollback. Это по-прежнему два genuine native segments, не одна free joint реплика.

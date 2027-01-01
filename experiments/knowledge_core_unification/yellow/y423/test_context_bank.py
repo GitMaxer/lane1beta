@@ -13,4 +13,11 @@ class Test(unittest.TestCase):
     with self.assertRaises(ValueError):b.exclude('A','x',owner='o',generation=b.generation)
     with self.assertRaises(ValueError):b.exclude('D','y',owner='o',generation=old)
     with self.assertRaises(ValueError):b.put('E','x',0,np.ones((1,8,2),dtype=int),owner='o',generation=b.generation)
+ def test_typed_revocation_and_no_partial_change(self):
+    b=ContextBank('o',('A',));b.put('A','s',0,np.ones((1,8,2),dtype=int),owner='o',generation=0)
+    for revisions,generation in (({'A':False},1),({'A':0},True),({'A':0.0},1)):
+        with self.assertRaises(ValueError):b.revoke_source('s',revisions,owner='o',generation=generation)
+    self.assertEqual(b.generation,1);self.assertIn('s',b._banks['A']._groups)
+    with self.assertRaises(ValueError):b._banks['A'].revoke('s',False,owner=b._banks['A'].owner,generation=1)
+    self.assertEqual(b.revoke_source('s',{'A':0},owner='o',generation=1),2)
 if __name__=='__main__':unittest.main()
