@@ -51,6 +51,8 @@ def summarize(d):
  for phase in ('acquire','final'):
   old={(r['group'],r['source']):r for r in rs if r['phase']=='initial'and r['group']in ('old','A','B')}
   current={(r['group'],r['source']):r for r in rs if r['phase']==phase and r['group']in ('old','A','B')}
+  if not current:
+   retain[phase]=dict(status='phase_not_sealed',initial=len(old));continue
   retain[phase]=dict(initial=len(old),current=len(current),initial_correct=sum(x['correct']for x in old.values()),prior_correct_retained=sum(old[k]['correct']and r['correct']for k,r in current.items()),exact_whole_trajectories=sum(trajectory(old[k])==trajectory(r)for k,r in current.items()))
  local={}
  for kind,keys in [('corrected',[(s,c)for s,c,i,v in dataset0['revise']]),('unrelated',[x for x in sorted(dataset0['values'])if x not in set([(s,c)for s,c,i,v in dataset0['revise']]+list(dataset0['revoked'])+list(dataset0['conflicts']))][:4])]:

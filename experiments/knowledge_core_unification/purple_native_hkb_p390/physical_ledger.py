@@ -56,6 +56,10 @@ def ledger(root):
      path=f'spectral-native-{classes}-{seed}.{phase}.json'
      if (root/path).is_file():
       add(f'broad spectral native sealed cumulative phase {classes}/{seed}/{phase}, incomplete',path,('physical_ticks',));break
+ for seed in (12901,12903):
+  for arm in ('grouped-original','balanced-original','balanced-diverse'):
+   path=f'spectral-balanced-{arm}-{seed}.json'
+   if (root/path).is_file():add(f'fresh triadic matched calendar {seed}/{arm}',path,('physical_ticks',))
  for seed in (12801,12803,12807,12809):
   for arm in ('calendar','fit-stop'):
    path=f'calendar-stop-{arm}-{seed}.json'

@@ -3,6 +3,8 @@ import argparse,json
 from pathlib import Path
 from collections import Counter,defaultdict
 def trajectory(r):return (r['actual'],r['eos'],r['finish'],r['score_trace'],r['window_trace'],r['physical_ticks'])
+def physical_trajectory(r):
+ return (r['actual'],r['eos'],r['finish'],r['score_trace'],[{k:w[k]for k in ('input_sha','physical_frames','event')}for w in r['window_trace']],r['physical_ticks'])
 def summarize(d):
  assert d['qualification']is False and d['classes']==3 and d['physical_ticks']==sum(a['physical_ticks']for a in d['arms'])
  arms={};counts={};margins={}
@@ -36,7 +38,7 @@ def summarize(d):
   assert arms.keys()=={'stock','cap2','cap2-sham'}
   st=arms['stock'];re=arms['cap2'];sh=arms['cap2-sham'];assert st.keys()==re.keys()==sh.keys()
   for a,v in [('cap2',re),('cap2-sham',sh)]:
-   controls[a]=dict(prior_correct_retained=sum(st[k]['correct']and v[k]['correct']for k in st),prior_correct_lost=sum(st[k]['correct']and not v[k]['correct']for k in st),new_exact=sum(not st[k]['correct']and v[k]['correct']for k in st),exact_trajectory=sum(trajectory(st[k])==trajectory(v[k])for k in st),exact_first_input=sum(bool(st[k]['window_trace'])and bool(v[k]['window_trace'])and st[k]['window_trace'][0]['input_sha']==v[k]['window_trace'][0]['input_sha']for k in st))
+   controls[a]=dict(prior_correct_retained=sum(st[k]['correct']and v[k]['correct']for k in st),prior_correct_lost=sum(st[k]['correct']and not v[k]['correct']for k in st),new_exact=sum(not st[k]['correct']and v[k]['correct']for k in st),exact_trajectory_including_policy_telemetry=sum(trajectory(st[k])==trajectory(v[k])for k in st),physical_trajectory_exact=sum(physical_trajectory(st[k])==physical_trajectory(v[k])for k in st),eventful_onset_rows=sum(bool(r['window_trace'])and r['window_trace'][0]['event']for r in st.values()),eventful_onset_physical_exact=sum(physical_trajectory(st[k])==physical_trajectory(v[k])for k in st if st[k]['window_trace']and st[k]['window_trace'][0]['event']),exact_first_input=sum(bool(st[k]['window_trace'])and bool(v[k]['window_trace'])and st[k]['window_trace'][0]['input_sha']==v[k]['window_trace'][0]['input_sha']for k in st))
   eq=[k for k in st if re[k]['physical_ticks']==sh[k]['physical_ticks']]
   extra=lambda r:sum(w.get('extra_windows',0)or 0 for w in r['window_trace'])
   matched_extra=[k for k in eq if extra(re[k])==extra(sh[k])>0]
