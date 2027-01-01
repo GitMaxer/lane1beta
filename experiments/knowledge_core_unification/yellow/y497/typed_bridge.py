@@ -27,7 +27,7 @@ def field_receipt(bridge,chart,core,lex,memory,q,pin,receipt):
  elif type(receipt) in (SupportObservation,OnlineSupportObservation):
   known='support_assisted';z=sha256((~mask.reshape(2,128)).tobytes()).hexdigest()
   if type(receipt) is SupportObservation and receipt.positive!=tuple(tuple(map(int,np.flatnonzero(z))) for z in mask.reshape(2,128)):raise ValueError('changed explicit physical positive support')
-  if receipt.status!='qualified_support_assisted' or receipt.field_sha!=p.h_sha or receipt.observed!=n or receipt.assigned!=n or (receipt.declared_zero_count if type(receipt) is SupportObservation else receipt.declared_structural_zeros)!=256-n or receipt.zero_mask_sha!=z:raise ValueError('incomplete current support-assisted receipt')
+  if receipt.status!=('qualified_support_assisted' if type(receipt) is SupportObservation else 'qualified_online_support') or receipt.field_sha!=p.h_sha or receipt.observed!=n or receipt.assigned!=n or (receipt.declared_zero_count if type(receipt) is SupportObservation else receipt.declared_structural_zeros)!=256-n or receipt.zero_mask_sha!=z:raise ValueError('incomplete current support-assisted receipt')
  else:raise ValueError('explicit audited physical receipt type required')
  if receipt.source_pin!=p.source_pin or receipt.generation!=memory.generation or receipt.values is None or not _pin(receipt.native_sha) or receipt.max_error is None or not math.isfinite(receipt.max_error) or receipt.max_error>1e-4:raise ValueError('invalid current physical receipt authority')
  r=np.frombuffer(receipt.values,'<f8');assert r.shape==(256,) and np.isfinite(r).all();er=float(np.max(abs(r-h)))

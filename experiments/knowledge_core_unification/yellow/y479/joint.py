@@ -11,7 +11,6 @@ from experiments.knowledge_core_unification.yellow.y467.adapter import total
 from experiments.knowledge_core_unification.yellow.y478.support_lane import schedule
 from experiments.knowledge_core_unification.yellow.y436.minimax_schedule import PacketPin
 from experiments.knowledge_core_unification.yellow.y438.dose import quantize
-except ModuleNotFoundError:raise
 MODES=('carrier_lexical','measured','mask_only','neutral','sham')
 
 def prepare_joint(route,q,m,trees,anchor):

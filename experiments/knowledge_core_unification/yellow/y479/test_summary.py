@@ -27,3 +27,8 @@ class Summary(TestCase):
     elif a['mode']=='sham':self.assertEqual(a['receipt_status'],'refused');self.assertFalse(a['transport'])
  def test_manifest(self):
   manifest=json.loads((ROOT/'raw_manifest.json').read_text());self.assertEqual([r['sha256'] for r in manifest],[r['raw_sha'] for r in self.rows])
+
+
+def test_native_joint_module_import():
+ from experiments.knowledge_core_unification.yellow.y479.joint import prepare_joint
+ assert callable(prepare_joint)

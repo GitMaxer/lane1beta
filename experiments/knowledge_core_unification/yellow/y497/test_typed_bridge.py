@@ -31,6 +31,15 @@ def test_wrong_current_source_or_mask_refusal(fx):
  for bad in (replace(r,source_pin='0'*64),replace(r,generation='stale'),replace(r,positive=((),())),replace(r,observed=r.observed-1),replace(r,declared_zero_count=0),replace(r,max_error=.01)):
   with pytest.raises(ValueError):transmit(b,c,core,lex,m,q,pin,bad,x,x)
 
+def test_online_observation_status_explicit(fx):
+ from experiments.knowledge_core_unification.yellow.y488.carrier import OnlineSupportObservation
+ _,m,_,_,core,lex,c,b,q,r,x=fx
+ # synthetic receipt fixture checks correct type/status, no actual native claim
+ o=OnlineSupportObservation('qualified_online_support','synthetic_fixture_only',r.source_pin,r.field_sha,r.generation,'a'*64,r.native_sha,r.observed,r.assigned,r.declared_zero_count,r.zero_mask_sha,r.max_error,r.values)
+ y,meta=transmit(b,c,core,lex,m,q,PacketPin.capture(q,m),o,x,x);assert meta['scope']=='support_assisted' and np.isfinite(y).all()
+ with pytest.raises(ValueError):transmit(b,c,core,lex,m,q,PacketPin.capture(q,m),replace(o,status='qualified_support_assisted'),x,x)
+
 def test_old_receipt_not_current_after_real_append(fx):
  body,m,states,src,core,lex,c,b,q,r,x=fx;pin=PacketPin.capture(q,m);protected=protect_history(b,c,core,lex,m,q,pin,r);record(body,'obs-'+src[1]['id'],src[1]['id'],states[src[1]['id']]);m2=m.refresh();c2=ca(c,core,lex,m2,key(src[1]['id']));b2,_=extend(b,c2,core,lex,m2,extra_protected=(protected,));assert b.factors==b2.factors[:-1];q2=QualifiedPacket.issue(m2,q.address)
  with pytest.raises(ValueError):transmit(b2,c2,core,lex,m2,q2,PacketPin.capture(q2,m2),r,x,x)
+
