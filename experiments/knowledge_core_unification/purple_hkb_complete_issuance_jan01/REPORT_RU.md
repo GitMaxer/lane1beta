@@ -46,3 +46,9 @@ python -m experiments.knowledge_core_unification.purple_hkb_complete_issuance_ja
 python -m unittest -q experiments.knowledge_core_unification.purple_hkb_complete_issuance_jan01.test_complete experiments.knowledge_core_unification.purple_hkb_complete_issuance_jan01.test_interval
 python -m experiments.knowledge_core_unification.purple_hkb_complete_issuance_jan01.interval_benchmark
 ```
+
+## Дополнение: строгий инвентарь самого Atlas
+
+Независимый следующий эксперимент [delta issuance](../purple_hkb_delta_issuance_jan01/REPORT_RU.md) обнаружил дополнительную границу: если из внутреннего Atlas event index исключить один из двух зарегистрированных witness, старый `CompleteSeal` считает конкурента недостаточно подтверждённым, несмотря на совпадающие `_active`/`_postings`. Согласованно удалённый из M конкурент тогда снова допускается. Этот контроль моделирует повреждение внутреннего индекса, не внешнюю атаку на доверенный процесс.
+
+`strict.py` теперь предоставляет рекомендуемую **полную** исследовательскую выдачу: независимый `validate_atlas_inventory` проверяет сырые записи, точные текущие pins/heads, event witness identity, counts/members/postings, отсутствие пропущенных или чужих источников; затем выполняется прежняя проверка всех векторных полей. `StrictSession.query` объединяет её с `interval.py` (отказ на границе решения). Предыдущие API сохранены только как воспроизводимые контроли. 3 новых теста: согласованно исключённый конкурент принят историческим CompleteSeal, но отвергнут обоими строгими входами; живое чтение не меняет owner и прохождение нового epoch требует reissue. 38/38 связанных тестов прошли (11 прежних, 3 strict, 24 delta/helper). Модель доверия остаётся процесс-локальной; для непрерывных инкрементальных изменений применение только через отдельно проверенный exclusive owner gate, без автоматического изменения native runtime.

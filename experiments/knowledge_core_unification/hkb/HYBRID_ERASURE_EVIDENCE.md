@@ -1,0 +1,1 @@
+Full per-attempt erasure JSON is 2.2 MB and retained in the research workspace. This commit includes page-by-page scenario counts, allocations, medians, max admitted error, ordinal capacity outcome counts, original SHA-256, source and benchmark collector for reproduction. No opaque archive.
