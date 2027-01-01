@@ -128,7 +128,7 @@ class Lab:
         x = self._commands(self.rng(7, self.release), 8)
         return x, np.array([self._outputs(w, "test")[0][:, 0] for w in x])
 
-    def correct(self, d):
+    def basis_correct(self, d):
         if not d.accepted:
             return False
         expected = [(self.a, 0, self.delay[0], self.rates[0]),
@@ -142,11 +142,16 @@ class Lab:
             m = measured.get((port, order))
             if not m or m.delay != lag or abs(m.decay-rate) > .05:
                 return False
+        core = d.basis.modes[d.accepted.core]
+        return PORTS.index(core.port) == self.a and core.order == 0
+
+    def correct(self, d):
+        if not self.basis_correct(d):
+            return False
+
         def name(i):
             m = d.basis.modes[i]
             return PORTS.index(m.port), m.order
-        if name(d.accepted.core) != (self.a, 0):
-            return False
         concept = d.accepted.concept
         if self.kind == "linear":
             return concept is None

@@ -11,7 +11,9 @@ def rms(x):
 
 def evolve(x, delay, decay):
     """Batch x time x feature. A reset precedes every row of the batch."""
-    if type(delay) is not int or delay < 0 or np.any((np.asarray(decay) < 0) | (np.asarray(decay) >= 1)):
+    decay = np.asarray(decay)
+    if (type(delay) is not int or delay < 0 or not np.isfinite(decay).all()
+            or np.any((decay < 0) | (decay >= 1))):
         raise ValueError("need a causal stable filter")
     y = np.zeros_like(x, dtype=float)
     previous = 0.

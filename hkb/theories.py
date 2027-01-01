@@ -42,9 +42,11 @@ def exploration(basis, opening, menu):
 
 class _Regression:
     """Profile out the intercept and original mode for all candidate columns."""
-    def __init__(self, x, y, core):
+    def __init__(self, x, y, core, direct=None):
         self.core = core
         self.x = np.column_stack((np.ones(y.size), x[..., core].ravel()))
+        if direct is not None:
+            self.x = np.column_stack((self.x, direct.ravel()))
         self.y = y.ravel()
         self.inverse = np.linalg.pinv(self.x)
         self.initial = self.inverse@self.y
@@ -65,7 +67,7 @@ class _Regression:
         return err, np.vstack((coefs, weight)).T
 
 
-def _memory_search(reg, raw, factors):
+def fit_filters(reg, raw):
     """Profile a lagged recurrence and refine the best distinct supports."""
     scores = []
     for decay in np.linspace(0., .9, 10):
@@ -100,9 +102,8 @@ def _memory_search(reg, raw, factors):
     err, coef = reg.fit(evolve(source, 0, p))
     result = []
     for i, (j, lag) in enumerate(selected):
-        term = Concept(factors[j], lag, round(float(p[i]), 6))
         if np.isfinite(err[i]):
-            result.append(Explanation(reg.core, term, tuple(coef[i].tolist()), float(err[i])))
+            result.append((j, lag, round(float(p[i]), 6), tuple(coef[i].tolist()), float(err[i])))
     return result
 
 
@@ -146,7 +147,8 @@ def grow(states, y, original, *, depth=3, prior=()):
         else:
             factors += [(i,) for i in range(states.shape[-1])]
             raw = np.stack([Concept(f).evaluate(states) for f in factors], axis=-1)
-            options = _memory_search(reg, raw, factors)
+            options = [Explanation(reg.core, Concept(factors[j], lag, rate), coef, error)
+                       for j, lag, rate, coef, error in fit_filters(reg, raw)]
         best = min((o.error for o in options), default=None)
         log.append((family, reg.count-start, best))
         if best is not None and best <= FIT:

@@ -5,7 +5,7 @@ import numpy as np
 from .core import digest
 from .panels import Origin
 from .temporal import Basis, Concept, Explanation, infer_basis, rms
-from .reform import compose, select
+from .reform import Contrast, compose, extend_contrasts, select
 from .theories import FIT, Search, choose, exploration, grow, primitive
 from .witness import Acquisition, Independence, Rig, Unresolved, inspect_sources
 
@@ -41,10 +41,15 @@ class Schedule:
                 raise ValueError("reformulation requires fresh episodes")
             object.__setattr__(self, "revision", fresh)
             menus += (fresh,)
+        else:
+            object.__setattr__(self, "revision", ())
         if len({len(m[0]) for m in menus}) != 1 or len(self.audits) < 2:
             raise ValueError("need aligned reset durations and two audits")
         all_waves = sum(menus, ())
-        if len(set(all_waves)) != len(all_waves):
+        pulses = np.zeros((len(self.rig.ports), len(self.opening[0]), len(self.rig.ports)))
+        pulses[:, 0] = np.eye(len(self.rig.ports))
+        reserved = _waves(np.concatenate((pulses, -pulses)), len(self.rig.ports))
+        if set(reserved).intersection(all_waves) or len(set(all_waves)) != len(all_waves):
             raise ValueError("discovery, refutation and audit require distinct histories")
 
 
@@ -199,9 +204,9 @@ class Inquiry:
 
 
 def inquire(schedule, read, *, seed, policy="active", depth=3, prior=(), reform="active"):
-    """Discovery may grow the dictionary. A refutation can only remove models."""
+    """Counterexamples gate composition but never enter subsequent regression."""
     if (policy not in ("first", "random", "active")
-            or reform not in ("active", "random", "fixed", "stop")
+            or reform not in ("active", "random", "fixed", "stop", "exhaustive")
             or type(depth) is not int or depth not in range(4)
             or type(seed) is not int or seed < 0):
         raise ValueError("unknown experiment policy, vocabulary or seed")
@@ -234,9 +239,9 @@ def inquire(schedule, read, *, seed, policy="active", depth=3, prior=(), reform=
         raw = np.asarray(histories).reshape(target.size, -1)
         instantaneous = np.column_stack((np.ones(target.size), raw))
         instant = tuple(np.linalg.lstsq(instantaneous, target.ravel(), rcond=1e-10)[0].tolist())
-        proposals = {}
+        proposals, transforms = {}, {}
         for d in prior:
-            if (not d.accepted or not isinstance(d.accepted.concept, Concept)
+            if (not d.accepted or not isinstance(d.accepted.concept, (Concept, Contrast))
                     or d.rig.ports != rig.ports or d.rig.laws != rig.laws):
                 continue
             # The frozen parent law is shared. Its provenance must not be
@@ -244,6 +249,9 @@ def inquire(schedule, read, *, seed, policy="active", depth=3, prior=(), reform=
             groups = frozenset(g for law in rig.laws for g in law.sources)
             now = s.acquisition.origin
             d.origin.separate(Origin(now.groups-groups, now.subjects, now.facts))
+            if isinstance(d.accepted.concept, Contrast):
+                transforms[d.key] = (d.accepted.concept.operation, d.origin)
+                continue
             concept = d.accepted.concept.rebind(d.basis, basis)
             if concept:
                 proposals[d.key] = concept
@@ -276,6 +284,14 @@ def inquire(schedule, read, *, seed, policy="active", depth=3, prior=(), reform=
                     larger = np.concatenate((target, fresh[:, :, 0]))
                     reconsidered = (grow(extended, larger, original, depth=depth)
                                     if reform == "fixed" else compose(extended, larger, rivals))
+                    if reconsidered.family == "contrast" and not reconsidered.alternatives:
+                        if reform == "exhaustive":
+                            ops = ("square", "cube", "absolute")
+                        else:
+                            ops = tuple(op for op, _ in transforms.values())
+                            recalled = tuple(sorted((*recalled, *transforms)))
+                            dependencies.extend(origin for _, origin in transforms.values())
+                        reconsidered = extend_contrasts(extended, larger, rivals, reconsidered, ops)
                     survivors = reconsidered.alternatives
                 if len(survivors) != 1:
                     raise Unresolved("ambiguous" if survivors else "refuted")
@@ -358,8 +374,9 @@ class TemporalMemory:
         result = {m.key: m for m in d.basis.modes}
         term = d.accepted.concept
         if term:
-            if not isinstance(term, Concept):
-                for part in (term.primary, term.rival):
+            if isinstance(term, Contrast):
+                raw = replace(term, delay=0, decay=0.)
+                for part in (term.primary, term.rival, raw):
                     result[part.key(d.basis)] = part
             result[term.key(d.basis)] = term
         return result

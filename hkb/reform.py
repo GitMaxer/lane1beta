@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from itertools import permutations
 import numpy as np
 from .core import digest
-from .temporal import Concept, rms
-from .theories import FIT, Search
+from .temporal import Concept, evolve, rms
+from .theories import FIT, Search, _Regression, fit_filters
 
 
 @dataclass(frozen=True)
@@ -12,20 +12,30 @@ class Contrast:
     primary: Concept
     rival: Concept
     operation: str
+    delay: int = 0
+    decay: float = 0.
+
+    def __post_init__(self):
+        if (self.operation not in ("absolute", "square", "cube") or type(self.delay) is not int
+                or self.delay < 0 or not 0 <= self.decay < 1):
+            raise ValueError("invalid contrast")
 
     def key(self, basis):
-        return digest(["hkb.contrast.1", self.primary.key(basis), self.rival.key(basis),
-                       self.operation])
+        raw = digest(["hkb.contrast.1", self.primary.key(basis), self.rival.key(basis),
+                      self.operation])
+        if self.delay or self.decay:
+            return digest(["hkb.filter.1", raw, self.delay, self.decay])
+        return raw
 
     def evaluate(self, states):
         delta = self.primary.evaluate(states)-self.rival.evaluate(states)
         if self.operation == "absolute":
-            return abs(delta)
-        if self.operation == "square":
-            return delta**2
-        if self.operation == "cube":
-            return delta**3
-        raise ValueError("unknown transformation")
+            raw = abs(delta)
+        elif self.operation == "square":
+            raw = delta**2
+        else:
+            raw = delta**3
+        return evolve(raw, self.delay, self.decay) if self.delay or self.decay else raw
 
 
 @dataclass(frozen=True)
@@ -75,3 +85,26 @@ def compose(states, y, rivals):
     best = min((m.error for m in scored), default=None)
     winners = tuple(m for m in scored if m.error <= min(FIT, best+.00075))
     return Search("contrast", winners, (("contrast", count, best),))
+
+
+def extend_contrasts(states, y, rivals, static, operations):
+    """Reuse a previously admitted difference operator in a new temporal law."""
+    if static.family != "contrast" or static.alternatives or not operations:
+        return static
+    operations = sorted(set(operations))
+    scores = []
+    count = 0
+    for a, b in permutations(rivals, 2):
+        reg = _Regression(states, y, a.core, direct=a.concept.evaluate(states))
+        if np.linalg.matrix_rank(reg.x, tol=1e-8) != reg.x.shape[1]:
+            continue
+        raw = np.stack([Contrast(a.concept, b.concept, op).evaluate(states)
+                        for op in operations], axis=-1)
+        for j, lag, rate, coef, error in fit_filters(reg, raw):
+            term = Contrast(a.concept, b.concept, operations[j], lag, rate)
+            scores.append(Composition(a.core, term, coef, error))
+        count += reg.count
+    best = min((m.error for m in scores), default=None)
+    winners = tuple(m for m in scores if m.error <= min(FIT, best+.00075))
+    return Search("filtered_contrast", winners,
+                  static.trials+(("filtered_contrast", count, best),))

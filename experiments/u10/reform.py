@@ -3,7 +3,7 @@ from dataclasses import replace
 from collections import Counter
 import json
 import numpy as np
-from hkb.timeline import inquire, TemporalMemory
+from hkb.timeline import inquire
 from hkb.reform import Contrast
 from .lab import Lab, PORTS
 
@@ -37,14 +37,16 @@ class DisagreementLab(Lab):
         return signal, pickup
 
     def correct(self, d):
-        if not d.accepted or not isinstance(d.accepted.concept, Contrast):
+        if not self.basis_correct(d) or not isinstance(d.accepted.concept, Contrast):
             return False
         term = d.accepted.concept
-        def roles(c):
-            return sorted(PORTS.index(d.basis.modes[i].port) for i in c.factors)
-        return bool(term.operation == self.shape and roles(term.primary) == sorted((self.a, self.b))
-                    and roles(term.rival) == sorted((self.a, self.c))
-                    and PORTS.index(d.basis.modes[d.accepted.core].port) == self.a)
+
+        def matches(c, port):
+            modes = [d.basis.modes[i] for i in c.factors]
+            return (not c.delay and not c.decay and all(m.order == 0 for m in modes)
+                    and sorted(PORTS.index(m.port) for m in modes) == sorted((self.a, port)))
+        return bool(term.operation == self.shape and matches(term.primary, self.b)
+                    and matches(term.rival, self.c) and not term.delay and not term.decay)
 
 
 def trial(seed, shape):

@@ -6,6 +6,7 @@ from experiments.u07.samples import cases
 from experiments.u10.lab import Lab, LAWS, PORTS, TICKS
 from experiments.u10.reform import DisagreementLab
 from experiments.u10.innovations import Disturbance
+from experiments.u10.succession import Successor
 from hkb import TemporalMemory, Panel, inquire_dynamics, detect_innovation
 from hkb.temporal import Concept, evolve, infer_basis
 from hkb.timeline import Wave
@@ -23,7 +24,7 @@ class Dynamics(unittest.TestCase):
         z = evolve(x, 3, .7)
         np.testing.assert_allclose(z[0, 3:], .3*.7**np.arange(17))
         self.assertTrue(np.all(z[:, :3] == 0) and np.all(z[1] == 0))
-        for lag, rate in ((-1, .2), (0, 1.), (1, -.1)):
+        for lag, rate in ((-1, .2), (0, 1.), (1, -.1), (2, np.nan)):
             with self.assertRaises(ValueError):
                 evolve(x, lag, rate)
 
@@ -78,7 +79,10 @@ class Dynamics(unittest.TestCase):
 
     def test_schedule_must_be_disjoint_and_bounded(self):
         w = Lab(10100, "product")
+        pulse = np.zeros((TICKS, len(PORTS)))
+        pulse[0, 1] = -1.
         for options in (dict(audits=w.schedule.opening), dict(frontier=w.schedule.challenges),
+                        dict(revision=[pulse]),
                         dict(revision=w.schedule.audits), dict(reversal=1),
                         dict(challenges=np.ones((2, 48, 3))*2)):
             with self.assertRaises(ValueError):
@@ -312,3 +316,51 @@ class Unforced(unittest.TestCase):
         self.assertEqual(true.status, "predictive")
         self.assertEqual(true.key, artifact.key)
         self.assertEqual(self.examine("bypass").status, "upstream_conflict")
+
+
+class Succession(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.a = a = DisagreementLab(10600, "cube")
+        cls.b = b = Successor(a.seed, "cube")
+        cls.first = TemporalMemory().learn(a.schedule, a.read, seed=a.seed)
+        cls.second = cls.first.learn(b.schedule, b.read, seed=a.seed, transfer=True)
+        cls.d = cls.second.resolve(b.rig)
+
+    def test_second_generation_changes_roles_and_adds_memory(self):
+        a, b, d = self.a, self.b, self.d
+        self.assertNotEqual(a.b, b.b)
+        self.assertTrue(b.correct(d))
+        self.assertEqual(d.recalled, (self.first.resolve(a.rig).key,))
+        self.assertEqual(d.reconsidered.family, "filtered_contrast")
+        self.assertEqual(len(d.new_questions), 2)
+        term = d.accepted.concept
+        raw = replace(term, delay=0, decay=0.)
+        definitions = self.second.definitions(b.rig)
+        self.assertNotEqual(term.key(d.basis), raw.key(d.basis))
+        for c in (term, raw, term.primary, term.rival):
+            self.assertEqual(definitions[c.key(d.basis)], c)
+        held = self.second.without(a.rig.sources[0].name)
+        self.assertIsNone(held.resolve(b.rig))
+        self.assertIsNotNone(self.second.resolve(b.rig))
+
+    def test_same_queries_as_full_search(self):
+        cold = learn(self.b)
+        self.assertEqual(cold.status, "refuted")
+        full = learn(self.b, reform="exhaustive")
+        self.assertEqual(self.d.trace, full.trace)
+        self.assertEqual(self.d.accepted, full.accepted)
+        self.assertLess(self.d.reconsidered.trials[-1][1], full.reconsidered.trials[-1][1])
+
+    def test_wrong_operator_cannot_be_promoted(self):
+        other = Successor(self.a.seed, "absolute")
+        result = self.first.learn(other.schedule, other.read, seed=self.a.seed, transfer=True)
+        self.assertIsNone(result.resolve(other.rig))
+        self.assertTrue(result.history[-1].recalled)
+        self.assertEqual(result.history[-1].status, "refuted")
+
+    def test_suspended_definition_cannot_be_recalled(self):
+        held = self.first.without(self.a.rig.sources[0].name)
+        result = held.learn(self.b.schedule, self.b.read, seed=self.a.seed, transfer=True)
+        self.assertFalse(result.history[-1].recalled)
+        self.assertIsNone(result.resolve(self.b.rig))
