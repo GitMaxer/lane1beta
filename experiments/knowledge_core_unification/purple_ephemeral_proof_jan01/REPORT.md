@@ -1,0 +1,27 @@
+# W40 — ephemeral exact proof handoff, no additional authority
+
+W39 native candidate still computes mandatory independent Python exact integer Bx=y; existing Page.decode subsequently invokes paired Forward@r (same canonical integer x) for exact reconstruction. W40 tests a one-use proof ticket local to each get/pair, not a persistent cache. Successful native candidate after independent original Python Bx=y can issue immutable sealed exact x/y signed int64 bytes, scope call nonce, current exact source cut and layout pin only. Source content not fetched/cached as substitute. Forward validates exact canonical input vector bytes, immutable proof seal, same layout, same active controlled scope and nonce, same current source root/epoch/owner/generation/pages, consumes once then zeroes references. If mismatch, expired source/nonce, malformed input, missing native proof, tampered seal, insufficient combined work or fallback, discard and ordinary exact Python Forward. Manager stores weak references only, invalidates and clears prior ticket on next get/detach/source scope. No ticket in source capture/write, including source proposal; no source cut copied into content. Existing exact current source proof and full Page.valid/current issue checks remain unchanged. No source values persisted and no extra retained numeric M. Strict current check compares full Issued.current() inside handoff; explicit exact structural cut variant checks the same current owner guard, root/source seal, epoch, issuance/memory/generation/pages identity, count; does not rehash entire M for *additional* intra-call ticket check. Original full M check before any page decode and at final output remains mandatory. Neither variant is an authority; stale/pending or corrupted actual native source cannot admit.
+
+16/16 focused tests: actual one independent Python proof and one reuse, second invocation ordinary, exact vector mismatch invalidates, corrupted proof seal refuses, pending cut change refuses, next-get nonce burns prior, escaped ticket cleared on detach, invalid grid attempt clears, private wrong issuer token refuses, faulty allegedly exact native candidate -> ordinary independent fallback no ticket, actual weak source write unchanged ticket counter/stale old, actual pending cap refusal, structural guard exact positive, pending/nonce, source epoch stale, corrupted actual page fails original full current check. Same actual cap plus bounded ephemeral x/y bytes and independent exact geometry proof active.
+
+Fresh actual pilot26601/3/7 full-current checks strongly negative (40 hot reads strict1.066/2.588/1.913s vs stream.856/1.775/1.300s); full M rehash dominates. Independent fresh development26621/23/27 compares both variants and original native stream, same actual source and fields. No held-based tuning. Fixed held26641/43/47 repeated/correlated/dense, static64/32 strict + structural exact cut matched stream64/32 and original packed64/32, ordinary/native full and native cold, stock flat; same source CAS/old pins and exact qualification, no source ticket reuse, complete end-to-end including forward and proof cost. No default.
+
+## Held outcome — exact but no system-level gain; NO-GO
+Complete fresh3 worlds ×12 fixed controls. Per arm952 actual calls /2,372 requests (2,264 observed exact +108 unsupported refused),60 CAS/108 append writes, identical source bytes/epoch/generation and unchanged old page pins. Each streamed/ticket arm1,644 exact candidates and mandatory independent Python forward proofs, zero native/FP64 fallback. Each ticket arm1,391 proof transfers, all consumed exactly once,253 source/nonread transfers skipped, zero unexpected issue/consume refusal, no persistent source/ticket bytes and no reuse during source writes. 4,056 independent packed geometry witnesses plus627 native Gram. Actual ticket heap maximum429,281B under same448KiB cap; worst known ephemeral ticket bound17,039B, combined24,250,963B; RSS/full retained M+owner separately logged.
+
+| arm | repeated read/write s | correlated read/write s | dense read/write s |
+|---|---:|---:|---:|
+| stock flat | 1.714/.508 | 2.109/1.028 | 2.140/1.119 |
+| normal full | 4.418/1.428 | 5.639/1.936 | 7.780/2.332 |
+| native full | 5.516/1.509 | 7.205/2.000 | 8.465/2.873 |
+| native cold | 4.610/1.470 | 7.270/2.139 | 7.753/2.539 |
+| packed64 | 5.500/1.469 | 7.022/1.962 | 9.728/2.180 |
+| packed32 | 5.934/1.411 | 6.831/2.058 | 8.265/2.232 |
+| stream64 | 5.638/1.459 | 7.132/2.036 | 9.657/2.333 |
+| stream32 | 5.885/1.649 | 6.675/1.858 | 8.009/2.572 |
+| strict64 | 8.367/1.408 | 11.209/2.043 | 12.642/2.337 |
+| strict32 | 8.563/1.317 | 10.262/2.563 | 11.510/2.500 |
+| cut64 | 5.523/1.421 | 7.434/2.212 | 9.786/2.746 |
+| cut32 | 5.643/1.463 | 6.681/2.021 | 8.291/2.352 |
+
+Actual Forward elapsed cut64 .178s vs stream64 .323, cut32 .170 vs stream32 .368; but issuance overhead .259/.231s and additional consume checks erase gain. Strict issue+consume cost7.506/7.340s, clearly unacceptable. Aggregate full strict64 32.218s vs22.427 stream64, strict32 30.335 vs20.569. Cut64 22.743 vs22.427 (1.4% slower), cut32 20.615 vs20.569 (~tie). Strong ordinary/full/flat remain faster. No system benefit, preserve negative, no default. Structural variant does not weaken source authority or skip independent certificate, but extra complexity not justified. Raw large JSONs transparent byte-exact split as independently valid row groups/manifest, verifier in purple_json_rows_jan01.
