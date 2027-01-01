@@ -1,0 +1,142 @@
+{
+  "environment": "PyTorch 2.16.0 CPU and single-thread environment",
+  "results": {
+    "audit_compiled_recorded_projection": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "aggregate_median_endpoint_ns": 63,
+        "compile_ns": 9,
+        "compute_ns": 189,
+        "endpoint_ns": 189,
+        "prepare_ns": 189
+      },
+      "receipts_sha256": [
+        "5f098580035fe221fc86dea15e56ae2b40f3d2952a09681ba1c0631c4c5f7d8a",
+        "96751b886d54f3885ebd96c9d4ed78b107d4bae1286b3e52c659e06641802302"
+      ],
+      "unexplained_changes": []
+    },
+    "audit_factorized_dynamics": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "aggregate_seconds": 6,
+        "median_seconds": 36,
+        "prepare_ns": 76,
+        "raw_seconds": 108
+      },
+      "unexplained_changes": []
+    },
+    "audit_factorized_settlement": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "capture_settle_speedup_vs_always": 3,
+        "capture_speedup_vs_always": 3,
+        "timings_ns": 54
+      },
+      "unexplained_changes": []
+    },
+    "audit_recorded_projection": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "cached_ns": 6,
+        "full_ns": 6
+      },
+      "receipts_sha256": [
+        "ad75481e725520fa00558360aea0581a24527a9795c2569572981e6ab5c95a85",
+        "6fddcc3498dd401ae4167199d8279714d8c51b15e69cab98275dbd00eac0d841"
+      ],
+      "unexplained_changes": []
+    },
+    "credit_suites": [
+      {
+        "family": "blue_native_credit",
+        "status": "pass",
+        "tests": 8
+      },
+      {
+        "family": "source_margin_credit",
+        "status": "pass",
+        "tests": 6
+      },
+      {
+        "family": "purple_context_v27",
+        "status": "pass",
+        "tests": 6
+      },
+      {
+        "family": "blue_hardened_credit",
+        "status": "pass",
+        "tests": 10
+      },
+      {
+        "family": "blue_phase_credit",
+        "status": "pass",
+        "tests": 2
+      }
+    ],
+    "delayed_credit": {
+      "exact_non_timing": true,
+      "excluded_differences": {},
+      "receipts_sha256": [
+        "126c2eaa7ebd57ba374c62349c30caf0dead5e50345497f37bca3f53a1c18de4",
+        "126c2eaa7ebd57ba374c62349c30caf0dead5e50345497f37bca3f53a1c18de4"
+      ],
+      "unexplained_changes": []
+    },
+    "historical_credit_suites": [
+      {
+        "family": "blue_native_credit",
+        "status": "pass",
+        "tests": 8
+      },
+      {
+        "family": "source_margin_credit",
+        "status": "pass",
+        "tests": 6
+      },
+      {
+        "family": "purple_context_v27",
+        "status": "pass",
+        "tests": 6
+      },
+      {
+        "family": "blue_hardened_credit",
+        "status": "pass",
+        "tests": 10
+      },
+      {
+        "family": "blue_phase_credit",
+        "status": "pass",
+        "tests": 2
+      }
+    ],
+    "matched_delayed_learning": {
+      "exact_non_timing": true,
+      "excluded_differences": {
+        "cumulative_train_ns": 192,
+        "elapsed_ns": 12,
+        "probe_ns": 24,
+        "train_ns": 9216
+      },
+      "receipts_sha256": [
+        "55538037d46bec25015f5523a3cb882aabc333e76dadba63a0d386f2f5764717",
+        "d5c455802439f6262d1aaa4b871f513f4f1ab648a1c85f29f4fc41da8280fc97"
+      ],
+      "unexplained_changes": []
+    },
+    "public_exact_frames": {
+      "byte_identical_whole_receipt": true,
+      "panels": 6,
+      "receipt_sha256": [
+        "424aacd82d149a5713a03815dddbe1ade2bccf54ce4ee6728b64e626415ee24f",
+        "424aacd82d149a5713a03815dddbe1ade2bccf54ce4ee6728b64e626415ee24f"
+      ],
+      "same_anchor_after_restore": 6,
+      "same_ordered_frames_input_owner": 6,
+      "same_output": 6,
+      "ticks": 48
+    },
+    "six_physical_tests": "39 passed in 18.99s"
+  },
+  "scope": "independent source-bound local candidate reproduction, no production admission"
+}
