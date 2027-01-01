@@ -12,6 +12,7 @@ from path_coordinator import PathCoordinator
 from role_coordinator import RolePathCoordinator
 from mixed import Mixed
 from enrolled import Enrolled
+from branched import Branched
 MAX_WIRE=32<<20
 VERSION='purple.hkb.cross-colour-envelope.v2'
 
@@ -70,7 +71,7 @@ def normalized(body,expected_owner=None):
             require((status=='hypothesis')==(m is not None) and (status!='hypothesis' or (r['level']is None and v['ordinal']is None)),'optional hypothesis masquerades as observation')
             kind='hypothetical_geometry'if status=='hypothesis'else'observed_geometry'if status=='observed_fact'else'unavailable_geometry'
             blue.append(ref(p+('blue',),kind,origin='optional_feature_law'if status=='hypothesis'else'current_target_read'if status=='observed_fact'else'unavailable',status=status,feature=r['feature'],ordinal_from_actual_source=status=='observed_fact'))
-            yellow.append(ref(p+('yellow',),'optional_feature_reference',status=status,feature=r['feature'],answer=None,token_id=None,logit=None,physical_state=None))
+            yellow.append(ref(p+('yellow',),'optional_feature_reference',status=status,feature=r['feature'],selected_context=x.get('selected_context'),answer=None,token_id=None,logit=None,physical_state=None))
             uncertain.append(ref(p,'optional_feature_calibration'if m else'optional_feature_status',status=status,feature=r['feature'],calibration_max=m['cal_max']if m else None,fit_count=m['fit_count']if m else None,calibration_count=m['cal_count']if m else None,residual_is_empirical_not_bound_on_future=True,probability=None))
     for i,x in enumerate(body.get('path_resonances',[])):
         p=('path_resonances',i);owners.add(x['owner']);require(x['state']==st and x['source_authority']is False and x['execution_permitted']is False,'path source cut or permission differs')
@@ -96,13 +97,13 @@ def normalized(body,expected_owner=None):
     return dict(blue=blue,yellow=yellow,uncertainty=uncertain)
 
 def namespace(owner):
-    root=owner.root if type(owner)in (Mixed,Enrolled) else owner.core if type(owner)in(PathCoordinator,RolePathCoordinator) else owner
+    root=owner.root if type(owner)in (Mixed,Enrolled,Branched) else owner.core if type(owner)in(PathCoordinator,RolePathCoordinator) else owner
     return root.body.owner._owner.namespace
 
 def issue(owner,reads,factors,laws,paths=(),optional=()):
-    require(type(owner) in (Coordinator,PathCoordinator,RolePathCoordinator,Mixed,Enrolled) and type(paths)is tuple and type(optional)is tuple,'explicit owner adapter')
+    require(type(owner) in (Coordinator,PathCoordinator,RolePathCoordinator,Mixed,Enrolled,Branched) and type(paths)is tuple and type(optional)is tuple,'explicit owner adapter')
     st=owner.current_source()
-    if type(owner)in(Mixed,Enrolled):raw=owner.exchange(reads,factors,laws,paths,optional)
+    if type(owner)in(Mixed,Enrolled,Branched):raw=owner.exchange(reads,factors,laws,paths,optional)
     elif type(owner)in(PathCoordinator,RolePathCoordinator):require(paths and not optional,'typed path request');raw=owner.exchange(reads,factors,laws,paths)
     else:require(not paths and not optional,'non-path adapter');raw=owner.exchange(reads,factors,laws)
     require(len(raw)<=MAX_WIRE and owner.current_source()==st,'bounded current source proof')
@@ -114,7 +115,7 @@ def receive(raw,owner,reads,factors,laws,paths=(),optional=()):
     # Caller supplies typed queries independently. No untrusted input is
     # interpreted as update/authorization or trusted parameter selection.
     try:
-        require(type(owner)in (Coordinator,PathCoordinator,RolePathCoordinator,Mixed,Enrolled)and type(raw)is bytes and 0<len(raw)<=MAX_WIRE,'typed bounded receipt')
+        require(type(owner)in (Coordinator,PathCoordinator,RolePathCoordinator,Mixed,Enrolled,Branched)and type(raw)is bytes and 0<len(raw)<=MAX_WIRE,'typed bounded receipt')
         x=decode(raw,MAX_WIRE);keys(x,'version binding_owner binding_source_cut evidence_sha256 body lanes source_authority execution_permitted')
         if x['binding_owner']!=namespace(owner):return dict(status='foreign_owner',canonical=None)
         if x['binding_source_cut']!=list(owner.current_source()):return dict(status='stale_or_wrong_cut',canonical=None)

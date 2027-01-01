@@ -1,0 +1,168 @@
+{
+  "seed": 287507,
+  "rep": "flat",
+  "coherent_tie": true,
+  "oldfit": 160,
+  "oldcal": 64,
+  "pool": 80,
+  "good_arm": 40,
+  "alternate_arm": 40,
+  "newcal": 24,
+  "guard_old": 24,
+  "guard_new": 16,
+  "held_old": 16,
+  "held_new": 16,
+  "arms": [
+    {
+      "policy": "uniform",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 24,
+      "meta": {
+        "status": "candidate",
+        "count": 40
+      },
+      "select_ms": 30.816004000371322,
+      "train_ms": 526.4232789995731,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 2.409638932832081e-09
+    },
+    {
+      "policy": "structural",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 20,
+      "meta": {
+        "status": "candidate",
+        "count": 40
+      },
+      "select_ms": 35.491178001393564,
+      "train_ms": 586.4695599993865,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 2.409638932832081e-09
+    },
+    {
+      "policy": "high_residual",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 0,
+      "meta": {
+        "status": "candidate",
+        "count": 40
+      },
+      "select_ms": 26.43534299932071,
+      "train_ms": 470.5368600007205,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 2.409638932832081e-09
+    },
+    {
+      "policy": "consensus",
+      "selected": 0,
+      "budget": 40,
+      "author_good_count": 0,
+      "meta": {
+        "status": "unresolved_fit_regimes",
+        "best": 40,
+        "disjoint_rival": 40,
+        "required": 40,
+        "margin": 4
+      },
+      "select_ms": 27.87208500012639,
+      "train_ms": null,
+      "admitted": false,
+      "guard": null,
+      "old": 16,
+      "new": 0,
+      "max_error": 2.409638932832081e-09
+    },
+    {
+      "policy": "all",
+      "selected": 80,
+      "budget": 80,
+      "author_good_count": 40,
+      "meta": {
+        "status": "candidate",
+        "count": 80
+      },
+      "select_ms": 26.62215400050627,
+      "train_ms": 460.61900299901026,
+      "admitted": false,
+      "guard": {
+        "fit_qualified": false,
+        "reason": "fit/cal candidate not qualified"
+      },
+      "old": 16,
+      "new": 0,
+      "max_error": 2.409638932832081e-09
+    },
+    {
+      "policy": "authored_upper_bound",
+      "selected": 40,
+      "budget": 40,
+      "author_good_count": 40,
+      "meta": {
+        "status": "author_label_upper_bound_not_operational"
+      },
+      "select_ms": null,
+      "train_ms": 794.5747060002759,
+      "admitted": true,
+      "guard": {
+        "old_baseline": {
+          "available": 24,
+          "total": 24,
+          "mae": 2.295866753654341e-09,
+          "max": 6.525066154061676e-09,
+          "qualified": true
+        },
+        "old_candidate": {
+          "available": 24,
+          "total": 24,
+          "mae": 1.5870420302007322e-09,
+          "max": 4.2566220548323486e-09,
+          "qualified": true
+        },
+        "new_baseline": {
+          "available": 0,
+          "total": 16,
+          "mae": null,
+          "max": null,
+          "qualified": false
+        },
+        "new_candidate": {
+          "available": 16,
+          "total": 16,
+          "mae": 1.3310647861697333e-09,
+          "max": 3.851928553899597e-09,
+          "qualified": true
+        },
+        "protected_old": true,
+        "old_supported_grid": 1536,
+        "max_old_operator_difference": 4.266904329863763e-09,
+        "new_gain": true,
+        "guard_pass": true,
+        "fit_qualified": true
+      },
+      "old": 16,
+      "new": 16,
+      "max_error": 2.423337752688326e-09
+    }
+  ]
+}

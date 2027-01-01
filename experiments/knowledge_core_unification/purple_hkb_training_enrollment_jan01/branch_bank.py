@@ -54,6 +54,13 @@ class Bank:
         else:a=b=dict(status='unchanged_source',source_replayed=False)
         require(len(o._journal)==n+count and not a['source_replayed']and not b['source_replayed'],'branch replayed actual source mutation')
         return dict(status=z[0].status,mutations=count,old=a,new=b)
+    def follow_external(self,prior,transition):
+        # The enclosing owner has already performed its one actual source
+        # CAS and synchronized the same observer. No alternate source write.
+        self.current_source();o=self.observer.owner;n=len(o._journal)
+        a=self.old.advance(prior,transition);b=self.new.advance(prior,transition)
+        require(len(o._journal)==n and not a['source_replayed']and not b['source_replayed'],'external branch replayed actual source')
+        return dict(old=a,new=b,source_replayed=False)
     def confirm_old(self):
         self.current_source();old=self.old;self.old=old.requalify();self._seal();require(old.retired and self.old.current(),'fresh original context capability')
         return self.old.digest
