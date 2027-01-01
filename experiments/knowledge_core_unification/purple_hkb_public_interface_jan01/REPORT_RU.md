@@ -23,3 +23,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -m unittest -q experiments.knowledge_core_unification.purple_hkb_public_interface_jan01.test_interface
 python -m experiments.knowledge_core_unification.purple_hkb_public_interface_jan01.benchmark
 ```
+
+### Сводный лабораторный smoke
+
+`python -m experiments.knowledge_core_unification.purple_hkb_public_interface_jan01.smoke --palette` — на текущем локальном объединённом исследовательском дереве выполнено **351/351** тестов в 19 отдельных группах без пропущенных обязательных групп. `smoke_results.json` содержит количество и хеш вывода каждого процесса. Это число запусков unit/contract checks (часть переиспользованных контрольных сценариев), не 351 независимое научное измерение и не native full CI. Без PyTorch можно опустить `--palette` (не запускает только три отделённых инженерных теста bridge). Ранее GitHub Tests для 7d94e4d: основной tests и исторический source job успешны, syntax успешен; отдельный Wave42-current-source-qualification остановился на прежнем строгом guard `unreviewed CRITICALITY native runtime package/consumer bytes`. Эта лаборатория не ослабляет source guard и не утверждает, что полный CI зелёный.
