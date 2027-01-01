@@ -23,12 +23,18 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e ".[dev]"
-      - name: Prepare explicit reviewed CRITICALITY Wave42 source qualification
-        run: python -m tools.probes.prepare_wave42_criticality_source_qualification --record wave42-criticality-b0481df
       - name: Compile source and tests
         run: python -m compileall -q ziwago training tools tests run_ziwago_v19.py
-      - name: Import every test module
-        run: python -m pytest tests -q --collect-only
+      - name: Import current-source test modules (source-bound Wave42 tests run separately)
+        run: >
+          python -m pytest tests -q --collect-only
+          --ignore=tests/test_zano_compiled_recorded_projection.py
+          --ignore=tests/test_zano_delayed_credit.py
+          --ignore=tests/test_zano_factorized_dynamics.py
+          --ignore=tests/test_zano_matched_delayed_learning.py
+          --ignore=tests/test_zano_matched_metaplasticity.py
+          --ignore=tests/test_zano_recorded_projection.py
+          --ignore=tests/test_zano_source_qualification.py
       - name: Run CPU contract tests
         run: >
           python -m pytest -q
@@ -135,8 +141,6 @@ jobs:
           tests/test_wave43_native_self_education.py
           tests/test_wave43_self_education.py
           tests/test_zano_interventional_lag.py
-          tests/test_zano_factorized_dynamics.py
-          tests/test_zano_source_qualification.py
           tests/test_cam_last_active_spikes.py
           tests/test_cam_reacquired_spikes.py
           tests/test_flat_optimization_transplants.py
@@ -160,12 +164,8 @@ jobs:
           tests/test_deep_research_historical_exact_dht.py
           tests/test_deep_research_paired_teacher_diagnostics.py
           tests/test_immutable_resource_history.py
-          tests/test_zano_recorded_projection.py
-          tests/test_zano_delayed_credit.py
-          tests/test_zano_matched_delayed_learning.py
           tests/test_zano_elapsed_reward_reference.py
           tests/test_zano_structural_influence_cone.py
-          tests/test_zano_compiled_recorded_projection.py
           tests/test_zano_emission_ring.py
           tests/test_zano_held_chemistry.py
           tests/test_phase7_sltt_research.py
@@ -428,8 +428,6 @@ jobs:
           python -m tools.probes.zano_research.audit_recurrent_transport > zano-recurrent-transport.json
           python -m tools.probes.zano_research.audit_wave40_transport > zano-wave40-transport.json
           python -m tools.probes.zano_research.audit_wave40_intervention > zano-wave40-intervention.json
-          python -m tools.probes.zano_research_criticality_b0481df.audit_factorized_dynamics > zano-wave42-factorized-dynamics.json
-          python -m tools.probes.zano_research_criticality_b0481df.audit_factorized_settlement > zano-wave42-factorized-settlement.json
       - uses: actions/upload-artifact@v4
         with:
           name: zano-offline-native-probes
@@ -440,6 +438,95 @@ jobs:
             zano-recurrent-transport.json
             zano-wave40-transport.json
             zano-wave40-intervention.json
-            zano-wave42-factorized-dynamics.json
-            zano-wave42-factorized-settlement.json
           if-no-files-found: error
+
+  wave42-historical-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: e21f0cb24a883749340c5f1c8e00e31f7bf3786c
+          path: .wave42-historical
+      - name: Verify unchanged source-bound consumers before historical replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          for p in \
+            tests/test_zano_compiled_recorded_projection.py \
+            tests/test_zano_delayed_credit.py \
+            tests/test_zano_factorized_dynamics.py \
+            tests/test_zano_matched_delayed_learning.py \
+            tests/test_zano_matched_metaplasticity.py \
+            tests/test_zano_recorded_projection.py \
+            tests/test_zano_source_qualification.py \
+            tests/nightlab_native_fixtures.py \
+            tests/test_v19_spiking_language.py
+          do
+            cmp -- "$p" ".wave42-historical/$p"
+          done
+          diff -qr tools/probes/zano_research .wave42-historical/tools/probes/zano_research
+          for p in tools/probes/prepare_wave42*source_qualification.py; do
+            cmp -- "$p" ".wave42-historical/$p"
+          done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install historical CPU dependencies
+        working-directory: .wave42-historical
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev]"
+      - name: Prepare exact reviewed CRITICALITY Wave42 historical source qualification
+        working-directory: .wave42-historical
+        run: python -m tools.probes.prepare_wave42_criticality_source_qualification --record wave42-criticality-b0481df
+      - name: Run exact historical source-bound tests
+        working-directory: .wave42-historical
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: >
+          python -m pytest -q
+          tests/test_zano_compiled_recorded_projection.py
+          tests/test_zano_delayed_credit.py
+          tests/test_zano_factorized_dynamics.py
+          tests/test_zano_matched_delayed_learning.py
+          tests/test_zano_matched_metaplasticity.py
+          tests/test_zano_recorded_projection.py
+          tests/test_zano_source_qualification.py
+      - name: Replay exact historical Wave42 native reference probes
+        working-directory: .wave42-historical
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python -m tools.probes.zano_research_criticality_b0481df.audit_factorized_dynamics > zano-wave42-factorized-dynamics.json
+          python -m tools.probes.zano_research_criticality_b0481df.audit_factorized_settlement > zano-wave42-factorized-settlement.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zano-wave42-historical-source-native-probes
+          path: |
+            .wave42-historical/zano-wave42-factorized-dynamics.json
+            .wave42-historical/zano-wave42-factorized-settlement.json
+          include-hidden-files: true
+          if-no-files-found: error
+
+
+  wave42-current-source-qualification:
+    # Historical replay and ordinary current-source tests are independent
+    # diagnostics. Neither qualifies a changed current native package.
+    # This required fail-closed admission stays red until a reviewed receipt
+    # explicitly qualifies the full current source package.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Admit exact reviewed CRITICALITY current native package
+        run: python -m tools.probes.prepare_wave42_criticality_source_qualification --record wave42-criticality-b0481df
