@@ -75,6 +75,27 @@ def ledger(root):
   for arm in ('full-stock','recovery','sham'):
    path=f'full-window-joint-{arm}-{seed}.json'
    if available(root,path):add(f'fresh joint full-window source {seed}/{arm}',path,('physical_ticks',))
+ for seed in (13201,13203,13207):
+  for arm in ('default30','full12','full30'):
+   path=f'full-window-portability-{arm}-{seed}.json'
+   if available(root,path):add(f'fresh full-window-only source portability {seed}/{arm}',path,('physical_ticks',))
+ for seed in (13301,13303):
+  for arm in ('original-repeat','original-diverse','permuted-repeat','permuted-diverse'):
+   path=f'spectral-permutation-{arm}-{seed}.json'
+   if available(root,path):add(f'fresh factorial native source permutation {seed}/{arm}',path,('physical_ticks',))
+ for prefix,seeds,arms in [('spectral-portability-triadic',(13201,13203,13207),('default30','full12','full30')),('spectral-permutation-triadic',(13301,13303),('original-repeat','original-diverse','permuted-repeat','permuted-diverse'))]:
+  for seed in seeds:
+   for arm in arms:
+    stem=f'{prefix}-{arm}-{seed}';path=stem+'.requalification.json'
+    if available(root,path):add(stem+' exact source requal',path,('qualification_ticks',))
+    final=stem+'.json'
+    if available(root,final):add(stem+' sealed final transfer',final,('physical_ticks',))
+    else:
+     for phase in ('final','acquire','initial'):
+      path=stem+'.'+phase+'.json'
+      if available(root,path):add(stem+' cumulative partial '+phase,path,('physical_ticks',));break
+    path=stem+'.source-negative-after.json'
+    if available(root,path):add(stem+' source negative postseal',path,('physical_ticks',))
  for seed in (12801,12803,12807,12809):
   for arm in ('calendar','fit-stop'):
    path=f'calendar-stop-{arm}-{seed}.json'
