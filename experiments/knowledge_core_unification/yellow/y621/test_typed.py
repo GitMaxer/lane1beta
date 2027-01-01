@@ -64,7 +64,7 @@ class ArchiveReplayDry(unittest.TestCase):
   from experiments.knowledge_core_unification.hkb.bound_world import world,HOME
   from experiments.knowledge_core_unification.yellow.y611.prior import ModelTape
   a=json.loads(ROOT.read_text());w=world(a['seed']+20000,12);m=Memory.acquire(w.body,('sense',),width=512,seed=a['seed']);q=QualifiedPacket.issue(m,(*HOME,'sense','agent',a['source'],'patient'));tt=tuple(tree(t) for t in a['trees']);g=choose(q.packet.h()>0,tuple(len(valid(t)) for t in tt),safety(a['initial_chemistry']),active_cap=2);cc,p=build(q,m,g,tt,budget_multiple=1.);mp=dict(facet_zone=g.facet_zone,facet_offset=g.facet_offset);l=begin(q,m,a['shared_scope']['clock'][0],p.budget,p.scale);s=start(p,l.start_tick);tonic=0
-  rl=json.loads(Path('lane1beta-yellow/experiments/knowledge_core_unification/yellow/y597/cal_lock.json').read_text());_,rw,rb,ew,_=calibrate(Path('zap_four_zone_raw/y591'),rl);tape=ModelTape(rw,rb,ew,a['initial_clock'][0]);h0=q.validate(m).payload
+  rl=json.loads((Path(__file__).resolve().parents[1]/'y597'/'cal_lock.json').read_text());_,rw,rb,ew,_=calibrate(Path(os.environ.get('Y621_CAL_ARCHIVE',str(ROOT.parent.parent/'y591'))),rl);tape=ModelTape(rw,rb,ew,a['initial_clock'][0]);h0=q.validate(m).payload
   for rr in ROOT.with_suffix('.history.jsonl').read_text().splitlines():
    rh=json.loads(rr);pre=tape.prepare_history(rh['pre']);self.assertTrue(eq(pre,rh['history_pre']));tape.commit_history(pre,rh['frame'])
   core=SimpleNamespace(moe_cortex=SimpleNamespace(columns=[SimpleNamespace(dendrite=t) for t in tt]),spiking_language_loop=None);cnt={k:0 for k in ('shadow','stock_probe','active_preview','committed')}
