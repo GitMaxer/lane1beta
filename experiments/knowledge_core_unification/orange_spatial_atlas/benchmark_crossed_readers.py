@@ -49,7 +49,7 @@ def predict(chart,C,t,role,model,V):
     b=top(unit(np.c_[C,np.ones(len(C))]@model)@V.T)
     return a,b
 
-def run(seed,assets,blue):
+def run(seed,assets,blue,extra=None,include=None):
     rng=np.random.default_rng(seed)
     vp=assets/'data/gpt2/vocab.json';mp=assets/'data/gpt2/merges.txt';verify(vp,ASSETS['vocab.json']);verify(mp,ASSETS['merges.txt'])
     enc=CompositionalVSABPEEncoder(str(vp),str(mp),seed=seed);pin=generation(enc)
@@ -79,6 +79,8 @@ def run(seed,assets,blue):
         Chart('blue_qr',[unit(V@p)for p in geo.proj],'local',sum(p.nbytes for p in geo.proj)),
         Chart('dense64',[V@p for p in np.split(dense,3,axis=0)],'sum',dense.nbytes),
         Chart('hmt64',[h.rotate(V.reshape(-1,8,8),s).reshape(-1,64)for s in geo.shifts],'sum',sum(s.nbytes for s in geo.shifts))]
+    if extra is not None:charts.extend(extra(V,geo,rng))
+    if include is not None:charts=[arm for arm in charts if arm.name in include]
     # Choose real observed held replacements for role2 at same role0/1 key;
     # candidate witness instances are separate, not chronology/truth claims.
     pool=defaultdict(set)
