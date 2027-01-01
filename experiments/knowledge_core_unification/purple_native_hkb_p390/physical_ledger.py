@@ -21,8 +21,14 @@ def ledger(root):
  add('all six fixed32 fresh source-paired arms','prospective32-final.json',('physical_ticks',))
  add('fresh12623 exact requalification before HKB','fresh-hkb-hmt12-fallback-12623.requalification.json',('qualification_ticks',))
  add('fresh12623 direct HKB actual native bridge','fresh-hkb-hmt12-fallback-12623.json',('physical_ticks',))
- for name,path in [('fresh12623 composed native bridge','composed-native-hmt12-fallback-12623.json'),('all fit-only stopping cohort arms','fitstop-final.json')]:
+ for name,path in [('fresh12623 composed native bridge','composed-native-hmt12-fallback-12623.json'),('fresh12623 separate alternative native probes','alternative-native-hmt12-fallback-12623.json')]:
   if (root/path).is_file():add(name,path,('physical_ticks',))
+ if (root/'fitstop-final.json').is_file():add('all fit-only stopping cohort arms','fitstop-final.json',('physical_ticks',))
+ else:
+  for seed in (12641,12643,12647):
+   for arm in ('fixed32','fit-stop'):
+    path=f'fitstop-{arm}-{seed}.json'
+    if (root/path).is_file():add(f'sealed fit-only stopping arm {seed}/{arm}',path,('physical_ticks',))
  return dict(scope='sealed distinct actual Flat native physical CPU ticks only',components=rows,total_physical_ticks=sum(r['physical_ticks']for r in rows),excludes='unsealed exact-pin refusal, unit/engineering checks, detached HKB/graph/synthetic evidence and zero-tick native prototype calibration; no double counting confirmation receipts or prior replay comparisons')
 def main():
  p=argparse.ArgumentParser();p.add_argument('evidence',type=Path);a=p.parse_args();print(json.dumps(ledger(a.evidence),indent=2,sort_keys=True))

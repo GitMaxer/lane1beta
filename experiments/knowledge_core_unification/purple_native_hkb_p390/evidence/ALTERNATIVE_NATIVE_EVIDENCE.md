@@ -1,0 +1,1 @@
+Exact original 1,151,407-byte transparent 142-response physical proof/score receipt JSON split into six independently readable row tables plus exact metadata and SHA manifest. Root reconstructed identical bytes. Run `python reassemble-alternative-native-12623.py` in this directory before scripts expecting the original JSON. No native state/checkpoint bytes published.

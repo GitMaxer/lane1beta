@@ -1,0 +1,16 @@
+# P390 — разные source resonances, один правильный native ответ без автоматического выбора
+Strict fresh12623 original exact state, after sealed direct/composition, no W/Θ/state/RNG change. Actual HKB source observed high class quartz (original trained source phrase) and onyx (new observed source identity, **not in native registered fit corpus**); low class obsidian. Source-only learned Θ roster uses actual source fields and externally declared source phrases, no class/answer token in fitting. High envelope selected=None; two independently specified **counterfactual** source probes, no combining/picking by outputs. Each width and exact flat source field has same candidate vector. Native vector hashes published only, no source authority or permission to act.
+ 
+142 native response requests, **560** measured physical ticks, 276 full-vocab score vectors. Known quartz and new onyx source vectors have distinct byte hashes. Four high forms (amber/cobalt visible) independently:
+| Arm | Correct content + natural EOS |
+|---|---:|
+|quartz HD256/512/flat|4/4 each|
+|onyx HD256/512/flat|4/4 each|
+|stock|2/4|
+|quartz angle sham|0/4|
+|onyx angle sham|0/4|
+Low obsidian6/6 in each HD/flat, stock5/6, sham4/6. 14/14 full HD256/512/exact-flat trajectory equality **within each distinct prototype**. Known vs new high: 4/4 identical base input, equal output norms and actual 4 physical ticks, correct emitted token and natural EOS identical, **0/4 equal full score/physical trajectories** (all differ). Different source-vector directions can yield same correct answer; don't collapse distinct resonances or claim identical native computation. Angle differs between prototypes; same-angle sham is matched separately to each. 14/14 true-vs-sham base/norm/angle/chord match; 12/14 exact executed-dose pairs, 8 directional wins,0 reverse; two early EOS shams 3 instead4 ticks excluded. 
+   
+56 actual separate counterfactual probe rows, complete current source roster/proof bindings reproduced, every source authority/action false, high selected=None throughout. Source class movement onyx high→low changes eligibility and both high/low competitor rosters; unresolved conflict blocks all, no stale cue selected after silent competitor removal. 30/30 no-authority intervention controls exact stock/no probe; 40/40 negative requests still native spontaneously emit one token + EOS (not abstention). Old all15/15 correct retained, all18/18 exact old trajectories, initial equals prior direct trace; W/Θ/state/RNG exact read-only rollback.
+   
+This is actual native **separate source prototype transfer** from a new HKB-observed source label with previously untrained identity in this fit corpus, within the same authored binary domain/one exposed-after-qualification physiology. Not autonomous source calibration, not evidence that any HKB class assignment creates correct native semantics. Next explicitly refit after valid source and target class correction with identical source vector/W/query: test expected boundary that physical native mapping will not magically change merely from HKB source relabel. No choosing/averaging by responses or forced correction; separate prereg. Full receipts and reproducible summary evidence/alternative-native-hmt12-fallback-12623{,-summary}.json.
