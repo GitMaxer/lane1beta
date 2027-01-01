@@ -22,7 +22,8 @@ ledger, разбивающий независимые реальные выпо�
 | Balanced physical metric (fresh HELD, CAL reused) | 1 008 |
 | Phase amplitude/slot availability | 14 424 |
 | Actual burst comparator replay | 288 |
-| **Итого проверено** | **101 627** |
+| Native independent ZAP page-selection 12209/12217 | 12 928 |
+| **Итого проверено** | **114 555** |
 
 Подробный `cycle_ledger.json` исключает повторный подсчет офлайн аудитов:
 например binary TensorSketch анализирует те же 1760 primary event ticks,
@@ -96,3 +97,32 @@ rank/partial chart и recurrent ZAP — те же 5424 chart ticks.
   больше медианного AB/BA возмущения .00251/.00432mV. Это объясняет
   отсутствие нескольких доступных фаз в измеренной панели, но не
   доказывает причинную роль tonic current без отдельного теста.
+
+## Дополнение stage 9: отдельный ZAP, HKB path и exact query cache
+
+- При фиксированном сильном algebra plan и замороженных source page
+  weights независимый native residual ZAP с actual previous physiology
+  проверен 12 928 тактами. Static 24/60, phase-only 17/60,
+  recurrent 24/60, matched recurrent sham25/60. Recurrent устраняет
+  часть сбоя EOS phase-only, но не превосходит static/sham; K и g
+  одинаковы по бюджету. Не включать adaptive ZAP по умолчанию.
+- HKB-grounded путь на реальных типизированных внешних наблюдениях
+  с actual forward/reverse pins: 108/108 held у всех четырех
+  методов, старые162/162. Geometry и сильный typed search имеют
+  identical hypotheses 1920/1920; нет knowledge superiority.
+  Vectorized compiled geometry быстрее в конкретном CPU-kernel
+  8.79 vs16.35ms, больше cache (5376 vs4032 bytes), не общий
+  HKB latency или native gain. Revise/revoke зависимого source
+  invalidates, независимые Field/anchor/program exact preserved.
+- **PreparedSession** — наиболее прямо полезная оптимизация
+  операторного ядра: восстановленные actual native FIT weights
+  и logged g, 386/386 recorded resonances byte-exact. Page-only
+  96-byte cap, eligible same-query reader 102.44→79.18µs и
+  121.40→71.68µs (−22.7%/−41.0%); payload peak48/72 bytes,
+  MAC/products уменьшены. На этих логах active page mask не менялась,
+  g менялся лишь в малой доле; controlled mask-change stress тоже
+  exact. При h hold1 кэш медленнее; hold16 примерно−74%.
+  State owner/model-generation/query and monotonic access guards.
+  Это replay actual source, 0 физических тактов; отдельная native
+  parity проверка еще идет. Кэширует невзвешенный HKB результат,
+  не raw scores, не физические тики, не химическое состояние.
