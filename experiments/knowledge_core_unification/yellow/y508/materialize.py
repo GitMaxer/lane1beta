@@ -10,4 +10,4 @@ def materialize(tag):
  if len(raw)!=m['bytes'] or sha256(raw).hexdigest()!=m['sha256']:raise ValueError('exact archived policy/evidence seal mismatch')
  return raw
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('tag',choices=['neutral_seal','neutral_held']);p.add_argument('output',type=Path);a=p.parse_args();a.output.write_bytes(materialize(a.tag))
+ p=argparse.ArgumentParser();p.add_argument('tag',choices=['neutral_seal','neutral_held','trained_seal','trained_held']);p.add_argument('output',type=Path);a=p.parse_args();a.output.write_bytes(materialize(a.tag))

@@ -20,3 +20,12 @@ def test_portable_exact_sealed_neutral():
  raw=materialize('neutral_seal');assert sha256(raw).hexdigest()=='207aa4942c8c21727b011d89b08d915f7a9abf773f65db5b2cb2d9b2b3f28170'
  d=json.loads(raw);m=d['models']['union']['history']['model'];assert m['identity']=='cab8d7f70c45a3a126f12ca8c8f0e0ee9480f7433e00ecd287477449ad07f776' and m['threshold']==.9977021534407202
  h=json.loads(materialize('neutral_held'));assert h['models']['union']['history']['summary']['tp']==96 and h['models']['union']['history']['summary']['fp']==0
+
+def test_portable_trained_falsification():
+ import json
+ from hashlib import sha256
+ from experiments.knowledge_core_unification.yellow.y508.materialize import materialize
+ raw=materialize('trained_seal');assert sha256(raw).hexdigest()=='72da2d0b10bbc4814563df9eb7ea1c762b743c01b9ba6283fc9959638f3b6450'
+ h=json.loads(materialize('trained_held'));assert h['attempted_count']==6 and h['admitted_count']==5
+ assert h['models']['union']['phys']['summary']['tp']==1759 and h['models']['union']['phys']['summary']['fp']==2
+ assert h['models']['union']['recurrent']['summary']['fp']==1 and h['models']['union']['history']['summary']['fp']==5
