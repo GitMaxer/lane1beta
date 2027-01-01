@@ -18,7 +18,7 @@ if __package__:
 else:
  from append_chart import Partition,start,append,requalify,transmit,lexical_seed,encoder_pin
 
-ASSETS=Path(os.environ.get('Y464_ASSETS','/workspace/scratch/b29c63c93a9b/lane1beta-yellow'))
+ASSETS=Path(os.environ.get('Y464_ASSETS',str(Path(__file__).resolve().parents[4])))
 
 class TokenCore:
  CONTENT_STOP=Flat.CONTENT_STOP
