@@ -53,14 +53,20 @@ def panel(d):
     rows={}
     for mode in d['planned_modes']:
         rr=[r for r in d['attempts'] if r['mode']==mode and 'result' in r]
-        rows[mode]=dict(attempts=len(rr),complete=sum(r['completed'] for r in rr),ticks=sum(r['ticks'] for r in rr),
+        rows[mode]=dict(attempts=len(rr),complete=sum(r['completed'] for r in rr),
+                        first_correct=sum(r['sequence'][0]['prefix']>=1 for r in rr),
+                        two_token_prefix=sum(r['sequence'][0]['prefix']>=2 for r in rr),
+                        native_eos=sum(bool(r['result']['report']['rows'][0]['learned_eos']) for r in rr),ticks=sum(r['ticks'] for r in rr),
                         nonzero_doses=sum(x['dose']>0 for r in rr for w in r['windows'] for x in w['deliveries']),
                         native_event_rows=sum(x['native_eventful'] for r in rr for x in r['result']['rows']),
                         rollback_exact=sum(r.get('rollback_exact',False) for r in rr),
                         elapsed_seconds=sum(r['elapsed_seconds'] for r in rr),cpu_seconds=sum(r.get('cpu_seconds',0.) for r in rr),
                         external_chart_receipts=sum(r.get('chart_receipt_delta',0) for r in rr))
     def contrast(rr):
-        return dict(matched=len(rr),afferent_distinct=sum(r['afferent_distinct'] for r in rr),
+        return dict(matched=len(rr),changed_role_rows=sum(r['source_contrast']>1e-10 for r in rr),
+                    invariant_role_rows=sum(r['source_contrast']<=1e-10 for r in rr),
+                    changed_role_afferent_distinct=sum(r['source_contrast']>1e-10 and r['afferent_distinct'] for r in rr),
+                    afferent_distinct=sum(r['afferent_distinct'] for r in rr),
                     branch_distinct=[sum(r['branches'][i]>1e-10 for r in rr) for i in range(7)],
                     branch_voltage_distinct=[sum(r['branch_voltage'][i]>1e-10 for r in rr) for i in range(7)],
                     soma_distinct=sum(r['soma']>1e-10 for r in rr),spikes_distinct=sum(r['spikes_distinct'] for r in rr),
