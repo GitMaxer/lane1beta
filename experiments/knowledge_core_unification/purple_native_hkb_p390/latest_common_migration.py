@@ -68,7 +68,11 @@ def main():
    report.update(refusal='current_source_state_api_boundary',**safe_error(exc));saved_json(a.out,report);return
   groups={}
   for name,cases in [('old',OLD+OLD_HELD),('monitor',A),('confirmation',B)]:
-   rs=test_rows(core,cases,torch);assert pin()==loaded and matrices(core)==W
+   try:
+    rs=test_rows(core,cases,torch);assert pin()==loaded and matrices(core)==W
+   except Exception as exc:
+    report.update(refusal='current_source_native_evaluation_boundary',sealed_groups=groups,failed_group=name,**safe_error(exc))
+    saved_json(a.out,report);return
    groups[name]=rs;report['physical_ticks']+=sum(r['teacher']['physical_ticks']+r['free_physical_ticks']for r in rs);print(name,sum(r['free_correct']for r in rs),flush=True)
   cmp={}
   for g,rs in groups.items():
