@@ -22,3 +22,8 @@ def test_dominance_stops_expensive_previews():
  assert scenario((False,True,True),(2,1,1),(0,8,0))==[(0,1),(0,),(1,)]
 def test_cost_contract_refuse():
  with pytest.raises(ValueError):lazy_select([dict(subset=(0,),mass=(1,3))],lambda s:dict(subset=(0,),status='qualified',cost_branch=(1,4),cost_tonic=0))
+
+def test_final_archive_exact_selection():
+ import json
+ from pathlib import Path
+ d=json.loads(Path(__file__).with_name('full_summary.json').read_text());assert d['all_attempts']==16 and d['matched_preview_selections']==37 and d['speculative_original']==89 and d['speculative_lazy']==73 and d['terminal_committed_avoidable']==248
