@@ -46,7 +46,7 @@ class SourceMaintenanceSession:
         # Constant-time boundary identity, unlike a full history receipt.
         with self._lock:return self._epoch,self._store.owner,self._store.source
     def _require(self,epoch,owner):
-        if type(epoch)is not int or epoch!=self._epoch or owner!=self._store.owner:raise ValueError('current live epoch and source owner required')
+        if type(epoch)is not int or type(owner)is not str or epoch!=self._epoch or owner!=self._store.owner:raise ValueError('current live epoch and source owner required')
     def _active_index(self,frame_id):
         # Active IDs remain sorted by monotone append-before-revision and
         # filtering. Immutable tuple, no additional resident index.

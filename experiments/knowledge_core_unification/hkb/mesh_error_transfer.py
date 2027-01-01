@@ -14,9 +14,10 @@ import numpy as np
 
 from .contract import encode, require, name
 from .mesh_attention import _delta, _frozen, _pin, MetabolicState
+from .mesh_accumulation import _prefix_id
 from .mesh_benchmark import _rows, _scores, _split
 from .mesh_capture import CUT, MODES, digest
-from .mesh_error import ErrorAttention, _Sample, ACTIONS
+from .mesh_error import ErrorAttention, _pilot
 from .mesh_error_benchmark import _live
 from .mesh_error_capture import SEEDS, load
 from .mesh_memory import MeshMemory, Witness
@@ -39,24 +40,6 @@ def _project(keys, query):
     t = (query - keys[0]) @ direction / energy
     require(np.isfinite(t).all(), "finite segment position")
     return np.clip(t, 0.0, 1.0)
-
-
-def _pilot(reader, outputs):
-    """Use only the first eight blocks for addressing, even on an extension."""
-    require(type(reader) is ErrorAttention and reader.current(), "current frozen reader")
-    model = reader._model
-    indices = list(model.routes[0])
-    center = model.policy.center[indices]
-    scale = np.maximum(model.policy.x[:, indices].std(0), 1e-6)
-    keys, forecasts = [], []
-    for out in outputs:
-        idx, values = zip(*out.measured, strict=True)
-        require(out.status == "evaluated" and out.decision.action in ACTIONS
-                and list(idx[:8]) == indices
-                and tuple(idx) == model.routes[ACTIONS.index(out.decision.action)], "pilot mismatch")
-        keys.append(((np.asarray(values[:8]) - center) / scale).ravel())
-        forecasts.append(model.decode(_Sample(list(idx), values))[0])
-    return _frozen(np.stack(keys)), _frozen(np.stack(forecasts))
 
 
 class _EffectMemory:
@@ -130,6 +113,14 @@ class _EffectMemory:
                     and not ({w.group for w in observations}&known_groups)
                     and len(support_prefixes)==2 and not support_prefixes.intersection(prior_prefixes),
                     "support overlaps frozen fit/cal observations")
+            # HKB-13 adds a separately verified fixed route. An HKB-09
+            # shadow update must not quietly reuse that reader's held panel.
+            if r._profile is not None:
+                verify = r._profile.verified
+                require(all(w.source != v.source and w.group != v.group
+                            and _prefix_id(w.array()[:2]) != v.prefix
+                            for w in (a,c) for v in verify),
+                        "support overlaps frozen verification observations")
             # Reconstruct the two support addresses and baseline predictions
             # from their own observed prefixes using the frozen policy, not
             # caller-selected residual keys or an artificial support target.

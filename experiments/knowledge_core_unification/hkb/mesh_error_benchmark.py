@@ -112,7 +112,7 @@ def _live(reader, owner, pin, prefix, sources, probe):
             and result.decision == low.decision
             and len(set(s._cursor.indices))
             == len(result.measured)
-            == (8 if ready else 16)
+            == (8 if ready else (16 if reader._profile is None else reader._profile.blocks))
             and (not ready or result == low),
             "unstable resume",
         )

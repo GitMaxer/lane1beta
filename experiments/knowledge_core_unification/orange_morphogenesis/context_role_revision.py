@@ -6,7 +6,7 @@ A current source pin and monotone epoch prevent revival on exact reversion.
 No target tokens or native execution permission in plans.
 """
 from dataclasses import dataclass
-from .factor_episode_composition import _visible,_features,_predict,pin
+from .factor_episode_composition import _visible,_features,_predict,pin,_canonical_role_payload
 from .source_role_readback_bank import SourceExample,SourceRoleReadbackBank
 
 @dataclass(frozen=True)
@@ -69,7 +69,7 @@ class ContextRoleRevision:
             supports.append(tuple(r.prompt_id for r in rr))
         return RevisionPlan(self.bank.owner,self.source,self.generation,v,codes,tuple(r[0]for r in supports),tuple(supports))
     def verify(self,p):
-        if type(p)is not RevisionPlan or p.execution_permitted is not False:return False
+        if type(p)is not RevisionPlan or p.execution_permitted is not False or type(p.owner)is not str or type(p.source)is not str or type(p.generation)is not str or type(p.codes)is not tuple or len(p.codes)!=2 or any(type(x)is not int or not 0<=x<3 for x in p.codes) or not _canonical_role_payload(p.query,p.roles,p.supports):return False
         try:return self.plan(p.query,owner=p.owner,generation=p.generation)==p
         except ValueError:return False
     def rebind(self,p,*,old):

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/e0e95cdc6630/blue17_checkout/experiments/knowledge_core_unification/blue_wave19_context_source/wave23_path_pilot.py", line 77, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--seed',type=int,required=True);p.add_argument('--assets',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--deadline',type=float,required=True);a=p.parse_args();run(a.seed,a.assets,a.out,a.deadline)
+                                                                                                                                                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/blue17_checkout/experiments/knowledge_core_unification/blue_wave19_context_source/wave23_path_pilot.py", line 23, in run
+    cfg,_,modules=PROFILES['fullwindow_bank'];core=Flat(assets,workers=1,cpu_threads=1,seed=seed,integration_config=cfg,cortical_shape=(2,64),speech_representation='coincidence',collect_telemetry=False)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/e0e95cdc6630/blue17_checkout/ziwago/organism/flat.py", line 1101, in __init__
+    raise ValueError("Coincidence speech requires whole groups of 128 Mesh cells")
+ValueError: Coincidence speech requires whole groups of 128 Mesh cells

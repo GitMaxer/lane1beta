@@ -14,9 +14,18 @@ def pin(x):
     return sha256(json.dumps(x,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
 def _visible(v):
-    v=tuple(v)
+    try:v=tuple(v)
+    except TypeError as e:raise ValueError('bounded five visible source factors') from e
     if len(v)!=5 or any(type(x)is not int or not 0<=x<3 for x in v):raise ValueError('bounded five visible source factors')
     return v
+
+def _canonical_role_payload(query,roles,supports):
+    # Plans are untrusted public dataclasses; do not rely on arbitrary
+    # caller-supplied equality methods or scalar coercion for capability checks.
+    return (type(query)is tuple and len(query)==5 and all(type(x)is int and 0<=x<3 for x in query)
+        and type(roles)is tuple and len(roles)==2 and all(type(x)is str for x in roles)
+        and type(supports)is tuple and len(supports)==2
+        and all(type(s)is tuple and all(type(x)is str for x in s)for s in supports))
 
 def _features(v,role):return v[role*2],v[role*2+1],v[4],1
 
@@ -92,7 +101,7 @@ class FactorEpisodeRouter:
         if pair is None:return None
         return EpisodePlan(self.owner,self.generation,v,tuple(r.identity for r in pair),tuple(tuple(r.identity for r in eligible)for eligible in candidates))
     def verify(self,plan):
-        if type(plan)is not EpisodePlan or plan.execution_permitted is not False:return False
+        if type(plan)is not EpisodePlan or plan.execution_permitted is not False or type(plan.source_owner)is not str or type(plan.generation)is not str or not _canonical_role_payload(plan.cue,plan.episodes,plan.role_support):return False
         try:return self.plan(plan.cue,expected_owner=plan.source_owner,expected_generation=plan.generation)==plan
         except ValueError:return False
 

@@ -8,7 +8,7 @@ not target tokens or desired output lengths. These leases are research-only.
 """
 from dataclasses import dataclass
 from itertools import product
-from .factor_episode_composition import _visible,_features,_predict,pin
+from .factor_episode_composition import _visible,_features,_predict,pin,_canonical_role_payload
 
 @dataclass(frozen=True)
 class SourceExample:
@@ -82,6 +82,6 @@ class SourceRoleReadbackBank:
             supports.append(tuple(r.prompt_id for r in rr))
         return ReadbackPlan(self.owner,self.generation,v,tuple(r[0]for r in supports),tuple(supports))
     def verify(self,plan):
-        if type(plan)is not ReadbackPlan or plan.execution_permitted is not False:return False
+        if type(plan)is not ReadbackPlan or plan.execution_permitted is not False or type(plan.owner)is not str or type(plan.generation)is not str or not _canonical_role_payload(plan.query,plan.roles,plan.supports):return False
         try:return self.plan(plan.query,owner=plan.owner,generation=plan.generation)==plan
         except ValueError:return False
