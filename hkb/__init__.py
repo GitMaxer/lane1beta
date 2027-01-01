@@ -10,3 +10,7 @@ from .bridges import Extension, Audit, ContextReader
 from .topology import LawBook, Edition
 from .partition import PartitionBook
 from .value import Candidates, Research
+from .audit import SeparateAudit, replicate
+from .measurement import Measurement, NumericalLaw, Product, MeasurementMap, Correlations, Collision
+from .investigation import Investigation, Evidence, Probe as DiagnosticProbe
+from .registry import LawRecord, LawIndex, CollisionJournal
