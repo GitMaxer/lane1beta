@@ -114,6 +114,24 @@ class AdaptiveContracts(unittest.TestCase):
             self.assertEqual(recovered.identity,o.identity)
             self.assertEqual(c._evaluate(p,recovered,10,c._validate_physical(b,p,recovered)).evidence_sha,e.evidence_sha)
 
+    def test_portable_does_not_weaken_raw_or_stored_hash(self):
+        from experiments.multidimensional_knowledge.hmt13_adaptive_resonance.verify_receipt import _check_evaluation
+        z,bank,b,p,o=synthetic();e=c.assess(z.r,bank,b,p,o,target=10)
+        stored=t._json_data(e)
+        self.assertEqual(_check_evaluation(o,e,stored,10,False),(e.evidence_sha,True))
+        stored["contrasts"][0]["aligned_factor"]["relative_residual"]+=1e-15
+        with self.assertRaisesRegex(ValueError,"stored evidence digest"):
+            _check_evaluation(o,e,stored,10,True)
+        def rehash():
+            stored["evidence_sha"]=h._digest(o.identity,10,stored["integrity"],stored["contrasts"],stored["coherence"],stored["status"])
+        rehash()
+        self.assertFalse(_check_evaluation(o,e,stored,10,True)[1])
+        with self.assertRaises(ValueError):_check_evaluation(o,e,stored,10,False)
+        stored["contrasts"][0]["aligned_factor"]["relative_residual"]+=1e-6
+        rehash()
+        with self.assertRaisesRegex(ValueError,"derived metric"):
+            _check_evaluation(o,e,stored,10,True)
+
     def test_legacy_recomposition(self):
         z,bank,b,p,o=synthetic(mode="fixed");v=c.assess(z.r,bank,b,p,o,target=10)
         old=c.as_hmt12(o);g._validate(z.r,bank,b,p,old)
