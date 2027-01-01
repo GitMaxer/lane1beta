@@ -134,3 +134,16 @@ failed upstream source anchor TT qualification before any target/held
 evaluation; no stress success reported. Qualified source prerequisites
 matter. The bounded metadata-only constrained collector stress function is
 included as optional diagnostic, not yet validated on that seed.
+
+Final previously guard-underpowered layout 292100: initial target never
+issued, true layout selected from target fit/cal and sibling current.
+Independent metadata planning after local fit/cal/guard thinning:
+MILP/greedy restore from scope11 exact/12 refused to23/23, same 60 new
+actual receipts passive remains11/12. All127 outside exact and42 old
+refusals preserved. Both actual successful arms local acquired guard
+revoke/revision1 restore exact, no old target capability existed at initial
+state (new issued post-acquisition handle still ABA-stale after revoke).
+This is a fresh held cohort (initial development exited before any held
+readout), source-side initial qualification metadata exposed. No hidden
+route or held values used to plan. Integrated prior suite191/191 passed;
+four focused support tests passed again after greedy-first helper.

@@ -8,10 +8,11 @@ from experiments.knowledge_core_unification.purple_hkb_training_enrollment_jan01
 from experiments.knowledge_core_unification.purple_hkb_training_enrollment_jan01.exchange import issue as enrolled_issue
 from coordinator import Coordinator
 from path_coordinator import PathCoordinator
+from role_coordinator import RolePathCoordinator
 class Enrolled:
     def __init__(self,body,law):
-        require(type(body)in(Coordinator,PathCoordinator)and type(law)in (Law,PackedLaw) and law.feature==17,'typed independent enrolled lane')
-        self.body=body;self.root=body.core if type(body)is PathCoordinator else body;self.observer=self.root.domains.actual
+        require(type(body)in(Coordinator,PathCoordinator,RolePathCoordinator)and type(law)in (Law,PackedLaw) and law.feature==17,'typed independent enrolled lane')
+        self.body=body;self.root=body.core if type(body)in(PathCoordinator,RolePathCoordinator) else body;self.observer=self.root.domains.actual
         require(law.observer is self.observer and law.current(),'actual same owner source enrollment')
         self.law=law;self._seal()
     def _seal(self):self._issued=(self.body,self.root,self.observer,self.law)
@@ -38,7 +39,7 @@ class Enrolled:
         require(type(optional)is tuple and 1<=len(optional)<=64 and all(type(f)is int and f in (17,27,35)for _,f in optional),'independent optional features')
         require(type(local_laws)is tuple and all(type(f)is int and f==8 for _,f in local_laws),'local8 only')
         st=self.current_source()
-        if type(self.body)is PathCoordinator:prior=json.loads(self.body.exchange(reads,factors,local_laws,paths))
+        if type(self.body)in(PathCoordinator,RolePathCoordinator):prior=json.loads(self.body.exchange(reads,factors,local_laws,paths))
         else:require(not paths,'no path adapter');prior=json.loads(self.body.exchange(reads,factors,local_laws))
         d=json.loads(enrolled_issue(self.observer,self.law,optional));b=d['binding'];require([b['epoch'],b['generation'],b['source_directory']]==list(st)and self.current_source()==st,'enrolled feature source cut differs')
         return encode(prior|dict(version='purple.one-owner-multi-view-enrolled.v1',optional_law_hypotheses=d))

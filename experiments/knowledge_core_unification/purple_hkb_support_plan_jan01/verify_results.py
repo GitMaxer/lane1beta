@@ -37,6 +37,9 @@ def verify():
     if e.exists():
         a=json.loads(e.read_text())['arms'];assert a['milp']['plan']['state']=='unknown_rank'and 'acq'not in a['milp']
         assert a['greedy']['after']['scope']=={'near_exact':22,'refused':0} and a['passive']['after']['scope']=={'near_exact':11,'refused':11}
+    for q in d.get(292100,[]):
+        a=q['arms'];assert all(not v['initially_active'] and v['acq']==60 for v in a.values())
+        assert a['milp']['after']['scope']==a['greedy']['after']['scope']=={'near_exact':23,'refused':0} and a['passive']['after']['scope']=={'near_exact':11,'refused':12}
     for r in d.get(292800,[]):
         if 'flexible_cap'in r:assert r['flexible_cap']['state']=='feasible'and sum(r['flexible_cap']['result']['budget'].values())==8 and r['actual_source_no_acquisition']
     print('verified',sum(map(len,d.values())),'transparent actual-source records plus exposed negative when present')

@@ -9,6 +9,7 @@ from hashlib import sha256
 from experiments.knowledge_core_unification.hkb.contract import encode,decode,keys,require
 from coordinator import Coordinator
 from path_coordinator import PathCoordinator
+from role_coordinator import RolePathCoordinator
 from mixed import Mixed
 from enrolled import Enrolled
 MAX_WIRE=32<<20
@@ -82,18 +83,27 @@ def normalized(body,expected_owner=None):
         yellow.append(ref(p,'path_resonance',status=status,candidate_endpoint=endpoint,answer=None,token_id=None,logit=None,physical_state=None))
         uncertain.append(ref(p,'path_competition',status=status,distinct_path_count=count,unresolved_count=len(x['unresolved'])if r else None,
             cycle_refusal_count=len(x['cycles'])if r else None,context_scope='object_and_directed_context_generic_over_semantic_roles',chart_time_is_occurrence_order=False,probability=None))
+    for i,x in enumerate(body.get('role_path_resonances',[])):
+        p=('role_path_resonances',i);require(x['state']==st and x['source_authority']is False and x['execution_permitted']is False,'role path source cut/permission')
+        if 'owner'in x:owners.add(x['owner'])
+        r=x.get('result');status=r['status']if r else x['status'];count=r.get('count')if r else None
+        endpoint=r.get('endpoint')if r and status=='candidate_only'else None
+        require(status!='candidate_only' or (count==1 and endpoint is not None),'nonunique role path cannot give unique candidate')
+        blue.append(ref(p,'role_pair_path_geometry_proof_reference',origin='explicit_role_pair_path_proposal',status=status,ordinal_from_actual_source=False))
+        yellow.append(ref(p,'role_pair_path_resonance',status=status,candidate_endpoint=endpoint,scope_evidence=p+('scope_roster',)if r else None,answer=None,token_id=None,logit=None,physical_state=None))
+        uncertain.append(ref(p,'role_pair_path_competition',status=status,distinct_path_count=count,unresolved_count=len(x['unresolved'])if r else None,context_scope='object_direction_incoming_outgoing_semantic_pair',chart_time_is_occurrence_order=False,probability=None))
     require(len(owners)<=1,'cross-owner proof lanes')
     return dict(blue=blue,yellow=yellow,uncertainty=uncertain)
 
 def namespace(owner):
-    root=owner.root if type(owner)in (Mixed,Enrolled) else owner.core if type(owner)is PathCoordinator else owner
+    root=owner.root if type(owner)in (Mixed,Enrolled) else owner.core if type(owner)in(PathCoordinator,RolePathCoordinator) else owner
     return root.body.owner._owner.namespace
 
 def issue(owner,reads,factors,laws,paths=(),optional=()):
-    require(type(owner) in (Coordinator,PathCoordinator,Mixed,Enrolled) and type(paths)is tuple and type(optional)is tuple,'explicit owner adapter')
+    require(type(owner) in (Coordinator,PathCoordinator,RolePathCoordinator,Mixed,Enrolled) and type(paths)is tuple and type(optional)is tuple,'explicit owner adapter')
     st=owner.current_source()
     if type(owner)in(Mixed,Enrolled):raw=owner.exchange(reads,factors,laws,paths,optional)
-    elif type(owner)is PathCoordinator:require(paths and not optional,'typed path request');raw=owner.exchange(reads,factors,laws,paths)
+    elif type(owner)in(PathCoordinator,RolePathCoordinator):require(paths and not optional,'typed path request');raw=owner.exchange(reads,factors,laws,paths)
     else:require(not paths and not optional,'non-path adapter');raw=owner.exchange(reads,factors,laws)
     require(len(raw)<=MAX_WIRE and owner.current_source()==st,'bounded current source proof')
     body=decode(raw,MAX_WIRE);require(source_cut(body)==list(st),'envelope source mismatch');name=namespace(owner);lanes=normalized(body,name)
@@ -104,7 +114,7 @@ def receive(raw,owner,reads,factors,laws,paths=(),optional=()):
     # Caller supplies typed queries independently. No untrusted input is
     # interpreted as update/authorization or trusted parameter selection.
     try:
-        require(type(owner)in (Coordinator,PathCoordinator,Mixed,Enrolled)and type(raw)is bytes and 0<len(raw)<=MAX_WIRE,'typed bounded receipt')
+        require(type(owner)in (Coordinator,PathCoordinator,RolePathCoordinator,Mixed,Enrolled)and type(raw)is bytes and 0<len(raw)<=MAX_WIRE,'typed bounded receipt')
         x=decode(raw,MAX_WIRE);keys(x,'version binding_owner binding_source_cut evidence_sha256 body lanes source_authority execution_permitted')
         if x['binding_owner']!=namespace(owner):return dict(status='foreign_owner',canonical=None)
         if x['binding_source_cut']!=list(owner.current_source()):return dict(status='stale_or_wrong_cut',canonical=None)

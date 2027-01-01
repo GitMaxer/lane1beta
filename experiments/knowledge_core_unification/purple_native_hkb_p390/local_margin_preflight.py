@@ -1,5 +1,5 @@
 """One physical training wave stock vs instrumented stock, no held prompts."""
-import argparse,random,json,hashlib
+import argparse,random,json,hashlib,re
 from pathlib import Path
 import numpy as np
 from .exposed_requal import SOURCE,sha
@@ -40,7 +40,11 @@ def main():
    fit=test_rows(core,OLD,torch);fit_ticks=sum(x['teacher']['physical_ticks']+x['free_physical_ticks']for x in fit);assert pin()==after and matrices(core)==ma
    return dict(initial_pin=initial,initial_matrix_sha=mi,after_pin=after,after_matrix_sha=ma,train_ticks=train_ticks,fit_ticks=fit_ticks,physical_ticks=train_ticks+fit_ticks,fit_rows=fit,updates=r['spiking_token_updates'],eventless=r['spiking_eventless_tokens'],writer=writer)
   finally:core.close()
- plain=run(False);instrumented=run(True)
+ plain=run(False)
+ try:instrumented=run(True)
+ except Exception as exc:
+  saved_json(a.out,dict(scope='stock instrumentation preflight refused; plain complete only; no native margin admission',seed=SEED,runtime=runtime,balanced_final_sha=sha(a.balanced_final),instrumented_stock_physics_exact=False,matrix_exact=False,fit_rows_exact=False,initial_pin_exact=False,error_type=type(exc).__name__,reason=re.sub(r'/workspace/[^\s]+','[private-path]',str(exc))[:500],physical_ticks=plain['physical_ticks'],instrumented_partial_ticks_unsealed=True,plain=plain))
+  return
  report=dict(scope='fresh stock instrumentation equivalence preflight only; no source qualification or held prompts',seed=SEED,runtime=runtime,balanced_final_sha=sha(a.balanced_final),initial_pin_exact=plain['initial_pin']==instrumented['initial_pin'],matrix_exact=plain['initial_matrix_sha']==instrumented['initial_matrix_sha']and plain['after_matrix_sha']==instrumented['after_matrix_sha'],instrumented_stock_physics_exact=plain['train_ticks']==instrumented['train_ticks']and plain['fit_ticks']==instrumented['fit_ticks']and plain['updates']==instrumented['updates']and plain['eventless']==instrumented['eventless'],fit_rows_exact=plain['fit_rows']==instrumented['fit_rows'],raw_after_pin_exact=plain['after_pin']==instrumented['after_pin'],physical_ticks=plain['physical_ticks']+instrumented['physical_ticks'],plain=plain,instrumented=instrumented)
  saved_json(a.out,report)
 if __name__=='__main__':main()
