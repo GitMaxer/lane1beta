@@ -1,0 +1,65 @@
+# Wave17 — multi-prior selective transfer и изоляция доменных capability
+
+**Статус:** detached CPU research; действительные qualified HKB/Atlas/Tape цепочки контролируемых синтетических миров. Ни runtime/defaults/main/multidimensional не изменены. Переносимый structural access proposal не является наблюдаемым фактом и не переносит значения source facts или source identities в целевой организм.
+
+## Гипотеза и независимый эксперимент
+
+Продолжение Wave16: вместо предположения об одном структурном семействе на весь организм — target с локальными условными закономерностями разных семейств A/B, а также unrelated/random. Можно ли под общим строгим model cap независимо подобрать подходящее предложение, сохранить прежние непричастные capability при конфликте её источника, не импортируя чужие факты?
+
+- В каждом replicate две семьи обучены тем же протоколом Wave16: каждая anchor 480 fit/128 cal и два validation worlds 256 fit/128 cal; actual source evidence, одинаковый бюджет8256 receipts/family, source-only common varying axis1 обнаружен всеми семьями из шести кандидатов. Source prior не видит target answers.
+- Fixed 8 phase-half×context domains, заранее сбалансированные permutations: 3 семейства A, 3 B, 1 unrelated, 1 random. Actual target64 fit (8/domain),128 selection cal (16/domain),128 отдельный guard source (16/domain),192 отдельные held-prefix/truth. В двух support challenge targets guard исходно имеет только8 строк в A-domain0 и24 в другом B-domain, total128 unchanged; deliberately underpowered structured domain не должен получать допуск. Metadata-only selection, source groups/entities cross-owner disjoint.
+- Для каждой области и каждого current source prior подгонять только один 2×2 context core slice, не весь TT; n8 даёт 128 LS-equivalent на кандидат. Требовать full design rank4 и conditioning ratio≥1e-4, fit MAE≤.008,max≤.035, независимые target cal≥12, full categorical axis support, cal max α≤1e-6. Выбор A/B по target fit/cal только; separate guard не выбирает между priors, только допуск/отказ.
+- Independent guard: min12/full axis support, заранее задан ε=1e-6 и δ=.1, conservative q=ceil((n+1)*(1-δ)); finite-sample marginal interval при exchangeability per domain, не одновременная гарантия. Underpowered/no fit или конфликт метаданных — отказ. No held truth changes/read до всех выборов, допуска и бюджетных решений. 
+- Контроли: object two-prior library с теми же issued sources, best feasible single-family выбирается до guard на target fit/cal count/error (а не по удачным held), отдельно single A/B object/packed; global matched/mismatched/no-refit/cold TT/warm TT/CP/rule/memo/exact fit lookup как Wave16; дополнительно local cold TT/rule/memo reduced domain fit/cal/guard на тех же8 target fit rows. Exact target HKB fact остаётся авторитетом.
+
+## Packed source provenance и локальная capability
+
+Каждый Prior source-issued и source-qualified in-process (не внешняя подпись). Compact library из двух Prior хранит one copy of base numerical core bytes per family, actual source tape refs, текущие source semantic/provenance/version pins (72 B на каждый из 3 источников family), оригинальный source-issued Prior digest, который коммитит полные исходные source Law digests и base/operator identity. Не сохраняются исходные Prior/Law/Spec объекты в target library. Decode Spec transient. Seal immutable payload/object identity; equal-content substitution/rehash не создаёт новую authority. Каждая family проверяется **независимо**, не блокирует другую текущую семью только из-за своего stale root.
+
+Target state: один compact library + фиксированная таблица 8 domains; record version/status/prior index, fit/cal/guard counts, source proof SHA-256 target domain, separate guard proof SHA-256, full operator-output digest, 32 B numerical core patch, conservative interval/error metadata. Handle содержит ссылку на текущий Gate, domain index и serial, не старую модель. Gate private state issuance identity проверена; равная по содержанию, но не issued State не пропускает Handle. Each capability проверяет точный текущий source prior family, target/guard token, own Handle identity+serial, operator digest. Публичный model output — только HKB hypothesis с действительными target-prefix Pins, ни одного source prior Pin в factual evidence, никакого observed level/authorization. Actual fact priority и tombstone сохраняются.
+
+**Отрицательный developmental этап важен.** Первоначальная expanded packing дублировала 32 B source Law digest на каждый источник плюс FP64 статс. При 4KiB cap projected4277–4305 B и только3/3/2 активных domains в target280121/123/125 (results_development.json); один source trial280000 потерял целую family и не имел смысла для mixed lifecycle, не включён в финальную когорту. Object dual prior projected5460–5516 B. До просмотра финальных held outcomes сжатие только избыточной метаинформации: 192 B экономии из full Law digest duplicates (исходный immutable Prior digest всё так же коммитит их), 64 B из cal/guard stats — **FP64 admission, upward-rounded FP32 stored interval**, не ослабление границ. Полные 32-byte target/guard/operator hashes сохранены, exact source roots/version сохранены. Отдельно full-rank local ridge в одном focused test при condition .016 дал bias cal≈4e-6; заменён на стабильный unregularized LS после rank/conditioning gate, порог не менялся, held не использовались.
+
+Actual gate source transaction checks source/target/guard group+entity disjointness and current exact tape. Target/guard changes invalidируют только domain с изменившимся actual receipt proof; bypass token closes all handles. Source family conflict/revoke local only source-dependent slots. New prior entry replaces only corresponding packed entry (другая family entry bytes unchanged), новый serial/explicit requalification для затронутых domains, unchanged Handle identity сохраняется. No hidden old Spec or learned-cache resurrection.
+
+## Финальные результаты (fresh 280200/280300/280400)
+
+3 independent source replicates ×2 families: 49,536 actual source receipts. 7 independent mixed target owners: 8064 target fit/cal receipts +5376 separate guard receipts (плюс held prefix/truth отдельно). Общий source+target+guard load 62,976 actual receipts без локальных lifecycle операций. Initial family/source acquisition cost одинаков у A/B. Последний fresh 280421 включает финальный State identity guard, exact other prior entry check и cross-owner disjointness on every admission (предыдущие шесть numerical outcomes preserved отдельно в results_final.jsonl).
+
+| Target | Guard | Активные fixed domains | Heap | Near-exact actual held |
+|---|---|---|---:|---:|
+| 280221 | balanced | 0,1,2,4,5,7 | 4021 B | 145 |
+| 280223 | balanced | 0,1,3,4,6,7 | 4021 B | 146 |
+| 280225 | A0 guard8 | 2,3,5,6,7 | 3965 B | 119 |
+| 280321 | balanced | 0,1,2,4,5,7 | 4021 B | 141 |
+| 280323 | balanced | 0,1,3,4,6,7 | 4021 B | 143 |
+| 280325 | A0 guard8 | 2,3,5,6,7 | 3965 B | 129 |
+| 280421 | balanced + final identity | 0,1,2,4,5,7 | 4029 B | 145 |
+
+- Все42 структурированные source-family domains однозначно выбирают правильный A/B из actual target fit/cal, ни одного wrong-source passing target cal. 40 independently guarded domains допускаются; 2 underpowered A0 с guard8 отказываются, хотя fit/cal точны. 14 unrelated/random domains не допускаются.
+- **968/968 emitted actual held hypotheses near-exact**, 376 явных отказов: 335 unrelated/random +41 structured/underpowered. Все7 targets. A 463/504, B505/505; B does not steal A rejected area. Best single-family before guard460/460 (fixed A463, fixed B505), +508 actual correct held при селективном переносе против best preguard choice. Packed single A/B как object single имеют те же outputs, но model heap2832–2924 vs3552–3636 B. Object dual prior projected5396–5452 B, не вписывается в cap даже при попытке ограничить область, не запускается. Packed mixed retained3965–4029 B, max pair old/new5414 B.
+- Global control model candidates (включая matched и mismatched full structural prior, naive source-only, cold/warm TT, CP/rule/memo/exact lookup): 13,440/13,440 actual held refusal. Более сильные local reduced TT/rule/memo, actual fit/cal/guard on domain rows: 0 guard-qualified domains, 4032 потенциальных held без подходящего local law (не подменять actual API budget). Target-only local TT work до2,194,704, local rule224,512, proposed 2,048 LS-equivalent per target (16 core fits), одинаковый source/target data. Минимальный accepted conditioning .00434, max independent accepted guard q3.023e-7.
+- Median proposed fit+cal/guard/admission wall15.3 ms, populated actual prefix held read median3.72 s (CPU параллельная нагрузка; не представляется end-to-end speedup). Source authority отдельно: 109.695–109.727 MB на family, raw8.97 MB; target training authority median15.512 MB и independent guard10.450 MB, source build обеих target owners mean2.47 s. Сильный model-level capacity выигрыш, не экономия всей source памяти. При выборе лучшей single family использовались те же две source families для оценивания, не скрытая экономия source training.
+
+## Локальный source conflict, revoke, ABA и actual target facts
+
+Три actual lifecycles (280221,280321,280421). Каждый начинает с шести active A/B domains.
+
+1. Source A actual co-posted competitor на исходном anchor route дисквалифицирует цепочку источника. До explicit sync только A handles становятся unavailable; все три B Handle object identities/current/operator outputs сохранены точно. Actual held B answer weights и target source Pins идентичны; A request отказывает. Удаление competing source возвращает **точные старые semantic+provenance roots**, но новая feature version не возрождает старый library prior entry. Source Laws явно rebind, source Prior вновь issued; compact A entry reissue, B packed entry exact bytes неизменна. На тех же actual target fit/cal и independent guard заново admits только A. Три old A handles stale; B остаются теми же объектами; все categorical outputs/refusal точно прежние.
+2. Source B actual source Pin revoke, затем revision+1 reacquire с тем же значением: semantic restored, new provenance/version. То же независимо для B, A не изменён. **6 source-family reissues** в 3 мирах.
+3. Actual target fit receipt revoke и independent guard cal receipt revoke отдельно инвалидируют только изменившийся domain; 5 других active Handle objects per step exact. Reacquire actual same values → explicit requalification именно старой prior family выбранной области (не переключение после held). 6 target/guard local ABA. Старые domain Handle не оживают.
+4. Всего 48 точных unaffected Handle identity checks на source+target/guard lifecycle transitions; все categorical outputs возвращаются точно. Реальный новый observed target fact внутри отказной области доступен даже при отсутствии модели, source law не заменяет факт. Отзыв target receipt/tombstone не даёт fallback гипотезу (3/3 actual exception checks). Ни одного факта из другой family не импортировано в target evidence.
+5. Закрыты отрицательные входы: guard-only actual target без fit не выдаёт capability; same-owner/cross-source group/entity overlap не допускается, published State equal-content substitution fails closed, actual source transaction bypass token closes all handles. Source prior digest/issued compact library immutable seal, не внешняя подпись.
+
+## Воспроизводимость / допуск
+
+Из корня репозитория (PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1):
+- python -m unittest experiments.knowledge_core_unification.purple_hkb_mixed_transfer_jan01.test_mixed
+- python -m experiments.knowledge_core_unification.purple_hkb_mixed_transfer_jan01.bench 280200
+- python -m experiments.knowledge_core_unification.purple_hkb_mixed_transfer_jan01.bench 280300
+- python -m experiments.knowledge_core_unification.purple_hkb_mixed_transfer_jan01.bench 280400 one
+- python -m experiments.knowledge_core_unification.purple_hkb_mixed_transfer_jan01.verify_results
+
+2/2 focused actual source conflict/ABA, immutable state, upward interval, guard-only/same-owner refusal, packed exactness. Integrated dependency suite 172/172. Два первых final replicates перед дополнительным State identity guard и cross-owner source disjointness check on every transaction; fresh locked 280421 включает эти hardening и даёт ту же правильную qualification областей под cap. Development expanded metadata отказ сохранён отдельно, не смешан с final.
+
+**Вывод:** selective structural prior transfer + domain-local proof/ownership — перспективный механизм масштабируемого многоисточникового доступа при строгой неопределённости. При этом две source family authorities сами далеки от экономии памяти. Следующий сильный научный эксперимент: online actual target family switch в одном домене (A→B) с delayed independent guard evidence, запрет прежней даже при current A prior, затем независимое подтверждение нового B и targeted acquisition для guard8; конфликт A должен инвалидировать старые A-зависимые домены, но не перешедший B. Не включать в default; нет реального Ziwago checkpoint/native EOS/GPU или универсальной переносимости семантики.

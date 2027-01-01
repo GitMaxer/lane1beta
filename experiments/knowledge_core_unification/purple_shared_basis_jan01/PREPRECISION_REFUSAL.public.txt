@@ -1,0 +1,23 @@
+23611 initial [('stock_flat', 16950, 29.7, None), ('stock_hkb', 24476, 94.0, None), ('flat_none', 14319, 25.7, None), ('geo_none', 20858, 153.7, None), ('flat_shared', 10040, 31.5, None), ('geo_shared', 15587, 34.0, None)]
+23611 revise [('stock_flat', 16950, 30.9, 47), ('stock_hkb', 24476, 37.1, 11), ('flat_none', 14287, 26.4, 5), ('geo_none', 20857, 151.9, 5), ('flat_shared', 10048, 29.5, 5), ('geo_shared', 15587, 30.0, 5)]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "[local-path]/benchmark.py", line 88, in <module>
+    else:x=run(*HELD[int(arg)]);f='held_'+str(x['seed'])+'.json'
+           ^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/benchmark.py", line 58, in run
+    for m in MODES:updates[m]=arms[m].update(op)
+                              ^^^^^^^^^^^^^^^^^^
+  File "[local-path]/benchmark.py", line 40, in update
+    candidate=self.g.build_candidate(d);t2=perf_counter();new=self.g.issue(candidate,d);end=perf_counter();assert new.current()and old.epoch<new.epoch and old.source_seal!=new.source_seal
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/gate.py", line 143, in issue
+    pins,v=verify(m,d.root,d.count,self.cache,self.issued,self._page_pins);require(cost(m,self.incidence,d.root)['combined']<=cap,'combined hard cap')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/gate.py", line 81, in verify
+    f=source(m.owner,s.key,s);require(_same_field(fields[s.key],f),'changed source content');checked+=1
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[local-path]/contract.py", line 28, in require
+    raise ValueError(why)
+ValueError: changed source content
