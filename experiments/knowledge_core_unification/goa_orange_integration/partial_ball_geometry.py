@@ -2,7 +2,9 @@
 
 All centers are fully observed simplex weights; unknown candidate facets
 remain free. A convex combination of squared-distance violations has an
-independent minimum at the center barycenter on every missing simplex.
+independent minimum at the center barycenter on every missing exact simplex. Under the
+accepted numerical simplex tolerance the ambient minimum is still a
+conservative lower bound even if the barycenter is slightly off-simplex.
 Positive lower certificate excludes every completion. The pair-distance
 variance form avoids subtractive cancellation; no completed point returned.
 """
