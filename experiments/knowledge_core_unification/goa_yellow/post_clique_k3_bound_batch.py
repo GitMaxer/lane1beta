@@ -6,7 +6,7 @@ or independently valid lower rescued by derived upper. No earlier shift.
 """
 from dataclasses import dataclass,replace
 from .qualified_graph_batch import (GraphBatchTask,GraphBatchRead,_check_inputs,_prepare,
-    _pin_current,_max_mono_root_topology_audit_current,FINAL)
+    _pin_current,_max_mono_root_topology_audit_current,_interval_current,FINAL)
 from .seeded_graph_batch import _seeded_interval_current,M
 from .clique_k3_bound_batch import GATE,FEE,_derived_upper
 from .direct_relaxed_interval import DirectInterval
@@ -18,11 +18,16 @@ class PostInterval:
     reason:str
     inconsistent:bool=False
 
-def _post_current(graph,view,budget,method,maximum):
-    seed=_seeded_interval_current(graph,view,budget,method,maximum,'upper_first')
-    base=seed.result
-    if seed.reason.startswith('seed:') or seed.reason in ('malformed_maximum','seed_lower_audit'):
-        return PostInterval(base,False,seed.reason,True)
+def _post_current(graph,view,budget,method,maximum,baseline='seeded'):
+    if type(baseline) is not str or baseline not in ('seeded','fixed'):
+        raise ValueError('explicit current interval baseline required')
+    if baseline=='fixed':
+        base=_interval_current(graph,view,budget,method)
+    else:
+        seed=_seeded_interval_current(graph,view,budget,method,maximum,'upper_first')
+        base=seed.result
+        if seed.reason.startswith('seed:') or seed.reason in ('malformed_maximum','seed_lower_audit'):
+            return PostInterval(base,False,seed.reason,True)
     if not maximum.independently_optimal or base.lower is None or not base.lower.ok:
         return PostInterval(base,False,'no_independent_lower_or_max')
     # Budget preflight only. No proof scan, count calculation or new
@@ -54,7 +59,8 @@ class PostGraphBatch:
     used_bound:bool
     reason:str
 
-def read_post_clique_bound_batch(binding,world,task,*,extraction_budget,total_budget):
+def read_post_clique_bound_batch(binding,world,task,*,extraction_budget,total_budget,baseline='seeded'):
+    if type(baseline) is not str or baseline not in ('seeded','fixed'):raise ValueError('explicit current interval baseline required')
     if type(task)is not GraphBatchTask or task.maximum_method!=M or task.fallback:raise ValueError('explicit V3 post-compose objective')
     _check_inputs(binding,world,task,extraction_budget,total_budget);q=task.request
     s,v,g,costs=_prepare(binding,world,q,extraction_budget,total_budget,build=True)
@@ -65,7 +71,7 @@ def read_post_clique_bound_batch(binding,world,task,*,extraction_budget,total_bu
     if s!='verified':return PostGraphBatch(finish('unqualified',s),False,'preparation_refused')
     cap=total_budget-sum(costs[k]for k in costs if k!='graph_builds')-FINAL
     maximum=_max_mono_root_topology_audit_current(world,v,g,q.owner,cap*task.maximum_share//100)
-    z=_post_current(g,v,cap-maximum.work,task.interval_method,maximum);interval=z.interval
+    z=_post_current(g,v,cap-maximum.work,task.interval_method,maximum,baseline);interval=z.interval
     if not _pin_current(binding,world,q):r=finish('unqualified','final_current_pin_mismatch',ms=maximum.status,ins=interval.status,mw=maximum.work,iw=interval.work,fw=FINAL)
     else:
         m=maximum if maximum.independently_optimal and not z.inconsistent else None;i=interval if interval.ok else None

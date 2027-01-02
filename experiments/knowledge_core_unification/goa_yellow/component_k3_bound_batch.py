@@ -89,8 +89,8 @@ class ComponentInterval:
     paid:int
     inconsistent:bool=False
 
-def _current_component(graph,view,budget,method,maximum):
-    z=_post_current(graph,view,budget,method,maximum);base=z.interval
+def _current_component(graph,view,budget,method,maximum,baseline='seeded'):
+    z=_post_current(graph,view,budget,method,maximum,baseline);base=z.interval
     if z.inconsistent:return ComponentInterval(base,False,z.reason,0,0,True)
     if not base.ok or not maximum.independently_optimal:return ComponentInterval(base,False,'no_qualified_base',0,0)
     if base.L==base.U or base.U<=min(4,graph.size):return ComponentInterval(base,False,'no_possible_gain',0,0)
@@ -133,7 +133,8 @@ class ComponentGraphBatch:
     component_count:int
     component_work:int
 
-def read_component_k3_batch(binding,world,task,*,extraction_budget,total_budget):
+def read_component_k3_batch(binding,world,task,*,extraction_budget,total_budget,baseline='seeded'):
+    if type(baseline) is not str or baseline not in ('seeded','fixed'):raise ValueError('explicit current interval baseline required')
     if type(task)is not GraphBatchTask or task.maximum_method!=M or task.fallback:raise ValueError('explicit V3 component objective')
     _check_inputs(binding,world,task,extraction_budget,total_budget);q=task.request
     s,v,g,costs=_prepare(binding,world,q,extraction_budget,total_budget,build=True)
@@ -144,7 +145,7 @@ def read_component_k3_batch(binding,world,task,*,extraction_budget,total_budget)
     if s!='verified':return ComponentGraphBatch(finish('unqualified',s),False,'preparation_refused',0,0)
     cap=total_budget-sum(costs[k]for k in costs if k!='graph_builds')-FINAL
     maximum=_max_mono_root_topology_audit_current(world,v,g,q.owner,cap*task.maximum_share//100)
-    z=_current_component(g,v,cap-maximum.work,task.interval_method,maximum);interval=z.interval
+    z=_current_component(g,v,cap-maximum.work,task.interval_method,maximum,baseline);interval=z.interval
     if not _pin_current(binding,world,q):r=finish('unqualified','final_current_pin_mismatch',ms=maximum.status,ins=interval.status,mw=maximum.work,iw=interval.work,fw=FINAL)
     else:
         m=maximum if maximum.independently_optimal and not z.inconsistent else None;i=interval if interval.ok else None

@@ -1,5 +1,5 @@
 {
-  "schema_version": 37,
+  "schema_version": 38,
   "branch": "GOA-yellow",
   "authority": {
     "repository": "GitMaxer/lane1beta",
@@ -869,6 +869,37 @@
       "function": "build_streaming_multi_root_envelope",
       "qualification": "detached_optional_exact_streamed_wire_seal",
       "notes": "Exact same typed wire and legacy quote, separate builder+verify, default legacy unchanged, no geometry/source/clock/native."
+    },
+    {
+      "module": "post_clique_k3_bound_batch",
+      "function": "read_post_clique_bound_batch",
+      "mode": "baseline=fixed",
+      "qualification": "detached_explicit_fixed_V3_monotone_residual_current_upper",
+      "notes": "Fixed original full proof grant first, same independently audited lower, strict residual upper only; default seeded separately retained, no automatic routing."
+    },
+    {
+      "module": "component_k3_bound_batch",
+      "function": "read_component_k3_batch",
+      "mode": "baseline=fixed",
+      "qualification": "detached_explicit_fixed_V3_monotone_residual_current_upper",
+      "notes": "Fixed original full proof grant first, same independently audited lower, strict residual upper only; default seeded separately retained, no automatic routing."
+    },
+    {
+      "module": "multi_root_joint_source_sensitivity",
+      "function": "certified_multi_root_joint_source_sensitivity",
+      "qualification": "detached_explicit_finite_named_joint_source_sets",
+      "notes": "Current complete unfiltered gate, exact named joint availability and current ordered source witnesses. Joint-only loss conditional on ALL explicitly provided constituent singleton scenarios; no global minimality, empirical independence, deletion or native."
+    },
+    {
+      "module": "run_n58_ordered_transport_isolated",
+      "function": "main",
+      "qualification": "external_actual_pinned_orange_n58_ordered_transport_diagnostic",
+      "notes": "Exact authorized independent source-only replay of externally current metric transport and typed rejection, no native/FactPin/candidate/source authority.",
+      "external_dependency": {
+        "source_pins": "N58_ORDERED_TRANSPORT_SOURCE_PINS.json",
+        "isolated_runner": "run_n58_ordered_transport_isolated.py",
+        "imports": "Exact separately authorized Orange39 + Yellow16 + U16 two-file closure; not GOA runtime."
+      }
     }
   ],
   "integration_boundaries": {
