@@ -64,3 +64,14 @@ def test_complementary_wrong_source_is_not_detectable_by_residual():
     assert all(v.status=='conditional_fused_overlap' and v.unknown_rank==0 and v.residual<1e-10 for v in r.points)
     assert all(np.linalg.norm(np.asarray(x.basis).T@x.coordinates-z)>.04 for x,z in zip(r.points,y,strict=True))
     assert not r.execution_permitted
+
+def test_stable_truncation_and_declared_conditional_error_not_guarantee():
+    b,s,a,m,h,y=fusion_world(mode='near_parallel')
+    stable=fuse_overlap(b,a,m,h,max_residual=.02,max_condition=100.,rank_policy='truncate',overlap_errors=(.005,.005))
+    assert all(v.status=='conditional_fused_overlap' and v.unknown_rank==2 and v.condition<=100. for v in stable.points)
+    for x,z in zip(stable.points,y,strict=True):
+        assert np.linalg.norm(np.asarray(x.coordinates)-np.asarray(x.basis)@z)<=x.conditional_error_bound
+    b,s,a,m,h,y=fusion_world(mode='complementary',held_shift=.05)
+    wrong=fuse_overlap(b,a,m,h,max_residual=.02,max_condition=100.,rank_policy='truncate',overlap_errors=(.005,.005))
+    assert all(np.linalg.norm(np.asarray(x.coordinates)-np.asarray(x.basis)@z)>x.conditional_error_bound for x,z in zip(wrong.points,y,strict=True))
+    assert all(not x.execution_permitted for x in wrong.points)

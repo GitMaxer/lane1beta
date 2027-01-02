@@ -22,6 +22,7 @@ class FusedOverlap:
     pins:tuple=()
     roles:tuple=()
     map_digests:tuple=()
+    conditional_error_bound:float|None=None
     execution_permitted:bool=field(default=False,init=False)
 
 @dataclass(frozen=True)
@@ -32,11 +33,13 @@ class FusionBatch:
     hkb_inspected:int=0
     execution_permitted:bool=field(default=False,init=False)
 
-def fuse_overlap(body,atlas,maps,anchors,*,max_residual,max_condition,rank_tol=1e-8):
+def fuse_overlap(body,atlas,maps,anchors,*,max_residual,max_condition,rank_tol=1e-8,rank_policy='refuse',overlap_errors=None):
     if type(maps)is not tuple or not 2<=len(maps)<=8 or any(type(m)is not RankedAtlasMap for m in maps)or len({m.digest for m in maps})!=len(maps)or type(anchors)is not tuple or not 1<=len(anchors)<=128 or len(set(anchors))!=len(anchors):
         raise ValueError('explicit distinct current maps and bounded anchors required')
     if not np.isfinite(max_residual)or max_residual<0 or not np.isfinite(max_condition)or max_condition<1 or not np.isfinite(rank_tol)or not 0<rank_tol<1:
         raise ValueError('explicit numerical bounds')
+    if rank_policy not in ('refuse','truncate'):raise ValueError('explicit rank policy')
+    if overlap_errors is not None and (type(overlap_errors)is not tuple or len(overlap_errors)!=len(maps)or any(not np.isfinite(e)or e<0 for e in overlap_errors)):raise ValueError('explicit per-map overlap error hypotheses')
     specs=[m.target_support.spec for m in maps];target=lambda s:(s.key,s.scope,s.context,s.time,s.labels)
     if any(target(s)!=target(specs[0])for s in specs):raise ValueError('one explicit target chart')
     # No claims of independent evidence from overlapping support witnesses.
@@ -64,7 +67,9 @@ def fuse_overlap(body,atlas,maps,anchors,*,max_residual,max_condition,rank_tol=1
         b=np.concatenate([np.asarray(v.overlap_coordinates)+np.asarray(v.target_basis)@np.asarray(v.target_origin)for v in vs])
         u,s,w=np.linalg.svd(a,full_matrices=False)
         rank=int(np.sum(s>rank_tol*s[0]));cond=float(s[0]/s[rank-1])
-        if cond>max_condition:out.append(FusedOverlap('ill_conditioned_overlap',k,condition=cond));continue
+        if cond>max_condition:
+            if rank_policy=='refuse':out.append(FusedOverlap('ill_conditioned_overlap',k,condition=cond));continue
+            rank=int(np.sum((s>rank_tol*s[0])&(s>=s[0]/max_condition)));cond=float(s[0]/s[rank-1])
         z=(u[:,:rank].T@b)/s[:rank];basis=w[:rank]
         # Canonical per-row sign, even when whole subspace orientation may
         # vary across independently recomputed SVDs with equal singular values.
@@ -72,5 +77,5 @@ def fuse_overlap(body,atlas,maps,anchors,*,max_residual,max_condition,rank_tol=1
         basis=basis*sign[:,None];z=z*sign
         residual=float(np.linalg.norm(a@(basis.T@z)-b))
         if residual>max_residual:out.append(FusedOverlap('inconsistent_overlap',k,residual=residual,condition=cond));continue
-        out.append(FusedOverlap('conditional_fused_overlap',k,vs[0].identity,tuple(tuple(map(float,row))for row in basis),tuple(map(float,z)),a.shape[1]-rank,residual,cond,tuple(sorted({p for v in vs for p in v.pins})),tuple(sorted({p for v in vs for p in v.typed_roles})),tuple(v.map_digest for v in vs)))
+        out.append(FusedOverlap('conditional_fused_overlap',k,vs[0].identity,tuple(tuple(map(float,row))for row in basis),tuple(map(float,z)),a.shape[1]-rank,residual,cond,tuple(sorted({p for v in vs for p in v.pins})),tuple(sorted({p for v in vs for p in v.typed_roles})),tuple(v.map_digest for v in vs),None if overlap_errors is None else float(np.linalg.norm(overlap_errors)/s[rank-1]+2e-12)))
     return FusionBatch('conditional_only'if all(p.status=='conditional_fused_overlap'for p in out)else 'partially_admitted',tuple(out),calls,inspected)
