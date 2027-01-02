@@ -158,3 +158,25 @@ def test_actual_dependency_expansion_and_contraction_exact_no_speculative_reads(
     assert z.numeric_computations==1 and z.batch.actual_calls==1 and len(seq)==1
     reads.clear();assert z.batch==g.execute_current_geometry_batch(b,namespace=ns,plans=only)
     assert tuple(q for _,q,_ in reads)==seq
+
+
+def test_exact_plan_policy_basis_identity_and_legacy_box_mode():
+    b,ns,s,r,t,u,plans=setup();m,f,pair,multi,rev,*_=plans
+    box=replace(m,codec='box',mode='independent',precision=(2,2))
+    session=p.PreparedGeometryBatch(b,ns);choices=(box,f,pair,multi,rev)
+    x=session.execute(b,namespace=ns,plans=choices);assert x.cached_plans==5
+    assert session.execute(b,namespace=ns,plans=choices).batch==x.batch
+    # Changed numeric basis, precision, role chart and solver policy all
+    # produce conservative explicit plan misses even on same source frames.
+    from experiments.knowledge_core_unification.goa_orange_integration.current_phase_image import PhaseBasis
+    basis=PhaseBasis(pair.basis_a.matrix+.03,pair.basis_a.bias)
+    changed=(replace(box,weights=(2.,.5)),replace(f,basis=basis),replace(pair,depths=(4,3)),multi,rev)
+    y=session.execute(b,namespace=ns,plans=changed)
+    assert y.numeric_computations==3 and y.numeric_hits==2
+    assert y.batch==g.execute_current_geometry_batch(b,namespace=ns,plans=changed)
+    ordered=tuple(reversed(changed));z=session.execute(b,namespace=ns,plans=ordered)
+    assert z.numeric_hits==5 and z.batch==g.execute_current_geometry_batch(b,namespace=ns,plans=ordered)
+    subset=(changed[0],);z=session.execute(b,namespace=ns,plans=subset)
+    assert z.numeric_hits==1 and z.cached_plans==1
+    z=session.execute(b,namespace=ns,plans=ordered)
+    assert z.numeric_hits==1 and z.numeric_computations==4
