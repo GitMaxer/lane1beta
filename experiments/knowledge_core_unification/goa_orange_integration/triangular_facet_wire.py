@@ -28,7 +28,7 @@ def encode_triangle_wire(envelope):
     if not uniform:header+=_pack(envelope.depths,(5,)*d)
     return header+_pack(envelope.codes,tuple(2*k for k in envelope.depths))
 
-def decode_triangle_wire(wire):
+def decode_triangle_wire(wire,*,engine='scalar'):
     if type(wire)is not bytes or not 5<=len(wire)<=301 or wire[:3]!=b'GT1':raise ValueError('bounded triangle packet')
     d,flag=wire[3:5]
     if not 1<=d<=64:raise ValueError('bounded triangle facet count')
@@ -40,7 +40,7 @@ def decode_triangle_wire(wire):
         if max(depths)>16 or len(set(depths))==1:raise ValueError('noncanonical triangle depth inventory')
     else:raise ValueError('unsupported triangle precision')
     codes=_unpack(wire[start:],tuple(2*k for k in depths))
-    return TriangleEnvelope(depths,codes)
+    return TriangleEnvelope(depths,codes,engine=engine)
 
 @dataclass(frozen=True)
 class TriangleReceipt:
@@ -58,31 +58,32 @@ class TriangleReceipt:
     source_bytes:int
     execution_permitted:bool=field(default=False,init=False)
 
-def issue_current_triangle(body,*,namespace,spec,request,depths):
+def issue_current_triangle(body,*,namespace,spec,request,depths,engine='scalar'):
+    if engine not in ('scalar','vectorized'):raise ValueError('known triangle engine')
     k=np.asarray(depths)
     if k.shape!=(len(spec.labels),)or k.dtype.kind not in 'iu' or (k<0).any()or(k>16).any():raise ValueError('bounded explicit triangle inventory')
     k=k.copy();scope=_CurrentFacetScope(body,namespace,spec,(),(request,),1)
     if scope.status!='ready':return None
     p,why,proof=scope.current(request)
     if why is not None or ((k>0)&~np.isfinite(p).all(-1)).any():return None
-    e=triangular_envelope(p,k);wire=encode_triangle_wire(e)
+    e=triangular_envelope(p,k,engine=engine);wire=encode_triangle_wire(e)
     sh=sha256(encode(dict(namespace=namespace,chart=spec.key,scope=spec.scope,context=spec.context,time=spec.time,labels=spec.labels))).hexdigest()
     q=scope.ref_wire(request)[2]
     bind=sha256(encode(dict(version='goa.triangle-current.v1',scope=sh,query=q,anchor=request.anchor,identity=request.identity,frame=proof.frame_sha,wire=wire.hex()))).hexdigest()
     return TriangleReceipt(namespace,sh,q,request.anchor,request.identity,wire,proof,bind,e.logical_bits,len(wire),scope.source_calls,scope.source_bytes)
 
-def triangle_receipt_wire(receipt):
+def triangle_receipt_wire(receipt,*,engine='scalar'):
     if type(receipt)is not TriangleReceipt:raise ValueError('typed triangle receipt')
-    decode_triangle_wire(receipt.packet);s=receipt.source
+    decode_triangle_wire(receipt.packet,engine=engine);s=receipt.source
     meta=encode(dict(version='goa.triangle-current.v1',namespace=receipt.namespace,scope=receipt.scope_sha,query=receipt.query_sha,anchor=receipt.anchor,identity=receipt.identity,source=dict(block=s.block,status=s.status,frame=s.frame_sha,pins=s.pins,role=s.role),binding=receipt.binding_sha))
     if len(meta)>128<<10:raise ValueError('triangle receipt metadata cap')
     return b'GTR1'+len(meta).to_bytes(4,'big')+meta+receipt.packet
 
-def verify_current_triangle_wire(body,*,namespace,spec,request,wire):
+def verify_current_triangle_wire(body,*,namespace,spec,request,wire,engine='scalar'):
     if type(wire)is not bytes or not 13<=len(wire)<=(128<<10)+309 or wire[:4]!=b'GTR1':raise ValueError('bounded triangle receipt')
     n=int.from_bytes(wire[4:8],'big')
     if not 1<=n<=128<<10 or 8+n>=len(wire):raise ValueError('bounded triangle metadata')
-    e=decode_triangle_wire(wire[8+n:])
-    now=issue_current_triangle(body,namespace=namespace,spec=spec,request=request,depths=e.depths)
-    if now is None or triangle_receipt_wire(now)!=wire:return None
+    e=decode_triangle_wire(wire[8+n:],engine=engine)
+    now=issue_current_triangle(body,namespace=namespace,spec=spec,request=request,depths=e.depths,engine=engine)
+    if now is None or triangle_receipt_wire(now,engine=engine)!=wire:return None
     return e,now

@@ -43,3 +43,15 @@ def test_caps_and_equal_budget():
     with pytest.raises(ValueError):TriangleEnvelope((17,),(0,))
     with pytest.raises(ValueError):triangular_envelope(np.ones((65,3))/3,np.ones(65,dtype=int))
     with pytest.raises(ValueError):triangular_envelope([[np.nan]*3],[1])
+
+def test_vectorized_exact_paths_vertices_and_orientation():
+    rng=np.random.default_rng(24801)
+    for d in (1,9,24,64):
+        for k in range(18):
+            p=rng.dirichlet([1,1,1],size=d)
+            p[0]=[.5,.5,0.]
+            if d>1:p[1]=[0.,0.,1.]
+            if d>2:p[2]=[.5-5e-11,.5,0.]
+            depths=rng.integers(0,17,size=d)if k==17 else np.full(d,k)
+            a=triangular_envelope(p,depths);b=triangular_envelope(p,depths,engine='vectorized')
+            assert a==b and np.array_equal(a.vertices,b.vertices)and np.array_equal(a.offset,b.offset)and np.array_equal(a.scales,b.scales)

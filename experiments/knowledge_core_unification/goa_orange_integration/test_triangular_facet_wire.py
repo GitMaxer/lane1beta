@@ -41,3 +41,11 @@ def test_source_current_cold_revision_tamper_and_missing():
     fresh=issue_current_triangle(b,namespace=ns,spec=z,request=r[0],depths=(3,3))
     assert fresh.packet==a.packet and fresh.binding_sha!=a.binding_sha
     assert verify_current_triangle_wire(b,namespace=ns,spec=z,request=r[0],wire=wire)is None
+
+def test_vectorized_identical_current_source_wire():
+    b,z,r=setup();ns=b._owner.namespace
+    for depth in (0,1,3,6,12,16):
+        a=issue_current_triangle(b,namespace=ns,spec=z,request=r[0],depths=(depth,depth))
+        v=issue_current_triangle(b,namespace=ns,spec=z,request=r[0],depths=(depth,depth),engine='vectorized')
+        wire=triangle_receipt_wire(a);assert a==v and triangle_receipt_wire(v,engine='vectorized')==wire
+        assert verify_current_triangle_wire(b,namespace=ns,spec=z,request=r[0],wire=wire,engine='vectorized')[1]==a
