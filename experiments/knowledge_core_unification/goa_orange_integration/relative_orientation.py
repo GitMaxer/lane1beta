@@ -15,9 +15,12 @@ class RelativeBatch:
     groups:tuple
     version:str
     def __post_init__(self):
-        a,b,c=np.array(self.near,dtype=float),np.array(self.far,dtype=float),np.array(self.context,dtype=int)
+        raw=np.asarray(self.context)
+        if raw.dtype.kind not in 'iu' or raw.dtype.kind=='b':raise ValueError('integer context IDs required')
+        a,b,c=np.array(self.near,dtype=float),np.array(self.far,dtype=float),np.array(raw,dtype=int)
         if a.ndim!=2 or len(a)==0 or b.shape!=a.shape or c.shape!=(len(a),)or len(self.groups)!=len(a)or not np.isfinite(a).all()or not np.isfinite(b).all()or np.any(c<0)or not self.version or not all(type(g)is str and g for g in self.groups):
             raise ValueError('finite source-grouped paired displacements')
+        object.__setattr__(self,'groups',tuple(self.groups))
         for k,v in (('near',a),('far',b),('context',c)):
             v.flags.writeable=False;object.__setattr__(self,k,v)
     @property
@@ -53,6 +56,12 @@ class RelativeMetric:
     version:str
     method:str
     execution_permitted:bool=field(default=False,init=False)
+    def __post_init__(self):
+        u=np.array(self.frame,dtype=float);w=np.array(self.weights,dtype=float)
+        if u.ndim!=2 or len(u)==0 or u.shape[1]>=u.shape[0] or w.ndim!=2 or len(w)==0 or self.method not in ('euclid','diagonal','random','pca','shuffled','relative') or not isinstance(self.version,str) or not self.version or not np.isfinite(u).all()or not np.isfinite(w).all()or np.any(w<=0):raise ValueError('finite positive local metric required')
+        expected=len(u)if self.method=='diagonal'else u.shape[1]+1
+        if w.shape[1]!=expected or ((self.method in ('diagonal','euclid'))!=(u.shape[1]==0)) or not np.allclose(u.T@u,np.eye(u.shape[1]),rtol=0,atol=2e-10):raise ValueError('orthonormal local frame and matching weights')
+        u.flags.writeable=False;w.flags.writeable=False;object.__setattr__(self,'frame',u);object.__setattr__(self,'weights',w)
     @property
     def numeric_nbytes(self):
         return self.frame.nbytes+self.weights.nbytes
@@ -77,6 +86,16 @@ class RelativeMetric:
             ws.append(v)
         w=np.asarray(ws);u.flags.writeable=False;w.flags.writeable=False
         return cls(u,w,batch.version,method)
+    def squared_distance(self,left,right,shares,*,source_version):
+        if source_version!=self.version:raise ValueError('foreign source version')
+        a=np.asarray(left,dtype=float);b=np.asarray(right,dtype=float);c=np.asarray(shares,dtype=float)
+        if a.ndim!=2 or b.shape!=a.shape or a.shape[1]!=len(self.frame) or c.shape!=(len(a),len(self.weights)) or not all(np.isfinite(v).all()for v in (a,b,c))or np.any(c<0)or not np.allclose(c.sum(1),1.,rtol=0,atol=2e-12):raise ValueError('finite chart with convex context shares required')
+        d=a-b;norm=np.sum(d*d,axis=1)
+        if self.method=='diagonal':z=d*d
+        elif self.method=='euclid':z=norm[:,None]
+        else:
+            p=d@self.frame;perp=d-p@self.frame.T;z=np.c_[p*p,np.sum(perp*perp,axis=1)]
+        return np.sum(z*(c@self.weights),axis=1)
     def margin(self,batch):
         if batch.version!=self.version or max(batch.context)>=len(self.weights):raise ValueError('foreign source/context')
         return np.sum(_design(batch,self.frame,self.method)*self.weights[batch.context],axis=1)
