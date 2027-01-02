@@ -707,7 +707,7 @@ Full machine-readable GEO18_PREDICTIVE_GEOMETRY_RESULTS.json, six tests incl exa
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_predictive_geometry --descriptors /path/to/pinned/atlas-descriptors.json
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_predictive_geometry_uncertainty
 
-Extractor stdout version may differ in int/string participant serialization from cached canonical descriptor snapshot; exact pinned hash required (do not accept a differently formatted or provenance-unknown inventory without explicit qualification).
+Independent raw archive replay using the pinned extractor and NumPy regenerated **bitwise-identical 2,018,205-byte descriptor JSON**, SHA256 3ee85c653d6b731fb064af9e78f4e5c632aa4bf60f9d24569a3f9af41813fafc, all 899 pairs, timestamps and descriptor arrays exactly identical. Canonical participant IDs are integers. Do not accept a differently formatted or provenance-unknown inventory without explicit qualification.
 
 ## GEO19 — compact low-rank predictive uncertainty geometry (material compression, strict promotion gate not met)
 
