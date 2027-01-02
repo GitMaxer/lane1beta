@@ -42,3 +42,5 @@ from .compound import Program as CompoundProgram, synthesize as synthesize_respo
 from .strategy import ExperienceBook, options as research_options, select_strategy, train_episode
 from .watch import Sentinel
 from .promotion import promote as promote_revision
+from .formation import Design as TheoryDesign, form as form_theories
+from .theory_book import TheoryBook
