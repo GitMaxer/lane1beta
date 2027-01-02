@@ -13,8 +13,10 @@ def transport_world(seed=6503,mode='aligned',held_shift=0.):
     for count in (nf,nc,nf,nc,nh):
         x=rng.normal(size=(count,4));x-=x.mean(0);parts.append(np.linalg.qr(x)[0]*.15)
     latent=np.vstack(parts);rb=np.linalg.qr(rng.normal(size=(4,4)))[0];rc=np.linalg.qr(rng.normal(size=(2,2)))[0]
-    cols={'aligned':(0,1),'orthogonal':(2,3),'mixed':(0,2)}[mode]
-    xa=latent[:,:2].copy();xa[2*ns:]+=held_shift;xb=latent@rb;yc=latent[:,cols]@rc
+    xa=latent[:,:2].copy();xa[2*ns:]+=held_shift;xb=latent@rb
+    if mode=='near_mixed':
+        theta=5e-8;yc=np.c_[np.sqrt(1-theta*theta)*latent[:,0]+theta*latent[:,3],latent[:,2]]@rc
+    else:yc=latent[:,{'aligned':(0,1),'orthogonal':(2,3),'mixed':(0,2)}[mode]]@rc
     ids=tuple(f'ent{i:03}'for i in range(n));ctx=('a','b','c');body=KnowledgeBody(f'transport{seed}',(*ids,*(f'{k}:{i}'for k in ctx for i in range(n))),{'loc':('observer','object')});spec=[]
     for key,arr,labels in zip(ctx,(xa,xb,yc),((LABELS[0],),tuple(LABELS[:2]),(LABELS[2],)),strict=True):
         ps=[]
@@ -47,3 +49,17 @@ def test_transport_source_revocation_local_and_hop_support_stale():
     assert after.points[0].status=='unqualified_source_endpoint'and after.points[1:]==r.points[1:]
     b.revoke(a.region('c').point(m[1].fit_anchors[0]).pins[0])
     assert transport_partial(b,a,m,h).status=='unqualified_path_support'
+
+def test_explicit_bounds_and_near_null_direction_not_unconditional():
+    import pytest
+    b,s,a,m,h,y=transport_world(mode='near_mixed')
+    strict=transport_partial(b,a,m,h)
+    assert all(v.status=='no_known_transport_direction'for v in strict.points)
+    r=transport_partial(b,a,m,h,max_leak=1e-7,overlap_errors=(.005,.005),intermediate_radii=(1.2,))
+    assert r.status=='conditional_only' and all(v.unknown_rank==1 and len(v.conditional_error_bounds)==2 for v in r.points)
+    for x,z in zip(r.points,y,strict=True):
+        assert np.linalg.norm(np.asarray(x.coordinates)-np.asarray(x.basis)@(z-np.asarray(x.origin)))<=x.conditional_error_bounds[-1]
+    with pytest.raises(ValueError):transport_partial(b,a,m,h,overlap_errors=(.005,.005))
+    b,s,a,m,h,y=transport_world(mode='aligned',held_shift=.05)
+    r=transport_partial(b,a,m,h,overlap_errors=(.005,.005),intermediate_radii=(1.2,))
+    assert all(np.linalg.norm(np.asarray(x.coordinates)-np.asarray(x.basis)@(z-np.asarray(x.origin)))>x.conditional_error_bounds[-1]and not x.execution_permitted for x,z in zip(r.points,y,strict=True))
