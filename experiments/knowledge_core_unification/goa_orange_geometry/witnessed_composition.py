@@ -65,6 +65,7 @@ def changed_orbits(a,b):
 @dataclass(frozen=True)
 class Chart:
     book_digest:str
+    supplied_path:tuple
     outcomes:frozenset
     dependencies:frozenset
     counts:tuple
@@ -77,8 +78,8 @@ def chart(path,book,prob=None):
     if prob is not None:
         prob=np.asarray(prob,dtype=float)
         if prob.shape!=(R,R,R)or not np.all(np.isfinite(prob))or np.any(prob<0):raise ValueError("invalid ranking weights")
-    if not path:return Chart(book.digest,frozenset(),frozenset(),(0,)*R,(0.,)*R)
-    reverse=tuple(inv[x]for x in path[::-1]);flipped=reverse<path;self_inverse=reverse==path
+    if not path:return Chart(book.digest,path,frozenset(),frozenset(),(0,)*R,(0.,)*R)
+    original=path;reverse=tuple(inv[x]for x in path[::-1]);flipped=reverse<path;self_inverse=reverse==path
     if flipped:path=reverse
     n=len(path);deps=set();C={}
     for i,a in enumerate(path):C[i,i+1]={a:(1,1.)}
@@ -103,7 +104,7 @@ def chart(path,book,prob=None):
     total=sum(weights);p=tuple(x/total if total>0 else 0. for x in weights)
     if flipped:
         counts=[counts[i]for i in inv];p=tuple(p[i]for i in inv)
-    return Chart(book.digest,frozenset(i for i,v in enumerate(counts)if v),frozenset(deps),tuple(counts),p)
+    return Chart(book.digest,original,frozenset(i for i,v in enumerate(counts)if v),frozenset(deps),tuple(counts),p)
 
 @dataclass(frozen=True)
 class RankPolicy:
@@ -116,3 +117,27 @@ def choose(result,policy,book):
         return result.outcomes
     m=max(result.probabilities);top=frozenset(i for i in result.outcomes if result.probabilities[i]==m)
     return top if len(top)==1 and m>=policy.threshold else result.outcomes
+
+@dataclass(frozen=True)
+class RevisionReceipt:
+    current_support:frozenset
+    dependency_stable:bool
+    retained_singleton:int|None
+
+def requalify_revision(previous,current,old_book,new_book):
+    """No new certainty is inferred from revoked/conflicting support.
+
+    Retain only a previously singleton finite result whose dependency set
+    excludes every changed rule orbit. Return current candidates separately
+    even when that set is singleton but affected. This is a conservative
+    prior-result preservation audit, never broad factual authority.
+    """
+    if previous.book_digest!=old_book.digest or current.book_digest!=new_book.digest:
+        raise ValueError("stale revision chart")
+    if previous.supplied_path!=current.supplied_path:
+        raise ValueError("different supplied ordered path")
+    stable=not bool(previous.dependencies&changed_orbits(old_book,new_book))
+    if stable and (previous.outcomes,previous.counts,previous.dependencies)!=(current.outcomes,current.counts,current.dependencies):
+        raise ValueError("inconsistent dependency receipt")
+    keep=next(iter(current.outcomes))if stable and len(current.outcomes)==1 else None
+    return RevisionReceipt(current.outcomes,stable,keep)
