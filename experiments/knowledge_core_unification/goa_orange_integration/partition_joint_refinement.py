@@ -38,26 +38,38 @@ def choose_joint_slots(model,lo,hi,yl,yh,known,b,*,policy,quota):
         first=tuple(map(int,np.r_[left,right]));rest=order(np.array([i for i in ids if i not in first],dtype=int),width)
         return first+tuple(map(int,rest[:max(0,quota-len(first))]))
     priority=width.copy()
-    if policy in ('linear','sensitivity'):
+    if policy in ('linear','sensitivity','pivot_linear','pivot_context'):
         q=np.asarray(model.coefficients);w=q[:D];P=q[D:].reshape(D,D)
         pl=np.asarray(b.pair_lower);ph=np.asarray(b.pair_upper)
         pairs=[(i,j)for i in b.pair_possible for j in range(n)if i!=j and pl[i,j]<=0.<=ph[i,j]]
+        pivot_mode=policy in ('pivot_linear','pivot_context')
+        if pivot_mode and b.pair_possible:
+            pivot=min(b.pair_possible,key=lambda i:(b.ratio_upper[i],b.ratio_lower[i],i))
+            rivals=sorted((j for j in range(n)if j!=pivot and ph[pivot,j]>=0.),key=lambda j:(pl[j,pivot],-ph[pivot,j],j))[:2]
+            if rivals:pairs=[(pivot,j)for j in rivals]
         if pairs:
             i,j=np.array(pairs).T
             dl=yl[i]-yh[j];dh=yh[i]-yl[j]
             linear=2*abs(w)*np.maximum(abs(dl),abs(dh))
             Lz=np.r_[lo[:-1],0.];Hz=np.r_[hi[:-1],0.]
             _,pmax=ratio_bounds_fast(Lz,Hz,P.T)
-            if policy=='sensitivity':
+            if policy in ('sensitivity','pivot_context'):
                 y2l,y2h=_square_range(yl,yh);vl=(y2l[i]-y2h[j])@P.T;vh=(y2h[i]-y2l[j])@P.T
                 _,gmax=ratio_bounds_fast(Lz,Hz,np.eye(D));rl,_=ratio_bounds_fast(Lz,Hz,vl);_,rh=ratio_bounds_fast(Lz,Hz,vh)
                 extra=np.maximum(abs(vl-rh[:,None]),abs(vh-rl[:,None]))*gmax[None]
                 extra[:,-1]=0.;linear=linear+extra
-            qder=linear.max(axis=0)
+            qder=linear.sum(axis=0)if pivot_mode else linear.max(axis=0)
             tder=2*pmax[None]*np.maximum(abs(yl),abs(yh))+2*abs(w)[None]*np.maximum(abs(lo),abs(hi))[None]
             involved=set(map(int,np.r_[i,j]));tder[[k for k in range(n)if k not in involved]]=0.
+            if pivot_mode:
+                multiplicity=np.bincount(np.r_[i,j],minlength=n)
+                tder*=multiplicity[:,None]
             sens=np.r_[qder,tder.ravel()]
             if sens.max()>0:priority=width*sens
+    if policy in ('pivot_linear','pivot_context'):
+        positive=order(ids[priority[ids]>0.],priority)[:quota]
+        first=tuple(map(int,positive));rest=order(np.array([i for i in ids if i not in first],dtype=int),width)
+        return first+tuple(map(int,rest[:max(0,quota-len(first))]))
     return tuple(map(int,order(ids,priority)[:quota]))
 
 def replay_joint_prefix(query_lower,query_upper,target_lower,target_upper,records):
@@ -75,7 +87,7 @@ def replay_joint_prefix(query_lower,query_upper,target_lower,target_upper,record
     D=len(lo);return tuple(map(float,L[:D])),tuple(map(float,H[:D])),tuple(tuple(map(float,z))for z in L[D:].reshape(yl.shape)),tuple(tuple(map(float,z))for z in H[D:].reshape(yh.shape))
 
 def refine_partition_joint(model,query_lower,query_upper,target_lower,target_upper,query_observed,target_observed,*,budget_bits,policy='uniform',round_width=8):
-    if type(model)is not PartitionLocalMetric or type(budget_bits)is not int or not 0<=budget_bits<=4096 or policy not in ('uniform','balanced','linear','sensitivity')or type(round_width)is not int or not 1<=round_width<=32:raise ValueError('bounded joint reading policy')
+    if type(model)is not PartitionLocalMetric or type(budget_bits)is not int or not 0<=budget_bits<=4096 or policy not in ('uniform','balanced','linear','sensitivity','pivot_linear','pivot_context')or type(round_width)is not int or not 1<=round_width<=32:raise ValueError('bounded joint reading policy')
     D=model.dimension;lo=np.asarray(query_lower,dtype=float);hi=np.asarray(query_upper,dtype=float);yl=np.asarray(target_lower,dtype=float);yh=np.asarray(target_upper,dtype=float);x=np.asarray(query_observed,dtype=float);y=np.asarray(target_observed,dtype=float)
     if lo.shape!=(D,)or hi.shape!=lo.shape or x.shape!=lo.shape or yl.ndim!=2 or yl.shape!=yh.shape or yl.shape!=y.shape or yl.shape[1]!=D or not 1<=len(y)<=64:raise ValueError('bounded joint observation inventory')
     L=np.r_[lo,yl.ravel()];H=np.r_[hi,yh.ravel()];actual=np.r_[x,y.ravel()];known=np.isfinite(actual)
