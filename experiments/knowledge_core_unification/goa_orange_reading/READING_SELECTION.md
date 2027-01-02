@@ -190,3 +190,15 @@ prepared screens remain alternatives. Compact signs checked against
 actual block operators; unsupported/zero/tiny falls back to R23.
 No automatic default or semantic claim. See
 JOINT_SIGNED_GROUP_CERTIFICATE.md and R24 locked results.
+
+## Optional R25 explicit actual-request joint pattern inventory
+
+A bounded plan may avoid building unused 26/94 patterns when the
+whole actual serialized request list is already supplied. It plans
+only actual signs/masks, no future query or source scores; missing
+keys fall back to R23 exact. Same cap, actual preflight duplicated
+query work charged, no retained vector/authority cache. Held metadata
+and matrix MACs reduced sharply, but fixed setup and long preflight
+overhead still prevented general latency/traffic promotion. Prefer
+R20/R22 or strong prepared R13/R18 for general sources. No default.
+See REQUEST_PATTERN_INVENTORY_CERTIFICATE.md and R25 locked results.

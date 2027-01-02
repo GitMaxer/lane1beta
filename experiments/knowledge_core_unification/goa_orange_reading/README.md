@@ -1254,3 +1254,69 @@ changing geometry; this work establishes the need, not success.
 Raw locked protocol/results/summary and benchmark:
 R24_JOINT_SIGNED_GROUP_{PROTOCOL,RESULTS,SUMMARY}.json,
 benchmark_joint_signed_group.py.
+
+## R25 — bounded actual serialized request pattern inventory
+
+Instead of prebuilding 26/94 signed patterns, inventory only actual
+independently measured query block signs from the explicit current
+caller request list, after whole-scope/activation/phase validation and
+before source block scan. Deterministic first feasible at most2/8
+patterns under cap, build only selected pattern maxima and required
+source ratio metadata. No source score/outcome or future adaptive query
+assumption. Unsupported/tiny/omitted actual pattern uses R23 fallback.
+The scorer recomputes all actual query interactions; extra preflight
+stock transforms/norms/dots/conversions/pattern descriptor work and
+CPU charged, no retained query cache. See
+REQUEST_PATTERN_INVENTORY_CERTIFICATE.md.
+
+43,200/43,200 exact reads across 7 source panels, 12 arms, short
+12-request and long48-request explicit sequences. 3,600 direct,
+39,600 comparisons, complete-threshold/pin parity. Full99/99 tests,
+all924 representative working samples pass. Each arm400 actual
+pin-group censuses vs3,600 individual diagnostics, qualifier hashes
+4,127,744B vs45,247,488B emitted-source hashes. Pattern cap and actual
+budget fallback tested, including base-only0 patterns and one-pattern
+budget, singleton later roles, empty/foreign/stale, no cross-call
+inventory state. No query transform reused by score.
+
+Inventory64-8 median actual pattern count: nearby/fragmented1 both
+short/long; mixed-role sign reversal5 short,8 long; generic large
+drift8 distinct short (7.5 selected; omitted4.5%),30 distinct long
+(8 selected; omitted66%). Inventory64-2 omits45.5/48.9% of mixed
+short/long,63.6/88.3% generic short/long. Every omitted request
+takes exact existing R23 fallback. Nearby one-pattern inventory
+reduces matrix padded MACs to3.8% compact26, but group build
+logical proxy only to74.8% because source-block ratio/interval work
+dominates. Actual group metadata71.3% compact64, <=R23 slab16 on
+all7 source panels (max retained <=22.8% energy16 cap for
+inventory64-8, <=25.6% inventory16-8). Preflight actual query
+interaction count equals scorer's stock interaction count in held
+sequences (duplicated, not silently cached); median preflight CPU
+~1–3.4% inventory64-8 total, larger in some fragmented/reversal cases.
+
+Seven-panel median cold logical score proxy (inventory64-8):
+
+| Actual caller sequence | vs R24 compact64 | vs R23 slab64 |
+|---|---:|---:|
+| Short nearby .6 | 93.0% | 154.0% |
+| Short very high .85 | 92.4% | 152.8% |
+| Short fragmented .6 | 92.7% | 166.8% |
+| Short mixed-role reversal | 93.8% | 167.6% |
+| Long nearby .6 | 99.6% | 118.3% |
+| Long fragmented .6 | 99.4% | 130.7% |
+| Long generic drift | 100.4% | 113.6% |
+| Long mixed-role reversal | 100.1% | 164.0% |
+
+Actual CPU mixed and noisy, no universal timing. Short nearby .6
+median CPU119.6% R24; long nearby104.0%; long mixed112.6%.
+HAPT long inventory preflight worsens logical proxy1.07–1.18×
+R24; strong equal-cap R13/R18 generally win real nearby/drift.
+MHEALTH split1 long mixed inventory64-8 won equal-cap sampled cold
+latency but still1.5× matching R23 logical proxy; no generalized
+promotion. One-pattern setup is materially leaner in metadata/MACs,
+not enough for broad end-to-end benefit because fixed interval setup
+and duplicated preflight remain. R26 targets exact fused setup, not
+another learned geometry. No default. Raw locked protocol/results/
+summary and runner:
+R25_REQUEST_PATTERN_INVENTORY_{PROTOCOL,RESULTS,SUMMARY}.json,
+benchmark_request_pattern_inventory.py.
