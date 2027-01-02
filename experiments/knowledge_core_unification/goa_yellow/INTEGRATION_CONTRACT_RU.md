@@ -53,3 +53,12 @@ Reference current API: [manifest](INTEGRATION_MANIFEST.json), [demo](integration
 
 ### GY15 mandatory LIVE migration
 Upstream Orange N13/N14 demonstrates Event input source stamp can differ from actual selected acquisition record. Both nested and recursive external adapters require separate original selected-acquisition lane receipt and independent authenticator, including exact actual selected record/frame/tick/zone/current external owner/cut; generic source/authentication callback alone is insufficient. Old selected Page must refuse before generic auth even if the new stamp looks correct. Read [migration](LIVE_SELECTED_LANE_MIGRATION_RU.md) and [upstream report](UPSTREAM_FINAL_CONTRACT_REPORT_RU.md). Fixture compatibility is explicitly fixture-only, not production admission. Existing diagnostic DAGCut is not production authorization.
+
+### GY17: альтернативы, вопросы и проверка нового внешнего знания
+
+- `LogicalReuseIntent`: явно выбранная оптимизация авторизации полного каталога на один вызов. Независимая финальная проверка использует оригинальные декларации и current pin. Никакой reusable authority не выдаётся.
+- `LogicalAlternativesIntent`: полный independently replayed внешний candidate batch, затем отдельная квалификация для каждого кандидата. При совпадении всех положительных ответов результат только условный `invariant_conditional_over_selected`; не identity, не глобальная полнота; missing/conflict/refusal лишают права на инвариант.
+- `ClarificationIntent`: разрешённый вызывающим кодом перечень typed вопросов; план оптимизирует максимальный остаток кандидатов после возможного ответа. Отсутствие знания/источника, противоречие и unanswered не исключают кандидата. Не задаёт внешних вопросов.
+- `repair_followup.followup`: externally revised actual Map, independently checked old plan and fresh current complete closure. Новый источник того же спорного значения не выбирает ветку; actual singleton или новая явно заданная условная гипотеза может продвинуть план. Drift требует повторной оценки.
+- `source_refresh.SourceRefreshVerifier`: внешняя новая acquisition ↔ current HKB commit. Retain existing fact или append corroborating row — разные случаи. Не повышает автоматически независимость источника, не меняет HKB.
+- `relaxed_cover_interval.qualified_relaxed_interval`: opt-in upper certificate weighted true-twin independent cover; hard constraints relax только upper, actual lower отдельно проверен. Не замена сильному дешёвому контролю на малом бюджете.

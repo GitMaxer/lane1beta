@@ -30,6 +30,9 @@ from .repair_perspective import PerspectiveHypothesis,certified_perspective
 from .qualified_repair_questions import read_repair_questions
 from .navigation_screen import read_screened_navigation
 from .logical_orchestration import LogicalTask,orchestrate
+from .samecall_logical_reuse import orchestrate_reused
+from .logical_alternatives import LogicalAlternativeTask,read_logical_alternatives,POLICIES
+from .navigation_clarification import AuthorizedQuestion,ClarificationBudget,clarify_navigation
 from .maximal_first_check_gate import guarded_maximal_compatibility_witnesses
 from .maximal_topology import maximal_compatibility_witnesses
 from .nested_source_batch import SourceExclusionRequest,qualify_nested_source_batch
@@ -140,6 +143,44 @@ class NestedSourceIntent:
                 or self.qualification not in ('external_replay','fused_once')
                 or self.operator=='auto' and self.qualification!='fused_once'):
             raise ValueError('exact caller-catalog source diagnostic intent required')
+
+
+@dataclass(frozen=True)
+class LogicalReuseIntent:
+    """Explicit same-call declaration authorization reuse; final proof unchanged."""
+    task:LogicalTask
+
+    def __post_init__(self):
+        if type(self.task) is not LogicalTask:
+            raise ValueError('explicit current logical task required')
+
+
+@dataclass(frozen=True)
+class LogicalAlternativesIntent:
+    """Read each member of an independently complete external candidate set."""
+    task:LogicalAlternativeTask
+    policy:str='sequential'
+
+    def __post_init__(self):
+        if type(self.task) is not LogicalAlternativeTask or self.policy not in POLICIES:
+            raise ValueError('explicit selected-batch logical intent required')
+
+
+@dataclass(frozen=True)
+class ClarificationIntent:
+    """Only caller-authorized questions, no external action or identity."""
+    navigation_intent:NavigationIntent
+    menu:tuple
+    limits:ClarificationBudget=ClarificationBudget()
+    method:str='bounded_exact'
+
+    def __post_init__(self):
+        if (type(self.navigation_intent) is not NavigationIntent or type(self.menu) is not tuple
+                or type(self.limits) is not ClarificationBudget or len(self.menu)>self.limits.max_questions
+                or any(type(q) is not AuthorizedQuestion for q in self.menu)
+                or len(set(self.menu))!=len(self.menu)
+                or self.method not in ('exact','bounded_exact','greedy','role_order')):
+            raise ValueError('explicit bounded authorized clarification intent required')
 
 
 @dataclass(frozen=True)
@@ -469,6 +510,15 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
     if isinstance(intent,RelationIntent):
         owner,generation,context=intent.owner,intent.generation,intent.context
         purpose='relation' if intent.laws else 'fact'
+    elif isinstance(intent,LogicalReuseIntent):
+        p=intent.task.pin;owner,generation,context=p.owner,p.generation,p.context
+        purpose='samecall_logical_authorization_reuse'
+    elif isinstance(intent,LogicalAlternativesIntent):
+        p=intent.task.pin;owner,generation,context=p.owner,p.generation,p.context
+        purpose='conditional_logical_alternatives'
+    elif isinstance(intent,ClarificationIntent):
+        req=intent.navigation_intent.request;owner,generation,context=req.owner,req.generation,req.context
+        purpose='conditional_navigation_clarification'
     elif isinstance(intent,LogicalTask):
         owner,generation,context=intent.pin.owner,intent.pin.generation,intent.pin.context
         purpose='adaptive_logical_task'
@@ -543,6 +593,25 @@ def dispatch(world, intent, *,budget:int, navigation:NavigationBatch|None=None,
                               total_work_units=cap,binding=hkb_binding,laws=intent.laws,raw_audit=intent.raw_audit)
         return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
                                relation_work=r.work_units)
+    if isinstance(intent,LogicalReuseIntent):
+        if navigation is not None:raise ValueError('logical reuse requires explicit current identity')
+        if not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_hkb_binding')
+        r=orchestrate_reused(hkb_binding,world,intent.task,budget=cap)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work)
+    if isinstance(intent,LogicalAlternativesIntent):
+        if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
+        r=read_logical_alternatives(hkb_binding,world,intent.task,navigation,budget=cap,policy=intent.policy)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,relation_work=r.work,
+                               cost_scope='pooled_selected_batch_and_independent_logical_reads')
+    if isinstance(intent,ClarificationIntent):
+        if not isinstance(navigation,NavigationBatch) or not isinstance(hkb_binding,HKBReadBinding):
+            return CognitiveResult(purpose,owner,generation,context,budget,cap,'refused','missing_actual_binding_or_navigation_batch')
+        r=clarify_navigation(hkb_binding,world,intent.navigation_intent,navigation,menu=intent.menu,
+                             total_work_units=cap,method=intent.method,limits=intent.limits)
+        return CognitiveResult(purpose,owner,generation,context,budget,cap,r.status,r.reason,r,
+                               relation_work=r.work_units,cost_scope='pooled_current_candidate_and_question_plan')
     if isinstance(intent,LogicalTask):
         if navigation is not None:raise ValueError('logical task requires explicit current identity')
         if not isinstance(hkb_binding,HKBReadBinding):
