@@ -768,3 +768,35 @@ Full GEO20_ADAPTIVE_RANK_RESULTS.json contains all nested source-group folds, me
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_adaptive_residual_rank
 
 All source/calibration qualification here is experiment-local; no HKB/native authorization or mutation.
+
+## GEO21 — value of an actual additional source observation (small mean benefit; source-only gain trigger not promoted)
+
+New cross-space evaluation after closing covariance variants. Verified WISDM raw-replayed descriptor inventory from GEO18; explicit measured source first/second nonoverlap 10s windows, independently measured other-device *activity-level mean* target, separate clocks not joined. Same subject/activity repeated windows are additional physical observations, not two independent participants/truth votes. No synchronized/future motion, target fact, causal effect, native/HKB admission or identity model. GEO21_PROTOCOL.md predeclared six new actor permutations, whole A/C/G/J/P/R omitted from FIT+CAL,19FIT/20CAL/12HELD independent groups per panel, both directions, repeated corpus actors. 4,018 CAL and2,534 HELD actual paired repeated rows,142 omitted. Query scheduler input only first12D source observed descriptor and stable slot IDs, no activity/person feature, no target. Separate bank counts first/second acquisitions, rejects duplicate or unobserved (nonfinite) requested second, no access unselected second.
+
+Identical FIT-only cross-fitted affine models for all feasible schedulers, first12D versus arithmetic mean of both12D; same capacity and target FIT scales, ridge .01/.1/1/10 by FIT LOAO. Learn signed expected squared-error gain from observed first source vector to FIT OOF e1−e2 via fixed actor-balanced ridge .1. One-shot expected error, leverage, nearest FIT, source norm high/low, fixed slot order, deterministic eight-random expected control. No feature or target leakage into priority. CAL chooses strongest control but cannot refit trigger; main50% exact read budget, additional25/75 audits; require ≥2% relative CAL MSE gain and≥12/20 actor improvements plus HELD same gain and≥7/12 actors, overall≥10/12 repeated panels. No HELD optimization. Retrospective oracle actual weighted e1−e2 inaccessible online, upper bound at same k only. All feasible policy first reads2,534 and second reads632/1,264/1,896 exactly at25/50/75%, floor per panel; always-two2,534 second reads. NaN poisoning all unselected second views preserved stage plans, predictions and risks bitwise across6,036 CAL+3,810 HELD unselected rows at all budgets. Policy checks do not claim cryptographic memory isolation or real hardware I/O; supplied actual windows acquired through explicit experiment bank.
+
+| 50% budget or endpoint | HELD mean MSE | Whole omitted MSE | Second reads |
+|---|---:|---:|---:|
+| Always one | .68842 | .97836 |0|
+| Always two | .67487 | .93284 |2534|
+| Both mean with same first model (no refit audit) | .67134 | .93501 |2534|
+| Fixed | .68343 | .96556 |1264|
+| Random (8-replicate mean) | .68086 | .95326 |1264 each|
+| Motion low/high | .68739 / .67594 | .97072 / .93782 |1264|
+| Nearest FIT | .67714 | .93858 |1264|
+| Leverage | .67593 | .94391 |1264|
+| Predicted one-shot error | .67631 | .94278 |1264|
+| Expected gain trigger | .67929 | .96746 |1264|
+| **CAL-selected strongest control** | **.67585** | — |1264|
+| Target-aware impossible oracle | .63256 | .89316 |1264|
+
+Always-two improves10/12 panels and mean MSE1.97%, no-refit mean slightly stronger than refitted second model (not selected after HELD). Second actual measured observation helps1383/2534 rows (54.6%), so neither always read nor always skip dominates individually. Learned expected gain weakly prefers actual positive gain (.01839 acquired vs .00851 unacquired), but555/1264 acquired extra observations worsen error43.9%, no meaningful gain over simple independent CAL control. At50% learned trigger wins any HELD comparison only6/12, 0/12 material HELD gates, CAL relative gain always negative −.11% to−2.61%; 0/12 CAL promotions. CAL controls selected predicted error6, motion high4, fixed1, motion low1. 25% learned/control MSE .68173/.67926;75% .67903/.67637, 0/12 CAL and HELD gate both too. Strict no promotion, no adjusting gate/read capacity after outcome. Target-dependent retrospective oracle reduces mean MSE8.1% versus always-one at50%, only3 harmful reads due forced exact budgets; genuine potential value of **selecting** information but available first-summary feature insufficient to recover it. The oracle is not a usable acquisition policy.
+
+Optional **empirical only** source-risk abstention: same FIT-weighted90th percentile one-shot predicted risk, final risk model from actually available first or both mean, no calibration guarantee. Expected gain at50% accepts2,339/2,534 (92.3%),127/142 omitted (89.4%), accepted actor-weighted MSE .63598. Always-one accepts2296 / MSE .63967, always-two2326/.63378; accepted cohort differs and no OOD/conditional assurance. No target-excluding query promoted to observed truth via lower risk. Read budget spent before optional refusal; report accepted subset rather than silently treating refused rows correct.
+
+Resource scope: two affine models retained3072 numeric B, gain296B, risk pair592B, source nearest control ~30,224B retained FIT vectors, leverage1152B. FIT all point/risk ~61ms/panel, source-only priority learned~.050ms vs nearest4.42ms, full supplied-stage batch learned~.51ms vs fixed~.25ms. No hardware sensing latency, native read HKB I/O, whole-organism energy or RSS measure. First vs second acquired observed vectors differ mean L2 .37959 at50%, actual changed source measurement not synthetic transformation. Optional research direction would need information beyond 12D first summary (e.g. observed raw within-first-window repeatability), not retry hyperparams after held. Stop this gain trigger.
+
+Full GEO21_SOURCE_OBSERVATION_VALUE_RESULTS.json; four tests for exact bank budget/duplicate refusal/poisoned unselected second, stable scheduling fit, actual source-only stage proof, CAL control selection not HELD oracle. **107/107 combined geometry tests**. No native/HKB mutation, graph search, or authority upgrade.
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_source_observation_value --descriptors /path/to/verified/atlas-descriptors.json
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_source_observation_value
