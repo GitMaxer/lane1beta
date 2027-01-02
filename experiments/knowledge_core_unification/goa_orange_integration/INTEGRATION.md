@@ -33,3 +33,51 @@ G20 `acquire_direct_batch` is the exact current direct target comparator
 for multiple caller-supplied queries: 11,340/11,340 rank and lineage rows
 matched serial, with 5.86× fewer actual HKB calls. Single atomic context,
 no cross-call authority cache, no inferred complement.
+
+## Later research checkpoints G18–G32 (no default activation)
+
+- G19/G20 explicit additional target reads: indirect ordering helps at a
+  fixed target-only budget but loses full direct HKB reads when all
+  qualification is counted. G20 exact direct batch is a strong comparator.
+- G21–G23 real HAPT/WISDM local consequence distance and relative preference
+  metrics did not support promoting learned orientation generally. G30/31
+  independent MHEALTH task-context weights likewise lose direct same-device
+  or simple masked diagonal controls. Do not equate synthetic G11 with
+  general causal utility.
+- G24/G25 projected relation paths: ordered partial overlap displacements and
+  compact exact lineage, no inferred complement or graph search.
+- G26/G27 independent declared-source partial overlap fusion: SVD stable rank,
+  consistency and explicit unknown dimensions. Complementary wrong sources
+  may produce full rank and zero residual, so every result remains
+  conditional, not a fact or execution authorization. Optional stable
+  truncation recovers well-conditioned directions. Per-map error bounds
+  are caller assumptions, not guaranteed held errors from CAL. G28 numerical
+  preparation reuses no current factual reads. Real CSA12 disjoint-support
+  HAPT/WISDM fusion did not justify default vs pooled direct maps.
+- G29/G32 context product uses separately qualified chart factors, explicit
+  scales and convex shares; mathematically scaled Euclidean product.
+  Positive-share stale/missing factor refuses; zero share skips HKB and
+  lineage. Explicit per-query candidate sets never expand scope. Exact
+  batching saves calls/rows, not proof of superior cognitive geometry.
+- R08–R13 exact source-current C read paths add prepared multi-role
+  interval screening, shared validation/digests, lazy native interactions,
+  dormant-safe contiguous slabs and compact residual-norm bounds. Final
+  scores and source receipts still exact stock; setup/retained/query/source
+  accounting and adverse sparse/one-off cases determine optional use.
+- N6/N7 isolate native recurrent CA3 cleanup-copy recruitment collision:
+  dissimilar raw cue accepted as same prior pole, then cleaned cue merged
+  rather than raw evidence. N8 existing stock consistent preparation
+  eliminates cross-source pole identity collision but fragments same
+  source and lacks content. N9 exact physiological trace localizes second
+  failure at eligible soma subthreshold, not MESH proposal override.
+  N10 existing normal bounded recovery yields transient complete content
+  on some actual held prompts, but not two-class discrimination or old
+  retention. No GOA exposures on unqualified native owners. This is a
+  distinct barrier from source geometry, not evidence for adjusting
+  thresholds or replacing a decoder.
+
+External HKB ↔ actual native acquired page source identity bridge remains
+a separately audited prerequisite. No proposed geometric score authorizes
+native delivery by itself. Existing Wave42 source qualification remains
+strict; ordinary Tests CI dependency installation adds SciPy to fix
+observed collection import failure without changing any source guard.
