@@ -641,3 +641,36 @@ Full machine-readable GEO16_ROLE_COUPLING_RESULTS.json; four new tests for posit
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_cross_role_metric
 
 Use verified integrated G30 dependency bytes above, no root module changes.
+
+## GEO17 — adaptive coupling when a current target role is absent (negative default; explicit observational forecast)
+
+New question after GEO16 direct same-device control and root G31 zero-masked-current-target task: can the two **other** present device roles be jointly oriented to predict the target role’s future geometry? See preregistered GEO17_PROTOCOL.md. This is a literal role-tagged 12D view, not zero-padded 18D; the target's current role is absent before FIT standardization. Poisoning its current values with NaN left **16,272 source-view rows and 54,021 labeled triplets bitwise/exactly unchanged**, including numeric FIT scales and inventory actor/source digests. Source [MHEALTH](https://doi.org/10.24432/C5TW22), CC BY4.0, archive and G30 loader exact pins above; acceleration-only three device roles, 480 source windows. New12 panels omit each of activities1–12 once from both FIT and CAL;5/2/3 source-disjoint actors per panel, 24,900 actual HELD preference triplets. Repeated same ten source actors; not independent datasets, CAL only two actors per panel. No target masking after fitting and no use of target-current means/scales by any arm. Future 6D target standardized from FIT is supervision only. These are observational next-window descriptors, not measured interventions, medical conclusions, or inferred target-as-observed facts. WISDM phone/watch only two roles and HAPT one cannot instantiate the identical two-observed/one-missing task; no synthetic third role or external-transfer claim.
+
+Each pure task context has its own canonical observed role pair; compatible tagged 12D inputs only. Positive coupling metric d²=w1||δ1||²+w2||δ2||²+γ||δ1−δ2||², w≥.01,γ≥0, 3/context (72 B learned numeric state). Equal-budget diag3 controls each separate either mean or std by device and share remainder; generic SPD role2 equal72B allows offdiag of either sign. Raw two-device Euclidean0B, product2 and FIT grid/single/CAL-selected arbitrary single all ≤48B. FIT actor-weighted logistic normalized preference margin and fixed ridge grid .002,.02,.2, selected CAL independently. Promote only >3pp CAL gain and both CAL actors improve; no HELD tuning. Larger diagonal and full SPD controls use identical triplet supervision; future affine audit uses richer actual target6D FIT labels and same input views, not same-label-budget comparison.
+
+| Model | Learned numeric B | Mean HELD preference agreement |
+|---|---:|---:|
+| Raw both devices | 0 | .77103 |
+| FIT single / CAL best single | 48 | .76933 / .76945 |
+| FIT product grid / fitted product2 | 48 | .77316 / .77263 |
+| Coupled3 | 72 | .77315 |
+| Diag3 mean/shared / std/shared | 72 | .77429 / .77611 |
+| General role2 SPD | 72 | .77677 |
+| **CAL strongest equal/smaller control** | ≤72 | **.77454** |
+| Diag4 / diagonal12 | 96 / 288 | .78055 / .78089 |
+| Full12 PSD | 1872 | .78907 |
+| Future affine (richer labels) | 1872 | .79120 |
+| CAL larger audit selected | ≤1872 | .79054 |
+
+Coupling 0/12 CAL promotions, 4/12 HELD wins against independently chosen ≤72B control, all12 losses against selected larger-budget audit (mean margin−1.74pp). Nine panels all coupling weights zero, only6/36 γ active, total .331 vs product sum163.79. Frozen γ=0 HELD .77275, within-mean/std axis permutation + frozen-ridge refit .77271, balanced within-actor shuffled supervision .76088. No evidence that this pair alignment improves the task materially. All108 FIT context/ridge fits per learned metric converged, incl full12 SPD max projected residual1.995e−7. Synthetic known coupling teacher passes; not an optimizer incapacity explanation.
+
+**Distinct useful signal:** the label-rich affine audit directly forecasts actual next-window standardized target descriptors from the two available roles, RMSE .6951 vs FIT target mean1.0492 (~33.7% lower), wins12/12 panels, 5,184 repeated held descriptor rows; known activity RMSE .6664, whole omitted activity .9080 (harder). Its induced metric preference agreement .79120. These are *predicted*, not observed, values; explicit supervised effect labels and an affine operator are needed. Does not justify role-pair coupling or authority over missing facts. This is a useful prospective cross-space test condition, with independent external dataset still missing.
+
+Local CPU on supplied triplets: selected mean held-read time coupled1.29ms, raw two .97, product .90, shared-std diag1.06, role SPD2.34, full12 SPD3.36, label-rich affine .79 (implemented direct projected displacement). Mean selected FIT total three context solves 4.46ms coupled,4.19 product,26.47 role SPD,301.30 full12, .14 affine. Max per-context temporary numeric design coupled14,424B vs full12 375,024B; not process RSS. All retained metric weights context-local, no entity table, learned numeric bytes exclude source/mask metadata, immutable FIT-only source digest/version pin. No HKB access count, native readout or energy measurement. Strict role maps and no cross-context mixed coordinate scores. Stop this coupled metric variant; prefer explicit simple controls and qualified prediction, not geometric complexity for its own sake.
+
+Full machine-readable GEO17_MISSING_ROLE_RESULTS.json, four new tests; 90/90 combined geometry tests. Positive and finite source/coupling semantics, strict missing roles, affine target separated from actual source; no graph traversal, native/HKB edits.
+
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m experiments.knowledge_core_unification.goa_orange_geometry.benchmark_missing_role_metric --mhealth /path/to/verified/mhealth.zip
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v experiments.knowledge_core_unification.goa_orange_geometry.test_missing_role_metric
+
+Use unchanged pinned G30 dependency bytes in integrated GOA-orange.
