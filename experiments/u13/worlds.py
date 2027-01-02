@@ -63,7 +63,7 @@ class World:
             z = cap(center, .16)
         else:
             z = cap(center, r)
-            if (k == "shift" and stage >= 2) or (k == "late" and stage == 3):
+            if (k == "shift" and stage >= 2) or (k == "late" and stage >= 3):
                 z *= -1
         return z*self.amplitude
 
@@ -73,7 +73,7 @@ class World:
         x = (grid+rng.random(grid.shape))*4/size-2
         rng.shuffle(x)
         y = self.law(x)+rng.normal(0., .0003, len(x))+self.signal(x, stage, rng)
-        return Evidence(Sample.read(Source(("open", "a", "b", "transfer")[stage]), x, y))
+        return Evidence(Sample.read(Source(("open", "a", "b", "transfer", "final")[stage]), x, y))
 
     def archive(self):
         return Archive(self.parent, self.block(0))

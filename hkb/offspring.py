@@ -124,16 +124,65 @@ class Correction:
     coefficients: tuple
     cap_sign: int
     limit: float
+    second: tuple = ()
 
     def predict(self, x):
         phi = design((x-self.center)/self.scale)
         delta = phi[:, :len(self.coefficients)]@self.coefficients
         if self.cap_sign:
             delta = self.cap_sign*np.maximum(0., self.cap_sign*delta)
+            if self.second:
+                delta += self.cap_sign*np.maximum(0., self.cap_sign*(phi@self.second))
         return delta
 
 
-def fit(points, delta, tolerance, constant):
+def _two_caps(points, table, delta, floor):
+    """Fit a sum of two positive parts. Initialize on opposing outer slices."""
+    n = len(delta)
+    sign = int(np.sign(np.median(delta)))
+    if n < 36 or not np.all(sign*delta > 0):
+        return None
+    target = sign*delta
+    centered = points-points.mean(axis=0)
+    _, _, axes = np.linalg.svd(centered, full_matrices=False)
+    best = None
+
+    def quadratic(weights):
+        a, b, c = weights[3:]
+        return a < 0 and 4*a*c > b*b
+
+    def solve(x, y):
+        v, _, rank, _ = np.linalg.lstsq(x, y, rcond=1e-8)
+        return v if rank == x.shape[1] else None
+
+    for angle in np.linspace(0., np.pi, 6, endpoint=False):
+        order = np.argsort(centered@(np.cos(angle)*axes[0]+np.sin(angle)*axes[1]))
+        cut = n//3
+        sides = (order[:cut], order[-cut:])
+        seed = [solve(table[ix], target[ix]) for ix in sides]
+        if any(c is None or not quadratic(c) for c in seed):
+            continue
+        terms = np.column_stack(seed)
+        for _ in range(12):
+            active = (table@terms) > 0
+            if min(active.sum(axis=0)) < 8:
+                break
+            x = np.column_stack([table*mask[:, None] for mask in active.T])
+            c = solve(x, target)
+            if c is None or not quadratic(c[:6]) or not quadratic(c[6:]):
+                break
+            terms = c.reshape(2, 6).T
+            values = table@terms
+            error = np.maximum(0., values).sum(axis=1)-target
+            score = n*np.log(max(float(np.mean(error**2)), floor))+12*np.log(n)
+            if best is None or score < best[0]:
+                best = (score, sign, tuple((sign*c[:6]).tolist()), tuple((sign*c[6:]).tolist()))
+            if np.array_equal(active, values > 0):
+                break
+    return best
+
+
+def fit(points, delta, tolerance, constant, flexible=False):
     """Nested local polynomial models. No access to witnesses or process labels."""
     if len(points) < 8:
         return None
@@ -160,6 +209,12 @@ def fit(points, delta, tolerance, constant):
         if best is None or score < best[0]:
             best = (score, Correction(tuple(center.tolist()), tuple(scale.tolist()),
                                       tuple(coef.tolist()), sign, 2.*float(max(abs(delta)))))
+    if flexible and best and best[0] > len(points)*np.log((.25*tolerance)**2):
+        combination = _two_caps(points, table, delta, (.1*tolerance)**2)
+        if combination and combination[0] < best[0]:
+            _, sign, first, second = combination
+            return Correction(tuple(center.tolist()), tuple(scale.tolist()), first, sign,
+                              2.*float(max(abs(delta))), second)
     return best[1] if best else None
 
 
@@ -197,9 +252,11 @@ class Family:
         # Chunk the query side so a large held-out grid need not be materialized.
         for start in range(0, len(x), 256):
             part = x[start:start+256]
-            d = squared(part/self.scale, points/self.scale)
-            nearest = np.argpartition(d, 2, axis=1)[:, :3]
-            votes = labels[nearest]
+            if any(m and not m.cap_sign for m in self.models):
+                d = squared(part/self.scale, points/self.scale)
+                k = 6 if self.mode == "flexible" else 3
+                nearest = np.argpartition(d, k-1, axis=1)[:, :k]
+                votes = labels[nearest]
             claims = np.zeros(len(part), int)
             selected = owner[start:start+len(part)]
             adjustments = delta[start:start+len(part)]
@@ -207,9 +264,11 @@ class Family:
                 if model is None:
                     continue
                 value = model.predict(part)
-                active = d[:, g].min(axis=1) <= self.radius**2
+                distances = squared(part/self.scale, points[list(g)]/self.scale)
+                active = distances.min(axis=1) <= self.radius**2
                 if not model.cap_sign:
-                    active &= (votes == j).sum(axis=1) >= 2
+                    minimum = 6 if self.mode == "flexible" and len(model.coefficients) <= 3 else 2
+                    active &= (votes[:, :6 if minimum == 6 else 3] == j).sum(axis=1) >= minimum
                 active &= (abs(value) <= model.limit) & (abs(value) > 0.)
                 claims += active
                 selected[active] = j
@@ -235,7 +294,7 @@ class Family:
 
 
 def discover_children(archive, *, mode="signed"):
-    if mode not in ("single", "unsigned", "constant", "signed"):
+    if mode not in ("single", "unsigned", "constant", "signed", "flexible"):
         raise ValueError("unknown grouping strategy")
     x = np.asarray(archive.opening.sample.inputs)
     bounds = np.ptp(x, axis=0)
@@ -254,7 +313,7 @@ def discover_children(archive, *, mode="signed"):
         g = tuple(indices[i] for i in part)
         groups.append(g)
         models.append(fit(x[list(g)], delta[list(part)], archive.parent.chart.tolerance,
-                          mode == "constant"))
+                          mode == "constant", mode == "flexible"))
     return Family(archive, mode, tuple(groups), tuple(models), tuple(bounds.tolist()), float(radius))
 
 
@@ -300,6 +359,7 @@ class Adjudication:
     origin: Origin
     witnesses: tuple
     checks: tuple
+    probes: tuple = ()
     children: tuple = field(init=False)
 
     def __post_init__(self):
@@ -307,8 +367,10 @@ class Adjudication:
         chart = f.archive.parent.chart
         children = []
         for j, pair in enumerate(self.checks):
+            if self.probes and not any(g.group == j and g.accepted for g in self.probes):
+                continue
             if all(c.state == "passed" for c in pair):
-                key = digest([f.key, j, self.witnesses])
+                key = digest([f.key, j, self.witnesses, [vars(g) for g in self.probes]])
                 children.append(ChildLaw(key, chart.key, f.key, j, f.models[j],
                                          chart.units, chart.mode, chart.tolerance,
                                          tuple(sorted(self.origin.groups)), self.witnesses))
@@ -364,3 +426,57 @@ class Transfer:
     performance: Check
     test_collisions: int
     applied: int
+
+
+@dataclass(frozen=True)
+class ProbeCheck:
+    group: int
+    indices: tuple
+    predicted: tuple
+    measured: tuple
+    accepted: bool
+
+
+def screen_transfer(decision, menu, source, read, *, policy="targeted", seed=0):
+    """Test a fixed child in a new setting. Only the application set may shrink."""
+    if policy not in ("targeted", "random") or decision.probes:
+        raise ValueError("invalid or repeated transfer screen")
+    x = matrix(menu, 2)
+    f = decision.family
+    parent = f.archive.parent
+    chart = parent.chart
+    availability = Evidence(Sample.read(source, x, np.zeros(len(x)), chart.units, chart.mode))
+    decision.origin.separate(availability.origin)
+    ids, delta = f.route(x)
+    rng = np.random.default_rng(seed)
+    plan = []
+    for c in decision.children:
+        ix = np.flatnonzero(ids == c.group)
+        if len(ix) < 4:
+            plan.append((c.group, ()))
+            continue
+        order = (rng.permutation(len(ix)) if policy == "random" else
+                 np.argsort(-abs(delta[ix]), kind="stable"))
+        plan.append((c.group, tuple(ix[order[:4]].tolist())))
+
+    indices = [i for _, ix in plan for i in ix]
+    responses = {i: float(read(i)) for i in indices}
+    origin = decision.origin
+    witnesses = decision.witnesses
+    if indices:
+        sample = Sample.read(source, x[indices], list(responses.values()), chart.units, chart.mode)
+        evidence = Evidence(sample)
+        origin = f.archive.check(evidence, origin)
+        witnesses += (evidence.key,)
+    receipts = []
+    for j, ix in plan:
+        if not ix:
+            receipts.append(ProbeCheck(j, (), (), (), False))
+            continue
+        baseline = parent.model.predict(x[list(ix)])
+        proposed = baseline+delta[list(ix)]
+        measured = tuple(responses[i] for i in ix)
+        result = score(measured-baseline, measured-proposed, chart.tolerance)
+        accepted = result.fixed >= 3 and result.rms_after <= chart.tolerance
+        receipts.append(ProbeCheck(j, ix, tuple(proposed.tolist()), measured, accepted))
+    return Adjudication(f, origin, witnesses, decision.checks, tuple(receipts))
